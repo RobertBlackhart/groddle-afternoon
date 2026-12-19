@@ -33,7 +33,7 @@ import { GIANTS, PUB, SECTIONS, giantIcon, loadEncyclopedia, picture, questTakes
 import { SOUND_GROUPS } from './sounds.mjs';
 import { MORE_INDEXES, MORE_PAGES } from './sections.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from './never-released.mjs';
-import { CAMERA_LINE, unshippedChip } from './unshipped-quests.mjs';
+import { CAMERA_LINE, REMAKE_QUESTS, unshippedChip, withRemakeQuests } from './unshipped-quests.mjs';
 import { tablesForSkill, timeLead, timeTableHtml } from './skill-times.mjs';
 import { STATUS, andList, article, badge, cropVars, entrySearch, esc, escInline, fillTooltip, fmt, inRemake, makeParts, pathOf, plainText, sep, statusLabel, tsHtml, verbRow } from './parts.mjs';
 import { regionMoreStreets, regionStreetName, streetPage, streetRowsHtml, streetsIndex, streetsWithIt } from './streets.mjs';
@@ -58,7 +58,6 @@ import { ALL_PATH, PLANNER_PATH, allPage, planHref, plannerPage, recipeRows, rec
 import { FURNITURE_PATH, FURNITURE_TEXT, cardCount, furniturePage, furniturePieces, furnitureSearch } from './furniture.mjs';
 import { herdLinesHtml } from './herd-lines.mjs';
 import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=405ba8fd';
-import { withRefrigeratorQuest } from '../../public/js/refrigerator.js?v=ded2cfc6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = 'encyclopedia';
@@ -270,7 +269,7 @@ export async function buildEncyclopedia(data = null) {
   if (!d.cubimalWays) d.cubimalWays = await loadCubimalWays();
   const { entries, items, back } = d;
   const questsJson = JSON.parse(readFileSync(join(root, 'public/assets/content/quests.json'), 'utf8'));
-  const questTitles = Object.fromEntries(Object.entries(withRefrigeratorQuest(questsJson.quests || questsJson)).map(([id, q]) => [id, q?.title || '']));
+  const questTitles = Object.fromEntries(Object.entries(withRemakeQuests(questsJson.quests || questsJson)).map(([id, q]) => [id, q?.title || '']));
   PEOPLE_WHERE = whereToMeet(root, [...entries.values()].filter((e) => e.section === 'people').map((e) => e.id), questTitles);
   // Encyclopedia review (2026-12-10): the animals that said only "out in the world" say where too (where-to-meet.mjs MEET_MORE).
   for (const e of entries.values()) if (e.section === 'animals' && MEET_MORE[e.id] && !PEOPLE_WHERE[e.id]) PEOPLE_WHERE[e.id] = MEET_MORE[e.id].words;
@@ -496,7 +495,7 @@ export function movedPage(name, href) {
 
 /** Our words with `{quests:<id>}` links (unshipped-quests.mjs), as HTML. */
 function linkWords(text, P, info) {
-  return esc(text).replace(/\{(quests:[a-z0-9_]+)\}/g, (m, key) => (info(key) ? `<a href="${P.href(key)}">${esc(info(key).name)}</a>` : esc(key.slice(7))));
+  return esc(text).replace(/\{([a-z]+:[a-z0-9_]+)\}/g, (m, key) => (info(key) ? `<a href="${P.href(key)}">${esc(info(key).name)}</a>` : esc(key.split(':')[1].replace(/_/g, ' '))));
 }
 
 /** What players are told the status means, at the top of a quest Tiny Speck never shipped. */
@@ -578,6 +577,12 @@ function questPage(e, P, { linkFor, backOf, uniqBy, info, d, kit }) {
   }
   // A quest Tiny Speck never shipped says who gave it (or that nothing did) in place of the default line.
   if (u?.gave) how.unshift(linkWords(u.gave, P, info));
+  // One of our own quests says who offers it where its quest names no trigger (REMAKE_QUESTS gave).
+  const ours = REMAKE_QUESTS[e.id];
+  if (ours?.gave) {
+    how.unshift(linkWords(ours.gave, P, info));
+    for (const [, key] of ours.gave.matchAll(/\{(people:[a-z0-9_]+)\}/g)) addTile(key, 'it offers it');
+  }
   if (!how.length) how.push(q.autoComplete ? 'It starts and finishes by itself as you play.' : 'The game offers it as you play.');
 
   // Steps.

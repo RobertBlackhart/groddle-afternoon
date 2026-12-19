@@ -36,7 +36,7 @@ import { addStores, storesSection } from './stores.mjs';
 import { addWhereToFind, GSJS_GIVER_HOW } from './where-to-find.mjs';
 import { CREATURE_STILLS, STILLS_DIR } from './creature-stills.mjs';
 import { PLACE_CROPS, cropFile } from './place-crops.mjs';
-import { REMAKE_QUESTS, UNSHIPPED_QUESTS, questStatusOf } from './unshipped-quests.mjs';
+import { REMAKE_QUESTS, UNSHIPPED_QUESTS, questStatusOf, withRemakeQuests } from './unshipped-quests.mjs';
 import { pageArt, pageThumbs } from '../page-art/index.mjs';
 import { BADGE_PART_GROUPS } from '../../public/js/badge-parts-data.js?v=e24684be';
 import { skillArtFor } from '../../public/js/familiar.js?v=3e8b85a8';
@@ -280,8 +280,8 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
   // What still shares a name is really different: each gets a plain qualifier (itemQualifier).
   for (const [id, name] of disambiguate([...items.values()], (m, group) => itemQualifier(m, group, gsjsPage))) items.get(id).name = name;
 
-  const { withRefrigeratorQuest } = await import(js('refrigerator.js'));
-  const quests = withRefrigeratorQuest(content('quests.json'));
+  // Our own quests too (REMAKE_QUESTS), as the game adds them (js/content-catalogs.js).
+  const quests = withRemakeQuests(content('quests.json'));
   const { withBetterLearning } = await import(js('better-learning.js'));
   const { withNudgery } = await import(js('nudgery.js'));
   const skills = withBetterLearning(withNudgery(content('skills.json')));

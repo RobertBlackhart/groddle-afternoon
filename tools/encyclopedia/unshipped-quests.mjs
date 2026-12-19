@@ -36,6 +36,11 @@
  */
 
 /** The camera quests, in the order their files chain them. */
+import { withOursQuests } from '../../public/js/vine-radio.js?v=73986513';
+import { withReplayQuest } from '../../public/js/newxp-replay.js?v=0f8d039f';
+import { withRefrigeratorQuest } from '../../public/js/refrigerator.js?v=ded2cfc6';
+import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=0e0cde08';
+
 export const CAMERA_LINE = Object.freeze(['say_cheese', 'questswhere_the_heart_isjs', 'snappy_explorer', 'animal_qrazy', 'omg_bacon', 'wierd_n_wild', 'dead_head']);
 
 const CAMERA = {
@@ -134,10 +139,22 @@ export function unshippedChip(u) {
   return '';
 }
 
-/** Quests made for Groddle (not in Tiny Speck's GSJS or inventory.sqlite). */
+/**
+ * Quests made for Groddle (not in Tiny Speck's GSJS or inventory.sqlite), each with its page: Keep It Fresh
+ * (#1329), Tunes for Crabs and Back to Gentle Island (G1245), and the Crafty Bot's two (Austin 2026-12-19,
+ * Explainer dec-19-crafty-bot-polish call 3). All are new in the remake (#912's label). `gave` says who offers
+ * one whose quest has no offer trigger the page can read (linkWords keys).
+ */
 export const REMAKE_QUESTS = Object.freeze({
-  ezcooking_refrigerator: Object.freeze({ status: 'source' }),
+  ezcooking_refrigerator: Object.freeze({ status: 'new_remake' }),
+  vine_radio_crab_tunes: Object.freeze({ status: 'new_remake' }),
+  newxp_back_to_gentle_island: Object.freeze({ status: 'new_remake', gave: 'Offered by the {people:magic_rock} if you skipped the tutorial or left Gentle Island before it ended.' }),
+  craftybot_beginnings: Object.freeze({ status: 'new_remake', gave: 'Offered by your {people:npc_crafty_bot} once you own one.' }),
+  craftybot_pockets_and_pebbles: Object.freeze({ status: 'new_remake', gave: 'Offered by your {people:npc_crafty_bot}.' }),
 });
+
+/** quests.json with our own quests added, in the order js/content-catalogs.js adds them for the game. */
+export const withRemakeQuests = (quests) => withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(quests))));
 
 /** A quest's status: this list's, else a remake quest's, else the inventory's. */
 export const questStatusOf = (id, inventoryStatus) => UNSHIPPED_QUESTS[id]?.status || REMAKE_QUESTS[id]?.status || inventoryStatus;

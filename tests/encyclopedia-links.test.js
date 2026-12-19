@@ -31,6 +31,7 @@ import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.j
 import { MENU_ROWS } from '../public/js/ui/topbar.js?v=21ec3b14';
 import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=aa186e82';
 import { ISLAND_CONFIRM, ISLAND_LINES } from '../public/js/newxp.js?v=b4b98250';
+import { REMAKE_QUESTS } from '../tools/encyclopedia/unshipped-quests.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PUB = join(here, '../public');
@@ -76,10 +77,11 @@ describe('ENCYC: pages from the encyclopedia\'s own index', () => {
     assert.equal(encyclopediaPage(index, { section: 'skills', id: 'alchemy_1' }), 'encyclopedia/skills/alchemy_1/');
     const quests = Object.keys(json('assets/content/quests.json'));
     const withPage = quests.filter((id) => encyclopediaPage(index, { section: 'quests', id }));
-    // Remake-own quests implemented outside quests.json (Keep It Fresh / EZ Cookin' refrigerator).
-    const remakeOwnQuests = ['ezcooking_refrigerator'];
+    // Remake-own quests implemented outside quests.json: the Encyclopedia's REMAKE_QUESTS (Keep It Fresh,
+    // Tunes for Crabs, Back to Gentle Island, the Crafty Bot's two), every one with its page.
+    const remakeOwnQuests = Object.keys(REMAKE_QUESTS).sort();
     const questPages = SEARCH.entries.filter((e) => e.s === 'quests').map((e) => e.id);
-    assert.deepEqual(questPages.filter((id) => !quests.includes(id)), remakeOwnQuests, 'only known remake-own quests sit outside quests.json');
+    assert.deepEqual(questPages.filter((id) => !quests.includes(id)).sort(), remakeOwnQuests, 'only known remake-own quests sit outside quests.json');
     assert.equal(withPage.length + remakeOwnQuests.length, questPages.length, 'every quest page is a quest of the remake');
     assert.equal(encyclopediaPage(index, { section: 'quests', id: 'chris_test' }), '', 'a test quest has none');
   });

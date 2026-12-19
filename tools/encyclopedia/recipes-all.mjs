@@ -16,7 +16,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MAKING_TOOL_SKILLS } from '../../public/js/making.js?v=de9968bf';
-import { withRefrigeratorQuest } from '../../public/js/refrigerator.js?v=ded2cfc6';
+import { withRemakeQuests } from './unshipped-quests.mjs';
 import { loadCosts } from '../catalog/costs.mjs';
 import { esc, fmt, pathOf } from './parts.mjs';
 
@@ -132,7 +132,7 @@ export function allPage(rows, d, P, p) {
 
 /** The learning quests that ask you to make things: [{ id, title, make: [{ id, n }] }]. */
 export function makeQuests(d) {
-  const quests = withRefrigeratorQuest(content('quests.json'));
+  const quests = withRemakeQuests(content('quests.json'));
   return Object.entries(quests).map(([id, q]) => ({
     id, title: String(q.title || id).trim(),
     make: (q.requirements || []).filter((r) => r.type === 'make' && r.outputClass && d.items.has(r.outputClass)).map((r) => ({ id: r.outputClass, n: Number(r.num) || 1 })),
