@@ -90,7 +90,7 @@ describe('Nudgery III, Steward: the skill (ours)', () => {
 
   it('the Encyclopedia’s page says it is Groddle’s own', () => {
     const build = readFileSync(join(root, 'tools/encyclopedia/build.mjs'), 'utf8');
-    assert.match(build, /nudgery_3: 'New in the remake:/);
+    assert.match(build, /nudgery_3: 'New in Groddle:/);
     const inv = json('tools/inventory/overrides.json');
     assert.equal(inv['skill:nudgery_3'].status, 'reimagined');
     assert.equal(inv['skill:nudgery_3'].register, 'nudgery-3-steward');

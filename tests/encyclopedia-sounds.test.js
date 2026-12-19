@@ -80,7 +80,7 @@ describe('encyclopedia: music and sounds', { skip: built ? false : 'run node too
 
   it('counts the same on the index, the home card, the search and the Still missing page', { skip: skipWithoutInventory }, () => {
     const index = read('encyclopedia/sounds/index.html');
-    const fromOriginal = rows.filter((r) => !/^New in the remake$/.test(r.g));
+    const fromOriginal = rows.filter((r) => !/^New in Groddle$/.test(r.g));
     const original = fromOriginal.filter((r) => r.st === 'snd_original').length;
     const score = /<strong>([\d,]+)<\/strong> of ([\d,]+) sounds and tunes from the original game play Tiny Speck’s own recording\./.exec(index);
     assert.ok(score, 'the headline');
@@ -110,7 +110,7 @@ describe('encyclopedia: music and sounds', { skip: built ? false : 'run node too
     }
     assert.ok(html.includes('<a href="mailto:hello@groddleafternoon.com">hello@groddleafternoon.com</a>'));
     assert.ok(html.includes('<a href="../../../contribute/">Contribute</a>'));
-    // A sound new in the remake is never missing: the original had none.
+    // A sound new in Groddle is never missing: the original had none.
     for (const [key, row] of Object.entries(keys)) if (row.category === 'remake') assert.ok(!listed.has(key.toLowerCase()), key);
   });
 

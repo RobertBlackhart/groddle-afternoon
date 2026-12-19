@@ -19,12 +19,12 @@ test("the game's own quests are exactly the Encyclopedia's REMAKE_QUESTS, added 
   assert.deepEqual(Object.keys(withRemakeQuests(base)).filter((id) => !(id in base)).sort(), game);
 });
 
-test('each has its page, marked new in the remake, that says how to get it', () => {
+test('each has its page, marked new in Groddle, that says how to get it', () => {
   for (const id of Object.keys(REMAKE_QUESTS)) {
     const file = join(pub, 'encyclopedia', 'quests', id, 'index.html');
     assert.ok(existsSync(file), `${id} has a page`);
     const html = readFileSync(file, 'utf8');
-    assert.match(html, /New in the remake/, `${id} is marked new in the remake`);
+    assert.match(html, /New in Groddle/, `${id} is marked new in Groddle`);
     assert.doesNotMatch(html, /The game offers it as you play\./, `${id} names who offers it`);
   }
 });

@@ -115,7 +115,7 @@ describe('blank stubs', () => {
     assert.match(read('encyclopedia/recipes/index.html'), new RegExp(`Between them they make ${recipeCount.toLocaleString('en-US')} recipes\\.`));
     // Items: the home card, the catalog page, its data and the search all count the same items.
     // A folded variant's folder only forwards to its thing's page (#505).
-    // #912: the items made for Groddle have pages and search rows of their own (New in the remake), listed on
+    // #912: the items made for Groddle have pages and search rows of their own (New in Groddle), listed on
     // their own page, not in the catalog of Tiny Speck's items (tests/encyclopedia-new-items-912.test.js).
     const newRows = search.entries.filter((x) => x.s === 'items' && x.st === 'new_remake');
     const newIds = new Set(newRows.map((x) => x.id));

@@ -1,6 +1,6 @@
 /**
  * #912 (Austin 2026-12-02, idea I341): items made for Groddle get encyclopedia pages of their own,
- * tagged "New in the remake", and a list page; Tiny Speck's item one is drawn from links to it
+ * tagged "New in Groddle", and a list page; Tiny Speck's item one is drawn from links to it
  * (the Cornucopia of Crops to Pot's Cornucopia). Which items comes from the inventions register's
  * kept entries (tools/inventions/inventions.json `items`), their words from the game
  * (tools/encyclopedia/new-items.mjs); tools/catalog/build.mjs writes the pages.
@@ -18,14 +18,14 @@ const GSJS = join(spike, '..', 'glitch-GameServerJS');
 const made = await loadNewItems(spike, { isGsjsItem: (id) => existsSync(join(GSJS, 'items', `${id}.js`)) });
 const register = JSON.parse(readFileSync(join(spike, 'tools', 'inventions', 'inventions.json'), 'utf8'));
 
-describe('#912 New in the remake', () => {
+describe('#912 New in Groddle', () => {
   it('has a page for each item made for Groddle, the Pot Luck Day ones among them', () => {
     const ids = made.map((n) => n.id);
     for (const id of ['rooster_plume', 'turkey_tailfan', 'fancy_feather', 'harvest_stuffing', 'pots_cornucopia']) assert.ok(ids.includes(id), id);
     for (const n of made) {
       const html = page(n.id);
       assert.ok(html, `${n.id} has a page`);
-      assert.match(html, new RegExp(`<span class="pill st-${NEW_STATUS}"[^>]*>New in the remake</span>`), `${n.id} is tagged`);
+      assert.match(html, new RegExp(`<span class="pill st-${NEW_STATUS}"[^>]*>New in Groddle</span>`), `${n.id} is tagged`);
       assert.ok(html.includes(`<h1>${n.name.replace(/&/g, '&amp;')}</h1>`), `${n.id} is named ${n.name}`);
       assert.match(html, /<h3>How to get it<\/h3>/, `${n.id} says how to get it`);
     }

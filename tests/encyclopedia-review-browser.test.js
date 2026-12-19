@@ -135,7 +135,7 @@ describe('encyclopedia review: what the browser shows', { skip: !chromium && 'no
   };
 
   // One page for each pill's tone: in the remake, never finished, multiplayer, retired, staff only, not yet,
-  // lost, the sounds' statuses, a staff gift, new in the remake, rebuilt.
+  // lost, the sounds' statuses, a staff gift, new in Groddle, rebuilt.
   const PILL_PAGES = ['items/apple', 'achievements/highest_of_the_hi_skippers', 'achievements/a1_comrade', 'items/bag_cabinet_barrel', 'items/admin_widget',
     'achievements/covered_in_epic_win', 'feats/makeup_feat_1', 'sounds/forest_ambient1', 'sounds/activate_game_teleporter', 'sounds/cancel_dispatcher',
     'sounds/abandonded_apartments2', 'sounds/craftybot_idle_1', 'items/dusty_stick', 'items/bag_trophycase_made', 'people/npc_esquibeth_playback'].map((p) => `/encyclopedia/${p}/`);

@@ -1942,7 +1942,7 @@
   "lines": [
    "Read it to see what is written on it. Pin it to a Notice Board, or put it in a Fortune Cookie.",
    "Street projects named Draft and Focus, and the Jethimadh Tower base, ask for Notes.",
-   "New in the remake: once you know Penpersonship, copy a note you can read onto a sheet of Paper with a working Quill. The copy keeps its first writer, and the note stays where it was for others to find."
+   "New in Groddle: once you know Penpersonship, copy a note you can read onto a sheet of Paper with a working Quill. The copy keeps its first writer, and the note stays where it was for others to find."
   ],
   "evidence": [
    "public/js/features/street-furniture-feature.js:1579-1596 packVerbs Read",

@@ -55,7 +55,7 @@ export const SOUND_GROUPS = [
   { key: 'machine', label: 'Machines and making', blurb: 'Machines, cooking and making things.' },
   { key: 'quest', label: 'Quests, games and puzzles', blurb: 'Quests, races, puzzles, rooms and events.' },
   { key: 'voice', label: 'Voices', blurb: 'Spoken lines.' },
-  { key: 'remake', label: 'New in the remake', blurb: 'Moments the remake added a sound to. The original had no sound here, so nothing is missing.' },
+  { key: 'remake', label: 'New in Groddle', blurb: 'Moments the remake added a sound to. The original had no sound here, so nothing is missing.' },
 ];
 const GROUP_OF_CATEGORY = {
   ui: 'world', travel: 'world', item: 'world', reward: 'world', quoin: 'world', downloads: 'world',

@@ -4,7 +4,7 @@
  *  - the loading card's tip on the treehouse streets (while you hold no copy) shows the paper's picture before
  *    the words (features/gazette-feature.js loadingCardTip -> { text, icon }; js/screen-fx.js cardTip and the
  *    card's [data-st-tip-ic]); a tip without a picture stays plain;
- *  - the Groddle Gazette has its own Encyclopedia page, New in the remake (tools/inventions/inventions.json
+ *  - the Groddle Gazette has its own Encyclopedia page, New in Groddle (tools/inventions/inventions.json
  *    treehouse-gazette `items`, tools/encyclopedia/new-items.mjs, tools/catalog/build.mjs newItemPage), with
  *    Tiny Speck's note_hint picture it wears, where to find it, what it is for and Recycle;
  *  - the "How do I get a treehouse?" guide links it, and the Encyclopedia search finds it by "gazette" and
@@ -129,10 +129,10 @@ describe('#I382 the Groddle Gazette in the Encyclopedia', () => {
   const page = read(`encyclopedia/items/${GAZETTE_CLASS}/index.html`);
   const words = page.replace(/<[^>]+>/g, ' ').replace(/&#39;|&rsquo;/g, '’').replace(/\s+/g, ' ');
 
-  it('has its own item page, New in the remake, with the paper\'s picture', () => {
+  it('has its own item page, New in Groddle, with the paper\'s picture', () => {
     assert.ok(page, 'encyclopedia/items/groddle_gazette/ is built');
     assert.ok(page.includes(`<h1>${GAZETTE_ITEM.label}</h1>`));
-    assert.match(page, /<span class="pill st-new_remake"[^>]*>New in the remake<\/span>/);
+    assert.match(page, /<span class="pill st-new_remake"[^>]*>New in Groddle<\/span>/);
     assert.match(page, /<img [^>]*class="cat-hero-icon"[^>]*>/);
     assert.match(page.match(/<img [^>]*class="cat-hero-icon"[^>]*>/)[0], /assets\/sprites\/icons\/note_hint(@3x)?\.webp/, 'the hero is note_hint\'s art');
     assert.ok(page.includes('Tiny Speck’s game never had it.'), 'marked plainly as the remake\'s');

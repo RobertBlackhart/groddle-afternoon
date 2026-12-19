@@ -978,8 +978,8 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
   for (const [id, to] of folds) if (inCatalog.has(to)) files[`${OUT}/${id}/index.html`] = foldedPage(all.get(id), all.get(to));
   // #912: items made for Groddle (tools/encyclopedia/new-items.mjs), each a page and the list of them.
   for (const n of newItems) {
-    if (all.has(n.id) || inventory.has(n.id)) problems.push(`${n.id}: a New in the remake item that Tiny Speck's game has`);
-    if (!n.sold.length && !n.recipe && !n.quest && !n.how && !n.sources.length) problems.push(`${n.id}: New in the remake, but nothing says how to get it (tools/encyclopedia/new-items.mjs)`);
+    if (all.has(n.id) || inventory.has(n.id)) problems.push(`${n.id}: a New in Groddle item that Tiny Speck's game has`);
+    if (!n.sold.length && !n.recipe && !n.quest && !n.how && !n.sources.length) problems.push(`${n.id}: New in Groddle, but nothing says how to get it (tools/encyclopedia/new-items.mjs)`);
     files[`${OUT}/${n.id}/index.html`] = newItemPage(n, { inCatalog, names, ency, newItems, costs, remake });
   }
   files[`${OUT}/${NEW_LIST_DIR}/index.html`] = newListPage(newItems);
@@ -1162,7 +1162,7 @@ function indexPage(data, vendorIcons = {}, newCount = 0) {
         s.staff_gift ? `${fmt(s.staff_gift)} ${s.staff_gift === 1 ? 'was a gift' : 'were gifts'} the staff handed out` : '',
         s.lost ? `${fmt(s.lost)} ${s.lost === 1 ? 'is' : 'are'} lost` : '',
       ].filter(Boolean))}.</p>
-${newCount ? `      <p class="cat-score ency-more">New in the remake: <a href="${NEW_LIST_DIR}/">${fmt(newCount)} items made for Groddle</a> that Tiny Speck’s game never had.</p>\n` : ''}      <p class="cat-score ency-more">Stuck on a quest? The rest of the <a href="../">Groddle Encyclopedia</a> has every quest step by step, the animals and people, skills, places and achievements, linked to these items.</p>
+${newCount ? `      <p class="cat-score ency-more">New in Groddle: <a href="${NEW_LIST_DIR}/">${fmt(newCount)} items</a> that Tiny Speck’s game never had.</p>\n` : ''}      <p class="cat-score ency-more">Stuck on a quest? The rest of the <a href="../">Groddle Encyclopedia</a> has every quest step by step, the animals and people, skills, places and achievements, linked to these items.</p>
       <p class="cat-note">${fmt(c.excluded)} more files in the item folder are not items at all (the game’s own lists, shared code, test items, spawners and markers) and are left out.</p>
     </div>
   </header>
@@ -1475,7 +1475,7 @@ ${vendorCards.length ? `          <h4 class="cat-sub-h">Sold by</h4>\n          
     achTiles.length ? `<h3>Achievements</h3>\n        ${P.tiles(achTiles)}` : '',
     soundTiles.length ? `<h3>Sounds</h3>\n        ${P.tiles(soundTiles)}` : '',
     // #912: an item made for Groddle that is drawn from this one (new-items.mjs basedOn).
-    ctx.madeFrom?.length ? `<h3>New in the remake</h3>\n        <p class="ency-lead-small">Made for Groddle from this one.</p>\n        ${P.tiles(ctx.madeFrom.map((n) => newTile(P, n, 'new in the remake')))}` : '',
+    ctx.madeFrom?.length ? `<h3>New in Groddle</h3>\n        <p class="ency-lead-small">Made for Groddle from this one.</p>\n        ${P.tiles(ctx.madeFrom.map((n) => newTile(P, n, 'new in Groddle')))}` : '',
   ].filter(Boolean).join('\n        ');
 
   const holidays = holidaysOfItem(it.id);
@@ -1574,7 +1574,7 @@ ${verbs.map((v) => verbRow(v.name, foodEatTooltip(v.id, foodEnergy) || fillToolt
   });
 }
 
-/* -- New in the remake (#912) ------------------------------ */
+/* -- New in Groddle (#912) ------------------------------ */
 
 /** A tile for an item made for Groddle, linking its page (P: makeParts of the page). */
 /** An item made for Groddle's picture: its def's own (another item's art, as the Groddle Gazette wears note_hint's), or its class's icon. */
@@ -1585,7 +1585,7 @@ function newTile(P, n, sub = '') {
 }
 
 /** What says the item is ours, on its page and the list. */
-const NEW_TEXT = 'New in the remake: made for Groddle. Tiny Speck’s game never had it.';
+const NEW_TEXT = 'New in Groddle: Tiny Speck’s game never had it.';
 
 /** One item made for Groddle: its words from the game, how to get it, and what it is drawn from. */
 function newItemPage(n, ctx) {
@@ -1652,7 +1652,7 @@ function newItemPage(n, ctx) {
   <header class="masthead note-head cat-item-head">
     <div class="wrap">
       <div class="ency-entry-top">
-      <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">Items</a> · <a href="../${NEW_LIST_DIR}/">New in the remake</a></p>
+      <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">Items</a> · <a href="../${NEW_LIST_DIR}/">New in Groddle</a></p>
       ${entrySearch('../../')}
       </div>
       <div class="cat-hero">
@@ -1699,12 +1699,12 @@ ${vendorCards.length ? `          ${P.vendors(vendorCards)}\n` : ''}${recipe ? `
           ${prev ? `<a class="note-pager-older" href="../${esc(prev.id)}/" rel="prev"><span>Previous${sep(':')}</span> ${esc(prev.name)}</a>` : '<span></span>'}
           ${next ? `<a class="note-pager-newer" href="../${esc(next.id)}/" rel="next"><span>Next${sep(':')}</span> ${esc(next.name)}</a>` : '<span></span>'}
         </div>
-        <p class="note-all"><a href="../${NEW_LIST_DIR}/">All ${fmt(ctx.newItems.length)} items new in the remake</a> · <a href="../">Every item</a> · <a href="../../">Search the encyclopedia</a></p>
+        <p class="note-all"><a href="../${NEW_LIST_DIR}/">All ${fmt(ctx.newItems.length)} items new in Groddle</a> · <a href="../">Every item</a> · <a href="../../">Search the encyclopedia</a></p>
       </div>
     </nav>
   </main>
 `;
-  return shell({ p, title: `${n.name} · Groddle Encyclopedia`, description: `${n.desc ? `${n.desc.slice(0, 150)} ` : ''}New in the remake.`.trim(), body });
+  return shell({ p, title: `${n.name} · Groddle Encyclopedia`, description: `${n.desc ? `${n.desc.slice(0, 150)} ` : ''}New in Groddle.`.trim(), body });
 }
 
 /** The list of items made for Groddle. */
@@ -1714,8 +1714,8 @@ function newListPage(list) {
   const body = `
   <header class="masthead note-head cat-head">
     <div class="wrap">
-      <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">Items</a> · New in the remake</p>
-      <h1>New in the remake</h1>
+      <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">Items</a> · New in Groddle</p>
+      <h1>New in Groddle</h1>
       <p class="lead">Items made for Groddle Afternoon that Tiny Speck’s game never had: ${fmt(list.length)} so far.</p>
       <p class="cat-score ency-more">Everything else in the <a href="../">item catalog</a> is from Tiny Speck’s own game code.</p>
     </div>
@@ -1727,7 +1727,7 @@ function newListPage(list) {
     </div>
   </main>
 `;
-  return shell({ p, title: 'New in the remake · Groddle Encyclopedia', description: `Items made for Groddle Afternoon that Tiny Speck's Glitch never had: ${fmt(list.length)} so far.`, body });
+  return shell({ p, title: 'New in Groddle · Groddle Encyclopedia', description: `Items made for Groddle Afternoon that Tiny Speck's Glitch never had: ${fmt(list.length)} so far.`, body });
 }
 
 /**

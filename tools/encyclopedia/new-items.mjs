@@ -1,6 +1,6 @@
 /**
  * #912 (Austin 2026-12-02, idea I341): items made for Groddle, which Tiny Speck's game never had,
- * get encyclopedia pages of their own with a "New in the remake" tag, and a list page. Which items:
+ * get encyclopedia pages of their own with a "New in Groddle" tag, and a list page. Which items:
  * every kept entry of the inventions register (tools/inventions/inventions.json, status kept)
  * that names `items`. Each row points into the game for the item's words and numbers:
  *

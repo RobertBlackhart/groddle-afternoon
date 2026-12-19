@@ -142,7 +142,7 @@ export function unshippedChip(u) {
 /**
  * Quests made for Groddle (not in Tiny Speck's GSJS or inventory.sqlite), each with its page: Keep It Fresh
  * (#1329), Tunes for Crabs and Back to Gentle Island (G1245), and the Crafty Bot's two (Austin 2026-12-19,
- * Explainer dec-19-crafty-bot-polish call 3). All are new in the remake (#912's label). `gave` says who offers
+ * Explainer dec-19-crafty-bot-polish call 3). All are new in Groddle (#912's label). `gave` says who offers
  * one whose quest has no offer trigger the page can read (linkWords keys).
  */
 export const REMAKE_QUESTS = Object.freeze({

@@ -122,9 +122,9 @@ const remakeWords = (e) => ((e.section === 'people' || e.section === 'animals') 
  * names each: tools/inventions/inventions.json). I202: Copy on a note (note-copy).
  */
 const SKILL_REMAKE_EXTRA = {
-  penmanship_1: 'New in the remake: with Penpersonship, a working Quill and a sheet of Paper you can copy a note you find, on a street, on the ground, on a Notice Board or in your pack. The copy keeps its first writer, and the note stays where it was for others to find.',
-  nudgery_2: 'New in the remake: in Decorate and Cultivate, a placement grid (Shift+G, in three sizes), guides that show when a piece lines up with another and snap it there (hold Alt to place freely), the arrow keys or a nudge pad to move the piece you picked a pixel at a time, and swapping two pieces of the same kind by dropping one on the other, even in a full yard. Where things may go never changes. Undo, redo and the position readout are for everyone.',
-  nudgery_3: 'New in the remake: after the Steward’s Qualification, filled in and signed at a Bureaucratic Hall, you may arrange your group hall’s rooms as a member even when the group does not let you decorate: move, flip and tilt what is there, never place or pick up. In Decorate, Shift-click pieces or drag a box on empty floor to pick several, then move them together, line them up or space them evenly with one click; tilt small decorations a few degrees; and keep up to three layouts of a room to switch between. Where things may go never changes.',
+  penmanship_1: 'New in Groddle: with Penpersonship, a working Quill and a sheet of Paper you can copy a note you find, on a street, on the ground, on a Notice Board or in your pack. The copy keeps its first writer, and the note stays where it was for others to find.',
+  nudgery_2: 'New in Groddle: in Decorate and Cultivate, a placement grid (Shift+G, in three sizes), guides that show when a piece lines up with another and snap it there (hold Alt to place freely), the arrow keys or a nudge pad to move the piece you picked a pixel at a time, and swapping two pieces of the same kind by dropping one on the other, even in a full yard. Where things may go never changes. Undo, redo and the position readout are for everyone.',
+  nudgery_3: 'New in Groddle: after the Steward’s Qualification, filled in and signed at a Bureaucratic Hall, you may arrange your group hall’s rooms as a member even when the group does not let you decorate: move, flip and tilt what is there, never place or pick up. In Decorate, Shift-click pieces or drag a box on empty floor to pick several, then move them together, line them up or space them evenly with one click; tilt small decorations a few degrees; and keep up to three layouts of a room to switch between. Where things may go never changes.',
 };
 
 /** The remake's reasons a quest is not solo (quests.json soloReason), in our words. */
@@ -966,9 +966,9 @@ function soundPage(e, P, { info, d }) {
   // One stand-in by name; a set of them (a music set the remake picks one of) as the players below.
   const standins = s.standins.length === 1 ? standinWords(s.standins[0], P, info) : 'one of these recordings';
   const NOW = {
-    snd_original: s.remakeOnly ? 'New in the remake, it plays one of Tiny Speck’s own recordings.' : 'The remake plays Tiny Speck’s own recording.',
-    snd_standin: s.remakeOnly ? `New in the remake, it borrows ${standins}.` : `The original recording is still missing, so the remake plays ${standins} in its place.`,
-    snd_synth: s.remakeOnly ? 'New in the remake: a short tone the remake makes itself.' : 'The original recording is still missing, so the remake plays a short tone it makes itself.',
+    snd_original: s.remakeOnly ? 'New in Groddle, it plays one of Tiny Speck’s own recordings.' : 'The remake plays Tiny Speck’s own recording.',
+    snd_standin: s.remakeOnly ? `New in Groddle, it borrows ${standins}.` : `The original recording is still missing, so the remake plays ${standins} in its place.`,
+    snd_synth: s.remakeOnly ? 'New in Groddle: a short tone the remake makes itself.' : 'The original recording is still missing, so the remake plays a short tone it makes itself.',
     snd_silent: s.dead ? 'Silent, as in the original: Tiny Speck’s final game no longer played this sound.' : 'Silent, as in the original: the street is meant to be quiet.',
     snd_missing: 'Nothing plays yet: the original recording is still missing, and the remake has no stand-in for it.',
   };
@@ -978,7 +978,7 @@ function soundPage(e, P, { info, d }) {
   const orig = [];
   if (s.moment) orig.push(`<p class="cat-desc">${esc(stop(s.moment))}</p>`);
   if (s.themeWords.length) orig.push(`<p>Part of the ${andList(s.themeWords.map(esc))} music.</p>`);
-  if (s.remakeOnly) orig.push('<p>The original game had no sound here. This one is new in the remake, so nothing is missing.</p>');
+  if (s.remakeOnly) orig.push('<p>The original game had no sound here. This one is new in Groddle, so nothing is missing.</p>');
   else if (s.original) {
     const from = s.original.from ? `, from ${esc(s.original.from)}${s.original.bestFit ? ', the closest match by name' : ''}` : '';
     orig.push(`<p>The original recording: ${s.original.name ? `<strong>${esc(s.original.name)}</strong>` : 'Tiny Speck’s own'}${from}.</p>`);
@@ -1018,7 +1018,7 @@ ${band('where-h', 'Where it plays', whereBody)}
   </main>`;
 }
 
-/** The section's counts, from the entries: the sounds of the original by status, and those new in the remake. */
+/** The section's counts, from the entries: the sounds of the original by status, and those new in Groddle. */
 export function soundCounts(list) {
   const orig = list.filter((e) => !e.sound.remakeOnly);
   const miss = orig.filter(stillMissing);
@@ -1064,7 +1064,7 @@ function soundsIndex(sec, list, info, nameOf) {
       <h1>${esc(sec.label)}</h1>
       <p class="lead">Every tune and sound Tiny Speck’s game played, what the remake plays for it today, and where it plays. If you are here to help, the <a href="${STILL_MISSING}/">Still missing</a> list shows what we are still looking for.</p>
       <p class="cat-score"><strong>${fmt(c.original)}</strong> of ${fmt(c.total)} sounds and tunes from the original game play Tiny Speck’s own recording.</p>
-      <p class="cat-note">${fmt(c.still)} are still missing their recording: ${stillWords(c)}. ${c.back ? `${plural(c.back, 'has', 'have')} its recording back but ${c.back === 1 ? 'plays' : 'play'} another for now. ` : ''}${plural(c.silent, 'is', 'are')} silent, as in the original. ${plural(c.remake, 'more is', 'more are')} new in the remake.</p>
+      <p class="cat-note">${fmt(c.still)} are still missing their recording: ${stillWords(c)}. ${c.back ? `${plural(c.back, 'has', 'have')} its recording back but ${c.back === 1 ? 'plays' : 'play'} another for now. ` : ''}${plural(c.silent, 'is', 'are')} silent, as in the original. ${plural(c.remake, 'more is', 'more are')} new in Groddle.</p>
       <ul class="snd-status" role="group" aria-label="Status">${chips}</ul>
     </div>
   </header>
