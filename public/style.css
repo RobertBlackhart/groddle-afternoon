@@ -4032,12 +4032,20 @@ button.play-context-head:focus-visible {
 }
 
 /* Character builder */
+/* #1582 (The Catface; Austin 2026-12-19): a wide card, so the parts tabs, the search, a page of
+   tiles, its arrows and the colour row all show at once. It was 560 x 640 with a scrolling pane
+   (340 tall) inside the scrolling card, so the arrows and colours sat below the fold. One height
+   for every tab, so the card never moves as the tabs change. */
 .avatar-panel .avatar-card {
-  max-width: min(560px, 96vw);
+  box-sizing: border-box;
+  width: min(840px, calc(100vw - 24px));
+  max-width: none;
+  height: min(calc(100% - 16px), 780px);
+  max-height: calc(100% - 16px);
 }
 .avatar-builder-layout {
   display: grid;
-  grid-template-columns: 180px 1fr;
+  grid-template-columns: 200px minmax(0, 1fr);
   gap: var(--sp-8);
   align-items: start;
 }
@@ -4064,7 +4072,7 @@ button.play-context-head:focus-visible {
   flex-direction: column;
   align-items: center;
   gap: var(--sp-3);
-  max-width: 180px;
+  max-width: 200px;
 }
 /* Looks / Starter / Costumes: one group of chips at a time. */
 .avatar-preset-groups {
@@ -4178,8 +4186,9 @@ button.play-context-head:focus-visible {
 }
 .avatar-swatches[data-mode="parts"] {
   display: block;
-  max-height: min(340px, 52vh);
-  overflow-y: auto;
+  /* #1582: no scroll of its own (the card scrolls when the window is short); tiles go six across
+     when the pane is wide (below), and the rows, arrows and colour row keep their room. */
+  container-type: inline-size;
 }
 .avatar-section-title {
   font-size: var(--fs-xs);
@@ -4242,6 +4251,20 @@ button.play-context-head:focus-visible {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--sp-3);
 }
+/* #1582: six across, two down in a wide pane (the twelve a page, as Classic lays them out). */
+@container (min-width: 420px) {
+  .avatar-tile-row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+/* #1582: a short page (the last one, a search) keeps a full page's height, and a list of one page
+   keeps the arrows' room, so the colour row under them never moves. */
+[data-ui="modern"] #avatar-swatches .avatar-tile-row {
+  align-content: start;
+  min-height: calc((100cqw - 3 * var(--sp-3)) / 4 * 3 + 2 * var(--sp-3));
+}
+@container (min-width: 420px) {
+  [data-ui="modern"] #avatar-swatches .avatar-tile-row { min-height: calc((100cqw - 5 * var(--sp-3)) / 3 + var(--sp-3)); }
+}
+[data-ui="modern"] #avatar-swatches .avatar-pager[hidden] { display: flex; visibility: hidden; }
 .avatar-style-chip.avatar-tile {
   position: relative;
   display: grid;
@@ -4327,6 +4350,26 @@ button.play-context-head:focus-visible {
   margin-top: var(--sp-3);
 }
 .avatar-swatch-small { border-radius: var(--radius-sm); border-width: 1px; }
+/* #1582: the worn article's colours, one row under the arrows that is always there (game.js
+   renderStyleChips): "Only one colour" holds its place, so nothing jumps from style to style. */
+.avatar-colourways {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-height: 28px;
+  margin-top: var(--sp-3);
+}
+.avatar-colourways .avatar-palette { flex: 1 1 auto; min-width: 0; margin-top: 0; }
+.avatar-colourways-label {
+  flex: none;
+  color: var(--c-sand-44);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.avatar-colourways-none { color: var(--text-muted); font-size: var(--fs-xs); }
+.avatar-hat-note[data-off] { visibility: hidden; }
 .avatar-note {
   font-size: var(--fs-xs);
   margin: 0.3rem 0 0;
@@ -4346,7 +4389,9 @@ button.play-context-head:focus-visible {
 }
 .avatar-starter-row {
   display: grid;
-  grid-template-columns: 1fr auto auto auto;
+  /* #1582 review: the arrows sit by their names, not across a wide pane. */
+  grid-template-columns: minmax(8.5em, max-content) auto auto auto;
+  justify-content: start;
   align-items: center;
   gap: 0.3rem;
   padding: var(--sp-1) 0;
@@ -4440,7 +4485,7 @@ button.play-context-head:focus-visible {
   background: var(--surface-card);
 }
 .avatar-panel:not([data-tab="face"]) .avatar-dims { display: none; }
-.avatar-dims-part { display: flex; flex-direction: column-reverse; gap: var(--sp-1); }
+.avatar-dims-part { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--sp-1); }
 .avatar-dims-name { font-size: var(--fs-xs); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--c-sand-44); }
 .avatar-dims-sliders { display: flex; flex-direction: column; gap: var(--sp-1); }
 .avatar-dim { display: grid; grid-template-columns: 3.4em 1fr; align-items: center; gap: var(--sp-2); font-size: var(--fs-xs); font-weight: 700; color: var(--text); }

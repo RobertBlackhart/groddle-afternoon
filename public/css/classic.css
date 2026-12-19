@@ -3394,6 +3394,9 @@
 :root[data-ui="classic"] #avatar-panel .avatar-swatch { border: 1px solid var(--c-classic-panel); border-radius: 3px; box-shadow: 0 0 0 1px var(--c-classic-title-rule); transform: none; }
 :root[data-ui="classic"] #avatar-panel .avatar-swatch.active { border-color: var(--c-classic-panel); box-shadow: 0 0 0 2px var(--c-classic-contact-hover); }
 :root[data-ui="classic"] #avatar-panel .avatar-note { color: var(--c-classic-offline); opacity: 1; }
+/* #1582: the colour row under the arrows (game.js renderStyleChips), named as the section titles are. */
+:root[data-ui="classic"] #avatar-panel .avatar-colourways-label { color: var(--c-classic-tab-off); font: 800 var(--fs-classic-count)/var(--lh-normal) var(--font-classic-title); letter-spacing: 0.04em; }
+:root[data-ui="classic"] #avatar-panel .avatar-colourways-none { color: var(--c-classic-offline); font: var(--fs-classic-count)/var(--lh-normal) var(--font-classic-body); }
 :root[data-ui="classic"] #avatar-panel .avatar-starter-label { color: var(--c-classic-text); }
 :root[data-ui="classic"] #avatar-panel .avatar-starter-arrow { border-color: var(--c-classic-btn-minor-border); background: var(--c-classic-panel); color: var(--c-classic-link); }
 :root[data-ui="classic"] #avatar-panel .avatar-starter-dot { border-color: var(--c-classic-btn-minor-border); background: var(--c-classic-panel); }

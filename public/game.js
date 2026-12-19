@@ -15789,6 +15789,13 @@ function askCloseAvatarPanel() {
   });
 }
 
+/**
+ * #1582 (Austin 2026-12-19): the header says where Save look keeps the look. Solo it is this
+ * browser's store; online it goes with the character's save on the player's account
+ * (js/character-builder.js saveAppearance, js/save-store.js), so "on this device" was wrong there.
+ */
+const AVATAR_PANEL_META = `Pick hair, face, clothes and colours from the original wardrobe. ${isSolo() ? 'Saved on this device.' : 'Saved with this character on your account.'}`;
+
 /** Builder tabs: Tiny Speck's starter picker, then the vector Glitch's parts. */
 const VECTOR_BUILDER_TABS = [['fresh', 'Start fresh'], ['hair', 'Hair'], ['face', 'Face'], ['skin', 'Skin'], ['top', 'Top'], ['coat', 'Coat'], ['bottom', 'Bottom'], ['shoes', 'Shoes'], ['hat', 'Hat']];
 /** Which article types each vector tab edits, with section titles. */
@@ -15836,7 +15843,7 @@ function renderAvatarBuilder() {
     tab.setAttribute('aria-selected', active ? 'true' : 'false');
   });
   const meta = document.querySelector('#avatar-panel .panel-meta');
-  if (meta) meta.textContent = 'Pick hair, face, clothes and colours from the original wardrobe. Saved on this device.';
+  if (meta) meta.textContent = AVATAR_PANEL_META;
   const panel = document.getElementById('avatar-panel');
   if (panel) panel.dataset.tab = avatarBuilderSlot;
   mountAvatarVanity();
@@ -15921,7 +15928,18 @@ function sectionTitle(text) {
   return h;
 }
 
+/**
+ * #1582: the pane is rebuilt on each pick; while it is half built the card is shorter, and a card
+ * scrolled down (a short window, a phone) would clamp and jump. Its scroll goes back as it was.
+ */
 function renderVectorControls(box) {
+  const card = box.closest?.('.avatar-card');
+  const cardTop = card ? card.scrollTop : 0;
+  renderVectorPane(box);
+  if (card && card.scrollTop !== cardTop) card.scrollTop = cardTop;
+}
+
+function renderVectorPane(box) {
   // Keep the list's scroll while picking within a tab; a new tab starts at the top.
   const keepScroll = box.dataset.tab === avatarBuilderSlot ? box.scrollTop : 0;
   const keepFocus = focusIn(box);
@@ -15943,7 +15961,8 @@ function renderVectorControls(box) {
     return;
   }
   if (tab === 'skin' || tab === 'hair') {
-    if (tab === 'hair') renderStyleChips(box, 'hair', 'Hair style');
+    // #1582 review: 'Hair', so its search reads "Search 46 hair styles" (it said "hair style styles").
+    if (tab === 'hair') renderStyleChips(box, 'hair', 'Hair');
     refocus(box, keepFocus);
     const slot = tab;
     box.appendChild(sectionTitle(tab === 'skin' ? 'Skin colour' : 'Hair colour'));
@@ -15998,6 +16017,8 @@ function renderVectorControls(box) {
   refocus(box, keepFocus);
 }
 
+/** #1582: the types whose colour row is always shown (clothes; face parts and hair have none of their own). */
+const COLOURWAY_TYPES = Object.freeze(['hat', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes']);
 /** Per article type, kept across re-renders: { q: search text, page, seen } (js/avatar-tiles.js pageFor). */
 const vectorChipState = new Map();
 /** The part shown in a tab of several (Face, Top, Bottom). */
@@ -16034,15 +16055,47 @@ function renderStyleChips(box, type, title, { titled = true } = {}) {
     draw: (canvas, name, cssPx) => avatarTileArt.request(canvas, tileJob(vector, type, name, current, catalog, Math.round(cssPx * dpr))),
   });
   const item = catalogItem(avatarCatalog, type, current);
-  if (type === 'hat' && item && vectorPartName('hair') !== 'none' && !avatarCatalog.hatHair?.[item.name]?.includes(vectorPartName('hair'))) {
+  // #1582: the colour row is always there for clothes (none, one colour or many), so a pick never
+  // moves what is under it; face parts have no colourways and keep none.
+  const clothes = COLOURWAY_TYPES.includes(type);
+  let colours = null;
+  if (clothes) {
+    colours = document.createElement('div');
+    colours.className = 'avatar-colourways';
+    colours.dataset.type = type;
+    colours.dataset.colours = String(item?.variants?.length || 0);
+    const label = document.createElement('span');
+    label.className = 'avatar-colourways-label';
+    label.id = `avatar-colourways-${type}`;
+    label.textContent = 'Colours';
+    colours.appendChild(label);
+    box.appendChild(colours);
+  }
+  if (type === 'hat') {
+    // Its line is kept while hidden, so the hats do not jump as it comes and goes.
+    const hides = Boolean(item && vectorPartName('hair') !== 'none' && !avatarCatalog.hatHair?.[item.name]?.includes(vectorPartName('hair')));
     const note = document.createElement('p');
-    note.className = 'avatar-note';
+    note.className = 'avatar-note avatar-hat-note';
     note.textContent = 'This hat hides your hair.';
+    if (!hides) {
+      note.dataset.off = '1';
+      note.setAttribute('aria-hidden', 'true');
+    }
     box.appendChild(note);
   }
-  if (!item?.variants || item.variants.length < 2) return;
+  if (!item?.variants || item.variants.length < 2) {
+    if (colours) {
+      const none = document.createElement('span');
+      none.className = 'avatar-colourways-none';
+      none.textContent = item ? 'Only one colour' : 'Nothing worn';
+      colours.appendChild(none);
+    }
+    return;
+  }
   const swatches = document.createElement('div');
   swatches.className = 'avatar-palette';
+  swatches.setAttribute('role', 'group');
+  swatches.setAttribute('aria-labelledby', `avatar-colourways-${type}`);
   const chosen = playerAppearance.vector?.variant?.[type] ?? (item.name === (avatarCatalog.defaultLook?.outfit?.[type]) ? avatarCatalog.defaultLook?.variant?.[type] ?? 0 : 0);
   const tinted = playerAppearance.vector?.tint?.[type] ?? (playerAppearance.vector?.variant?.[type] === undefined && item.name === avatarCatalog.defaultLook?.outfit?.[type] ? avatarCatalog.defaultLook?.tint?.[type] : null);
   // #611: each chip shows the colours that tell this article's colourways apart, not color_1 alone.
@@ -16053,6 +16106,8 @@ function renderStyleChips(box, type, title, { titled = true } = {}) {
     btn.className = 'avatar-swatch avatar-swatch-small';
     btn.style.background = swatchBackground(chips[i]);
     btn.setAttribute('aria-label', `${item.label} colourway ${i + 1}`);
+    btn.title = `Colour ${i + 1} of ${item.variants.length}`;
+    btn.setAttribute('aria-pressed', String(i === chosen && !tinted));
     if (i === chosen && !tinted) btn.classList.add('active');
     btn.addEventListener('click', () => setVectorFields((v) => {
       v.variant = v.variant || {};
@@ -16061,7 +16116,7 @@ function renderStyleChips(box, type, title, { titled = true } = {}) {
     }));
     swatches.appendChild(btn);
   });
-  box.appendChild(swatches);
+  (colours || box).appendChild(swatches);
 }
 
 // —— Builder preview ——
@@ -43608,6 +43663,19 @@ async function main() {
     if (!tab) return;
     avatarBuilderSlot = tab.dataset.slot || 'hair';
     renderAvatarBuilder();
+  });
+  // #1582 review (Austin 2026-12-19): the tabs are a tablist, so the arrows (and Home, End) step
+  // through them and show each, focus following.
+  document.getElementById('avatar-tabs')?.addEventListener('keydown', (e) => {
+    const tabs = [...document.querySelectorAll('#avatar-tabs .avatar-tab')];
+    const i = tabs.indexOf(e.target);
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (i < 0 || to === undefined) return;
+    e.preventDefault();
+    const tab = tabs[(to + tabs.length) % tabs.length];
+    avatarBuilderSlot = tab.dataset.slot || 'hair';
+    renderAvatarBuilder();
+    tab.focus();
   });
   syncMuteButton();
   document.getElementById('mute-btn')?.addEventListener('click', async () => {

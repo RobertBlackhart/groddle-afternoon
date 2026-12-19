@@ -472,21 +472,21 @@
             <h2>Character builder</h2>
             <button type="button" id="avatar-close" class="verb-menu-x" aria-label="Close">×</button>
           </div>
-          <p class="panel-meta">Pick colors for hair, skin, shirt, pants, and shoes. Saved on this device.</p>
+          <p class="panel-meta">Pick hair, face, clothes and colours from the original wardrobe.</p>
           <div class="avatar-builder-layout">
             <div class="avatar-preview-col">
               <canvas id="avatar-preview" width="172" height="248" aria-label="Avatar preview"></canvas>
               <div class="avatar-presets" id="avatar-presets"></div>
             </div>
             <div class="avatar-controls-col">
-              <div class="avatar-tabs" id="avatar-tabs" role="tablist">
+              <div class="avatar-tabs" id="avatar-tabs" role="tablist" aria-label="Parts">
                 <button type="button" class="avatar-tab active" data-slot="hair">Hair</button>
                 <button type="button" class="avatar-tab" data-slot="skin">Skin</button>
                 <button type="button" class="avatar-tab" data-slot="shirt">Shirt</button>
                 <button type="button" class="avatar-tab" data-slot="pants">Pants</button>
                 <button type="button" class="avatar-tab" data-slot="shoes">Shoes</button>
               </div>
-              <div class="avatar-swatches" id="avatar-swatches" role="listbox" aria-label="Colors"></div>
+              <div class="avatar-swatches" id="avatar-swatches" role="group" aria-label="Wardrobe"></div>
               <div class="avatar-actions">
                 <button type="button" class="btn-glitch-back" id="avatar-random">Random</button>
                 <button type="button" class="btn-glitch-back" id="avatar-reset">Reset</button>
