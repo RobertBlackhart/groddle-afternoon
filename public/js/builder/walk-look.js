@@ -56,7 +56,7 @@ export function pickWalkLook({ online = null, solo = null } = {}) {
 
 /**
  * Reads the look to walk in: the route through `look` (the editor's api.look), else the solo store
- * (js/save-store.js's browser store, loaded only then; `storage` is a test's stand-in). Never writes.
+ * (js/save-store.js's browser store, loaded only then; `storage` is a test's own store). Never writes.
  */
 export async function readWalkLook({ look = null, storage = null } = {}) {
   let online = null;
@@ -67,7 +67,7 @@ export async function readWalkLook({ look = null, storage = null } = {}) {
   if (!online || online.signedIn !== true) {
     try {
       if (storage) solo = storage.getItem?.(SOLO_LOOK_KEY) ?? null;
-      else solo = (await import('../save-store.js')).createBrowserSaveStore().get('appearance') ?? null;
+      else solo = (await import('../save-store.js?v=a4851e66')).createBrowserSaveStore().get('appearance') ?? null;
     } catch { solo = null; }
   }
   return pickWalkLook({ online, solo });

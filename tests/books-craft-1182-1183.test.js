@@ -27,9 +27,9 @@ import { bindToolInventory, copyTags, createToolConditionState, getToolCondition
 import { addItem, countItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { wholeStack } from '../public/js/whole-stack.js?v=48366484';
 import { libraryRows } from '../public/js/group-hall-books.js?v=9a19668b';
-import { hiresIconUrl } from '../public/js/icon-hires.js?v=39ba74be';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=feeeed7a';
-import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=0a4abd89';
+import { hiresIconUrl } from '../public/js/icon-hires.js?v=e0b6e49a';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=33841a4c';
+import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=8ca6c946';
 import { COVER_COLOURS, COVER_KEY, OUT, coverWeight, rgbToOklab } from '../tools/book-art/build.mjs';
 import { imageSize } from '../tools/image-size.mjs';
 import { FakeEl, fakePixi } from './fake-scene.js';

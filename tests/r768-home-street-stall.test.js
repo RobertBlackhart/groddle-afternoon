@@ -10,8 +10,8 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it, mock } from 'node:test';
 
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=17a46bd0';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=e73395ff';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=690039ab';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=9e850a5b';
 import { LOAD_TIMEOUT_MS, RETRY_WAITS_MS } from '../public/js/load-retry.js?v=477aa7a7';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

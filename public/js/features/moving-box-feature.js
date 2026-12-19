@@ -28,8 +28,8 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { INTERIOR } from '../home-decor.js?v=e0240fea';
 import { textureFromUrl } from '../textures.js?v=df50f621';
-import { standOnFeet } from '../sprite-feet.js?v=c22c813b';
-import { homesFeature } from './homes-feature.js?v=e73395ff';
+import { standOnFeet } from '../sprite-feet.js?v=416d3d3c';
+import { homesFeature } from './homes-feature.js?v=9e850a5b';
 import {
   MOVING_BOX,
   MOVING_BOX_CLASS,

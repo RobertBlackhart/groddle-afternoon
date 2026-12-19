@@ -111,9 +111,9 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=1ffe500a';
 import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=47d0f3c9';
 import { savedThrough, saveStore } from '../save-store.js?v=a4851e66';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=e73395ff';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=fac3346b';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=051f4213';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=9e850a5b';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=9ef90a95';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=46adf29b';
 import {
   BACK_YARD_STREET,
   LOCAL_ANIMAL_VERBS,
@@ -152,7 +152,7 @@ import { quoteTrantCare } from '../trant-care.js?v=885c8c50';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=a52ae3b9';
 import { singToVerbState } from '../animal-flattery.js?v=00eec4db';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=44225104';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=0e43f5e1';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
@@ -162,7 +162,7 @@ import {
   visitorNode,
   visitorRock,
 } from '../yard-stock-mp.js?v=a0c92701';
-import { standOnFeet } from '../sprite-feet.js?v=c22c813b';
+import { standOnFeet } from '../sprite-feet.js?v=416d3d3c';
 import { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY } from '../walk-surface.js?v=141122f4';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';
 import { askHome } from '../home-route.js?v=c847a705';

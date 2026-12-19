@@ -16,8 +16,8 @@ import { fileURLToPath } from 'node:url';
 
 import * as sitLie from '../public/js/sit-lie.js?v=1a7883c9';
 import { DECO_SEATS } from '../public/js/deco-seats.js?v=e0c4b37e';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=58e7a261';
-import { poseOf } from '../public/js/features/realtime-feature.js?v=81c222b4';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=52b91d47';
+import { poseOf } from '../public/js/features/realtime-feature.js?v=8e9d31a3';
 
 const { GROUND_POSE, GROUND_SEAT_ID, SEAT_CLASSES, SIT_LIE_TEXT, groundSeat, seatCommand, seatFor } = sitLie;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

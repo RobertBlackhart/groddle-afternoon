@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { START_CARD_SELECTOR, SCREEN_SELECTOR, WINDOW_SELECTOR, stackZ } from '../public/js/window-stack.js?v=f9167166';
-import { createPromptStack } from '../public/js/prompt-stack.js?v=b0da3b25';
+import { createPromptStack } from '../public/js/prompt-stack.js?v=2c1bd30c';
 import {
   _resetFamiliarDialog,
   familiarDialogFeature,

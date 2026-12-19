@@ -40,7 +40,7 @@ import {
 } from '../public/js/street-creatures.js?v=624ae602';
 import { actMessage, createStreetCopy, guanoPiles, idKind, reconcile, takeObjs } from '../public/js/street-objects.js?v=71232b57';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=c9956eff';
-import { FEATURES } from '../public/js/features/index.js?v=bd5dd60d';
+import { FEATURES } from '../public/js/features/index.js?v=3ca90f97';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=81cf01a3';
 import { creatureRequests, setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=058d1dc0';
@@ -285,7 +285,7 @@ describe('street animals: a Chicken\'s walk, turns and pauses (lane CHICKWALK)',
   });
 
   it('the art turns on the spot: the sprite is anchored under the bird (Chicken sheets are cut 27 px off centre)', async () => {
-    const { footOf } = await import('../public/js/sprite-feet.js?v=c22c813b');
+    const { footOf } = await import('../public/js/sprite-feet.js?v=416d3d3c');
     const cell = { width: 148, height: 110 };
     const walk = footOf('assets/sprites/npc_chicken__x1_walk_png_1354830385.webp', cell);
     // The bird's middle across the walk (G515 measured 101 of the 148 px cell; R12's builder 101.5).

@@ -2867,9 +2867,29 @@
   "deployed": "2026-12-18"
  },
  "git": {
-  "commits": 7152,
+  "commits": 7157,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "Space evenly says why it is off with fewer than three pieces picked"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "Party refreshments and the seed wait go through the shared stat and request rules"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "The roads of Ur loads keyed data, and the Light Switch icon gets its feet and @3x entries"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "Wardrobe pages show no art file or class names, in plain words instead"
+   },
    {
     "date": "2026-12-18",
     "kind": "fix",
@@ -2969,26 +2989,6 @@
     "date": "2026-12-18",
     "kind": "new",
     "text": "Picking a thing under Find's In your home offers the trip there, or points at it (#1529)"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "new",
-    "text": "Giant's Requests ask twice as much, and the window shows your 25% share (#1548)"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "fix",
-    "text": "Things on a front table draw on it, ladders grab at Glitch's reach, shrines warn before wasted favor (#1546, #1552)"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "fix",
-    "text": "The Tower elevator's floors window takes the arrow keys and Enter (#1544)"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "fix",
-    "text": "The Mystery Seed's menu waits for the server, so Enter can't repeat a tend (#1549)"
    }
   ]
  },

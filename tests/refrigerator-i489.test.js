@@ -52,7 +52,7 @@ import {
 import { takesNoSlot } from '../public/js/pack-slots.js?v=d2caba15';
 import { FRIDGE_FOOD_CLASSES } from '../public/js/pack-slots-data.js?v=378c801d';
 import { OWN_ONE_CLICK } from '../public/js/world-context-menu.js?v=6a9160cd';
-import { HIRES_ICONS } from '../public/js/icon-hires.js?v=39ba74be';
+import { HIRES_ICONS } from '../public/js/icon-hires.js?v=e0b6e49a';
 
 const ROOT = join(import.meta.dirname, '..');
 const PUB = join(ROOT, 'public');

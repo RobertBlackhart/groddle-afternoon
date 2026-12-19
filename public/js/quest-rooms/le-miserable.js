@@ -34,7 +34,7 @@
  */
 
 import { onLoaded } from '../textures.js?v=df50f621';
-import { standOnFeet } from '../sprite-feet.js?v=c22c813b';
+import { standOnFeet } from '../sprite-feet.js?v=416d3d3c';
 
 export const STREET = 'GIFM4BD43383DKV';
 const BOUNDS = { l: -2000, t: -1000 };

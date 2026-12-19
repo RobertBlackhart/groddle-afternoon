@@ -12,20 +12,20 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEAD_END_EXIT, DEAD_END_TEXT, deadEndExitSpot, floorAt, isDeadEndTsid, urReach } from '../public/js/dead-ends.js?v=98a834aa';
-import { DEAD_END_EXIT_CLASS, deadEndActive, deadEndsFeature as de } from '../public/js/features/dead-ends-feature.js?v=5fb1e9a5';
+import { DEAD_END_EXIT_CLASS, deadEndActive, deadEndsFeature as de } from '../public/js/features/dead-ends-feature.js?v=6a70547a';
 import { loadStreetIndexObject } from '../public/js/street-loader.js?v=058d1dc0';
 import { STRAY_FALLBACK_TSID, streetsReachingUr } from '../public/js/quest-instance.js?v=4b4a6ed7';
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { FIRST_SKILLS } from '../public/js/newxp.js?v=b4b98250';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../public/js/puzzle-triggers.js?v=7a6034de';
 import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=882e4b81';
-import { midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=8f34a796';
-import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=846198f0';
-import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=ca3eabd8';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=86cb212d';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=56580152';
-import { interrogationRoomFeature } from '../public/js/features/interrogation-room-feature.js?v=fd9e99bd';
-import { newxpFeature } from '../public/js/features/newxp-feature.js?v=6890544b';
+import { midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=b8e40e31';
+import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=e5fbfc7c';
+import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=e6662d85';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=45fb65e9';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=70b4f01e';
+import { interrogationRoomFeature } from '../public/js/features/interrogation-room-feature.js?v=fb4a3f94';
+import { newxpFeature } from '../public/js/features/newxp-feature.js?v=d0b698ea';
 import { Display, fakePixi } from './fake-scene.js';
 
 /** fake-scene's Pixi, with a texture source js/textures.js can wait on (the image never loads in Node). */

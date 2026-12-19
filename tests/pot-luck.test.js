@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { imageSize } from '../tools/image-size.mjs';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=1bbd9063';
-import { HIRES_ICONS } from '../public/js/icon-hires.js?v=39ba74be';
+import { HIRES_ICONS } from '../public/js/icon-hires.js?v=e0b6e49a';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
 import { SEASONS, SEASONAL_STOCK, SEASONAL_ITEMS, activeSeasons, calendarSeasons, daysLeft, parseSeasonDate, potLuckWindow, seasonalConversions, seasonalSources } from '../public/js/seasons.js?v=1ed39023';
 import {

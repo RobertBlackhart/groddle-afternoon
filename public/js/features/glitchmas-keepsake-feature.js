@@ -31,9 +31,9 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { anchorBottomCentre } from '../sprite-feet.js?v=c22c813b';
+import { anchorBottomCentre } from '../sprite-feet.js?v=416d3d3c';
 import { textureFromUrl } from '../textures.js?v=df50f621';
-import { homesFeature } from './homes-feature.js?v=e73395ff';
+import { homesFeature } from './homes-feature.js?v=9e850a5b';
 import { INTERIOR } from '../home-decor.js?v=e0240fea';
 import { isYardPiece } from '../home-campfire.js?v=b862b70d';
 import { markHomeLight } from '../home-night.js?v=021180d8';

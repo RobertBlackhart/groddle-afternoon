@@ -25,15 +25,15 @@ import {
   hallRoomDoors,
   hallVaultX,
   hallVaultY,
-} from '../public/js/group-hall-social.js?v=5246659e';
+} from '../public/js/group-hall-social.js?v=146b4e61';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { furnitureSize, restY } from '../public/js/home-decor.js?v=e0240fea';
-import { setHallDemo } from '../public/js/hall-demo.js?v=9100fb3a';
+import { setHallDemo } from '../public/js/hall-demo.js?v=18c80e16';
 import { setHallExtras } from '../public/js/hall-extras.js?v=8f2c68c2';
-import { DEMO_DECOR, groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=321328ad';
-import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=140701ad';
-import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=1de8cfa0';
+import { DEMO_DECOR, groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=84aab3ae';
+import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=add93706';
+import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=073c74b1';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const JOB = '692';

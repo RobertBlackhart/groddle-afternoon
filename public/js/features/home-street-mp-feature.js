@@ -70,17 +70,17 @@ import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=df50f621';
-import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=c1a30493';
-import { addQuarterArm } from './quarter-feature.js?v=33327222';
+import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=2f796276';
+import { addQuarterArm } from './quarter-feature.js?v=dac73ab6';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=5a352176';
 import { towerMark } from '../apartment-tower-look.js?v=c322be53';
 import { openNotePicker, openNoteView } from '../note-view.js?v=f3050ee1';
 import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=47d0f3c9';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=e73395ff';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=5c097b5f';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=9e850a5b';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=7728ac7b';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=811f4de9';
-import { projectApi } from './street-jobs-feature.js?v=8aa2fcf7';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=feeeed7a';
+import { projectApi } from './street-jobs-feature.js?v=93aa0fc9';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=33841a4c';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -120,7 +120,7 @@ import {
   signpostArms,
   signpostCandidates,
 } from '../home-street-mp.js?v=2856fa83';
-import { standOnFeet } from '../sprite-feet.js?v=c22c813b';
+import { standOnFeet } from '../sprite-feet.js?v=416d3d3c';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=c0ad0a82';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { drawEditPencil, EDIT_PENCIL } from '../edit-pencil.js?v=a981c202';
