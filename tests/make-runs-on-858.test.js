@@ -43,7 +43,7 @@ describe('#858: shutting Make never stops the job under way', () => {
   });
   it('Make opens again on the job, or on the result it finished with while shut', () => {
     const open = fnSrc('openMakePanel');
-    assert.match(open, /if \(!station && \(makingNow\(\) \|\| \(makeResultWhileShut && !tool\)\)\) \{/);
+    assert.match(open, /if \(!station && \(makingNow\(\) \|\| \(makeResultWhileShut && !tool && !searchQuery\)\)\) \{/);
     assert.match(fnSrc('finishMakeCraft'), /const shut = !isMakeOpen\(\);[\s\S]{0,160}makeResultWhileShut = shut;/);
   });
 });

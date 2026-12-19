@@ -47,7 +47,7 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=190bdb28';
 import { textureFromUrl } from '../textures.js?v=25650351';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
-import { projectApi } from './street-jobs-feature.js?v=0223445a';
+import { projectApi } from './street-jobs-feature.js?v=04c74a7a';
 import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=f3464855';
 import {
   ART_FIT_W,
@@ -394,8 +394,38 @@ function nameable(engine, sp) {
   // Its own picture is its hover area (no wider: the ornaments hang close, and the nearest should answer).
   sp.eventMode = 'static';
   sp.on('pointerover', () => showTag(engine, sp));
-  sp.on('pointerout', () => hideTag(engine, sp));
+  // A finger lifting leaves the sprite too: a tap's name keeps its moment (worldTap).
+  sp.on('pointerout', (e) => { if (e?.pointerType !== 'touch') hideTag(engine, sp); });
   sp.on('pointertap', () => showTag(engine, sp, 2500));
+}
+
+/** A finger's slack round an ornament, in screen px, when it lands on none (ours). */
+const TAP_SLACK = 8;
+
+/**
+ * The named ornament under a screen point (the renderer's px, as getBounds), else null. The one
+ * drawn on top answers (the top helpers' over the red ones); a red one with no name under the finger
+ * is the tree's (its menu). Off every ornament, the nearest named one within TAP_SLACK.
+ */
+function ornamentAt(x, y) {
+  if (!view) return null;
+  const order = [...(view.tops || [])].reverse().concat([...(view.ornaments || [])].reverse())
+    .filter((sp) => sp && !sp.destroyed && sp.worldVisible !== false && sp.visible);
+  let near = null;
+  let nearD = Infinity;
+  for (const sp of order) {
+    const b = sp.getBounds();
+    if (x >= b.x && x <= b.x + b.width && y >= b.y && y <= b.y + b.height) return sp._who ? sp : null;
+    if (!sp._who) continue;
+    const dx = Math.max(b.x - x, 0, x - (b.x + b.width));
+    const dy = Math.max(b.y - y, 0, y - (b.y + b.height));
+    const d = Math.hypot(dx, dy);
+    if (d <= TAP_SLACK && d < nearD) {
+      near = sp;
+      nearD = d;
+    }
+  }
+  return near;
 }
 
 /* -------------------------------------------------------------- the tree */
@@ -1258,6 +1288,19 @@ export const glitchmasTreeFeature = {
     if (view && onTreeStreet(engine)) tickCamera(engine);
     if (engine.started) tellStages(engine);
     if (panel && now % 1000 < dtMs + 1) renderPanel(engine);
+  },
+
+  /**
+   * game.js worldPress, before it picks the street's thing: a finger's tap on a named ornament shows
+   * whose it is for a moment and takes the tap (chat 12-19: on a phone the tree's menu opened over it).
+   * `tap` is { x, y } in the renderer's px and its pointerType; null leaves the tap to the street.
+   */
+  worldTap(tap, engine) {
+    if (tap?.pointerType !== 'touch' || !view) return null;
+    const sp = ornamentAt(Number(tap.x), Number(tap.y));
+    if (!sp) return null;
+    showTag(engine, sp, 2500);
+    return true;
   },
 
   /** calendar-feature: the Glitchmas row's line about the tree (null out of season). */

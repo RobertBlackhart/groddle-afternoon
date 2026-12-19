@@ -1244,10 +1244,14 @@ export function makePanelIcon(tool, inv, toolState = null, atStation = false) {
   const id = tool && TOOL_CATALOG[tool] ? tool : 'tinkertool';
   const found = atStation ? { owned: false } : firstWorkingTool(toolState, inv, toolOptions(id));
   const brokenSrc = found.owned && !found.tool ? brokenToolIcon(found.fallback) : null;
+  // #1600: a family tile (the Grinder's) wears the copy a make from it uses (recipeToolChosen, #1352):
+  // a Grand Ol' Grinder before a Grinder (dullite.js 124-133), its name and its picture.
+  const shown = TOOL_STAND_INS[id] && TOOL_CATALOG[found.tool || found.fallback] ? found.tool || found.fallback : id;
   return {
     tool: id,
-    src: brokenSrc || ITEM_CATALOG[id]?.icon || `assets/sprites/icons/${id}.webp`,
+    src: brokenSrc || ITEM_CATALOG[shown]?.icon || `assets/sprites/icons/${shown}.webp`,
     broken: Boolean(brokenSrc),
+    label: TOOL_CATALOG[shown]?.label || shown,
   };
 }
 

@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RECIPE_CATALOG, TOOL_CATALOG, canCraft, ensureMakingItems, listMakingTools, loadRecipeCatalogFromFile, makeCountLine, makeEmptyLine, makePanelIcon, recipeBlockedHtml, recipeBlockedLine, recipeKnownHere, recipeMissingLine } from '../public/js/making.js?v=de9968bf';
+import { RECIPE_CATALOG, TOOL_CATALOG, canCraft, ensureMakingItems, listMakingTools, loadRecipeCatalogFromFile, makeCountLine, makeEmptyLine, makePanelIcon, recipeBlockedHtml, recipeBlockedLine, recipeKnownHere, recipeMissingLine } from '../public/js/making.js?v=6e36daf2';
 import { createInventory } from '../public/js/inventory.js?v=2f6c65d7';
 import { createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=bf96d2f1';
 
@@ -96,9 +96,9 @@ describe('report 119: the Make title shows the tab\'s tool', () => {
   it('the tool of the tab, broken when no copy works, whole when you have none', () => {
     const inv = createInventory({ saucepan: 1 });
     const tools = createToolConditionState();
-    assert.deepEqual(makePanelIcon('saucepan', inv, tools), { tool: 'saucepan', src: TOOL_CATALOG.saucepan.icon, broken: false });
+    assert.deepEqual(makePanelIcon('saucepan', inv, tools), { tool: 'saucepan', src: TOOL_CATALOG.saucepan.icon, broken: false, label: TOOL_CATALOG.saucepan.label });
     setToolRemaining(tools, 'saucepan', 0);
-    assert.deepEqual(makePanelIcon('saucepan', inv, tools), { tool: 'saucepan', src: 'assets/sprites/icons/saucepan_broken.webp', broken: true });
+    assert.deepEqual(makePanelIcon('saucepan', inv, tools), { tool: 'saucepan', src: 'assets/sprites/icons/saucepan_broken.webp', broken: true, label: TOOL_CATALOG.saucepan.label });
     assert.equal(makePanelIcon('saucepan', createInventory({}), tools).broken, false);
     assert.equal(makePanelIcon('saucepan', inv, tools, true).broken, false, 'a machine standing in the world is not the pack\'s copy');
   });
