@@ -177,6 +177,8 @@ describe('the site keeps a score per report (groddle-afternoon-site)', { skip: s
       'refs text NOT NULL',
       'scored_by varchar(8) NOT NULL',
       'scored_at datetime NOT NULL',
+      // #1551: a report that tested a Testers' Lab feature (ReportCredits::LAB_BONUS on top of its credit).
+      'lab_tested tinyint(1) NOT NULL DEFAULT 0',
       'PRIMARY KEY  (ticket_id)',
       'KEY player_points (player_user_id,points)',
     ]);
@@ -235,13 +237,14 @@ describe('the site keeps a score per report (groddle-afternoon-site)', { skip: s
     assert.deepEqual(out.excluded, [54]);
     assert.ok(EXCLUDED.includes(54));
     const i = out.inputs;
-    assert.deepEqual(i.kind, { kind: 'bug_fixed', points: 3, reason: 'Fixed the pick.', refs: ['game abc1234', 'game v0.8.0'], by: 'admin' });
-    assert.deepEqual(i.kindPoints, { kind: 'bug_fixed', points: 5, reason: 'Two fixes', refs: ['game a1', 'game a2'], by: 'admin' });
-    assert.deepEqual(i.pointsOnly, { kind: 'improvement_shipped', points: 2, reason: 'Shipped', refs: [], by: 'agent' });
-    assert.deepEqual(i.none, { kind: 'none', points: 0, reason: 'How Glitch worked', refs: [], by: 'admin' });
+    assert.deepEqual(i.kind, { kind: 'bug_fixed', points: 3, reason: 'Fixed the pick.', refs: ['game abc1234', 'game v0.8.0'], by: 'admin', lab_tested: null });
+    assert.deepEqual(i.kindPoints, { kind: 'bug_fixed', points: 5, reason: 'Two fixes', refs: ['game a1', 'game a2'], by: 'admin', lab_tested: null });
+    assert.deepEqual(i.pointsOnly, { kind: 'improvement_shipped', points: 2, reason: 'Shipped', refs: [], by: 'agent', lab_tested: null });
+    assert.deepEqual(i.none, { kind: 'none', points: 0, reason: 'How Glitch worked', refs: [], by: 'admin', lab_tested: null });
     const codes = { noneWithPoints: 'groddle_credit_points', kindZero: 'groddle_credit_points', overCap: 'groddle_credit_points', stringPoints: 'groddle_credit_points', badKind: 'groddle_credit_kind', nothing: 'groddle_credit_kind', oddPoints: 'groddle_credit_kind', noReason: 'groddle_credit_reason', longReason: 'groddle_credit_reason', badBy: 'groddle_credit_by', longRef: 'groddle_credit_refs', manyRefs: 'groddle_credit_refs', refObject: 'groddle_credit_refs' };
     for (const [k, code] of Object.entries(codes)) assert.deepEqual([i[k].code, i[k].status], [code, 400], k);
-    assert.deepEqual(out.out, { ticket: 12, points: 4, kind: 'bug_fixed', reason: 'Two bugs', refs: ['game 3cfc9a44d', 'game v0.8.0'], by: 'agent', at: '2026-11-03T21:00:00Z' });
+    // #1551: labTested and worth (points with the Lab bonus); a row from before the column reads as not Lab tested.
+    assert.deepEqual(out.out, { ticket: 12, points: 4, labTested: false, worth: 4, kind: 'bug_fixed', reason: 'Two bugs', refs: ['game 3cfc9a44d', 'game v0.8.0'], by: 'agent', at: '2026-11-03T21:00:00Z' });
     // The site's order is the tool's.
     assert.deepEqual(out.rank.map((t) => t.id), ORDER);
     assert.deepEqual(out.rank3.map((t) => t.id), [6, 3, 7]);
