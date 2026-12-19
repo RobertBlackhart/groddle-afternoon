@@ -10209,7 +10209,7 @@ function thingPop(engine) {
 function thingGroupPop(engine, keys) {
   const actions = [
     { label: STEWARD_TOOLS_TEXT.lineUp, title: STEWARD_TOOLS_TEXT.lineUpTip, attrs: { 'data-home-steward': 'line' }, onClick: () => arrangeGroup(engine, 'line') },
-    { label: STEWARD_TOOLS_TEXT.spaceEvenly, title: STEWARD_TOOLS_TEXT.spaceTip, disabled: keys.length < 3, attrs: { 'data-home-steward': 'space' }, onClick: () => arrangeGroup(engine, 'space') },
+    { label: STEWARD_TOOLS_TEXT.spaceEvenly, title: keys.length < 3 ? STEWARD_TOOLS_TEXT.fewToSpace : STEWARD_TOOLS_TEXT.spaceTip, disabled: keys.length < 3, attrs: { 'data-home-steward': 'space' }, onClick: () => arrangeGroup(engine, 'space') },
   ];
   const extra = [];
   if (typeof document !== 'undefined' && isTouchUi(document)) {
@@ -10373,7 +10373,7 @@ function tiltSelected(engine, dir) {
 function groupPop(engine, group) {
   const actions = [
     { label: STEWARD_TOOLS_TEXT.lineUp, title: STEWARD_TOOLS_TEXT.lineUpTip, attrs: { 'data-home-steward': 'line' }, onClick: () => arrangeGroup(engine, 'line') },
-    { label: STEWARD_TOOLS_TEXT.spaceEvenly, title: STEWARD_TOOLS_TEXT.spaceTip, disabled: group.length < 3, attrs: { 'data-home-steward': 'space' }, onClick: () => arrangeGroup(engine, 'space') },
+    { label: STEWARD_TOOLS_TEXT.spaceEvenly, title: group.length < 3 ? STEWARD_TOOLS_TEXT.fewToSpace : STEWARD_TOOLS_TEXT.spaceTip, disabled: group.length < 3, attrs: { 'data-home-steward': 'space' }, onClick: () => arrangeGroup(engine, 'space') },
   ];
   const extra = [];
   if (isTouchUi(document)) {

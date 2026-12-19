@@ -48,6 +48,18 @@ const hasGsjs = existsSync(join(GS, 'items/trophy_gem.js'));
 const GEM = 'trophy_gem';
 /** Round trip as a save does. */
 const reload = (decor) => normalizeHomeDecorState(JSON.parse(JSON.stringify(decor)));
+/**
+ * #1539 (f8fce9ee462): every home has a Light Switch ready in Decorate's tray (js/home-light-switch.js switchesReady),
+ * with no pack copy and nothing stored; tests/home-light-switch-1539.test.js checks that. These trophy checks look
+ * past it, and `placeable` fails if anything else ever appears unasked.
+ */
+const LIGHT_SWITCH = 'furniture_light_switch';
+const placeable = (decor, inv) => {
+  const rows = listPlaceable(decor, inv);
+  const sw = rows.filter((r) => r.classTsid === LIGHT_SWITCH);
+  assert.ok(sw.length === 1 && !sw[0].packed, 'the Light Switch is ready in the tray, from no pack');
+  return rows.filter((r) => r.classTsid !== LIGHT_SWITCH);
+};
 const copies = (decor, inv, cls) => (inv[cls] || 0) + (decor.storage[cls] || 0) + decor.placed.filter((r) => r.classTsid === cls).length;
 
 // G982: Pot's Cornucopia (ours, the Feast Bringer keepsake) shows the same way; tests/pot-luck-feast.test.js checks it.
@@ -94,7 +106,7 @@ describe('the eighteen trophies', () => {
     const layout = layoutPack({ [GEM]: 1 }, null, {});
     assert.equal(JSON.stringify(layout).includes(GEM), false);
     assert.equal(furniturePane(GEM), 'trophies');
-    const rows = listPlaceable(createHomeDecorState(), { [GEM]: 1, trophy_street_creator_rock: 1 });
+    const rows = placeable(createHomeDecorState(), { [GEM]: 1, trophy_street_creator_rock: 1 });
     assert.deepEqual(rows.map((r) => r.classTsid).sort(), [GEM, 'trophy_street_creator_rock']);
     assert.deepEqual(trayFilters(rows).map((f) => f.label), ['2 furniture items', '2 trophies']);
     assert.equal(filterTiles(rows, 'trophies').length, 2);
@@ -105,12 +117,12 @@ describe('placing one and picking it back up', () => {
   it('a save holding a trophy in its pack count places it with no migration, and never has two', () => {
     const decor = createHomeDecorState();
     const inv = { [GEM]: 1 };
-    assert.deepEqual(listPlaceable(decor, inv).map((r) => [r.classTsid, r.total]), [[GEM, 1]]);
+    assert.deepEqual(placeable(decor, inv).map((r) => [r.classTsid, r.total]), [[GEM, 1]]);
     const placed = placeFurniture(decor, inv, GEM, { x: 500 });
     assert.equal(placed.ok, true);
     assert.equal(inv[GEM], 0);
     assert.equal(copies(decor, inv, GEM), 1);
-    assert.deepEqual(listPlaceable(decor, inv), [], 'none left to place');
+    assert.deepEqual(placeable(decor, inv), [], 'none left to place');
     assert.equal(placeFurniture(decor, inv, GEM, { x: 600 }).ok, false);
     // Saved and loaded where it stands.
     const loaded = reload(decor);
@@ -123,7 +135,7 @@ describe('placing one and picking it back up', () => {
     assert.equal(copies(loaded, inv, GEM), 1);
     const again = reload(loaded);
     assert.equal(again.storage[GEM], 1);
-    assert.deepEqual(listPlaceable(again, inv).map((r) => [r.classTsid, r.stored, r.packed]), [[GEM, 1, 0]]);
+    assert.deepEqual(placeable(again, inv).map((r) => [r.classTsid, r.stored, r.packed]), [[GEM, 1, 0]]);
     assert.equal(placeFurniture(again, inv, GEM, { x: 700 }).ok, true);
     assert.equal(copies(again, inv, GEM), 1);
   });

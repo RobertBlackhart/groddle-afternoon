@@ -121,7 +121,8 @@ describe('G661: Glitch\'s one-click items', () => {
     assert.match(read('public/js/quest-rooms/clubhouse.js'), /classId: 'clubhouse_wall_button',/);
     assert.match(read('public/js/quest-rooms/puzzle-kit.js'), /classId: 'wall_switch',/);
     assert.match(read('public/js/quest-rooms/esquibeth.js'), /classId: 'esquibeth_button'/);
-    assert.match(read('public/js/features/home-storage-feature.js'), /state: \{ uid: row\.id, owner, itemClass: row\.classTsid \}/);
+    // 80e5b00b157 (OMG, Bacon!) adds a display box's `display` after itemClass; the piece's item class is what counts here.
+    assert.match(read('public/js/features/home-storage-feature.js'), /state: \{ uid: row\.id, owner, itemClass: row\.classTsid(?: \}|, \.\.\.\(display \? \{ display \} : \{\}\) \})/);
   });
 
   it('game.js: a click runs it (not while decorating or busy); the mailbox and Enter keep their ways', () => {

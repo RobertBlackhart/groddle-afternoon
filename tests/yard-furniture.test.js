@@ -322,7 +322,9 @@ describe('#1189 the game shows it (R85: greyed with the reason)', () => {
   });
 
   it('the carried piece over the yard wears its yard style, or fades with its reason by the pointer', () => {
-    assert.match(src, /ghostWear\(g, placing\.classTsid, snap\.yard \? snap\.upgradeId : own\)/);
+    // #1531 routed the choice through carriedStyle (a previewed style wins too; tests/decorate-drag-style-1531.test.js
+    // checks carriedStyle itself): over the yard the ghost still wears snap.upgradeId, elsewhere its own style.
+    assert.match(src, /ghostWear\(g, placing\.classTsid, carriedStyle\(\{\n {8}own,\n {8}preview,\n {8}yard: Boolean\(snap\.yard\),\n {8}yardStyle: snap\.upgradeId,/);
     assert.match(src, /if \(drag && e && placing\?\.kind === 'furniture' && drag\.over === 'room'\) return showWorldDropTip\(yardGhost, true, e\.clientX, e\.clientY\);/);
   });
 

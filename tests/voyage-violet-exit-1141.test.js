@@ -95,8 +95,13 @@ describe('#1141 a way back to a home from away crossfades', () => {
     const found = [];
     for (const f of readdirSync(dir).filter((n) => n.endsWith('.js'))) {
       const src = readFileSync(join(dir, f), 'utf8');
+      // #1536: the Housing Style Showroom (a tester's practice copy, never the real save) swaps between home places
+      // as a style comparison, on page boot and between its tabs: no way back from away, so it cuts on purpose.
+      const showroom = f === 'homes-feature.js' ? src.indexOf('export async function showroomEnterPlace(') : -1;
+      const showroomEnd = showroom >= 0 ? src.indexOf('\n}\n', showroom) : -1;
       for (const m of src.matchAll(/engine\.enter\((back\.tsid|tsid|info\.home|HOME_STREET_TSID|HOME_INTERIOR_TSID)\s*,\s*\{([^}]*)\}/g)) {
         found.push(f);
+        if (showroom >= 0 && m.index > showroom && m.index < showroomEnd) continue;
         if (/useTransition:\s*false/.test(m[2]) && !own.has(f) && !(f === 'newxp-feature.js' && m[1] === 'HOME_STREET_TSID')) assert.fail(`${f}: ${m[0]}`);
       }
     }
