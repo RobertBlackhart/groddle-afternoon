@@ -11,10 +11,11 @@
  *     node --test <this file>
  */
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { after, before, it } from 'node:test';
 
-const SPIKE = '/home/austin/Documents/glitch-audit/spike';
+const SPIKE = join(dirname(fileURLToPath(import.meta.url)), '..');
 await import(join(SPIKE, 'tools/qa/playwright-env.mjs'));
 const { launchBrowser } = await import(join(SPIKE, 'tools/qa/browser.mjs'));
 const { startServer } = await import(join(SPIKE, 'tools/qa/serve.mjs'));
