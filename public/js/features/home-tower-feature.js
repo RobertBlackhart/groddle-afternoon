@@ -1102,12 +1102,12 @@ function openPanel(engine, mode, { near = null } = {}) {
   panelNear = mode === 'elevator' && near ? { engine, sprite: near } : null;
   if (mode === 'customize') lookAtTower(engine);
   renderPanel(engine);
-  // #1544: the floors take the keys with the last floor in the list lit (LocationSelectorDialog.as
-  // getDefaultChoiceIndex 550-551). Deferred, so the Enter that opened them does not also ride.
+  // #1544: the floors take the keys with the floor you would most likely ride to lit (defaultFloor).
+  // Deferred, so the Enter that opened them does not also ride.
   if (mode === 'elevator') {
     const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(fn, 0);
     raf(() => {
-      if (panel && !panel.hidden && panelMode === 'elevator') focusFloor(floorButtons().length - 1);
+      if (panel && !panel.hidden && panelMode === 'elevator') focusFloor(defaultFloor(floorButtons().length, hereFloor()));
     });
   }
 }
@@ -1115,6 +1115,27 @@ function openPanel(engine, mode, { near = null } = {}) {
 /** #1544: the floors' buttons, top floor first, as listed. */
 function floorButtons() {
   return panel ? [...panel.querySelectorAll('[data-ht-stop] [data-ht-act="go"]')] : [];
+}
+
+/** #1544: the place in the list of the floor you stand on (its button reads You are here), -1 if none. */
+function hereFloor() {
+  return floorButtons().findIndex((b) => b.getAttribute('aria-disabled') === 'true');
+}
+
+/**
+ * #1544 (Austin 2026-12-18, the remake's choice): the floor lit first is the one you would most
+ * likely ride to, so a two-floor Tower is Enter, Enter wherever you stand. Glitch lit the last floor
+ * in the list, always (LocationSelectorDialog.as getDefaultChoiceIndex 550-551), the floor you were
+ * on included; that rule stays when you stand elsewhere. Standing on the last floor (the Ground
+ * Floor), the one just above you is lit instead: with one other floor, that is it. PURE.
+ * `count`: the floors, top first; `here`: your floor's place in the list (-1: none).
+ */
+export function defaultFloor(count, here = -1) {
+  const n = Math.max(0, Math.floor(Number(count) || 0));
+  if (n < 1) return -1;
+  const last = n - 1;
+  if (here !== last || n < 2) return last;
+  return here - 1;
 }
 
 function focusFloor(i) {
@@ -1130,13 +1151,14 @@ function focusFloor(i) {
  * (upArrowKeyHandler and the others 554-586, focusNextChoice / focusPrevChoice 868-886, round the
  * ends), Enter took the lit one (enterKeyHandler 589-592), which did nothing on the floor you were on
  * (onButtonChosen 626, a disabled button). PURE: what a key does while the floors are open.
- * `count`: the floors; `at`: the lit floor's place in the list (-1: none); `inPanel`: the focus is on
+ * `count`: the floors; `at`: the lit floor's place in the list (-1: none); `here`: the floor you are
+ * on (-1: none; with no floor lit, a key lights defaultFloor); `inPanel`: the focus is on
  * another control in the window (Rename, Close: its own keys); `typing`: in the floor name field.
  * { move: i } lights floor i, { go: true } takes the lit floor, { hold: true } keeps the key from the
  * street, null leaves it alone.
  * @returns {{ move?: number, go?: boolean, hold?: boolean }|null}
  */
-export function elevatorKey(e, { count = 0, at = -1, inPanel = false, typing = false } = {}) {
+export function elevatorKey(e, { count = 0, at = -1, here = -1, inPanel = false, typing = false } = {}) {
   if (!e || e.ctrlKey || e.metaKey || e.altKey || typing) return null;
   const k = String(e.key || '');
   if (k === 'Escape' || k === 'Tab') return null;
@@ -1145,7 +1167,8 @@ export function elevatorKey(e, { count = 0, at = -1, inPanel = false, typing = f
   if (prev || next || k === 'Home' || k === 'End') {
     if (count < 1) return { hold: true };
     if (k === 'Home') return { move: 0 };
-    if (k === 'End' || at < 0) return { move: count - 1 };
+    if (k === 'End') return { move: count - 1 };
+    if (at < 0) return { move: defaultFloor(count, here) };
     return { move: (at + (next ? 1 : -1) + count) % count };
   }
   if (k === 'Enter' || k === ' ' || k === 'Spacebar') {
@@ -1153,7 +1176,7 @@ export function elevatorKey(e, { count = 0, at = -1, inPanel = false, typing = f
     if (at >= 0) return { go: true };
     if (inPanel) return { hold: true, native: true };
     // The focus is off the window (a click on the street): Enter lights the default floor, never rides.
-    return count > 0 ? { move: count - 1 } : { hold: true };
+    return count > 0 ? { move: defaultFloor(count, here) } : { hold: true };
   }
   // The street's own keys (walk, jump, E for the nearest thing) stay out while the floors are open.
   if (['w', 'a', 's', 'd', 'e'].includes(k.toLowerCase())) return { hold: true };
@@ -1175,7 +1198,7 @@ function holdElevatorKeys() {
     const at = list.indexOf(active);
     const typing = Boolean(active?.matches?.('input, textarea, select, [contenteditable="true"]')) && panel.contains(active);
     const inPanel = at < 0 && Boolean(active && active !== document.body && panel.contains(active));
-    const act = elevatorKey(e, { count: list.length, at, inPanel, typing });
+    const act = elevatorKey(e, { count: list.length, at, here: hereFloor(), inPanel, typing });
     if (!act) return;
     e.stopImmediatePropagation();
     if (act.native) return;

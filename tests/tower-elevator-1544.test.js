@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { besideColumn, elevatorKey, homeTowerFeature } from '../public/js/features/home-tower-feature.js?v=ae4c63a9';
+import { besideColumn, defaultFloor, elevatorKey, homeTowerFeature } from '../public/js/features/home-tower-feature.js?v=ae4c63a9';
 import { GLITCH_ONE_CLICK_DOORS, isOneClickDoor, oneClickChoice, oneClickVerbId } from '../public/js/world-context-menu.js?v=6a9160cd';
 
 let chromium = null;
@@ -73,8 +73,46 @@ describe('#1544: the elevator\'s floors open beside the column', () => {
  * (onButtonChosen 626). And Enter at the elevator opens the floors at once, as a click does
  * (TSFrontController.as startInteractionWith 3586-3592 for keys and clicks alike).
  */
+/**
+ * #1544 (Austin's pick 12-18): the floor lit first is the one you would most likely ride to. With
+ * two floors that is Enter, Enter wherever you stand. Glitch lit the last floor in the list
+ * (getDefaultChoiceIndex 550-551), kept when you stand elsewhere; on the last floor, the one above.
+ */
+describe('#1544: the floor lit first is the other floor', () => {
+  it('two floors (list: 1, L): the one you are not on', () => {
+    assert.equal(defaultFloor(2, 1), 0, 'on the Ground Floor: floor 1 lit');
+    assert.equal(defaultFloor(2, 0), 1, 'on floor 1: the Ground Floor lit');
+  });
+
+  it('more floors: the last in the list unless you are on it, then the one above you', () => {
+    // List top first: 3, 2, 1, L.
+    assert.equal(defaultFloor(4, 3), 2, 'on L: floor 1');
+    assert.equal(defaultFloor(4, 0), 3, 'on 3: L');
+    assert.equal(defaultFloor(4, 1), 3, 'on 2: L');
+    assert.equal(defaultFloor(4, 2), 3, 'on 1: L');
+    assert.equal(defaultFloor(4, -1), 3, 'not inside: L');
+  });
+
+  it('one floor or none', () => {
+    assert.equal(defaultFloor(1, 0), 0);
+    assert.equal(defaultFloor(0, -1), -1);
+  });
+
+  it('with no floor lit, an arrow or Enter lights the same floor', () => {
+    assert.deepEqual(elevatorKey({ key: 'ArrowDown' }, { count: 2, here: 1 }), { move: 0 });
+    assert.deepEqual(elevatorKey({ key: 'Enter' }, { count: 2, here: 1 }), { move: 0 });
+    assert.deepEqual(elevatorKey({ key: 'Enter' }, { count: 3, here: 0 }), { move: 2 });
+    assert.deepEqual(elevatorKey({ key: 'End' }, { count: 2, here: 1 }), { move: 1 }, 'End is still the last');
+  });
+
+  it('the window opens on defaultFloor', () => {
+    const src = readFileSync(join(ROOT, 'public/js/features/home-tower-feature.js'), 'utf8');
+    assert.match(src, /focusFloor\(defaultFloor\(floorButtons\(\)\.length, hereFloor\(\)\)\)/);
+  });
+});
+
 describe('#1544: the floors take the keys', () => {
-  it('the arrows move round the floors, the last one lit when none is', () => {
+  it('the arrows move round the floors, the last one lit when none is (standing elsewhere)', () => {
     const key = (k, o = {}) => elevatorKey({ key: k, ...o.e }, { count: 3, ...o });
     assert.deepEqual(key('ArrowDown'), { move: 2 });
     assert.deepEqual(key('ArrowUp', { at: 2 }), { move: 1 });
@@ -122,7 +160,7 @@ describe('#1544: the floors take the keys', () => {
 });
 
 describe('#1544 in the browser: keyboard only at a two-floor Tower', { skip: !chromium && 'no Playwright' }, () => {
-  it('Enter opens the floors (L lit), Enter there rides nowhere and opens no Ride, the arrows stay in the window, Up then Enter rides', { timeout: 180_000 }, async () => {
+  it('Enter opens the floors (the other floor lit), Enter, Enter rides both ways, the floor you are on refuses, the arrows stay in the window', { timeout: 180_000 }, async () => {
     const { openBrowser } = await import('../tools/qa/browser.mjs');
     const { startServer } = await import('../tools/qa/serve.mjs');
     const server = await startServer({ root: join(ROOT, 'public') });
@@ -156,7 +194,10 @@ describe('#1544 in the browser: keyboard only at a two-floor Tower', { skip: !ch
         return look();
       };
       let at = await press('Enter');
-      assert.deepEqual([at.menu, at.floors, at.lit, at.text, at.floor], [false, true, '0', 'You are here', '0'], 'Enter opens the floors at once, the last floor (L) lit');
+      assert.deepEqual([at.menu, at.floors, at.lit, at.text, at.floor], [false, true, '1', 'Go', '0'], 'Enter opens the floors at once, the other floor (1) lit');
+      if (process.env.GRODDLE_SHOTS) await tab.screenshot({ path: join(process.env.GRODDLE_SHOTS, 'tower-elevator-1544-floor-lit.png') });
+      at = await press('ArrowDown');
+      assert.deepEqual([at.lit, at.text], ['0', 'You are here'], 'Down lights the floor you are on');
       at = await press('Enter');
       assert.deepEqual([at.menu, at.floors, at.floor], [false, true, '0'], 'Enter on the floor you are on: no Ride over it, no ride');
       const x0 = at.x;
@@ -172,10 +213,20 @@ describe('#1544 in the browser: keyboard only at a two-floor Tower', { skip: !ch
       at = await look();
       assert.equal(at.lit, '0', 'Left lights the floor before');
       assert.equal(at.x, x0, 'the arrows never walk the avatar while the floors are open');
-      at = await press('ArrowUp');
-      if (process.env.GRODDLE_SHOTS) await tab.screenshot({ path: join(process.env.GRODDLE_SHOTS, 'tower-elevator-1544-floor-lit.png') });
+      await press('Escape');
+      at = await press('Enter');
+      assert.deepEqual([at.floors, at.lit, at.text], [true, '1', 'Go'], 'opened again: floor 1 lit again');
       at = await press('Enter', 2500);
-      assert.deepEqual([at.floors, at.floor], [false, '1'], 'Enter rides to the lit floor');
+      assert.deepEqual([at.floors, at.floor], [false, '1'], 'Enter, Enter rides up');
+      await tab.waitForFunction(() => window.groddleQA?.snapshot?.()?.interactables?.some((t) => t.classId === 'tower_elevator'), null, { timeout: 30_000 });
+      const el1 = await tab.evaluate(() => window.groddleQA.snapshot().interactables.find((t) => t.classId === 'tower_elevator'));
+      await tab.evaluate(([x, y]) => window.groddleQA.placeAvatar(x + 30, y - 10), [el1.x, el1.y]);
+      await tab.waitForTimeout(500);
+      at = await press('Enter');
+      assert.deepEqual([at.menu, at.floors, at.lit, at.text, at.floor], [false, true, '0', 'Go', '1'], 'on floor 1: the Ground Floor lit');
+      if (process.env.GRODDLE_SHOTS) await tab.screenshot({ path: join(process.env.GRODDLE_SHOTS, 'tower-elevator-1544-floor-lit-up.png') });
+      at = await press('Enter', 2500);
+      assert.deepEqual([at.floors, at.floor], [false, '0'], 'Enter, Enter rides back down');
       await ctx.close();
     } finally {
       await chrome.close();
