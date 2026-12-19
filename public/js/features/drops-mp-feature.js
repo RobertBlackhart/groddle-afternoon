@@ -350,8 +350,22 @@ function createSession(engine, client) {
     }
   }
 
+  /**
+   * #1608: the floor of my own house or Tower the server listed last (`street`), as it keeps it now, in
+   * place of the site's older list of that floor: a stack picked up there no longer draws on it from the
+   * floor under it (homes-feature towerUpstairsLayer, upstairsLayer). The next prepareShot reads the site again.
+   */
+  function keepShotFloor() {
+    const place = homePlaceOf(street);
+    if (!place || place.owner !== me().id || (place.room !== 'tower' && place.room !== 'interior')) return;
+    const rows = (shotRows?.rows || []).filter((r) => r.room !== place.room || r.floor !== place.floor);
+    for (const stack of stacks.values()) rows.push({ room: place.room, floor: place.floor, stack: { ...stack } });
+    shotRows = { at: Date.now(), rows };
+  }
+
   /** #846: the stacks on `room` ('interior' | 'tower') floor `floor` of my home, x as the site keeps it (a house's ground floor: from the house). */
   function shotStacks(room, floor) {
+    keepShotFloor();
     return (shotRows?.rows || []).filter((r) => r.room === room && r.floor === floor).map((r) => ({ ...r.stack }));
   }
 
@@ -438,6 +452,7 @@ function createSession(engine, client) {
   /** #1021: the floor of the place left kept (its last stacks), for a window that waits on Play here. */
   function rememberFloor() {
     if (!street) return;
+    keepShotFloor();
     seenFloors.delete(street);
     seenFloors.set(street, new Map(stacks));
     while (seenFloors.size > SEEN_FLOORS) seenFloors.delete(seenFloors.keys().next().value);
