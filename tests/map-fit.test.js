@@ -41,7 +41,7 @@ import {
   mapFitSize,
   quadBox,
   renderHubMapSvg,
-} from '../public/js/map-graph.js?v=f0d9ca73';
+} from '../public/js/map-graph.js?v=a3552f04';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -110,7 +110,7 @@ describe('ticket 21: the Map always shows the whole hub', () => {
     // Focused with its list shut (the chevron shut it and put the region back), a click sends no focus.
     assert.match(combo, /const emptyForSearch = \(\) => \{\n\s+if \(!opts\.search \|\| free \|\| !list\.hidden \|\| document\.activeElement !== input\) return false;\n\s+input\.value = '';/);
     assert.match(combo, /input\.addEventListener\('pointerdown', \(\) => \{\s*if \(emptyForSearch\(\)\) open\(''\);/);
-    assert.match(combo, /if \(e\.key\.length === 1 && !e\.metaKey && !e\.ctrlKey && !e\.altKey && input\.value === source\.currentLabel\(\)\) emptyForSearch\(\);/);
+    assert.match(combo, /if \(e\.key\?\.length === 1 && !e\.metaKey && !e\.ctrlKey && !e\.altKey && input\.value === source\.currentLabel\(\)\) emptyForSearch\(\);/);
   });
 });
 

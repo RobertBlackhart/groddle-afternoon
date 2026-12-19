@@ -308,7 +308,7 @@ export function createWalkMode(ctx) {
   document.addEventListener('keyup', (e) => {
     keys.delete(e.key);
     if (e.key === 'w' || e.key === 'W') keys.delete(' ');
-    if (e.key.length === 1) { keys.delete(e.key.toLowerCase()); keys.delete(e.key.toUpperCase()); }
+    if (e.key?.length === 1) { keys.delete(e.key.toLowerCase()); keys.delete(e.key.toUpperCase()); }
   });
   addEventListener('blur', () => keys.clear());
 

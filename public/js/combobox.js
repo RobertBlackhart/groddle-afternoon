@@ -372,7 +372,7 @@ function buildCombo(wrap, input, source, opts) {
   input.addEventListener('blur', () => close());
   input.addEventListener('keydown', (e) => {
     // A letter typed into a shut search box replaces the region's name (its input event opens the list).
-    if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey && input.value === source.currentLabel()) emptyForSearch();
+    if (e.key?.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey && input.value === source.currentLabel()) emptyForSearch();
     const isOpen = !list.hidden;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();

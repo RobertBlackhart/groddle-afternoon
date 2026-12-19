@@ -114,24 +114,24 @@ import {
   isStandRow,
   partWhy,
   partDropMachine,
-} from '../home-machines.js?v=54fda892';
+} from '../home-machines.js?v=8c57589b';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=e756ca1a';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=5949cdb4';
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=a0bc2a01';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { receiveToolCopy, takeToolCopy } from '../tools.js?v=bf96d2f1';
 import { markLeaving, takeCopies } from '../copy-picks.js?v=41f606a6';
-import { RECIPE_CATALOG } from '../making.js?v=de9968bf';
+import { RECIPE_CATALOG } from '../making.js?v=6e36daf2';
 import { getSkillCatalog } from '../content-catalogs.js?v=1cf8bd3c';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=6b699426';
-import { lookOf, poseOf } from './realtime-feature.js?v=a293c75b';
-import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=177f48e6';
+import { lookOf, poseOf } from './realtime-feature.js?v=773a348f';
+import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=9a41eab8';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=a4851e66';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=25650351';
 import { createSheetLoader } from '../sprite-sheets.js?v=921a2bfe';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=27ae24ed';
-import { payAltarBonus } from './machine-rooms-feature.js?v=981f987c';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=d7e94a42';
+import { payAltarBonus } from './machine-rooms-feature.js?v=faa42c63';
 import { worldToScreen } from '../street-model.js?v=dd61bc83';
 import { nearestSurfaceY } from '../walk-surface.js?v=141122f4';
 import { standOnFeet } from '../sprite-feet.js?v=190bdb28';
@@ -140,6 +140,7 @@ import { DRAG_DIST } from '../ui/home-builder.js?v=b9f4ec17';
 import { LONG_PRESS_SLOP } from '../ui/context-menu.js?v=fa5ba5ce';
 import { characterOf } from '../character-guard.js?v=510034a7';
 import { askHome } from '../home-route.js?v=c847a705';
+import { itemZ } from '../item-bands.js?v=ef8603a4';
 
 export { HOME_MACHINES_ID };
 
@@ -429,10 +430,10 @@ function createSession(engine, client) {
     const sprite = new PIXI.Sprite(textureFromUrl(`assets/sprites/icons/${m.classTsid}.webp`));
     standOnFeet(sprite);
     standAt(sprite, m.rx);
-    sprite.zIndex = 14;
+    sprite.zIndex = machineZ(m.classTsid);
     engine.entityLayer.addChild(sprite);
     const bar = new PIXI.Graphics();
-    bar.zIndex = 15;
+    bar.zIndex = sprite.zIndex + 1;
     engine.entityLayer.addChild(bar);
     const target = engine.register?.({
       classId: m.classTsid,
@@ -1803,6 +1804,15 @@ function createSession(engine, client) {
 }
 
 /**
+ * #1587: a machine draws in the normal item holder (blockmaker.js and the other machines are neither
+ * in_background nor in_foreground: LocationRenderer.placeItemstackInMG 1508-1517), so over a garden
+ * (garden_new is in_background, garden-view.js gardenPartZ 17-19) and the back furniture holder (12).
+ */
+export function machineZ(classTsid) {
+  return itemZ(classTsid);
+}
+
+/**
  * G1290 (#669): one machine for a whole-house picture of a floor nobody stands on, from what the
  * home keeps: its sheet's frame for the state it is in (a running job plays 'active', else
  * 'assembled'), standing on the room's walk line at the house's room x, as drawOne puts it.
@@ -1822,7 +1832,7 @@ export function homeShotMachineSprite(PIXI, m, x0 = 0, t = Date.now()) {
   sprite.x = Math.round(x0 + (Number(m.rx) || 0));
   // #774: a back yard machine stands on the yard's ground.
   sprite.y = machineGroundY(m.place, Number(m.rx) || 0);
-  sprite.zIndex = 14;
+  sprite.zIndex = machineZ(m.classTsid);
   sprite.label = 'shot-machine';
   return sprite;
 }

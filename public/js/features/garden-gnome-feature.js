@@ -24,12 +24,12 @@
  */
 import { addItem, countItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=905d03d4';
-import { readVisitScene } from '../neighbours-mp.js?v=177f48e6';
+import { readVisitScene } from '../neighbours-mp.js?v=9a41eab8';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=25650351';
 import { GNOME_ART, GNOME_ART_DIR } from '../garden-gnome-art.js?v=994b7c76';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=2b1db9f5';
-import { homesFeature } from './homes-feature.js?v=27ae24ed';
+import { homesFeature } from './homes-feature.js?v=d7e94a42';
 import {
   GNOME_CLASS,
   GNOME_PHRASE_MAX,
@@ -52,7 +52,7 @@ import {
   shiftGnomes,
   teachMenu,
   tickGnome,
-} from '../garden-gnome.js?v=888ea368';
+} from '../garden-gnome.js?v=fdbbf858';
 
 export const GARDEN_GNOME_ID = 'garden-gnome';
 /** #1074: how far over your feet Place lets a gnome down in a room (the Giant Icons' PLACE_HAND_UP). */
@@ -62,6 +62,8 @@ const GNOME_GRAB = Object.freeze({ w: 60, h: 96 });
 const NAME = 'Garden Gnome';
 
 let slice = normalizeGnomeSlice();
+/** #1588: when each gnome was set on the piece it stands on (id -> ms), so it sorts with the stacks there. */
+let setAt = {};
 let engineRef = null;
 const drawn = new Map();
 let drawnPlace = null;
@@ -144,6 +146,8 @@ function drawOne(engine, g, { own = true, name = '' } = {}) {
   holder.y = g.y;
   holder.zIndex = 14;
   engine.entityLayer.addChild(holder);
+  // #1588: set on a piece, it draws in that piece's holder with the stacks set there (LocationRenderer.as 1477-1497).
+  if (g.on != null) engine.query?.('homeHangOnPiece', holder, g.on, own ? setAt[g.id] || 0 : 0, engine);
   const rt = createGnomeRuntime(g);
   holder.scale.x = gnomeScaleX(rt.dir);
   const target = engine.register?.({
@@ -155,7 +159,7 @@ function drawOne(engine, g, { own = true, name = '' } = {}) {
     // Someone else's gnome has no verbs for a visitor (InteractionMenu.as: no choices, a growl).
     ...(own ? {} : { subtitle: T.theirs(name), emptyMenuGrowl: T.theirs(name) }),
   });
-  drawn.set(g.id, { g, rt, holder, target, body, own, vis: gnomeVisual(null, rt.state, Date.now(), GNOME_ART), cell: GNOME_ART.frames[0] });
+  drawn.set(g.id, { g, rt, holder, target, body, own, hungOn: g.on ?? null, vis: gnomeVisual(null, rt.state, Date.now(), GNOME_ART), cell: GNOME_ART.frames[0] });
 }
 
 function redraw(engine, here) {
@@ -197,6 +201,7 @@ function placeFromPack(engine) {
     ...(Number.isInteger(rest?.on) ? { on: rest.on } : {}),
   };
   slice.placed.push(g);
+  if (g.on != null) setAt[g.id] = Date.now();
   if (place === drawnPlace) drawOne(engine, g);
   engine.playSound?.('ITEM_DROP', { volume: 0.6 });
   engine.refreshPack?.();
@@ -470,6 +475,11 @@ export const gardenGnomeFeature = {
       moved: (eng) => {
         e.holder.x = e.g.x;
         e.holder.y = e.g.y;
+        // #1588: set on a piece (or another one) now: it goes in front of what is there; riding its piece keeps its turn.
+        if (e.g.on == null) delete setAt[e.g.id];
+        else if ((e.hungOn ?? null) !== e.g.on) setAt[e.g.id] = Date.now();
+        e.hungOn = e.g.on ?? null;
+        eng?.query?.('homeHangOnPiece', e.holder, e.hungOn, setAt[e.g.id] || 0, eng);
         eng?.save?.();
         if (eng) act(eng, `moved:${e.g.id}`);
       },
@@ -498,11 +508,16 @@ export const gardenGnomeFeature = {
     const out = {};
     if (slice.placed.length) out.placed = slice.placed.map((g) => ({ ...g }));
     if (slice.packed.length) out.packed = slice.packed.map((g) => ({ ...g }));
+    // #1588: `setAt` kept only for gnomes still on a piece.
+    const kept = Object.fromEntries(slice.placed.filter((g) => g.on != null && setAt[g.id]).map((g) => [g.id, setAt[g.id]]));
+    if (Object.keys(kept).length) out.setAt = kept;
     return Object.keys(out).length ? out : undefined;
   },
 
   restore(seed) {
     slice = normalizeGnomeSlice(seed || {});
+    setAt = {};
+    for (const [id, ms] of Object.entries(seed?.setAt || {})) if (Number.isFinite(ms) && ms > 0) setAt[String(id)] = Math.floor(ms);
     drawnPlace = null;
     if (engineRef) redraw(engineRef, shownHere(engineRef));
   },
@@ -510,6 +525,7 @@ export const gardenGnomeFeature = {
   /** Tests. */
   _reset() {
     slice = normalizeGnomeSlice();
+    setAt = {};
     engineRef = null;
     drawn.clear();
     drawnPlace = null;

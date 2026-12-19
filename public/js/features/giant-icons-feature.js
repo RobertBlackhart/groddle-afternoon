@@ -98,7 +98,7 @@ import {
   titheIcon,
   titheMessage,
   useEmblem,
-} from '../giant-icons.js?v=7cac25bd';
+} from '../giant-icons.js?v=36681156';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { textureFromUrl } from '../textures.js?v=25650351';
 import { playSheetOverlay } from '../overlay-art.js?v=51da23e2';
@@ -108,13 +108,13 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { publicStreet } from '../shared-street.js?v=52b196ba';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=177f48e6';
-import { isHousePlace } from '../home-floors.js?v=5cc0fc4d';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=9a41eab8';
+import { isHousePlace } from '../home-floors.js?v=fbc97094';
 import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=2b1db9f5';
-import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=888ea368';
-import { homesFeature } from './homes-feature.js?v=27ae24ed';
+import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=fdbbf858';
+import { homesFeature } from './homes-feature.js?v=d7e94a42';
 import { standOnFeet } from '../sprite-feet.js?v=190bdb28';
 
 export const ICONS_FEATURE_ID = 'giant-icons';
@@ -125,6 +125,8 @@ const COLLIDE_H = 250;
 export const PLACE_HAND_UP = 60;
 
 let state = createIconState();
+/** #1588: when each of your Icons was set on the piece it rests on (id -> ms), so it sorts with the stacks there. */
+let setAt = {};
 let last = '';
 let views = [];
 let fx = []; // playSheetOverlay handles (icon_giant_love)
@@ -497,6 +499,7 @@ function runIconVerb(giant, verbId, engine, ref = { giant }) {
     const key = placeKey(engine);
     const res = placeIcon(state, engine.inv, giant, key, x, y, { me: meId(engine), on: rest?.on ?? null });
     if (!res.ok) return say(engine, res.msg, false), true;
+    if (res.row.on != null) setAt[res.row.id] = Date.now();
     if (!isHomePlaceKey(key) || key === drawnHome) spawnIcon(engine, res.row, { key });
     engine.playSound?.('ITEM_DROP', { volume: 0.5 });
     say(engine, res.msg);
@@ -551,6 +554,8 @@ function spawnIcon(engine, row, { key = engine.streetTsid, visit = null } = {}) 
   spr._worldHitW = 90;
   spr._worldHitH = 110;
   engine.entityLayer.addChild(spr);
+  // #1588: set on a piece, it draws in that piece's holder with the stacks set there (LocationRenderer.as 1477-1497).
+  if (row.on != null && !visit) engine.query?.('homeHangOnPiece', spr, row.on, setAt[row.id] || 0, engine);
   const target = engine.register({
     classId: def.iconClass,
     featureId: ICONS_FEATURE_ID,
@@ -559,7 +564,7 @@ function spawnIcon(engine, row, { key = engine.streetTsid, visit = null } = {}) 
     sprite: spr,
     iconId: row.id,
   });
-  views.push({ row, sprite: spr, target, baseY: spr.y, t: Math.random() * 6, key, home: isHomePlaceKey(key) || Boolean(visit), visit });
+  views.push({ row, sprite: spr, target, baseY: spr.y, t: Math.random() * 6, key, home: isHomePlaceKey(key) || Boolean(visit), visit, hungOn: visit ? null : row.on ?? null });
   publish(engine);
 }
 
@@ -655,7 +660,8 @@ function iconRoomDemo(engine, here) {
     addItem(engine.inv, GIANT_ICON_DATA[giant].iconClass, 1);
     const rest = engine.query?.('homeRestSpot', left + ICON_ROOM_GAPS[i], feet, engine);
     if (!rest) continue;
-    placeIcon(state, engine.inv, giant, here.key, rest.x, rest.y, { me: meId(engine), on: rest.on ?? null });
+    const res = placeIcon(state, engine.inv, giant, here.key, rest.x, rest.y, { me: meId(engine), on: rest.on ?? null });
+    if (res.row?.on != null) setAt[res.row.id] = Date.now();
   }
   engine.save?.();
   return homeShown(engine) || here;
@@ -1132,6 +1138,11 @@ export const giantIconsFeature = {
           v.sprite.x = v.row.x;
           v.baseY = v.row.y + 2;
           v.sprite.y = v.baseY;
+          // #1588: set on a piece (or another one) now: it goes in front of what is there; riding its piece keeps its turn.
+          if (v.row.on == null) delete setAt[v.row.id];
+          else if (v.hungOn !== v.row.on) setAt[v.row.id] = Date.now();
+          v.hungOn = v.row.on ?? null;
+          eng?.query?.('homeHangOnPiece', v.sprite, v.hungOn, setAt[v.row.id] || 0, eng);
           last = `moved ${v.row.id} to ${v.row.x},${v.row.y}${v.row.on != null ? ` on ${v.row.on}` : ''}`;
           eng?.save?.();
           if (eng) publish(eng);
@@ -1150,7 +1161,10 @@ export const giantIconsFeature = {
 
   /** version 2: the conversations told live in the shared record (G202), not here. */
   save() {
-    return { version: 2, ...state };
+    // #1588: `setAt` kept only for Icons still on a piece.
+    const on = new Set(Object.values(state.placed).flat().filter((r) => r.on != null).map((r) => r.id));
+    const kept = Object.fromEntries(Object.entries(setAt).filter(([id]) => on.has(id)));
+    return { version: 2, ...state, ...(Object.keys(kept).length ? { setAt: kept } : {}) };
   },
 
   /**
@@ -1160,6 +1174,8 @@ export const giantIconsFeature = {
    */
   restore(slice) {
     state = createIconState(slice || {});
+    setAt = {};
+    for (const [id, ms] of Object.entries(slice?.setAt || {})) if (Number.isFinite(ms) && ms > 0) setAt[String(id)] = Math.floor(ms);
     const told = legacyIconTalks(slice);
     if (told.length) adoptLegacyTalks(toldRecord(told, Date.now() - CONVERSATION_RULES.offerTimeoutMs - 60_000));
   },
@@ -1170,6 +1186,7 @@ export const giantIconsFeature = {
   },
   _reset() {
     state = createIconState();
+    setAt = {};
     groundClaimed = new Set();
     groundPollAt = 0;
     last = '';
