@@ -583,6 +583,14 @@ function drawArrow(g) {
   g.fill({ color: 0xb5b8ba, alpha: 0.55 });
 }
 
+/** A billboard face's fill: `top` at its top fading smoothly to `low` at its foot (Pixi 8 FillGradient, the shape's own bounds). */
+function faceGradient(PIXI, top, low) {
+  const grad = new PIXI.FillGradient({ start: { x: 0, y: 0 }, end: { x: 0, y: 1 }, textureSpace: 'local' });
+  grad.addColorStop(0, top);
+  grad.addColorStop(1, low);
+  return grad;
+}
+
 /** Rounded billboard on two legs; returns { c, screen, w, h }. */
 function billboard(PIXI, x, y, w, h, { face = 0x5f7a8c, faceLow = 0x4c6474, frame = 0x1b1d1f } = {}) {
   const c = new PIXI.Container();
@@ -593,8 +601,10 @@ function billboard(PIXI, x, y, w, h, { face = 0x5f7a8c, faceLow = 0x4c6474, fram
   g.rect(w * 0.3 - 6, -14, 12, 14);
   g.roundRect(-w / 2, -h - 14, w, h, 14);
   g.fill(frame);
-  g.roundRect(-w / 2 + 9, -h - 5, w - 18, h - 18, 9).fill(faceLow);
-  g.roundRect(-w / 2 + 9, -h - 5, w - 18, (h - 18) * 0.55, 9).fill(face);
+  // Austin 2026-12-19 (quick fixes after #1576): the face is one smooth top-to-bottom gradient, as the
+  // Snaps' boards are (research/art-briefs/quest-rooms-pack3-2026-11-17/01-mental-block/ref/snap-130326.png,
+  // snap-252621.png), not two tones split by a hard line.
+  g.roundRect(-w / 2 + 9, -h - 5, w - 18, h - 18, 9).fill(faceGradient(PIXI, face, faceLow));
   c.addChild(g);
   return { c, w, h, top: -h - 14 };
 }
@@ -603,20 +613,127 @@ function text(kit, PIXI, str, x, y, size, fill = 0xffffff, opts = {}) {
   return kit.label(PIXI, str, x, y, { size, fill, stroke: opts.stroke, wrap: opts.wrap, weight: opts.weight || '800', ax: opts.ax, ay: opts.ay });
 }
 
+/**
+ * The ground's black: pure black like the Snaps' silhouettes (research/art-briefs/quest-rooms-pack3-2026-11-17/
+ * 01-mental-block/ref/snap-114019.png reads 0,0,0) and the ground pieces laid along it (groundEdge), so
+ * the two meet without a seam. The ladders are drawn in it too (Austin 2026-12-19: Glitch's ladders are
+ * solid black, snap-252621.png, not grey rungs).
+ */
+export const INK = 0x000000;
+
+/**
+ * Austin 2026-12-19 (quick fixes after #1576, as An Autumn Day's ground): the grass along the walkable
+ * tops is Tiny Speck's own silhouette ground, limbo1.swf ground_03 (bundle:limbo1.swf#ground_03, the
+ * shipped deco assets/decos/groddle/ground_03, 672 x 193 at 1x), not a row of identical drawn spikes.
+ * The Snaps lay limbo1's ground pieces at 1x (snap-114019.png: ground_01 is its last plateau; snap-113711.png:
+ * the corridor floor's fine grass). ground_03 is the flattest of the three: measured on the deco's alpha,
+ * its solid top stays 13.5 to 26.5 px under the art's top (median 19) everywhere but its rounded ends
+ * (`ends` px each side). ground_01 rises 30 px in its middle and ground_02 dips 35, so on our flat
+ * walk lines they would leave feet standing in air; they are not used. Each piece's solid top sits
+ * `sink` px under the walking line; the drawn ground starts `under` px below the line, under the pieces,
+ * so the pieces' soft edge is the ground's edge. Every run is clipped to its own walk line's ends, so no
+ * grass hangs over a ledge into the air. `step` spaces the pieces (overlapping, turned in turns).
+ */
+export const GROUND_EDGE = Object.freeze({ piece: 'ground_03', scale: 0.5, w: 672, top: 19, ends: 30, sink: 3, step: 520, under: 30 });
+
+/** The camera may scroll past the room's ends (the side panel inset): the ground there runs on this far. */
+export const EDGE_PAD = 640;
+
+/**
+ * The walkable tops that carry grass, one per static walk line (staticPlatforms): the ground before
+ * each station, its corridor floor, its ledge's plateau, the slope down from it, and the level's end
+ * floor. Not the shelves, slabs, towers or the door ledge. PURE.
+ */
+export function groundRuns(geo) {
+  const out = [];
+  const add = (id, x1, y1, x2, y2 = y1) => out.push({ id, x1, y1, x2, y2 });
+  let groundStart = -EDGE_PAD;
+  geo.sections.forEach((s, i) => {
+    add(`ground${i}`, groundStart, SHELF_Y, s.x0 - 34);
+    add(`corr${i}`, s.corridor.x1, CORR_Y, s.corridor.x2);
+    const lastOne = i === geo.sections.length - 1;
+    if (!lastOne) {
+      add(`plateau${i}`, s.cliff.x, s.cliff.top, s.cliff.end);
+      add(`slope${i}`, s.cliff.end, s.cliff.top, s.cliff.slopeEnd, SHELF_Y);
+      groundStart = s.cliff.slopeEnd;
+    } else if (geo.end.kind === 'teleporter') {
+      add(`plateau${i}`, s.cliff.x, s.cliff.top, s.cliff.end);
+      add('endfloor', geo.end.edge, SHELF_Y, geo.W + EDGE_PAD);
+    } else add(`plateau${i}`, s.cliff.x, s.cliff.top, geo.W + EDGE_PAD);
+  });
+  return out;
+}
+
+/**
+ * Where the ground pieces stand along one run: [{ x, y, flip, skew }], the top centre of each piece
+ * (anchor 0.5, 0) and, on a slope, the shear (skew.y) that lays the piece along it with its blades
+ * still upright. The first piece starts and the last ends past the run by more than their rounded
+ * ends, so the run's whole length has a full solid top; the mask clips the rest. PURE.
+ */
+export function groundEdgeSpots(run) {
+  const { w, ends, step, sink, top } = GROUND_EDGE;
+  const dx = run.x2 - run.x1;
+  const dy = run.y2 - run.y1;
+  const len = Math.hypot(dx, dy);
+  const out = [];
+  if (!(len > 0)) return out;
+  const skew = Math.atan2(dy, dx);
+  const seed = Math.abs(Math.round(run.x1));
+  let a = -ends - 20 - (seed % 41);
+  for (let i = 0; ; i++) {
+    const c = a + w / 2;
+    out.push({
+      x: Math.round((run.x1 + (dx / len) * c) * 10) / 10,
+      y: Math.round((run.y1 + (dy / len) * c + sink - top) * 10) / 10,
+      flip: i % 2 === 1,
+      skew,
+    });
+    if (a + w - ends >= len) break;
+    a += step + ((i * 37 + seed) % 61) - 30;
+  }
+  return out;
+}
+
+/**
+ * The grassy edge: groundEdgeSpots' pieces along every groundRuns run. Each run has its own mask (the
+ * band from 60 px over its line to just under the drawn ground's top), so a piece shows only over its
+ * own run: never past a ledge, and never over the next run at a corner (a plateau's piece over the slope).
+ */
+function groundEdge(PIXI, geo) {
+  const c = new PIXI.Container();
+  const { piece, scale, under } = GROUND_EDGE;
+  for (const run of groundRuns(geo)) {
+    const r = new PIXI.Container();
+    for (const p of groundEdgeSpots(run)) {
+      const spr = deco(PIXI, piece, p.x, p.y, { scale, ax: 0.5, ay: 0, flip: p.flip });
+      if (p.skew) spr.skew.y = p.skew;
+      r.addChild(spr);
+    }
+    const mask = new PIXI.Graphics();
+    mask.poly([run.x1, run.y1 - 60, run.x2, run.y2 - 60, run.x2, run.y2 + under + 6, run.x1, run.y1 + under + 6]).fill(0xffffff);
+    r.addChild(mask);
+    r.mask = mask;
+    c.addChild(r);
+  }
+  return c;
+}
+
 function terrain(PIXI, geo) {
   const g = new PIXI.Graphics();
-  const black = 0x0b0c0d;
+  const black = INK;
+  // Under every grassy run the drawn ground starts GROUND_EDGE.under lower: the pieces are its edge.
+  const U = GROUND_EDGE.under;
   const fillPoly = (pts) => {
     g.poly(pts.flat()).fill(black);
   };
-  let groundStart = 0;
+  let groundStart = -EDGE_PAD;
   geo.sections.forEach((s, i) => {
     // Ground up to the ladder shaft.
-    fillPoly([[groundStart, SHELF_Y], [s.x0 - 34, SHELF_Y], [s.x0 - 34, H], [groundStart, H]]);
+    fillPoly([[groundStart, SHELF_Y + U], [s.x0 - 34, SHELF_Y + U], [s.x0 - 34, H], [groundStart, H]]);
     // Corridor: back wall, floor, shelf slab.
     g.rect(s.corridor.x1, SHELF_Y + SHELF_T, s.corridor.x2 - s.corridor.x1, CORR_Y - SHELF_Y - SHELF_T).fill(0x2a2c2e);
     g.rect(s.corridor.x1, CORR_Y - 46, s.corridor.x2 - s.corridor.x1, 3).fill(0x35383a);
-    fillPoly([[s.corridor.x1, CORR_Y], [s.corridor.x2, CORR_Y], [s.corridor.x2, H], [s.corridor.x1, H]]);
+    fillPoly([[s.corridor.x1, CORR_Y + U], [s.corridor.x2, CORR_Y + U], [s.corridor.x2, H], [s.corridor.x1, H]]);
     g.rect(s.x0 - 6, SHELF_Y, s.cliff.x - s.x0 + 6, SHELF_T).fill(black);
     g.rect(s.x0 - 6, SHELF_Y, s.cliff.x - s.x0 + 6, 3).fill({ color: 0x3d4043, alpha: 0.8 });
     // Towers and pedestals.
@@ -628,46 +745,21 @@ function terrain(PIXI, geo) {
     }
     // The ledge and the hill down to the next station.
     const lastOne = i === geo.sections.length - 1;
-    const pts = [[s.cliff.x, s.cliff.top + 6], [s.cliff.x + 6, s.cliff.top], [s.cliff.end, s.cliff.top]];
-    if (!lastOne) pts.push([s.cliff.slopeEnd, SHELF_Y], [s.cliff.slopeEnd, H]);
+    const pts = [[s.cliff.x, s.cliff.top + U], [s.cliff.end, s.cliff.top + U]];
+    if (!lastOne) pts.push([s.cliff.slopeEnd, SHELF_Y + U], [s.cliff.slopeEnd, H]);
     else if (geo.end.kind === 'teleporter') pts.push([s.cliff.end, H]);
-    else pts.push([geo.W, s.cliff.top], [geo.W, H]);
+    else pts.push([geo.W + EDGE_PAD, s.cliff.top + U], [geo.W + EDGE_PAD, H]);
     pts.push([s.cliff.x, H]);
     fillPoly(pts);
     groundStart = lastOne ? s.cliff.end : s.cliff.slopeEnd;
   });
   if (geo.end.kind === 'teleporter') {
-    fillPoly([[geo.end.edge, SHELF_Y], [geo.W, SHELF_Y], [geo.W, H], [geo.end.edge, H]]);
+    fillPoly([[geo.end.edge, SHELF_Y + U], [geo.W + EDGE_PAD, SHELF_Y + U], [geo.W + EDGE_PAD, H], [geo.end.edge, H]]);
     // A hanging pillar over the drop, and the door ledge.
     g.rect(geo.end.edge + 130, 0, 60, SHELF_Y - 6.2 * CELL);
     g.roundRect(geo.end.padX - 70, geo.end.ledgeY, 140, 22, 4);
     g.fill(black);
   }
-  // Grass along the walkable tops (not the shelves).
-  const tufts = (x1, y1, x2, y2) => {
-    const len = Math.hypot(x2 - x1, y2 - y1);
-    for (let d = 6; d < len - 6; d += 9) {
-      const t = d / len;
-      const x = x1 + (x2 - x1) * t;
-      const y = y1 + (y2 - y1) * t;
-      const hgt = 4 + ((d * 7) % 9);
-      g.moveTo(x - 3, y + 1);
-      g.lineTo(x + ((d * 3) % 5) - 2, y - hgt);
-      g.lineTo(x + 3, y + 1);
-    }
-  };
-  groundStart = 0;
-  geo.sections.forEach((s, i) => {
-    tufts(groundStart, SHELF_Y, s.x0 - 40, SHELF_Y);
-    tufts(s.cliff.x + 4, s.cliff.top, s.cliff.end, s.cliff.top);
-    const lastOne = i === geo.sections.length - 1;
-    if (!lastOne) {
-      tufts(s.cliff.end, s.cliff.top, s.cliff.slopeEnd, SHELF_Y);
-      groundStart = s.cliff.slopeEnd;
-    } else if (geo.end.kind === 'teleporter') tufts(geo.end.edge, SHELF_Y, geo.W, SHELF_Y);
-    else tufts(s.cliff.end, s.cliff.top, geo.W, s.cliff.top);
-  });
-  g.fill(black);
   return g;
 }
 
@@ -710,8 +802,9 @@ export const room = {
     sky.addChild(kit.gradient(PIXI, SKY_STOPS, 960, 640));
     const world = root.layer(1, 3);
     world.addChild(terrain(PIXI, geo));
+    world.addChild(groundEdge(PIXI, geo));
     const lg = new PIXI.Graphics();
-    for (const l of levelLadders(geo)) kit.drawLadder(lg, l, { rail: 0x1e2022, rung: 0x34373a, half: 14 });
+    for (const l of levelLadders(geo)) kit.drawLadder(lg, l, { rail: INK, rung: INK, half: 14 });
     world.addChild(lg);
     ctx.data.world = world;
     return {
