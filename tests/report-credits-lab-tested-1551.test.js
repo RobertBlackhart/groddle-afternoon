@@ -130,7 +130,7 @@ describe('#1551 Lab tested: scoring, Lab tiers, the board and the backfill (php,
     assert.equal(r.dropped, true, 'throwaway database dropped');
   });
 
-  it('a first score reads the flag from the report, and the bonus lifts a login into the Lab', () => {
+  it('a first score Austin ticks Lab tested earns the bonus, and it lifts a login into the Lab', () => {
     assert.deepEqual(r.ada.before, { points: 22, labPoints: 22, tier: 0, eligible: false, linkedMain: 0 });
     assert.equal(r.ada.flag104, 1);
     assert.deepEqual(r.ada.after, { points: 29, labPoints: 29, tier: 1, eligible: true, linkedMain: 0 });
@@ -167,6 +167,7 @@ describe('#1551 Lab tested: scoring, Lab tiers, the board and the backfill (php,
       { id: 20, points: 98, reports: 14 },
       { id: 30, points: 1000, reports: 126 },
       { id: 40, points: 5, reports: 1 },
+      { id: 50, points: 10, reports: 2 },
     ]);
     assert.deepEqual(JSON.parse(r.logged), { marked: 2, tickets: [430, 431] });
   });

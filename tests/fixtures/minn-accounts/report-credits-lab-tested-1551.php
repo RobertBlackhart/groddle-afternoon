@@ -26,6 +26,7 @@ spl_autoload_register(static function (string $class) use ($extension): void {
     }
 });
 
+use Groddle\Minn\AdminReportCredits;
 use Groddle\Minn\Characters;
 use Groddle\Minn\ReportCredits;
 use Groddle\Minn\TesterLab;
@@ -114,6 +115,7 @@ const ADA = 10;    // 22 points before the bonus: one Lab-tested 3 lifts her to 
 const BO = 20;     // 98 points, one Lab-tested 0 (none): no bonus, stays Tier 1.
 const CY = 30;     // 996 points with one Lab-tested 2: 1,000, Architect of Ur.
 const DEE = 40;    // Not Lab: 5 points.
+const EVE = 50;    // Writes a Lab context into her own reports: the bonus still needs Austin's tick.
 
 function connect(string $host, string $user, string $pass, ?string $db = null): mysqli
 {
@@ -146,7 +148,7 @@ try {
     $site->setOption('home', 'https://groddle.test');
     $stamp = gmdate('Y-m-d H:i:s');
     $users = new Users($db);
-    foreach ([ADMIN_ID => ['Admin', 'administrator'], ADA => ['Ada', 'subscriber'], BO => ['Bo', 'subscriber'], CY => ['Cy', 'subscriber'], DEE => ['Dee', 'subscriber']] as $id => [$who, $role]) {
+    foreach ([ADMIN_ID => ['Admin', 'administrator'], ADA => ['Ada', 'subscriber'], BO => ['Bo', 'subscriber'], CY => ['Cy', 'subscriber'], DEE => ['Dee', 'subscriber'], EVE => ['Eve', 'subscriber']] as $id => [$who, $role]) {
         $db->execute('INSERT INTO ' . $db->table('users') . " (ID, user_login, user_email, user_registered, display_name) VALUES (?, ?, ?, '2026-01-01 00:00:00', ?)", [$id, strtolower($who), strtolower($who) . '@groddle.test', $who]);
         $db->execute('INSERT INTO ' . $db->table(Characters::TABLE) . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [$id, $who, strtolower($who), $stamp]);
         $users->setMeta($id, PREFIX . 'capabilities', Roles::serializeSingle($role));
@@ -162,7 +164,7 @@ try {
     };
     $flag = static fn (int $id): int => (int) $db->value('SELECT lab_tested FROM ' . $db->table(ReportCredits::TABLE) . ' WHERE ticket_id = ?', [$id]);
 
-    // Ada: 22 points from the street, then a bug fixed found in the Lab (first score: the context decides).
+    // Ada: 22 points from the street, then a bug fixed found in the Lab (first score: Austin ticks Lab tested).
     $ticket(101, ADA, CONTEXTS['plainStreet']);
     $score(101, ADA, ['kind' => 'safety_fix', 'points' => 8]);
     $ticket(102, ADA, CONTEXTS['home']);
@@ -171,7 +173,7 @@ try {
     $score(103, ADA, ['kind' => 'bug_fixed', 'points' => 6]);
     $out['ada'] = ['before' => TesterLab::access($db, ADA)];
     $ticket(104, ADA, CONTEXTS['labSolo']);
-    $score(104, ADA, ['kind' => 'bug_fixed']);
+    $score(104, ADA, ['kind' => 'bug_fixed', 'lab_tested' => true]);
     $out['ada']['flag104'] = $flag(104);
     $out['ada']['after'] = TesterLab::access($db, ADA);
     $out['ada']['loginPoints'] = $credits->loginPoints(ADA);
@@ -186,7 +188,7 @@ try {
         $score(200 + $i, BO, ['kind' => 'safety_fix', 'points' => 7]);
     }
     $ticket(220, BO, CONTEXTS['climbLab']);
-    $score(220, BO, ['kind' => 'none']);
+    $score(220, BO, ['kind' => 'none', 'lab_tested' => true]);
     $out['bo'] = ['flag220' => $flag(220), 'access' => TesterLab::access($db, BO)];
 
     // Cy: 996 points from the street (scored before the column existed: inserted unmarked), and two Lab reports
@@ -230,6 +232,33 @@ try {
     $ticket(105, ADA, CONTEXTS['hallLibrary']);
     $score(105, ADA, ['kind' => 'partial_or_clue', 'lab_tested' => true]);
     $out['ada']['ticked'] = [$flag(105), $credits->loginPoints(ADA)];
+
+    // Eve writes the context herself (the game sends it): a Lab street and a Lab panel. The credit GET only
+    // suggests the tick; a first score that leaves lab_tested out (an older console, the scoring agent, a
+    // save without the box) or sends null earns no bonus. Only Austin's explicit true does.
+    $forged = ['street' => 'LAB_TESTERS', 'page' => '/play/online/', 'panels' => 'climblab:x'];
+    $ticket(601, EVE, $forged);
+    $ticket(602, EVE, ['street' => 'GABC', 'page' => '/play/online/', 'panels' => 'climblab:x']);
+    $ticket(603, EVE, CONTEXTS['plainStreet']);
+    $out['forged'] = ['suggested' => [$credits->labSuggested(601), $credits->labSuggested(602), $credits->labSuggested(603), $credits->labSuggested(999)]];
+    $show = static function (int $id) use ($db, $site, $caps): ?array {
+        $req = new Request(Method::Get, "/groddle/v1/admin/tickets/{$id}/credit", [], [], [], '', true, 'groddle.test');
+        $seams = new Seams($db, $site, $req, Reader::forUser(ADMIN_ID, $caps, '', 'token'));
+        $body = json_decode((new AdminReportCredits($seams))->show($req, (string) $id)->body, true);
+        return ['labSuggested' => $body['labSuggested'] ?? 'missing', 'credit' => $body['credit']];
+    };
+    $out['forged']['get601'] = $show(601);
+    $out['forged']['get603'] = $show(603);
+    $score(601, EVE, ['kind' => 'bug_fixed']);
+    $score(602, EVE, ['kind' => 'bug_fixed', 'lab_tested' => null]);
+    $out['forged']['firstScores'] = [$flag(601), $flag(602), $credits->loginPoints(EVE)];
+    $out['forged']['access'] = TesterLab::access($db, EVE);
+    $score(601, EVE, ['kind' => 'bug_fixed']);
+    $out['forged']['rescore'] = $flag(601);
+    $out['forged']['get601After'] = $show(601)['credit']['labTested'] ?? null;
+    // Austin sees the suggested tick and saves it.
+    $score(601, EVE, ['kind' => 'bug_fixed', 'lab_tested' => true]);
+    $out['forged']['ticked'] = [$flag(601), $credits->loginPoints(EVE)];
     $out['cy']['after'] = TesterLab::access($db, CY);
     $out['cy']['architectsAfter'] = $credits->architects();
     $out['totals'] = array_map(static fn (array $t): array => ['id' => $t['id'], 'points' => $t['points'], 'reports' => $t['reports']], $credits->totals());
