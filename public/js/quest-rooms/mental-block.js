@@ -524,6 +524,9 @@ export const BLOCK_DECOS = Object.freeze({ b: 'block_lightblue', r: 'block_red' 
  * room's 72-unit step a block is drawn 84 wide (its top face tucks under the block above).
  */
 export const BLOCK_ART_W = 84;
+/** The Limit board map's tube stops (#1577): the current one, the others. */
+export const MAP_STOP_LIT = 0xffc83d;
+export const MAP_STOP_DIM = 0x6b6f73;
 /** block_red (224, 94, 0) to the snaps' crimson (about 190, 65, 70): rows R, G, B, A; offsets 0-1. */
 export const CRIMSON_WASH = Object.freeze([
   0.85, 0, 0, 0, 0,
@@ -1136,10 +1139,6 @@ function makeStationView(ctx, s) {
   const { PIXI } = ctx;
   const v = { arrows: [], blocks: s.positions.map(() => []), shards: [] };
   v.layer = ctx.add(new PIXI.Container(), 12);
-  v.glow = new PIXI.Graphics();
-  v.glow.ellipse(0, 0, 46, 8).fill({ color: 0xd8f6ff, alpha: 0.18 });
-  v.glow.ellipse(0, 0, 26, 4).fill({ color: 0xffffff, alpha: 0.22 });
-  v.layer.addChild(v.glow);
   s.positions.forEach((x) => {
     const a = new PIXI.Graphics();
     drawArrow(a);
@@ -1150,6 +1149,18 @@ function makeStationView(ctx, s) {
   });
   v.blockLayer = new PIXI.Container();
   v.layer.addChild(v.blockLayer);
+  // #1598: the tube's target is drawn over the blocks, so a stack never hides it. The floor light at
+  // the column's foot is Glitch's (reference video Y0GgASrJ_GE); the ring on the top block (where the
+  // next block lands) is ours, so the target reads on a light-blue block too.
+  v.glow = new PIXI.Graphics();
+  v.glow.ellipse(0, 0, 50, 9).fill({ color: 0xd8f6ff, alpha: 0.38 });
+  v.glow.ellipse(0, 0, 30, 5).fill({ color: 0xffffff, alpha: 0.6 });
+  v.layer.addChild(v.glow);
+  v.landing = new PIXI.Graphics();
+  v.landing.ellipse(0, 0, 30, 7).fill({ color: 0xffffff, alpha: 0.3 });
+  v.landing.ellipse(0, 0, 30, 7).stroke({ width: 5, color: 0x1a1c1e, alpha: 0.5 });
+  v.landing.ellipse(0, 0, 30, 7).stroke({ width: 2.5, color: 0xffffff, alpha: 0.95 });
+  v.layer.addChild(v.landing);
   v.tube = tubeArt(PIXI);
   v.tube.x = s.positions[s.tubeStart];
   v.tube.y = TUBE_MOUTH_Y;
@@ -1163,8 +1174,8 @@ function makeStationView(ctx, s) {
   frame.roundRect(-84, -112, 168, 104, 8).fill(0x15171a);
   frame.roundRect(-84, -112, 168, 104, 8).stroke({ width: 2, color: 0x4b5156, alpha: 1 });
   v.board.addChild(frame);
-  v.board.addChild(text(ctx.kit, PIXI, 'Limit', -40, -98, 13));
-  v.count = text(ctx.kit, PIXI, '0', 12, -98, 19);
+  v.board.addChild(text(ctx.kit, PIXI, 'Limit', -40, -100, 13));
+  v.count = text(ctx.kit, PIXI, '0', 12, -100, 19);
   v.board.addChild(v.count);
   v.strip = new PIXI.Graphics();
   v.board.addChild(v.strip);
@@ -1249,7 +1260,7 @@ function pressButton(ctx, { section, kind }) {
   st.busy = true;
   ctx.sound('BUTTON_2', { volume: 0.5 });
   startFall(ctx, section, p, color, stack, crushed);
-  redrawStation(ctx, section, { keepColumn: p });
+  redrawStation(ctx, section);
   return true;
 }
 
@@ -1390,7 +1401,7 @@ function syncColumnTargets(ctx) {
   });
 }
 
-function redrawStation(ctx, i, opts = {}) {
+function redrawStation(ctx, i) {
   const s = ctx.data.geo.sections[i];
   const st = ctx.data.state[i];
   const v = ctx.data.view[i];
@@ -1399,9 +1410,12 @@ function redrawStation(ctx, i, opts = {}) {
   v.arrows.forEach((a, p) => {
     a.visible = p !== st.tube;
   });
-  const shown = st.cols[st.tube];
   v.glow.x = s.positions[st.tube];
-  v.glow.y = (opts.keepColumn === st.tube ? s.bases[st.tube] - (st.cols[st.tube].length) * CELL : s.bases[st.tube] - shown.length * CELL) + 2;
+  v.glow.y = s.bases[st.tube] + 2;
+  const height = st.cols[st.tube].length;
+  v.landing.visible = height > 0;
+  v.landing.x = v.glow.x;
+  v.landing.y = s.bases[st.tube] - height * CELL + 4;
   // Limit board.
   const left = s.queue.length - st.next;
   v.count.text = String(left);
@@ -1436,8 +1450,11 @@ function redrawStation(ctx, i, opts = {}) {
       m.rect(mx(s.positions[p]) - 3.5, my(s.bases[p] - (k + 1) * CELL), 7, CELL * sy - 1).fill(c === R ? 0xe0484d : 0x86e3f6);
     });
   });
+  // #1577: the tube's stops are a row between the header and the queue strip (the board's lower
+  // part can sit under the pack bar), clear of the chips and the border; the current one amber.
   s.positions.forEach((x, p) => {
-    m.rect(mx(x) - 3, -60, 6, 7).fill(p === st.tube ? 0xd8dcdf : 0x6b6f73);
+    if (p === st.tube) m.rect(mx(x) - 4, -89, 8, 4).fill(MAP_STOP_LIT);
+    else m.rect(mx(x) - 3, -88, 6, 3).fill(MAP_STOP_DIM);
   });
 }
 
@@ -1445,7 +1462,8 @@ function animateViews(ctx, now) {
   const t = now / 1000;
   ctx.data.view.forEach((v) => {
     v.tube.x += (v.tubeX - v.tube.x) * 0.15;
-    v.glow.alpha = 0.7 + Math.sin(t * 3) * 0.25;
+    v.glow.alpha = 0.75 + Math.sin(t * 3) * 0.2;
+    v.landing.alpha = 0.8 + Math.sin(t * 3) * 0.2;
     v.shards = v.shards.filter((b) => {
       if (!b || b.destroyed) return false;
       const age = (now - b.shatterAt) / 320;
