@@ -23,7 +23,7 @@ describe('#1572 Bog Layout tab swatches', () => {
     }
   });
 
-  it('draws each layout from its own geometry, so the four tiles differ', () => {
+  it('draws each layout from its own geometry, so the tiles differ (five with #1572 Downstairs Den)', () => {
     const seen = new Set();
     for (const id of BOG_APARTMENT_STYLES) {
       const svg = decodeURIComponent(BOG_STYLE_META[id].preview.slice('data:image/svg+xml,'.length));
@@ -35,7 +35,7 @@ describe('#1572 Bog Layout tab swatches', () => {
       assert.equal(rects, 2 + pods + inners + (spec.ladders || []).length, `${id}: earth, cellar, pods, rooms, ladders`);
       seen.add(svg);
     }
-    assert.equal(seen.size, BOG_APARTMENT_STYLES.length, 'four distinct plans');
+    assert.equal(seen.size, BOG_APARTMENT_STYLES.length, 'one distinct plan per layout');
   });
 
   it('falls back to Twin-Pod for an unknown style', () => {

@@ -207,7 +207,8 @@ describe('Froughtful Villa Bog Apartment CC0 assets, copy, and zero-planter/zero
 
 describe('All 3 Bog Apartment styles: geometry, ladders, floor-hole masks, and lot defaults', () => {
   it('maps Floor 1 -> twin, Floor 2 -> stacked, Floor 3 -> grand and resolves override > saved > lot > twin', () => {
-    assert.deepEqual(BOG_APARTMENT_STYLES, ['twin', 'stacked', 'grand', 'loft']);
+    // #1572: the fifth, Downstairs Den, is chosen in the Layout tab only (no floor defaults to it).
+    assert.deepEqual(BOG_APARTMENT_STYLES, ['twin', 'stacked', 'grand', 'loft', 'den']);
     assert.equal(defaultBogStyleForLot(101), 'twin');
     assert.equal(defaultBogStyleForLot(199), 'twin');
     assert.equal(defaultBogStyleForLot(201), 'stacked');
@@ -245,7 +246,7 @@ describe('All 3 Bog Apartment styles: geometry, ladders, floor-hole masks, and l
     assert.equal(BOG_APARTMENT.height, 960);
     assert.deepEqual(bogApartmentShotFrame(), { x: 0, y: 0, w: 1440, h: 960 });
 
-    const expectedLadderCounts = { twin: 1, stacked: 1, grand: 2, loft: 1 };
+    const expectedLadderCounts = { twin: 1, stacked: 1, grand: 2, loft: 1, den: 1 };
     for (const style of BOG_APARTMENT_STYLES) {
       const spec = bogStyleSpec(style);
       const floors = bogApartmentFloorLines(style);

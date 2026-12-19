@@ -186,6 +186,8 @@ import {
   restackFurniture,
   riders,
   setHomeTexture,
+  setBogPodTexture,
+  setBogTextureEverywhere,
   setQuietDecor,
   snapPlacement,
   settleStacks,
@@ -960,7 +962,10 @@ let wiring = null;
 // QA: the last move of each movable fixture (moved:<rx> | usual | refused:<why>), by id.
 const fixtureLast = { mailbox: '', rock: '', dispatcher: '', radio: '' };
 let stamping = null; // { kind: 'wall'|'floor'|'ceiling', key } while a swatch is on the cursor
-let stampHover = null; // { kind, segment?, center? } under the cursor
+let stampHover = null; // { kind, segment?, center?, podId? } under the cursor
+// I571 (Austin 2026-12-19, Explainer dec-19-afternoon-check call 8, ours): in a Bog apartment, whether a swatch
+// papers the whole apartment ('all') or only the pod it is stamped in ('room', Decorate's "This room").
+let bogPaintScope = 'all';
 let scene = null; // live scene context while a home room is shown
 let houseVisits = 0; // butler_hint_counters visited_my_house
 let lastHomeRoom = null; // 'house' | 'tower' | 'street' while at home, null away
@@ -6111,11 +6116,44 @@ function stopStamping(engine) {
 function stampTargetAt(p) {
   const room = scene?.background?.room;
   if (!stamping || !room) return null;
+  // I571: a Bog apartment's targets are each pod's own (bog-apartment.js bogPodRoomPlacement).
+  if (Array.isArray(room.pods) && room.pods.length) return bogStampTargetAt(room.pods, stamping.kind, p);
   if (stamping.kind === 'wall') {
     const hit = wallTargetAt(room, p.x, p.y);
     return hit ? { kind: 'wall', segment: hit.segment, center: hit.center } : null;
   }
   return surfaceAt(room, p.x, p.y) === stamping.kind ? { kind: stamping.kind } : null;
+}
+
+/**
+ * I571: what a stamp hits in a Bog apartment's pods: the pod (`podId`) and, for a wall, its section, as
+ * wallTargetAt / surfaceAt find them in a room. PURE.
+ */
+export function bogStampTargetAt(pods, kind, p) {
+  for (const pod of pods || []) {
+    if (kind === 'wall') {
+      const hit = wallTargetAt(pod, p.x, p.y);
+      if (hit) return { kind: 'wall', segment: hit.segment, center: hit.center, podId: pod.podId };
+      continue;
+    }
+    if (surfaceAt(pod, p.x, p.y) === kind) return { kind, podId: pod.podId };
+  }
+  return null;
+}
+
+/**
+ * I571: the rects a Bog stamp lights: in "This room" the hit pod's only, else every pod's (the whole
+ * apartment takes it); a section's centre lights that section. PURE.
+ */
+export function bogStampRects(pods, hover, scope = 'all') {
+  if (!hover) return [];
+  const out = [];
+  for (const pod of pods || []) {
+    if (scope === 'room' && pod.podId !== hover.podId) continue;
+    if (hover.kind === 'wall') out.push(...(hover.center ? pod.walls.filter((t) => t.segment === hover.segment) : pod.walls));
+    else if (pod[hover.kind]?.w > 0) out.push(pod[hover.kind]);
+  }
+  return out;
 }
 
 /** The glow over the target: the single segment when in its centre, else the whole room. */
@@ -6125,9 +6163,11 @@ function drawStampMarks(engine) {
   marks.clear();
   const room = scene.background.room;
   if (!stamping || !stampHover || !room) return;
-  const rects = stampHover.kind === 'wall'
-    ? (stampHover.center ? room.walls.filter((t) => t.segment === stampHover.segment) : room.walls)
-    : [room[stampHover.kind]];
+  const rects = Array.isArray(room.pods) && room.pods.length
+    ? bogStampRects(room.pods, stampHover, bogPaintScope)
+    : stampHover.kind === 'wall'
+      ? (stampHover.center ? room.walls.filter((t) => t.segment === stampHover.segment) : room.walls)
+      : [room[stampHover.kind]];
   for (const r of rects) {
     marks.rect(r.x + 2, r.y + 2, r.w - 4, r.h - 4).fill({ color: 0xffe28a, alpha: 0.16 });
     marks.rect(r.x + 2, r.y + 2, r.w - 4, r.h - 4).stroke({ width: 4, color: 0xffd34d, alpha: 0.9 });
@@ -6144,12 +6184,14 @@ function stampAt(engine, p) {
   const hit = stampTargetAt(p);
   if (!hit) return null;
   const { kind, key } = stamping;
-  return applySwatch(engine, kind, key, hit.kind === 'wall' && hit.center ? { segment: hit.segment } : {});
+  return applySwatch(engine, kind, key, { ...(hit.kind === 'wall' && hit.center ? { segment: hit.segment } : {}), ...(hit.podId ? { podId: hit.podId } : {}) });
 }
 
 /** Two stamp targets paper the same thing: one segment's centre, the whole room's walls, the floor or the ceiling. */
 function sameStampTarget(a, b) {
   if (!a || !b || a.kind !== b.kind) return false;
+  // I571: in "This room", another pod is another target.
+  if (bogPaintScope === 'room' && (a.podId || b.podId) && a.podId !== b.podId) return false;
   if (a.kind !== 'wall') return true;
   if (Boolean(a.center) !== Boolean(b.center)) return false;
   return !a.center || a.segment === b.segment;
@@ -6548,9 +6590,11 @@ function renderModes(engine) {
         ...(inHouse() ? yardButtons : []),
         // Your apartment: Cultivate its balcony's bed, and Change Style its room (Austin 2026-12-01, #854):
         // Decorate on the Walls tab, the house's swatches and its own (js/apartment-style.js).
+        // #1572 (Austin 2026-12-19, Explainer dec-19-afternoon-check call 7): a Bog apartment's opens on
+        // the Layout tab, so its pod layouts are the first thing seen there.
         // Lane treeyard: your treehouse: Cultivate its yard.
         ...(inTreehouse() ? [yardButtons[0]] : []),
-        ...(inApartment() ? [yardButtons[0], el('button', { type: 'button', id: 'homes-apt-style-btn', text: STYLE_TEXT.button, title: inBogApartment() ? BOG_APARTMENT_TEXT.styleTip : APARTMENT_ROOM_TEXT.styleTip, onclick: () => { tab = 'wall'; setMode(engine, 'decorate'); } })] : []),
+        ...(inApartment() ? [yardButtons[0], el('button', { type: 'button', id: 'homes-apt-style-btn', text: STYLE_TEXT.button, title: inBogApartment() ? BOG_APARTMENT_TEXT.styleTip : APARTMENT_ROOM_TEXT.styleTip, onclick: () => { tab = aptStyleTab(); setMode(engine, 'decorate'); } })] : []),
       ]
       : [...yardButtons, ...(nudged ? [el('p', { class: 'homes-nudge', id: 'homes-cultivate-nudge', role: 'status', text: cultivateNudge.text })] : [])])
   );
@@ -6572,6 +6616,15 @@ function renderBar(engine) {
   }
   ui.builder.render(mode === 'decorate' ? decorateModel(engine) : cultivateModel(engine));
   syncFloating(engine, true);
+}
+
+/** #1572 (Austin 2026-12-19, Explainer dec-19-afternoon-check call 7): the tab an apartment's Change Style opens on. PURE. */
+export function aptStyleTabFor(bog) {
+  return bog ? 'layout' : 'wall';
+}
+
+function aptStyleTab() {
+  return aptStyleTabFor(inBogApartment());
 }
 
 /** The tray tabs while decorating (PackTabberUI: Inventory, Furniture, Walls, Floors, Ceilings). */
@@ -6971,6 +7024,10 @@ function swatchTray(engine, kind) {
       onActivate: () => (armed ? (stopStamping(engine), renderBar(engine)) : beginStamping(engine, kind, row.key)),
     });
   }
+  const bog = inBogApartment();
+  const bogHow = bog && bogPaintScope === 'room'
+    ? (kind === 'wall' ? 'Pick a swatch, then click a wall in one pod: only that room changes.' : `Pick a swatch, then click the ${kind} in one pod: only that room changes.`)
+    : how;
   return {
     stripLabel: `${kind[0].toUpperCase()}${kind.slice(1)} swatches`,
     stripKey: `swatch:${kind}:${filter}`,
@@ -6982,8 +7039,28 @@ function swatchTray(engine, kind) {
       swatchFilter[kind] = id;
       renderBar(engine);
     },
-    note: stamping ? stampNote(textureConfig(stamping.kind, stamping.key)?.name) : `Now: ${now}. ${how} Swatches are free to apply.`,
+    // I571 (Austin 2026-12-19, Explainer dec-19-afternoon-check call 8): a Bog apartment's pods, one at a time or all.
+    ...(bog ? {
+      trayActionsLabel: BOG_APARTMENT_TEXT.paintScope,
+      trayActions: [
+        { label: BOG_APARTMENT_TEXT.paintAll, pressed: bogPaintScope === 'all', attrs: { 'data-bog-paint-scope': 'all' }, onClick: () => setBogPaintScope(engine, 'all') },
+        { label: BOG_APARTMENT_TEXT.paintRoom, pressed: bogPaintScope === 'room', attrs: { 'data-bog-paint-scope': 'room' }, onClick: () => setBogPaintScope(engine, 'room') },
+      ],
+    } : {}),
+    note: stamping ? stampNote(textureConfig(stamping.kind, stamping.key)?.name) : `Now: ${now}. ${bogHow} Swatches are free to apply.`,
   };
+}
+
+/** I571: Decorate's "Whole apartment" / "This room" in a Bog apartment's swatch tabs. */
+function setBogPaintScope(engine, scope) {
+  const next = scope === 'room' ? 'room' : 'all';
+  if (bogPaintScope === next) return;
+  bogPaintScope = next;
+  stampHover = null;
+  drawStampMarks(engine);
+  redrawPreview(engine);
+  engine.setData?.('homeBogPaintScope', next);
+  renderBar(engine);
 }
 
 /** The selected piece's actions, floating by it (the old panel's selection card). */
@@ -7805,13 +7882,34 @@ export function swatchLine(kind, result) {
   return `You changed your ${kind === 'wall' ? 'wallpaper' : kind} to ${result?.name}.`;
 }
 
+/**
+ * I571: a swatch in a Bog apartment: "This room" (`podId`) papers that pod only, else the whole apartment,
+ * every pod with its own look of that kind included (home-decor.js setBogPodTexture / setBogTextureEverywhere).
+ * Same checks as any room's (a Lab swatch needs its tier). Mutates `state`. PURE but for `state`.
+ */
+export function applyBogSwatch(state, layout, scope, kind, key, { podId = null, segment = null, includeLab = false, labTier = 0 } = {}) {
+  const opts = { ...(segment != null ? { segment } : {}), includeLab, labTier };
+  if (scope === 'room' && podId) return setBogPodTexture(state, layout, podId, kind, key, opts);
+  return setBogTextureEverywhere(state, kind, key, opts);
+}
+
+/** I571: the activity line for one pod's new pattern. */
+export function bogPodSwatchLine(kind, result) {
+  const what = kind === 'wall' ? (result?.segment != null ? 'a section of the wall' : 'the walls') : `the ${kind}`;
+  return `You changed ${what} in one room of your apartment to ${result?.name}.`;
+}
+
 function applySwatch(engine, kind, key, opts = {}) {
   const labTier = testerLabUnlockedTier(engine);
-  const result = setHomeTexture(decor, kind, key, { ...opts, includeLab: labTier >= 1, labTier });
+  const bog = inBogApartment();
+  const { podId = null, ...rest } = opts;
+  const result = bog
+    ? applyBogSwatch(decor, scene?.bogStyle || activeBogStyleNow(), bogPaintScope, kind, key, { ...rest, podId, includeLab: labTier >= 1, labTier })
+    : setHomeTexture(decor, kind, key, { ...rest, includeLab: labTier >= 1, labTier });
   if (!result.ok) return result;
   if (kind === 'ceiling') syncHouseRoofHatchTexture(engine);
   engine.playSound?.('UI_TOGGLE', { volume: 0.45 });
-  engine.pushActivity(swatchLine(kind, result));
+  engine.pushActivity(result.podId ? bogPodSwatchLine(kind, result) : swatchLine(kind, result));
   // #913: the corner map snaps the room again once the new pattern has drawn (HandOfDecorator.as
   // onHomeDecoChangeMsgSuccess 885-887 -> maybeResnapMiniMap after a wall, ceiling or floor change).
   scene?.background?.redraw?.(null, { drawn: () => resnapMiniMap(engine, `swatch:${kind}`) });
@@ -10695,11 +10793,15 @@ function redrawPreview(engine) {
   if (stamping && stampHover) {
     const preview = { ...decor, walls: [...(decor.walls || [])] };
     const labTier = testerLabUnlockedTier(engine);
-    const res = setHomeTexture(preview, stamping.kind, stamping.key, {
-      ...(stampHover.kind === 'wall' && stampHover.center ? { segment: stampHover.segment } : {}),
-      includeLab: labTier >= 1,
-      labTier,
-    });
+    const seg = stampHover.kind === 'wall' && stampHover.center ? { segment: stampHover.segment } : {};
+    let res;
+    if (inBogApartment()) {
+      // I571: the preview's pods are its own copy, so a look shown is never kept.
+      if (decor.bogPodStyles) preview.bogPodStyles = JSON.parse(JSON.stringify(decor.bogPodStyles));
+      res = applyBogSwatch(preview, scene?.bogStyle || activeBogStyleNow(), bogPaintScope, stamping.kind, stamping.key, { ...seg, podId: stampHover.podId || null, includeLab: labTier >= 1, labTier });
+    } else {
+      res = setHomeTexture(preview, stamping.kind, stamping.key, { ...seg, includeLab: labTier >= 1, labTier });
+    }
     bg.redraw(res.ok ? preview : null);
     engine.setData('homeSwatchPreview', res.ok ? `${stamping.kind}:${stamping.key}${res.segment != null ? `@${res.segment}` : ''}` : '');
     return;
@@ -16919,14 +17021,15 @@ function homeScene(room, engine) {
   if (room === 'interior' && !aptDemoDone && engine.param?.('homeapt')) {
     aptDemoDone = true;
     const homeAptParam = String(engine.param('homeapt') || '').trim().toLowerCase();
-    const bogMatch = homeAptParam.match(/^(?:bog([1234])?|froughtful)$/);
+    // #1572: &homeapt=bog5 opens the fifth layout, Downstairs Den (Austin 2026-12-19, Explainer dec-19-afternoon-check call 9).
+    const bogMatch = homeAptParam.match(/^(?:bog([12345])?|froughtful)$/);
     const bogDemo = Boolean(bogMatch);
     const bogLot = bogMatch?.[1] === '2' ? 201 : bogMatch?.[1] === '3' ? 303 : 101;
     aptAt = normalizeApartmentAt(bogDemo
       ? { street: FROUGHTFUL_VILLA_TSID, lot: bogLot, label: `${bogLot} Froughtful Villa Apartments`, hall: 'Froughtful Villa Apartments' }
       : { street: 'GDOBRNDMU2V2Q34', lot: 240, label: '240 Gregarious Towers', hall: 'Gregarious Towers, floor 2' });
     if (bogDemo && bogMatch?.[1] && !engine.param?.('bogstyle')) {
-      const demoStyle = { 1: 'twin', 2: 'stacked', 3: 'grand', 4: 'loft' }[bogMatch[1]] || 'twin';
+      const demoStyle = { 1: 'twin', 2: 'stacked', 3: 'grand', 4: 'loft', 5: 'den' }[bogMatch[1]] || 'twin';
       setBogApartmentLayout(apartmentDecor(), demoStyle);
     }
     // QA &homeaptstyle=<wall>,<floor>,<ceiling> (any may be empty; &homeaptseg=<n> papers that segment only):
@@ -16936,6 +17039,16 @@ function homeScene(room, engine) {
     ['wall', 'floor', 'ceiling'].forEach((kind, i) => {
       if (look[i]) setHomeTexture(apartmentDecor(), kind, look[i], kind === 'wall' && seg != null ? { segment: Number(seg) } : {});
     });
+    // QA (I571) &homeaptpod=<podId>:<wall>,<floor>,<ceiling> (with a Bog &homeapt): one pod's own look, as
+    // Decorate's "This room" sets it, in the layout shown (e.g. &homeapt=bog5&homeaptpod=downstairs:red_brick,,).
+    const podLook = String(engine.param('homeaptpod') || '');
+    if (bogDemo && podLook.includes(':')) {
+      const [podId, keys] = podLook.split(':');
+      const layout = resolveBogStyle(apartmentDecor(), aptAt, engine.param?.('bogstyle') || null);
+      String(keys || '').split(',').forEach((key, i) => {
+        if (key) setBogPodTexture(apartmentDecor(), layout, podId, ['wall', 'floor', 'ceiling'][i], key);
+      });
+    }
     const seedProto = { balcony: 'proto_patch', herb: 'proto_herb_garden_small' }[engine.param('homeapt')];
     if (seedProto) {
       const st = balconyCult();

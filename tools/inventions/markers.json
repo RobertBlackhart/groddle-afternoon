@@ -310,6 +310,10 @@
     "remake-own: * Ours: the opening notices are the remake's own (BOARD_PINS), pinned": "ours-boards",
     "remake-own: * normalizeNote shape): the remake's own words as initial text with remakeText (so the": "remake-copy"
   },
+  "public/js/bog-apartment.js": {
+    "ours: * call 9; ours: Glitch's Firebog apartments had no such plan).": "bog-den-and-pod-styles",
+    "ours: Explainer dec-19-afternoon-check call 8, ours): the look of": "bog-den-and-pod-styles"
+  },
   "public/js/bookcase-styles.js": {
     "invented: * Ours (inventions bookcase-styles; the art in made-sprites): five": "bookcase-styles",
     "ours: * Bookcase) and ours after": "bookcase-styles",
@@ -930,6 +934,7 @@
     "ours: 2026-12-01, #854; js/apartment-style.js): ours, Glitch's apartments had no Decorate at": "apartment-room-styles",
     "ours: ARRANGE (ours, Austin 2026-12-12: the simplified Nudgery plan;": "nudgery-2-fine-touch",
     "ours: Cultivation Mode's words on the balcony (ours: Glitch's apartments had no Cultivate).": "apartment-balcony",
+    "ours: Explainer dec-19-afternoon-check call 8, ours): in a Bog apartment, whether a": "bog-den-and-pod-styles",
     "ours: Ours (Austin 2026-12-12, simplified Nudgery plan):": "nudgery-2-fine-touch",
     "ours: Ours (Austin 2026-12-12, simplified Nudgery plan): #2": "nudgery-3-steward",
     "ours: STEWARD (ours, Austin 2026-12-12: the simplified Nudgery plan;": "nudgery-3-steward",
@@ -1615,6 +1620,7 @@
     "ours: // LedgerBoxes::buy refuses the class). Ours: Glitch's drop_ok_code (bag_furniture_sdb.js": "ours-sdb-display-only",
     "ours: // Nudgery III (ours, js/home-steward.js): a small decoration's": "nudgery-3-steward",
     "ours: // Nudgery III (ours, js/home-steward.js): the room's saved": "nudgery-3-steward",
+    "ours: Explainer dec-19-afternoon-check call 8, ours:": "bog-den-and-pod-styles",
     "ours: elements go in too, as before v0.98.0 (ours: Glitch's element_base canDrop refused": "sdb-elements",
     "ours: fortune_cookie.js, hogtied_piggy.js), so this is ours until they": "sdb-copy-words",
     "ours: takeable_drop_conditions (#868, inventions ours-sdb-display-only).": "ours-sdb-display-only"

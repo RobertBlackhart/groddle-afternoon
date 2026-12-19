@@ -10236,6 +10236,34 @@
    ]
   },
   {
+   "id": "bog-den-and-pod-styles",
+   "title": "Bog apartments: a fifth layout, Downstairs Den (a roomy pod below the main floor), and walls, floors and ceilings chosen per pod",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/bog-apartment.js",
+     "symbol": "BOG_STYLE_META.den"
+    },
+    {
+     "file": "public/js/bog-apartment.js",
+     "symbol": "pod styles"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "pod styles"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "This room pick"
+    }
+   ],
+   "why": "Glitch had no Bog apartments; the Bottletree pods are the remake's own (#1411). Osprey asked for a real downstairs room and for each pod to be decorated on its own (#1411, #1572). The den keeps the shared ladder spot down to the root cellar; old saves keep the apartment-wide look until a pod is given its own (This room in the Walls, Floors and Ceilings tabs).",
+   "ruling": "Austin 2026-12-19, Explainer dec-19-afternoon-check calls 7, 8, 9 (#1572, I571): open Change Style on Layout, add a fifth layout with a roomy downstairs pod, per-pod walls, floors and ceilings",
+   "noCompare": "Our own layout and a decorating choice; Tiny Speck drew no Bog apartment to set beside it.",
+   "rows": []
+  },
+  {
    "id": "apartment-keys",
    "title": "Apartment keys: one keyring giving a key to the house or the apartment",
    "kind": "behaviour",

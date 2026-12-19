@@ -8,6 +8,9 @@
  * - Style 2 ('stacked', Floor 2 default): Stacked 2-Story + Terraced Root Cavern (LCR17JPON8S1OR7 / Int_sm_med_01.jpg)
  * - Style 3 ('grand', Floor 3 default): Grand 3-Pod Multi-Level (Int_sm_med_02.jpg)
  * - Style 4 ('loft'): Open Loft (two wide level Bottletree pods with a right-side ceiling-hatch exit ladder)
+ * - Style 5 ('den'): Downstairs Den (a wide main floor of two level pods and a roomy downstairs pod below,
+ *   one ladder through both floors to the root cellar; #1411 / #1572, Austin 2026-12-19, Explainer
+ *   dec-19-afternoon-check call 9)
  *
  * Built entirely from Tiny Speck's CC0 Firebog/Shimla Mirch sprites in `assets/decos/groddle/`.
  * Downstairs in every style opens onto a wide subterranean root-cellar cavern (`y = 855`)
@@ -24,7 +27,7 @@ import {
   worldLabelStyle,
 } from './world-text.js?v=965e337a';
 
-export const BOG_APARTMENT_STYLES = Object.freeze(['twin', 'stacked', 'grand', 'loft']);
+export const BOG_APARTMENT_STYLES = Object.freeze(['twin', 'stacked', 'grand', 'loft', 'den']);
 
 /**
  * Metadata and swatch previews for the Decorate Layout tab (no em-dashes or en-dashes).
@@ -64,6 +67,14 @@ export const BOG_STYLE_META = Object.freeze({
     desc: 'Two wide level Bottletree pods with an open wall and a right-side ceiling-hatch exit ladder down to the root cellar.',
     get preview() { return bogLayoutPreview('loft'); },
   }),
+  den: Object.freeze({
+    id: 'den',
+    name: 'Downstairs Den',
+    shortName: 'Downstairs Den',
+    floor: 5,
+    desc: 'A wide main floor of two level Bottletree pods, with a ladder down to a roomy downstairs pod and on to the root cellar.',
+    get preview() { return bogLayoutPreview('den'); },
+  }),
 });
 
 /** Default Bog Apartment style for a Froughtful Villa lot number (Floor 1 -> twin, Floor 2 -> stacked, Floor 3 -> grand). PURE. */
@@ -81,12 +92,13 @@ function cleanBogStyleOverride(raw) {
   if (s === 'stacked' || s === 'bog2' || s === '2') return 'stacked';
   if (s === 'grand' || s === 'bog3' || s === '3') return 'grand';
   if (s === 'loft' || s === 'canopy' || s === 'bog4' || s === '4') return 'loft';
+  if (s === 'den' || s === 'bog5' || s === '5') return 'den';
   return null;
 }
 
 /**
  * Resolve which Bog Apartment style to show:
- * 1. Explicit QA override (&bogstyle=twin|stacked|grand or &homeapt=bog1|bog2|bog3)
+ * 1. Explicit QA override (&bogstyle=twin|stacked|grand|loft|den or &homeapt=bog1..bog5)
  * 2. Owner's saved choice (decor.bogLayout)
  * 3. Floor default from aptAt.lot (Floor 1 -> twin, Floor 2 -> stacked, Floor 3 -> grand)
  * 4. Fallback: 'twin'
@@ -689,9 +701,163 @@ const STYLES = Object.freeze({
       Object.freeze({ id: 'bog-cellar-right', x: CELLAR_RIGHT + 2, y: 0, h: WORLD_H, pc_perm: null, item_perm: null }),
     ]),
   }),
+  /**
+   * Style 5 ('den'): Downstairs Den (#1411 / #1572, Osprey; Austin 2026-12-19, Explainer dec-19-afternoon-check
+   * call 9; ours: Glitch's Firebog apartments had no such plan). #1411 asked for a downstairs room to decorate;
+   * Open Loft's "cellar" was the root garden. Built from the same CC0 Bottletree pod art as the other four.
+   * - Wide main floor: two level pods (x 75..1365, floorY 310) with the arched exit door on the left.
+   * - Roomy downstairs pod (x 460..1340, y 330..660, floorY 616) under the right half, with its own lantern,
+   *   rug and wall shelf.
+   * - One straight ladder at x = 1240 (as Grand 3-Pod's and Open Loft's, clear of the root cellar's starter
+   *   garden and Patches) through floor holes in both floors, down to the root cellar (y = 855).
+   * - The root cavern opens beside the downstairs pod on the left.
+   */
+  den: Object.freeze({
+    id: 'den',
+    floorY: 310,
+    arriveX: 300,
+    x0: -105, // centers the 7-segment placement span on the left main pod (inner centre 420)
+    y0: 310 - INTERIOR_FLOOR_Y, // -310
+    cellarLadderX: 1240,
+    cellarTopY: 644,
+    cellarMask: Object.freeze({ x: 68, y: 480, w: 1304, h: 480, r: 58 }),
+    pods: Object.freeze([
+      Object.freeze({
+        id: 'mainLeft',
+        bg: 'room_background4',
+        frame: 'room_frame4a',
+        x: 75,
+        y: 24,
+        w: 690,
+        h: 330,
+        floorY: 310,
+        inner: Object.freeze({ x: 124, y: 58, w: 592, h: 266, r: 88 }),
+        decor: Object.freeze([
+          Object.freeze({ sprite: 'window_charm', x: 520, y: 170, w: 72, h: 48, zIndex: 3, label: 'bog-window-charm' }),
+        ]),
+      }),
+      Object.freeze({
+        id: 'mainRight',
+        bg: 'room_background4',
+        frame: 'room_frame4a',
+        x: 675,
+        y: 24,
+        w: 690,
+        h: 330,
+        floorY: 310,
+        inner: Object.freeze({ x: 724, y: 58, w: 592, h: 266, r: 88 }),
+        decor: Object.freeze([
+          Object.freeze({ sprite: 'wall_shelf1', x: 920, y: 172, w: 226, h: 22, zIndex: 3, label: 'bog-wall-shelf' }),
+          Object.freeze({ sprite: 'rug_green', x: 1040, y: 334, w: 162, h: 36, zIndex: 2, label: 'bog-rug-green', fixtureKind: 'rug' }),
+        ]),
+      }),
+      Object.freeze({
+        id: 'downstairs',
+        bg: 'room_background4',
+        frame: 'room_frame4a',
+        x: 460,
+        y: 330,
+        w: 880,
+        h: 330,
+        floorY: 616,
+        inner: Object.freeze({ x: 509, y: 364, w: 782, h: 266, r: 92 }),
+        decor: Object.freeze([
+          Object.freeze({ sprite: 'wall_shelf1', x: 700, y: 478, w: 226, h: 22, zIndex: 3, label: 'bog-wall-shelf-den' }),
+          Object.freeze({ sprite: 'rug_red', x: 880, y: 640, w: 162, h: 36, zIndex: 2, label: 'bog-rug-red', fixtureKind: 'rug' }),
+        ]),
+      }),
+    ]),
+    door: Object.freeze({ sprite: 'door_asset_bottletree_exit', x: 300, y: 270, w: 124, h: 146 }),
+    wallSwitch: Object.freeze({ x: 420, y: 210, w: 36, h: 56 }),
+    dividerLips: Object.freeze([
+      Object.freeze({ id: 'left-right', x: 708, y: 320, w: 30, h: 34 }),
+    ]),
+    lanterns: Object.freeze([
+      Object.freeze({ id: 'mainLeft', sprite: 'lantern', x: 610, y: 79, w: 38, h: 78, bulbY: 102 }),
+      Object.freeze({ id: 'mainRight', sprite: null, x: 1020, y: 122, w: 0, h: 0, bulbY: 122 }),
+      Object.freeze({ id: 'downstairs', sprite: 'lantern', x: 1060, y: 385, w: 38, h: 78, bulbY: 408 }),
+    ]),
+    ladders: Object.freeze([
+      Object.freeze({
+        id: 'bog-den-ladder',
+        x: 1240,
+        yTop: 310,
+        yBot: CELLAR_FLOOR_Y,
+        w: 58,
+        holeBack: Object.freeze({ sprite: 'ladder_int_hole_back', x: 1240, y: 314, w: 112, h: 28 }),
+        holeCover: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 1240, y: 342, w: 116, h: 52 }),
+        holeApron: Object.freeze({ x: 1198, y: 334, w: 84, h: 34 }),
+        holes: Object.freeze([
+          Object.freeze({
+            holeBack: Object.freeze({ sprite: 'ladder_int_hole_back', x: 1240, y: 314, w: 112, h: 28 }),
+            holeCover: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 1240, y: 342, w: 116, h: 52 }),
+            holeApron: Object.freeze({ x: 1198, y: 334, w: 84, h: 34 }),
+          }),
+          Object.freeze({
+            holeBack: Object.freeze({ sprite: 'ladder_int_hole_back', x: 1240, y: 620, w: 112, h: 28 }),
+            holeCover: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 1240, y: 648, w: 116, h: 52 }),
+            holeApron: Object.freeze({ x: 1198, y: 640, w: 84, h: 34 }),
+          }),
+        ]),
+        segments: Object.freeze([
+          Object.freeze({ sprite: 'ladder_interior_2steps', x: 1240, y: 336, w: 58, h: 78 }),
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 1240, y: 488, w: 58, h: 158 }),
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 1240, y: 632, w: 58, h: 158 }),
+          Object.freeze({ sprite: 'ladder_interior_4steps', x: 1240, y: 776, w: 58, h: 158 }),
+          Object.freeze({ sprite: 'ladder_interior_2steps', x: 1240, y: 862, w: 58, h: 108 }),
+        ]),
+      }),
+    ]),
+    porthole: null,
+    cavePlats: Object.freeze([]),
+    bottletreeTrunk: null,
+    mounds: Object.freeze([
+      Object.freeze({ sprite: 'tree_base_root_2', x: 260, y: 850, w: 235, h: 165 }),
+      Object.freeze({ sprite: 'tree_base_root_1', x: 760, y: 850, w: 280, h: 210 }),
+      Object.freeze({ sprite: 'tree_base_root_3', x: 1130, y: 850, w: 230, h: 155 }),
+    ]),
+    ceilingSilhouettes: Object.freeze([
+      Object.freeze({ sprite: 'hanging_braches1', x: 170, y: 610, w: 230, h: 170, flip: false }),
+      Object.freeze({ sprite: 'underground_stalagtite', x: 370, y: 600, w: 200, h: 126, flip: true }),
+      Object.freeze({ sprite: 'hanging_braches1', x: 640, y: 735, w: 240, h: 170, flip: true }),
+      Object.freeze({ sprite: 'underground_stalagtite', x: 900, y: 722, w: 220, h: 126, flip: false }),
+      Object.freeze({ sprite: 'hanging_braches1', x: 1140, y: 735, w: 230, h: 165, flip: false }),
+    ]),
+    foliage: Object.freeze([
+      Object.freeze({ sprite: 'underground_bogwillow', x: 200, y: 740, w: 146, h: 150, flip: false }),
+      Object.freeze({ sprite: 'vine_rope', x: 300, y: 700, w: 16, h: 195, flip: false }),
+      Object.freeze({ sprite: 'roots_ug_3', x: 400, y: 690, w: 56, h: 162, flip: true }),
+      Object.freeze({ sprite: 'vine_rope', x: 560, y: 790, w: 16, h: 130, flip: false }),
+      Object.freeze({ sprite: 'underground_bogwillow', x: 700, y: 800, w: 150, h: 154, flip: true }),
+      Object.freeze({ sprite: 'roots_ug_3', x: 820, y: 790, w: 58, h: 120, flip: false }),
+      Object.freeze({ sprite: 'vine_rope', x: 960, y: 790, w: 16, h: 130, flip: false }),
+      Object.freeze({ sprite: 'underground_bogwillow', x: 1040, y: 800, w: 144, h: 148, flip: false }),
+      Object.freeze({ sprite: 'roots_ug_3', x: 1330, y: 790, w: 56, h: 150, flip: true }),
+    ]),
+    floors: Object.freeze([
+      Object.freeze({ id: 'home-floor', x1: 124, y1: 310, x2: 1316, y2: 310, pc_perm: -1, item_perm: -1 }),
+      Object.freeze({ id: 'bog-den-floor', x1: 509, y1: 616, x2: 1291, y2: 616, pc_perm: -1, item_perm: -1 }),
+      Object.freeze({ id: 'bog-apt-cellar', x1: CELLAR_LEFT, y1: CELLAR_FLOOR_Y, x2: CELLAR_RIGHT, y2: CELLAR_FLOOR_Y, pc_perm: -1, item_perm: -1 }),
+    ]),
+    ceilings: Object.freeze([
+      Object.freeze({ id: 'bog-den-main-left-ceil', x1: 122, y1: 58, x2: 724, y2: 58, pc_perm: 1, item_perm: 0 }),
+      Object.freeze({ id: 'bog-den-main-right-ceil', x1: 724, y1: 58, x2: 1318, y2: 58, pc_perm: 1, item_perm: 0 }),
+      // Split the downstairs ceiling around the ladder hole at x = 1240 (1190..1290) so climbing never bumps it.
+      Object.freeze({ id: 'bog-den-ceil-l', x1: 507, y1: 364, x2: 1190, y2: 364, pc_perm: 1, item_perm: 0 }),
+      Object.freeze({ id: 'bog-den-ceil-r', x1: 1290, y1: 364, x2: 1293, y2: 364, pc_perm: 1, item_perm: 0 }),
+    ]),
+    walls: Object.freeze([
+      Object.freeze({ id: 'bog-den-main-left', x: 122, y: 24, h: 330, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-den-main-right', x: 1318, y: 24, h: 330, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-den-left', x: 507, y: 330, h: 330, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-den-right', x: 1293, y: 330, h: 326, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-cellar-left', x: CELLAR_LEFT - 2, y: 0, h: WORLD_H, pc_perm: null, item_perm: null }),
+      Object.freeze({ id: 'bog-cellar-right', x: CELLAR_RIGHT + 2, y: 0, h: WORLD_H, pc_perm: null, item_perm: null }),
+    ]),
+  }),
 });
 
-/** Look up the full geometry & visual spec for a Bog Apartment style ('twin' | 'stacked' | 'grand'). PURE. */
+/** Look up the full geometry & visual spec for a Bog Apartment style ('twin' | 'stacked' | 'grand' | 'loft' | 'den'). PURE. */
 export function bogStyleSpec(style = 'twin') {
   return STYLES[style] || STYLES.twin;
 }
@@ -879,6 +1045,32 @@ export function bogNearestPod(style = 'twin', rx = null, ry = null) {
   return best;
 }
 
+/**
+ * I571 (#1411 / #1572, Osprey; Austin 2026-12-19, Explainer dec-19-afternoon-check call 8, ours): the look of one
+ * pod of `layout`: its own walls, floor and ceiling where Decorate's "This room" set them (`state.bogPodStyles`
+ * [layout][podId], home-decor.js setBogPodTexture), else the apartment's (old saves have none). Keys are
+ * checked when they are saved and loaded (home-decor.js), not here. PURE.
+ */
+export function bogPodLook(state, layout, podId) {
+  const look = { wall: state?.wall, walls: state?.walls, floor: state?.floor, ceiling: state?.ceiling };
+  const own = state?.bogPodStyles?.[layout]?.[podId];
+  if (!own || typeof own !== 'object') return look;
+  const n = Array.isArray(state?.walls) ? state.walls.length : 0;
+  if (typeof own.wall === 'string' && own.wall) {
+    look.wall = own.wall;
+    look.walls = Array.isArray(own.walls) && own.walls.length === n ? [...own.walls] : Array(n).fill(own.wall);
+  }
+  if (typeof own.floor === 'string' && own.floor) look.floor = own.floor;
+  if (typeof own.ceiling === 'string' && own.ceiling) look.ceiling = own.ceiling;
+  return look;
+}
+
+/** I571: true when `state` gives this pod a look of its own. PURE. */
+export function bogPodHasOwnLook(state, layout, podId) {
+  const own = state?.bogPodStyles?.[layout]?.[podId];
+  return Boolean(own && typeof own === 'object' && (own.wall || own.floor || own.ceiling));
+}
+
 // Active style state for ladder-foot cultivation checks (mirrors treehouseGroundHere in treehouse.js).
 let activeBogStyle = 'twin';
 
@@ -994,8 +1186,12 @@ export const BOG_APARTMENT_TEXT = Object.freeze({
   switchOffTip: 'Switch the pod lanterns off',
   switchOnTip: 'Switch the pod lanterns on',
   decorateNote: 'Set out your furniture inside your Bottletree pods, switch pod layouts in the Layout tab, or restyle the walls and floor.',
-  styleTip: 'Change the walls, floor, or pod layout inside your Bottletree apartment',
-  layoutNote: 'Switch freely between all four Bottletree apartment layouts. Your furniture and root cellar stay with you.',
+  styleTip: 'Change the pod layout, walls, floors or ceilings inside your Bottletree apartment',
+  layoutNote: 'Switch freely between all five Bottletree apartment layouts. Your furniture and root cellar stay with you.',
+  // I571 (Austin 2026-12-19, Explainer dec-19-afternoon-check call 8): the swatch tabs' pick, every pod or the one clicked.
+  paintScope: 'Paint',
+  paintAll: 'Whole apartment',
+  paintRoom: 'This room',
   cult: Object.freeze({
     strip: 'Things to grow in your root cellar',
     choose: 'Choose something to cultivate across the open underground earth in your root cellar.',
@@ -1139,10 +1335,61 @@ function makeDecoSprite(
   return spr;
 }
 
+/** The apartment room's ceiling band's pieces (apartment-style.js apartmentRoom: base rows above the walls). PURE. */
+function isCeilingRow(row, aroom) {
+  const bottom = aroom?.ceiling ? aroom.ceiling.y + aroom.ceiling.h + 1 : 0;
+  return row.layer === 'base' && Array.isArray(row.strips) && row.strips.length > 0 && row.strips.every((st) => st.y + st.h <= bottom);
+}
+
+function clipRect(r, box) {
+  if (!r) return null;
+  const x1 = Math.max(r.x, box.x);
+  const y1 = Math.max(r.y, box.y);
+  const x2 = Math.min(r.x + r.w, box.x + box.w);
+  const y2 = Math.min(r.y + r.h, box.y + box.h);
+  return x2 - x1 >= 8 && y2 - y1 >= 4 ? { x: x1, y: y1, w: x2 - x1, h: y2 - y1 } : null;
+}
+
 /**
- * Draw custom Change Style wallpapers/floors neatly clipped inside every submarine pod
+ * I571: where pod `pod` of `spec` shows the apartment room `aroom` (room px, the house container's): the
+ * room is centred on the pod and stood on its floor (`ox`, `oy`), and its ceiling band is let down to the
+ * pod's own ceiling (`ceilDy`: the room is taller than a pod, so its ceiling sat above the pod's top and
+ * no ceiling swatch ever showed in a Bog pod). `walls`, `floor` and `ceiling` are the stamping targets
+ * there, cut to the pod's inside (an empty rect where a band does not reach). PURE.
+ */
+export function bogPodRoomPlacement(spec, pod, aroom, interiorFloorY = INTERIOR_FLOOR_Y) {
+  const ox = Math.round(pod.inner.x + pod.inner.w / 2 - 525) - spec.x0;
+  const oy = Math.round(pod.floorY - interiorFloorY) - spec.y0;
+  const localTop = interiorFloorY - (pod.floorY - pod.inner.y);
+  const ceilDy = aroom?.ceiling ? Math.round(localTop - aroom.ceiling.y) : 0;
+  const box = { x: pod.inner.x - spec.x0, y: pod.inner.y - spec.y0, w: pod.inner.w, h: pod.inner.h };
+  const at = (r, dy = 0) => (r ? { x: r.x + ox, y: r.y + oy + dy, w: r.w, h: r.h } : null);
+  const none = { x: 0, y: 0, w: 0, h: 0 };
+  const ceiling = clipRect(at(aroom?.ceiling, ceilDy), box);
+  // The walls show under the let-down ceiling band, and stop at it.
+  const wallBox = ceiling ? { ...box, y: ceiling.y + ceiling.h, h: box.y + box.h - (ceiling.y + ceiling.h) } : box;
+  const walls = (aroom?.walls || []).map((t) => {
+    const c = clipRect(at(t), wallBox);
+    return c ? { ...c, segment: t.segment } : null;
+  }).filter(Boolean);
+  return {
+    podId: pod.id,
+    ox,
+    oy,
+    ceilDy,
+    box,
+    walls,
+    floor: clipRect(at(aroom?.floor), box) || none,
+    ceiling: ceiling || none,
+  };
+}
+
+/**
+ * Draw custom Change Style wallpapers/floors/ceilings neatly clipped inside every submarine pod
  * when the player picks non-default swatches; default Apt Suite swatches leave the native
  * Bottletree wood planks (`room_background4` / `room_background1`) completely untouched.
+ * I571 (Austin 2026-12-19, Explainer dec-19-afternoon-check call 8): each pod in its own look
+ * (bogPodLook), owner and visitor alike; `room.pods` are the stamping targets per pod.
  */
 function drawBogPodStyles(engine, root, shell, state, deps, spec) {
   const { PIXI } = engine;
@@ -1158,33 +1405,47 @@ function drawBogPodStyles(engine, root, shell, state, deps, spec) {
   const aroom = apartmentRoom(state);
   const hires = wantsHiresPieces(engine);
 
-  const customPieces = (aroom.pieces || []).filter((row) => !row.apt);
-  if (customPieces.length) {
-    for (const pod of spec.pods) {
-      const podStyled = new PIXI.Container();
-      podStyled.label = `bog-pod-style-${pod.id}`;
-      podStyled.zIndex = 0;
-      const podCenterX = pod.inner.x + pod.inner.w / 2;
-      // Align 7-segment apartmentRoom (span 0..1050, center 525, floorY 620) onto this pod's center and floor.
-      podStyled.x = Math.round(podCenterX - 525) - spec.x0;
-      podStyled.y = Math.round(pod.floorY - INTERIOR.floorY) - spec.y0;
-      const mask = new PIXI.Graphics();
-      mask.poly(roundedRectPoly(pod.inner.x - spec.x0, pod.inner.y - spec.y0, pod.inner.w, pod.inner.h, pod.inner.r)).fill(0xffffff);
-      podStyled.mask = mask;
-      for (const row of customPieces) podStyled.addChild(apartmentPieceView(engine, row, hires));
-      shell.addChild(podStyled, mask);
-    }
+  const podTargets = [];
+  const looks = [];
+  for (const pod of spec.pods) {
+    const look = bogPodLook(state, spec.id, pod.id);
+    const proom = bogPodHasOwnLook(state, spec.id, pod.id) ? apartmentRoom({ ...state, ...look }) : aroom;
+    const place = bogPodRoomPlacement(spec, pod, proom, INTERIOR.floorY);
+    podTargets.push(place);
+    looks.push(`${pod.id}=${proom.summary}`);
+    const customPieces = (proom.pieces || []).filter((row) => !row.apt);
+    if (!customPieces.length) continue;
+    const podStyled = new PIXI.Container();
+    podStyled.label = `bog-pod-style-${pod.id}`;
+    podStyled.zIndex = 0;
+    // Align 7-segment apartmentRoom (span 0..1050, center 525, floorY 620) onto this pod's center and floor.
+    podStyled.x = place.ox;
+    podStyled.y = place.oy;
+    const body = new PIXI.Container();
+    body.label = `bog-pod-style-body-${pod.id}`;
+    const top = new PIXI.Container();
+    top.label = `bog-pod-style-ceiling-${pod.id}`;
+    top.y = place.ceilDy;
+    for (const row of customPieces) (isCeilingRow(row, proom) ? top : body).addChild(apartmentPieceView(engine, row, hires));
+    podStyled.addChild(body, top);
+    const mask = new PIXI.Graphics();
+    mask.poly(roundedRectPoly(pod.inner.x - spec.x0, pod.inner.y - spec.y0, pod.inner.w, pod.inner.h, pod.inner.r)).fill(0xffffff);
+    podStyled.mask = mask;
+    shell.addChild(podStyled, mask);
   }
 
   mountBogLights(engine, root, shell, state?.bulb !== false, { markHomeLight, hideLights: state?.bogHideLights === true }, spec);
   root.aptRoom = aroom;
   engine.setData?.('homeAptStyle', aroom.summary);
+  // QA: each pod's walls|floor|ceiling as drawn.
+  engine.setData?.('homeBogPodStyles', looks.join(';'));
   return {
     ...roomPieces(state, { floorY: INTERIOR.floorY }),
     pieces: [],
     walls: aroom.walls,
     floor: aroom.floor,
     ceiling: aroom.ceiling,
+    pods: podTargets,
     walkLeft: BOG_APARTMENT.walkLeft - spec.x0,
     walkRight: BOG_APARTMENT.walkRight - spec.x0,
     apartment: true,

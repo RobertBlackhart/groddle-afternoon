@@ -40,6 +40,8 @@ export const SHOWROOM_BOG_STYLES = Object.freeze([
   Object.freeze({ id: 'stacked', label: 'Stacked Cavern' }),
   Object.freeze({ id: 'grand', label: 'Grand 3-Pod' }),
   Object.freeze({ id: 'loft', label: 'Open Loft' }),
+  // #1572 (Austin 2026-12-19, Explainer dec-19-afternoon-check call 9): the fifth layout, a roomy room downstairs.
+  Object.freeze({ id: 'den', label: 'Downstairs Den' }),
 ]);
 
 export const SHOWROOM_TREE_LAYOUTS = Object.freeze([
@@ -106,6 +108,7 @@ export function normalizeShowroomBogStyle(raw) {
   if (s === '2' || s === 'bog2') return 'stacked';
   if (s === '3' || s === 'bog3') return 'grand';
   if (s === '4' || s === 'bog4') return 'loft';
+  if (s === '5' || s === 'bog5') return 'den';
   return 'twin';
 }
 

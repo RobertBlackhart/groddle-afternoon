@@ -120,7 +120,7 @@ describe('#1484: Opt-in foreground furniture physical front-plat depth', () => {
   });
 
   it('handles Bog Apartment pods cleanly (clamped inside pod floor bounds, never jumping pods on toggle/reload/move)', () => {
-    for (const style of ['twin', 'stacked', 'grand', 'loft']) {
+    for (const style of ['twin', 'stacked', 'grand', 'loft', 'den']) {
       const pods = bogAllPodBounds(style);
       for (const pod of pods) {
         const cx = Math.round((pod.left + pod.right) / 2);

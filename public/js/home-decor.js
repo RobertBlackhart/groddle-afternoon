@@ -75,7 +75,7 @@ import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOr
 import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=9b90d1ad';
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=b862b70d';
-import { bogBuiltInShelves, bogFurnitureBounds, bogNearestPod, bogPodAt } from './bog-apartment.js?v=bf4a751d';
+import { bogBuiltInShelves, bogFurnitureBounds, bogNearestPod, bogPodAt, bogPodLook, bogStyleSpec } from './bog-apartment.js?v=bf4a751d';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -1131,7 +1131,7 @@ export function setQuietDecor(state, on = null) {
 }
 
 /** Valid Froughtful Villa Bog Apartment interior layouts (#1324 / I496 / #1423 / I517). */
-export const BOG_APARTMENT_LAYOUTS = Object.freeze(['twin', 'stacked', 'grand', 'loft']);
+export const BOG_APARTMENT_LAYOUTS = Object.freeze(['twin', 'stacked', 'grand', 'loft', 'den']);
 
 /** Free hide/show stock fixture keys for Froughtful Villa Bog Apartments. */
 export const BOG_STOCK_FIXTURES = Object.freeze({
@@ -1342,7 +1342,7 @@ export function fitBogApartmentFurniture(state, style = state?.bogLayout) {
   return count;
 }
 
-/** Switch the owner's Froughtful Villa Bog Apartment layout ('twin' | 'stacked' | 'grand'). */
+/** Switch the owner's Froughtful Villa Bog Apartment layout ('twin' | 'stacked' | 'grand' | 'loft' | 'den'). */
 export function setBogApartmentLayout(state, layout) {
   if (!state || state.place !== 'apartment') {
     return { ok: false, reason: 'not_apartment', msg: 'Bottletree apartment layouts apply to apartment rooms.' };
@@ -1630,7 +1630,7 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
       out.electricalWorkOwned = true;
       if (seed?.bareBulbHidden === true) out.bareBulbHidden = true;
     }
-    // #1324 (I496) / #1423 (I517): Froughtful Villa Bog Apartment interior layout choice ('twin' | 'stacked' | 'grand' | 'loft').
+    // #1324 (I496) / #1423 (I517) / #1572: Froughtful Villa Bog Apartment interior layout choice ('twin' | 'stacked' | 'grand' | 'loft' | 'den').
     if (BOG_APARTMENT_LAYOUTS.includes(seed?.bogLayout)) out.bogLayout = seed.bogLayout;
     // Free hide/show toggles for Bog Apartment stock fixtures (rugs, lights, cellar logs).
     if (seed?.bogHideRugs === true) out.bogHideRugs = true;
@@ -1653,6 +1653,11 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
   while (walls.length < slots) walls.splice(walls.length - 1, 0, walls[Math.max(0, walls.length - 2)]);
   if (walls.length > slots) walls = [...walls.slice(0, slots - 1), walls[walls.length - 1]];
   out.walls = walls;
+  // I571: a Bog apartment's pods' own walls, floors and ceilings (Decorate's "This room"), checked as the room's are.
+  if (place === 'apartment') {
+    const podStyles = normalizeBogPodStyles(seed?.bogPodStyles, out);
+    if (podStyles) out.bogPodStyles = podStyles;
+  }
   const bogStyle = out.place === 'apartment'
     ? (out.bogLayout || (BOG_APARTMENT_LAYOUTS.includes(opts?.bogStyle) ? opts.bogStyle : null))
     : null;
@@ -2546,6 +2551,111 @@ export function setHomeTexture(state, kind, key, { segment = null, includeLab = 
   if (state[kind] === key) return { ok: false, reason: 'same' };
   state[kind] = key;
   return { ok: true, key, name };
+}
+
+/**
+ * I571 (#1411 / #1572, Osprey; Austin 2026-12-19, Explainer dec-19-afternoon-check call 8, ours: Glitch's
+ * apartments had no Decorate at all): each Froughtful Villa Bog apartment pod may have its own walls, floor
+ * and ceiling, kept as `state.bogPodStyles[layout][podId] = { wall, walls, floor, ceiling }` (any may be
+ * missing: that kind is the apartment's, bog-apartment.js bogPodLook). Only known layouts and their pods,
+ * and only swatches the room's own may hold (textureOk, as normalizeHomeDecorState checks the room's). PURE.
+ */
+function normalizeBogPodStyles(raw, state) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const slots = wallSlots(state);
+  const ok = (kind, key) => textureOk(kind, key, 'apartment', { includeLab: true, labTier: 5 });
+  const out = {};
+  for (const layout of BOG_APARTMENT_LAYOUTS) {
+    const byPod = raw[layout];
+    if (!byPod || typeof byPod !== 'object' || Array.isArray(byPod)) continue;
+    const pods = {};
+    for (const pod of bogStyleSpec(layout).pods) {
+      const row = byPod[pod.id];
+      if (!row || typeof row !== 'object' || Array.isArray(row)) continue;
+      const clean = {};
+      const wall = cleanKey(row.wall);
+      if (wall && ok('wall', wall)) {
+        clean.wall = wall;
+        const walls = Array.isArray(row.walls) ? row.walls.slice(0, slots).map((k) => (ok('wall', cleanKey(k)) ? cleanKey(k) : wall)) : [];
+        if (walls.length === slots && walls.some((k) => k !== wall)) clean.walls = walls;
+      }
+      for (const kind of ['floor', 'ceiling']) {
+        const key = cleanKey(row[kind]);
+        if (key && ok(kind, key)) clean[kind] = key;
+      }
+      if (Object.keys(clean).length) pods[pod.id] = clean;
+    }
+    if (Object.keys(pods).length) out[layout] = pods;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/** I571: drop a pod's override of `kind` where it now matches the apartment's (and empty pods and layouts). */
+function pruneBogPodStyle(state, layout, podId) {
+  const all = state.bogPodStyles;
+  const row = all?.[layout]?.[podId];
+  if (!row) return;
+  const slots = wallSlots(state);
+  const walls = Array.isArray(state.walls) && state.walls.length === slots ? state.walls : Array(slots).fill(state.wall);
+  if (row.walls && row.walls.every((k) => k === row.wall)) delete row.walls;
+  if (row.wall) {
+    const mine = row.walls || Array(slots).fill(row.wall);
+    if (mine.length === walls.length && mine.every((k, i) => k === walls[i])) {
+      delete row.wall;
+      delete row.walls;
+    }
+  }
+  for (const kind of ['floor', 'ceiling']) if (row[kind] && row[kind] === state[kind]) delete row[kind];
+  if (!Object.keys(row).length) delete all[layout][podId];
+  if (!Object.keys(all[layout] || {}).length) delete all[layout];
+  if (!Object.keys(all).length) delete state.bogPodStyles;
+}
+
+/**
+ * I571: apply a swatch to one pod (`podId`) of Bog `layout` only ("This room"): the same checks as the
+ * whole room's (setHomeTexture: a Lab swatch needs its tier, `segment` papers one wall section), kept
+ * on the pod. Swatches are free, as the room's are. Returns setHomeTexture's answer with `podId`.
+ */
+export function setBogPodTexture(state, layout, podId, kind, key, opts = {}) {
+  if (!state || state.place !== 'apartment') return { ok: false, reason: 'not_apartment' };
+  if (!BOG_APARTMENT_LAYOUTS.includes(layout)) return { ok: false, reason: 'unknown_layout' };
+  if (!bogStyleSpec(layout).pods.some((p) => p.id === podId)) return { ok: false, reason: 'unknown_pod' };
+  if (!TEXTURE_KINDS.includes(kind)) return { ok: false, reason: 'bad_kind' };
+  const look = bogPodLook(state, layout, podId);
+  const room = { place: 'apartment', layout: 'house', wallSegments: state.wallSegments, wall: look.wall, walls: Array.isArray(look.walls) ? [...look.walls] : undefined, floor: look.floor, ceiling: look.ceiling };
+  const res = setHomeTexture(room, kind, key, opts);
+  if (!res.ok) return { ...res, podId };
+  state.bogPodStyles ||= {};
+  state.bogPodStyles[layout] ||= {};
+  const row = (state.bogPodStyles[layout][podId] ||= {});
+  if (kind === 'wall') {
+    row.wall = room.wall;
+    row.walls = [...room.walls];
+  } else {
+    row[kind] = room[kind];
+  }
+  pruneBogPodStyle(state, layout, podId);
+  return { ...res, podId };
+}
+
+/**
+ * I571: a swatch on the whole Bog apartment ("Whole apartment"): the room's own (setHomeTexture), and
+ * every pod that has its own of that kind takes it too, in every layout, so the whole apartment shows it.
+ */
+export function setBogTextureEverywhere(state, kind, key, opts = {}) {
+  const res = setHomeTexture(state, kind, key, opts);
+  if (!res.ok && res.reason !== 'same') return res;
+  let pods = 0;
+  for (const [layout, byPod] of Object.entries(state?.bogPodStyles || {})) {
+    for (const podId of Object.keys(byPod || {})) {
+      if (!byPod[podId]?.[kind]) continue;
+      const r = setBogPodTexture(state, layout, podId, kind, key, opts);
+      if (r.ok) pods += 1;
+      else pruneBogPodStyle(state, layout, podId);
+    }
+  }
+  if (res.ok) return { ...res, pods };
+  return pods ? { ok: true, key, name: textureConfig(kind, key).name, ...(opts.segment != null ? { segment: Math.floor(Number(opts.segment)) } : {}), pods } : res;
 }
 
 /**

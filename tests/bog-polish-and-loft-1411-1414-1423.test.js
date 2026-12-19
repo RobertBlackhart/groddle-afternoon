@@ -437,12 +437,13 @@ describe('Part C: Free Decorate Hide/Show Toggles for Bog Stock Fixtures (rugs, 
 
 describe('Part D (#1423 / I517): 4th Roomy Ceiling-Ladder Bog Style (loft - Open Loft)', () => {
   it('registers loft in styles, layouts, metadata, overrides, copy (no dashes), and CC0 assets', () => {
-    assert.deepEqual(BOG_APARTMENT_STYLES, ['twin', 'stacked', 'grand', 'loft']);
-    assert.deepEqual(BOG_APARTMENT_LAYOUTS, ['twin', 'stacked', 'grand', 'loft']);
+    // #1572: a fifth, Downstairs Den ('den'), follows the loft.
+    assert.deepEqual(BOG_APARTMENT_STYLES, ['twin', 'stacked', 'grand', 'loft', 'den']);
+    assert.deepEqual(BOG_APARTMENT_LAYOUTS, ['twin', 'stacked', 'grand', 'loft', 'den']);
     assert.equal(BOG_STYLE_META.loft.name, 'Open Loft');
     assert.equal(/[—–]/.test(BOG_STYLE_META.loft.desc), false, 'no em/en dashes in loft desc');
     assert.equal(/[—–]/.test(BOG_APARTMENT_TEXT.layoutNote), false, 'no em/en dashes in layoutNote');
-    assert.match(BOG_APARTMENT_TEXT.layoutNote, /four/i, 'layoutNote reflects all four layouts');
+    assert.match(BOG_APARTMENT_TEXT.layoutNote, /five/i, 'layoutNote reflects all five layouts');
 
     for (const ov of ['loft', 'canopy', 'bog4', '4']) {
       assert.equal(resolveBogStyle({}, { lot: 101 }, ov), 'loft', `override ${ov} -> loft`);

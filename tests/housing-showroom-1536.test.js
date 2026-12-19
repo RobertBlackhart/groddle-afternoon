@@ -302,7 +302,7 @@ describe('Housing Style Showroom (#1536): pure rules, seeding, and feature regis
   it('normalizes places, styles, floors, and parses params only in solo practice mode', () => {
     assert.deepEqual(SHOWROOM_PLACES, ['street', 'house', 'apartment', 'bog', 'treehouse']);
     assert.equal(SHOWROOM_PLACE_TABS.length, 5);
-    assert.equal(SHOWROOM_BOG_STYLES.length, 4);
+    assert.equal(SHOWROOM_BOG_STYLES.length, 5);
     assert.equal(SHOWROOM_FRAME_STYLES.length, 3);
     assert.equal(SHOWROOM_TREE_LAYOUTS.length, 2);
     assert.equal(SHOWROOM_FLOORS.length, 3);
@@ -314,6 +314,7 @@ describe('Housing Style Showroom (#1536): pure rules, seeding, and feature regis
     assert.equal(normalizeShowroomPlace('invalid'), 'house');
 
     assert.equal(normalizeShowroomBogStyle('loft'), 'loft');
+    assert.equal(normalizeShowroomBogStyle('bog5'), 'den');
     assert.equal(normalizeShowroomBogStyle('stacked'), 'stacked');
     assert.equal(normalizeShowroomBogStyle('grand'), 'grand');
     assert.equal(normalizeShowroomBogStyle('other'), 'twin');
@@ -453,7 +454,7 @@ describe('Housing Style Showroom (#1536): pure rules, seeding, and feature regis
     assert.equal(homesFeature._state().aptAt?.lot, 240);
 
     // Bog Apt: all 4 layouts
-    for (const bogStyle of ['twin', 'stacked', 'grand', 'loft']) {
+    for (const bogStyle of ['twin', 'stacked', 'grand', 'loft', 'den']) {
       assert.equal(await showroomEnterPlace({ place: 'bog', bogStyle }, engine), true);
       assert.equal(entered.at(-1).tsid, HOME_APARTMENT_TSID);
       assert.equal(homesFeature._state().aptAt?.lot, 101);
