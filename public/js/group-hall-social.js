@@ -37,9 +37,9 @@ import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=22ed39
 import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=bd836a40';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=69600f67';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=b729949d';
-import { libraryDoorClearX } from './group-hall-library.js?v=48734e33';
+import { libraryRowClearX } from './group-hall-library.js?v=48734e33';
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
-import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=e0240fea';
+import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=e0240fea';
 import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=db7c8776';
 import { footOf } from './sprite-feet.js?v=c22c813b';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
@@ -185,22 +185,17 @@ export function hallPiecesAt(decor, point) {
  * and Glitch (HandOfDecorator.as 1121, 1280-1286).
  * Door clearance is gated by room kind: the Group Library clears only its exit door at x=201
  * (libraryDoorClearX), never the Hall Room's phantom middle machine-room door at x=750.
+ * #1559: the ghost's spot is the drop's own (`at.x` is where it stands once off a door), inside the room
+ * (hallRowClearX), so the drop and the next load put it where the ghost showed.
  */
 export function hallDragSnap(decor, item, point, grab = null, { library = false } = {}) {
   if (!decor || !item || !point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return null;
   const at = { x: point.x + (grab?.dx || 0), y: point.y + (grab?.dy || 0) };
   const snap = snapPlacement(decor, item.classTsid, at, item.id, item.upgradeId || '');
   if (!snap) return null;
-  const isLibrary = Boolean(library || decor.place === 'library');
   // Lane hallobby / #1386: the ghost shows where the piece will stand, clear of the room's real doors.
-  if (snap.slot !== 'rug' && snap.slot !== 'ceiling' && snap.on == null) {
-    const half = Math.ceil((furnitureSize(item.classTsid, item.upgradeId).w || 0) / 2);
-    const width = interiorWidth(decor);
-    const x = isLibrary
-      ? libraryDoorClearX(snap.x, half, width, 'near')
-      : hallDoorClearX(snap.x, half, width, 'near', decor);
-    if (x !== snap.x) return { at: { ...at, x: at.x + x - snap.x }, snap: { ...snap, x } };
-  }
+  const x = hallRowClearX(decor, { ...item, slot: snap.slot, on: snap.on, plat: snap.plat }, snap.x, 'near', { library });
+  if (x !== snap.x) return { at: { ...at, x }, snap: { ...snap, x } };
   return { at, snap };
 }
 
@@ -612,14 +607,19 @@ export function hallRoomDoors(width, decor = null) {
 /**
  * PURE: where a piece `half` px wide either side, wanted at `x`, stands clear of the Hall Room's doors
  * (each door's frame and DOOR_KEEP_CLEAR beside it): moved off a door to its nearer side (`prefer`
- * 'right': always past it), or to the room's side of an end-wall door, so nothing covers or blocks a
- * way in or out.
+ * 'right' or 'left': that side first, an arrow nudge's way), or to the room's side of an end-wall door,
+ * so nothing covers or blocks a way in or out. #1559: a side counts only when the piece fits there inside
+ * `span` ({ left, right }, the room px its plat reaches: home-decor.js placementSpan); with no side free it
+ * stays where it is.
  */
-export function hallDoorClearX(x, half, width, prefer = 'near', decor = null) {
+export function hallDoorClearX(x, half, width, prefer = 'near', decor = null, span = null) {
   const doors = hallRoomDoors(width, decor);
   let at = Number(x);
   if (!Number.isFinite(at)) return at;
   const h = Math.max(0, Number(half) || 0);
+  const lo = Number.isFinite(Number(span?.left)) ? Number(span.left) : -Infinity;
+  const hi = Number.isFinite(Number(span?.right)) ? Number(span.right) : Infinity;
+  const fits = (v) => v - h >= lo && v + h <= hi;
   for (let pass = 0; pass < doors.length; pass += 1) {
     const door = doors.find((d) => Math.abs(at - d.x) < d.w / 2 + DOOR_KEEP_CLEAR + h);
     if (!door) break;
@@ -627,7 +627,11 @@ export function hallDoorClearX(x, half, width, prefer = 'near', decor = null) {
     // Whole px, rounded away from the door.
     const left = Math.floor(door.x - reach);
     const right = Math.ceil(door.x + reach);
-    at = door.id === 'lot' ? right : door.id === 'street' ? left : prefer !== 'right' && at < door.x ? left : right;
+    const rightFirst = prefer === 'right' || (prefer !== 'left' && at >= door.x);
+    const sides = door.id === 'lot' ? [right] : door.id === 'street' ? [left] : rightFirst ? [right, left] : [left, right];
+    const side = sides.find(fits);
+    if (side == null) break;
+    at = side;
   }
   return Math.round(at);
 }
@@ -636,31 +640,65 @@ export function hallDoorClearX(x, half, width, prefer = 'near', decor = null) {
 const coversDoors = (item) => item && item.slot !== 'rug' && item.slot !== 'ceiling' && (item.on == null);
 
 /**
+ * PURE (#1559): the one door rule for a placed piece in a hall's rooms, the ghost, the drop, the arrows and
+ * the load alike: where `row` (its class, style, slot, plat and host) wanted at `x` stands clear of the room's
+ * doors (the Library's one: libraryRowClearX; the Hall Room's three: hallDoorClearX), inside its plat's span.
+ */
+export function hallRowClearX(decor, row, x = row?.x, prefer = 'near', { library = false } = {}) {
+  if (!decor || !coversDoors(row)) return x;
+  if (library || decor.place === 'library') return libraryRowClearX(decor, row, x, prefer);
+  const half = Math.ceil((furnitureSize(row.classTsid, row.upgradeId).w || 0) / 2);
+  return hallDoorClearX(x, half, interiorWidth(decor), prefer, decor, placementSpan(decor, row.classTsid, row.plat || null));
+}
+
+/** Move `row` and what rides on it (and on that) `dx` px along. */
+function shiftWithRiders(decor, row, dx) {
+  row.x += dx;
+  const ride = (id) => {
+    for (const r of decor.placed) {
+      if (r.on !== id || r === row) continue;
+      r.x += dx;
+      ride(r.id);
+    }
+  };
+  ride(row.id);
+}
+
+/**
+ * PURE (#1559): placed piece `id` in a hall's room (decor.place 'hall' or 'library') stood clear of the doors
+ * (hallRowClearX, `prefer` as there), what rides on it with it. Answers the px it moved.
+ */
+export function hallClearPiece(decor, id, prefer = 'near') {
+  const row = placedItem(decor, id);
+  if (!row) return 0;
+  const x = hallRowClearX(decor, row, row.x, prefer);
+  if (!Number.isFinite(x) || x === row.x) return 0;
+  const dx = x - row.x;
+  shiftWithRiders(decor, row, dx);
+  return dx;
+}
+
+/** PURE (#1559): a hall room's move (a drop, Move here, a depth step): moveFurniture, then clear of the doors. */
+export function hallMoveFurniture(decor, id, at = {}, prefer = 'near') {
+  const res = moveFurniture(decor, id, at);
+  if (res?.ok) hallClearPiece(decor, id, prefer);
+  return res;
+}
+
+/**
  * PURE: the Hall Room's furniture kept off its doors (hallDoorClearX): each piece that stands on one is
  * moved beside it, what rides on it with it. Changes `decor.placed` in place (rows copied, not the
  * caller's own objects) and answers how many pieces moved.
  */
 export function hallClearOfDoors(decor) {
   if (!decor || !Array.isArray(decor.placed)) return 0;
-  const width = interiorWidth(decor);
   let moved = 0;
   decor.placed = decor.placed.map((row) => ({ ...row }));
   for (const row of decor.placed) {
-    if (!coversDoors(row)) continue;
-    const half = Math.ceil((furnitureSize(row.classTsid, row.upgradeId).w || 0) / 2);
-    const x = hallDoorClearX(row.x, half, width, 'near', decor);
+    const x = hallRowClearX(decor, row, row.x, 'near', { library: false });
     if (!Number.isFinite(x) || x === row.x) continue;
-    const dx = x - row.x;
-    row.x = x;
+    shiftWithRiders(decor, row, x - row.x);
     moved += 1;
-    const ride = (id) => {
-      for (const r of decor.placed) {
-        if (r.on !== id || r === row) continue;
-        r.x += dx;
-        ride(r.id);
-      }
-    };
-    ride(row.id);
   }
   return moved;
 }
@@ -963,8 +1001,8 @@ export const HALL_TEXT = Object.freeze({
   decoratePlace: 'Place here',
   decoratePack: 'Furniture in your pack',
   // hallux: a player with no house has no Furniture tab, so the words name a way that works for everyone.
-  decorateNone: "No furniture in your pack. Furniture comes from vendors and crafting, or out of your house's Furniture tab if you have a house. The hall's own pieces are below.",
-  decorateStore: 'The hall\'s own furniture',
+  decorateNone: "No furniture in your pack. Furniture comes from vendors and crafting, or out of your house's Furniture tab if you have a house. The pieces stored in this room are below.",
+  decorateStore: 'Stored in this room',
   decorateStoreNone: 'Nothing is put away.',
   staysTitle: 'This stays in the hall',
   staysBody: (label) => `The ${label} will belong to the hall, not to you: anyone who decorates can move it or put it away, and it stays here if you leave the group.`,
@@ -975,10 +1013,16 @@ export const HALL_TEXT = Object.freeze({
   decorateWalls: 'Walls, floor and ceiling',
   moveHere: 'Move here',
   flip: 'Flip',
-  bringForward: 'Forward',
-  bringForwardTip: 'Bring forward',
-  sendBack: 'Back',
-  sendBackTip: 'Send back',
+  // #1564: these change only which piece is drawn over which; players read Forward / Back as moving on the floor.
+  bringForward: 'In front',
+  bringForwardTip: 'Draw it in front of the pieces it overlaps',
+  sendBack: 'Behind',
+  sendBackTip: 'Draw it behind the pieces it overlaps',
+  // #1564: a step through the depths the piece may stand at (home-arrange.js furnitureDepthStep), as a drag does.
+  towardWall: 'Toward the wall',
+  towardWallTip: 'Stand it a step further back, toward the wall',
+  towardYou: 'Toward you',
+  towardYouTip: 'Stand it a step further forward, toward you',
   pickUp: 'Put away',
   apply: 'Use',
   placed: (label) => `You placed the ${label} in the hall.`,

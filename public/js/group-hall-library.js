@@ -21,7 +21,7 @@ import { HALL_STREET_JOBS } from './group-hall-street.js?v=22ed396c';
 import { floorYAt } from './group-hall-lot.js?v=69600f67';
 import { hallArt } from './group-hall-upgrades.js?v=39c307d6';
 import { LIBRARY_KIT } from './group-hall-furniture.js?v=b729949d';
-import { createHomeDecorState, furnitureSize, placeFurniture, frontSink, restY } from './home-decor.js?v=e0240fea';
+import { createHomeDecorState, furnitureSize, interiorWidth, placeFurniture, placementSpan, frontSink, restY } from './home-decor.js?v=e0240fea';
 import { skyLook } from './sky-clock.js?v=f3bea57b';
 
 /** The reading room's street id (the realtime server's group_hall_library.go hallLibPrefix). */
@@ -421,38 +421,48 @@ const KEEP_CLEAR = 12;
  * PURE (#1386): where a piece `half` px wide either side, wanted at `x`, stands clear of the
  * Library's exit door (LIBRARY_EXIT at x=201, w=117, plus KEEP_CLEAR each side). Unlike the
  * Hall Room, the Library has no middle machine-room door at x=750 and no end-wall doors.
+ * `prefer`: 'near' (the door's side `x` is on), 'left' or 'right' (that side first: an arrow
+ * nudge's way). #1559: a side counts only when the piece fits there inside `span` ({ left, right },
+ * the room px its plat reaches, home-decor.js placementSpan; default the room's width), so the
+ * ghost, the drop, the nudge and the reload all agree. With no side free it stays where it is.
  */
-export function libraryDoorClearX(x, half, width = LIBRARY_ROOM.width, prefer = 'near') {
+export function libraryDoorClearX(x, half, width = LIBRARY_ROOM.width, prefer = 'near', span = null) {
   const at = Number(x);
   if (!Number.isFinite(at)) return at;
   const h = Math.max(0, Number(half) || 0);
   const reach = LIBRARY_EXIT.w / 2 + KEEP_CLEAR + h;
   if (Math.abs(at - LIBRARY_EXIT.x) >= reach) return Math.round(at);
   const w = Number(width) || LIBRARY_ROOM.width;
+  const lo = Number.isFinite(Number(span?.left)) ? Number(span.left) : 0;
+  const hi = Number.isFinite(Number(span?.right)) ? Number(span.right) : w;
   const left = Math.floor(LIBRARY_EXIT.x - reach);
   const right = Math.ceil(LIBRARY_EXIT.x + reach);
-  const canLeft = left >= h;
-  const canRight = right <= w - h;
-  if (prefer !== 'right' && at < LIBRARY_EXIT.x && canLeft) return left;
-  if (canRight) return right;
-  return canLeft ? left : Math.round(at);
+  const fits = (v) => v - h >= lo && v + h <= hi;
+  const rightFirst = prefer === 'right' || (prefer !== 'left' && at >= LIBRARY_EXIT.x);
+  const side = (rightFirst ? [right, left] : [left, right]).find(fits);
+  return side ?? Math.round(at);
+}
+
+/** PURE (#1559): where placed `row` stands clear of the Library's door (libraryDoorClearX on its plat's span), wanted at `x`. */
+export function libraryRowClearX(decor, row, x = row?.x, prefer = 'near') {
+  if (!row || row.slot === 'rug' || row.slot === 'ceiling' || row.on != null) return x;
+  const half = Math.ceil((furnitureSize(row.classTsid, row.upgradeId).w || 0) / 2);
+  const span = placementSpan(decor, row.classTsid, row.plat || null);
+  return libraryDoorClearX(x, half, interiorWidth(decor) || LIBRARY_ROOM.width, prefer, span);
 }
 
 /**
  * PURE: the reading room's furniture kept off its way out: a floor piece standing on the door is moved past
- * it to the right, what rides on it with it. Changes `decor.placed` in place (rows copied) and answers how
- * many pieces moved.
+ * it (to the right while it fits there: libraryRowClearX), what rides on it with it. Changes `decor.placed`
+ * in place (rows copied) and answers how many pieces moved.
  */
 export function libraryClearOfDoor(decor) {
   if (!decor || !Array.isArray(decor.placed)) return 0;
   decor.placed = decor.placed.map((row) => ({ ...row }));
-  const reach = LIBRARY_EXIT.w / 2 + KEEP_CLEAR;
   let moved = 0;
   for (const row of decor.placed) {
-    if (row.slot === 'rug' || row.slot === 'ceiling' || row.on != null) continue;
-    const half = Math.ceil((furnitureSize(row.classTsid, row.upgradeId).w || 0) / 2);
-    if (row.x + half <= LIBRARY_EXIT.x - reach || row.x - half >= LIBRARY_EXIT.x + reach) continue;
-    const x = Math.round(LIBRARY_EXIT.x + reach + half);
+    const x = libraryRowClearX(decor, row, row.x, 'right');
+    if (!Number.isFinite(x) || x === row.x) continue;
     const dx = x - row.x;
     row.x = x;
     moved += 1;

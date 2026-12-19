@@ -22,10 +22,11 @@
  * keys (inventions entry nudgery-2-fine-touch).
  */
 
-import { INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom } from './home-decor.js?v=e0240fea';
+import { FLOOR_DEPTH_BANDS, INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom, standingSets } from './home-decor.js?v=e0240fea';
 import { balconySpotAt, cultivationDef, footprint, isBalcony, placementCheck } from './home-cultivation.js?v=2ac14844';
 import { isYardPiece } from './home-campfire.js?v=b862b70d';
 import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=721329e6';
+import { hallClearPiece } from './group-hall-social.js';
 
 /** How many moves undo remembers. */
 export const ARRANGE_HISTORY_LIMIT = 20;
@@ -258,6 +259,9 @@ export function furnitureNudgeTarget(row, [dx, dy], dist) {
 /**
  * Nudge a placed piece: moveFurniture (snapPlacement's rules) to the nudged spot. Refused when it
  * would not move at all (against a wall, or a floor piece nudged up), with { ok: false, reason: 'edge' }.
+ * #1559: in a group hall's rooms (place 'hall' or 'library') it keeps off their doors by the same rule as
+ * a drag and a load (group-hall-social.js hallClearPiece), passing a door the way it was nudged when the
+ * piece fits beyond it, else stopping short of it.
  */
 export function nudgeFurniture(state, id, dir, dist, opts = null) {
   const row = placedItem(state, id);
@@ -268,8 +272,47 @@ export function nudgeFurniture(state, id, dir, dist, opts = null) {
   const was = { x: row.x, y: row.y };
   const res = moveFurniture(state, id, at);
   if (!res.ok) return res;
+  if (state?.place === 'hall' || state?.place === 'library') {
+    const dx = Number(dir?.[0]) || 0;
+    hallClearPiece(state, id, dx < 0 ? 'left' : dx > 0 ? 'right' : 'near');
+  }
   if (row.x === was.x && row.y === was.y) return { ok: false, reason: 'edge' };
   return { ok: true, item: row, dx: row.x - was.x, dy: row.y - was.y };
+}
+
+/* ------------------------------------------------------------------ depth */
+
+/**
+ * #1564 (a button for what a drag already does, HandOfDecorator.as 1118-1127): the depth a placed
+ * floor piece would step to, `step` -1 toward the back wall or 1 toward the viewer, through the plats its
+ * placement_set allows (standingSets, back to front). Null when it cannot step that way (the last plat
+ * that way, a piece resting on another, a wall or ceiling piece, or one with a single plat).
+ */
+export function furnitureDepthTarget(row, step) {
+  if (!row || row.on != null || !row.plat || (row.slot && row.slot !== 'floor' && row.slot !== 'rug')) return null;
+  const sets = standingSets(row.classTsid);
+  const order = FLOOR_DEPTH_BANDS.filter((set) => sets.includes(set));
+  const i = order.indexOf(row.plat);
+  if (i < 0 || order.length < 2) return null;
+  const next = order[i + Math.sign(Number(step) || 0)];
+  return next && next !== row.plat ? next : null;
+}
+
+/**
+ * #1564: step a placed piece one depth toward the wall (`step` -1) or toward the viewer (1), where it
+ * stands along the room, by moveFurniture (snapPlacement's rules, what rides on it with it): the move a drag
+ * to that depth makes. Refused with { ok: false, reason: 'edge' } at the last depth that way.
+ */
+export function furnitureDepthStep(state, id, step) {
+  const row = placedItem(state, id);
+  if (!row) return { ok: false, reason: 'missing' };
+  const plat = furnitureDepthTarget(row, step);
+  if (!plat) return { ok: false, reason: 'edge' };
+  // #1484: a piece drawn in the foreground keeps the front plat; stepped back, it leaves it.
+  const res = moveFurniture(state, id, { x: row.x, plat, ...(plat !== 'front' ? { fg: false } : {}) });
+  if (!res.ok) return res;
+  if (plat !== 'front') delete row.fg;
+  return { ok: true, item: row, plat };
 }
 
 /* ------------------------------------------------------------------ swapping */
