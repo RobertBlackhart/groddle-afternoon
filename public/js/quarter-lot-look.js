@@ -7,7 +7,7 @@
  *   your street"; quarter-feature.js drawnHouse). The Lot look verb (plain or your own house, #807) and
  *   its saved `look` are gone (inventions quarter-lot-look-toggle, dropped); an old save's or row's
  *   `look` is read by nothing.
- * - The name sign: Tiny Speck's street Mailbox (CC0) beside the house (LOT_MAILBOX) with small
+ * - The name sign: Tiny Speck's street Mailbox (CC0) at the lot's left (LOT_MAILBOX) with small
  *   words over it: the lot's own short name, if it has one, and the owner's name unless they hide
  *   it (shown by default). Ours (inventions quarter-lot-name-sign):
  *   Glitch's meadow houses carried only their number on a wall plaque and a For Sale board on a post
@@ -38,15 +38,15 @@ export const QUARTER_LOT_WORD = 'quarter_lot';
  * The name sign is a mailbox (Austin 2026-11-29: "The sign is blocking too much of the house. Maybe a
  * mailbox sign or a road sign would be better? Something that takes up less space."): Tiny Speck's
  * street Mailbox (npc_mailbox_variant_mailboxLeft idle, CC0, 97 x 146; the one the street furniture
- * and the home street already stand) at 0.6, beside the house, outside its footprint, on its left
- * (lotMailboxAt), with the names as small words over it, reaching away from the house.
+ * and the home street already stand) at 0.6, at one fixed spot on its lot (lotMailboxAt), with the
+ * names as small words over it.
  */
 export const LOT_MAILBOX = Object.freeze({
   art: 'assets/sprites/street-furniture/mailbox-left-idle.webp',
   w: 58,
   h: 88,
-  /** The space between the house's footprint and the mailbox. */
-  gap: 6,
+  /** #1554: the mailbox's left edge this far inside its lot's left edge (lotMailboxAt). */
+  inset: 0,
   /** The words: two short lines at most, each cut to this many characters. */
   lineMax: 15,
   fontSize: 10,
@@ -54,9 +54,6 @@ export const LOT_MAILBOX = Object.freeze({
   /** The words' widest (lineMax characters at 10 px). */
   textW: 96,
 });
-
-/** Half the distance between two lots' middles on every block (565 px). */
-export const LOT_PITCH_HALF = 282.5;
 
 /** Where a meadow house's For Sale board stands in its deco: the left 0-31% of its width. */
 export const FOR_SALE_SPAN = Object.freeze({ from: 0, to: 0.31 });
@@ -68,66 +65,26 @@ export function mailboxLine(text, max = LOT_MAILBOX.lineMax) {
 }
 
 /**
- * PURE: where lot `spot`'s mailbox stands (street screen space): beside the drawn house's footprint
- * (`house`: { l, r } from the lot's foot, the deco's +-w/2 or a chassis house's houseLot bounds),
- * `gap` clear of it, on its left: every meadow house's For Sale board stands at its own left (the left
- * 0-31% of the deco), so a mailbox on the right would stand by the next lot's board. Flips to the right
- * when the street's start or an adjacent left neighbour's house (`neighbours.left`) leaves no room on
- * the left (and the right has room), and clamps inside the open gap so it never overlaps a neighbour's
- * house facade (#1368, including wide chassis houses and Alakol blocks). { x (the mailbox's middle),
- * side, box: [l, r], words: [l, r] }: the words reach away from the house, from the mailbox's inner edge.
+ * PURE (#1554, Austin 2026-12-18: "One fixed spot per lot: always the same side and distance from its
+ * own house"): where lot `spot`'s mailbox stands (street screen space): on its lot's left, its left
+ * edge LOT_MAILBOX.inset inside the lot's left edge (spot.x - spot.w / 2: the lot's own bounds, the
+ * For Sale picture's, whatever house the lot draws), its words over it reaching right, over its own
+ * lot. The left: a meadow house's For Sale board stood at its own left (FOR_SALE_SPAN), so a claimed
+ * lot's mailbox takes the board's place. Inside the lot, not beside it: an Isalan Interval block's
+ * houses stand 6 px apart (GQRII1100BLOCK1, lots 1179 and 1191), so no spot outside a lot fits every
+ * block; inside it the mailbox and its words never stand in a neighbour's gap or by a neighbour's
+ * house, in any style (the widest, the Shipwreck, reaches 281 px from its middle; lots stand 565 px
+ * apart and more). Before, it was squeezed against the neighbour's house and flipped to the right
+ * when there was no room, so two lots could share a gap, and it measured from the drawn house, a
+ * For Sale picture at full width but a player's house at its real bounds. The other arguments
+ * (the drawn house, the street, the neighbours) are no longer read.
+ * { x (the mailbox's middle), side, box: [l, r], words: [l, r] }.
  */
-export function lotMailboxAt(spot, house = null, streetW = Infinity, neighbours = null) {
-  const half = (Number(spot?.w) || 400) / 2;
-  const hl = Number.isFinite(house?.l) ? house.l : -half;
-  const hr = Number.isFinite(house?.r) ? house.r : half;
-  const { w, gap, textW } = LOT_MAILBOX;
-  const sx = Number(spot?.x) || 0;
-  const houseL = sx + hl;
-  const houseR = sx + hr;
-  const rawLeft = Array.isArray(neighbours?.left) ? neighbours.left[1] : neighbours?.left?.r;
-  const rawRight = Array.isArray(neighbours?.right) ? neighbours.right[0] : neighbours?.right?.l;
-  const leftR = Number.isFinite(rawLeft) ? rawLeft : -Infinity;
-  const rightL = Number.isFinite(rawRight) ? rawRight : Infinity;
-
-  const leftIdeal = Math.round(houseL - gap - w / 2);
-  const rightIdeal = Math.round(houseR + gap + w / 2);
-  const leftClamped = Number.isFinite(leftR) ? Math.max(leftIdeal, Math.ceil(leftR + w / 2)) : leftIdeal;
-  const rightClamped = Number.isFinite(rightL) ? Math.min(rightIdeal, Math.floor(rightL - w / 2)) : rightIdeal;
-
-  const leftFitsGap = !Number.isFinite(leftR) || leftClamped + w / 2 <= houseL;
-  const leftFitsStreet = leftClamped + w / 2 - textW >= 8 && leftClamped + w / 2 <= streetW - 8;
-  const rightFitsGap = !Number.isFinite(rightL) || rightClamped - w / 2 >= houseR;
-  const rightFitsStreet = rightClamped - w / 2 + textW <= streetW - 8 && rightClamped - w / 2 >= 8;
-
-  let side;
-  if (leftFitsGap && leftFitsStreet) {
-    side = 'left';
-  } else if (rightFitsGap && rightFitsStreet) {
-    side = 'right';
-  } else if (!leftFitsStreet && rightFitsStreet) {
-    side = 'right';
-  } else if (!rightFitsStreet && leftFitsStreet) {
-    side = 'left';
-  } else {
-    // Neither gap fits a full mailbox width cleanly: pick the wider gap (prefer left on tie) and stay clear of the neighbour.
-    const gapL = houseL - Math.max(8, leftR);
-    const gapR = Math.min(streetW - 8, rightL) - houseR;
-    side = gapR > gapL ? 'right' : 'left';
-  }
-
-  let x;
-  if (side === 'left') {
-    x = leftClamped;
-    if (x + w / 2 - textW < 8) x = Math.ceil(8 + textW - w / 2);
-    if (x + w / 2 > streetW - 8) x = Math.floor(streetW - 8 - w / 2);
-  } else {
-    x = rightClamped;
-    if (x - w / 2 + textW > streetW - 8) x = Math.floor(streetW - 8 - textW + w / 2);
-    if (x - w / 2 < 8) x = Math.ceil(8 + w / 2);
-  }
-  const inner = side === 'left' ? x + w / 2 : x - w / 2;
-  return { x, side, box: [x - w / 2, x + w / 2], words: side === 'left' ? [inner - textW, inner] : [inner, inner + textW] };
+export function lotMailboxAt(spot) {
+  const { w, inset, textW } = LOT_MAILBOX;
+  const lotW = Number(spot?.w) || 400;
+  const l = (Number(spot?.x) || 0) - lotW / 2 + inset;
+  return { x: l + w / 2, side: 'left', box: [l, l + w], words: [l, l + textW] };
 }
 
 /** Characters a lot name may not take as it is typed (the prompt's input_restrict; js/object-names.js). */

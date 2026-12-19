@@ -393,7 +393,7 @@ export function lotArt(spot, row, pending = false) {
   return sale || `${DECO_BASE}${spot?.sprite}.png`;
 }
 
-function lotView(engine, at, neighbours = null, pre = null) {
+function lotView(engine, at, pre = null) {
   const { PIXI } = engine;
   // The lots are in world space; the entity layer is in screen space (x - bounds.l, y - bounds.t), as doors are.
   const B = engine.street?.bounds || { l: 0, t: 0 };
@@ -406,15 +406,12 @@ function lotView(engine, at, neighbours = null, pre = null) {
   let top = spot.h;
   let plateX = spot.x;
   let plateY = null;
-  // #807: the drawn house's footprint from the lot's foot, for its mailbox (lotMailboxAt).
-  let footprint = pre?.footprint || { l: -spot.w / 2, r: spot.w / 2 };
   if (own.house) {
     // The owner's house, its plaque saying Staff for an administrator (js/staff-plaque.js).
     art = houseContainer(PIXI, own.house, { staff: ownerIsStaff(row) });
     const hl = pre?.hl || houseLot(own.house.chassis, own.house.config, own.house.facingRight);
     const b = hl.bounds;
     top = Math.round(-b.t);
-    footprint = { l: b.l, r: b.r };
     if (own.owners) {
       // As v0.81.0 (G796): the owner's house, its number over its own door.
       art._worldHitW = Math.max(120, Math.round(b.w));
@@ -462,9 +459,9 @@ function lotView(engine, at, neighbours = null, pre = null) {
     staff.zIndex = PLATE_Z;
     engine.entityLayer.addChild(staff);
   }
-  // #807/#1368: the name sign, for a claimed lot with words to show, kept clear of adjacent neighbours' houses.
+  // #807: the name sign, for a claimed lot with words to show; #1554: at its lot's one spot (lotMailboxAt).
   const words = mailboxWords(row);
-  const sign = words.length ? lotSign(PIXI, spot, words, footprint, (Number(B.r) || Infinity) - (Number(B.l) || 0), neighbours, engine.platforms) : null;
+  const sign = words.length ? lotSign(PIXI, spot, words, engine.platforms) : null;
   if (sign) engine.entityLayer.addChild(sign);
   const view = { spot: at, row, art, plate, sign, staff, staffWhere: staff || art?.staffPlaque?.staffPlaque === true ? 'plaque' : '', target: null };
   const lotWords = row ? normalizeLotLook(row).name : '';
@@ -580,10 +577,10 @@ function doorsKey(engine) {
 
 /**
  * #807: a claimed lot's name sign (ours, inventions quarter-lot-name-sign): Tiny Speck's street Mailbox
- * (npc_mailbox_variant_mailboxLeft idle, CC0) at 0.6, standing beside the house outside its footprint
- * (lotMailboxAt), with the lot's name and the owner's over it in small number-plate words, two short
- * lines cut to fit (mailboxWords), reaching away from the house. Austin 2026-11-29: the wide wooden
- * sign blocked too much of the house.
+ * (npc_mailbox_variant_mailboxLeft idle, CC0) at 0.6, at its lot's one spot, just inside the lot's left
+ * edge whatever house it draws (lotMailboxAt, #1554), with the lot's name and the owner's over it in
+ * small number-plate words, two short lines cut to fit (mailboxWords), reaching right over its own lot.
+ * Austin 2026-11-29: the wide wooden sign blocked too much of the house.
  */
 /**
  * PURE (#1554): the floor under lot `spot`'s mailbox at x (street screen space), followed from the lot's
@@ -597,8 +594,8 @@ export function lotMailboxFootY(platforms, spot, x) {
   return Number.isFinite(y) ? Math.round(y) : spot.y;
 }
 
-function lotSign(PIXI, spot, lines, house, streetW = Infinity, neighbours = null, platforms = null) {
-  const at = lotMailboxAt(spot, house, streetW, neighbours);
+function lotSign(PIXI, spot, lines, platforms = null) {
+  const at = lotMailboxAt(spot);
   const box = new PIXI.Container();
   box.quarterSign = true;
   box.eventMode = 'none';
@@ -612,21 +609,20 @@ function lotSign(PIXI, spot, lines, house, streetW = Infinity, neighbours = null
   fit();
   if (!isLoaded(mailbox.texture.source)) onLoaded(mailbox.texture.source, fit);
   mailbox.roundPixels = true;
-  const left = at.side === 'left';
   const words = new PIXI.Text({ text: lines.join('\n'), style: {
     fontFamily: WORLD_FONT_FAMILY,
     fontSize: LOT_MAILBOX.fontSize,
     fontWeight: '700',
     fill: 0xfff6dc,
     stroke: { color: 0x3a2a18, width: 3 },
-    align: left ? 'right' : 'left',
+    align: 'left',
     lineHeight: LOT_MAILBOX.lineHeight,
   } });
   words.resolution = 2;
-  words.anchor.set(left ? 1 : 0, 1);
+  words.anchor.set(0, 1);
   words.eventMode = 'none';
-  // From the mailbox's inner edge (the house side), reaching away from the house, over its head.
-  words.x = left ? LOT_MAILBOX.w / 2 : -LOT_MAILBOX.w / 2;
+  // #1554: from the mailbox's left edge, reaching right over its own lot, over its head.
+  words.x = at.words[0] - at.x;
   words.y = -LOT_MAILBOX.h - 2;
   if (words.width > LOT_MAILBOX.textW) words.scale.set(LOT_MAILBOX.textW / words.width);
   box.addChild(mailbox, words);
@@ -650,7 +646,6 @@ function draw(engine) {
   if (apartment) {
     for (const spot of street.quarter.lots || []) apartmentView(engine, spot);
   } else {
-    // #1368: compute every lot's drawn house footprint first so each mailbox clears adjacent neighbours' facades.
     const B = street.bounds || { l: 0, t: 0 };
     const unknown = ownersPending(engine);
     const entries = (street.quarter.lots || []).map((at) => {
@@ -658,18 +653,9 @@ function draw(engine) {
       const row = unknown ? null : lots.get(spot.lot) || null;
       const own = drawnHouse(spot, row);
       const hl = own.house ? houseLot(own.house.chassis, own.house.config, own.house.facingRight) : null;
-      const footprint = hl ? { l: hl.bounds.l, r: hl.bounds.r } : { l: -spot.w / 2, r: spot.w / 2 };
-      return { at, spot, unknown, row, own, hl, footprint, abs: { l: spot.x + footprint.l, r: spot.x + footprint.r } };
+      return { at, spot, unknown, row, own, hl };
     });
-    const byX = [...entries].sort((a, b) => a.spot.x - b.spot.x);
-    const neighboursOf = new Map();
-    byX.forEach((entry, i) => {
-      neighboursOf.set(entry.spot.lot, {
-        left: i > 0 ? byX[i - 1].abs : null,
-        right: i + 1 < byX.length ? byX[i + 1].abs : null,
-      });
-    });
-    for (const entry of entries) lotView(engine, entry.at, neighboursOf.get(entry.spot.lot), entry);
+    for (const entry of entries) lotView(engine, entry.at, entry);
   }
   setHouseLines(engine, houseLinesNow);
   houseLinesNow = [];

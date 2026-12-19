@@ -3,7 +3,13 @@
  * stood at its lot's foot (quarter-feature lotSign box.y = spot.y), not on the ground where it stands,
  * beside the house; the block's floor rolls (quarter.js quarterLots), so it floated or sank up to 20 px.
  * Now lotMailboxFootY follows the floor from the lot's foot to the mailbox's x (walkFloorAt, as #1273's
- * hall sign). Which side and how far from the house it stands are unchanged (Austin's call).
+ * hall sign).
+ *
+ * Second part (Austin's pick 12-18: "One fixed spot per lot: always the same side and distance from its
+ * own house"): lotMailboxAt squeezed each mailbox against the neighbour's house and flipped some to the
+ * right, so two lots could share one gap, and it measured a For Sale picture at its full width but a
+ * player's house at its real bounds. Now every lot's mailbox stands just inside its own lot's left
+ * edge, the lot's own bounds whatever house it draws, its words reaching over its own lot.
  *
  * Run: node --test tests/report-1554-mailboxes.test.js
  */
@@ -13,7 +19,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { groundYAt } from '../public/js/quarter.js?v=5a352176';
-import { lotMailboxAt } from '../public/js/quarter-lot-look.js?v=21eb55b1';
+import { HOUSE_STYLES, houseLot } from '../public/js/home-house.js?v=62a06dcb';
+import { LOT_HOUSE_DOORS } from '../public/js/lot-houses.js?v=e9af4677';
+import { LOT_MAILBOX, lotMailboxAt } from '../public/js/quarter-lot-look.js?v=21eb55b1';
 import { platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
 import { QUARTER_HOUSE_LINE_PREFIX, lotMailboxFootY } from '../public/js/features/quarter-feature.js?v=7cd40961';
 
@@ -42,9 +50,9 @@ describe('#1554 quarter mailboxes stand on the ground', () => {
     const B = street.bounds;
     const rows = mailboxes(street);
     assert.equal(rows.length, 10);
-    // Before: the lot's foot, 1235 floated 19 px and 1245 sank 20.
+    // Before: the lot's foot, 1235 floated 19 px and 1245 sank 20 (at the old spots; 10 and 13 at the fixed spot).
     const before = rows.map((r) => Math.abs(r.spot.y - (groundYAt(street.platforms, r.m.x + B.l) - B.t)));
-    assert.ok(Math.max(...before) >= 15, 'the block\'s floor rolls between a lot\'s foot and its mailbox');
+    assert.ok(Math.max(...before) >= 10, 'the block\'s floor rolls between a lot\'s foot and its mailbox');
     const off = rows.map((r) => [r.lot, r.foot - (groundYAt(street.platforms, r.m.x + B.l) - B.t)]).filter(([, d]) => Math.abs(d) > 2);
     assert.deepEqual(off, [], `mailbox foot minus floor (px; negative floats): ${JSON.stringify(off)}`);
   });
@@ -78,5 +86,72 @@ describe('#1554 quarter mailboxes stand on the ground', () => {
     assert.equal(lotMailboxFootY([...plats, roof], r.spot, r.m.x), r.foot);
     assert.equal(lotMailboxFootY([], r.spot, r.m.x), r.spot.y);
     assert.equal(lotMailboxFootY(null, r.spot, r.m.x), r.spot.y);
+  });
+});
+
+const BLOCKS = ['GQRMM1100BLOCK1', 'GQRMM1200BLOCK1', 'GQRME1100BLOCK1', 'GQRII1100BLOCK1', 'GQRII1200BLOCK1', 'GQRII1300BLOCK1'];
+/** Every house a lot may draw: the lot's own (and turned round), every Glitch style either way. */
+const LOOKS = [['plain', null], ['plain turned', null], ...Object.keys(HOUSE_STYLES).flatMap((id) => [false, true].map((f) => [`${id}${f ? ' facing right' : ''}`, houseLot(id, {}, f).bounds]))];
+const overlaps = (a, b) => a[1] > b[0] && a[0] < b[1];
+
+describe('#1554 one fixed spot per lot: the same side, the same gap', () => {
+  it('every block, every house: the mailbox on the left, its outer edge the same distance from its own lot\'s edge, all of it inside its own lot', () => {
+    const insets = new Set();
+    let n = 0;
+    for (const tsid of BLOCKS) {
+      const street = read(tsid);
+      const B = street.bounds;
+      const W = B.r - B.l;
+      const sorted = street.quarter.lots.map((at) => ({ ...at, x: at.x - B.l })).sort((a, b) => a.x - b.x);
+      sorted.forEach((spot, i) => {
+        const own = [spot.x - spot.w / 2, spot.x + spot.w / 2];
+        const lotOf = (o) => (o ? [o.x - o.w / 2, o.x + o.w / 2] : null);
+        for (const [look, hb] of LOOKS) {
+          // The drawn house's footprint and the neighbours' as draw() measured them before.
+          const fp = hb ? { l: hb.l, r: hb.r } : { l: -spot.w / 2, r: spot.w / 2 };
+          const nb = { left: lotOf(sorted[i - 1]), right: lotOf(sorted[i + 1]) };
+          const m = lotMailboxAt(spot, fp, W, nb);
+          const where = `${tsid} ${spot.lot} (${look}): mailbox ${m.box}, words ${m.words}, lot ${own}`;
+          assert.equal(m.side, 'left', where);
+          insets.add(m.box[0] - own[0]);
+          // Never in a neighbour's gap: the mailbox and its words stay on its own lot.
+          assert.ok(m.box[0] >= own[0] && m.box[1] <= own[1], `${where}: the mailbox on its own lot`);
+          assert.ok(m.words[0] >= own[0] && m.words[1] <= own[1], `${where}: the words over its own lot`);
+          n += 1;
+        }
+      });
+    }
+    assert.deepEqual([...insets], [LOT_MAILBOX.inset], 'one distance from the lot\'s left edge, every lot and house');
+    assert.ok(n > 500, `mailboxes checked: ${n}`);
+  });
+
+  it('every block: clear of every neighbour\'s house in any style, of its own door, and one mailbox to a gap', () => {
+    for (const tsid of BLOCKS) {
+      const street = read(tsid);
+      const B = street.bounds;
+      const sorted = street.quarter.lots.map((at) => ({ ...at, x: at.x - B.l })).sort((a, b) => a.x - b.x);
+      const boxes = sorted.map((spot) => lotMailboxAt(spot));
+      sorted.forEach((spot, i) => {
+        const m = boxes[i];
+        const span = [Math.min(m.box[0], m.words[0]), Math.max(m.box[1], m.words[1])];
+        for (const o of [sorted[i - 1], sorted[i + 1]].filter(Boolean)) {
+          for (const [look, hb] of LOOKS) {
+            const house = hb ? [o.x + hb.l, o.x + hb.r] : [o.x - o.w / 2, o.x + o.w / 2];
+            assert.ok(!overlaps(span, house), `${tsid} ${spot.lot}: mailbox and words ${span} clear of ${o.lot}'s house (${look}) ${house}`);
+          }
+        }
+        // Clear of its own door (its middle as the lot's art has it, lot-houses.js LOT_HOUSE_DOORS): the
+        // mailbox of the doorway (HOUSE_DOORWAY_MIN 100), the words over it of the door's own 60 px.
+        const [dx] = LOT_HOUSE_DOORS[spot.sprite];
+        const door = spot.x - spot.w / 2 + dx * spot.w;
+        assert.ok(m.box[1] <= door - 50, `${tsid} ${spot.lot}: the mailbox ends ${m.box[1]}, left of its doorway (door ${door})`);
+        assert.ok(m.words[1] <= door - 30, `${tsid} ${spot.lot}: the words end ${m.words[1]}, left of its door ${door}`);
+        // Between two lots' houses stands at most one mailbox: the one of the lot on the gap's right.
+        if (i > 0) {
+          const gap = [sorted[i - 1].x + sorted[i - 1].w / 2, spot.x - spot.w / 2];
+          assert.equal(boxes.filter((b) => overlaps(b.box, gap)).length, 0, `${tsid}: no mailbox in the gap ${gap}`);
+        }
+      });
+    }
   });
 });
