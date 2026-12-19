@@ -552,10 +552,85 @@ export function isRefreshmentPiece(pieceId) {
   return Boolean(EVENT_PIECES[String(pieceId || '')]?.refreshment);
 }
 
+/** The event a guest's refreshment servings are counted against (the key prefix of eventRefreshmentKey). */
+export function eventRefreshmentScope(ev) {
+  return String(ev?.id || ev?.code || ev?.street || 'ev');
+}
+
 /** Stable per-event key for one placed refreshment dish. */
 export function eventRefreshmentKey(ev, row, idx) {
-  const evId = ev?.id || ev?.code || ev?.street || 'ev';
-  return `${evId}:${Math.max(0, Math.floor(Number(idx) || 0))}:${String(row?.piece || '')}`;
+  return `${eventRefreshmentScope(ev)}:${Math.max(0, Math.floor(Number(idx) || 0))}:${String(row?.piece || '')}`;
+}
+
+/** Saved refreshment servings older than this are dropped whatever the event did. */
+export const EVENT_REFRESHMENT_KEEP_MS = 24 * 60 * 60 * 1000;
+/** At most this many events' servings stay in the save (newest first). */
+export const EVENT_REFRESHMENT_SAVED_EVENTS = 40;
+const REFRESHMENT_OVER_GRACE_MS = 10 * 60 * 1000;
+const REFRESHMENT_MAX_KEYS = 24;
+
+/**
+ * Whether a guest's servings record { at, startedAt } belongs to an event that must be over by `now`:
+ * a run lasts EVENT_MAX_TOTAL_MINUTES at most from its start (ATM included), and the doors open at
+ * most the longest fill window after the first serving was enjoyed while guests gathered.
+ */
+export function refreshmentRecordOver(rec, now = Date.now()) {
+  const at = Number(rec?.at) || 0;
+  if (!(at > 0)) return true;
+  if (now - at > EVENT_REFRESHMENT_KEEP_MS) return true;
+  const startedAt = Number(rec?.startedAt) || 0;
+  const latestStart = startedAt > 0 ? startedAt : at + Math.max(...EVENT_FILL_OPTIONS) * 60 * 1000;
+  return now > latestStart + EVENT_MAX_TOTAL_MINUTES * 60 * 1000 + REFRESHMENT_OVER_GRACE_MS;
+}
+
+function cleanRefreshmentKeys(id, keys) {
+  const out = [];
+  for (const k of keys || []) {
+    if (typeof k !== 'string' || k.length > 160 || !k.startsWith(`${id}:`) || out.includes(k)) continue;
+    out.push(k);
+    if (out.length >= REFRESHMENT_MAX_KEYS) break;
+  }
+  return out;
+}
+
+/**
+ * The servings a guest has enjoyed, for the player save: [{ id, keys, at, startedAt? }], one per event
+ * still running, newest first, capped. `map` is eventScope -> { keys: Set, at, startedAt }.
+ */
+export function saveTakenRefreshments(map, now = Date.now()) {
+  const events = [];
+  for (const [id, rec] of map || []) {
+    const keys = cleanRefreshmentKeys(id, rec?.keys);
+    if (!keys.length) continue;
+    const out = { id: String(id), keys, at: Math.floor(Number(rec?.at) > 0 ? Number(rec.at) : now) };
+    if (Number(rec?.startedAt) > 0) out.startedAt = Math.floor(Number(rec.startedAt));
+    if (refreshmentRecordOver(out, now)) continue;
+    events.push(out);
+  }
+  events.sort((a, b) => b.at - a.at);
+  return events.slice(0, EVENT_REFRESHMENT_SAVED_EVENTS);
+}
+
+/** Read the saved servings back (see saveTakenRefreshments): a Map eventScope -> { keys: Set, at, startedAt }. */
+export function loadTakenRefreshments(list, now = Date.now()) {
+  const map = new Map();
+  if (!Array.isArray(list)) return map;
+  for (const raw of list.slice(0, EVENT_REFRESHMENT_SAVED_EVENTS * 2)) {
+    if (!raw || typeof raw !== 'object') continue;
+    const id = String(raw.id ?? '');
+    if (!id || id.length > 80 || map.has(id)) continue;
+    const keys = cleanRefreshmentKeys(id, Array.isArray(raw.keys) ? raw.keys : []);
+    if (!keys.length) continue;
+    const at = Number(raw.at);
+    const rec = {
+      keys: new Set(keys),
+      at: Number.isFinite(at) && at > 0 ? Math.min(Math.floor(at), now) : now,
+      startedAt: Number(raw.startedAt) > 0 ? Math.floor(Number(raw.startedAt)) : 0,
+    };
+    if (refreshmentRecordOver(rec, now)) continue;
+    map.set(id, rec);
+  }
+  return map;
 }
 
 /**

@@ -51,12 +51,16 @@ import {
   eventCost,
   eventGuestCounts,
   eventRefreshmentKey,
+  eventRefreshmentScope,
   eventShareUrl,
   formatEventCountdown,
   isHostEventStreetTsid,
+  loadTakenRefreshments,
   mayEnjoyRefreshment,
   normalizeEventDecor,
   piecesForSlot,
+  refreshmentRecordOver,
+  saveTakenRefreshments,
   validateEventPlan,
 } from '../host-event.js?v=c491ead8';
 
@@ -99,7 +103,9 @@ let atmTarget = null;
 let doorTarget = null;
 let gameTargets = [];
 let refreshmentTargets = [];
-const takenRefreshments = new Map(); // eventScopeKey -> Set<refreshmentKey>
+// eventScope -> { keys: Set<refreshmentKey>, at, startedAt }. In the player save (save/restore) so a
+// reload or a re-login does not hand a guest 3 more servings at the same event.
+const takenRefreshments = new Map();
 let practiceGuests = [];
 let hud = null;
 let activeModal = null;
@@ -1053,13 +1059,25 @@ async function leaveEventRoom(engine, why = 'left') {
 /* Room Shell, CC0 Decor Rendering & Prep Slot Swapper                */
 /* ------------------------------------------------------------------ */
 
-function eventTakenSet(ev) {
-  const scope = String(ev?.id || ev?.code || ev?.street || 'ev');
-  if (!takenRefreshments.has(scope)) {
-    if (takenRefreshments.size > 12) takenRefreshments.clear();
-    takenRefreshments.set(scope, new Set());
+function eventTakenRecord(ev) {
+  const scope = eventRefreshmentScope(ev);
+  let rec = takenRefreshments.get(scope);
+  if (!rec) {
+    // Drop only events that are surely over: never this one, never by count.
+    const now = Date.now();
+    for (const [id, other] of takenRefreshments) {
+      if (other.keys.size && refreshmentRecordOver(other, now)) takenRefreshments.delete(id);
+    }
+    rec = { keys: new Set(), at: 0, startedAt: 0 };
+    takenRefreshments.set(scope, rec);
   }
-  return takenRefreshments.get(scope);
+  const started = Number(ev?.startedAt) || 0;
+  if (started > rec.startedAt) rec.startedAt = started;
+  return rec;
+}
+
+function eventTakenSet(ev) {
+  return eventTakenRecord(ev).keys;
 }
 
 function clearRoomViews(engine, { keepPopovers = false } = {}) {
@@ -2357,6 +2375,29 @@ function startQaDemo(engine) {
 export const hostEventFeature = {
   id: HOST_EVENT_FEATURE_ID,
 
+  /** Refreshment servings per event, pruned of events that are over (see saveTakenRefreshments). */
+  save() {
+    const refreshments = saveTakenRefreshments(takenRefreshments);
+    return refreshments.length ? { version: 1, refreshments } : {};
+  },
+
+  /**
+   * Servings from the save are added to any taken on this page already (online the save can land
+   * after the guest is back in the room), so a restore never hands servings back.
+   */
+  restore(slice) {
+    for (const [id, saved] of loadTakenRefreshments(slice?.refreshments)) {
+      const rec = takenRefreshments.get(id);
+      if (!rec) {
+        takenRefreshments.set(id, saved);
+        continue;
+      }
+      for (const k of saved.keys) rec.keys.add(k);
+      rec.at = rec.at > 0 ? Math.min(rec.at, saved.at) : saved.at;
+      rec.startedAt = Math.max(rec.startedAt || 0, saved.startedAt || 0);
+    }
+  },
+
   init(engine) {
     if (typeof window === 'undefined') return;
     if (boundEventLink) window.removeEventListener(EVENT_LINK_EVENT, boundEventLink);
@@ -2510,11 +2551,14 @@ export const hostEventFeature = {
         return true;
       case REFRESHMENT_CLASS: {
         if (verbId !== 'enjoy') return false;
-        const res = consumeEventRefreshment(activeEv, target.state?.row, target.state?.idx, eventTakenSet(activeEv), engine?.pc);
+        const rec = eventTakenRecord(activeEv);
+        const res = consumeEventRefreshment(activeEv, target.state?.row, target.state?.idx, rec.keys, engine?.pc);
         if (!res.ok) {
           if (res.text) engine.toast?.(res.text, 2800);
           return true;
         }
+        if (!rec.at) rec.at = Date.now();
+        engine.save?.(); // the serving and its energy/mood land in the save together, before any reload
         engine.playSound?.(res.kind === 'drink' ? 'DRINK' : 'EAT', { volume: 0.45 });
         const gains = [
           res.energyGain > 0 ? `+${res.energyGain} energy` : '',
