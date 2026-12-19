@@ -25,9 +25,13 @@ export const SKIP_LABELS = new Set([
   'How long it takes',
   // #668: the guides a page links (guides.mjs howLinks); a guide's words are its own search entry's.
   'How do I…',
+  // The Wardrobe and Vanity's way to the builder (wardrobe.mjs wearIt): the same steps on every page.
+  'Wear it: Wardrobe in the game', 'Wear it: Vanity in the game',
 ]);
 /** Fact-list terms that are numbers and codes, not words a player looks for. */
-export const SKIP_TERMS = new Set(['Region', 'Base price', 'Sells for', 'Vendors pay', 'Stacks to', 'Tags', 'Music', 'Plural', 'Kind', 'Cost', 'In the deck', 'Buy it', 'Learn time']);
+export const SKIP_TERMS = new Set(['Region', 'Base price', 'Sells for', 'Vendors pay', 'Stacks to', 'Tags', 'Music', 'Plural', 'Kind', 'Cost', 'In the deck', 'Buy it', 'Learn time',
+  // A wardrobe article's slot (its search row's group says it) and its art file's path (wardrobe.mjs).
+  'Slot', 'Art']);
 /** Bands whose sentences need no label: Tiny Speck's own description of the thing. */
 export const QUIET_LABELS = new Set(['In Tiny Speck’s game', 'About this store', 'About this street', 'The quest']);
 /** Longest paragraph and longest list kept, in characters (cut at a word). */
@@ -165,3 +169,18 @@ export function factsFile(facts) {
 
 /** Where each section's facts file is, from the encyclopedia's home (search.json `facts`). */
 export const factsPath = (section) => (section === 'items' ? 'items/facts.json' : `facts/${section}.json`);
+
+/**
+ * The sections whose search rows are a file of their own, loaded after search.json as the facts are
+ * (search.json `rows`; public/encyclopedia/search-core.js addRows). search.json is every page the game
+ * links (js/encyclopedia-links.js loads it a few seconds into play) and stays under its budget
+ * (tests/encyclopedia-search-668.test.js); these are pages the game never links by section: Music and
+ * sounds, every recipe by what it makes (recipes-all.mjs) and the Wardrobe and Vanity (wardrobe.mjs).
+ */
+export const LAZY_ROWS = Object.freeze(['sounds', 'recipe', 'wardrobe']);
+
+/** Where a section's rows file is, from the encyclopedia's home (search.json `rows`). */
+export const rowsPath = (section) => `facts/${section}.rows.json`;
+
+/** A section's rows as their file: a JSON array, one row a line. */
+export const rowsFile = (rows) => `[\n${rows.map((r) => JSON.stringify(r)).join(',\n')}\n]\n`;

@@ -3,7 +3,8 @@
  *  - the home page (input[data-search]) loads search.json and shows matches
  *    from every section, items included, as tiles grouped by section, with a
  *    section filter; the query lives in the address (?q=&s=). #668: each
- *    section's facts (what its pages say) load after it, and a match found in
+ *    section's facts (what its pages say) load after it (and the rows of the sections kept
+ *    out of it to keep it small, search.json `rows`), and a match found in
  *    a fact shows that fact under its tile (./search-core.js ranks and cuts); a "How do I…"
  *    guide whose question holds the query comes first, and the home's guides strip (#how)
  *    hides while a query is shown, as the section cards do;
@@ -19,7 +20,7 @@
  *    player at a time.
  */
 import { combobox } from './items/combobox.js?v=5ca0df5b';
-import { addFacts, createIndex, search as find, snippet } from './search-core.js?v=b6639d60';
+import { addFacts, addRows, createIndex, search as find, snippet } from './search-core.js?v=b6639d60';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -160,10 +161,19 @@ async function search(input) {
   });
   run();
   const folder = new URL('.', new URL(input.dataset.search, location.href));
-  await Promise.all(Object.entries(data.facts || {}).map(async ([s, path]) => {
+  const get = async (path) => (await fetch(new URL(path, folder))).json();
+  // A section whose rows come in a file of their own (search.json `rows`) joins first, then its facts.
+  const rows = data.rows || {};
+  await Promise.all([...new Set([...Object.keys(rows), ...Object.keys(data.facts || {})])].map(async (s) => {
     try {
-      addFacts(index, s, await (await fetch(new URL(path, folder))).json());
-      if (input.value.trim()) later();
+      if (rows[s]) {
+        addRows(index, await get(rows[s]));
+        if (input.value.trim()) later();
+      }
+      if (data.facts?.[s]) {
+        addFacts(index, s, await get(data.facts[s]));
+        if (input.value.trim()) later();
+      }
     } catch { /* that section's names still search */ }
   }));
 }

@@ -72,19 +72,31 @@ function matchHow(w, t, fuzzy) {
 
 /**
  * The index of search.json's entries (`sections`: its [{ key, label }], for the section words).
- * Facts join it later (addFacts).
+ * Facts join it later (addFacts), and so do the sections whose rows come in a file of their own
+ * (search.json `rows`, addRows): add a section's rows before its facts.
  */
 export function createIndex(entries, sections = []) {
-  const label = Object.fromEntries(sections.map((s) => [s.key, s.label]));
-  const index = { entries, words: new Map(), facts: entries.map(() => null), at: new Map(entries.map((e, i) => [`${e.s}:${e.id}`, i])) };
-  // #668: a guide's question and keywords, the words that rank it first.
-  index.strong = entries.map((e) => (e.k == null ? null : [...new Set([...words(e.n), ...words(e.k)])]));
-  entries.forEach((e, i) => {
+  const index = { entries: [], words: new Map(), facts: [], at: new Map(), strong: [], label: Object.fromEntries(sections.map((s) => [s.key, s.label])) };
+  return addRows(index, entries);
+}
+
+/**
+ * More entries for the index: a section's rows from their own file (search.json `rows`; the
+ * index stays small enough for the game to load: tests/encyclopedia-search-668.test.js).
+ */
+export function addRows(index, rows) {
+  for (const e of rows || []) {
+    const i = index.entries.length;
+    index.entries.push(e);
+    index.facts.push(null);
+    index.at.set(`${e.s}:${e.id}`, i);
+    // #668: a guide's question and keywords, the words that rank it first.
+    index.strong.push(e.k == null ? null : [...new Set([...words(e.n), ...words(e.k)])]);
     for (const w of words(e.n)) note(index, w, i, FIELD.name);
     for (const w of words(e.k || '')) note(index, w, i, FIELD.name);
     for (const w of words(e.b || '')) note(index, w, i, FIELD.name);
-    for (const w of words(`${String(e.id).replace(/[_-]/g, ' ')} ${e.g || ''} ${label[e.s] || ''}`)) note(index, w, i, FIELD.meta);
-  });
+    for (const w of words(`${String(e.id).replace(/[_-]/g, ' ')} ${e.g || ''} ${index.label[e.s] || ''}`)) note(index, w, i, FIELD.meta);
+  }
   return index;
 }
 

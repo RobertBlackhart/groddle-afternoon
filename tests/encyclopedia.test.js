@@ -179,11 +179,13 @@ describe('encyclopedia', () => {
   });
 
   it('searches every entry of every section, items included', { skip: skipWithoutInventory }, () => {
-    const keys = new Set(search.entries.map((x) => `${x.s}:${x.id}`));
+    // The sections whose rows load after search.json (search-facts.mjs LAZY_ROWS) have them in their own files.
+    const all = [...search.entries, ...Object.values(search.rows || {}).flatMap((p) => JSON.parse(readFileSync(join(dir, p), 'utf8')))];
+    const keys = new Set(all.map((x) => `${x.s}:${x.id}`));
     for (const e of d.entries.values()) assert.ok(keys.has(e.key), e.key);
     for (const id of d.items.keys()) assert.ok(keys.has(`items:${id}`), id);
     // A recipe opens its result's page at the recipe (#recipe-<key>).
-    for (const x of search.entries) assert.ok(existsSync(join(pub, x.h.split('#')[0], 'index.html')), x.h);
+    for (const x of all) assert.ok(existsSync(join(pub, x.h.split('#')[0], 'index.html')), x.h);
   });
 
   it('carries the site header, the theme script and the shared catalog styles', () => {

@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Wardrobe pictures harness</title></head>
+<body>
+<script type="module">
+  // Offline driver for tools/wardrobe-pictures/build.mjs: the game's own avatar renderer
+  // (js/avatar-compositor.js, js/avatar-rig.js, js/avatar-looks.js), nothing of its own.
+  import { drawListFor, loadCatalog, paintItems, prepareLook } from '/js/avatar-compositor.js';
+  import { drawListBounds } from '/js/avatar-rig.js';
+  import { resolveLook } from '/js/avatar-looks.js';
+
+  const catalog = await loadCatalog('/assets/avatar/');
+  const FRAME = 801; // the standing frame the mirror shows at rest (js/avatar-tiles.js TILE_FRAME)
+
+  /** The standing look's bounds (rig units, [x0, y0, x1, y1]) for saved fields. */
+  window.lookBounds = async (fields) => {
+    const prep = await prepareLook(resolveLook(fields, catalog), '/assets/avatar/');
+    return drawListBounds(drawListFor(prep, FRAME), prep.shapeOf);
+  };
+
+  /**
+   * A sheet: one cell per fields entry, `cols` across, each `cell` px square, the rig's view
+   * `view` ([x0, y0, side] in rig units) scaled to fill it. Returns a PNG data URL.
+   */
+  window.paintSheet = async (list, cols, cell, view) => {
+    const rows = Math.ceil(list.length / cols);
+    const c = document.createElement('canvas');
+    c.width = Math.min(list.length, cols) * cell;
+    c.height = rows * cell;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    const s = cell / view[2];
+    for (let i = 0; i < list.length; i++) {
+      const prep = await prepareLook(resolveLook(list[i], catalog), '/assets/avatar/');
+      const x = (i % cols) * cell;
+      const y = Math.floor(i / cols) * cell;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, cell, cell);
+      ctx.clip();
+      paintItems(ctx, drawListFor(prep, FRAME), prep.sources, [s, 0, 0, s, x - view[0] * s, y - view[1] * s]);
+      ctx.restore();
+    }
+    return c.toDataURL('image/png');
+  };
+  window.harnessReady = true;
+</script>
+</body>
+</html>

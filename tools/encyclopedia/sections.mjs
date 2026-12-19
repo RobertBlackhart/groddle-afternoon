@@ -1,6 +1,7 @@
 /**
  * The encyclopedia's sections added on 2026-11-05 (Austin): Imagination
- * upgrades, Recipes (by tool), Buffs, Feats and street projects, and Giants.
+ * upgrades, Recipes (by tool), Buffs, Feats and street projects, and Giants;
+ * Holidays (#1426), and Wardrobe and Vanity (2026-12-19).
  * Each lives in its own module and exports SECTION:
  *
  *   key, label, one, blurb   as data.mjs ALL_SECTIONS rows
@@ -16,6 +17,8 @@
  *                            itemIcon, recipes, skills, ecology)
  *   page(e, P, o)            one entry's <header> and <main> (o.kit: build.mjs's
  *                            band, sub, paras, entryHead, verbList, learnTime)
+ *   index(sec, list, o)      optional: its own list page ({ title, description, body };
+ *                            o: P, p, entrySearch), when build.mjs's sectionIndex will not do
  *
  * data.mjs and build.mjs register the list; nothing else names a section here.
  */
@@ -25,11 +28,14 @@ import { SECTION as buffs } from './buffs.mjs';
 import { SECTION as feats } from './feats.mjs';
 import { SECTION as giants } from './giants.mjs';
 import { SECTION as holidays } from './holidays.mjs';
+import { SECTION as wardrobe } from './wardrobe.mjs';
 
-export const MORE_SECTIONS = [imagination, recipes, buffs, feats, giants, holidays];
+export const MORE_SECTIONS = [imagination, recipes, buffs, feats, giants, holidays, wardrobe];
 
 export function addMoreSections(ctx) {
   for (const s of MORE_SECTIONS) s.add(ctx);
 }
 
 export const MORE_PAGES = Object.fromEntries(MORE_SECTIONS.map((s) => [s.key, s.page]));
+
+export const MORE_INDEXES = Object.fromEntries(MORE_SECTIONS.filter((s) => s.index).map((s) => [s.key, s.index]));

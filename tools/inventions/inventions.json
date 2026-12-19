@@ -16139,6 +16139,30 @@
    "why": "With the Social drawer open, the edge reach slides far layers slower near a street's right end, so sky showed through low middleground (Sabudana Drama's yellow patch, 2026-12-19). Glitch had no drawer reserve; the backing redraws the moved far layers at Glitch's slide in a band around the walk line so the sky shows only where Glitch's would.",
    "ruling": "Austin 2026-12-19: fix the visual gap he found on Sabudana Drama.",
    "noCompare": "A redraw of Tiny Speck's own layers at their original slide; no new art."
+  },
+  {
+   "id": "encyclopedia-wardrobe",
+   "title": "Wardrobe and Vanity in the Encyclopedia (/encyclopedia/wardrobe/): a page for every article the character builder offers, with a picture of each colourway worn on a plain Glitch, its Glitch ids, where its name comes from, Tiny Speck's blog date and how to wear it",
+   "kind": "content",
+   "status": "kept",
+   "ruling": "Austin 2026-12-19: expand the Encyclopedia with the wardrobe",
+   "where": [
+    {
+     "file": "tools/encyclopedia/wardrobe.mjs",
+     "symbol": "SECTION, wardrobeArticles, blogMentions"
+    },
+    {
+     "file": "tools/wardrobe-pictures/build.mjs",
+     "symbol": "plainFields, VIEWS, CELL, COLS"
+    },
+    {
+     "file": "tools/encyclopedia/search-facts.mjs",
+     "symbol": "LAZY_ROWS"
+    }
+   ],
+   "why": "Glitch kept clothing out of its item encyclopedia: players browsed it in the Wardrobe and Vanity themselves. Ours: an Encyclopedia section of its own, grouped by slot, one page per catalog article (public/assets/avatar/catalog.json), every colourway drawn by the game's own avatar renderer on Tiny Speck's new-player look with no other clothes, the names' sources (labels.mjs) and the dates of Tiny Speck's blog posts that linked them. Tiny Speck's testers and work copies the builder does not offer have no page.",
+   "noCompare": "Pictures of Tiny Speck's own articles drawn by the game's renderer; nothing made to compare.",
+   "rows": []
   }
  ]
 }

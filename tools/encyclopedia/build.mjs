@@ -8,6 +8,7 @@
  *   public/encyclopedia/index.html                 the home: search across every section
  *   public/encyclopedia/search.json                every entry (items included), for the search
  *   public/encyclopedia/facts/<section>.json       each page's facts, for the search (#668, search-facts.mjs)
+ *   public/encyclopedia/facts/<section>.rows.json  the search rows of the sections kept out of search.json (LAZY_ROWS)
  *   public/encyclopedia/streets/with/              the "Streets with…" lists (#668, street-lists.mjs)
  *   public/encyclopedia/how/                       the "How do I…" guides (#668, guides.mjs, guide-pages.mjs)
  *   public/encyclopedia/<section>/index.html       a section's list, drawn in full
@@ -30,7 +31,7 @@ import { keyOf as moduleKeyOf, sharedLink } from '../module-keys/build.mjs';
 import { EMAIL } from '../contribute/to-minn.mjs';
 import { GIANTS, PUB, SECTIONS, giantIcon, loadEncyclopedia, picture, questTakesYouAway, slug as slugOf } from './data.mjs';
 import { SOUND_GROUPS } from './sounds.mjs';
-import { MORE_PAGES } from './sections.mjs';
+import { MORE_INDEXES, MORE_PAGES } from './sections.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from './never-released.mjs';
 import { CAMERA_LINE, unshippedChip } from './unshipped-quests.mjs';
 import { tablesForSkill, timeLead, timeTableHtml } from './skill-times.mjs';
@@ -44,7 +45,7 @@ import { subwayPage } from './subway.mjs';
 import { MAP_PATH, MAP_TEXT, mapPages, regionMapFromEntry } from './map.mjs';
 import { LISTS_PATH, listEntry, listPage, listsIndex, streetLists } from './street-lists.mjs';
 import { LOST_PATH, LOST_TEXT, lostAnchor, lostSearchRows, lostStreets, lostStreetsPage } from './lost-streets.mjs';
-import { dropBoilerplate, factsFile, factsPath, pageFacts } from './search-facts.mjs';
+import { LAZY_ROWS, dropBoilerplate, factsFile, factsPath, pageFacts, rowsFile, rowsPath } from './search-facts.mjs';
 import { HOW_PATH, HOW_TITLE, checkGuides, guideEntries, guideFacts, guideHtml, howLinks } from './guides.mjs';
 import { checkWalkthroughs, walkthroughFor } from './walkthroughs.mjs';
 import { guidePages, guidesIndex, howStrip } from './guide-pages.mjs';
@@ -328,7 +329,11 @@ export async function buildEncyclopedia(data = null) {
       put(`${OUT}/sounds/index.html`, soundsIndex(sec, list, info, d.nameOf));
       put(`${OUT}/sounds/${STILL_MISSING}/index.html`, stillMissingPage(list, info, d.nameOf));
     } else if (sec.key === 'streets') put(`${OUT}/streets/index.html`, streetsIndex(sec, list, { info, d, kit }));
-    else put(`${OUT}/${sec.key}/index.html`, sectionIndex(sec, list, info, d.nameOf));
+    else if (MORE_INDEXES[sec.key]) {
+      // A section that draws its own list (sections.mjs index: the Wardrobe and Vanity's slots).
+      const p = '../../';
+      put(`${OUT}/${sec.key}/index.html`, shell({ p, ...MORE_INDEXES[sec.key](sec, list, { P: makeParts(p, info, d.nameOf), p, entrySearch }), script: true, css: sec.css }));
+    } else put(`${OUT}/${sec.key}/index.html`, sectionIndex(sec, list, info, d.nameOf));
   }
 
   // Players in Global (12-08, 12-09): every recipe A to Z by what it makes, and "What do I need?" (recipes-all.mjs).
@@ -405,7 +410,8 @@ export async function buildEncyclopedia(data = null) {
     ...newItems.map((n) => ({ s: 'items', id: n.id, n: n.name, ...(n.search ? { g: n.search } : {}), st: NEW_STATUS, ic: newPic(n)?.src || '', h: pathOf(`item:${n.id}`) })),
     // #842: a street's page names its street (t), so the game's Map opens it by tsid (js/encyclopedia-links.js).
     // Chat 12-04: a project phase carries its names on the project board (b, feats.mjs), so the board's words find it.
-    ...[...entries.values()].map((e) => ({ s: e.section, id: e.id, n: e.name, g: e.group || '', st: e.status, ic: e.icon?.src || '', ...(e.icon?.crop ? { cr: cropOf(e.icon) } : {}), h: pathOf(e.key), ...(e.section === 'streets' && e.street?.tsid ? { t: e.street.tsid } : {}), ...(e.board?.length ? { b: e.board.join('\n') } : {}) })),
+    // A section's own search words (e.searchWords: the Wardrobe's aliases and class names) join its group's.
+    ...[...entries.values()].map((e) => ({ s: e.section, id: e.id, n: e.name, g: [e.group, e.searchWords].filter(Boolean).join(' '), st: e.status, ic: e.icon?.src || '', ...(e.icon?.crop ? { cr: cropOf(e.icon) } : {}), h: pathOf(e.key), ...(e.section === 'streets' && e.street?.tsid ? { t: e.street.tsid } : {}), ...(e.board?.length ? { b: e.board.join('\n') } : {}) })),
     // Every recipe by what it makes ("lemburger recipe"), opening the result's page at the recipe (recipes-all.mjs).
     ...recipeSearch(recipeList, d),
     // I431: the furniture styles page, found by its words and every piece's name (furniture.mjs).
@@ -443,7 +449,12 @@ export async function buildEncyclopedia(data = null) {
   ].sort(([a], [b]) => a.localeCompare(b)));
   // A folded page keeps its old address, which forwards to the page it shares.
   for (const [key, to] of movedPageKeys(d)) put(`${OUT}/${key.replace(':', '/')}/index.html`, movedPage(entries.get(to).name, `../../${to.replace(':', '/')}/`));
-  put(`${OUT}/search.json`, `${JSON.stringify({ sections: sectionKeys, statuses: Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [k, v.label])), inRemake: Object.keys(STATUS).filter(inRemake), facts: factFiles, crops, entries: search, folded }).replace(/\{"s":/g, '\n{"s":')}\n`);
+  // The sections whose rows load after the index, like the facts (rowsPath): the game loads search.json for its
+  // links to pages, and these are pages it never links (tests/encyclopedia-search-668.test.js keeps it small).
+  const rowFiles = Object.fromEntries(LAZY_ROWS.map((k) => [k, rowsPath(k)]));
+  for (const k of LAZY_ROWS) put(`${OUT}/${rowsPath(k)}`, rowsFile(search.filter((e) => e.s === k)));
+  const eager = search.filter((e) => !LAZY_ROWS.includes(e.s));
+  put(`${OUT}/search.json`, `${JSON.stringify({ sections: sectionKeys, statuses: Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [k, v.label])), inRemake: Object.keys(STATUS).filter(inRemake), facts: factFiles, rows: rowFiles, crops, entries: eager, folded }).replace(/\{"s":/g, '\n{"s":')}\n`);
   put(`${OUT}/index.html`, homePage(bySection, items, info, d.nameOf, subway.count, worldMap.count, { count: cardCount(furniture), icon: furnitureIcon }));
 
   const keys = committedMap();
@@ -1222,7 +1233,8 @@ function homePage(bySection, items, info, nameOf, stations = 0, regions = 0, fur
     card('items/', 'Items', items.size, `Every item, how to get it and what it is for. ${fmt(itemsIn)} are in the remake.`, info('item:apple')?.icon),
     // I431: every piece of furniture and its styles (furniture.mjs).
     card('furniture/', FURNITURE_TEXT.label, furniture.count, FURNITURE_TEXT.blurb, furniture.icon),
-    ...SECTIONS.map((s) => card(`${s.key}/`, s.label, s.cardCount ? s.cardCount(bySection[s.key]) : bySection[s.key].length, blurbOf(s), info(sample[s.key] || s.sample)?.icon || bySection[s.key][0]?.icon)),
+    // The Wardrobe and Vanity (wardrobe.mjs) sits with the things, after Furniture.
+    ...[...SECTIONS].sort((a, b) => (b.key === 'wardrobe') - (a.key === 'wardrobe')).map((s) => card(`${s.key}/`, s.label, s.cardCount ? s.cardCount(bySection[s.key]) : bySection[s.key].length, blurbOf(s), info(sample[s.key] || s.sample)?.icon || bySection[s.key][0]?.icon)),
   ];
   const body = `
   <header class="masthead note-head cat-head">

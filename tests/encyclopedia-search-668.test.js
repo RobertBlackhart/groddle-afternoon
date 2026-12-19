@@ -18,7 +18,8 @@ import { gzipSync } from 'node:zlib';
 import { INVENTORY_DB } from '../tools/catalog/build.mjs';
 import { loadEncyclopedia } from '../tools/encyclopedia/data.mjs';
 import { pageFacts, listWords, dropBoilerplate } from '../tools/encyclopedia/search-facts.mjs';
-import { addFacts, createIndex, fold, oneEdit, search, snippet, stem, words } from '../public/encyclopedia/search-core.js?v=b6639d60';
+import { addFacts, addRows, createIndex, fold, oneEdit, search, snippet, stem, words } from '../public/encyclopedia/search-core.js?v=b6639d60';
+import { LAZY_ROWS } from '../tools/encyclopedia/search-facts.mjs';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const dir = join(pub, 'encyclopedia');
@@ -26,6 +27,8 @@ const skip = existsSync(INVENTORY_DB) ? false : `needs the coverage inventory at
 const read = (rel) => readFileSync(join(dir, rel), 'utf8');
 const data = JSON.parse(read('search.json'));
 const index = createIndex(data.entries, data.sections);
+// The sections whose rows load after the index (search.json `rows`) join it first, then every section's facts, as the home page does.
+for (const path of Object.values(data.rows || {})) addRows(index, JSON.parse(read(path)));
 for (const [s, path] of Object.entries(data.facts || {})) addFacts(index, s, JSON.parse(read(path)));
 const d = skip ? null : await loadEncyclopedia();
 const keyOf = (h) => `${h.e.s}:${h.e.id}`;
@@ -192,18 +195,39 @@ describe('#668 index size', () => {
   // and the Ball's archive notes (lane strandland).
   // 1,045 KB since 2026-12-11: the eight regions with no thumbnail got pictures cropped from their streets (#882),
   // and their 77 streets' search rows carry the picture's path (about 4 KB; the gzip budget went from 476 KB to 477 KB with it).
+  // 2026-12-19 (lane wardrobe-ency): back under 980 KB, the cap the test is named for, by a real cut rather than another
+  // raise: the sections the game never links by section (Music and sounds, every recipe by what it makes, and the new
+  // Wardrobe and Vanity) keep their rows in a file of their own, loaded after the index as the facts are
+  // (search-facts.mjs LAZY_ROWS, search-core.js addRows). search.json was 1,046 KB; the search finds the same pages.
   it('keeps search.json under 980 KB and the facts, loaded per section after it, under 2x the 870 KB index', () => {
     const names = Buffer.byteLength(read('search.json'));
     const facts = Object.values(data.facts).map((p) => Buffer.byteLength(read(p)));
     const total = facts.reduce((a, b) => a + b, 0);
-    assert.ok(names < 1_045_000, `search.json ${names} bytes`);
+    assert.ok(names < 980_000, `search.json ${names} bytes`);
     // #1426: Holiday fact rows on seasonal items + indexing new-in-remake item pages in items/facts.json (~453 KB).
     assert.ok(Math.max(...facts) < 460_000, `largest facts file ${Math.max(...facts)} bytes`);
     assert.ok(total < 1_740_000, `facts ${total} bytes`);
-    const zipped = gzipSync(Buffer.concat([read('search.json'), ...Object.values(data.facts).map(read)].map((s) => Buffer.from(s)))).length;
+    // The rows kept out of search.json: one file per section, each under the largest facts file.
+    assert.deepEqual(Object.keys(data.rows).sort(), [...LAZY_ROWS].sort());
+    const rows = Object.values(data.rows).map((p) => Buffer.byteLength(read(p)));
+    assert.ok(Math.max(...rows) < 460_000, `largest rows file ${Math.max(...rows)} bytes`);
+    const all = [read('search.json'), ...Object.values(data.facts).map(read), ...Object.values(data.rows).map(read)];
+    const zipped = gzipSync(Buffer.concat(all.map((s) => Buffer.from(s)))).length;
     // The treehouse quarters' block pages and the guide's lines (lane treeq, 2026-12-08) add about 250 bytes zipped, inside the 470 KB.
     // The calendar guide (lane hints) and SB-1's fuller drop details (6213d873af7), v0.108.0, took it to about 477.5 KB;
-    // subsequent guides, recipes, and streets grew it past 478 KB.
-    assert.ok(zipped < 495_000, `gzip ${zipped} bytes`);
+    // subsequent guides, recipes, and streets grew it past 478 KB. The Wardrobe and Vanity's rows and facts
+    // (2026-12-19) add about 40 KB zipped: everything the home page loads stays under 540 KB.
+    assert.ok(zipped < 540_000, `gzip ${zipped} bytes`);
+  });
+
+  it('a section kept out of search.json is found as before once its rows load: sounds, recipes, the wardrobe', () => {
+    for (const s of LAZY_ROWS) assert.ok(!data.entries.some((e) => e.s === s), `${s} rows are in search.json`);
+    assert.equal(keyOf(find('lemburger recipe').hits[0]), 'recipe:lemburger');
+    assert.ok(find('musicblock').hits.some((h) => h.e.s === 'sounds'));
+    assert.equal(keyOf(find('rookist dress').hits[0]), 'wardrobe:dress-rook-dress');
+    // Before the rows arrive the index still searches every other section.
+    const bare = createIndex(data.entries, data.sections);
+    assert.equal(search(bare, 'rookist dress').hits.length, 0);
+    assert.ok(search(bare, 'piggy').hits.length > 0);
   });
 });

@@ -115,3 +115,33 @@
 @media (max-width: 520px) {
   .furn-gallery .ency-tile.cat-style { grid-template-rows: 80px auto auto 1fr; }
 }
+
+/*
+ * Wardrobe and Vanity (tools/encyclopedia/wardrobe.mjs): an article's cards on the list, each the first
+ * colourway worn on a plain Glitch, and its page's colourways, each one cell of the article's sheet
+ * (tools/wardrobe-pictures, parts.mjs img's crop) at half its file's size, sharp at 2x.
+ */
+.wd-part { margin: 28px 0 6px; }
+.wd-part:first-of-type { margin-top: 8px; }
+.wd-part + .ency-group h3, .ency-group h3 { margin-top: 18px; }
+.wd-grid.ency-grid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+.wd-grid > li { contain-intrinsic-size: auto 168px; }
+.wd-tile { grid-template-rows: 100px auto 1fr; }
+.wd-tile .ency-tile-pic { width: 100px; height: 100px; }
+.wd-tile .ency-ic { max-width: 96px; max-height: 96px; }
+.wd-cws { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.wd-cw { scroll-margin-top: calc(var(--site-nav-h, 60px) + 12px); }
+.wd-cw figure { margin: 0; padding: 10px 8px; display: grid; justify-items: center; gap: 6px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.wd-cw-ic { max-width: 100%; }
+.wd-cw figcaption { display: grid; gap: 2px; font-size: 13px; line-height: 1.3; }
+.wd-cw figcaption span:first-child { font-weight: 700; }
+.wd-cw-blog { color: var(--muted); }
+.wd-facts code { font-size: 0.92em; overflow-wrap: anywhere; }
+.wd-steps li { margin-bottom: 6px; }
+@media (max-width: 520px) {
+  .wd-grid.ency-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wd-tile { grid-template-rows: 80px auto 1fr; }
+  .wd-tile .ency-tile-pic { width: 80px; height: 80px; }
+  .wd-tile .ency-ic { max-width: 76px; max-height: 76px; }
+  .wd-cws { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}

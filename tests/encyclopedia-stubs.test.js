@@ -97,7 +97,8 @@ describe('blank stubs', () => {
       // Music and sounds keeps its Still missing list beside the entries (tests/encyclopedia-sounds.test.js counts it).
       // A person's folded copy (#505) keeps a folder that only forwards to the page it shares.
       const pages = readdirSync(join(pub, 'encyclopedia', sec), { withFileTypes: true }).filter((x) => x.isDirectory() && !(sec === 'sounds' && x.name === 'still-missing') && !(sec === 'streets' && ['with', 'lost'].includes(x.name)) && !(sec === 'recipes' && RECIPE_PAGES.has(x.name)) && !search.folded?.[`${sec}:${x.name}`]).length;
-      const rows = search.entries.filter((x) => x.s === sec);
+      // A section kept out of search.json has its rows in their own file (search-facts.mjs LAZY_ROWS: sounds, the wardrobe).
+      const rows = (search.rows?.[sec] ? JSON.parse(read(`encyclopedia/${search.rows[sec]}`)) : search.entries).filter((x) => x.s === sec);
       assert.equal(card(SECTION_LABEL[sec]), pages, `${sec}: home card`);
       assert.equal(rows.length, pages, `${sec}: search rows`);
       // Music and sounds and Streets draw their own index (tests/encyclopedia-sounds.test.js, tests/encyclopedia-streets.test.js).

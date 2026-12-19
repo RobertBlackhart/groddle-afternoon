@@ -29,7 +29,8 @@ const { keys, music } = loadSoundData();
 const streets = streetMusicKeys(music);
 const themeKeys = new Set(Object.values(music.themes).flatMap((t) => t.gsjsKeys || []));
 const search = JSON.parse(read('encyclopedia/search.json'));
-const rows = search.entries.filter((x) => x.s === 'sounds');
+// Music and sounds keeps its rows in a file of their own, loaded after search.json (search-facts.mjs LAZY_ROWS).
+const rows = JSON.parse(read(`encyclopedia/${search.rows.sounds}`)).filter((x) => x.s === 'sounds');
 const page = (id) => read(`encyclopedia/sounds/${id}/index.html`);
 const n = (x) => Number(String(x).replace(/,/g, ''));
 
