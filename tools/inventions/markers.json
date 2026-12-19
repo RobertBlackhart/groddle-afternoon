@@ -3508,6 +3508,11 @@
   },
   "tools/world-art/render.py": {
     "ours: G982 (ours): the keepsake Pot's Cornucopia, Tiny Speck's": "pot-luck-cornucopia"
+  },
+  "tools/world-map/build.mjs": {
+    "ours: * Ours: where the regions the painted chart never drew": "world-routes-viewer",
+    "ours: World routes viewer's data (Austin 2026-12-18, ours): public/world/data.json, every region": "world-routes-viewer",
+    "ours: a region Glitch's chart never drew floats is ours (OFF_CHART": "world-routes-viewer"
   }
 }
 }

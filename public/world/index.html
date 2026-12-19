@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>The roads of Ur · Groddle Afternoon</title>
+  <meta name="description" content="Every street of Ur in Groddle Afternoon, the remake of Tiny Speck's Glitch, floating over the world map, with every road between them. Find a route, or take a random walk." />
+  <meta name="theme-color" content="#dcefc9" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <script>
+    // The site's colour theme choice (site/theme.js keeps it under this key), before anything paints.
+    (() => { try { const m = localStorage.getItem('groddle-theme'); if (m === 'light' || m === 'dark') document.documentElement.setAttribute('data-theme', m); } catch {} })();
+  </script>
+  <link rel="preload" href="data.json" as="fetch" crossorigin="anonymous" />
+  <link rel="stylesheet" href="world.css" />
+</head>
+<body>
+  <a class="wr-home" href="../">Groddle Afternoon</a>
+  <button class="wr-theme" type="button" aria-label="Colour theme"></button>
+
+  <div class="wr-stage" id="wr-stage">
+    <canvas id="wr-canvas" tabindex="0" role="img" aria-label="Ur's regions as floating islands over Tiny Speck's world map, each with its streets, and the roads between them. Arrow keys move, plus and minus zoom, brackets turn."></canvas>
+    <noscript><img class="wr-still" src="preview.webp" alt="Ur's regions floating over the world map, with the roads between them" /></noscript>
+    <div class="wr-tip" id="wr-tip" hidden></div>
+    <div class="wr-tools" role="toolbar" aria-label="View">
+      <button type="button" data-act="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+      <button type="button" data-act="zoom-out" aria-label="Zoom out" title="Zoom out">&minus;</button>
+      <button type="button" data-act="turn-left" aria-label="Turn left" title="Turn left">&#x21BA;</button>
+      <button type="button" data-act="turn-right" aria-label="Turn right" title="Turn right">&#x21BB;</button>
+      <button type="button" data-act="tilt" aria-label="Look from above" title="Look from above" aria-pressed="false">&#x25E9;</button>
+      <button type="button" data-act="home" aria-label="The whole world" title="The whole world">&#x2302;</button>
+    </div>
+    <p class="wr-hint" id="wr-hint">Drag to move · scroll or pinch to zoom · right-drag or two fingers to turn</p>
+  </div>
+
+  <aside class="wr-panel" id="wr-panel" aria-label="The roads of Ur">
+    <button class="wr-grab" type="button" id="wr-grab" aria-expanded="true" aria-controls="wr-body"><span class="visually-hidden">Show or hide the panel</span></button>
+    <header class="wr-head">
+      <h1>The roads of Ur</h1>
+      <p class="wr-lead" id="wr-lead">Every street of the world, floating over Tiny Speck's own map.</p>
+      <p class="wr-fold-hint">Find a street, a route, or take a random walk</p>
+    </header>
+    <div class="wr-body" id="wr-body">
+      <section class="wr-card wr-out" id="wr-out" aria-live="polite" hidden></section>
+
+      <section class="wr-card" aria-labelledby="wr-find-h">
+        <h2 id="wr-find-h">Find a street</h2>
+        <div class="wr-combo">
+          <label class="visually-hidden" for="wr-q">Street name</label>
+          <input id="wr-q" type="search" placeholder="Type a street's name" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="wr-q-list" aria-autocomplete="list" />
+          <ul class="wr-list" id="wr-q-list" role="listbox" aria-label="Streets" hidden></ul>
+        </div>
+      </section>
+
+      <section class="wr-card" aria-labelledby="wr-route-h">
+        <h2 id="wr-route-h">Find a route</h2>
+        <div class="wr-combo">
+          <label for="wr-from">From</label>
+          <input id="wr-from" type="search" placeholder="A street" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="wr-from-list" aria-autocomplete="list" />
+          <ul class="wr-list" id="wr-from-list" role="listbox" aria-label="Streets" hidden></ul>
+        </div>
+        <div class="wr-combo">
+          <label for="wr-to">To</label>
+          <input id="wr-to" type="search" placeholder="Another street" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="wr-to-list" aria-autocomplete="list" />
+          <ul class="wr-list" id="wr-to-list" role="listbox" aria-label="Streets" hidden></ul>
+        </div>
+        <label class="wr-check"><input type="checkbox" id="wr-subway" checked /> Ride the subway when it is quicker</label>
+        <div class="wr-row">
+          <button type="button" class="wr-go" id="wr-route">Find a route</button>
+          <button type="button" class="wr-quiet" id="wr-swap" aria-label="Swap From and To">Swap</button>
+          <button type="button" class="wr-quiet" id="wr-pick">Surprise me</button>
+        </div>
+      </section>
+
+      <section class="wr-card" aria-labelledby="wr-walk-h">
+        <h2 id="wr-walk-h">Take a random walk</h2>
+        <p class="wr-small">A little Glitchen sets off from somewhere and wanders where the signposts take it.</p>
+        <div class="wr-row">
+          <button type="button" class="wr-go" id="wr-walk">Off you go</button>
+          <button type="button" class="wr-quiet" id="wr-stop" hidden>Stop</button>
+        </div>
+      </section>
+
+      <details class="wr-card wr-key">
+        <summary>What am I looking at?</summary>
+        <ul>
+          <li><span class="k k-isle"></span>Each island is a region, painted with Tiny Speck's own picture of it, floating over its spot on the world map.</li>
+          <li><span class="k k-street"></span>The lines on an island are its streets, where the region's map draws them.</li>
+          <li><span class="k k-build"></span>A dashed street is one a new world still has to build, with a street project.</li>
+          <li><span class="k k-arc"></span>An arc is a road from one region into another.</li>
+          <li><span class="k k-sub"></span>The dotted ring under the ground is the subway.</li>
+          <li><span class="k k-under"></span>The Ilmenskie Caverns and Deeps lie under Uralia; the Jethimadh Tower stands over Jethimadh; the Seams and Moshi Moshi float above everything, joined by doors from all over.</li>
+        </ul>
+      </details>
+      <p class="wr-credit">Maps, paintings and streets: Tiny Speck's Glitch, given to everyone (CC0). The rest is Groddle Afternoon's.</p>
+    </div>
+  </aside>
+
+  <script type="module" src="world.js"></script>
+</body>
+</html>

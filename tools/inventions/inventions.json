@@ -16109,6 +16109,21 @@
    "why": "Glitch had no player-made maps, so nothing to propose. Ours: a map's maker can propose a shared map for Ur and withdraw it; Austin sees proposed maps in the console and accepting only records his decision, linking into the world stays his manual step (#1551, Austin 2026-12-18 pick A).",
    "ruling": "Austin 2026-12-18, Explainer dec-18-night-reports: Propose for Ur, pick A.",
    "noCompare": "A map maker control, no art."
+  },
+  {
+   "id": "world-routes-viewer",
+   "title": "The roads of Ur: a standalone viewer of every street and road over Tiny Speck's world chart",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "tools/world-map/build.mjs",
+     "symbol": "OFF_CHART placements"
+    }
+   ],
+   "why": "Glitch had no view of the whole street graph. Ours: /world/ floats each region as a card over the world_map_unlocked chart, with routes, a random walk and street search; regions the chart never placed (the Seams, Moshi Moshi, the Jethimadh Tower, the quest and party places) are put by us (OFF_CHART). Unlinked, for fun (Austin 2026-12-19).",
+   "ruling": "Austin 2026-12-19: a standalone viewer in its own subfolder, not linked.",
+   "noCompare": "A standalone page, not game art."
   }
  ]
 }
