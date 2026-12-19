@@ -14,7 +14,7 @@ import { HALL_GOALS_TEXT, setHallGoals } from '../public/js/hall-goals.js?v=048d
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { setHallDemo } from '../public/js/hall-demo.js?v=e0a811fc';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=87a57459';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=b978efd0';
 import { closeNoteView } from '../public/js/note-view.js?v=f3050ee1';
 import { ensureMakingItems, loadRecipeCatalogFromFile, searchRecipes } from '../public/js/making.js?v=de9968bf';
 

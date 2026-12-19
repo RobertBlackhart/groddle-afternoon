@@ -20,7 +20,11 @@ import { withOursQuests } from './vine-radio.js?v=73986513';
 import { withReplayQuest } from './newxp-replay.js?v=0f8d039f';
 import { withRefrigeratorQuest } from './refrigerator.js?v=ded2cfc6';
 // Ours (Austin 2026-12-19, Explainer dec-19-crafty-bot-polish call 3): the Crafty Bot's two quests.
-import { withCraftyBotQuests } from './crafty-bot-quests.js?v=a328dfc5';
+import { withCraftyBotQuests } from './crafty-bot-quests.js?v=fdf5d2a0';
+// Ours (Austin 2026-12-19, Explainer dec-19-quests-for-finished-features calls 2 and 3): the Magic Rock's
+// Group Hall tour and Make It Yours.
+import { withMakeItYoursQuest } from './make-it-yours-quest.js?v=56db5b91';
+import { withHallTourQuest } from './hall-tour-quest.js?v=a6343716';
 
 const CACHE = {
   quests: null,
@@ -55,7 +59,7 @@ export async function loadContentCatalogs(fetchImpl = globalThis.fetch && fetchR
       load('buffs'),
       load('meta').catch(() => null),
     ]);
-    CACHE.quests = withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(quests))));
+    CACHE.quests = withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(quests))))));
     CACHE.achievements = achievements;
     CACHE.skills = withBetterLearning(withNudgery(skills));
     CACHE.buffs = buffs;
@@ -80,7 +84,7 @@ export async function loadContentCatalogs(fetchImpl = globalThis.fetch && fetchR
 export async function loadContentCatalogsFromDir(dir) {
   const { readFile } = await import('node:fs/promises');
   const { join } = await import('node:path');
-  CACHE.quests = withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(JSON.parse(await readFile(join(dir, 'quests.json'), 'utf8'))))));
+  CACHE.quests = withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(JSON.parse(await readFile(join(dir, 'quests.json'), 'utf8'))))))));
   CACHE.achievements = JSON.parse(await readFile(join(dir, 'achievements.json'), 'utf8'));
   CACHE.skills = withBetterLearning(withNudgery(JSON.parse(await readFile(join(dir, 'skills.json'), 'utf8'))));
   CACHE.buffs = JSON.parse(await readFile(join(dir, 'buffs.json'), 'utf8'));

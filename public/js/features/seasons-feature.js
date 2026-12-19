@@ -112,11 +112,11 @@ import { indoorReason } from '../indoors.js?v=e4b274ba';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=d1de1c7b';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { emblemCostFor } from '../shrines.js?v=74e48536';
+import { emblemCostFor } from '../shrines.js?v=8de6d7fa';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=aeff31dc';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=f3050ee1';
-import { payDrop } from './drops-feature.js?v=abdd65b0';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=6a143469';
+import { payDrop } from './drops-feature.js?v=9b4ea863';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=38c28548';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {

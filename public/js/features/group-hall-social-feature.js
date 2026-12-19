@@ -115,7 +115,7 @@ import {
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=e0a811fc';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=cf45ab59';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=27ae24ed';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=385bb007';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';
@@ -2496,6 +2496,8 @@ function cabinetMoved(engine, msg) {
     cabWin.handle?.update?.(cabWin.slots, '');
   }
   last = `cabinet:${msg.kind}:${cls}:${n}`;
+  // Hall Monitor (ours, Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 2): features/hall-tour-feature.js.
+  if (cls && n) engine.query?.('hallTourDid', 'cabinet', { group: room?.group }, engine);
   publish(engine);
 }
 
@@ -2733,6 +2735,8 @@ async function shopAct(engine, uid, verb) {
           applyReceipt(engine, op, { [cls]: Number(a?.n) || n }, {});
           last = `stock:${uid}:${cls}:${a?.n}`;
           stocked = true;
+          // Hall Monitor (ours, Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 2): features/hall-tour-feature.js.
+          engine.query?.('hallTourDid', 'stock', { group: gid }, engine);
         } catch (err) {
           say(engine, err?.message || HALL_TEXT.offline);
         }

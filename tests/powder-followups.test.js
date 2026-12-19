@@ -12,15 +12,15 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REVIVED_TRANT, createPlot, reviveDeadTree, tickPlot } from '../public/js/patches.js?v=58add684';
 import { powdersFeature } from '../public/js/features/powders-feature.js?v=0f9d6821';
-import { HEADSPACE_SCENE, itemVerbsFeature, inGameLocation } from '../public/js/features/item-verbs-feature.js?v=cae51f9e';
+import { HEADSPACE_SCENE, itemVerbsFeature, inGameLocation } from '../public/js/features/item-verbs-feature.js?v=965b022e';
 import { ROOK_WOODS_STREET_ID } from '../public/js/rook-woods.js?v=51137c9a';
-import { INSTANCES as GWENDOLYN_INSTANCES, ROOM_ID as GWENDOLYN_ROOM } from '../public/js/quest-rooms/gwendolyn.js?v=56c027cc';
+import { INSTANCES as GWENDOLYN_INSTANCES, ROOM_ID as GWENDOLYN_ROOM } from '../public/js/quest-rooms/gwendolyn.js?v=d36c87ac';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=4b4a6ed7';
 import { GAME_CHEAT_BLOCKS, SPINACH_TEXT, gameCheatBlock } from '../public/js/item-verbs.js?v=d503a7dd';
 import { CROWNS_STREET } from '../public/js/game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../public/js/hog-haul.js?v=50d2e072';
 import { raceSceneTsid } from '../public/js/races.js?v=ab22a079';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=75a71ca2';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=1cf8bd3c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(root, '../glitch-GameServerJS');

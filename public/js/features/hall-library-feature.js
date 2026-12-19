@@ -61,7 +61,7 @@ import {
   mayNameBays,
   shelfBookUrl,
 } from '../group-hall-library.js?v=1826aa1e';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=d2eefec2';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=90253b9b';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';
@@ -624,6 +624,8 @@ async function readShelved(engine, key, { at = 0 } = {}) {
   try {
     const book = bookFromSite(await account(engine).hallBook(key), Number(engine.query?.('realtimeClient')?.me?.id) || 0);
     if (book) readBook(engine, book, { at, onClose: null });
+    // Hall Monitor (ours, Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 2): features/hall-tour-feature.js.
+    if (book) engine.query?.('hallTourDid', 'read', { job: lib?.job }, engine);
   } catch (err) {
     say(engine, err?.message || LIBRARY_TEXT.failed);
   }
@@ -684,6 +686,8 @@ async function shelve(engine, bay, copy) {
   const title = out.book?.title || words.title;
   engine.pushActivity?.(`You put ${title} on the shelf.`);
   last = `shelved:${bay}:${out.book?.key || ''}`;
+  // Hall Monitor (ours, Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 2): features/hall-tour-feature.js.
+  engine.query?.('hallTourDid', 'shelve', { job: lib.job }, engine);
   await openBay(engine, bay, { note: `You put ${title} on the shelf.` });
 }
 

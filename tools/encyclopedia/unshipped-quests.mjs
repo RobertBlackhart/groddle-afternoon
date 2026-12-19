@@ -39,7 +39,9 @@
 import { withOursQuests } from '../../public/js/vine-radio.js?v=73986513';
 import { withReplayQuest } from '../../public/js/newxp-replay.js?v=0f8d039f';
 import { withRefrigeratorQuest } from '../../public/js/refrigerator.js?v=ded2cfc6';
-import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=a328dfc5';
+import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=fdf5d2a0';
+import { withMakeItYoursQuest } from '../../public/js/make-it-yours-quest.js?v=56db5b91';
+import { withHallTourQuest } from '../../public/js/hall-tour-quest.js?v=a6343716';
 
 export const CAMERA_LINE = Object.freeze(['say_cheese', 'questswhere_the_heart_isjs', 'snappy_explorer', 'animal_qrazy', 'omg_bacon', 'wierd_n_wild', 'dead_head']);
 
@@ -151,10 +153,12 @@ export const REMAKE_QUESTS = Object.freeze({
   newxp_back_to_gentle_island: Object.freeze({ status: 'new_remake', gave: 'Offered by the {people:magic_rock} if you skipped the tutorial or left Gentle Island before it ended.' }),
   craftybot_beginnings: Object.freeze({ status: 'new_remake', gave: 'Offered by your {people:npc_crafty_bot} once you own one.' }),
   craftybot_pockets_and_pebbles: Object.freeze({ status: 'new_remake', gave: 'Offered by your {people:npc_crafty_bot}.' }),
+  make_it_yours: Object.freeze({ status: 'new_remake', gave: 'Offered by the {people:magic_rock} in your own house.' }),
+  group_hall_tour: Object.freeze({ status: 'new_remake', gave: 'Offered by the {people:magic_rock} once you belong to a group with a Group Hall (online).' }),
 });
 
 /** quests.json with our own quests added, in the order js/content-catalogs.js adds them for the game. */
-export const withRemakeQuests = (quests) => withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(quests))));
+export const withRemakeQuests = (quests) => withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(quests))))));
 
 /** A quest's status: this list's, else a remake quest's, else the inventory's. */
 export const questStatusOf = (id, inventoryStatus) => UNSHIPPED_QUESTS[id]?.status || REMAKE_QUESTS[id]?.status || inventoryStatus;

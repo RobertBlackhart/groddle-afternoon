@@ -34,6 +34,7 @@ import { SOUND_GROUPS } from './sounds.mjs';
 import { MORE_INDEXES, MORE_PAGES } from './sections.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from './never-released.mjs';
 import { CAMERA_LINE, REMAKE_QUESTS, unshippedChip, withRemakeQuests } from './unshipped-quests.mjs';
+import { QUEST_SCHEDULE } from '../../public/js/quest-schedule.js?v=f1e9b0ee';
 import { tablesForSkill, timeLead, timeTableHtml } from './skill-times.mjs';
 import { STATUS, andList, article, badge, cropVars, entrySearch, esc, escInline, fillTooltip, fmt, inRemake, makeParts, pathOf, plainText, sep, statusLabel, tsHtml, verbRow } from './parts.mjs';
 import { regionMoreStreets, regionStreetName, streetPage, streetRowsHtml, streetsIndex, streetsWithIt } from './streets.mjs';
@@ -579,6 +580,9 @@ function questPage(e, P, { linkFor, backOf, uniqBy, info, d, kit }) {
   if (u?.gave) how.unshift(linkWords(u.gave, P, info));
   // One of our own quests says who offers it where its quest names no trigger (REMAKE_QUESTS gave).
   const ours = REMAKE_QUESTS[e.id];
+  // A quest paced by js/quest-schedule.js says when it is first offered (Austin 2026-12-19: one or two new a week).
+  const opens = QUEST_SCHEDULE[e.id];
+  if (opens) how.unshift(`First offered on ${new Date(`${opens}T20:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}.`);
   if (ours?.gave) {
     how.unshift(linkWords(ours.gave, P, info));
     for (const [, key] of ours.gave.matchAll(/\{(people:[a-z0-9_]+)\}/g)) addTile(key, 'it offers it');

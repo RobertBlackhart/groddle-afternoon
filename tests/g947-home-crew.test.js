@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { HOME_CREW_ID, homeCrewId, homeCrewOwner, normalizeHomeCrews } from '../public/js/home-crew-mp.js?v=985ce878';
 import { homeCrewMpFeature } from '../public/js/features/home-crew-mp-feature.js?v=9060e395';
 import { createMineRock } from '../public/js/mining.js?v=312c5dea';
-import { createQuestState } from '../public/js/quests.js?v=63b18115';
+import { createQuestState } from '../public/js/quests.js?v=0a23ed96';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -501,7 +501,8 @@
   },
   "public/js/content-catalogs.js": {
     "ours: * The quest catalog also gets our own quests (G1245: Tunes for Crabs, the": "ours-vine-radio",
-    "ours: Ours (Austin 2026-12-19, Explainer": "crafty-bot-quests"
+    "ours: Ours (Austin 2026-12-19, Explainer": "crafty-bot-quests",
+    "ours: Ours (Austin 2026-12-19, Explainer #2": "make-it-yours-quest"
   },
   "public/js/conversations.js": {
     "remake-own: * `heard` is the remake's own: when the player first opened": "ours-conversations",
@@ -810,6 +811,8 @@
   "public/js/features/group-hall-social-feature.js": {
     "invented: * js/group-hall-social.js, the inventions entry group-hall-social). Multiplayer only, as": "group-hall-social",
     "ours: * The grand opening (ours, Austin 2026-12-09): street-jobs-feature asks on": "group-hall-grand-opening",
+    "ours: // Hall Monitor (ours, Austin 2026-12-19, Explainer": "hall-tour-quest",
+    "ours: // Hall Monitor (ours, Austin 2026-12-19, Explainer #2": "hall-tour-quest",
     "ours: // Nudgery III, Steward (ours): a member who may not decorate, but has learned": "nudgery-3-steward",
     "ours: The grand opening (ours): the halls whose finish moment this player has": "group-hall-grand-opening",
     "ours: against onSceneEnter firing synchronously inside our own showLibrary/showRoom enterScene before": "not-an-invention",
@@ -839,6 +842,9 @@
     "made-up: // The hall demo (js/hall-demo.js): its made-up shelves, the same ones from the street and the": "hall-library",
     "made-up: QA: a made-up bookcase in this page (solo,": "hall-books",
     "made-up: demo = null; // QA: a made-up bookcase in this page": "hall-books",
+    "ours: // Hall Monitor (ours, Austin 2026-12-19, Explainer": "hall-tour-quest",
+    "ours: // Hall Monitor (ours, Austin 2026-12-19, Explainer #2": "hall-tour-quest",
+    "ours: // Hall Monitor (ours, Austin 2026-12-19, Explainer #3": "hall-tour-quest",
     "ours: // The charter wall: the hall's charter (ours), the group's name on its": "group-hall-interior-art",
     "ours: and charter wall (lane hallbooks1203, idea I270; ours,": "hall-books",
     "stand-in: An account-shaped stand-in kept in this page (QA only; tests pass their own": "hall-books"
@@ -852,12 +858,20 @@
     "made-up: * QA (solo, the hall demo, a made-up server in this": "hall-giants-request",
     "made-up: QA: a made-up server in this page (the hall": "hall-giants-request",
     "made-up: demo = null; // QA: the made-up": "hall-giants-request",
+    "ours: // Hall Monitor (ours, Austin 2026-12-19, Explainer": "hall-tour-quest",
     "ours: goals, stage 2B (lane hallgoals, 2026-12-08; ours, inventions hall-giants-request": "hall-giants-request",
     "stand-in: A realtime client stand-in for the hall demo: the goals of its group, as": "hall-giants-request"
   },
   "public/js/features/hall-library-feature.js": {
     "invented: Library (lane library408, idea I408; ours, inventions hall-library-art). The rules and": "hall-library",
+    "ours: // Hall Monitor (ours, Austin 2026-12-19, Explainer": "hall-tour-quest",
+    "ours: // Hall Monitor (ours, Austin 2026-12-19, Explainer #2": "hall-tour-quest",
     "ours: Hall's Library (lane library408, idea I408; ours, inventions hall-library-art). The rules and": "hall-library"
+  },
+  "public/js/features/hall-tour-feature.js": {
+    "ours: * Hall Monitor, the Group Hall tour (ours; Austin 2026-12-19, Explainer": "hall-tour-quest",
+    "stand-in: * QA (solo, the hall demo's stand-ins; never online, the online page strips its query": "hall-tour-quest",
+    "stand-in: The solo hall demo (QA): its stand-ins for the site and the server, never a save": "hall-tour-quest"
   },
   "public/js/features/hell-feature.js": {
     "invented: // invented \"Naraka\" / \"Energy\" kickers and a title": "invented-prompt-kickers"
@@ -880,6 +894,7 @@
     "invented: as before v0.98.0 (ours: Glitch refused them; inventions": "sdb-elements",
     "ours: // #1528 Keep back (ours): beside the price, how many of the stack stay": "sdb-keep-back",
     "ours: // #870 (ours): a bag in your own cabinet can be looked into;": "bag-look-inside",
+    "ours: // Make It Yours (ours, Austin 2026-12-19, Explainer": "make-it-yours-quest",
     "ours: 2026-12-08): elements go in, as before v0.98.0 (ours: Glitch refused them; inventions": "sdb-elements"
   },
   "public/js/features/home-street-mp-feature.js": {
@@ -956,6 +971,7 @@
     "ours: // G1245: so can the Vine Radio (ours); it keeps its music for when it is put out": "ours-vine-radio",
     "ours: // G1375: the Glitchmas Tree keepsake (ours, CC0 tree_xmas): a thank you for the town tree,": "glitchmas-tree-keepsake",
     "ours: // Homes at night (ours, js/home-night.js, behind its flag): a piece": "homes-at-night",
+    "ours: // Make It Yours QA (ours, 2026-12-19): a free style saved on it, as the": "make-it-yours-quest",
     "ours: // Nudgery III (ours, js/home-steward.js): a small decoration leans a": "nudgery-3-steward",
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
@@ -966,6 +982,7 @@
     "ours: ARRANGE (ours, Austin 2026-12-12: the simplified Nudgery plan;": "nudgery-2-fine-touch",
     "ours: Cultivation Mode's words on the balcony (ours: Glitch's apartments had no Cultivate).": "apartment-balcony",
     "ours: Explainer dec-19-afternoon-check call 8, ours): in a Bog apartment, whether a": "bog-den-and-pod-styles",
+    "ours: Make It Yours (ours: Austin 2026-12-19, Explainer": "make-it-yours-quest",
     "ours: Ours (Austin 2026-12-12, simplified Nudgery plan):": "nudgery-2-fine-touch",
     "ours: Ours (Austin 2026-12-12, simplified Nudgery plan): #2": "nudgery-3-steward",
     "ours: STEWARD (ours, Austin 2026-12-12: the simplified Nudgery plan;": "nudgery-3-steward",
@@ -1030,6 +1047,9 @@
     "reimagined: * arms, clear of every fixture there (reimagined placement;": "ours-mail-courier",
     "reimagined: * item letter sent from the station (reimagined trigger, source": "ours-mail-courier",
     "stand-in: * them 999 times; their stand-ins are synth ribbits); one-shot": "synth-stand-in-sounds"
+  },
+  "public/js/features/make-it-yours-feature.js": {
+    "ours: * house, and its accept. Ours: Austin 2026-12-19, Explainer": "make-it-yours-quest"
   },
   "public/js/features/map-routes-feature.js": {
     "ours: * #1190 (ours, Austin 2026-12-11): Routes in Settings": "route-pref-setting",
@@ -1580,6 +1600,12 @@
     "stand-in: The stand-in for the site's routes and the server's messages.": "hall-shrine",
     "stand-in: solo hall demo (js/hall-demo.js, ?halldemo=): a stand-in for the": "hall-shrine"
   },
+  "public/js/hall-tour-quest.js": {
+    "invented: * nothing ever explained one. Ours (inventions hall-tour-quest): five steps, each counted only": "hall-tour-quest",
+    "ours: * nothing ever explained one. Ours (inventions hall-tour-quest): five steps, each": "hall-tour-quest",
+    "ours: tour of your group's Group Hall, a quest of our own (Austin 2026-12-19,": "hall-tour-quest",
+    "stand-in: * - demo: the solo hall demo's stand-ins (QA only: never online, js/hall-demo.js), the": "hall-tour-quest"
+  },
   "public/js/halls-mp.js": {
     "ours: * players meet there. Ours: a line when every bureaucrat is busy (the": "ours-halls",
     "ours: // Ours: the source had no line (nobody came when every": "ours-halls"
@@ -1922,6 +1948,10 @@
     "invented: * #833 follow-up (ours, inventions project-ask-make): a recipe opened from a street": "project-ask-make",
     "ours: * #833 follow-up (ours, inventions project-ask-make): a recipe opened": "project-ask-make",
     "remake-own: * #894 (idea I330, Austin 2026-12-02; the remake's own): the Make window's count goes past what": "make-count-over-have"
+  },
+  "public/js/make-it-yours-quest.js": {
+    "glitch-had-none: * #1540). Glitch never taught Decoration Mode with a quest. Its nearest": "make-it-yours-quest",
+    "ours: * Make It Yours: a short quest of our own that teaches Decorate and Furniture storage": "make-it-yours-quest"
   },
   "public/js/make-tools.js": {
     "ours: * groups are ours. They follow what the tools make, close to the": "make-window",

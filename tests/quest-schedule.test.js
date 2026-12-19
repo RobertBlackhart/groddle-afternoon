@@ -1,8 +1,8 @@
 // New quests open a week or so apart (Austin 2026-12-19; public/js/quest-schedule.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { QUEST_SCHEDULE, questOpensAt, questScheduledOpen, parseQuestDate } from '../public/js/quest-schedule.js?v=d77fcd40';
-import { craftyQuestToOffer, CRAFTY_QUEST_ONE } from '../public/js/crafty-bot-quests.js?v=a328dfc5';
+import { QUEST_SCHEDULE, questOpensAt, questScheduledOpen, parseQuestDate } from '../public/js/quest-schedule.js?v=f1e9b0ee';
+import { craftyQuestToOffer, CRAFTY_QUEST_ONE } from '../public/js/crafty-bot-quests.js?v=fdf5d2a0';
 
 const day = (d) => Date.UTC(...d.split('-').map((n, i) => Number(n) - (i === 1 ? 1 : 0)), 20, 0, 0);
 

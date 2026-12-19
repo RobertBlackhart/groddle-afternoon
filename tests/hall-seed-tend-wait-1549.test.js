@@ -22,7 +22,7 @@ import { join } from 'node:path';
 import { gameWeek, setHallGoals } from '../public/js/hall-goals.js?v=048d4748';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { setHallDemo } from '../public/js/hall-demo.js?v=e0a811fc';
-import { hallGoalsFeature as feature } from '../public/js/features/hall-goals-feature.js?v=87a57459';
+import { hallGoalsFeature as feature } from '../public/js/features/hall-goals-feature.js?v=b978efd0';
 import { fakePixi } from './fake-scene.js';
 
 globalThis.PIXI = fakePixi;

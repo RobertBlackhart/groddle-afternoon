@@ -14,10 +14,11 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, it } from 'node:test';
 import { setHallFeatures, hallGatedFeature, HALL_STREETS, HALL_GATE_KEEPS } from '../public/js/group-hall-lot.js?v=69600f67';
 import { groupHallStreetFeature, enterHall } from '../public/js/features/group-hall-street-feature.js?v=385bb007';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=41a8c024';
-import { hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=d2eefec2';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=25e3ff95';
-import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=87a57459';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=52af0ba2';
+import { hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=90253b9b';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=68bf9c22';
+import { hallTourFeature } from '../public/js/features/hall-tour-feature.js?v=45582110';
+import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=b978efd0';
 import { hallExtrasFeature } from '../public/js/features/hall-extras-feature.js?v=9c7f11ec';
 import { groupHallShrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=d40d050d';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
@@ -124,7 +125,7 @@ describe('#1168: out of a group hall machine room after a reload in the hall roo
 });
 
 describe('R83: the hall gate hides verbs and UI, never boot rules and saved state', () => {
-  const GATED = { groupHallSocialFeature, hallBooksFeature, hallLibraryFeature, hallGoalsFeature, hallExtrasFeature, groupHallShrineFeature };
+  const GATED = { groupHallSocialFeature, hallBooksFeature, hallLibraryFeature, hallGoalsFeature, hallExtrasFeature, groupHallShrineFeature, hallTourFeature };
 
   it('this test covers every hall-gated feature in features/index.js', () => {
     const src = readFileSync(join(root, 'public/js/features/index.js'), 'utf8');

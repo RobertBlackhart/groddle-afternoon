@@ -1477,6 +1477,8 @@ export function openBoard(engine, initialTab = 'bulletin') {
     },
   });
   last = `board:${activeTab === 'votes' ? 'votes' : r ? r.id : 'notes'}`;
+  // Hall Monitor (ours, Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 2): features/hall-tour-feature.js.
+  engine.query?.('hallTourDid', 'board', { group: groupId }, engine);
   publish(engine);
   return true;
 }

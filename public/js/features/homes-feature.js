@@ -211,7 +211,7 @@ import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDrop
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../refrigerator.js?v=ded2cfc6';
 import { FALL_ARRIVE_ABOVE, FALL_CHAIN_MAX_MS, FALL_MAX_MS, cutFloorLines, FALL_THROUGH, chainFallCheck, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=5341105a';
-import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=db7c8776';
+import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, listUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=db7c8776';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=fa5ba5ce';
 import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=7f0802ab';
 import {
@@ -325,6 +325,8 @@ import {
   toggleGrid,
 } from '../home-arrange.js?v=138885da';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
+// Make It Yours (ours: Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 3): its steps.
+import { MAKE_IT_YOURS_EVENTS, makeItYoursStep } from '../make-it-yours-quest.js?v=56db5b91';
 import { FINE_TOUCH_TEACHES, STEWARD_TEACHES, hasFineTouch, hasSteward } from '../nudgery.js?v=721329e6';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): Nudgery III, Steward's tools in Decorate (js/home-steward.js).
 import {
@@ -362,17 +364,17 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=921a2bfe';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=f8b04860';
 import { fadeInNewNear } from '../poof-fade.js?v=f92909ff';
-import { projectApi } from './street-jobs-feature.js?v=66214929';
+import { projectApi } from './street-jobs-feature.js?v=0223445a';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=811f4de9';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=1933ef24';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=97d3891e';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=ff75b2d0';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=6b81d39a';
 import { renderHomeLocation } from '../home-shot-render.js?v=98776e45';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=557e507f';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=a8d2af54';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=607c8dd8';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=6a143469';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=38c28548';
 import { patchesFeature, plotStill } from './patches-feature.js?v=74d7150f';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=58add684';
@@ -432,7 +434,7 @@ import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=a83a96c7';
 import { pickFront } from '../pick.js?v=f901d1ee';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=e06f4800';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
-import { payDrop } from './drops-feature.js?v=abdd65b0';
+import { payDrop } from './drops-feature.js?v=9b4ea863';
 import { rollDropTable } from '../drop-tables.js?v=aeff31dc';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, homeHeldCounts, isStorageClass, storagePickupLock } from '../home-storage.js?v=7e13b3c3';
@@ -876,6 +878,10 @@ export function ensureFurnitureItems() {
 // #1533: the ground floor opens on the yard (home-decor hasYardDoor); its rows reach the doorway.
 let houseDecor = createHomeDecorState({ yardDoor: true });
 let showroomActive = false;
+/** Make It Yours (js/make-it-yours-quest.js): a decorate step done here; counts only in your own home, never the Showroom. */
+function makeItYours(engine, step) {
+  return makeItYoursStep(engine, MAKE_IT_YOURS_EVENTS[step], { showroom: showroomActive });
+}
 /** One decor slice per Tower floor; furniture storage is shared with the house (one furniture bag). */
 let towerDecor = [];
 /** The house's floors above the ground floor and their Doors (js/home-floors.js). */
@@ -7330,6 +7336,7 @@ function saveFurnitureUpgrade(engine, id, upgradeId) {
   }
   // applyUpgrade: achievements_increment("upgraded", class_id, 1).
   engine.achievement?.(result.counter, 1);
+  makeItYours(engine, 'styled');
   furnupLast = `${item.classTsid}:${item.upgradeId || 0}`;
   // #913: a new style stands where the old one stood: the corner map snaps it (once its art is in).
   resnapMiniMap(engine, 'upgrade');
@@ -7714,7 +7721,9 @@ function setMode(engine, next) {
   closeUpgradePicker(true);
   // HandOfDecorator.as 937: leaving Decoration Mode ends HouseExpandDialog.
   if (next !== 'decorate') closeHouseExpandDialog(engine);
+  const opensDecorate = next === 'decorate' && mode !== 'decorate';
   mode = next;
+  if (opensDecorate) makeItYours(engine, 'decorate');
   placing = null;
   selected = null;
   drag = null;
@@ -7930,6 +7939,7 @@ function runFurnitureAction(engine, action, arg) {
     result = flipFurniture(decor, id);
     // #913: a flip moves nothing, so the map's change key never sees it: ask for the snap.
     if (result?.ok) resnapMiniMap(engine, 'flip');
+    if (result?.ok) makeItYours(engine, 'flipped');
   }
   else if (action === 'angle') {
     result = angleFurniture(decor, id, arg ?? null, bogOpt);
@@ -8015,6 +8025,7 @@ function runFurnitureAction(engine, action, arg) {
       } else {
         engine.pushActivity(`You picked up the ${pickedNames}. It went into your furniture storage.`);
       }
+      makeItYours(engine, 'putAway');
     }
   } else if (action === 'deposit') {
     const n = engine.inv[arg] || 1;
@@ -8490,6 +8501,8 @@ function placeAtPointer(engine, at) {
     engine.playSound?.(result.ok ? 'ITEM_DROP' : 'CLICK_FAILURE', { volume: 0.45 });
     // ARRANGE: a piece moved (or swapped) is one move to undo; one placed from storage is not.
     if (result.ok && placing.moveId) commitArrange(engine, arrangeStart);
+    // Make It Yours: a trophy into its case puts something away; a move; a piece set out from storage.
+    if (result.ok) makeItYours(engine, onCase && !caseNote ? 'putAway' : placing.moveId ? 'moved' : result.from === 'storage' ? 'setOut' : '');
     placing = null;
     destroyGhost();
     renderFurniture(engine);
@@ -13864,6 +13877,12 @@ function runDecorateAutoplay(engine) {
       if (!armchair) return false;
       selected = { kind: 'furniture', id: armchair };
       return runFurnitureAction(engine, 'flip')?.ok === true;
+    }],
+    // Make It Yours QA (ours, 2026-12-19): a free style saved on it, as the picker's save does.
+    ['style', () => {
+      const piece = armchair ? placedItem(decor, armchair) : null;
+      const free = piece ? listUpgrades(piece, furnitureDef(piece.classTsid).label).find((row) => !row.current && !row.paid) : null;
+      return Boolean(free) && saveFurnitureUpgrade(engine, armchair, free.id)?.ok === true;
     }],
     ['wallpaper', () => applySwatch(engine, 'wall', 'brown_molding')?.ok === true],
     ['segment', () => applySwatch(engine, 'wall', 'red_brick', { segment: 3 })?.ok === true],

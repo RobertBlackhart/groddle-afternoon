@@ -33,7 +33,7 @@ import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy, canUseTool, useToolCondition } from '../tools.js?v=bf96d2f1';
 import { NOTE_CLASS, noteContent, PAPER_CLASS, PENMANSHIP_SKILL, QUILL_CLASS } from '../street-furniture.js?v=9cba582c';
-import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=6a8af22c';
+import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=cbb63442';
 import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload, BOOK_COVER_LABELS, bookCover, bookIcon, copyBook, copyBookVerb, notesFromBook, unbindBookVerb, bookLock, editBookPage, lockMarkText, lockVerb, lockedOut, pageEditVerb } from '../books.js?v=03dbb440';
 import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=9a19668b';
 import { bookReaderAt, closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=b815621d';
@@ -598,6 +598,8 @@ export async function openBookcase(engine, { note = '' } = {}) {
     onShelve: () => pickToShelve(engine),
   });
   last = `bookcase:${rows.books.length}`;
+  // Hall Monitor (ours, Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 2): features/hall-tour-feature.js.
+  engine.query?.('hallTourDid', 'bookcase', { job }, engine);
   publish(engine);
   return true;
 }
@@ -607,6 +609,8 @@ async function readShelved(engine, key) {
     const record = await siteAccount(engine).hallBook(key);
     const book = bookFromSite(record, myId(engine));
     if (book) readBook(engine, book, { onClose: null, record });
+    // Hall Monitor (ours, Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 2): features/hall-tour-feature.js.
+    if (book) engine.query?.('hallTourDid', 'read', { job: pieces?.job }, engine);
   } catch (err) {
     engine.toast?.(err?.message || HALL_BOOKS_TEXT.failed, 3000);
   }
@@ -666,6 +670,8 @@ async function shelve(engine, copy) {
   engine.save?.();
   engine.pushActivity?.(HALL_BOOKS_TEXT.shelved(out.book?.title || words.title));
   last = `shelved:${out.book?.key || ''}`;
+  // Hall Monitor (ours, Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 2): features/hall-tour-feature.js.
+  engine.query?.('hallTourDid', 'shelve', { job }, engine);
   await openBookcase(engine, { note: HALL_BOOKS_TEXT.shelved(out.book?.title || words.title) });
 }
 

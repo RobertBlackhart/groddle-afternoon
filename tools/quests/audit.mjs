@@ -38,8 +38,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog, getSkillCatalog, getAchievementCatalog } from '../../public/js/content-catalogs.js?v=75a71ca2';
-import { createQuestState, cleanQuestMarkup, listQuestLog } from '../../public/js/quests.js?v=63b18115';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog, getSkillCatalog, getAchievementCatalog } from '../../public/js/content-catalogs.js?v=1cf8bd3c';
+import { createQuestState, cleanQuestMarkup, listQuestLog } from '../../public/js/quests.js?v=0a23ed96';
 import {
   COUNTER_ROUTES,
   classifyQuests,
@@ -53,10 +53,10 @@ import {
   npcQuestOffers,
   setQuestHeldCheck,
   REMAKE_QUEST_NPCS,
-} from '../../public/js/quest-offers.js?v=422b6a41';
+} from '../../public/js/quest-offers.js?v=858dfa75';
 import { MULTIPLAYER_QUESTS } from '../../public/js/quests-mp.js?v=e697cec3';
 import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { placeIndex, questHold } from '../../public/js/quest-reach.js?v=26626d2f';
+import { placeIndex, questHold } from '../../public/js/quest-reach.js?v=4dcafbbd';
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../../public/js/street-jobs.js?v=3090cdcf';
 import { routeGraph } from '../../public/js/map-routes.js?v=54b1ad25';
 import { TELEPORTERS } from '../../public/js/hidden-floors.js?v=51ab10a6';
@@ -85,6 +85,15 @@ export const FEEDERS = Object.freeze({
   'leave_gentle_island leave_gentle_island': { file: 'js/features/newxp-feature.js', proof: /turnInQuest\(qs, 'leave_gentle_island'/ },
   'phantom_glitch found_ghost': { file: 'js/ghost-quest.js', proof: /name: 'found_ghost'/ },
   // focusing_orb.js 1299 quests_set_flag: the server decides it (radiance.go), meditation-feature passes the flag on.
+  // Austin 2026-12-19 (Explainer dec-19-quests-for-finished-features): our Make It Yours and Hall Monitor send
+  // each step through a helper by its key (makeItYoursStep, the hall tour's act table).
+  'make_it_yours makeityours_decorate': { file: 'js/features/homes-feature.js', proof: /if \(opensDecorate\) makeItYours\(engine, 'decorate'\)/ },
+  'make_it_yours makeityours_set_out': { file: 'js/features/homes-feature.js', proof: /result\.from === 'storage' \? 'setOut'/ },
+  'make_it_yours makeityours_flipped': { file: 'js/features/homes-feature.js', proof: /if \(result\?\.ok\) makeItYours\(engine, 'flipped'\)/ },
+  'make_it_yours makeityours_styled': { file: 'js/features/homes-feature.js', proof: /makeItYours\(engine, 'styled'\)/ },
+  'make_it_yours makeityours_put_away': { file: 'js/features/homes-feature.js', proof: /makeItYours\(engine, 'putAway'\)/ },
+  'group_hall_tour hall_tour_books': { file: 'js/hall-tour-quest.js', proof: /bookcase: Object\.freeze\(\['books'\]\)/ },
+  'group_hall_tour hall_tour_lend': { file: 'js/hall-tour-quest.js', proof: /stock: Object\.freeze\(\['lend'\]\)/ },
   'transcendentalradiation_radiate_to_five_people transcendence_5players': { file: 'js/features/meditation-feature.js', proof: /if \(flag !== 'transcendence_5players'\) continue;\s*engine\.questFlag\?\.\(flag\);/ },
 });
 

@@ -16,6 +16,10 @@ import { serverClockNow } from './server-clock.js?v=168162dd';
 
 /** Quest class id -> the date it is first offered (YYYY-MM-DD). Unlisted quests open as they ship. */
 export const QUEST_SCHEDULE = Object.freeze({
+  // Call 3 (A): the Magic Rock's Make It Yours (js/make-it-yours-quest.js).
+  make_it_yours: '2026-12-28',
+  // Call 2 (A): the Magic Rock's Group Hall tour, Hall Monitor (js/hall-tour-quest.js).
+  group_hall_tour: '2027-01-04',
   // Call 6 (A): two quests Tiny Speck started and never finished (quests/daily_mechanics.js, animal_friend.js).
   daily_mechanics: '2027-01-11',
   animal_friend: '2027-01-18',

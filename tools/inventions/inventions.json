@@ -8365,6 +8365,54 @@
    "rows": []
   },
   {
+   "id": "make-it-yours-quest",
+   "title": "Make It Yours, the Magic Rock's quest teaching Decorate and Furniture storage in your own house",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/make-it-yours-quest.js",
+     "symbol": "MAKE_IT_YOURS_QUEST"
+    },
+    {
+     "file": "public/js/features/make-it-yours-feature.js",
+     "symbol": "makeItYoursFeature"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "make it yours steps"
+    }
+   ],
+   "why": "Glitch had no quest for decorating (its nearest is Build a Tower; the Magic Rock's How To verbs taught the house). Eleven reports (#687, #730, #747, #919, #1017, #1236, #1305, #1529, #1533, #1534, #1540) show players lose pieces to storage or miss flip and Change Style. Six steps, each counted only after the game made the change in the player's own house; 100 iMG, 25 mood, 25 energy, once. Opens on its scheduled date (quest-schedule.js).",
+   "ruling": "Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 3 (A)",
+   "noCompare": "A quest of our own; Tiny Speck wrote none to set beside it.",
+   "rows": []
+  },
+  {
+   "id": "hall-tour-quest",
+   "title": "Hall Monitor, the Magic Rock's Group Hall tour: the Hall Room, the Machine Room, the Books, the Bulletin Board and one hand lent",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/hall-tour-quest.js",
+     "symbol": "HALL_TOUR_QUEST"
+    },
+    {
+     "file": "public/js/features/hall-tour-feature.js",
+     "symbol": "hallTourFeature"
+    },
+    {
+     "file": "public/js/features/hall-library-feature.js",
+     "symbol": "hall tour steps"
+    }
+   ],
+   "why": "Glitch had only the hall's build project (job_myles_group_hall_construction.js). Group Halls draw the most confused reports of any feature (#840, #1131, #1179, #1336, #1337, #1385, #1453, #1454, #1476, #1494; ideas I432, I529). Online only; each step counts in a hall your own group owns, after the server or site confirmed it; 150 iMG, 30 mood, 30 energy, 10 Friendly favor, once. Opens on its scheduled date (quest-schedule.js).",
+   "ruling": "Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 2 (A)",
+   "noCompare": "A quest of our own; Tiny Speck wrote none to set beside it.",
+   "rows": []
+  },
+  {
    "id": "quest-schedule",
    "title": "New quests open on dates a week or so apart, built and shipped ahead, read on the server's clock online",
    "kind": "feature",

@@ -42,6 +42,7 @@
  */
 
 import { itemName } from '../item-names.js?v=76538c9e';
+import { MAKE_IT_YOURS_EVENTS, makeItYoursStep } from '../make-it-yours-quest.js?v=56db5b91';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { questHoldReason } from '../keepsakes.js?v=16ee72d3';
 import { priceText } from '../price.js?v=35cd2331';
@@ -60,7 +61,7 @@ import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolC
 import { draggedStack, takeDragged } from '../drag-stack.js?v=2b5fa4c9';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=3d5b8aa9';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=177f48e6';
-import { homesFeature } from './homes-feature.js?v=cf45ab59';
+import { homesFeature } from './homes-feature.js?v=27ae24ed';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import {
   SDB_PRICE_MAX,
@@ -823,7 +824,12 @@ function openTrophyCase(engine, uid) {
     ...state(),
     item: caseView,
     text: OLD_STORAGE_TEXT,
-    put: (cls, slot = null) => after(casePut(decor, row, cls, slot)),
+    put: (cls, slot = null) => {
+      const res = after(casePut(decor, row, cls, slot));
+      // Make It Yours (ours, Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 3): a trophy put on show.
+      if (res?.ok) makeItYoursStep(engine, MAKE_IT_YOURS_EVENTS.putAway);
+      return res;
+    },
     take: (slot) => after(caseTake(decor, row, slot)),
     move: (from, to) => after(caseMove(row, from, to)),
     onClose: () => {

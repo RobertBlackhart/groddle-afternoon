@@ -15,7 +15,7 @@
 import { furnitureSize } from '../home-decor.js?v=44271b13';
 import { pieceLabel } from '../furniture-upgrades.js?v=db7c8776';
 import { FIREPLACE_TEXT as T, fireVerb, fireplaceLit, isFireplace, mayTendFire } from '../home-fireplace.js?v=d9ea6272';
-import { homesFeature } from './homes-feature.js?v=cf45ab59';
+import { homesFeature } from './homes-feature.js?v=27ae24ed';
 
 export const FIREPLACE_ID = 'fireplace';
 export const CLASS_FIREPLACE_TARGET = 'home_fireplace';
