@@ -23,13 +23,13 @@ import {
   questTimerBuffs,
   smallEnlightenmentSeconds,
   smeltItDealtItFreeSmelts,
-} from '../public/js/buff-triggers.js?v=e3eaf5d1';
-import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=204eed86';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=44711ea9';
-import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=c5276210';
+} from '../public/js/buff-triggers.js?v=161df41b';
+import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=8d60205d';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=9b401f93';
+import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=f4f1cfa8';
 import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=2a2eef59';
 import { rubeFeature } from '../public/js/features/rube-feature.js?v=d9c05305';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=fa33467f';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=ac9740d0';
 import { normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=f21759ef';
 import {
   BUFF_ITEM_CATALOG,
@@ -41,7 +41,7 @@ import {
   hasBuff,
   removeBuff,
   tickBuffs,
-} from '../public/js/buffs.js?v=a541b8da';
+} from '../public/js/buffs.js?v=8586cb83';
 import { getSkillPackageOverride, skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
 import { miningProfile } from '../public/js/mining.js?v=312c5dea';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=a52ae3b9';
@@ -420,7 +420,7 @@ describe('essences and herbs', () => {
     const engine = makeEngine();
     engine.inv.gandlevery = 2;
     engine.pc.mood = 4;
-    assert.equal(buffTriggersFeature.packVerbs('gandlevery', engine)[0].enabled, false);
+    assert.equal(buffTriggersFeature.packUseInfo('gandlevery', engine).usable, false);
     assert.equal(gandleveryMunchButton({ mood: 4 }).reason, 'Loss of appetite is a common side-effect of depression.');
     engine.pc.mood = 40;
     engine.pc.energy = 10;
@@ -428,7 +428,7 @@ describe('essences and herbs', () => {
     assert.equal(engine.inv.gandlevery, 1);
     assert.equal(engine.pc.mood, 35);
     assert.ok(engine.log.achievements.includes('gandlevery:munch:1'));
-    assert.equal(buffTriggersFeature.packVerbs('gandlevery', engine)[0].reason, 'The effects of eating too much of this herb could be serious!');
+    assert.equal(buffTriggersFeature.packUseInfo('gandlevery', engine).reason, 'The effects of eating too much of this herb could be serious!');
     engine.advance(15_000);
     assert.equal(engine.pc.energy, 13);
     engine.advance(105_001);

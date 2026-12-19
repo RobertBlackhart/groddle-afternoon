@@ -274,6 +274,28 @@ export function gandleveryMunchButton(ctx = {}) {
   return { id: g.verb, label: g.label, tooltip: g.tooltip, enabled: !reason, reason };
 }
 
+/**
+ * #1569: Gandlevery's Munch as the stack's own use (game.js getPackUseInfo asks the features'
+ * packUseInfo first), so Shift-click munches it as it does the other six herbs (js/buffs.js
+ * BUFF_ITEM_CATALOG). herb_base verbs.munch is_single 1, sort_on 55; a refused munch stays in
+ * the menu greyed with herb_base's reason, as the pack verb row did.
+ * @param {{ dead?: boolean, energy?: number, mood?: number, active?: boolean }} ctx
+ * @param {boolean} have whether the pack still holds one
+ */
+export function gandleveryPackUse(ctx = {}, have = true) {
+  const button = gandleveryMunchButton(ctx);
+  const reason = have ? button.reason : 'That is no longer in your pack.';
+  return {
+    usable: !reason,
+    verb: GANDLEVERY_MUNCH.label,
+    singleAction: true,
+    showDisabled: true,
+    effects: {},
+    message: GANDLEVERY_MUNCH.tooltip,
+    reason,
+  };
+}
+
 /* ------------------------------------------------------------------ */
 /* Nekkid                                                               */
 /* ------------------------------------------------------------------ */

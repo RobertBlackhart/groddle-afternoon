@@ -4,7 +4,7 @@
  *
  * - Drinks and foods: the `<class>:<verb>` event after a successful eat or
  *   drink applies the item's buff (buffs_apply restarts a running one).
- * - Gandlevery gets its herb Munch beside Eat (pack verb).
+ * - Gandlevery's herb Munch is its pack use (packUseInfo / runPackUse, #1569), so Shift-click munches it.
  * - Package overrides: Impervious Miner, Easy Animalia, Bubble-Enhanced
  *   Meditation, and at a batch start Flaming Grinder / Smelt It, Dealt It,
  *   set the package fields getSkillPackageDetails writes last; they are
@@ -44,12 +44,13 @@ import {
   flamingGrinderFreeCrushes,
   freeBatchEnergyCost,
   gandleveryMunchButton,
+  gandleveryPackUse,
   isKukubeeWinter,
   isNekkid,
   questTimerBuffs,
   smallEnlightenmentSeconds,
   smeltItDealtItFreeSmelts,
-} from '../buff-triggers.js?v=e3eaf5d1';
+} from '../buff-triggers.js?v=161df41b';
 import {
   addSkillPackageOverride,
   getSkillPackageOverride,
@@ -60,11 +61,11 @@ import { smeltEnergyEach } from '../imagination-effects.js?v=0731ad34';
 import { husbandryPack } from '../animal-husbandry.js?v=f21759ef';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
 // The same module instances js/features/index.js registers (tests/buff-triggers.test.js checks the tags).
-import { meditationFeature } from './meditation-feature.js?v=44711ea9';
-import { teleportationFeature } from './teleportation-feature.js?v=c5276210';
+import { meditationFeature } from './meditation-feature.js?v=9b401f93';
+import { teleportationFeature } from './teleportation-feature.js?v=f4f1cfa8';
 import { rookAttackFeature } from './rook-attack-feature.js?v=2a2eef59';
 import { rubeFeature } from './rube-feature.js?v=d9c05305';
-import { smugglingFeature } from './smuggling-feature.js?v=fa33467f';
+import { smugglingFeature } from './smuggling-feature.js?v=ac9740d0';
 import { hellFeature } from './hell-feature.js?v=45fb65e9';
 import { isPooped } from '../hell.js?v=280262b6';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
@@ -483,11 +484,19 @@ export const buffTriggersFeature = {
     publish(engine);
   },
 
-  packVerbs(classTsid, engine) {
-    if (classTsid !== GANDLEVERY_MUNCH.classTsid || countItem(engine.inv, classTsid) < 1) return [];
-    return [gandleveryMunchButton(munchCtx(engine))];
+  /** #1569: Gandlevery's Munch is the stack's own use (Shift-click, the menu's primary row), like the other six herbs. */
+  packUseInfo(classTsid, engine) {
+    if (classTsid !== GANDLEVERY_MUNCH.classTsid) return null;
+    return gandleveryPackUse(munchCtx(engine), countItem(engine.inv, classTsid) > 0);
   },
 
+  runPackUse(classTsid, engine) {
+    if (classTsid !== GANDLEVERY_MUNCH.classTsid) return null;
+    runGandleveryMunch(engine);
+    return true;
+  },
+
+  /** Munch by verb id, for a caller that names this feature (supply-feature's herb Shuck answers first otherwise). */
   runPackVerb(classTsid, verbId, engine) {
     if (classTsid !== GANDLEVERY_MUNCH.classTsid || verbId !== GANDLEVERY_MUNCH.verb) return false;
     runGandleveryMunch(engine);

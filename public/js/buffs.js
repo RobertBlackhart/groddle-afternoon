@@ -10,7 +10,7 @@
 import { getBuffCatalog } from './content-catalogs.js?v=4f5bc60e';
 import { energyMax, gainMetabolic, loseEnergy, loseMood, moodMax, shiftMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
-import { BUFF_ICONS, CONSUME_BUFFS, GANDLEVERY_MUNCH, SYSTEM_BUFF_ITEMS } from './buff-triggers.js?v=e3eaf5d1';
+import { BUFF_ICONS, CONSUME_BUFFS, GANDLEVERY_MUNCH, SYSTEM_BUFF_ITEMS } from './buff-triggers.js?v=161df41b';
 import { ITEM_VERBS } from './item-verbs.js?v=d503a7dd';
 import { SEASON_FOOD_BUFFS } from './seasons.js?v=1ed39023';
 import { CRABATO_JUICE, CRABATO_JUICE_USE, CRAB_STATE_OF_MIND } from './crabs.js?v=a4ee07c6';
@@ -227,8 +227,10 @@ export function getBuffItemInfo(classTsid) {
  */
 export const PACK_BUFF_ITEMS = Object.freeze([
   ...Object.entries(BUFF_ITEM_CATALOG).map(([classTsid, item]) => Object.freeze({ classTsid, buffId: item.buffId, verb: item.verb, use: 'pack', refusedWhileActive: true, effectHint: item.effectHint })),
-  // gandlevery.js verbs.munch (herb_base): refused while the buff runs.
-  Object.freeze({ classTsid: GANDLEVERY_MUNCH.classTsid, buffId: GANDLEVERY_MUNCH.buff, verb: GANDLEVERY_MUNCH.label, use: 'verb', verbId: GANDLEVERY_MUNCH.verb, refusedWhileActive: true, effectHint: GANDLEVERY_MUNCH.tooltip }),
+  // gandlevery.js verbs.munch (herb_base): refused while the buff runs. #1569: the pack's own use
+  // (buff-triggers-feature packUseInfo / runPackUse), as Shift-click; by verb id it went to
+  // supply-feature's herb Shuck handler first, which answered "You cannot do that."
+  Object.freeze({ classTsid: GANDLEVERY_MUNCH.classTsid, buffId: GANDLEVERY_MUNCH.buff, verb: GANDLEVERY_MUNCH.label, use: 'pack', refusedWhileActive: true, effectHint: GANDLEVERY_MUNCH.tooltip }),
   // A drink or food restarts its buff (players/inc_buffs.js 136), so it is never refused for it.
   ...CONSUME_BUFFS.map((row) => {
     const [classTsid, verb] = row.event.split(':');
