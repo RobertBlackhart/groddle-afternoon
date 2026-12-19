@@ -20,7 +20,7 @@ import {
   countsTowardHub,
   hubMapStreetCount,
   streetVisitCounters,
-} from '../public/js/exploration.js?v=77831ddc';
+} from '../public/js/exploration.js?v=34ea268e';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -167,7 +167,7 @@ import {
   recordStreetEntry,
   streetFeaturesFromTargets,
   streetLoadingVisit,
-} from '../public/js/exploration.js?v=77831ddc';
+} from '../public/js/exploration.js?v=34ea268e';
 
 describe('location loading card (LoadingLocationView.as, location.js getLoadingInfo)', () => {
   it('formats time and ordinals like StringUtil', () => {
@@ -282,7 +282,7 @@ describe('location loading card (LoadingLocationView.as, location.js getLoadingI
     const first = loadingCardDetails({ quoinTypes: ['xp', 'qurazy'], visit: { firstVisit: true, visitCount: 0 }, now });
     assert.equal(first.qurazyHere, true);
     assert.match(first.visitHtml, /Find the Qurazy Quoin:/);
-    const again = loadingCardDetails({ quoinTypes: ['qurazy'], visit: { firstVisit: false, visitCount: 2, lastVisitMins: 600 }, upgradedAt: now - 60 * 60000, playerLabel: 'Ur', now });
+    const again = loadingCardDetails({ quoinTypes: ['qurazy'], visit: { firstVisit: false, visitCount: 2, lastVisitMins: 600 }, upgradedAt: now - 60 * 60000, leaders: [{ name: 'Ur', contributions: 100 }], now });
     assert.equal(again.qurazyHere, false);
     assert.equal(again.upgradeBadge, true);
     assert.match(again.upgradeHtml, /^<b>Upgraded 1 hour ago\.<\/b> Led by:/);

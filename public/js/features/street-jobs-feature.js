@@ -60,13 +60,13 @@ import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../stree
 import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=2cd33e7b';
 import { floorRun } from '../street-spirits.js?v=f5568675';
 import { worldToScreen } from '../street-model.js?v=dd61bc83';
-import { signArmWidth } from '../street-render.js?v=2f796276';
+import { signArmWidth } from '../street-render.js?v=6538c4a3';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { getSkillCatalog } from '../content-catalogs.js?v=4f5bc60e';
 import { listRecipesProducing } from '../making.js?v=de9968bf';
 import { GIANTS } from '../shrines.js?v=e0d1ae93';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=c5276210';
+import { teleportationFeature } from './teleportation-feature.js?v=f4f1cfa8';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -165,18 +165,19 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=03149632';
+  upgradeLeadersOf,
+} from '../street-jobs-mp.js?v=098d6d0d';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
 import { normalizeGroups } from '../groups.js?v=16e508df';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=df50f621';
-import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=7a67323d';
+import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=2397f2dd';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_SIGNPOST, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, walkFloorAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotSignpostDestinations, lotSignpostHitArm, lotSignpostKey, lotSignpostLayout, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=39c307d6';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=dfcfc21a';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=03fb86d1';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=22ed396c';
-import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=0fbdc021';
-import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=5906573c';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=9de32c46';
+import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=afa51539';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=1446033e';
 import { signWords } from '../deco-sign.js?v=9fc97969';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=8c30b479';
@@ -185,11 +186,11 @@ import { SIGN_ARMS } from '../map-routes.js?v=54b1ad25';
 import { TELEPORTERS } from '../hidden-floors.js?v=51ab10a6';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
 import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=3cca81e6';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=ae45bdd8';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=83b36004';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=5b611604';
-import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=2194ac0d';
-import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=cb0e3630';
+import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=4255c707';
+import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=c3338a51';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=8de32660';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phaseDelayNotice, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=f960cf80';
@@ -2408,6 +2409,20 @@ function qtyPicker({ jobId, rid, act, max, busy, go, why = '' }) {
   });
   box.append(label, minus, input, plus, maxBtn, goBtn);
   return box;
+}
+
+/**
+ * #1568: the loading card's "Led by" for a finished street upgrade (location.js 3201-3229, the top 3
+ * of getJobLeaderboard; LoadingLocationView.as 772-789). Online, the server's row for a done job keeps
+ * its last phase's contributors (projects.go); solo, the player's own share of that phase. A world-built
+ * upgrade has no contributors, and the card then shows only when it was upgraded.
+ */
+function upgradeLeaders(engine, jobId) {
+  const job = jobId && catalog?.jobs?.[jobId];
+  const row = job && state.jobs[jobId];
+  if (!row || !job.phases?.length) return [];
+  const last = job.phases.length - 1;
+  return upgradeLeadersOf(row, job, phaseClass(catalog, jobId, last)?.def, jobDivisor(job), { shared: shared(jobId), playerLabel: engine?.playerLabel });
 }
 
 /**
@@ -4742,17 +4757,18 @@ export const streetJobsFeature = {
    * Loading card (location.js getLoadingInfo): the street's finished upgrade
    * time (ts_done, ms) and whether one of its projects is under way.
    */
-  streetProjectInfo(tsid) {
+  streetProjectInfo(tsid, engine) {
     if (!catalog || !tsid) return null;
     const ids = catalog.byStreet?.[String(tsid).replace(/^L/, 'G')] || [];
     let upgradedAt = 0;
+    let upgradeId = '';
     for (const jobId of ids) {
       const job = catalog.jobs?.[jobId];
       const doneAt = Number(state.jobs[jobId]?.doneAt) || 0;
-      if (job?.kind === 'upgrade' && doneAt > upgradedAt) upgradedAt = doneAt;
+      if (job?.kind === 'upgrade' && doneAt > upgradedAt) { upgradedAt = doneAt; upgradeId = jobId; }
     }
     // #962: the board's own status (one source of truth), not any started, unfinished row.
-    return { upgradedAt, activeProject: streetActiveProject(state, catalog, tsid, Date.now(), opts()) };
+    return { upgradedAt, leaders: upgradeLeaders(engine, upgradeId), activeProject: streetActiveProject(state, catalog, tsid, Date.now(), opts()) };
   },
 
   /**

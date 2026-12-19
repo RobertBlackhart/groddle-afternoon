@@ -43,7 +43,7 @@ test('#962 a project the board shows under way is an active project', () => {
 
 test('#962 the loading card asks the board, not jobInProgress', () => {
   const src = fs.readFileSync(path.join(root, 'public/js/features/street-jobs-feature.js'), 'utf8');
-  const at = src.indexOf('streetProjectInfo(tsid)');
+  const at = src.indexOf('streetProjectInfo(tsid');
   const body = src.slice(at, src.indexOf('\n  },', at));
   assert.match(body, /streetActiveProject\(state, catalog, tsid, Date\.now\(\), opts\(\)\)/);
   assert.doesNotMatch(body, /jobInProgress/);

@@ -509,6 +509,24 @@ export function leaderboard(row, def, divisor, meId = 0) {
   return { top, me };
 }
 
+/**
+ * #1568: the loading card's "Led by" for a finished upgrade (GSJS location.js 3201-3229: the top 3 of
+ * getJobLeaderboard; LoadingLocationView.as 772-789). Online, the server's row keeps the last phase's
+ * contributors once the job is done (projects.go); solo, the player's own part of that phase. No
+ * contributors (a world-built upgrade): none, never the viewer by default.
+ */
+export function upgradeLeadersOf(row, job, def, divisor, { shared = false, playerLabel = '' } = {}) {
+  const phases = job?.phases || [];
+  if (!row || !phases.length) return [];
+  let board;
+  if (shared) board = leaderboard(row, def, divisor);
+  else {
+    const mine = whole(row.mine?.[phases[phases.length - 1]?.classTsid]);
+    board = leaderboard(mine ? { top: [{ id: 1, name: playerLabel || 'You', cost: mine }] } : {}, def, divisor, 1);
+  }
+  return board.top.slice(0, 3).map(({ name, contributions }) => ({ name, contributions }));
+}
+
 /** The share of a phase this player put in, from its row's mine (per phase class). */
 export function phaseShare(row, classTsid, def, divisor) {
   const total = phaseBaseCost(def, divisor);

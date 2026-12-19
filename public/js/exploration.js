@@ -582,31 +582,39 @@ export function homeToFromPopulation(pop = {}, { vendorLabel = '', shrineGiant =
   return streetFeaturesFromTargets(targets);
 }
 
+/** A leader's name for the card's innerHTML. */
+const cardText = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 /**
  * Everything the card learns once the street is built: Home to, the Qurazy
  * marker (first visits only, as getLoadingInfo checks), the upgrade badge
  * (upgraded since the last visit) and "Upgraded N ago. Led by:".
+ * #1568: "Led by" lists only the leaders given (the upgrade's real top 3 and their shares,
+ * location.js getLoadingInfo 3201-3229, LoadingLocationView.as 772-789), never the viewer by
+ * default; without leaders the line is the time alone (Glitch showed nothing at all then).
  * @param {{
  *   targets?: Array<object>,
  *   quoinTypes?: string[],
  *   visit?: ReturnType<typeof streetLoadingVisit>,
  *   activeProject?: boolean,
  *   upgradedAt?: number,
- *   playerLabel?: string,
+ *   leaders?: Array<{ name: string, contributions: number }>,
  *   now?: number,
  * }} args
  */
-export function loadingCardDetails({ targets = [], quoinTypes = [], visit = {}, activeProject = false, upgradedAt = 0, playerLabel = '', now = Date.now() } = {}) {
+export function loadingCardDetails({ targets = [], quoinTypes = [], visit = {}, activeProject = false, upgradedAt = 0, leaders = [], now = Date.now() } = {}) {
   const qurazyHere = Boolean(visit.firstVisit && quoinTypes.includes('qurazy'));
   const upgradeMins = upgradedAt ? Math.round((now - upgradedAt) / 60000) : 0;
   const upgradeBadge = Boolean(upgradeMins && visit.visitCount && visit.lastVisitMins > upgradeMins);
   let upgradeHtml = '';
-  if (upgradedAt && playerLabel) {
-    // buildUpgrade: the solo remake's leaderboard is the player alone.
-    const head = upgradeMins > 0
-      ? `<b>Upgraded ${formatLoadingTime(upgradeMins * 60, { displaySec: false, maxToShow: 2 })} ago.</b> Led by:`
-      : '<b>Upgrade project led by:</b>';
-    upgradeHtml = `${head}<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>${playerLabel}</b>&nbsp;&nbsp;&nbsp;100%`;
+  if (upgradedAt) {
+    const rows = (Array.isArray(leaders) ? leaders : [])
+      .filter((row) => row?.name && Number.isFinite(row.contributions))
+      .slice(0, 3)
+      .map((row) => `<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>${cardText(row.name)}</b>&nbsp;&nbsp;&nbsp;${row.contributions}%`);
+    const ago = upgradeMins > 0 ? `<b>Upgraded ${formatLoadingTime(upgradeMins * 60, { displaySec: false, maxToShow: 2 })} ago.</b>` : '';
+    if (rows.length) upgradeHtml = `${ago ? `${ago} Led by:` : '<b>Upgrade project led by:</b>'}${rows.join('')}`;
+    else upgradeHtml = ago;
   }
   return {
     visitHtml: loadingVisitLine({ ...visit, qurazyHere }),
