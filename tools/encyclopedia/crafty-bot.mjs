@@ -9,7 +9,9 @@
  * distributeCraftedItems 1506-1520) and utils/craftytasking.js (the step planner, rocks crushed
  * for elements first, craftytasking_get_build_element_spec 548-). What is ours is said so in the
  * code it is checked against (#753 the panel line and the All done note, #979 bags, #1143 the
- * refuel that carries on, and the overflow at the player's feet of call 1).
+ * refuel that carries on, and the overflow at the player's feet of call 1). Austin 2026-12-19, Explainer
+ * dec-19-crafty-bot-polish calls 1, 2, 3 and 5 (all ours): the crush and Left over lines, what a waiting
+ * job waits for, the bot's two quests (js/crafty-bot-quests.js) and the footer's crystal line.
  *
  * The guide is drawn by tools/encyclopedia/guide-pages.mjs with the others once guides.mjs lists
  * craftyBotGuide() in GUIDES.
@@ -17,7 +19,8 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CRAFTYBOT, CRAFTYBOT_BOX, CRAFTYBOT_COPY, queueSizeMax } from '../../public/js/craftybot.js?v=70e78e02';
+import { CRAFTYBOT, CRAFTYBOT_BOX, CRAFTYBOT_COPY, queueSizeMax } from '../../public/js/craftybot.js?v=77c1ce70';
+import { CRAFTY_QUESTS, CRAFTY_QUEST_ONE, CRAFTY_QUEST_TWO } from '../../public/js/crafty-bot-quests.js?v=0e0cde08';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');
@@ -39,7 +42,7 @@ export function craftyBotGuide() {
     short: 'Crafty Bot',
     answer: 'The Crafty Bot makes things for you from what it can reach. Give it a job, keep it fuelled, and collect what it made.',
     icon: 'people:npc_crafty_bot',
-    words: 'crafty bot craftybot crafty-bot craft bot crafting robot robot jobs job queue fuel cell crystals collect batch batches elements overflow',
+    words: 'crafty bot craftybot crafty-bot craft bot crafting robot robot jobs job queue fuel cell crystals collect batch batches elements overflow crush left over waiting stuck crafty beginnings pockets and pebbles',
     queries: ['crafty bot', 'craftybot', 'crafting robot', 'crafty bot fuel'],
     parts: [
       { h: 'Getting one', p: [
@@ -54,15 +57,21 @@ export function craftyBotGuide() {
       { h: 'Giving it a job', steps: [
         'Choose Craft on the bot, or on it in your pack, to open its panel.',
         'Pick a tool, then a recipe you know, then how many to make. Furniture is not on its list.',
-        `Before you add the job, "To make this I'll need to..." lists each step it will take.`,
+        `Before you add the job, "To make this I'll need to..." lists each step it will take. A rock it will crush shows as "Crush 1 Beryl (makes 20 Red, 4 Blue, 2 Green)", with a Left over line under the steps.`,
         'Add the job. The bot fetches, crafts and moves on by itself, and keeps working while you are away.',
         'When a job is done, press Collect to take what it made.',
+      ] },
+      { h: 'When a job waits', list: [
+        'A job it can\'t start says what it waits for and where it looks, such as "Waiting: needs a Grinder in your house" or "Waiting: needs 3 more Cherries in your pack".',
+        'A tool with too little wear left counts as missing: the line asks for a working one.',
+        'A job with a machine step waits while the bot is in your pack, and says to set it down in your house.',
       ] },
       { h: 'Fuel and crystals', list: [
         `A full tank holds ${n0(CRAFTYBOT.MAX_FUEL)} fuel, and each [[item:fuel_cell]] adds ${n0(CRAFTYBOT.FUEL_PER_CELL)}. Use Refuel on the bot.`,
         'Making uses fuel. When the tank runs dry the job halts and says how much fuel its next step needs. Refuel and it carries on from that step.',
         `Crystals set how many items the queue can hold: ${CRAFTYBOT.START_CRYSTALS} crystals hold ${startQueue()} items, and each [[item:plain_crystal]] you install doubles it, up to ${CRAFTYBOT.CRYSTAL_SLOTS} crystals.`,
         `Each item it makes wears the crystal in use, and a crystal burns out after ${n0(CRAFTYBOT.CRYSTAL_HIT_POINTS)} items.`,
+        'Until you install one, the bottom of its panel says so: "Queue: 40 items. Install a Plain Crystal to double it."',
       ] },
       { h: 'Making in batches', list: [
         'One job can make many of the same thing. Adding the same item again adds to its job.',
@@ -76,6 +85,11 @@ export function craftyBotGuide() {
         'Working from your pack, the elements left over go into your [[item:bag_elemental_pouch]]. What the pouch can\'t hold lands on the ground at your feet.',
         'Collect works the same way: what your pack can\'t carry lands at your feet.',
         'Elements on the ground go back into a pouch with Pick up once it has room.',
+      ] },
+      { h: 'Its quests', list: [
+        `Once you own one, the bot offers ${CRAFTY_QUESTS[CRAFTY_QUEST_ONE].title}: set it down in your house, give it a job it can start, and Collect what it makes.`,
+        `After that comes ${CRAFTY_QUESTS[CRAFTY_QUEST_TWO].title}: have it make something while it rides in your pack, and have it crush a rock into elements.`,
+        'Each pays iMG, mood, energy and a little of Alph\'s favor, once.',
       ] },
     ],
     covers: () => ['people:npc_crafty_bot'],
@@ -112,6 +126,16 @@ export function craftyBotGuide() {
       { say: 'What the pouch can\'t hold lands on the ground at your feet', ok: () => says(FEATURE, 'overflowToFeet(engine, cls, n)', 'pending[cls] = (pending[cls] || 0) + over;') },
       { say: 'Collect works the same way', ok: () => says(FEATURE, 'give(cls, n) {\n      toPack(cls, n);') },
       { say: 'go back into a pouch with Pick up', ok: () => says('game.js', 'goes straight into a pouch') },
+      { say: 'Crush 1 Beryl (makes 20 Red, 4 Blue, 2 Green)', ok: () => CRAFTYBOT_COPY.crushLine(1, 'Beryl', '20 Red, 4 Blue, 2 Green') === 'Crush 1 Beryl (makes 20 Red, 4 Blue, 2 Green)' && says(RULES, "run('element_blue', 'beryl', 0, 4, 20, 2);") },
+      { say: 'a Left over line', ok: () => CRAFTYBOT_COPY.leftOver('19 Red', true).startsWith('Left over: 19 Red.') && says(FEATURE, 'function appendLeftOver(body, left)') },
+      { say: 'Waiting: needs a Grinder in your house', ok: () => CRAFTYBOT_COPY.waitTool('a Grinder', 'house') === 'Waiting: needs a Grinder in your house' },
+      { say: 'Waiting: needs 3 more Cherries in your pack', ok: () => CRAFTYBOT_COPY.waitIngredient(3, 'Cherries', 'pack') === 'Waiting: needs 3 more Cherries in your pack' },
+      { say: 'asks for a working one', ok: () => says(RULES, "an(cls, 'working')") },
+      { say: 'set it down in your house', ok: () => CRAFTYBOT_COPY.waitMachinePack('a Woodworker') === 'Waiting: set me down in your house to use a Woodworker' },
+      { say: 'Queue: 40 items. Install a Plain Crystal to double it.', ok: () => CRAFTYBOT_COPY.queueHint(startQueue()) === 'Queue: 40 items. Install a Plain Crystal to double it.' },
+      { say: CRAFTY_QUESTS[CRAFTY_QUEST_ONE].title, ok: () => CRAFTY_QUESTS[CRAFTY_QUEST_ONE].requirements.length === 3 && says(FEATURE, 'craftyQuestToOffer(engine.questState, { owned: bot.owned })') },
+      { say: CRAFTY_QUESTS[CRAFTY_QUEST_TWO].title, ok: () => CRAFTY_QUESTS[CRAFTY_QUEST_TWO].prereqQuests.includes(CRAFTY_QUEST_ONE) },
+      { say: 'a little of Alph\'s favor, once', ok: () => Object.values(CRAFTY_QUESTS).every((q) => q.rewards.favor[0].giant === 'alph' && !q.isRepeatable && !q.rewards.currants) },
     ],
   };
 }

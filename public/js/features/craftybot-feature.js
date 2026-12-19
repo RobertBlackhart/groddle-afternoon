@@ -60,7 +60,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=bf96d2f1';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=de9968bf';
 import { listDroppedStacks } from '../world-items.js?v=65485fd7';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=a28f0f8b';
+import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=3eb21566';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=7e13b3c3';
 import {
   CRAFTYBOT,
@@ -72,6 +72,7 @@ import {
   canAutoRefuel,
   collectJob,
   costCheck,
+  crushText,
   craftybotSourceLine,
   craftybotSpec,
   craftybotView,
@@ -82,6 +83,7 @@ import {
   installCrystalCheck,
   isCrafting,
   kick,
+  leftOverText,
   moveX,
   noticeSourceChange,
   normalizeCraftybotState,
@@ -98,7 +100,7 @@ import {
   setJobTotal,
   setLocked,
   setPaused,
-} from '../craftybot.js?v=70e78e02';
+} from '../craftybot.js?v=77c1ce70';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=25650351';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=51da23e2';
@@ -108,6 +110,9 @@ import { countFromField, typedCount } from '../ui/count-chooser.js?v=b8570511';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=190bdb28';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
+import { CRAFTY_QUESTS, CRAFTY_QUEST_EVENTS, craftyQuestToOffer } from '../crafty-bot-quests.js?v=0e0cde08';
+import { acceptOffer } from '../quest-offers.js?v=6a3aea80';
+import { parseQuestConversation } from '../quests.js?v=3226cec6';
 
 export const CRAFTYBOT_FEATURE_ID = 'craftybot';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -774,6 +779,12 @@ function makeWorld(engine) {
     },
     crafted(cls, n) {
       engine.achievement?.(`craftybot_crafted:${cls}`, n);
+      // Call 3 (ours): Pockets and Pebbles counts a make while the bot rides in the pack.
+      if (!inLocation) craftyQuests.event(engine, CRAFTY_QUEST_EVENTS.madeInPack);
+    },
+    // Call 3 (ours): Pockets and Pebbles counts a rock crushed into elements (craftybot.js doCraft).
+    crushed() {
+      craftyQuests.event(engine, CRAFTY_QUEST_EVENTS.rockCrushed);
     },
     flush() {
       // #1566: what the pack could not carry goes down at the feet now, one pile a class (as #1515's grinder).
@@ -1293,6 +1304,8 @@ function dropBot(engine, atX = null) {
       view.target = view.bot.target;
     }
   });
+  // Call 3 (ours): Crafty Beginnings' first step.
+  craftyQuests.event(engine, CRAFTY_QUEST_EVENTS.setDownHome);
   return true;
 }
 
@@ -1437,6 +1450,8 @@ const CSS = `
 .cb-comp.is-missing,.cb-comp.is-halted{color:var(--c-red-52)}
 .cb-comp.is-active{background:repeating-linear-gradient(-45deg,var(--surface-bright),var(--surface-bright) 10px,var(--c-grey-94) 10px,var(--c-grey-94) 14px)}
 .cb-comp .miss{font-size:var(--fs-sm);color:var(--c-red-52)}
+.cb-left{padding:var(--sp-3) var(--sp-8);font-size:var(--fs-sm);color:var(--c-sand-51b);background:var(--c-cream-99b);border-bottom:1px solid var(--c-cream-96)}
+.cb-hint{grid-column:1/-1;font-size:var(--fs-xs);line-height:var(--lh-tight);opacity:.9}
 .cb-halted{margin:var(--sp-5) 1.2rem;border:1px solid var(--c-red-81);background:var(--c-cream-96);border-radius:var(--radius-md);padding:var(--sp-4) .7rem;font-size:var(--fs-md);color:var(--c-red-41)}
 .cb-halted b{display:block;color:var(--c-red-52)}
 .cb-done{display:flex;align-items:center;gap:var(--sp-5);padding:.55rem var(--sp-8);background:var(--surface-moss);border-top:1px solid var(--c-lime-88);font-size:var(--fs-md)}
@@ -1594,7 +1609,8 @@ function renderPanel(engine, force = false) {
   if (!panel || panel.hidden) return;
   // Never rebuild under someone typing in the search or quantity box.
   if (!force && panel.contains(document.activeElement) && document.activeElement?.tagName === 'INPUT') return;
-  const v = craftybotView(bot, labelFor);
+  // Call 2: the world lets a waiting job tell a worn-out tool from a missing one.
+  const v = craftybotView(bot, labelFor, makeWorld(engine));
   const key = panelKey(engine, v);
   if (!force && key === lastPanelKey) return;
   lastPanelKey = key;
@@ -1659,6 +1675,10 @@ function jobRow(engine, job, isActive = false) {
     // #1143: say it waits for fuel, and how much the next step needs.
     status = job.fuel_need > 0 ? job.status.txt : 'Job Halted!';
     cls2 = 'cb-st-missing';
+  } else if (job.waiting && !isActive) {
+    // Call 2 (ours): what it waits for and where it looks ("Waiting: needs a Grinder in your house").
+    status = job.waiting;
+    cls2 = job.status.is_paused ? '' : 'cb-st-missing';
   } else if (job.craftable_count === 0 && !isActive) {
     status = 'Missing Ingredient(s)';
     cls2 = 'cb-st-missing';
@@ -1790,6 +1810,16 @@ function componentRow(c) {
   for (const cls of c.item_classes) ico.append(img(String(cls).split('|')[0], 30));
   if (c.tool_class) ico.append(img(String(c.tool_class).split('|')[0], 30));
   const text = el('div');
+  if (c.crush) {
+    // Call 1 (ours): "Crush 1 Beryl (makes 20 Red, 4 Blue, 2 Green)", the rock and the grinder drawn.
+    ico.replaceChildren(img(c.crush.rock, 30));
+    if (c.tool_class) ico.append(img(String(c.tool_class).split('|')[0], 30));
+    text.textContent = crushText(c.crush, labelFor);
+    row.dataset.cbCrush = c.crush.rock;
+    if (!c.can_start) row.style.opacity = '0.55';
+    row.append(ico, text);
+    return row;
+  }
   text.append(document.createTextNode(c.type === 'fetch' ? 'Fetch ' : 'Craft '));
   c.item_classes.forEach((cls, k) => {
     const chunks = String(cls).split('|');
@@ -1909,7 +1939,9 @@ function renderDetails(engine, body, v) {
   const status = el('div', { class: `cb-status${job?.status.is_halted && !job.status.is_complete ? ' is-halted' : ''}`, dataset: { cbStatus: '1' } });
   status.textContent = job && !panelState.editing ? String(job.status.txt || CRAFTYBOT_COPY.defaultStatus) : qtyStatus(qty);
   body.append(status);
-  appendComponents(engine, body, job && !panelState.editing ? job.components : cost?.components || [], world);
+  const shown = job && !panelState.editing ? job : cost;
+  appendComponents(engine, body, shown?.components || [], world);
+  appendLeftOver(body, shown?.crush_left);
   const tail = panel.querySelector('[data-cb-tail]');
   if (job && (job.status.is_complete || job.done > 0)) {
     const done = el('div', { class: 'cb-done' });
@@ -1934,6 +1966,12 @@ const pickedQty = () => Math.max(1, Math.min(CRAFTYBOT.MAX_QUANTITY, panelState.
 const qtyStatus = (qty) => `To make ${qty > 1 ? 'these' : 'this'} I'll need to...`;
 
 /** The ingredient lines, then Job Halted! when one is halted (CraftyComponentUI, CraftyJobDetailsUI). */
+/** Call 1 (ours): what the crushing leaves over, and where it goes (the planner's own crush_left). */
+function appendLeftOver(body, left) {
+  const line = leftOverText(left, bot.where, labelFor);
+  if (line) body.append(el('div', { class: 'cb-left', dataset: { cbLeft: '1' } }, line));
+}
+
 function appendComponents(engine, body, comps, world) {
   let halted = null;
   for (const c of comps) {
@@ -1967,6 +2005,7 @@ function showQtyParts(engine, body, cls, qty) {
     status.textContent = qtyStatus(qty);
     while (status.nextSibling) status.nextSibling.remove();
     appendComponents(engine, body, cost?.components || [], world);
+    appendLeftOver(body, cost?.crush_left);
   }
   // Drawn as it stands: the panel's own refresh has nothing new to rebuild under a press.
   lastPanelKey = panelKey(engine);
@@ -2015,6 +2054,8 @@ function renderFooter(engine, foot, v) {
   bar.append(fill);
   fuel.append(label, bar, el('span', {}, `${v.fuel_count}/${v.fuel_max}`));
   foot.append(crystals, queue, fuel);
+  // Call 5 (ours, #730): what a Plain Crystal does, until the bot has one past the three it came with.
+  if (v.queue_hint) foot.append(el('div', { class: 'cb-hint', dataset: { cbHint: '1' } }, v.queue_hint));
 }
 
 function refuelFromLocation(engine) {
@@ -2028,6 +2069,10 @@ function addJob(engine, cls, total) {
     engine.toast(CRAFTYBOT_COPY.queueFull);
     return;
   }
+  // Call 3 (ours): Crafty Beginnings counts a job the bot can start now (its plan makes at least one).
+  const row = bot.queue.find((r) => r.item === cls);
+  const plan = row?.seq?.[row.seq.length - 1]?.data;
+  if (row && (Number(plan?.count) > 0 || row.crafted > 0)) craftyQuests.event(engine, CRAFTY_QUEST_EVENTS.jobReady);
   // addStatus: a new job sends the dialog back to the queue.
   panelState.view = 'jobs';
   panelState.tool = null;
@@ -2054,6 +2099,8 @@ function doRemove(engine, cls, count) {
   if (given > 0) {
     engine.pushActivity(`The Crafty Bot handed over ${given} ${itemName(cls, given)}.`);
     engine.playSound?.('ITEM_PICKUP', { volume: 0.6 });
+    // Call 3 (ours): Crafty Beginnings' last step.
+    craftyQuests.event(engine, CRAFTY_QUEST_EVENTS.collected);
   }
   if (!bot.queue.find((r) => r.item === cls)) {
     panelState.view = 'jobs';
@@ -2109,6 +2156,112 @@ function closeLabel(engine, finished) {
 }
 
 /* ------------------------------------------------------------------ */
+/* The Crafty Bot's quests (ours, call 3)                               */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Austin 2026-12-19, Explainer dec-19-crafty-bot-polish call 3 (ours: Glitch had no quest for the bot):
+ * the bot offers Crafty Beginnings once you own it, and Pockets and Pebbles after it (js/crafty-bot-quests.js).
+ * The offer waits for a quiet moment (no other quest card, the start held, its own panel or label open, the
+ * box still opening) and comes from where the bot is: your pack, or the room it stands in. "Maybe later"
+ * asks again in QUEST_AGAIN_MS. The steps count through engine.achievement (quest-offers-feature routes
+ * them and turns the quest in, rewards once: quests.js completeQuest pays only an active quest, and
+ * acceptOffer refuses a done one that is not repeatable).
+ */
+const QUEST_FIRST_MS = 20_000;
+const QUEST_AGAIN_MS = 10 * 60_000;
+let questOfferAt = 0;
+let questOfferOpen = false;
+
+const craftyQuests = {
+  /** A step of a Crafty Bot quest happened: counted only while one of them runs. */
+  event(engine, name) {
+    const active = engine?.questState?.active || {};
+    if (!Object.keys(CRAFTY_QUESTS).some((id) => active[id])) return;
+    engine.achievement?.(name, 1);
+  },
+};
+
+function questCtx(engine) {
+  return { inv: engine.inv, now: Date.now(), streetTsid: engine.streetTsid, pc: engine.pc, addItem, countItem };
+}
+
+/** Take quest `id` (the offer's accept, or QA): in the log, its first step counted when it is already done. */
+function acceptCraftyQuest(engine, id) {
+  const res = acceptOffer(engine.questState, id, questCtx(engine));
+  if (!res.ok) return false;
+  engine.pushActivity?.(`New quest: ${res.def.title}`);
+  // The bot may already stand in the house (the box opens it there): that step is done.
+  if (bot.where === 'interior') craftyQuests.event(engine, CRAFTY_QUEST_EVENTS.setDownHome);
+  engine.updateHud?.();
+  engine.save?.();
+  return true;
+}
+
+function questQuiet(engine, forced) {
+  if (!forced && engine.param?.('questoffer') === 'off') return false;
+  if (engine.questOffersHeld?.() || engine.questDialogueOpen?.()) return false;
+  if ((panel && !panel.hidden) || (label && !label.hidden) || pendingOpenAt) return false;
+  return bot.where === 'pack' || currentRoom(engine) === bot.where;
+}
+
+function offerCraftyQuest(engine, forced = false) {
+  if (questOfferOpen || !bot.owned || !engine.questState || typeof engine.offerQuestDialogue !== 'function') return false;
+  const id = craftyQuestToOffer(engine.questState, { owned: bot.owned });
+  if (!id || !questQuiet(engine, forced)) return false;
+  const def = CRAFTY_QUESTS[id];
+  questOfferOpen = true;
+  const done = (accepted) => {
+    if (!questOfferOpen) return;
+    questOfferOpen = false;
+    if (accepted) acceptCraftyQuest(engine, id);
+    else questOfferAt = performance.now() + QUEST_AGAIN_MS;
+    publish(engine);
+  };
+  engine.offerQuestDialogue({
+    title: def.title,
+    kicker: 'Crafty Bot',
+    beats: parseQuestConversation(def.offer),
+    acceptLabel: def.acceptLabel,
+    // Not a quest card's own label (quest-offers.js: only startable quests carry one): the offer's here.
+    declineLabel: 'Maybe later',
+    onAccept: () => done(true),
+    onDecline: () => done(false),
+  });
+  publish(engine);
+  return true;
+}
+
+function questStep(engine) {
+  if (!bot.owned || !engine.started) return;
+  // An offer closed without an answer (its X, Escape) asks again later, as "Maybe later" does.
+  if (questOfferOpen && !engine.questDialogueOpen?.()) {
+    questOfferOpen = false;
+    questOfferAt = performance.now() + QUEST_AGAIN_MS;
+  }
+  const qa = demo?.quest;
+  if (qa === 'accept' && engine.questState) {
+    demo.quest = null;
+    const id = craftyQuestToOffer(engine.questState, { owned: true });
+    if (id) acceptCraftyQuest(engine, id);
+    return;
+  }
+  if (!questOfferAt) questOfferAt = performance.now() + (qa === 'offer' ? 1500 : QUEST_FIRST_MS);
+  if (performance.now() < questOfferAt) return;
+  if (offerCraftyQuest(engine, qa === 'offer') && qa === 'offer') demo.quest = null;
+}
+
+/** QA: the Crafty Bot quests' state, "<id>:<offered|active|done>" each. */
+function questData(engine) {
+  const qs = engine?.questState;
+  if (!qs) return '';
+  return Object.keys(CRAFTY_QUESTS).map((id) => {
+    const st = (qs.completed || []).includes(id) ? 'done' : qs.active?.[id] ? 'active' : '';
+    return st ? `${id}:${st}` : '';
+  }).filter(Boolean).join(',') + (questOfferOpen ? (qs ? ',offer-open' : '') : '');
+}
+
+/* ------------------------------------------------------------------ */
 /* QA                                                                  */
 /* ------------------------------------------------------------------ */
 
@@ -2127,12 +2280,16 @@ function publish(engine) {
   engine.setData('craftybotPanel', panel && !panel.hidden ? (panelState.confirm ? 'confirm' : panelState.view) : label && !label.hidden ? `label:${label.dataset.beat}` : 'closed');
   engine.setData('craftybotLast', lastMsg);
   engine.setData('craftybotBoxRead', bot.boxRead ? '1' : '0');
+  engine.setData('craftybotQuest', questData(engine));
 }
 
 function demoSetup(engine) {
-  const kind = String(engine.param('craftybotdemo') || '').toLowerCase();
+  let kind = String(engine.param('craftybotdemo') || '').toLowerCase();
   if (!kind || demo) return;
   demo = { kind };
+  // QA 'crush' is the pack demo plus a rock to crush (below).
+  const crush = kind === 'crush';
+  if (crush) kind = 'pack';
   const inv = engine.inv;
   inv.cherry = Math.max(inv.cherry || 0, 12);
   inv.fruit_changing_machine = Math.max(inv.fruit_changing_machine || 0, 1);
@@ -2150,17 +2307,46 @@ function demoSetup(engine) {
     if (kind === 'pack') addItem(inv, BOT, 1);
     else {
       // Cherries and the machine on the ground to the right of the bot (the yard, then the floor).
+      // QA 'stuck': the Cherries only, so an Apple job waits for the Fruit Changing Machine in the pack.
       const state = ownGroundState(engine);
       state.streets[HOME_INTERIOR_TSID] = (state.streets[HOME_INTERIOR_TSID] || []).filter((r) => !['cherry', 'fruit_changing_machine'].includes(r.classTsid));
       const drop = (cls, n, x) => state.streets[HOME_INTERIOR_TSID].push({ id: `world-item-${state.nextId++}`, streetTsid: HOME_INTERIOR_TSID, classTsid: cls, count: n, x, y: groundYAt(engine, x, 'interior'), droppedAt: Date.now() });
       drop('cherry', 12, bot.x + 260);
-      drop('fruit_changing_machine', 1, bot.x + 420);
+      if (kind !== 'stuck') drop('fruit_changing_machine', 1, bot.x + 420);
     }
     if (kind === 'fuel') bot.fuel = 6;
+    // QA 'crush': a Beryl, a Grinder and a Test Tube in the pack, for a job that crushes a rock.
+    if (crush) {
+      for (const cls of ['beryl', 'ore_grinder', 'test_tube']) if (countItem(inv, cls) < 1) addItem(inv, cls, 1);
+    }
+    // QA 'stuck': an Apple job queued once the specs load (it waits for the machine).
+    if (kind === 'stuck') demo.job = { cls: 'apple', total: 3 };
   }
+  // QA &craftybotpanel=jobs | details:<class>: the panel opens there once the specs load.
+  const open = String(engine.param('craftybotpanel') || '');
+  if (open) demo.panel = open;
+  // QA &craftybotquest=offer (the bot's next quest offered at once, past questoffer=off) | accept (taken at once).
+  const quest = String(engine.param('craftybotquest') || '');
+  if (quest === 'offer' || quest === 'accept') demo.quest = quest;
   engine.refreshPack?.();
   engine.save?.();
   if (engine.param('craftybotautoplay')) autoplay = { phase: 'start', at: performance.now() + 1500, mode: String(engine.param('craftybotautoplay')) };
+}
+
+/** QA (demoSetup): the queued job and the panel the demo asked for, once the specs are in. */
+function demoPanelStep(engine) {
+  if (!demo || !specsReady || !bot.owned) return;
+  if (demo.job) {
+    const { cls, total } = demo.job;
+    demo.job = null;
+    act(engine, (world) => setJobTotal(bot, world, cls, total));
+  }
+  if (demo.panel) {
+    const [where, cls] = demo.panel.split(':');
+    demo.panel = null;
+    openPanel(engine);
+    if (where === 'details' && cls) showDetails(engine, cls);
+  }
 }
 
 function autoplayStep(engine) {
@@ -2391,6 +2577,8 @@ export const craftybotFeature = {
         publish(engine);
       }
     }
+    demoPanelStep(engine);
+    questStep(engine);
     autoplayStep(engine);
   },
 

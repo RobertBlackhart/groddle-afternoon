@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const SPIKE = new URL('../', import.meta.url).pathname;
-const cb = await import('../public/js/craftybot.js?v=70e78e02');
+const cb = await import('../public/js/craftybot.js?v=77c1ce70');
 const {
   CRAFTYBOT, advanceCraftybot, autoRefuel, buildSequence, costCheck, craftybotSpec, craftybotView, activeLine,
   createBot, createCraftybotState, refuelFromCells, setCraftybotSpecs, setJobTotal,

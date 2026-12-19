@@ -8,7 +8,8 @@
  * Touch (nudgery.js, Austin 2026-12-12), Groddle's own second Nudgery rank.
  * The quest catalog also gets our own quests (G1245: Tunes for Crabs, the Vine
  * Radio's, js/vine-radio.js withOursQuests; Back to Gentle Island, a skipped
- * tutorial played later, js/newxp-replay.js withReplayQuest); quests.json keeps
+ * tutorial played later, js/newxp-replay.js withReplayQuest; the Crafty Bot's two,
+ * js/crafty-bot-quests.js withCraftyBotQuests); quests.json keeps
  * Tiny Speck's only.
  */
 
@@ -18,6 +19,8 @@ import { withNudgery } from './nudgery.js?v=721329e6';
 import { withOursQuests } from './vine-radio.js?v=73986513';
 import { withReplayQuest } from './newxp-replay.js?v=0f8d039f';
 import { withRefrigeratorQuest } from './refrigerator.js?v=ded2cfc6';
+// Ours (Austin 2026-12-19, Explainer dec-19-crafty-bot-polish call 3): the Crafty Bot's two quests.
+import { withCraftyBotQuests } from './crafty-bot-quests.js?v=0e0cde08';
 
 const CACHE = {
   quests: null,
@@ -52,7 +55,7 @@ export async function loadContentCatalogs(fetchImpl = globalThis.fetch && fetchR
       load('buffs'),
       load('meta').catch(() => null),
     ]);
-    CACHE.quests = withRefrigeratorQuest(withReplayQuest(withOursQuests(quests)));
+    CACHE.quests = withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(quests))));
     CACHE.achievements = achievements;
     CACHE.skills = withBetterLearning(withNudgery(skills));
     CACHE.buffs = buffs;
@@ -77,7 +80,7 @@ export async function loadContentCatalogs(fetchImpl = globalThis.fetch && fetchR
 export async function loadContentCatalogsFromDir(dir) {
   const { readFile } = await import('node:fs/promises');
   const { join } = await import('node:path');
-  CACHE.quests = withRefrigeratorQuest(withReplayQuest(withOursQuests(JSON.parse(await readFile(join(dir, 'quests.json'), 'utf8')))));
+  CACHE.quests = withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(JSON.parse(await readFile(join(dir, 'quests.json'), 'utf8'))))));
   CACHE.achievements = JSON.parse(await readFile(join(dir, 'achievements.json'), 'utf8'));
   CACHE.skills = withBetterLearning(withNudgery(JSON.parse(await readFile(join(dir, 'skills.json'), 'utf8'))));
   CACHE.buffs = JSON.parse(await readFile(join(dir, 'buffs.json'), 'utf8'));

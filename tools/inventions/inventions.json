@@ -8325,6 +8325,46 @@
    "rows": []
   },
   {
+   "id": "crafty-bot-polish-dec19",
+   "title": "The Crafty Bot explains itself: which rock a job crushes and what is left over, what a stuck job waits for and where it looks, and what a Plain Crystal does to the queue",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/craftybot.js",
+     "symbol": "crushLine, leftOverLine, waitingReason, crystalHint"
+    },
+    {
+     "file": "public/js/features/craftybot-feature.js",
+     "symbol": "needs list, waiting header, footer"
+    }
+   ],
+   "why": "Glitch crushed rocks without a word in the needs list (it listed a crush as Craft 20 Red), spoke halts only for broken tools and missing machines, and named a crystal's use only in its tooltip. The review of player reports (#85, #753, #964, #730, #1566) found the bot's silence the largest cause of confusion. The numbers are the planner's own, so the preview never changes what is used or made, and the crushing order is Glitch's.",
+   "ruling": "Austin 2026-12-19, Explainer dec-19-crafty-bot-polish calls 1, 2 and 5",
+   "noCompare": "Lines of text, not a picture.",
+   "rows": []
+  },
+  {
+   "id": "crafty-bot-quests",
+   "title": "Two Crafty Bot quests, Crafty Beginnings and Pockets and Pebbles, offered by the bot once you own it",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/crafty-bot-quests.js",
+     "symbol": "CRAFTY_BOT_QUESTS"
+    },
+    {
+     "file": "public/js/content-catalogs.js",
+     "symbol": "Crafty Bot quests"
+    }
+   ],
+   "why": "Glitch had no quest for the Crafty Bot, and its house-or-pack rule (set down, it looks only in the house; carried, only in the pack) was never explained (#85, #753). The first quest has you place the bot and run a ready job; the second teaches the pack rule and rock crushing. Modest rewards (iMG, mood, energy, Alph favor), paid once.",
+   "ruling": "Austin 2026-12-19, Explainer dec-19-crafty-bot-polish call 3: \"Maybe a quest or 2 to properly explain how it works\"",
+   "noCompare": "Quests of our own; Tiny Speck wrote none for the bot to set beside them.",
+   "rows": []
+  },
+  {
    "id": "unexpand-refund-what-was-spent",
    "title": "Un-expanding a house gives back what that expansion took and that segment's share of the upper floors at the price each was built at (Glitch gave a fixed parts set, from below the starting width too); taking a machine apart stands in the ledger as far as its parts were paid for",
    "kind": "behaviour",

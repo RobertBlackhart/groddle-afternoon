@@ -22,9 +22,9 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { auditQuests } from '../tools/quests/audit.mjs';
-import { createQuestState } from '../public/js/quests.js?v=6e6666bc';
-import { acceptOffer, offerOnShrineDonation, putOffOffer, questStatus, routeQuestEvent, waitingOffers, GIANT_QUEST } from '../public/js/quest-offers.js?v=cb0088be';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=d89e5780';
+import { createQuestState } from '../public/js/quests.js?v=3226cec6';
+import { acceptOffer, offerOnShrineDonation, putOffOffer, questStatus, routeQuestEvent, waitingOffers, GIANT_QUEST } from '../public/js/quest-offers.js?v=6a3aea80';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=455bc964';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 
@@ -68,7 +68,7 @@ before(async () => {
 
 describe('the quest audit', () => {
   it('checks every quest a player can be offered or given', () => {
-    assert.equal(result.total, 448, 'quests.json, our Tunes for Crabs, Back to Gentle Island, and Keep It Fresh');
+    assert.equal(result.total, 450, 'quests.json, our Tunes for Crabs, Back to Gentle Island, Keep It Fresh, and the two Crafty Bot quests');
     assert.ok(result.checked.length >= 200, `${result.checked.length} checked`);
     assert.deepEqual(Object.keys(result.heldBack).sort(), HELD_BACK);
   });

@@ -40,6 +40,7 @@
  *   say(text, ms), prompt(text), sound(key), overlay(cls)   presentation (optional)
  *   fuelCell()                      { id, x } of a Fuel Cell in the location, or null
  *   queueDone()                     the last job of the queue just finished (#753, ours; optional)
+ *   crushed(rock, n)                n rocks just crushed into elements (the Crafty Bot quests, ours; optional)
  */
 
 /** npc_crafty_bot.js classProps / initInstanceProps. */
@@ -113,6 +114,21 @@ export const CRAFTYBOT_COPY = Object.freeze({
   looksInPackTip: 'It uses what is in your pack.',
   // #1566 (ours, Austin 2026-12-19): Glitch put the overflow down without a word (inc_items.js createItem).
   overflowFeet: (n, label) => `${n} ${label} didn't fit in your pack, so ${n === 1 ? 'it' : 'they'} went on the ground at your feet.`,
+  // Ours (Austin 2026-12-19, Explainer dec-19-crafty-bot-polish call 1): Glitch listed a crush as "Craft 20 Red
+  // Elements, 4 Blue ..." with the grinder's icon and never said a whole rock goes, or what is left over.
+  crushLine: (rocks, rockName, makes) => `Crush ${fuelNum(rocks)} ${rockName} (makes ${makes})`,
+  leftOver: (list, pack) => `Left over: ${list}. ${pack ? 'They go back in your pack.' : 'In your house I turn them into iMG.'}`,
+  // Ours (call 2): what a job that cannot start waits for, and where the bot looks for it (#964: "doesn't
+  // give any other information as to what it needs"). Glitch's status read "Waiting" or nothing.
+  waitTool: (what, place) => `Waiting: needs ${what} in your ${place}`,
+  waitMachinePack: (what) => `Waiting: set me down in your house to use ${what}`,
+  waitIngredient: (n, name, place) => `Waiting: needs ${fuelNum(n)} more ${name} in your ${place}`,
+  waitPaused: 'Paused',
+  // Ours (call 5, #730): the footer says what a Plain Crystal does (Glitch: only the crystals' tooltip).
+  // queueSizeMax: 5 doubled per crystal, so the first crystal makes room for 10.
+  queueHint: (max) => (max > 0
+    ? `Queue: ${fuelNum(max)} items. Install a Plain Crystal to double it.`
+    : `Queue: 0 items. Install a Plain Crystal to make room for ${CRAFTYBOT.BASE_QUEUE * 2}.`),
   tooltips: {
     install_crystal: 'Install a crystal to increase the queue size',
     kick: 'Am I standing there looking like a goof?',
@@ -691,6 +707,7 @@ export function buildSequence(world, spec, count, holder = {}) {
       seq.push({ type: 'fetch_ingredient', can_step: false, data: { class_id: k, count: need, source_count: shopHave[k] } });
     }
     const element = elementPlan(n);
+    const crushMade = {};
     if (element) {
       let toolCount = 0;
       for (const t of CRAFTYBOT.ELEMENT_TOOL.split('|')) {
@@ -724,6 +741,12 @@ export function buildSequence(world, spec, count, holder = {}) {
         add('red_elements', 'element_red');
         add('blue_elements', 'element_blue');
         add('green_elements', 'element_green');
+        // Ours (Austin 2026-12-19, Explainer dec-19-crafty-bot-polish call 1): what this crush makes, for the
+        // "To make this I'll need to..." line. The same row and counts the craft below holds; a copy that the
+        // can't-finish zeroing (craftCount 0) leaves alone, so the line still says what a rock would make.
+        const makes = {};
+        els.forEach((el, k) => { makes[el] = counts[k]; });
+        for (const el of els) crushMade[el] = (crushMade[el] || 0) + makes[el];
         seq.push({
           type: 'craft',
           can_step: canCrush,
@@ -737,6 +760,7 @@ export function buildSequence(world, spec, count, holder = {}) {
             tool_verb: 'crush',
             ingredient_class: [row.class_tsid],
             ingredient_count: [row.count],
+            crush: { rock: row.class_tsid, rocks: row.count, makes },
           },
         });
         if (canCrush) {
@@ -771,7 +795,15 @@ export function buildSequence(world, spec, count, holder = {}) {
         }
       }
     }
-    return { seq, craftCount };
+    // Ours (call 1): what the crushing leaves over once the job's own elements are taken: a whole rock's
+    // yield (elementSpec, Glitch's order) less the elements the recipe needs for n, never below 0. Loose
+    // elements cover only what the rocks do not (elementSpec's required_ingredients), so they leave none.
+    const crushLeft = {};
+    for (const [el, made] of Object.entries(crushMade)) {
+      const left = made - (Number(req[el]) || 0) * n;
+      if (left > 0) crushLeft[el] = left;
+    }
+    return { seq, craftCount, crushLeft };
   };
 
   let chosen = planFor(count);
@@ -795,7 +827,7 @@ export function buildSequence(world, spec, count, holder = {}) {
     if (best && best.craftCount > 0) chosen = best;
   }
 
-  const { craftCount } = chosen;
+  const { craftCount, crushLeft } = chosen;
   const seq = splitByTank(chosen.seq);
   const tools = {};
   const missingTools = {};
@@ -826,6 +858,7 @@ export function buildSequence(world, spec, count, holder = {}) {
       energy_cost: meta.energy_cost,
       fuel_cost: meta.fuel_cost,
       duration: meta.duration,
+      ...(Object.keys(crushLeft).length ? { crush_left: crushLeft } : {}),
     },
   });
   return seq;
@@ -838,6 +871,7 @@ export function costCheck(world, cls, count = 1) {
   const seq = buildSequence(world, spec, count, {});
   const components = [];
   let fuelCost = -1;
+  let crushLeft = null;
   for (const step of seq) {
     if (step.type === 'fetch_ingredient' || step.type === 'fetch_tool' || step.type === 'fetch_machine') {
       const missing = Math.max(0, step.data.count - (step.data.source_count || 0));
@@ -860,12 +894,15 @@ export function costCheck(world, cls, count = 1) {
         status_txt: '',
         can_start: true,
         status: 'pending',
+        // Ours (call 1): a rock crush says which rock and what it makes.
+        ...(step.data.crush ? { crush: step.data.crush } : {}),
       });
     } else if (step.type === 'craft_complete') {
       fuelCost = step.data.fuel_cost;
+      crushLeft = step.data.crush_left || null;
     }
   }
-  return { item_class: cls, count, fuel_cost: fuelCost, crystal_cost: -1, components };
+  return { item_class: cls, count, fuel_cost: fuelCost, crystal_cost: -1, components, crush_left: crushLeft };
 }
 
 /* ------------------------------------------------------------------ */
@@ -1576,6 +1613,8 @@ function doCraft(bot, world, i) {
     unhold(bot, bot.active, jar.class_tsid, 1);
   }
   for (let k = 0; k < step.data.class_id.length; k += 1) hold(bot, bot.active, step.data.class_id[k], step.data.count[k]);
+  // Ours (call 3, the Crafty Bot quests): a rock crushed into elements, said to the world (optional).
+  if (step.data.tool_verb === 'crush') world.crushed?.(step.data.ingredient_class[0], step.data.ingredient_count[0]);
   setTimer(bot, 'craftStep', step.data.duration, i + 1);
 }
 
@@ -1939,19 +1978,118 @@ export function craftybotSourceLine(where) {
   };
 }
 
+/** A label as missingText reads it ({ single, plural, article }), from a labelFor that may answer a bare string. */
+function metaOf(labelFor, cls, n = 1) {
+  const m = labelFor(cls, n);
+  if (m && typeof m === 'object') return m;
+  const t = String(m ?? cls);
+  return { single: t, plural: t, article: 'a' };
+}
+
+/** "Red" for element_red: the colour alone in a crush line (the label without "Element"). */
+function elementShort(labelFor, cls) {
+  return metaOf(labelFor, cls).single.replace(/\s+Elements?$/i, '');
+}
+
+/**
+ * Ours (call 1): "Crush 1 Beryl (makes 20 Red, 4 Blue, 2 Green)" for a crush step's `crush` data (the planner's
+ * own row: buildSequence planFor, Glitch's elementSpec order), or '' for any other step.
+ */
+export function crushText(crush, labelFor = (cls) => cls) {
+  if (!crush?.rock) return '';
+  const rocks = Math.max(0, int(crush.rocks));
+  const rock = metaOf(labelFor, crush.rock, rocks);
+  const makes = Object.entries(crush.makes || {})
+    .filter(([, n]) => n > 0)
+    .map(([el, n]) => `${fuelNum(n)} ${elementShort(labelFor, el)}`)
+    .join(', ');
+  return CRAFTYBOT_COPY.crushLine(rocks, rocks === 1 ? rock.single : rock.plural, makes || 'nothing');
+}
+
+/** Ours (call 1): "Left over: 19 Red, 3 Blue, 1 Green. ..." for a plan's crush_left, or '' when none is left. */
+export function leftOverText(left, where, labelFor = (cls) => cls) {
+  // The crush line's order (shiny, red, blue, green), so the two lines read alike.
+  const rows = ['element_shiny', 'element_red', 'element_blue', 'element_green'].filter((el) => Number(left?.[el]) > 0).map((el) => `${fuelNum(left[el])} ${elementShort(labelFor, el)}`);
+  return rows.length ? CRAFTYBOT_COPY.leftOver(rows.join(', '), where === 'pack') : '';
+}
+
+/**
+ * Ours (Austin 2026-12-19, Explainer dec-19-crafty-bot-polish call 2): what job `qi` waits for, in words, or ''
+ * while it can run (or is done). Every reason the rules stop a job on: a fuel halt (checkStepFuel, the only
+ * `halted`), a pause, a machine step while the bot rides in the pack (doUseMachine/doFetchMachine cancel
+ * with noMachinesInPack), and a plan that can make none (craft_complete count 0) for a missing tool, a
+ * worn-out tool (`world` given: one is there but has too little wear left), a missing full jar (#954), a
+ * missing machine, or a missing ingredient. Tools and machines come first: they are what #964 could not see.
+ */
+export function jobWaiting(bot, qi, labelFor = (cls) => cls, world = null) {
+  const row = bot.queue[qi];
+  if (!row || isComplete(bot, qi)) return '';
+  if (row.halted) {
+    const need = haltFuelNeed(row);
+    return need > 0 ? CRAFTYBOT_COPY.haltedFuel(need) : 'Job Halted';
+  }
+  if (row.paused) return CRAFTYBOT_COPY.waitPaused;
+  const seq = row.seq || [];
+  const place = bot.where === 'pack' ? 'pack' : 'house';
+  const an = (cls, adj = '') => {
+    const m = metaOf(labelFor, String(cls).split('|')[0]);
+    if (!adj) return missingText(cls, 1, (c, n) => metaOf(labelFor, c, n));
+    return `${/^[aeiou]/i.test(adj) ? 'an' : 'a'} ${adj} ${m.single}`;
+  };
+  if (place === 'pack') {
+    const machine = seq.find((st) => st.type === 'fetch_machine' || st.type === 'use_machine');
+    if (machine) return CRAFTYBOT_COPY.waitMachinePack(an(machine.data.machine || machine.data.class_id));
+  }
+  const last = seq[seq.length - 1];
+  if ((Number(last?.data?.count) || 0) > 0) return '';
+  for (let i = 0; i < seq.length; i += 1) {
+    const st = seq[i];
+    if (st.type !== 'fetch_tool' && st.type !== 'fetch_machine') continue;
+    if ((Number(st.data.source_count) || 0) >= (Number(st.data.count) || 1)) continue;
+    if (st.data.full) return CRAFTYBOT_COPY.waitTool(an(st.data.class_id, 'full'), place);
+    // A tool's alternatives the source holds none of are one step each (sequenceStep): "a Grinder or ...".
+    const alts = [st.data.class_id];
+    while (st.type === 'fetch_tool' && seq[i + 1]?.type === 'fetch_tool' && !seq[i + 1].data.full
+      && !(Number(seq[i + 1].data.source_count) > 0) && seq[i + 1].data.tool_wear === st.data.tool_wear) {
+      i += 1;
+      alts.push(seq[i].data.class_id);
+    }
+    const cls = alts.join('|');
+    const worn = st.type === 'fetch_tool' && st.data.tool_wear > 0 && world
+      && cls.split('|').some((t) => world.count(t) > 0);
+    return CRAFTYBOT_COPY.waitTool(worn ? an(cls, 'working') : an(cls), place);
+  }
+  for (const [cls, n] of Object.entries(row.missing_ingredients || {})) {
+    if (!(n > 0)) continue;
+    const m = metaOf(labelFor, cls, n);
+    return CRAFTYBOT_COPY.waitIngredient(n, n === 1 ? m.single : m.plural, place);
+  }
+  return '';
+}
+
+/** Ours (call 5): the footer's crystal line while the bot has no crystal past the three it came with. */
+export function queueHint(bot) {
+  const n = int(bot.crystals);
+  if (n >= int(bot.slots, CRAFTYBOT.CRYSTAL_SLOTS) || n > CRAFTYBOT.START_CRYSTALS) return '';
+  return CRAFTYBOT_COPY.queueHint(queueSizeMax(bot));
+}
+
 /**
  * clientUpdate: jobs with done/total, status (txt), and each fetch/craft
  * component with its own status ('complete' | 'pending' | 'missing' |
  * 'halted' | 'active') and the "You are missing ..." line.
  */
-export function craftybotView(bot, labelFor = (cls, n) => cls) {
+export function craftybotView(bot, labelFor = (cls, n) => cls, world = null) {
   const jobs = bot.queue.map((row, qi) => {
     const st = queueIndexStatus(bot, qi);
     const need = haltFuelNeed(row);
+    // Call 2 (ours): a job that cannot go on says what it waits for and where the bot looks for it.
+    const waiting = st.scan === 'active' ? '' : jobWaiting(bot, qi, labelFor, world);
     let txt = 'Waiting';
     if (st.complete) txt = 'Complete';
     else if (st.halted) txt = need > 0 ? CRAFTYBOT_COPY.haltedFuel(need) : 'Job Halted';
     else if (st.scan === 'active') txt = `Crafting ${st.craftable}/${st.total}`;
+    else if (waiting) txt = waiting;
     else if (st.scan === 'scan_pending') txt = 'Pending';
     const missing = { ...(row.missing_ingredients || {}), ...(row.missing_tools || {}) };
     const components = [];
@@ -1995,14 +2133,18 @@ export function craftybotView(bot, labelFor = (cls, n) => cls) {
         status = 'missing';
         text = `You are missing ${missingText(key, missingCount, labelFor)}`;
       }
-      components.push({ type, item_classes: classes, counts, counts_missing: [missingCount], tool_class: tool, status, can_start: canStart, status_txt: text });
+      const crush = step.data.crush ? { crush: step.data.crush } : {};
+      components.push({ type, item_classes: classes, counts, counts_missing: [missingCount], tool_class: tool, status, can_start: canStart, status_txt: text, ...crush });
     });
+    const left = row.seq[row.seq.length - 1]?.data?.crush_left;
     return {
       item_class: row.item,
       done: st.done,
       total: st.total,
       craftable_count: st.craftable,
       fuel_need: need,
+      waiting,
+      ...(left && !st.complete ? { crush_left: left } : {}),
       status: {
         is_complete: st.complete,
         is_active: !st.complete && st.scan === 'active',
@@ -2024,6 +2166,7 @@ export function craftybotView(bot, labelFor = (cls, n) => cls) {
     crystal_hp: bot.crystalHp,
     fuel_count: bot.fuel,
     fuel_max: CRAFTYBOT.MAX_FUEL,
+    queue_hint: queueHint(bot),
   };
 }
 

@@ -25,7 +25,7 @@ import {
   encyclopediaSearchHref,
   isEncyclopediaKey,
 } from '../public/js/encyclopedia-links.js?v=dd527830';
-import { GIANTS } from '../public/js/shrines.js?v=e0d1ae93';
+import { GIANTS } from '../public/js/shrines.js?v=8e65046d';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=932286ac';
 import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=6a7438b1';
 import { MENU_ROWS } from '../public/js/ui/topbar.js?v=21ec3b14';

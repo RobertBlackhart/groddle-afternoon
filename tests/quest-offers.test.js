@@ -13,7 +13,7 @@ import {
   resetContentCatalogs,
   getQuestCatalog,
   getContentMeta,
-} from '../public/js/content-catalogs.js?v=4f5bc60e';
+} from '../public/js/content-catalogs.js?v=594d467a';
 import {
   createQuestState,
   assignQuest,
@@ -23,7 +23,7 @@ import {
   applyQuestRewards,
   questRewardSummary,
   listQuestLog,
-} from '../public/js/quests.js?v=6e6666bc';
+} from '../public/js/quests.js?v=3226cec6';
 import { builtInstanceQuests } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import {
   OFFER_INTERVAL_MS,
@@ -53,7 +53,7 @@ import {
   tickQuestTimers,
   restartTimedQuest,
   questTimerStatus,
-} from '../public/js/quest-offers.js?v=cb0088be';
+} from '../public/js/quest-offers.js?v=6a3aea80';
 import { XP_FOR_LEVEL } from '../public/js/progression.js?v=05ff0260';
 
 const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '../public/assets/content');
@@ -77,7 +77,7 @@ describe('rebuilt quest catalog', () => {
     const cat = getQuestCatalog();
     // G1245: plus our own quests (Tunes for Crabs, js/vine-radio.js withOursQuests; Back to Gentle
     // Island, js/newxp-replay.js withReplayQuest; Keep It Fresh, js/refrigerator.js withRefrigeratorQuest), not in quests.json.
-    assert.equal(Object.keys(cat).length, getContentMeta().counts.quests.output + 3);
+    assert.equal(Object.keys(cat).length, getContentMeta().counts.quests.output + 5);
     assert.equal(getContentMeta().counts.quests.output, 445);
     assert.equal(cat.vine_radio_crab_tunes?.ours, true);
     assert.equal(cat.newxp_back_to_gentle_island?.ours, true);
@@ -135,7 +135,7 @@ describe('classifyQuests', () => {
     // G1245: our own Tunes for Crabs, Back to Gentle Island, and Keep It Fresh (EZ Cooking II Refrigerator quest).
     const ours = ['vine_radio_crab_tunes', 'newxp_back_to_gentle_island', 'ezcooking_refrigerator'].length;
     assert.equal(c.solo.length, 129 + built + featureQuests - judgedOut + ours);
-    assert.equal(c.custom.length, 21); // + 4 Gentle Island tutorial quests (newxp-feature.js); ezcooking_1 is a room now
+    assert.equal(c.custom.length, 23); // + 2 Crafty Bot quests (crafty-bot-quests.js); + 4 Gentle Island tutorial quests (newxp-feature.js); ezcooking_1 is a room now
     assert.equal(c.excluded.length, 294 - (built - wasCustom) - featureQuests + judgedOut);
     assert.equal(c.byReason.job.length, 200);
     assert.equal(c.byReason.multiplayer.length, 11);
