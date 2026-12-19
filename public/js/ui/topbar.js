@@ -854,6 +854,38 @@ function installMenu(doc) {
   });
 }
 
+/**
+ * Report #1560: a hover tooltip waits for the pointer to really move. A pointerover only arms its
+ * control; the tooltip is scheduled by the next pointermove over that control that lands somewhere
+ * new. A full-window cover (the room and street change, #screen-transition) lifting from under a
+ * pointer at rest sends the browser's pointerover with no move, and the tooltip the player had
+ * dismissed with Escape came back by itself. Hiding (Escape, a press, leaving) disarms.
+ * PURE apart from the controls it holds.
+ */
+export function createHoverGate() {
+  let armed = null;
+  let lastX = NaN;
+  let lastY = NaN;
+  return {
+    /** Every pointermove anywhere: true when the pointer is somewhere it was not. */
+    moved(x, y) {
+      const moved = x !== lastX || y !== lastY;
+      lastX = x;
+      lastY = y;
+      return moved;
+    },
+    arm(el) { armed = el || null; },
+    disarm() { armed = null; },
+    armed: () => armed,
+    /** A move over `el`: the control to schedule now (and disarmed), or null. */
+    take(el, moved) {
+      if (!moved || !el || el !== armed) return null;
+      armed = null;
+      return el;
+    },
+  };
+}
+
 /** One tooltip for the bar: data-tip, data-sub and data-key (a "Shift K" key shows two caps); data-tip-icon puts a picture first (the study pill's skill). */
 function installTooltips(doc, scopes) {
   const tip = doc.createElement('div');
@@ -865,9 +897,11 @@ function installTooltips(doc, scopes) {
   let timer = 0;
   let current = null;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const gate = createHoverGate();
   const hide = () => {
     clearTimeout(timer);
     current = null;
+    gate.disarm();
     tip.hidden = true;
     tip.classList.remove('is-on');
   };
@@ -900,12 +934,19 @@ function installTooltips(doc, scopes) {
   // The mobile QA (2026-11-12): on a touch screen a tap's hover and focus left a tooltip standing
   // through later taps. A screen with no hover (a phone, a tablet) shows none.
   const noHover = () => Boolean(globalThis.matchMedia?.('(hover: none)').matches);
-  for (const scope of scopes) {
-    if (!scope) continue;
+  const live = scopes.filter(Boolean);
+  // #1560: the tooltip a pointerover armed shows on a real move over it (createHoverGate).
+  doc.addEventListener('pointermove', (e) => {
+    const moved = gate.moved(e.clientX, e.clientY);
+    if (e.pointerType === 'touch' || !gate.armed()) return;
+    const el = gate.take(e.target.closest?.('[data-tip]'), moved);
+    if (el && el !== current && live.some((scope) => scope.contains(el))) schedule(el);
+  }, true);
+  for (const scope of live) {
     scope.addEventListener('pointerover', (e) => {
       if (e.pointerType === 'touch' || noHover()) return;
       const el = e.target.closest?.('[data-tip]');
-      if (el && scope.contains(el) && el !== current && !el.closest('.hud-pop, .more-list, .player-menu, .vitals-menu')) schedule(el);
+      if (el && scope.contains(el) && el !== current && !el.closest('.hud-pop, .more-list, .player-menu, .vitals-menu')) gate.arm(el);
     });
     scope.addEventListener('pointerout', (e) => {
       const el = e.target.closest?.('[data-tip]');
@@ -923,6 +964,11 @@ function installTooltips(doc, scopes) {
   doc.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') hide();
   }, true);
+  // #1560: a room or street change (the full-window cover showing) takes any tooltip down.
+  const cover = doc.getElementById('screen-transition');
+  if (cover && globalThis.MutationObserver) {
+    new MutationObserver(() => { if (!cover.hidden) hide(); }).observe(cover, { attributes: true, attributeFilter: ['hidden', 'class'] });
+  }
   return { hide };
 }
 
