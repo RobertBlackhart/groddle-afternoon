@@ -322,6 +322,10 @@ describe('sound moments', () => {
       for (const m of text.matchAll(/return '([A-Z][A-Z0-9_]+)'/g)) used.add(m[1]);
       for (const m of text.matchAll(/(?:key|pet|water|dig|tend|plant|scrape|scoop|harvest): '([A-Z][A-Z0-9_]+)'/g)) used.add(m[1]);
     }
+    // `return '<KEY>'` also catches a feature returning another kind of upper-case id: #1529's
+    // item-finder-feature.js homeRoomKey returns the home rooms' place keys (street TSIDs), not sounds.
+    const NOT_SOUNDS = new Set(['RH_HOME_APT', 'RH_HOME_TREE']);
+    for (const key of NOT_SOUNDS) used.delete(key);
     assert.ok(used.size >= 60, `only ${used.size} keys wired`);
     for (const key of used) {
       assert.ok(catalog.keys[key], `${key} is played but not catalogued`);

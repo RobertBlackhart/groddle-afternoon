@@ -21,7 +21,7 @@ import { avatarBakeScaleFor, bakeLook, loadCatalog, prepareLook } from '../avata
 import { lookKey, resolveLook } from '../avatar-looks.js?v=22166034';
 import { withPatchHoodie } from '../patch-hoodie.js?v=e7d132ae';
 
-/** The solo save's look (js/save-store.js SAVE_KEYS.appearance; that module is too heavy to load here). */
+/** The solo save's look (js/save-store.js SAVE_KEYS.appearance; that module loads only when a walk reads it). */
 export const SOLO_LOOK_KEY = 'groddle.avatar.appearance.v1';
 /** The sheets a walk draws (walk-mode.js walkFrame). */
 export const WALK_SHEETS = Object.freeze(['base', 'jump', 'climb']);
@@ -54,15 +54,21 @@ export function pickWalkLook({ online = null, solo = null } = {}) {
   return fields ? { from: 'solo', fields, patchHoodie: false } : { from: 'default', fields: null, patchHoodie: false };
 }
 
-/** Reads the look to walk in: the route through `look` (the editor's api.look), else the solo store. Never writes. */
-export async function readWalkLook({ look = null, storage = globalThis.localStorage } = {}) {
+/**
+ * Reads the look to walk in: the route through `look` (the editor's api.look), else the solo store
+ * (js/save-store.js's browser store, loaded only then; `storage` is a test's stand-in). Never writes.
+ */
+export async function readWalkLook({ look = null, storage = null } = {}) {
   let online = null;
   if (typeof look === 'function') {
     try { online = await look(); } catch { online = null; }
   }
   let solo = null;
   if (!online || online.signedIn !== true) {
-    try { solo = storage?.getItem?.(SOLO_LOOK_KEY) ?? null; } catch { solo = null; }
+    try {
+      if (storage) solo = storage.getItem?.(SOLO_LOOK_KEY) ?? null;
+      else solo = (await import('../save-store.js')).createBrowserSaveStore().get('appearance') ?? null;
+    } catch { solo = null; }
   }
   return pickWalkLook({ online, solo });
 }

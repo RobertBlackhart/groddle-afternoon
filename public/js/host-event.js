@@ -9,6 +9,7 @@
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from './party-spaces.js?v=53d849e2';
+import { gainMetabolic } from './metabolics.js';
 
 export const HOST_EVENT_FEATURE_ID = 'host-event';
 export const EVENT_STAFF_TSID = 'GIEVENTSTAFF001';
@@ -668,19 +669,12 @@ export function consumeEventRefreshment(ev, row, idx, takenSet, pc = null) {
   let energyGain = 0;
   let moodGain = 0;
   if (pc && typeof pc === 'object') {
+    // G970: through the gain door (metabolics_add_*), capped at the tank like every other gain.
     if (ref.energy > 0 && Number.isFinite(Number(pc.energy))) {
-      const maxE = Math.max(1, Number(pc.energyMax) || 100);
-      const before = Number(pc.energy);
-      const after = Math.min(maxE, before + ref.energy);
-      pc.energy = after;
-      energyGain = Math.max(0, Math.round(after - before));
+      energyGain = Math.max(0, Math.round(gainMetabolic(pc, 'energy', ref.energy)));
     }
     if (ref.mood > 0 && Number.isFinite(Number(pc.mood))) {
-      const maxM = Math.max(1, Number(pc.moodMax) || 100);
-      const before = Number(pc.mood);
-      const after = Math.min(maxM, before + ref.mood);
-      pc.mood = after;
-      moodGain = Math.max(0, Math.round(after - before));
+      moodGain = Math.max(0, Math.round(gainMetabolic(pc, 'mood', ref.mood)));
     }
   }
   return {

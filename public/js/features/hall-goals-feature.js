@@ -37,6 +37,7 @@ import { mountNoteView, closeNoteView } from '../note-view.js?v=f3050ee1';
 import { SNAP_TEXT, appendSnapRichText } from '../snap-links.js?v=413ce5e8';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { greyWaitingVerbs } from '../street-objects.js?v=71232b57';
+import { answerWaitMs } from '../online-request.js';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=22ed396c';
 import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=9100fb3a';
@@ -128,9 +129,9 @@ let engineRef = null;
  * #1549: a seed verb sent (a tend as its bar ends, a plant, a harvest) and the server's answer not in
  * yet: { group, timer }. Its rows show greyed with the busy line until it lands (js/street-objects.js
  * greyWaitingVerbs, as #586 a street tree's), and an open menu is drawn again then (seedMenuAgain).
+ * R26: it waits as long as the server says an answer may take (js/online-request.js answerWaitMs).
  */
 let seedWait = null;
-const SEED_WAIT_MS = 10000;
 
 function isGroupLead(engine, groupId) {
   if (demo) return true;
@@ -465,7 +466,7 @@ function seedWaitFor(engine, group) {
   if (seedWait) clearTimeout(seedWait.timer);
   const timer = setTimeout(() => {
     if (seedWait?.timer === timer) seedWaitDone(engine);
-  }, SEED_WAIT_MS);
+  }, answerWaitMs(client));
   timer?.unref?.();
   seedWait = { group, timer };
 }
