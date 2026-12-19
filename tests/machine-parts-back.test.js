@@ -31,8 +31,8 @@ import { HOME_MACHINE_TEXT, buildAct, buildChoices, normalizeMachine, placedMach
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=4dd25da1';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=b85db126';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=9e850a5b';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=4740162e';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=6f4b523d';
 import { addItem, countItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

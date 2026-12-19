@@ -34,7 +34,7 @@ import {
 } from '../public/js/realtime-client.js?v=46492a8c';
 import { createMinnAccount } from '../public/js/minn-account.js?v=a3a00ab2';
 import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=8e9d31a3';
-import { FEATURES } from '../public/js/features/index.js?v=3ca90f97';
+import { FEATURES } from '../public/js/features/index.js?v=50cc0c21';
 import { mergeTowerRestores, setTowerProjects, towerProjectOn, towerProjectsOn } from '../public/js/apartment-tower-restore.js?v=f0ef2589';
 import { mergeUpkeep, setUpkeepRunning, upkeepRunning } from '../public/js/upkeep.js?v=c66a910b';
 

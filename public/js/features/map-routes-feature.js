@@ -100,6 +100,7 @@ import {
   graphKey,
   hopsText,
   legText,
+  cleanSavedRoutes,
   loadSavedRoutes,
   hubRouteDrawing,
   isRide,
@@ -120,14 +121,13 @@ import {
   routeStops,
   routeStopsLine,
   sameStreet,
-  saveSavedRoutes,
   setRouteStops,
   startCut,
   streetsOnlyAvoid,
   subwayRides,
   tsidAliases,
   upsertSavedRoute,
-} from '../map-routes.js?v=0f7de14c';
+} from '../map-routes.js?v=54b1ad25';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
 import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=ff2ae4b9';
 
@@ -138,6 +138,8 @@ const ONE_WAY_URL = 'assets/content/one-way-roads.json';
 const ROUTE_ENDS_URL = 'assets/content/map-route-ends.json';
 
 let state = createRouteState();
+/** The character's saved routes (#1459): they ride in this feature's save slice, so they follow the character online. */
+let savedRoutes = [];
 /**
  * R11 (G969): the street graph with this engine's closed roads (js/street-graph.js), null until it
  * loads: every route here goes round streets under construction without being told, and takes a
@@ -584,7 +586,14 @@ function moveStop(engine, fromIndex, toIndex) {
 }
 
 function getSavedRoutes(engine) {
-  return loadSavedRoutes({ validStreet: (t) => validKnownStreet(engine, t) });
+  return cleanSavedRoutes(savedRoutes, { validStreet: (t) => validKnownStreet(engine, t) });
+}
+
+/** Keep a new saved-route list in the character save. */
+function storeSavedRoutes(engine, list) {
+  savedRoutes = cleanSavedRoutes(list);
+  engine.save?.();
+  return savedRoutes.map((r) => ({ ...r, stops: [...r.stops] }));
 }
 
 function saveCurrentOrGivenRoute(engine, opts = {}) {
@@ -596,7 +605,7 @@ function saveCurrentOrGivenRoute(engine, opts = {}) {
     { validStreet: (t) => validKnownStreet(engine, t) },
   );
   if (!res.ok) return res;
-  const saved = saveSavedRoutes(res.routes);
+  const saved = storeSavedRoutes(engine, res.routes);
   if (state.route && !opts.stops && res.route?.name) {
     state = { ...state, route: { ...state.route, routeName: res.route.name } };
     engine.save?.();
@@ -616,7 +625,7 @@ function deleteSavedById(engine, id) {
   const list = getSavedRoutes(engine);
   const res = deleteSavedRoute(list, id);
   if (!res.deleted) return res;
-  const saved = saveSavedRoutes(res.routes);
+  const saved = storeSavedRoutes(engine, res.routes);
   redrawOpenMap(engine);
   return { ...res, routes: saved };
 }
@@ -2804,12 +2813,15 @@ export const mapRoutesFeature = {
 
   save() {
     // #1190: Routes goes with the route (js/route-pref.js), written only when it is Streets only.
-    return routePref.get() === ROUTE_PREF_STREETS ? { ...state, prefer: ROUTE_PREF_STREETS } : state;
+    const base = routePref.get() === ROUTE_PREF_STREETS ? { ...state, prefer: ROUTE_PREF_STREETS } : state;
+    return { ...base, saved: savedRoutes.map((r) => ({ ...r, stops: [...r.stops] })) };
   },
 
   restore(slice) {
     routePref.load(parseRoutePref(slice?.prefer));
     state = normalizeRouteState(slice || {});
+    // A save from before routes were saved with the character takes the list this browser kept (v0.115.0).
+    savedRoutes = Array.isArray(slice?.saved) ? cleanSavedRoutes(slice.saved) : loadSavedRoutes();
   },
 
   /**
@@ -2980,6 +2992,7 @@ export const mapRoutesFeature = {
   },
   _reset() {
     state = createRouteState();
+    savedRoutes = [];
     walk = null;
     clearHighlight();
     gps = null;

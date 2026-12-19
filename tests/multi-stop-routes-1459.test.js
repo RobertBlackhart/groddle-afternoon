@@ -40,8 +40,8 @@ import {
   saveSavedRoutes,
   setRouteStops,
   upsertSavedRoute,
-} from '../public/js/map-routes.js?v=0f7de14c';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=32bee083';
+} from '../public/js/map-routes.js?v=54b1ad25';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=0ec69b37';
 import { finderFeature } from '../public/js/features/finder-feature.js?v=5855e130';
 import { FINDER_TEXT } from '../public/js/finder.js?v=0e406ed8';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
@@ -515,6 +515,56 @@ describe('mapRoutesFeature + Resource Finder integration', () => {
     const del = engine.query('mapRoute', 'deleteSaved', { id: saved.route.id }, engine);
     assert.equal(del.deleted, true);
     assert.equal(engine.query('mapRoute', 'savedList', null, engine).length, 0);
+  });
+
+  it('keeps saved routes in the character save, not the browser, and adopts a v0.115.0 browser list once', () => {
+    enter(OTTERLANE);
+    let saves = 0;
+    const prevSave = engine.save;
+    engine.save = () => { saves += 1; };
+    storage.map.clear();
+    mapRoutesFeature.restore({});
+    engine.query('mapRoute', 'addStop', { to: EGLESGOWN }, engine);
+    engine.query('mapRoute', 'addStop', { to: GRANGE }, engine);
+    saves = 0;
+    const saved = engine.query('mapRoute', 'saveRoute', { name: 'Morning loop' }, engine);
+    assert.equal(saved.ok, true);
+    assert.ok(saves >= 1, 'saving a route asks for a character save');
+    assert.equal(storage.map.has(SAVED_ROUTES_KEY), false, 'nothing written to the browser');
+
+    // The slice carries the list, and a restore on another device brings it back.
+    const slice = JSON.parse(JSON.stringify(mapRoutesFeature.save()));
+    assert.deepEqual(slice.saved.map((r) => r.name), ['Morning loop']);
+    assert.deepEqual(slice.saved[0].stops, [EGLESGOWN, GRANGE]);
+    mapRoutesFeature.restore({});
+    assert.equal(engine.query('mapRoute', 'savedList', null, engine).length, 0);
+    mapRoutesFeature.restore(slice);
+    assert.deepEqual(engine.query('mapRoute', 'savedList', null, engine).map((r) => r.name), ['Morning loop']);
+
+    // Deleting writes the save too.
+    saves = 0;
+    engine.query('mapRoute', 'deleteSaved', { id: saved.route.id }, engine);
+    assert.ok(saves >= 1);
+    assert.deepEqual(mapRoutesFeature.save().saved, []);
+
+    // A save from before this change (no saved key) takes the browser's v0.115.0 list...
+    storage.setItem(SAVED_ROUTES_KEY, JSON.stringify([{ id: 'rt_old', name: 'Old list', stops: [ESTEVAN] }]));
+    mapRoutesFeature.restore({ route: null });
+    assert.deepEqual(engine.query('mapRoute', 'savedList', null, engine).map((r) => r.name), ['Old list']);
+    assert.deepEqual(mapRoutesFeature.save().saved.map((r) => r.id), ['rt_old']);
+    // ...but a save that already has its own list (even an empty one) keeps it.
+    mapRoutesFeature.restore({ saved: [] });
+    assert.equal(engine.query('mapRoute', 'savedList', null, engine).length, 0);
+
+    // The list stays capped and clean when a save is edited by hand.
+    const many = Array.from({ length: 30 }, (_, i) => ({ id: `rt_${i}`, name: `R${i}`, stops: [EGLESGOWN] }));
+    mapRoutesFeature.restore({ saved: [...many, { id: 'bad', name: 'x', stops: 'nope' }] });
+    assert.equal(mapRoutesFeature.save().saved.length, SAVED_ROUTES_MAX);
+
+    mapRoutesFeature.restore({});
+    storage.map.clear();
+    engine.query('mapRoute', 'clear', {}, engine);
+    engine.save = prevSave;
   });
 
   it('wires Add Stop to Route in game.js Map street menu and keeps all player-facing copy dash-free', () => {

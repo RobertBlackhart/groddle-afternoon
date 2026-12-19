@@ -115,7 +115,7 @@ import {
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=18c80e16';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=9e850a5b';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=6f4b523d';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=add93706';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';

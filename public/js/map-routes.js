@@ -139,9 +139,12 @@ export const ROUTE_TEXT = Object.freeze({
 
 /** Maximum ordered street stops in a single route queue (#1459). */
 export const ROUTE_MAX_STOPS = 8;
-/** Maximum locally saved routes persisted per player. */
+/** Maximum saved routes a character keeps (in the character save since 2026-12-19). */
 export const SAVED_ROUTES_MAX = 20;
-/** localStorage key for saved routes. */
+/**
+ * localStorage key for saved routes from v0.115.0, when they were kept per browser. Read only when a
+ * character save has no saved-route list yet, so it takes this browser's list (mapRoutesFeature.restore).
+ */
 export const SAVED_ROUTES_KEY = 'groddle_saved_routes_v1';
 /** Compact share code prefix and version. */
 export const ROUTE_SHARE_PREFIX = 'groddle-route:';
@@ -1488,22 +1491,25 @@ export function normalizeSavedRoute(entry, { validStreet = null } = {}) {
   return { id, name, stops, createdAt, updatedAt };
 }
 
+/** A clean saved-route list: normalized rows, unique ids, at most SAVED_ROUTES_MAX. */
+export function cleanSavedRoutes(list, { validStreet = null } = {}) {
+  const out = [];
+  const seen = new Set();
+  for (const row of Array.isArray(list) ? list : []) {
+    const norm = normalizeSavedRoute(row, { validStreet });
+    if (!norm || seen.has(norm.id)) continue;
+    seen.add(norm.id);
+    out.push(norm);
+    if (out.length >= SAVED_ROUTES_MAX) break;
+  }
+  return out;
+}
+
 export function loadSavedRoutes({ storage = globalThis.localStorage, validStreet = null } = {}) {
   try {
     const raw = storage?.getItem?.(SAVED_ROUTES_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    const out = [];
-    const seen = new Set();
-    for (const row of parsed) {
-      const norm = normalizeSavedRoute(row, { validStreet });
-      if (!norm || seen.has(norm.id)) continue;
-      seen.add(norm.id);
-      out.push(norm);
-      if (out.length >= SAVED_ROUTES_MAX) break;
-    }
-    return out;
+    return cleanSavedRoutes(JSON.parse(raw), { validStreet });
   } catch {
     return [];
   }
