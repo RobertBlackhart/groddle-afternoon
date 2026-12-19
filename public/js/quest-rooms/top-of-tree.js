@@ -118,7 +118,7 @@ const BARK_MID = 0x49320e;
  * flare and a flat grey contact ellipse (research/wayback/raw/snaps/top_of_tree/
  * PIF3L2MLDT53HEF_52894-423c3abebb_o.png shows these roots and the piece's own soft shadow).
  * The archived street GA53SMVHGD13MA5 sets it at stage scale under an 88-wide tree_stack_trunk,
- * in front of it; ours is TRUNK_W wide, so it is drawn at TRUNK_W / 88 of stage size. Its trunk
+ * in front of it; this room's trunk is TRUNK_W wide, so it is drawn at TRUNK_W / 88 of stage size. Its trunk
  * column (file columns 168-331 at the top) is centred on the trunk (`ax`), and the root tips
  * (file row ~795 of 820) touch the walking line.
  */

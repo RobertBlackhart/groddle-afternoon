@@ -370,6 +370,9 @@ function drawRainbow(PIXI, kit) {
  */
 export const EXIT_DOOR = Object.freeze({ name: 'door_asset_striped_01a_newxpblack', scale: 0.42, ax: 128 / 260, h: Math.round(327 * 0.42) });
 
+/** The EXIT plank's lift: desaturated, then brightened this much to the Snaps' mid grey (the wood itself is dark). */
+export const PLANK_BRIGHTNESS = 1.35;
+
 function drawDoor(PIXI, kit, x, y) {
   const c = new PIXI.Container();
   const door = kit.deco(PIXI, EXIT_DOOR.name, x, y + 2, { ax: EXIT_DOOR.ax, scale: EXIT_DOOR.scale });
@@ -381,7 +384,15 @@ function drawDoor(PIXI, kit, x, y) {
   }
   c.addChild(door);
   const signY = y - EXIT_DOOR.h - 14;
-  c.addChild(kit.deco(PIXI, 'firebog_sign_blank_plank', x, signY, { ay: 0.5, scale: 0.24, rotation: -0.08, tint: 0x4a474e }));
+  // Radiant Glare's Snaps (PHVSGKDV7SA2FK8_98906) show this plank mid grey, lighter than Walk Toward the Light's dark one.
+  const plank = kit.deco(PIXI, 'firebog_sign_blank_plank', x, signY, { ay: 0.5, scale: 0.24, rotation: -0.08 });
+  if (PIXI.ColorMatrixFilter) {
+    const grey = new PIXI.ColorMatrixFilter();
+    grey.desaturate();
+    grey.brightness(PLANK_BRIGHTNESS, true);
+    plank.filters = [grey];
+  }
+  c.addChild(plank);
   const exitText = kit.label(PIXI, 'EXIT', x, signY - 1, { size: 15, fill: 0xf4f1ea, stroke: { color: 0x1d1b22, width: 2 }, weight: '800' });
   exitText.rotation = -0.08;
   c.addChild(exitText);

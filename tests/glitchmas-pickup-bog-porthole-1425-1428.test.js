@@ -56,7 +56,7 @@ const { setBogApartment } = await import('../public/js/apartment.js?v=35d79a6a')
 const { homesFeature, apartmentGiveBack, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=bfa1f700');
 const { glitchmasKeepsakeFeature, packStringPlan } = await import('../public/js/features/glitchmas-keepsake-feature.js?v=fae357be');
 const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=581767e4');
-const { potionsFeature } = await import('../public/js/features/potions-feature.js?v=7617c842');
+const { potionsFeature } = await import('../public/js/features/potions-feature.js?v=e0f8d3a9');
 const mb = await import('../public/js/features/moving-box-feature.js?v=fe5a4d85');
 const { createDroppedItemState } = await import('../public/js/world-items.js?v=65485fd7');
 

@@ -10,8 +10,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as tree from '../public/js/quest-rooms/top-of-tree.js';
-import * as glare from '../public/js/quest-rooms/radiant-glare.js';
+import * as tree from '../public/js/quest-rooms/top-of-tree.js?v=fd372114';
+import * as glare from '../public/js/quest-rooms/radiant-glare.js?v=facf1199';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(root, 'public/js/quest-rooms', f), 'utf8');
@@ -39,10 +39,14 @@ test('Radiant Glare: the EXIT is the striped door under the grey plank, not the 
   // The plank and its lettering match light-perspective.js's.
   const plank = "'firebog_sign_blank_plank'";
   assert.ok(src.includes(plank) && lp.includes(plank));
-  for (const bit of ['scale: 0.24, rotation: -0.08, tint: 0x4a474e', "{ size: 15, fill: 0xf4f1ea, stroke: { color: 0x1d1b22, width: 2 }, weight: '800' }"]) {
+  for (const bit of ['scale: 0.24, rotation: -0.08', "{ size: 15, fill: 0xf4f1ea, stroke: { color: 0x1d1b22, width: 2 }, weight: '800' }"]) {
     assert.ok(src.includes(bit), bit);
     assert.ok(lp.includes(bit), bit);
   }
+  // Radiant Glare's Snaps show the plank mid grey (Walk Toward the Light's are dark): desaturated and lifted, no dark tint.
+  assert.ok(glare.PLANK_BRIGHTNESS > 1);
+  assert.match(src, /grey\.brightness\(PLANK_BRIGHTNESS, true\)/);
+  assert.doesNotMatch(src, /'firebog_sign_blank_plank'[^\n]*tint: 0x4a474e/);
   // The click box is unchanged.
   assert.match(src, /doorHit\.rect\(-40, -116, 80, 116\)/);
 });
