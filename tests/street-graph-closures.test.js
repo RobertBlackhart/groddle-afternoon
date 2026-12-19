@@ -117,7 +117,9 @@ describe('R11: game code walks streets only through the street graph', () => {
       ['js/street-jobs.js', /deque/],
       ['js/street-jobs-solo.js', /queue/],
       ['js/quest-instance.js', /queue/],
-      ['js/map-routes.js', /function bfs\(|queue/],
+      // The old walk's own `queue` variable (queue = [...], queue.push, queue[i]), not the Map's
+      // multi-stop route queue (#1459: ROUTE_TEXT.queueFull, code 'queue-full'), which walks nothing.
+      ['js/map-routes.js', /function bfs\(|\bqueue\s*[=.[]/],
     ];
     for (const [rel, re] of gone) assert.doesNotMatch(SOURCES.find(([r]) => r === rel)[1], re, rel);
   });

@@ -1567,6 +1567,7 @@ export const SPRITE_FEET = Object.freeze({
   "assets/sprites/icons/furniture_largetabledeco.webp": [48,40,24,39],
   "assets/sprites/icons/furniture_largewalldeco.webp": [32,48,16,47],
   "assets/sprites/icons/furniture_largewindow.webp": [38,48,19,46],
+  "assets/sprites/icons/furniture_light_switch.webp": [40,40,20,37],
   "assets/sprites/icons/furniture_loveseat.webp": [48,26,24,25],
   "assets/sprites/icons/furniture_painting.webp": [33,48,16.5,44],
   "assets/sprites/icons/furniture_roomdeco.webp": [34,48,17,47],
