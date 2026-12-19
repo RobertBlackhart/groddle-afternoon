@@ -315,69 +315,167 @@ export function mazeQuoins() {
 /* Drawing                                                              */
 /* ------------------------------------------------------------------ */
 
-const TEAL = 0x0d5560;
-const TEAL_DEEP = 0x083d46;
-const CYAN = 0x2ff3ff;
-const LAB = 0xd8d8d2;
-const LAB_DARK = 0xb9bab3;
+/*
+ * The look follows the two players' Snaps of the room (research/wayback/raw/snaps/btc_room_3/
+ * PHF624MH10D2RFE_135683-13b9ab5f5b_o.png and PUVDK6773BJ2RF3_146335-6ccdeaf091_o.png): thick glowing
+ * cyan maze bars in a deep teal shaft, each shaft wall a dark gold-trimmed frame with a strip of lit
+ * dashes, ledges as solid slabs (grey top face, gold-trimmed front with white dashes), a dark rock band
+ * under the floor, a rocky ceiling with lights, and pale walls with light circuit lines and rivets.
+ * Glitch's own lab art is lost (no location, no bundle), so it stays drawn here as vectors.
+ * Austin 2026-12-19, Explainer dec-19-rooms-vs-glitch call 6. Drawing only: every walk line, ledge,
+ * barrier, button and the maze's logic above are unchanged.
+ */
+const CYAN = 0x2ff3ff; // the wall screens' glyphs
+const BAR = 0x14ecff; // the maze bars
+const BAR_CORE = 0xb4fcff;
+const TEAL_TOP = 0x0f6a75;
+const TEAL_BOT = 0x04252c;
+const LAB = 0xd9d6cd;
+const LAB_SEAM = 0xbab7ad;
+const LAB_LIGHT = 0xf4f2ec;
+const GOLD = 0xc9a53a;
+const FRAME = 0x363531;
+const DASH = 0xf0fcff;
+const SLAB_TOP = 0xaaa79c;
+const SLAB_BACK = 0xc6c3b7;
+const ROCK = 0x1b1916;
+const FRAME_W = 24; // a shaft frame's thickness
 
-function hazardStrip(g, x1, x2, y, h = 14) {
-  g.rect(x1, y, x2 - x1, h).fill(0x3d3a30);
-  g.rect(x1, y, x2 - x1, 3);
-  g.rect(x1, y + h - 3, x2 - x1, 3);
-  g.fill(0xd8b23c);
-  for (let x = x1 + 10; x < x2 - 16; x += 30) g.roundRect(x, y + 5, 16, 4, 2);
-  g.fill({ color: 0xf4fbff, alpha: 0.95 });
+/** PURE: a small seeded random so the lab looks the same on every visit. */
+function seeded(seed) {
+  let s = (seed >>> 0) || 1;
+  return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
 }
 
-function glowLine(g, x1, y1, x2, y2) {
-  g.moveTo(x1, y1);
-  g.lineTo(x2, y2);
-  g.stroke({ width: 12, color: CYAN, alpha: 0.12 });
-  g.moveTo(x1, y1);
-  g.lineTo(x2, y2);
-  g.stroke({ width: 6, color: CYAN, alpha: 0.35 });
-  g.moveTo(x1, y1);
-  g.lineTo(x2, y2);
-  g.stroke({ width: 3, color: 0xc9fdff, alpha: 1 });
+/** PURE: a colour between a and b. */
+function mix(a, b, t) {
+  const ch = (sh) => Math.round(((a >> sh) & 255) * (1 - t) + ((b >> sh) & 255) * t);
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 }
 
-function lightLedge(g, x1, x2, y) {
-  g.roundRect(x1 + 3, y + 5, x2 - x1, 14, 5).fill({ color: 0x8f8a78, alpha: 0.35 });
-  g.roundRect(x1, y, x2 - x1, 14, 5).fill(0xa9a594);
-  g.rect(x1 + 3, y, x2 - x1 - 6, 4).fill(0xd3cfbd);
-  for (let x = x1 + 10; x < x2 - 14; x += 24) g.roundRect(x, y + 6, 12, 4, 2);
-  g.fill({ color: 0xffffff, alpha: 0.95 });
+/** Lit dashes along a strip: a soft glow, then the white dash. */
+function dashes(g, x1, y1, x2, y2, { len = 22, gap = 40, thick = 8 } = {}) {
+  const vertical = x2 - x1 < y2 - y1;
+  const span = vertical ? y2 - y1 : x2 - x1;
+  const n = Math.max(1, Math.floor((span - 8) / gap));
+  const step = span / n;
+  const at = (i) => (vertical ? y1 : x1) + step * (i + 0.5);
+  const mid = vertical ? (x1 + x2) / 2 : (y1 + y2) / 2;
+  for (const [grow, fill] of [[10, { color: 0x7fe8ff, alpha: 0.14 }], [5, { color: 0x9ff0ff, alpha: 0.3 }], [0, DASH]]) {
+    const l = len + grow;
+    const t = thick + grow;
+    for (let i = 0; i < n; i++) {
+      if (vertical) g.roundRect(mid - t / 2, at(i) - l / 2, t, l, t / 2);
+      else g.roundRect(at(i) - l / 2, mid - t / 2, l, t, t / 2);
+    }
+    g.fill(fill);
+  }
 }
 
-/** Redraw one tile: teal shaft, cyan walls and floor, lit steps. */
+/** A dark frame strip with gold trim on its long edges and a row of lit dashes. */
+function frameStrip(g, x1, y1, x2, y2, dash) {
+  const vertical = x2 - x1 < y2 - y1;
+  g.rect(x1, y1, x2 - x1, y2 - y1).fill(FRAME);
+  if (vertical) {
+    g.rect(x1, y1, 3, y2 - y1);
+    g.rect(x2 - 3, y1, 3, y2 - y1);
+  } else {
+    g.rect(x1, y1, x2 - x1, 3);
+    g.rect(x1, y2 - 3, x2 - x1, 3);
+  }
+  g.fill(GOLD);
+  dashes(g, x1, y1, x2, y2, dash);
+}
+
+/** Yellow and black hazard stripes. */
+function hazardBand(g, x1, x2, y, h) {
+  g.rect(x1, y, x2 - x1, h).fill(0x3b372c);
+  for (let x = x1; x < x2; x += 14) {
+    const a = Math.min(x + 7, x2);
+    g.poly([x, y + h, a, y + h, Math.min(a + h, x2), y, Math.min(x + h, x2), y]);
+  }
+  g.fill(0xd9b43c);
+}
+
+/** A ledge: a solid slab, its grey top face seen from above and its gold-trimmed front lit with dashes. */
+function slab(g, x1, x2, y, { face = 12, front = 20, hazard = false, shadow = true } = {}) {
+  if (shadow) g.rect(x1 + 6, y + front + 2, x2 - x1 - 6, 8).fill({ color: 0x000000, alpha: 0.14 });
+  g.poly([x1 + 7, y - face, x2 - 7, y - face, x2, y + 2, x1, y + 2]).fill(SLAB_TOP);
+  g.poly([x1 + 7, y - face, x2 - 7, y - face, x2 - 6, y - face + 3, x1 + 6, y - face + 3]).fill(SLAB_BACK);
+  if (hazard) hazardBand(g, x1 + 1, x2 - 1, y - 3, 5);
+  frameStrip(g, x1, y + 2, x2, y + 2 + front, { len: 18, gap: 30, thick: 6 });
+}
+
+/** One thick glowing cyan maze bar. */
+function cyanBar(g, x1, y1, x2, y2, w = 14) {
+  for (const [ww, color, alpha] of [[w + 26, BAR, 0.08], [w + 12, BAR, 0.2], [w, BAR, 1], [Math.max(3, w * 0.36), BAR_CORE, 0.9]]) {
+    g.moveTo(x1, y1);
+    g.lineTo(x2, y2);
+    g.stroke({ width: ww, color, alpha });
+  }
+}
+
+/** The shaft's deep teal, lighter at the top of the column and darkest by the floor. */
+function shaftFill(g, r) {
+  for (let y = r.yTop; y < r.yBot; y += 10) {
+    const t = Math.min(1, Math.max(0, (y - TOP) / (FLOOR - TOP)));
+    g.rect(r.x1, y, TILE_W, Math.min(10, r.yBot - y)).fill(mix(TEAL_TOP, TEAL_BOT, t * t * 0.4 + t * 0.6));
+  }
+}
+
+/** Faint smoky tendrils and a hairline crack behind the glass, as in the Snaps (not bands). */
+function shaftSmoke(g, t, r) {
+  const rand = seeded(97 + t.c * 13 + t.r * 7);
+  for (let i = 0; i < 5; i++) {
+    const x = r.x1 + 40 + rand() * (TILE_W - 80);
+    const y = r.yTop + 40 + rand() * (ROW_H - 80);
+    const s = 90 + rand() * 90;
+    const a = rand() * Math.PI * 2;
+    g.moveTo(x, y);
+    g.bezierCurveTo(x + Math.cos(a) * s, y + Math.sin(a) * s, x + Math.cos(a + 1.6) * s, y + Math.sin(a + 1.6) * s, x + Math.cos(a + 0.8) * s * 0.9, y + Math.sin(a + 0.8) * s * 0.9);
+  }
+  g.stroke({ width: 4, color: 0x3fb2bd, alpha: 0.08 });
+  const cx = r.x1 + 80 + rand() * (TILE_W - 160);
+  let y = r.yTop + 10 + rand() * 40;
+  g.moveTo(cx, y);
+  for (let k = 0, x = cx; k < 4; k++) {
+    x += (rand() - 0.5) * 24;
+    y += 14 + rand() * 16;
+    g.lineTo(x, y);
+  }
+  g.stroke({ width: 2, color: 0x021417, alpha: 0.55 });
+}
+
+/** Redraw one tile: teal shaft, frames and thick cyan bars on its closed sides, the slab steps. */
 function drawTile(g, t, open, flash = 0) {
   const r = tileRect(t);
   g.clear();
-  g.rect(r.x1, r.yTop, TILE_W, ROW_H).fill(TEAL_DEEP);
-  g.rect(r.x1 + 6, r.yTop + 6, TILE_W - 12, ROW_H - 12).fill({ color: TEAL, alpha: 0.9 });
-  // Smoky swirls behind the glass.
-  for (let i = 0; i < 3; i++) {
-    const y = r.yTop + 60 + i * 80;
-    g.moveTo(r.x1 + 20, y);
-    g.bezierCurveTo(r.x1 + 120, y - 50, r.x1 + 220, y + 50, r.x2 - 20, y - 10);
-  }
-  g.stroke({ width: 10, color: 0x2a8c95, alpha: 0.18 });
+  shaftFill(g, r);
+  shaftSmoke(g, t, r);
   if (flash > 0) {
     g.rect(r.x1, r.yTop, TILE_W, ROW_H).fill({ color: 0xbffaff, alpha: 0.35 * flash });
   }
-  if (!open.has('L')) glowLine(g, r.x1 + 4, r.yTop + 4, r.x1 + 4, r.yBot - 4);
-  if (!open.has('R')) glowLine(g, r.x2 - 4, r.yTop + 4, r.x2 - 4, r.yBot - 4);
+  // A closed side is the shaft's frame with a cyan bar along it; an open side is a gap into the lab.
+  if (!open.has('L')) {
+    frameStrip(g, r.x1 - FRAME_W + 2, r.yTop, r.x1 + 2, r.yBot);
+    cyanBar(g, r.x1 + 9, r.yTop + 7, r.x1 + 9, r.yBot - 7);
+  }
+  if (!open.has('R')) {
+    frameStrip(g, r.x2 - 2, r.yTop, r.x2 + FRAME_W - 2, r.yBot);
+    cyanBar(g, r.x2 - 9, r.yTop + 7, r.x2 - 9, r.yBot - 7);
+  }
   if (t.r === 0) {
     if (open.has('D')) {
-      glowLine(g, r.x1, r.yBot, r.cx + HOLE.dx1, r.yBot);
-      glowLine(g, r.cx + HOLE.dx2, r.yBot, r.x2, r.yBot);
-    } else glowLine(g, r.x1, r.yBot, r.x2, r.yBot);
-    if (!open.has('U')) glowLine(g, r.x1 + 4, r.yTop + 4, r.x2 - 4, r.yTop + 4);
+      cyanBar(g, r.x1, r.yBot + 4, r.cx + HOLE.dx1, r.yBot + 4);
+      cyanBar(g, r.cx + HOLE.dx2, r.yBot + 4, r.x2, r.yBot + 4);
+    } else cyanBar(g, r.x1, r.yBot + 4, r.x2, r.yBot + 4);
+    if (!open.has('U')) cyanBar(g, r.x1 + 7, r.yTop + 8, r.x2 - 7, r.yTop + 8);
+  } else {
+    // The lower row's floor is always solid.
+    cyanBar(g, r.x1 + 7, r.yBot - 8, r.x2 - 7, r.yBot - 8);
   }
-  // Interior maze strokes that echo the piece (purely decorative, kept off the walking lines).
   if (open.has('U')) {
-    for (const s of STEPS) lightLedge(g, r.cx + s.dx1, r.cx + s.dx2, r.yBot - s.rise);
+    for (const s of STEPS) slab(g, r.cx + s.dx1, r.cx + s.dx2, r.yBot - s.rise);
   }
 }
 
@@ -411,37 +509,101 @@ function drawLadder(g, x, yTop, yBot) {
   g.stroke({ width: 5, color: 0x8d9296, alpha: 1 });
 }
 
+/** Light circuit lines on a pale wall: double strokes with 45 degree bends and a rivet at each bend. */
+function circuits(g, x1, x2, yTop, yBot, seed) {
+  const rand = seeded(seed);
+  const rivets = [];
+  const lines = [];
+  const n = Math.max(1, Math.round((x2 - x1) / 170));
+  for (let i = 0; i < n; i++) {
+    let x = x1 + ((i + 0.3 + rand() * 0.4) * (x2 - x1)) / n;
+    let y = yTop + 20 + rand() * 60;
+    const pts = [[x, y]];
+    while (y < yBot - 40) {
+      y = Math.min(yBot - 20, y + 60 + rand() * 120);
+      pts.push([x, y]);
+      if (y >= yBot - 40) break;
+      const d = (rand() < 0.5 ? -1 : 1) * (24 + rand() * 30);
+      const nx = Math.min(x2 - 12, Math.max(x1 + 12, x + d));
+      y += Math.abs(nx - x);
+      x = nx;
+      pts.push([x, y]);
+      rivets.push([x, y]);
+    }
+    lines.push(pts);
+  }
+  for (const [dx, color, width] of [[2, LAB_SEAM, 2], [0, LAB_LIGHT, 3]]) {
+    for (const pts of lines) {
+      g.moveTo(pts[0][0] + dx, pts[0][1]);
+      for (const [px, py] of pts.slice(1)) g.lineTo(px + dx, py);
+    }
+    g.stroke({ width, color, alpha: 0.95 });
+  }
+  for (const [x, y] of rivets) {
+    g.circle(x + 9, y + 2, 4).fill(0xcfccc3).stroke({ width: 1.5, color: 0xa29f95, alpha: 1 });
+  }
+}
+
+/** Rough shapes for rock: a jittered ring of points. */
+function rockShape(g, rand, cx, cy, rx, ry) {
+  const pts = [];
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * Math.PI * 2 + rand() * 0.4;
+    const f = 0.75 + rand() * 0.25;
+    pts.push(cx + Math.cos(a) * rx * f, cy + Math.sin(a) * ry * f);
+  }
+  g.poly(pts);
+}
+
 function drawLab(g) {
-  // Wall: pale panels, seams and a few rivets.
+  // Pale wall panels with seams.
   g.rect(-400, TOP - 260, W + 800, FLOOR - TOP + 360).fill(LAB);
   for (let x = 0; x < W; x += 200) {
-    g.moveTo(x, TOP);
-    g.lineTo(x, FLOOR);
+    g.rect(x, TOP, 2, FLOOR - TOP).fill({ color: LAB_SEAM, alpha: 0.7 });
+    g.rect(x + 2, TOP, 2, FLOOR - TOP).fill({ color: LAB_LIGHT, alpha: 0.8 });
   }
-  g.stroke({ width: 2, color: LAB_DARK, alpha: 0.8 });
-  // Ceiling band.
-  g.rect(0, TOP - 260, W, 250).fill(0x9c9d97);
-  hazardStrip(g, 0, W, TOP - 14);
-  // Floor.
-  g.rect(-400, FLOOR, W + 800, H - FLOOR + 400).fill(0x6f6d63);
-  hazardStrip(g, 0, W, FLOOR);
+  // Light circuit lines with rivets on the walls between the shafts, and in the reward room.
+  circuits(g, 0, START_W - 20, TOP + 40, FLOOR - 30, 11);
+  for (let c = 0; c < COLS; c++) circuits(g, greyX(c) + 70, greyX(c) + 90, TOP + 30, FLOOR - 30, 23 + c);
+  circuits(g, END_X1 + 30, W - 20, TOP + 30, LINE - 40, 41);
+  // The rocky ceiling, its pale lip and the lights under it.
+  const rr = seeded(5);
+  g.rect(-400, TOP - 400, W + 800, 360).fill(0x8f8b81);
+  for (let x = -380; x < W + 400; x += 34 + rr() * 30) {
+    const y = TOP - 300 + rr() * 250;
+    rockShape(g, rr, x, y, 10 + rr() * 16, 6 + rr() * 9);
+  }
+  g.fill(0x77746b);
+  for (let x = -380; x < W + 400; x += 60 + rr() * 50) rockShape(g, rr, x, TOP - 200 + rr() * 140, 6 + rr() * 8, 3 + rr() * 4);
+  g.fill({ color: 0xaeaa9f, alpha: 0.9 });
+  const lip = [-400, TOP - 40];
+  for (let x = -400; x <= W + 400; x += 30) lip.push(x, TOP - 46 + rr() * 9);
+  lip.push(W + 400, TOP - 40, W + 400, TOP, -400, TOP);
+  g.poly(lip).fill(0xe8e5dc);
+  g.rect(-400, TOP - 4, W + 800, 6).fill({ color: 0xbdbab0, alpha: 0.7 });
+  const lights = [120, 300];
+  for (let c = 0; c < COLS; c++) lights.push(greyX(c) + 100);
+  for (const x of lights) {
+    g.ellipse(x, TOP + 6, 70, 22).fill({ color: 0xffffff, alpha: 0.18 });
+    g.ellipse(x, TOP - 2, 34, 8).fill(0xffffff).stroke({ width: 2, color: 0xa9d9e6, alpha: 0.9 });
+  }
   // The start pillar.
-  g.rect(70, TOP, 90, FLOOR - TOP).fill(0xeee9dc);
+  g.rect(70, TOP, 90, FLOOR - TOP).fill(0xeae6da);
   g.rect(140, TOP, 20, FLOOR - TOP).fill(0xd5cfbf);
-  // Service columns: ledges, ladders and panel framing.
+  // Service columns: the screen panel, the ledge slab and the ladder.
   for (let c = 0; c < COLS; c++) {
     const x = greyX(c);
-    g.rect(x + 8, TOP, GREY_W - 16, FLOOR - TOP).fill(0xcac9c1);
-    hazardStrip(g, x, x + GREY_W, LINE);
-    drawLadder(g, ladderX(c), LINE, FLOOR);
+    g.rect(x + 82, TOP, 100, FLOOR - TOP).fill(0xe1ded5);
+    g.rect(x + 82, TOP, 3, FLOOR - TOP).fill(LAB_SEAM);
+    g.rect(x + 179, TOP, 3, FLOOR - TOP).fill(LAB_LIGHT);
+    slab(g, x, x + GREY_W, LINE, { hazard: true });
+    drawLadder(g, ladderX(c), LINE - 12, FLOOR);
   }
-  // End ledge and the reward room under it.
-  g.rect(END_X1, LINE + 14, W - END_X1, FLOOR - LINE - 14).fill(0xc4c3bb);
-  hazardStrip(g, END_X1, TRAP.x1, LINE);
-  hazardStrip(g, TRAP.x2, W, LINE);
-  g.rect(END_X1, LINE, 10, FLOOR - LINE).fill(0x55524a);
-  lightLedge(g, END_X1 + 100, END_X1 + 220, FLOOR - 95);
-  lightLedge(g, END_X1 + 300, END_X1 + 420, FLOOR - 170);
+  // The reward room's wall under the end ledge, and its two lit ledges.
+  g.rect(END_X1, LINE + 22, W - END_X1, FLOOR - LINE - 22).fill(0xcdcac1);
+  circuits(g, END_X1 + 40, W - 40, LINE + 50, FLOOR - 40, 43);
+  slab(g, END_X1 + 100, END_X1 + 220, FLOOR - 95);
+  slab(g, END_X1 + 300, END_X1 + 420, FLOOR - 170);
   // Cracks the test subjects left behind.
   for (const [x, y] of [[END_X1 + 150, 760], [END_X1 + 270, 690], [END_X1 + 460, 780]]) {
     g.moveTo(x, y);
@@ -450,20 +612,48 @@ function drawLab(g) {
     g.lineTo(x + 26, y + 70);
   }
   g.stroke({ width: 3, color: 0x8e7f6c, alpha: 0.6 });
+  // The floor: a grey slab with hazard stripes, its gold-trimmed lit front, then dark rock beneath.
+  g.rect(-400, FLOOR - 12, W + 800, 14).fill(0xc9c6bc);
+  g.rect(-400, FLOOR - 12, W + 800, 3).fill(0xdedbd2);
+  hazardBand(g, -400, W + 400, FLOOR - 5, 6);
+  frameStrip(g, -400, FLOOR + 1, W + 400, FLOOR + 1 + 28, { len: 26, gap: 44, thick: 9 });
+  g.rect(-400, FLOOR + 29, W + 800, H - FLOOR + 400).fill(ROCK);
+  const rk = seeded(31);
+  for (let y = FLOOR + 62; y < H + 300; y += 62) {
+    for (let x = -380 + rr() * 30; x < W + 400; x += 70 + rk() * 40) rockShape(g, rk, x, y + (rk() - 0.5) * 16, 30 + rk() * 14, 22 + rk() * 8);
+  }
+  g.fill(0x2b2924);
+  for (let y = FLOOR + 62; y < H + 300; y += 62) {
+    for (let x = -360; x < W + 400; x += 140 + rk() * 80) rockShape(g, rk, x, y - 8, 12 + rk() * 8, 6 + rk() * 4);
+  }
+  g.fill({ color: 0x3a3730, alpha: 0.8 });
+}
+
+/** The static shaft frames over the tiles: each shaft's top, the end room's ceiling, the wall by the reward room. */
+function drawFrames(g) {
+  for (let c = 0; c < COLS; c++) {
+    const x1 = tileX(c) - FRAME_W + 2;
+    const x2 = c === COLS - 1 ? W + 400 : tileX(c) + TILE_W + FRAME_W - 2;
+    frameStrip(g, x1, TOP - 26, x2, TOP);
+  }
+  frameStrip(g, END_X1 - 2, LINE + 20, END_X1 + FRAME_W - 2, FLOOR + 1);
+  // The end ledge in one slab; the trapdoor's seams and its open pit are drawn over it (drawTrap).
+  slab(g, END_X1 - 2, W + 400, LINE, { front: 22 });
 }
 
 function drawTrap(g, open) {
   g.clear();
   if (open) {
-    g.rect(TRAP.x1, LINE, TRAP.x2 - TRAP.x1, 14).fill(0x2f2d28);
+    g.rect(TRAP.x1, LINE - 12, TRAP.x2 - TRAP.x1, 44).fill(0x1d1b18);
+    g.rect(TRAP.x1, LINE - 12, 3, 44);
+    g.rect(TRAP.x2 - 3, LINE - 12, 3, 44);
+    g.fill(GOLD);
     return;
   }
-  hazardStrip(g, TRAP.x1, TRAP.x2, LINE);
-  g.moveTo((TRAP.x1 + TRAP.x2) / 2, LINE);
-  g.lineTo((TRAP.x1 + TRAP.x2) / 2, LINE + 14);
-  g.stroke({ width: 2, color: 0x2a2822, alpha: 1 });
+  // Closed: only the seams of the trapdoor show in the end ledge.
+  for (const x of [TRAP.x1, (TRAP.x1 + TRAP.x2) / 2, TRAP.x2]) g.rect(x - 1, LINE - 12, 2, 36);
+  g.fill({ color: 0x2a2822, alpha: 0.8 });
 }
-
 function drawEndBox(PIXI, kit) {
   const c = new PIXI.Container();
   const g = new PIXI.Graphics();
@@ -554,12 +744,16 @@ export const room = {
     drawLab(lab);
     world.addChild(lab);
     ctx.data.tileViews = {};
-    for (const t of TILES) {
+    // Lower row first, so an upper tile's floor bar sits over the shaft under it.
+    for (const t of [...TILES].sort((a, b) => b.r - a.r)) {
       const g = new PIXI.Graphics();
       world.addChild(g);
       ctx.data.tileViews[t.id] = g;
       drawTile(g, t, tileOpen(ctx.data.rots, t.id));
     }
+    const frames = new PIXI.Graphics();
+    drawFrames(frames);
+    world.addChild(frames);
     const trap = new PIXI.Graphics();
     drawTrap(trap, false);
     world.addChild(trap);
