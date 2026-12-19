@@ -240,7 +240,8 @@ export function resetChain(questState) {
  * centre on the runs, as the Snaps show avatars standing mid-tube): from the floor up the toes and the leg to the
  * knee, where the leg's line meets the run's within a step (resolveGroundY's 12 px) so you walk on round the knee;
  * left along the run's waves to the U-turn, one hop up the U onto the top run; right along the top to the squid by
- * the socket eye. Falling drops you to the floor, which walls keep on the checker.
+ * the socket eye. Falling drops you to the floor; walls at its ends, as high as the room (the head's rim), keep you
+ * on the checker.
  */
 export const OUTER = Object.freeze({
   W: 1502,
@@ -290,10 +291,12 @@ export function outerLayout(kit) {
   const top = seg(walks.top, 'om_top');
   const [fx1, fx2] = O.floorX;
   const platforms = [kit.plat(fx1, FLOOR, fx2, FLOOR, 'invisible', { id: 'om_floor' }), ...leg, ...run, ...top];
-  // Walls at the floor's ends (solid both ways), a little taller than the leg's start.
+  // Walls at the floor's ends (solid both ways), from the room's top down: the head's stone rim closes the room on
+  // both sides in every Snap (191039, 26533), so a walk off the U-turn or the socket end falls back to the checker,
+  // never past the rim to the scene's bottom (R24, #817).
   const barriers = [
-    { id: 'om_wall_left', x: fx1, y: FLOOR - 400, h: 400, pc_perm: null },
-    { id: 'om_wall_right', x: fx2, y: FLOOR - 400, h: 400, pc_perm: null },
+    { id: 'om_wall_left', x: fx1, y: 0, h: FLOOR, pc_perm: null },
+    { id: 'om_wall_right', x: fx2, y: 0, h: FLOOR, pc_perm: null },
   ];
   const squidX = 860;
   const topAt = (x) => top.map((p) => kit.surfaceAt(p, x)).find((y) => y != null);

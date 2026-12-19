@@ -14,7 +14,7 @@ import { REVIVED_TRANT, createPlot, reviveDeadTree, tickPlot } from '../public/j
 import { powdersFeature } from '../public/js/features/powders-feature.js?v=0f9d6821';
 import { HEADSPACE_SCENE, itemVerbsFeature, inGameLocation } from '../public/js/features/item-verbs-feature.js?v=5a1ccf65';
 import { ROOK_WOODS_STREET_ID } from '../public/js/rook-woods.js?v=51137c9a';
-import { INSTANCES as GWENDOLYN_INSTANCES, ROOM_ID as GWENDOLYN_ROOM } from '../public/js/quest-rooms/gwendolyn.js?v=bd4c7af1';
+import { INSTANCES as GWENDOLYN_INSTANCES, ROOM_ID as GWENDOLYN_ROOM } from '../public/js/quest-rooms/gwendolyn.js?v=83c42da9';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=4b4a6ed7';
 import { GAME_CHEAT_BLOCKS, SPINACH_TEXT, gameCheatBlock } from '../public/js/item-verbs.js?v=d503a7dd';
 import { CROWNS_STREET } from '../public/js/game-of-crowns.js?v=44ed32e6';
