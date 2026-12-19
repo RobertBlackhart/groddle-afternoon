@@ -10,7 +10,8 @@
  *   snap_hub:aranna|cauda|uralia   - Snappy Explorer (public street in hub 101 / 120 / 51)
  *   snap:animal_qrazy              - Animal Q-razy (exact 2 chickens, 3 piggies, 2 butterflies in frame)
  *   snap:omg_bacon                 - OMG, Bacon! (1+ piggy, 1+ piglet, 1+ hogtied piggy in one frame;
- *                                    carries in pack count while avatar is in frame per R64)
+ *                                    carries in pack count while avatar is in frame per R64, and so
+ *                                    does one shown in a Storage Display Box in frame)
  *   snap_subject:npc_fox|npc_sloth|npc_yoga_frog - Weird n' Wild (visible entity in frame)
  *   snap:dead_naraka               - Dead Head (dead in Naraka hub 40 with avatar in frame)
  */
@@ -109,6 +110,22 @@ function entityBox(entity) {
   const scaleX = Number(spr?.scale?.x);
   const ax = Number.isFinite(scaleX) && scaleX < 0 ? 1 - axRaw : axRaw;
   return { x: x - w * ax, y: y - h * ay, w, h };
+}
+
+/** The target home-storage-feature registers for a piece of storage (its CLASS_STORAGE). */
+const STORAGE_TARGET = 'home_storage';
+
+/**
+ * Call 9 (Austin 2026-12-18, "Also count one shown in a Storage Display Box"): how many Hog-Tied
+ * Piggies a Storage Display Box target shows (its state.display { classTsid, count }), else 0. Glitch
+ * let one sit in a box: hogtied_piggy.js carries no no_bag tag, and released() 220-226 frees it from
+ * a bag_furniture_sdb. Only a storage target's display counts, never another target's state.
+ */
+function displayedHogtied(entity) {
+  if (String(entity?.classId || '') !== STORAGE_TARGET) return 0;
+  const shown = entity.state?.display;
+  if (!shown || !HOGTIED_CLASSES.has(String(shown.classTsid || ''))) return 0;
+  return Math.max(0, Math.floor(Number(shown.count) || 0));
 }
 
 /** Classify a street entity into its subject key, or '' if irrelevant. */
@@ -216,17 +233,19 @@ export function analyzeSnapSubjects({
         if (seenSprites.has(entity.sprite)) continue;
         seenSprites.add(entity.sprite);
       }
-      const key = subjectClassOf(entity);
+      const boxed = displayedHogtied(entity);
+      const key = boxed > 0 ? 'hogtied_piggy' : subjectClassOf(entity);
       if (!key || !Object.hasOwn(counts, key)) continue;
       if (!inSnapFrame(entityBox(entity), cam)) continue;
-      counts[key] += 1;
+      counts[key] += boxed > 0 ? boxed : 1;
     }
   }
 
   // R64: hog-tied piggies cannot be dropped onto the street, so carrying one while in frame counts.
   // The carry rule is ours: omg_bacon.js's requirements were empty and Glitch's server never looked
   // at the photo. The quest step and the greyed Drop's tip say so (build-quests.mjs omg_bacon,
-  // animal-husbandry.js HERDKEEPING.useRelease).
+  // animal-husbandry.js HERDKEEPING.useRelease). A Storage Display Box in frame showing one counts
+  // too, with or without the avatar (displayedHogtied above, call 9).
   if (playerInFrame) {
     const carried = carriedHogtiedCount(inv);
     if (carried > 0) counts.hogtied_piggy += carried;

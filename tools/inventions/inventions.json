@@ -16077,16 +16077,20 @@
   },
   {
    "id": "omg-bacon-carry-counts",
-   "title": "OMG, Bacon! counts a Hog-Tied Piggy you carry when you are in the Snap yourself",
+   "title": "OMG, Bacon! counts a Hog-Tied Piggy you carry when you are in the Snap, or one shown in a Storage Display Box in frame",
    "kind": "behaviour",
    "status": "kept",
    "where": [
     {
      "file": "public/js/snap-subjects.js",
      "symbol": "snap quest subjects"
+    },
+    {
+     "file": "public/js/features/home-storage-feature.js",
+     "symbol": "target state.display"
     }
    ],
-   "why": "Glitch's omg_bacon.js had no requirements and its server never checked the photo, and a hog-tied piggy could never be set on the ground (hogtied_piggy.js 117-131). Ours checks the Snap, so a carried Hog-Tied Piggy counts when your own Glitch is in frame; the quest step and the greyed Drop say so.",
+   "why": "Glitch's omg_bacon.js had no requirements and its server never checked the photo, and a hog-tied piggy could never be set on the ground (hogtied_piggy.js 117-131). Ours checks the Snap, so a carried Hog-Tied Piggy counts when your own Glitch is in frame; the quest step and the greyed Drop say so. One shown in a Storage Display Box in the Snap counts too (Glitch let one sit in a box: hogtied_piggy.js released() 220-226); Austin 2026-12-18 call 9.",
    "noCompare": "A quest rule, not a picture.",
    "rows": [],
    "ruling": "Austin 2026-12-18 (chat): fixes from the Dec 18 night check go on main; players in chat couldn't find how to finish OMG, Bacon!."

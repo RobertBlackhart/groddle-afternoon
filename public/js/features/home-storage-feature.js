@@ -427,7 +427,9 @@ function draw(engine) {
       const chooserIcon = pieceArt(row.classTsid, row.upgradeId)?.path || itemIcon(row.classTsid);
       // #729 (G1331): the hover names what a display box holds, read when the hover draws (boxHover).
       const hoverLabel = isSdbClass(row.classTsid) ? () => boxHover(engine, row, owner, name) : '';
-      e.target = engine.register({ featureId: HOME_STORAGE_ID, classId: CLASS_STORAGE, label: name, subtitle, hoverLabel, sprite: box, chooserIcon, state: { uid: row.id, owner, itemClass: row.classTsid } });
+      // Call 9 (OMG, Bacon!, js/snap-subjects.js displayedHogtied): what a display box shows, for the Snap.
+      const display = isSdbClass(row.classTsid) ? (row.display?.count > 0 ? { classTsid: row.display.classTsid, count: row.display.count } : shown?.class && shown.stock > 0 ? { classTsid: shown.class, count: shown.stock } : null) : null;
+      e.target = engine.register({ featureId: HOME_STORAGE_ID, classId: CLASS_STORAGE, label: name, subtitle, hoverLabel, sprite: box, chooserIcon, state: { uid: row.id, owner, itemClass: row.classTsid, ...(display ? { display } : {}) } });
     }
     if (shown?.selling) {
       // sdb_cost (getExtraConfig 944-957): the sale price over the box, 55 px up.
