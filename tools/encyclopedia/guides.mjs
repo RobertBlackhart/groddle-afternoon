@@ -37,7 +37,7 @@ import { createHomeDecorState, interiorWidth, placeFurniture } from '../../publi
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=0731ad34';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=d7daccc7';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
-import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=da77b2d4';
+import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=e0d1ae93';
 import { esc } from './parts.mjs';
 import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=5a352176';
 import { HOME_STYLES } from '../../public/js/homes.js?v=2b1db9f5';

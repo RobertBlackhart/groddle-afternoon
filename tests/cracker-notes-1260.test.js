@@ -35,7 +35,7 @@ function mulberry32(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t 
 const seeded = mulberry32(1213);
 Math.random = seeded;
 
-const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=1c06a08e');
+const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=7c55cae8');
 const { createInventory, addItem, countItem } = await import('../public/js/inventory.js?v=2f6c65d7');
 const { SEASON_DATA } = await import('../public/js/seasons-data.js?v=b5174bc9');
 const { bindToolInventory, copyTags, createToolConditionState } = await import('../public/js/tools.js?v=bf96d2f1');

@@ -31,7 +31,7 @@
 import { questStatus } from '../quest-offers.js?v=cb0088be';
 import { GIANT_LAYOUT, GIANT_SCREEN_FADE_MS, GIANT_SCREEN_TIMES, giantCutArt, giantLoveResponse, giantScreenLayout, giantScreenScale } from '../giant-love.js?v=abed6d7d';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { GIANTS, inEmblemHitbox } from '../shrines.js?v=da77b2d4';
+import { GIANTS, inEmblemHitbox } from '../shrines.js?v=e0d1ae93';
 import { vogPages } from '../newxp.js?v=b4b98250';
 import { screenInput } from '../screen-fx.js?v=34a77a78';
 

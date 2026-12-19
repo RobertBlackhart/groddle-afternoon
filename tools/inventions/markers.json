@@ -2625,6 +2625,9 @@
   "public/js/snap-links.js": {
     "ours: * Snap cards in chat (ours, Austin 2026-12-13: the Social drawer's Global": "chat-snap-cards"
   },
+  "public/js/snap-subjects.js": {
+    "ours: // The carry rule is ours: omg_bacon.js's requirements were empty and": "omg-bacon-carry-counts"
+  },
   "public/js/snaps.js": {
     "glitch-had-none: * as Glitch had no solo": "camera-solo-download",
     "invented: // Hidden by moderators (ours, inventions snap-report-hide; the site's SnapModeration):": "snap-report-hide",

@@ -50,7 +50,7 @@ import {
 import { appendLinkedText } from '../chat-links.js?v=bb3e768f';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { playerClickBox } from '../reach.js?v=4a16bf56';
+import { playerClickBox } from '../reach.js?v=1cb48301';
 
 export const PARTY_FEATURE_ID = 'party';
 /**

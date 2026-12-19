@@ -15,7 +15,7 @@ import { SUBWAY_BOARD_STREETS, findRoute, loadStreetGraph, roadsFor, streetGraph
 import { createRouteState, isRide, planRoute, routeRides, subwayRides } from '../public/js/map-routes.js?v=0f7de14c';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=3090cdcf';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=058d1dc0';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=398eee11';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=ed16c697';
 import { gateRefusal } from '../public/js/subway.js?v=132d381e';
 
 const PUB = join(import.meta.dirname, '..', 'public');

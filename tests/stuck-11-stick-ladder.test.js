@@ -6,7 +6,7 @@
 // Run: cd ~/Documents/glitch-audit/spike && GRODDLE_BROWSER_LOCK=$HOME/.cache/groddle/locks/browser node --test <this file>
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AVATAR_HIT_BOX, LADDER_REACH, LADDER_W, ladderReach } from '../public/js/reach.js';
+import { AVATAR_HIT_BOX, LADDER_REACH, LADDER_W, ladderReach } from '../public/js/reach.js?v=1cb48301';
 import { openBrowser } from '../tools/qa/browser.mjs';
 import { startServer } from '../tools/qa/serve.mjs';
 

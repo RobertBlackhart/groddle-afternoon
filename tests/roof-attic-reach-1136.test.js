@@ -13,8 +13,8 @@ globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: 
 globalThis.PIXI = new Proxy({ Container: Display, Graphics: Display, Sprite: Display, Text: Display, TilingSprite: Display, ImageSource: Display, Texture: Display }, { get: (t, k) => (k in t ? t[k] : fakePixi[k]) });
 globalThis.Image ??= class { set src(_) {} };
 
-const { shellLines } = await import('../public/js/features/homes-feature.js?v=e407013a');
-const { behindFloor } = await import('../public/js/reach.js?v=4a16bf56');
+const { shellLines } = await import('../public/js/features/homes-feature.js?v=5a66826b');
+const { behindFloor } = await import('../public/js/reach.js?v=1cb48301');
 const { inVerbReach, verbRange } = await import('../public/js/walk-over.js?v=2e13eecb');
 
 it('#1136: a stack on the attic floor is in reach from the roof right over it', () => {

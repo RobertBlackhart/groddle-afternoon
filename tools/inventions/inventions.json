@@ -16074,6 +16074,22 @@
    "noCompare": "A sorting rule, not a picture.",
    "rows": [],
    "ruling": "Austin 2026-12-18 (Explainer round dec-18-evening-reports): picked this option for the player's report."
+  },
+  {
+   "id": "omg-bacon-carry-counts",
+   "title": "OMG, Bacon! counts a Hog-Tied Piggy you carry when you are in the Snap yourself",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/snap-subjects.js",
+     "symbol": "snap quest subjects"
+    }
+   ],
+   "why": "Glitch's omg_bacon.js had no requirements and its server never checked the photo, and a hog-tied piggy could never be set on the ground (hogtied_piggy.js 117-131). Ours checks the Snap, so a carried Hog-Tied Piggy counts when your own Glitch is in frame; the quest step and the greyed Drop say so.",
+   "noCompare": "A quest rule, not a picture.",
+   "rows": [],
+   "ruling": "Austin 2026-12-18 (chat): fixes from the Dec 18 night check go on main; players in chat couldn't find how to finish OMG, Bacon!."
   }
  ]
 }

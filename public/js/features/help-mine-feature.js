@@ -53,7 +53,7 @@
  */
 
 import { MINING_COSTS, ROCK_CATALOG, crumbleRock, findWorkingPick, miningProfile, miningToolWear, setMiningBuffs } from '../mining.js?v=312c5dea';
-import { rockId } from '../street-objects.js?v=fcdd2bfe';
+import { rockId } from '../street-objects.js?v=71232b57';
 import { addItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { MEGA_ROCK_CHUNKS } from '../imagination-effects.js?v=0731ad34';
 import { crowdScaleX } from '../avatar-anims.js?v=ac225e19';

@@ -9,12 +9,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { PLAY_JUMP, playJumpFixed, setPlayJump } from '../public/js/builder/play-jump.js?v=a55134ee';
 import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=2cb9f21a';
-import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=99158364';
+import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=4751a64a';
 import { REACH_LIMITS, streetBuff } from '../public/js/builder/reach-graph.js?v=1e518f8e';
-import { startDraftPlay } from '../public/js/builder/draft-play.js?v=9a436e0d';
+import { startDraftPlay } from '../public/js/builder/draft-play.js?v=e0a885a4';
 import { setCommunityMap } from '../public/js/community-map.js?v=b19fffb9';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=058d1dc0';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=99912b2c';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=23b3ea42';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
 import { jumpApex } from '../public/js/avatar-step.js?v=1e864828';
 

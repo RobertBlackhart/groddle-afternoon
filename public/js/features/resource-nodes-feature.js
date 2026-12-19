@@ -81,7 +81,7 @@ import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=2f6c65d7';
 import { setToolRemaining, toolCopies } from '../tools.js?v=bf96d2f1';
 import { isItemFloor, platformYAt } from '../street-model.js?v=dd61bc83';
 import { hiresSpriteUrl } from '../sprite-hires.js?v=1bbd9063';
-import { rollResourceNodeDrop } from './drops-feature.js?v=bdc06390';
+import { rollResourceNodeDrop } from './drops-feature.js?v=ddd344d9';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { resourceNodeResponseKey, verbResponse } from '../verb-responses.js?v=97df8351';
@@ -90,7 +90,7 @@ import { SLOTH_ART_DIR, SLOTH_KNOCKER_ART, SLOTH_LOOPERS, SLOTH_SHEETS } from '.
 import { SLOTH_FULL_PEEK_GAP_MS, SLOTH_PEEK_GAP_MS, chooseSlothLine, slothCellAt, slothIdleTick, slothTimeline } from '../sloth-encounter.js?v=d5b2b548';
 import { slothTrees } from '../sloth-trees.js?v=775bef07';
 import { DEMO_SLOTH, SLOTH_GRIP, SLOTH_REACH, slothGeometry } from '../sloth-geometry.js?v=c1b4e6f3';
-import { avatarHitBox, boxesTouch } from '../reach.js?v=4a16bf56';
+import { avatarHitBox, boxesTouch } from '../reach.js?v=1cb48301';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=c3ff5bf4';
 import {
@@ -134,7 +134,7 @@ import { playItemOverlay } from '../item-overlay.js?v=dcea9a5a';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=c18215d2';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { salmonSwimAt } from '../street-creatures.js?v=8d651bbe';
+import { salmonSwimAt } from '../street-creatures.js?v=624ae602';
 import { GAME_EPOCH_MS } from '../game-day.js?v=81cf01a3';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c22c813b';

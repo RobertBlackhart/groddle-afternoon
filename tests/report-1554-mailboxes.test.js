@@ -12,10 +12,10 @@ import { describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { groundYAt } from '../public/js/quarter.js';
-import { lotMailboxAt } from '../public/js/quarter-lot-look.js';
-import { platformsScreen } from '../public/js/street-model.js';
-import { QUARTER_HOUSE_LINE_PREFIX, lotMailboxFootY } from '../public/js/features/quarter-feature.js';
+import { groundYAt } from '../public/js/quarter.js?v=5a352176';
+import { lotMailboxAt } from '../public/js/quarter-lot-look.js?v=21eb55b1';
+import { platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
+import { QUARTER_HOUSE_LINE_PREFIX, lotMailboxFootY } from '../public/js/features/quarter-feature.js?v=7cd40961';
 
 const root = join(import.meta.dirname, '..');
 const streetsDir = join(root, 'public/assets/streets');

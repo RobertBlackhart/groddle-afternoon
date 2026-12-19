@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { inSnapFrame, analyzeSnapSubjects } from '../public/js/snap-subjects.js?v=340cf408';
+import { inSnapFrame, analyzeSnapSubjects } from '../public/js/snap-subjects.js?v=e4cc9d06';
 import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=4f5bc60e';
 import { createQuestState } from '../public/js/quests.js?v=6e6666bc';
 import {

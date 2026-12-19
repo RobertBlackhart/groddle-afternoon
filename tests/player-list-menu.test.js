@@ -12,7 +12,7 @@ import { PROFILE_PAGE_VERB } from '../public/js/profiles.js?v=de7bfb6f';
 import { IM_VERB_ID } from '../public/js/player-im.js?v=03d21285';
 import { BUDDY_VERBS } from '../public/js/buddies.js?v=cb26ad03';
 import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=47d0f3c9';
-import { PARTY_FEATURE_ID } from '../public/js/features/party-feature.js?v=e6e9f194';
+import { PARTY_FEATURE_ID } from '../public/js/features/party-feature.js?v=0a16a44b';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const glue = game.slice(game.indexOf('let playerCtxMenu = null;'), game.indexOf('function openPlayerListMenu('));

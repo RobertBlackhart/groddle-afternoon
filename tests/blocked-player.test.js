@@ -21,7 +21,7 @@ import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=47d0f3c9';
 import { PARTY_TEXT, inviteCandidates } from '../public/js/party.js?v=7615aab8';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=0bcb5e20';
 import { createNotifier } from '../public/js/notify.js?v=504a2fc6';
-import { partyFeature } from '../public/js/features/party-feature.js?v=e6e9f194';
+import { partyFeature } from '../public/js/features/party-feature.js?v=0a16a44b';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
 
 const PUB = join(import.meta.dirname, '../public');

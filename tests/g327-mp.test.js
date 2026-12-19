@@ -31,8 +31,8 @@ import {
   yourSignLine,
 } from '../public/js/hi-signs-mp.js?v=b37f4e98';
 import { HI_VARIANTS, HI_VARIANT_COLORS, HI_VARIANT_NAMES, hiDay } from '../public/js/hi-signs.js?v=8a33a776';
-import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=3e48749f';
-import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=f3496cf9';
+import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=d01e2d64';
+import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=58c5a3d1';
 import { addItem, countItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { applyAchievementProgress, createAchievementState, getAchievementProgress, seedAchievementNearCompletion } from '../public/js/achievements.js?v=bf528fbc';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';

@@ -91,7 +91,7 @@ import {
 } from '../snap-darkroom.js?v=cc3c2bed';
 import { HOME_SHOT_COPY, homeShotState } from '../home-shot.js?v=05e1d7f1';
 import { renderHomeLocation } from '../home-shot-render.js?v=3988c631';
-import { analyzeSnapSubjects } from '../snap-subjects.js?v=340cf408';
+import { analyzeSnapSubjects } from '../snap-subjects.js?v=e4cc9d06';
 
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';

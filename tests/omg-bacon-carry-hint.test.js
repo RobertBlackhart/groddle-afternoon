@@ -7,8 +7,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { analyzeSnapSubjects } from '../public/js/snap-subjects.js';
-import { HERDKEEPING } from '../public/js/animal-husbandry.js';
+import { analyzeSnapSubjects } from '../public/js/snap-subjects.js?v=e4cc9d06';
+import { HERDKEEPING } from '../public/js/animal-husbandry.js?v=f21759ef';
 
 const quests = JSON.parse(readFileSync(new URL('../public/assets/content/quests.json', import.meta.url), 'utf8'));
 const CAM = { x: 0, y: 0, w: 1000, h: 600 };

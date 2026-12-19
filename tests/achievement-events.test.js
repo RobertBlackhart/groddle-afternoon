@@ -26,11 +26,11 @@ import {
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=fc149e11';
 import { createPlot, growTree, tickPlot } from '../public/js/patches.js?v=58add684';
 import { noteWoodCare } from '../public/js/woodcutting.js?v=a644d1c2';
-import { slothsChewing } from '../public/js/features/resource-nodes-feature.js?v=42093fd0';
+import { slothsChewing } from '../public/js/features/resource-nodes-feature.js?v=44225104';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=50ab80bb';
 import { createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4f5bc60e';
-import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=ab28c92d';
+import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=195ee161';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

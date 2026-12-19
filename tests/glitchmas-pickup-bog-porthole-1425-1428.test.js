@@ -43,7 +43,7 @@ const { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM, 
 const { INTERIOR, createHomeDecorState, pickUpFurniture, placeFurniture } = await import('../public/js/home-decor.js?v=e0240fea');
 const { buybackRoom, restoreBuybackRoom } = await import('../public/js/home-buyback.js?v=c7698113');
 const { countItem, ensureItem } = await import('../public/js/inventory.js?v=2f6c65d7');
-const { behindFloor } = await import('../public/js/reach.js?v=4a16bf56');
+const { behindFloor } = await import('../public/js/reach.js?v=1cb48301');
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6b7f2f96');
 const {
   BOG_STYLE_META,
@@ -53,11 +53,11 @@ const {
   setActiveBogStyle,
 } = await import('../public/js/bog-apartment.js?v=a18702b4');
 const { setBogApartment } = await import('../public/js/apartment.js?v=35d79a6a');
-const { homesFeature, apartmentGiveBack, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=e407013a');
-const { glitchmasKeepsakeFeature, packStringPlan } = await import('../public/js/features/glitchmas-keepsake-feature.js?v=771616e1');
-const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=96051c21');
-const { potionsFeature } = await import('../public/js/features/potions-feature.js?v=8ab6ffd8');
-const mb = await import('../public/js/features/moving-box-feature.js?v=d4d7f44f');
+const { homesFeature, apartmentGiveBack, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=5a66826b');
+const { glitchmasKeepsakeFeature, packStringPlan } = await import('../public/js/features/glitchmas-keepsake-feature.js?v=65c4f909');
+const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=f2db1259');
+const { potionsFeature } = await import('../public/js/features/potions-feature.js?v=23dca41c');
+const mb = await import('../public/js/features/moving-box-feature.js?v=30c8ee27');
 const { createDroppedItemState } = await import('../public/js/world-items.js?v=65485fd7');
 
 const ROOT = join(import.meta.dirname, '..');

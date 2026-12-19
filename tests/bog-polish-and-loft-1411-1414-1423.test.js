@@ -80,13 +80,13 @@ const {
   placementCheck,
 } = await import('../public/js/home-cultivation.js?v=2ac14844');
 const { spriteWorldHitBox } = await import('../public/js/pick.js?v=f901d1ee');
-const { avatarHitBox, boxesTouch } = await import('../public/js/reach.js?v=4a16bf56');
+const { avatarHitBox, boxesTouch } = await import('../public/js/reach.js?v=1cb48301');
 const { findClimbWallNear } = await import('../public/js/street-model.js?v=dd61bc83');
 const {
   homesFeature,
   settleStacksOntoFloor,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=e407013a');
+} = await import('../public/js/features/homes-feature.js?v=5a66826b');
 
 const ROOT = join(import.meta.dirname, '..');
 
