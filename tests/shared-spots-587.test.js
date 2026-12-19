@@ -32,7 +32,7 @@ import { createMineRock } from '../public/js/mining.js?v=312c5dea';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=058d1dc0';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
 import { ecologyForStreet, planStreetPlacements, populationForStreet, rockSpawnPlan, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=23b3ea42';
-import { FEATURES } from '../public/js/features/index.js?v=b68b823a';
+import { FEATURES } from '../public/js/features/index.js?v=bd5dd60d';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=fb036251';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';

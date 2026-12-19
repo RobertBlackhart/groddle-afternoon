@@ -28,7 +28,7 @@ import {
   formatEventCountdown,
   normalizeEventDecor,
   validateEventPlan,
-} from '../public/js/host-event.js?v=c491ead8';
+} from '../public/js/host-event.js?v=28cb788d';
 import { PLACE_HOLDS } from '../public/js/instance-holds.js?v=42271e32';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=e2f23da3';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';

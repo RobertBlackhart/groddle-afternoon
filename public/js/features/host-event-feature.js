@@ -62,7 +62,7 @@ import {
   refreshmentRecordOver,
   saveTakenRefreshments,
   validateEventPlan,
-} from '../host-event.js?v=c491ead8';
+} from '../host-event.js?v=28cb788d';
 
 const HOLD = 'host_event';
 const DOOR_CLASS = 'host_event_door';
