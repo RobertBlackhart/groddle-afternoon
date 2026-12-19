@@ -13,6 +13,7 @@ import { quarterOfStreet } from './quarter.js?v=5a352176';
 import { treehouseQuarterOf } from './treehouse.js?v=75e83d82';
 import { GREETING_LOCATIONS, hasNoWayIn } from './exploration.js?v=34ea268e';
 import { hallUnlisted } from './group-hall-lot.js?v=69600f67';
+import { HALL_STREET_JOBS } from './group-hall-street.js?v=22ed396c';
 
 /** Map catalog + per-hub files. */
 export const MAP_INDEX_URL = 'assets/maps/index.json';
@@ -122,13 +123,27 @@ export function blockMapStreet(tsid) {
 
 /**
  * #1109: a street drawn on no region map that has a parent street on one: a tower floor (its lobby,
- * towerMapStreet), a Quarter block or a treehouse block (blockMapStreet: the street its QUARTER signpost stands on).
+ * towerMapStreet), a Quarter block or a treehouse block (blockMapStreet: the street its QUARTER signpost stands on),
+ * or (#1594) a group hall's Hall Room or Library (hallRoomMapStreet: the hall's street, a road but on no map
+ * itself, so the Map's star still falls back to the street walked before).
  * Glitch's getMapInfo climbed the same way (locations/location.js getMapInfo: mapParent up to the
  * mapLocation; groups/quarter.js: each block's parent is the quarter's street). Returns { tsid, hubId },
  * or null for any other street. PURE.
  */
 export function offMapStreet(tsid) {
-  return towerMapStreet(tsid) || blockMapStreet(tsid);
+  return towerMapStreet(tsid) || blockMapStreet(tsid) || hallRoomMapStreet(tsid);
+}
+
+/**
+ * #1594: a group hall's Hall Room (HALLCLUB_<job>) or Library (HALLLIB_<job>) is on no map and no road;
+ * its parent is the hall's street (HALL_STREET_JOBS[job].tsid, the room's right door), where a route from
+ * the room starts, as Glitch routed from a room's mapLocation (players/player.js 2449-2470). Returns
+ * { tsid, hubId } for a built hall's room, null for any other street. PURE.
+ */
+export function hallRoomMapStreet(tsid) {
+  const m = /^HALL(?:CLUB|LIB)_(\d{1,12})$/.exec(String(tsid || ''));
+  const row = m ? HALL_STREET_JOBS[m[1]] : null;
+  return row?.tsid ? { tsid: row.tsid, hubId: String(row.hubId ?? '') } : null;
 }
 
 /**

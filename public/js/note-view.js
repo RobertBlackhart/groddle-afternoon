@@ -32,6 +32,11 @@ const CSS = `
 .note-view .note-actions button { font: inherit; font-size: var(--fs-base); border: 1px solid var(--c-gold-83); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-7); background: var(--surface-bright); color: var(--c-sand-33); cursor: pointer; }
 .note-view .note-actions button.is-primary { background: var(--surface-moss); border-color: var(--c-lime-77b); font-weight: 700; }
 .note-view .note-actions button:is(:disabled, [aria-disabled="true"]) { opacity: 0.5; cursor: default; }
+/* #1589: a window's own buttons (its last row, Close among them) stay in sight under a long text, pinned to the
+   card's foot while the words scroll under them, as Glitch's NoteDialog kept Done under a fixed text box
+   (NoteDialog.as 160-161). The row reaches into the card's bottom padding so no words show below it. */
+.note-view .note-card > .note-actions:last-child, .note-view .note-card > form:last-child > .note-actions:last-child { position: sticky; bottom: calc(-1 * var(--sp-7)); z-index: var(--z-raised); margin-bottom: calc(-1 * var(--sp-7)); padding: var(--sp-2) 0 var(--sp-7); background: var(--surface-card); }
+.note-view .note-card > .note-actions:last-child::before, .note-view .note-card > form:last-child > .note-actions:last-child::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 0.8rem; background: linear-gradient(color-mix(in srgb, var(--surface-card) 0%, transparent), var(--surface-card)); pointer-events: none; }
 .note-view input, .note-view textarea { font: inherit; width: 100%; box-sizing: border-box; border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-card); padding: 0.45rem 0.55rem; color: var(--c-sand-33); }
 .note-view textarea { min-height: 9rem; resize: vertical; line-height: var(--lh-loose); }
 .note-view label { display: block; font-size: var(--fs-sm); color: var(--c-gold-59); margin: 0.45rem 0 0.2rem; }
@@ -58,6 +63,8 @@ const CSS = `
 .note-view .board-card { background: var(--c-gold-73b) url('assets/sprites/street-furniture/notice-board-m0.webp') center / cover; border: 10px solid var(--c-gold-80); border-radius: var(--radius-sm); box-shadow: var(--shadow-4); width: min(600px, 94vw); max-height: min(78vh, 640px); overflow: auto; padding: 0.8rem; }
 .note-view .board-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-4); background: color-mix(in srgb, var(--surface-card) 92%, transparent); border-radius: var(--radius-sm); padding: 0.45rem 0.7rem; margin-bottom: var(--sp-5); }
 .note-view .board-head h2 { margin: 0; font-size: var(--fs-lg); }
+/* #1589: the board's head (Add a note, Close) stays at the top of a long board. */
+.note-view .board-head { position: sticky; top: -0.8rem; z-index: var(--z-raised); background: var(--surface-card); }
 .note-view .board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-5); }
 .note-view .board-pin { background: var(--surface-card); border-radius: var(--radius-xs); box-shadow: 0 4px 10px color-mix(in srgb, var(--c-black) 25%, transparent); padding: 0.55rem var(--sp-5) var(--sp-4); display: flex; flex-direction: column; gap: 0.3rem; min-height: 120px; }
 .note-view .board-pin:nth-child(odd) { transform: rotate(-1.4deg); }

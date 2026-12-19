@@ -80,6 +80,7 @@ import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarT
 import { countItem } from '../inventory.js?v=2f6c65d7';
 import { hellFeature } from './hell-feature.js?v=084c3835';
 import { postReachY } from '../street-model.js?v=dd61bc83';
+import { offMapStreet } from '../map-graph.js?v=a3552f04';
 import {
   ROUTE_COLOR,
   ROUTE_COLOR_CSS,
@@ -394,7 +395,19 @@ function underground(engine) {
 }
 function routeStreet(engine) {
   if (underground(engine)) return engine.query?.('mapStreet', engine)?.tsid || engine.streetTsid;
-  return engine.streetTsid;
+  return roadParent(engine, engine.streetTsid);
+}
+
+/**
+ * #1594: a room on no road (a group hall's Hall Room or Library, a tower floor, a block) routes from its
+ * parent street (map-graph.js offMapStreet, the Map's own lookup), as Glitch started a path from the
+ * room's instance_of or mapLocation (players/player.js 2449-2470). Any street on the roads is itself.
+ */
+function roadParent(engine, tsid) {
+  const graph = roads(engine);
+  if (!tsid || !graph || graphKey(graph, tsid)) return tsid;
+  const parent = offMapStreet(tsid)?.tsid;
+  return parent && graphKey(graph, parent) ? parent : tsid;
 }
 
 /**
