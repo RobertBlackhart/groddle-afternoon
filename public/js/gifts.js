@@ -29,6 +29,11 @@
  * last_editor (items/note.js 228-260). A server or site from before names none: the giver.
  * The pack holds one bag_gift_box_wrapped per box. The site's ledger counts
  * each box as one bag_gift_box and what is inside (LedgerMath::holdings).
+ *
+ * #1586 (Austin 2026-12-19): a bag goes with what it holds, as Glitch's Give moved the bag's own
+ * itemstack (takeable.js 276 targetPC.addItemStack(this)), refused only when something inside is
+ * soulbound (takeable_give_conditions 225-233). The give names the bag (its pack key) and lists its
+ * slots ({ c, n, r?, t? }); the ledger moves the bag and every class inside at once or nothing.
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=76538c9e';
@@ -95,7 +100,17 @@ export const GIFT_TEXT = Object.freeze({
   recycleAsk: 'Are you sure you want to recycle this Wrappable Gift Box?', // :241 (this.label)
   recycled: 'You recycled a Wrappable Gift Box into 4 Sheets of Paper.', // :680
   giving: 'Wait until your Gift Box has been given.', // ours (#1073): a box being given can't go down too
+  bagLocked: "This contains items locked to you and can't be given to another player.", // takeable.js:231
+  bagCant: "Something in this bag can't be given. Take it out first.", // ours (#1586): the ledger can't carry it
+  bagNote: 'Take the notes out first. A note is given on its own.', // ours (#1586): a note's writing goes only on its own
+  bagGone: 'That bag is gone.', // ours
 });
+
+/** #1586: the most slots a given bag holds (pack-slots.js BAG_DEFS: the bigger bags and toolboxes, 16). */
+export const BAG_GIVE_SLOTS = 16;
+
+/** #1586: what never goes inside a given bag: a bag (PackDisplayManager.as:675), furniture, a Gift Box. */
+const NO_BAG = /^(bag_|furniture_)|^npc_crafty_bot$/;
 
 /** Pack items that a Gift Box cannot hold (bag_generic parent_canContain 719-721; canContain 667). */
 const NO_BOX = /^(bag_|furniture_|element_)|^npc_crafty_bot$/;
@@ -143,6 +158,27 @@ export function boxReason(classTsid, table, tags = []) {
   if (NO_BOX.test(c) || c === GIFT_WRAPPED) return "That won't fit in a Gift Box.";
   if (c === GIFT_NOTE) return 'Give a written note on its own.';
   return giveReason(c, table, tags);
+}
+
+/**
+ * #1586: why a bag can't be given for what it holds ('' when it can): takeable_give_conditions 225-233
+ * refuses a bag with anything soulbound in it, with its own words. Ours: anything else inside that the
+ * ledger can't carry (no_trade, a kept quest item, the Gazette) refuses it too, as a give of it alone
+ * would; a written note goes only on its own (its writing is no stack); a bag never holds a bag.
+ * contents: [{ c }]; tagsOf(c): the class's catalog tags.
+ */
+export function bagGiveReason(contents, table, tagsOf = () => [], questState = null) {
+  const list = Array.isArray(contents) ? contents : [];
+  if (list.length > BAG_GIVE_SLOTS) return GIFT_TEXT.bagCant;
+  let why = '';
+  for (const it of list) {
+    const c = String(it?.c ?? it?.cls ?? '');
+    if (table?.untradeable?.[c] === 'soulbound') return GIFT_TEXT.bagLocked;
+    if (why) continue;
+    if (c === GIFT_NOTE) why = GIFT_TEXT.bagNote;
+    else if (!CLASS_RE.test(c) || NO_BAG.test(c) || c === GIFT_WRAPPED || giveReason(c, table, tagsOf(c), questState)) why = GIFT_TEXT.bagCant;
+  }
+  return why;
 }
 
 /** The most of a class one give (or one box slot) takes: the class's stack, as the trade table says. */
@@ -230,7 +266,17 @@ export function unwrapPack(box) {
   return pack;
 }
 
-/** A gift message or a site list row, cleaned: { op, side, with, item, box, note, ref }. */
+/**
+ * #1586: a given bag's slots, cleaned ([{ c, n, r?, t? }], at most BAG_GIVE_SLOTS), or null when
+ * `raw` lists none. The same class may fill more than one slot.
+ */
+export function cleanBagContents(raw) {
+  if (!Array.isArray(raw)) return null;
+  const out = raw.slice(0, BAG_GIVE_SLOTS).map(cleanItem).filter(Boolean);
+  return out.length ? out : null;
+}
+
+/** A gift message or a site list row, cleaned: { op, side, with, item, box, bag, bagKey, note, ref }. */
 export function normalizeGift(raw, side = null) {
   const op = String(raw?.op || '');
   if (!/^gift-[0-9a-f]{16}$/.test(op)) return null;
@@ -238,15 +284,25 @@ export function normalizeGift(raw, side = null) {
   const withP = cleanFrom(s === 'gave' ? raw?.to || raw?.with : raw?.from || raw?.with) || { id: 0, name: 'Someone' };
   let item = null;
   let box = null;
+  let bag = null;
   if (Array.isArray(raw?.box)) box = raw.box.map(cleanItem).filter(Boolean).slice(0, BOX_SLOTS);
-  else if (raw?.item) item = cleanItem(raw.item);
-  else if (Array.isArray(raw?.items)) {
-    // The site lists the goods as the ledger moved them: a box is the bag_gift_box then what was inside.
+  else if (raw?.item) {
+    item = cleanItem(raw.item);
+    // #1586: a bag given whole (gifts.go "bag": its slots).
+    bag = cleanBagContents(raw.bag);
+  } else if (Array.isArray(raw?.items)) {
+    // The site lists the goods as the ledger moved them: a box is the bag_gift_box then what was inside,
+    // a bag (#1586, "bag": true) the bag then each slot it held.
     const items = raw.items.map(cleanItem).filter(Boolean);
     if (raw.box === true) box = items.filter((it, i) => !(i === 0 && it.c === GIFT_BOX)).slice(0, BOX_SLOTS);
-    else item = items[0] || null;
+    else {
+      item = items[0] || null;
+      if (raw.bag === true) bag = cleanBagContents(items.slice(1));
+    }
   }
   if (!item && !box) return null;
+  // Only a bag holds a bag's slots (never a Gift Box: it goes wrapped, as a box).
+  if (bag && (item?.n !== 1 || !/^bag_/.test(item.c) || item.c === GIFT_BOX || item.c === GIFT_WRAPPED)) bag = null;
   let note = null;
   if (item?.c === GIFT_NOTE && raw?.note && typeof raw.note === 'object') {
     note = { title: String(raw.note.title || '').slice(0, 150), body: String(raw.note.body || '').slice(0, 1000) };
@@ -262,7 +318,8 @@ export function normalizeGift(raw, side = null) {
     note = { title: '', body: '', unnamed: true };
   }
   const ref = REF_RE.test(String(raw?.ref || '')) ? String(raw.ref) : '';
-  return { op, side: s, with: withP, item, box, note, ref };
+  const bagKey = bag && /^[a-zA-Z0-9_]{1,40}$/.test(String(raw?.bagKey || '')) ? String(raw.bagKey) : '';
+  return { op, side: s, with: withP, item, box, ...(bag ? { bag, bagKey } : {}), note, ref };
 }
 
 /**
@@ -271,7 +328,7 @@ export function normalizeGift(raw, side = null) {
  * gift: normalizeGift; ctx: { table, label, level } (level: the receiver's, for the giver's quest).
  */
 export function giftEffects(gift, { table, label, level = null } = {}) {
-  const out = { pack: {}, tool: null, addBox: null, removeBox: null, addNote: null, removeNote: null, line: '', counters: [] };
+  const out = { pack: {}, tool: null, addBox: null, removeBox: null, addNote: null, removeNote: null, giveBag: null, takeBag: null, line: '', counters: [] };
   const name = gift.with.name;
   const gave = gift.side === 'gave';
   const sign = gave ? -1 : 1;
@@ -283,6 +340,13 @@ export function giftEffects(gift, { table, label, level = null } = {}) {
     stack = formatStack(GIFT_WRAPPED, 1, { items: { [GIFT_WRAPPED]: { name: 'Gift Box', plural: 'Gift Boxes' } } });
     if (gave) out.removeBox = { ref: gift.ref, items: gift.box };
     else out.addBox = { id: gift.op, items: gift.box, from: { id: gift.with.id, name }, at: Date.now() };
+  } else if (gift.bag) {
+    // #1586: the bag and all it holds, moved as one (takeable.js 276 addItemStack(this)); the line names the bag (272-273).
+    cls = gift.item.c;
+    stack = formatStack(cls, 1, table, label);
+    const contents = gift.bag.map((it) => ({ ...it }));
+    if (gave) out.takeBag = { c: cls, key: gift.bagKey || '', contents };
+    else out.giveBag = { c: cls, contents };
   } else {
     const it = gift.item;
     cls = it.c;
@@ -296,7 +360,7 @@ export function giftEffects(gift, { table, label, level = null } = {}) {
     }
   }
   out.line = gave ? GIFT_TEXT.gave(name, stack) : GIFT_TEXT.got(name, stack);
-  const count = gift.box ? 1 : gift.item.n;
+  const count = gift.box || gift.bag ? 1 : gift.item.n;
   if (gave) {
     const detail = { to: gift.with.id, count };
     const lvl = Number(level);

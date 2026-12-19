@@ -32,6 +32,12 @@
  *   QUESTS lane's kindly_randomness and hand-out quests read it), and
  *   items_received:<class> for the receiver (takeable.js 278-281).
  *
+ * - #1586: a bag goes whole, with what it holds (takeable.js 276 addItemStack(this)), the very bag
+ *   chosen (its pack key, root R76): the giver's pack lets go of it and exactly what the ledger moved
+ *   when the server answers (bags-feature packTakeBag), and it arrives in the receiver's pack holding
+ *   the same slots (packGiveBag). An empty bag goes by its count, the chosen one marked to leave
+ *   (packBagLeaves), so of two bags of a class the one given is the one picked.
+ *
  * - Drag a pack stack onto another player's Glitch (the source's "Or, drag
  *   item to player"): the tip says Give, and the drop opens the Give window
  *   for that player with that stack picked (a target of js/drop-targets.js, R9).
@@ -46,12 +52,12 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, 
 import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=bf96d2f1';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=3d5b8aa9';
 import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=41f606a6';
-import { unitRankAt } from '../pack-slots.js?v=d2caba15';
+import { isBagClass, unitPlaces, unitRankAt } from '../pack-slots.js?v=d2caba15';
 import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
 import { createItemPicker } from '../ui/item-picker.js?v=332f48b8';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=7ad6afbc';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=cfddf1a6';
 import { noteDropWire } from '../ground-notes.js?v=0a640a4f';
 import {
   BOX_KEEP,
@@ -62,6 +68,7 @@ import {
   GIFT_TEXT,
   GIFT_WRAPPED,
   RECYCLE_PAPER,
+  bagGiveReason,
   boxReason,
   findBox,
   formatStack,
@@ -78,7 +85,7 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=967d7158';
+} from '../gifts.js?v=7787f87b';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
@@ -371,15 +378,84 @@ function createSession(engine, client) {
     return (client.players || []).filter((p) => p && p.id).map((p) => ({ id: Number(p.id), name: String(p.name || UNNAMED_PLAYER) }));
   }
 
-  /** The pack's givable things: stacks, each written note, each wrapped box (ids not in a give under way). */
+  /** #1586: the pack's bags of a class in pack order (bags-feature's layout), with the layout; null without one. */
+  function packBags(c) {
+    const layout = engine.query?.('packLayout', engine);
+    if (!layout?.bags || !layout.pack) return null;
+    const bags = (layout.pack.slots || []).filter((s) => s?.kind === 'bag' && s.cls === c).map((s) => layout.bags[s.key]).filter(Boolean);
+    return { layout, bags };
+  }
+
+  /**
+   * #1586: one bag's slots as a give names them ({ c, n, r?, t? }), read only. A tool's slot carries its
+   * copies' wear (the most worn, as leavingToolWear) and one copy its own words.
+   */
+  function bagWire(layout, box) {
+    const out = [];
+    (box.slots || []).forEach((s, j) => {
+      if (s?.kind !== 'stack' || !(s.count > 0)) return;
+      const it = { c: s.cls, n: s.count };
+      const def = TOOL_CONDITION_CATALOG[s.cls];
+      if (def && engine.toolState) {
+        const ranks = [];
+        unitPlaces(layout, s.cls).forEach((pl, r) => { if (pl.container === box.key && pl.index === j) ranks.push(r); });
+        const pts = ranks.map((r) => takeToolCopy(engine.toolState, s.cls, { copy: r, take: false })).filter((v) => Number.isFinite(v));
+        if (pts.length) it.r = def.contents ? Math.max(...pts) : Math.min(...pts);
+        const t = it.n === 1 && ranks.length ? copyTag(engine.toolState, s.cls, ranks[0]) : null;
+        if (t != null) it.t = t;
+      }
+      out.push(it);
+    });
+    return out;
+  }
+
+  /** #1586: why this bag can't be given for what it holds, or '' (gifts.js bagGiveReason, and anything inside a feature still holds). */
+  function bagReason(contents) {
+    if (!table) return '';
+    const why = bagGiveReason(contents, table, (c) => ITEM_CATALOG[c]?.tags || [], engine.questState);
+    if (why) return why;
+    for (const it of contents) {
+      const busy = engine.query?.('packBagContentBlockReason', it.c, engine);
+      if (busy) return busy;
+    }
+    return '';
+  }
+
+  /** #1586: each bag of a class its own choice (by its key), none that a give under way holds; null with no bag layout. */
+  function bagGivables(c, have, busyBags) {
+    const found = packBags(c);
+    if (!found || !found.bags.length) return null;
+    const out = [];
+    for (const box of found.bags) {
+      if (busyBags.has(box.key)) continue;
+      const inside = bagWire(found.layout, box);
+      const k = inside.length;
+      const note = k ? `${k} ${k === 1 ? 'stack' : 'stacks'} inside` : 'empty';
+      out.push({ kind: 'bag', c, n: 1, max: 1, bagKey: box.key, label: box.label || itemLabel(c, 1), note, have: 1, reason: bagReason(inside) });
+    }
+    // A bag of the class with no slot of its own (the magic rock holds it) goes by its count, as before.
+    const loose = have - found.bags.length;
+    if (loose > 0) out.push({ kind: 'stack', c, n: 1, max: Math.min(loose, stackMax(c, table)), label: itemLabel(c, loose), have: loose, reason: table ? giveReason(c, table, ITEM_CATALOG[c]?.tags, engine.questState) : '' });
+    return out;
+  }
+
+  /** The pack's givable things: stacks, each written note, each wrapped box, each bag (ids not in a give under way). */
   function givables() {
     const out = [];
     const busyBoxes = new Set([...sending.values()].map((s) => s.boxId).filter(Boolean));
     const busyNotes = new Set([...sending.values()].map((s) => s.noteId).filter(Boolean));
+    const busyBags = new Set([...sending.values()].map((s) => s.bagKey).filter(Boolean));
     for (const row of listPackSlots(engine.inv || {})) {
       const c = row.classTsid;
       const have = countItem(engine.inv, c);
       if (have <= 0 || c === GIFT_WRAPPED) continue;
+      if (isBagClass(c) && c !== GIFT_BOX) {
+        const bags = bagGivables(c, have, busyBags);
+        if (bags) {
+          out.push(...bags);
+          continue;
+        }
+      }
       if (c === GIFT_NOTE) {
         const written = writtenCarriedNotes(engine);
         for (const n of written) {
@@ -417,7 +493,7 @@ function createSession(engine, client) {
   }
 
   function sameThing(a, b) {
-    return a && b && a.kind === b.kind && a.c === b.c && (a.noteId || '') === (b.noteId || '') && (a.boxId || '') === (b.boxId || '') && (a.copy ?? -1) === (b.copy ?? -1);
+    return a && b && a.kind === b.kind && a.c === b.c && (a.noteId || '') === (b.noteId || '') && (a.boxId || '') === (b.boxId || '') && (a.bagKey || '') === (b.bagKey || '') && (a.copy ?? -1) === (b.copy ?? -1);
   }
 
   function render() {
@@ -455,13 +531,13 @@ function createSession(engine, client) {
         icon: iconFor(t.c),
         max: t.kind === 'stack' ? t.max || 1 : 1,
         reason: t.reason,
-        attrs: { 'data-gift-item': t.c, 'data-gift-note': t.noteId || null, 'data-gift-box': t.boxId || null, 'data-gift-copy': Number.isInteger(t.copy) ? t.copy : null },
+        attrs: { 'data-gift-item': t.c, 'data-gift-note': t.noteId || null, 'data-gift-box': t.boxId || null, 'data-gift-bag': t.bagKey || null, 'data-gift-copy': Number.isInteger(t.copy) ? t.copy : null },
       })),
       selected: give.pick ? thingKey(give.pick) : null,
       count: give.pick?.n || 1,
     });
     const p = give.pick;
-    const what = p ? (p.kind === 'box' ? 'the Gift Box' : p.kind === 'note' ? 'the note' : `${formatStack(p.c, p.n, table, itemLabel)}${p.note ? ` (${p.note})` : ''}`) : '';
+    const what = p ? (p.kind === 'box' ? 'the Gift Box' : p.kind === 'note' ? 'the note' : p.kind === 'bag' ? `${p.label}${p.note ? ` (${p.note})` : ''}` : `${formatStack(p.c, p.n, table, itemLabel)}${p.note ? ` (${p.note})` : ''}`) : '';
     // The button names both: what goes and to whom (#141: never the wrong amount to the wrong player).
     goBtn.textContent = p && give.to ? `Give ${what} to ${give.to.name}` : !p ? 'Choose something to give' : 'Choose who to give it to';
     goBtn.disabled = !p || !give.to || give.waiting;
@@ -469,7 +545,7 @@ function createSession(engine, client) {
 
   /** One key per givable thing (a note, a box, a script copy are each their own). */
   function thingKey(t) {
-    return [t.kind, t.c, t.noteId || '', t.boxId || '', t.copy ?? ''].join('|');
+    return [t.kind, t.c, t.noteId || '', t.boxId || '', t.bagKey || '', t.copy ?? ''].join('|');
   }
 
   function givePick(it) {
@@ -497,16 +573,19 @@ function createSession(engine, client) {
       return true;
     }
     wrap = null;
+    let why = '';
     give = { to: to || null, pick: null, from: null };
     if (!give.to && others().length === 1) give.to = others()[0];
     if (classTsid) {
       // The stack whose menu opened this (features/bags-feature.js packFocused): the give comes off it.
       const at = from?.cls === classTsid ? from : engine.query?.('packFocused', classTsid, engine);
       if (at?.count > 0) give.from = at;
-      const t = (classTsid === GIFT_NOTE && noteAt(give.from)) || givables().find((x) => x.c === classTsid);
+      const t = (classTsid === GIFT_NOTE && noteAt(give.from)) || (isBagClass(classTsid) && bagAt(classTsid, give.from)) || givables().find((x) => x.c === classTsid);
       if (t && !t.reason) give.pick = { ...t, n: t.kind === 'stack' ? countStart('give', t.max) : 1 };
+      // #1586: a bag that can't go says why (takeable.js 231), rather than open with nothing picked.
+      why = t?.kind === 'bag' ? t.reason : '';
     }
-    say('');
+    say(why, why ? 'error' : '');
     picker.clearSearch();
     render();
     focusPicker();
@@ -519,6 +598,14 @@ function createSession(engine, client) {
     const rank = layout ? unitRankAt(layout, GIFT_NOTE, from.container, from.index) : -1;
     const id = rank >= 0 ? carriedNoteList(engine)[rank]?.id : null;
     return (id && givables().find((x) => x.kind === 'note' && x.noteId === id)) || null;
+  }
+
+  /** #1586: the bag a give was opened on (its pack slot, else the bag whose menu is open), as a givable, or null. */
+  function bagAt(c, from) {
+    const layout = engine.query?.('packLayout', engine);
+    const slot = from?.container === 'pack' ? layout?.pack?.slots?.[from.index] : null;
+    const key = slot?.kind === 'bag' && slot.cls === c ? slot.key : String(engine.query?.('packMenuBagKey') || '');
+    return (key && givables().find((x) => x.kind === 'bag' && x.bagKey === key)) || null;
   }
 
   /** The keyboard starts in the window: at How many for a stack already picked, else the search (not on a phone: no keyboard pops up). */
@@ -538,12 +625,24 @@ function createSession(engine, client) {
   function send() {
     const p = give?.pick;
     const to = give?.to;
-    if (!p || !to) return;
+    // One give at a time from the window (a second click while the first waits sends nothing).
+    if (!p || !to || give.waiting) return;
     if (!others().some((o) => o.id === to.id)) return say(GIFT_TEXT.nobody, 'error');
     const ref = p.kind === 'box' ? p.boxId : `g${Date.now().toString(36)}${(refN += 1)}`;
     let frame;
     let giveCopy = null;
-    if (p.kind === 'box') {
+    let bagSend = null;
+    if (p.kind === 'bag') {
+      // #1586: the very bag chosen, with each slot it holds now (takeable.js 276 moved `this` bag).
+      const found = packBags(p.c);
+      const box = found?.bags.find((b) => b.key === p.bagKey);
+      if (!box) return say(GIFT_TEXT.bagGone, 'error');
+      const inside = bagWire(found.layout, box);
+      const why = bagReason(inside);
+      if (why) return say(why, 'error');
+      frame = { to: to.id, ref, item: { c: p.c, n: 1 }, ...(inside.length ? { bag: inside, bagKey: box.key } : {}) };
+      bagSend = { bagKey: box.key, emptyBag: !inside.length };
+    } else if (p.kind === 'box') {
       const box = slice.boxes.find((b) => b.id === p.boxId);
       if (!box) return say('That Gift Box is gone.', 'error');
       frame = { to: to.id, ref, box: box.items.map((it) => ({ ...it })) };
@@ -580,10 +679,12 @@ function createSession(engine, client) {
       frame = { to: to.id, ref, item };
     }
     if (!client.send('gift_give', frame)) return say("You're offline.", 'error');
+    // R76: an empty bag goes by its count; the one chosen is the one that leaves (bags-feature packBagLeaves).
+    if (bagSend?.emptyBag) engine.query?.('packBagLeaves', bagSend.bagKey, engine);
     // The give leaves the pack when the server settles it: from the stack it was opened on.
     if (p.kind === 'stack' && give.from?.cls === p.c) engine.query?.('packTakeFrom', p.c, frame.item.n, engine, { place: give.from, wait: 60000 });
     else if (p.kind === 'stack' && giveCopy?.pick) markLeaving(engine, p.c, giveCopy.pick, frame.item.n, 60000);
-    sending.set(ref, { kind: p.kind, noteId: p.noteId || null, boxId: p.boxId || null, to, at: Date.now(), ...(giveCopy ? { tool: giveCopy } : {}), ...(frame.note ? { words: { title: frame.note.title, body: frame.note.body } } : {}) });
+    sending.set(ref, { kind: p.kind, noteId: p.noteId || null, boxId: p.boxId || null, to, at: Date.now(), ...(bagSend || {}), ...(giveCopy ? { tool: giveCopy } : {}), ...(frame.note ? { words: { title: frame.note.title, body: frame.note.body } } : {}) });
     give.waiting = true;
     say('Giving…');
     render();
@@ -653,6 +754,8 @@ function createSession(engine, client) {
       slice.boxes.push(fx.addBox);
       addBoxCopy(engine, fx.addBox);
     }
+    if (fx.takeBag) takeGivenBag(fx.takeBag, sent?.bagKey || fx.takeBag.key);
+    if (fx.giveBag) giveGivenBag(fx.giveBag);
     for (const row of fx.counters) engine.achievement?.(row.counter, row.amount, row.detail);
     lastLine = fx.line;
     engine.pushActivity?.(fx.line);
@@ -664,12 +767,62 @@ function createSession(engine, client) {
     return true;
   }
 
+  /**
+   * #1586: the giver's side of a bag given whole. The bag the give named leaves with what it holds
+   * (bags-feature packTakeBag), and the pack ends short exactly what the ledger moved: a stack put in
+   * the bag while the give was on its way stays (laid out again, each tool with its own wear), one taken
+   * out of it leaves from wherever it is now. A bag no longer in the pack by its key: the counts alone.
+   */
+  function takeGivenBag(want, key) {
+    const inv = engine.inv;
+    const left = {};
+    for (const it of want.contents) left[it.c] = (left[it.c] || 0) + it.n;
+    const info = key ? engine.query?.('packBagInfo', key, engine) : null;
+    const res = info?.cls === want.c ? engine.query?.('packTakeBag', key, engine) : null;
+    if (res?.ok) {
+      for (const row of res.contents) {
+        const went = Math.min(row.count, left[row.cls] || 0);
+        left[row.cls] = (left[row.cls] || 0) - went;
+        const keep = row.count - went;
+        if (keep <= 0) continue;
+        if (engine.toolState && TOOL_CONDITION_CATALOG[row.cls]) {
+          const pts = Array.isArray(row.points) ? row.points.slice(-keep) : [];
+          const words = Array.isArray(row.tags) ? row.tags.slice(-keep) : [];
+          for (let k = 0; k < keep; k += 1) {
+            addItem(inv, row.cls, 1);
+            receiveToolCopy(engine.toolState, row.cls, pts[k] ?? null, 1, words[k] ?? null);
+          }
+        } else addItem(inv, row.cls, keep);
+      }
+    } else if (countItem(inv, want.c) > 0) removeItem(inv, want.c, 1);
+    for (const [c, n] of Object.entries(left)) if (n > 0) removeItem(inv, c, Math.min(countItem(inv, c), n));
+  }
+
+  /**
+   * #1586: the receiver's side: the bag arrives holding the same slots (bags-feature packGiveBag), its
+   * tools with the giver's wear. With no room for it, Glitch refused the give ("Their bag is full!",
+   * takeable.js 266-270); ours: the ledger has moved it already, so it arrives as anything else does
+   * (the pack lays the bag and what it held out where they fit, the magic rock the rest), as gifts.go says.
+   */
+  function giveGivenBag(want) {
+    const contents = want.contents.map((it) => ({ cls: it.c, count: it.n, ...(it.r != null ? { points: Array(it.n).fill(it.r) } : {}), ...(it.t != null && it.n === 1 ? { tags: [it.t] } : {}) }));
+    const res = engine.query?.('packGiveBag', want.c, contents, engine);
+    if (res?.ok) return;
+    addItem(engine.inv, want.c, 1);
+    for (const it of want.contents) {
+      addItem(engine.inv, it.c, it.n);
+      if (engine.toolState && TOOL_CONDITION_CATALOG[it.c] && (it.r != null || it.t != null)) receiveToolCopy(engine.toolState, it.c, it.r ?? null, it.n, it.n === 1 ? (it.t ?? null) : null);
+    }
+  }
+
   client.on('msg:gift_given', (msg) => {
     const ref = String(msg.ref || '');
     const sent = sending.get(ref) || null;
     sending.delete(ref);
     if (give) give.waiting = false;
     if (msg.status !== 'settled') {
+      // R76: an empty bag marked to leave stays after all.
+      if (sent?.emptyBag) engine.query?.('packBagStays', sent.bagKey, engine);
       const text = String(msg.text || "That didn't work.");
       lastLine = text;
       if (give) say(text, 'error');
