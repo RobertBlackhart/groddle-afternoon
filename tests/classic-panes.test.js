@@ -87,6 +87,6 @@ describe('Classic panes', () => {
     const css = read('public/css/classic.css');
     assert.match(css, /\.social-rail-btn\[data-social-rail-tab\]::after \{ content: none; \}/);
     assert.match(css, /\[data-classic-strip="open"\] \.social-drawer \.social-rail-btn\[data-social-rail-tab\]::after \{ content: attr\(title\); \}/);
-    assert.match(css, /\.social-rail-btn\[data-social-rail-tab\] \.social-badge \{ top: 50%; right: calc\(3 \* var\(--cu\)\);/);
+    assert.match(css, /\.social-rail-btn\[data-social-rail-tab\] \.sd-badge \{ top: 50%; right: calc\(3 \* var\(--cu\)\);/);
   });
 });

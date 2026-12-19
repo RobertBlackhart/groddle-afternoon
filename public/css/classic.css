@@ -923,7 +923,7 @@
 }
 :root[data-ui="classic"] .social-drawer .social-rail-btn svg { width: calc(14 * var(--cu)); height: calc(14 * var(--cu)); }
 :root[data-ui="classic"] .social-drawer .social-rail-btn:hover { background: color-mix(in srgb, var(--c-classic-panel) 60%, transparent); color: var(--c-classic-contact-hover); }
-:root[data-ui="classic"] .social-drawer .social-badge {
+:root[data-ui="classic"] .social-drawer .sd-badge {
   top: calc(4 * var(--cu));
   right: calc(4 * var(--cu));
   background: var(--c-classic-unread);
@@ -939,7 +939,7 @@
 }
 /* The pane (ChatArea.as): a 16 px title over a #c8d6dc rule, Helvetica 12 lines, 12 px in. */
 :root[data-ui="classic"] .social-drawer .social-body { color: var(--c-classic-text); font: var(--fs-classic-body)/var(--lh-normal) var(--font-classic-body); }
-:root[data-ui="classic"] .social-drawer .social-head {
+:root[data-ui="classic"] .social-drawer .sd-head {
   margin: 0 calc(12 * var(--cu));
   padding: calc(12 * var(--cu)) 0 calc(4 * var(--cu));
   border-bottom: 1px solid var(--c-classic-title-rule);
@@ -948,7 +948,7 @@
 /* Solo's pane is the client's "Local Chat / Activity" (its Activity log and its chat input). */
 :root[data-ui="classic"] .social-drawer[data-social-mode="solo"] .social-title { font-size: 0; }
 :root[data-ui="classic"] .social-drawer[data-social-mode="solo"] .social-title::before { content: "Local Chat / Activity"; font-size: var(--fs-classic-pane); }
-:root[data-ui="classic"] .social-drawer .social-tabs { margin: 0 calc(12 * var(--cu)); padding: 0; border-bottom: 1px solid var(--c-classic-title-rule); }
+:root[data-ui="classic"] .social-drawer .sd-tabs { margin: 0 calc(12 * var(--cu)); padding: 0; border-bottom: 1px solid var(--c-classic-title-rule); }
 :root[data-ui="classic"] .social-drawer .sd-tab { color: var(--c-classic-tab-off); font: 800 var(--fs-classic-body)/var(--lh-normal) var(--font-classic-title); border-radius: 0; }
 :root[data-ui="classic"] .social-drawer .sd-tab[aria-selected="true"] { color: var(--c-classic-title); box-shadow: inset 0 -2px 0 var(--c-classic-link); }
 :root[data-ui="classic"] .social-drawer .social-log {
@@ -1591,7 +1591,7 @@
   touch-action: none;
 }
 :root[data-ui="classic"] .social-drawer .classic-divider:focus-visible { outline: 2px solid var(--c-classic-focus); outline-offset: -2px; }
-:root[data-ui="classic"] .social-drawer :is(.social-head, .classic-lower-head) {
+:root[data-ui="classic"] .social-drawer :is(.sd-head, .classic-lower-head) {
   display: flex;
   align-items: center;
   gap: calc(5 * var(--cu));
@@ -1630,7 +1630,7 @@
 }
 :root[data-ui="classic"] .social-drawer .classic-pane-close img { width: 10px; height: 10px; }
 /* The contact strip is the switcher, so the drawer's own tabs go; Local and Activity are the bottom pane. */
-:root[data-ui="classic"] .social-drawer .social-tabs { display: none !important; }
+:root[data-ui="classic"] .social-drawer .sd-tabs { display: none !important; }
 @media (min-width: 1313px) {
   :root[data-ui="classic"] .social-drawer :is([data-social-rail-tab="activity"], [data-social-rail-tab="local"]) { display: none !important; }
 }
@@ -1710,7 +1710,7 @@
 :root[data-ui="classic"] .social-drawer .social-rail-btn[data-social-rail-tab]::after { content: none; }
 :root[data-ui="classic"] .social-drawer .social-rail-btn:is([data-social-rail-tab="activity"], [data-social-rail-tab="local"]) { background-image: none; }
 :root[data-ui="classic"] .social-drawer .social-rail-btn:is([data-social-rail-tab="activity"], [data-social-rail-tab="local"]) svg { visibility: visible; width: calc(16 * var(--cu)); height: calc(16 * var(--cu)); }
-:root[data-ui="classic"] .social-drawer .social-rail-btn[data-social-rail-tab] .social-badge { top: 50%; right: calc(3 * var(--cu)); min-width: 15px; height: 15px; padding: 0 3px; transform: translateY(-50%); line-height: 15px; }
+:root[data-ui="classic"] .social-drawer .social-rail-btn[data-social-rail-tab] .sd-badge { top: 50%; right: calc(3 * var(--cu)); min-width: 15px; height: 15px; padding: 0 3px; transform: translateY(-50%); line-height: 15px; }
 :root[data-ui="classic"][data-classic-strip="open"] .social-drawer .social-rail-btn[data-social-rail-tab] { justify-content: flex-start; padding-left: calc(22 * var(--cu)); background-position: calc(6 * var(--cu)) center; }
 :root[data-ui="classic"][data-classic-strip="open"] .social-drawer .social-rail-btn[data-social-rail-tab]::after { content: attr(title); }
 :root[data-ui="classic"][data-classic-strip="open"] .social-drawer .social-rail-btn:is([data-social-rail-tab="activity"], [data-social-rail-tab="local"]) { padding-left: calc(6 * var(--cu)); }
@@ -1764,7 +1764,7 @@
 :root[data-ui="classic"] .social-drawer .social-chat-note { color: var(--c-classic-offline); font-weight: 400; }
 :root[data-ui="classic"] .social-drawer .social-chat-last { color: var(--c-classic-text); font: calc(var(--fs-classic-chat) * var(--cu-n, 1))/calc(16 * var(--cu)) var(--font-classic-body); }
 :root[data-ui="classic"] .social-drawer .social-chat-row.is-unread .social-chat-last { font-weight: 700; color: var(--c-classic-text); }
-:root[data-ui="classic"] .social-drawer .social-chat-row .social-badge {
+:root[data-ui="classic"] .social-drawer .social-chat-row .sd-badge {
   position: static;
   min-width: 21px;
   height: 14px;

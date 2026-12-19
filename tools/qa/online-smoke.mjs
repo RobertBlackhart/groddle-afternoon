@@ -324,7 +324,7 @@ async function escape(pl, n = 2) { for (let i = 0; i < n; i++) { await pl.p.keyb
 const drawer = (pl) => pl.p.evaluate(() => {
   const d = document.getElementById('local-chat-dock');
   const c = document.querySelector('#game-root canvas')?.dataset || {};
-  const badge = (sel) => document.querySelector(sel)?.querySelector('.social-badge')?.textContent || null;
+  const badge = (sel) => document.querySelector(sel)?.querySelector('.sd-badge')?.textContent || null;
   return { open: d?.dataset.socialOpen, tab: c.socialTab, tabs: c.socialTabs, chats: c.socialChats, here: c.realtimeHere, party: c.partyState, railLocalBadge: badge('[data-social-rail-tab="local"]') };
 });
 async function say(pl, text) {

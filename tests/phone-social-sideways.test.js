@@ -37,10 +37,10 @@ describe('the Social drawer held sideways', () => {
   it('puts who is here beside the close arrow and keeps the log the room that is left', () => {
     assert.match(rule(`${P} .social-body`), /grid-template-rows: auto auto minmax\(0, 1fr\) auto;/);
     assert.match(rule(`${P} .social-status`), /grid-area: 1 \/ 1 \/ 2 \/ 2;/);
-    assert.match(rule(`${P} .social-head`), /grid-area: 1 \/ 2 \/ 2 \/ 3;/);
-    assert.match(rule(`${P} .social-view`), /grid-area: 3 \/ 1 \/ 4 \/ 3;/);
+    assert.match(rule(`${P} .sd-head`), /grid-area: 1 \/ 2 \/ 2 \/ 3;/);
+    assert.match(rule(`${P} .sd-view`), /grid-area: 3 \/ 1 \/ 4 \/ 3;/);
     // The title is only set aside when the who's-here row is there (solo shows "Activity").
     assert.match(rule(`${P} .social-body:has(> .social-status:not([hidden])) .social-title`), /clip-path: inset\(50%\)/);
-    assert.match(rule(`${P} .social-body:not(:has(> .social-status:not([hidden]))) .social-head`), /grid-column: 1 \/ 3;/);
+    assert.match(rule(`${P} .social-body:not(:has(> .social-status:not([hidden]))) .sd-head`), /grid-column: 1 \/ 3;/);
   });
 });

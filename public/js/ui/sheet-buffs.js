@@ -49,7 +49,7 @@ export function sheetLeavesNoColumn(sheetRight, rootWidth) {
 
 /** The header a sheet's chips stand in and its close (the head's last button), or null. */
 export function headOf(sheet) {
-  const head = sheet?.querySelector?.('.ui-sheet-head, .social-head');
+  const head = sheet?.querySelector?.('.ui-sheet-head, .sd-head');
   if (!head) return null;
   const buttons = [...head.children].filter((c) => c.tagName === 'BUTTON' && c.id !== 'sheet-buffs');
   const close = buttons[buttons.length - 1];

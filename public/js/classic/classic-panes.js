@@ -82,7 +82,7 @@ export function installClassicPanes({ doc = globalThis.document, win = globalThi
   if (!d || !dock) return null;
   const online = d.mode === 'online';
   const body = dock.querySelector('.social-body');
-  const head = dock.querySelector('.social-head');
+  const head = dock.querySelector('.sd-head');
   const title = dock.querySelector('.social-title');
   const log = dock.querySelector('.social-log');
   if (!body || !head || !title || !log) return null;

@@ -139,7 +139,7 @@ describe('the Chats list: in the drawer', () => {
     assert.equal(help.querySelector('.social-chat-note').textContent, 'Everyone', 'channels are everyone');
     assert.equal(help.querySelector('.social-chat-last').textContent, 'Jo: how do I get back to the subway?');
     assert.equal(help.classList.contains('is-unread'), true);
-    assert.equal(help.querySelector('.social-badge').textContent, '1');
+    assert.equal(help.querySelector('.sd-badge').textContent, '1');
     const group = log.querySelector('[data-social-chat="group:3"]');
     assert.equal(group.querySelector('.social-chat-note').textContent, '3 members');
     const butler = log.querySelector('[data-social-chat="butler"]');
@@ -217,7 +217,7 @@ describe('the Chats list: in the drawer', () => {
     assert.deepEqual(ids(rail, 'data-social-rail-tab'), ['activity', 'local', 'global', 'buddies', 'chats']);
     const chats = rail.querySelector('[data-social-rail-tab="chats"]');
     assert.equal(chats.getAttribute('aria-label'), 'Chats, 3 new');
-    assert.equal(chats.querySelector('.social-badge').textContent, '3');
+    assert.equal(chats.querySelector('.sd-badge').textContent, '3');
     chats.click();
     assert.equal(t.drawer.isOpen(), true);
     assert.equal(t.drawer.tab, 'chats');
@@ -329,11 +329,11 @@ describe('the Chats list: in the drawer', () => {
 
   it('style.css: the five tabs share the row and never scroll; the list and the back pill are drawn', () => {
     const css = read('public/style.css');
-    assert.match(css, /\.social-tabs \{[^}]*overflow: hidden;/);
-    assert.doesNotMatch(css, /\.social-tabs \{[^}]*overflow-x: auto/);
+    assert.match(css, /\.sd-tabs \{[^}]*overflow: hidden;/);
+    assert.doesNotMatch(css, /\.sd-tabs \{[^}]*overflow-x: auto/);
     assert.match(css, /\.social-drawer \.sd-tab \{[^}]*flex: 1 1 auto;[^}]*min-width: 0;/);
     assert.match(css, /\.sd-tab\.is-chats \{ flex: 0 0 auto;/);
-    assert.match(css, /\.social-tabs\.is-tight \.sd-tab:not\(\.is-chats\) \.social-badge \{[^}]*font-size: 0;/, 'counts become dots when tight');
+    assert.match(css, /\.sd-tabs\.is-tight \.sd-tab:not\(\.is-chats\) \.sd-badge \{[^}]*font-size: 0;/, 'counts become dots when tight');
     for (const sel of ['.social-chat-row', '.social-chat-sec-title', '.social-conv-head', '.social-back']) assert.ok(css.includes(`${sel} {`), sel);
   });
 });

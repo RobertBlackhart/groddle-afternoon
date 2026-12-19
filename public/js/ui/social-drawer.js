@@ -1048,7 +1048,7 @@ export function mountSocialDrawer({
   dock.setAttribute('aria-label', online ? 'Social' : 'Activity');
   const rail = el('div', { class: 'social-rail', 'data-social-rail': '' });
   const panel = el('div', { id: 'social-body', class: 'social-body', 'data-social-panel': '' });
-  const head = el('div', { class: 'social-head' });
+  const head = el('div', { class: 'sd-head' });
   const title = el('h2', { id: 'social-title', class: 'social-title' }, online ? 'Social' : 'Activity');
   const collapseBtn = el('button', { type: 'button', class: 'social-x', 'data-social-collapse': '', 'aria-controls': 'social-body', 'aria-expanded': 'true' });
   collapseBtn.innerHTML = ICONS.collapse;
@@ -1065,8 +1065,8 @@ export function mountSocialDrawer({
   /** The realtime feature's state pill and its Play here button live here. */
   const statusSlot = el('div', { class: 'social-status-slot', 'data-social-status-slot': '' });
   status.append(presence, statusSlot);
-  const tablist = el('div', { class: 'social-tabs', role: 'tablist', 'aria-label': 'Chats', 'data-social-tabs': '' });
-  const view = el('div', { id: 'social-view', class: 'social-view', role: 'tabpanel', 'data-social-view': '' });
+  const tablist = el('div', { class: 'sd-tabs', role: 'tablist', 'aria-label': 'Chats', 'data-social-tabs': '' });
+  const view = el('div', { id: 'sd-view', class: 'sd-view', role: 'tabpanel', 'data-social-view': '' });
   // A conversation opened from Chats: "‹ Chats", its circle and its name over its lines.
   const convHead = el('div', { class: 'social-conv-head', 'data-social-conv-head': '' });
   const backBtn = el('button', { type: 'button', class: 'social-back', 'data-social-back': '', 'aria-label': 'Back to Chats', title: 'Back to Chats (Esc)' });
@@ -1194,7 +1194,7 @@ export function mountSocialDrawer({
   function iconButton(attrs, icon, n) {
     const b = el('button', { type: 'button', class: 'social-rail-btn', ...attrs });
     b.innerHTML = ICONS[icon] || ICONS.local;
-    if (n) b.append(el('span', { class: 'social-badge', 'aria-hidden': 'true' }, badgeText(n)));
+    if (n) b.append(el('span', { class: 'sd-badge', 'aria-hidden': 'true' }, badgeText(n)));
     return b;
   }
 
@@ -1256,7 +1256,7 @@ export function mountSocialDrawer({
         id: `social-tab-${id.replace(/[^\w-]/g, '-')}`,
         class: chats ? 'sd-tab is-chats' : 'sd-tab',
         'aria-selected': String(id === sel),
-        'aria-controls': 'social-view',
+        'aria-controls': 'sd-view',
         tabindex: id === sel ? '0' : '-1',
         'data-social-tab': id,
         'aria-label': n ? `${t.label}, ${n} new` : t.label,
@@ -1268,7 +1268,7 @@ export function mountSocialDrawer({
         b.append(icon);
       }
       b.append(el('span', { class: 'social-tab-label' }, label));
-      if (n) b.append(el('span', { class: 'social-badge', 'aria-hidden': 'true' }, badgeText(n)));
+      if (n) b.append(el('span', { class: 'sd-badge', 'aria-hidden': 'true' }, badgeText(n)));
       // Ticket 37 follow-up: a click picks the chat and leaves the keyboard where it was, so the arrow
       // keys keep walking the avatar (Chrome would otherwise focus the tab, and its arrows would switch chats).
       b.addEventListener('pointerdown', (e) => e.preventDefault?.());
@@ -1339,7 +1339,7 @@ export function mountSocialDrawer({
         txt.append(name, el('span', { class: `social-chat-last${last ? '' : ' is-empty'}` }, last || t.empty || 'Nothing said yet.'));
         b.append(chatAvatar(t), txt);
         // A muted chat's count is quiet (grey), and it never jumps to the top of its section.
-        if (n) b.append(el('span', { class: t.muted ? 'social-badge is-quiet' : 'social-badge', 'aria-hidden': 'true' }, badgeText(n)));
+        if (n) b.append(el('span', { class: t.muted ? 'sd-badge is-quiet' : 'sd-badge', 'aria-hidden': 'true' }, badgeText(n)));
         // As the tabs: a click opens it without taking the keyboard (Enter on a focused row moves it in).
         b.addEventListener('pointerdown', (e) => e.preventDefault?.());
         b.addEventListener('click', () => {
