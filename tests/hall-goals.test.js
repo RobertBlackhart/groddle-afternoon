@@ -441,7 +441,9 @@ describe('hall goals: the demo (?halldemo=…&hallreq=…&hallseed=…)', () => 
 
   it('a give or an act that meets the request rewards you', async () => {
     setHallDemo('?halldemo=garden');
-    const c = demoGoalsClient('?halldemo=garden&hallreq=half&hallreqid=zille_mine');
+    // &hallcap=off: in a game week's first 12 hours the #1548 share cap cuts the 500 to your share
+    // and the request is not met (tests/hall-goals-cap-1548 covers the cap).
+    const c = demoGoalsClient('?halldemo=garden&hallreq=half&hallreqid=zille_mine&hallcap=off');
     const rewards = [];
     c.on('msg:hall_goal_reward', (m) => rewards.push(m));
     c.send('hall_req_add', { group: 1, act: 'mine', n: 500 });
