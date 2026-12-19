@@ -205,6 +205,11 @@
    "branches": [
     "game nudgery3"
    ]
+  },
+  "neon-wip-1218": {
+   "state": "dropped",
+   "ruling": "Claude 12-19 (landing Neon's batch, Austin 12-18)",
+   "reason": "SUPERSEDED: a backup of Neon's uncommitted work taken before it was committed on main; every line landed in 4aa0227dfd1..2c02357f491 and 0e415c7dd37 (the branch differs from main only in ?v= keys)"
   }
  }
 }
