@@ -64,7 +64,17 @@ export async function loadHero(root) {
    * icon: build.mjs iconOf ({ w, h, hi, page? } of the pack icon, or null).
    * `pic` is every file of the chosen art (tools/page-art/index.mjs sources), for the srcset.
    */
-  return function heroFor(id, icon) {
+  /** A made item's standing art found by its files (Groddle's own sprites are not on the HIRES_SPRITES list). */
+  const madeStanding = (id) => {
+    for (const dir of STANDING_ART) {
+      const one = `assets/sprites/${dir}/${id}.webp`;
+      const three = `assets/sprites/${dir}/${id}@3x.webp`;
+      try { if (statSync(join(pub, one)).isFile() && statSync(join(pub, three)).isFile()) return { one, three }; } catch { /* not there */ }
+    }
+    return null;
+  };
+  /** opts.made: an item made for Groddle (Austin 2026-12-19, House Radio drawn from its small pack icon). */
+  return function heroFor(id, icon, opts = {}) {
     const options = [];
     if (icon) {
       const one = `assets/sprites/icons/${id}.webp`;
@@ -73,7 +83,7 @@ export async function loadHero(root) {
         ? { src: pic.hi, w: icon.hi.w, h: icon.hi.h, from: 'icon', pic }
         : { src: one, w: icon.w * 3, h: icon.h * 3, from: 'icon1x', pic });
     }
-    const art = standing.get(id);
+    const art = standing.get(id) || (opts.made ? madeStanding(id) : null);
     if (art && statSync(join(pub, art.three)).size <= MAX_BYTES) {
       const size = imageSize(join(pub, art.three));
       const small = imageSize(join(pub, art.one));

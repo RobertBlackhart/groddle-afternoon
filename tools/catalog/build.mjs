@@ -980,7 +980,10 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
   for (const n of newItems) {
     if (all.has(n.id) || inventory.has(n.id)) problems.push(`${n.id}: a New in Groddle item that Tiny Speck's game has`);
     if (!n.sold.length && !n.recipe && !n.quest && !n.how && !n.sources.length) problems.push(`${n.id}: New in Groddle, but nothing says how to get it (tools/encyclopedia/new-items.mjs)`);
-    files[`${OUT}/${n.id}/index.html`] = newItemPage(n, { inCatalog, names, ency, newItems, costs, remake });
+    // Austin 2026-12-19 (House Radio's tiny picture): a made item gets the largest art the build has for it, as Tiny
+    // Speck's items do (hero.mjs: the standing furniture art over a small pack icon), unless it names its own picture.
+    const hero = n.icon ? null : heroFor(n.id, iconOf(n.id, iconFiles), { made: true });
+    files[`${OUT}/${n.id}/index.html`] = newItemPage(n, { inCatalog, names, ency, newItems, costs, remake, hero });
   }
   files[`${OUT}/${NEW_LIST_DIR}/index.html`] = newListPage(newItems);
   // #668: each item page's facts for the encyclopedia's search (its Items file, search.json `facts`).
@@ -1600,9 +1603,12 @@ function newItemPage(n, ctx) {
   };
   const P = makeParts(p, info, (key) => (key.startsWith('item:') ? names.get(key.slice(5))?.name : ency.nameOf(key)));
   const pic = newItemPic(n);
-  const hero = pic
-    ? P.img(pic, 'cat-hero-icon', Math.min(208, Math.max(pic.w, pic.h) * 2), '')
-    : '<span class="cat-hero-icon cat-ph" aria-hidden="true"></span>';
+  const big = ctx.hero;
+  const hero = big
+    ? `<img class="cat-hero-icon cat-from-${big.from}" src="${p}${esc(big.src)}"${srcsetAttrs(big.pic, big.w, p, esc)} alt="" width="${big.w}" height="${big.h}" fetchpriority="high" />`
+    : pic
+      ? P.img(pic, 'cat-hero-icon', Math.min(208, Math.max(pic.w, pic.h) * 2), '')
+      : '<span class="cat-hero-icon cat-ph" aria-hidden="true"></span>';
   const vendorCards = n.sold.map((s) => P.vendorCard(ency.stores.get(s.store) || `vendor:${s.store}`, { label: `${s.label}, during ${s.season}`, price: s.price }));
   const recipe = n.recipe ? (() => {
     const c = costs.recipeCosts({ key: n.recipe.id, ...n.recipe });
