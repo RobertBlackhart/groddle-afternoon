@@ -520,6 +520,8 @@ function setDestinationForRow(engine, row, thing, isBoard = false) {
   if (!destTsid) return;
   const findNote = isBoard ? `Project board for ${row.label}` : FINDER_TEXT.routeNote(thing, row.count);
   const res = engine.query?.('mapRoute', 'set', { to: destTsid, source: 'player', findNote }, engine);
+  // Finding Your Way (ours, Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 1): a route the Map took.
+  if (res?.ok === true && !isBoard) engine.query?.('findingYourWayDid', 'route', { thingId: thing.id, tsid: destTsid }, engine);
   if (res?.ok !== false) {
     const destName = isBoard ? (row.boardLabel || row.label) : row.label;
     const line = isBoard
@@ -539,6 +541,8 @@ function addStopForRow(engine, row, thing, isBoard = false) {
     engine.toast?.(res.error || 'Could not add stop.', res.gated ? 6000 : 3000);
     return res;
   }
+  // Finding Your Way (ours): a stop the Map took.
+  if (res?.ok === true && !isBoard) engine.query?.('findingYourWayDid', 'route', { thingId: thing.id, tsid: destTsid }, engine);
   const destName = isBoard ? (row.boardLabel || row.label) : row.label;
   const n = res?.stopCount || 1;
   const line = isBoard
@@ -577,6 +581,8 @@ function selectFinderThing(engine, thingId) {
   buildingExpanded = false;
   unreachExpanded = false;
   const ranked = renderFindUi(engine);
+  // Finding Your Way (ours): a thing chosen in the Find.
+  engine.query?.('findingYourWayDid', 'search', { thingId }, engine);
   // If the currently viewed hub has no pins for this thing, jump the Map to the nearest matching hub.
   const painted = document.querySelectorAll('#map-canvas svg .rf-pin').length;
   if (!painted && ranked) {
@@ -714,6 +720,8 @@ function renderFindUi(engine) {
       nBtn.textContent = `Nearest: ${ranked.nearest.label} · ${FINDER_TEXT.hops(ranked.nearest.hops)}`;
       nBtn.onclick = () => {
         pickedTsid = ranked.nearest.tsid;
+        // Finding Your Way (ours): Nearest picks the street as it sets the route.
+        engine.query?.('findingYourWayDid', 'pick', { thingId: th.id, tsid: pickedTsid }, engine);
         setDestinationForRow(engine, ranked.nearest, th, false);
         focusStreetOnMap(engine, ranked.nearest);
         renderFindUi(engine);
@@ -820,6 +828,8 @@ function renderFindUi(engine) {
       el.onclick = (e) => {
         if (e.target.closest('button')) return;
         pickedTsid = isPicked ? null : row.tsid;
+        // Finding Your Way (ours): a row picked.
+        if (pickedTsid) engine.query?.('findingYourWayDid', 'pick', { thingId: th.id, tsid: pickedTsid }, engine);
         if (pickedTsid) focusStreetOnMap(engine, row);
         renderFindUi(engine);
       };
@@ -849,7 +859,10 @@ function renderFindUi(engine) {
         tBtn.textContent = tele.ok && tele.energyCost ? `${FINDER_TEXT.teleportHere} · ${tele.energyCost} energy` : FINDER_TEXT.teleportHere;
         tBtn.disabled = !tele.ok;
         if (tele.ok && tele.tooltip) tBtn.title = tele.tooltip;
-        tBtn.onclick = () => engine.query?.('mapTeleport', 'go', mapStreetOf(row), engine);
+        tBtn.onclick = () => {
+          // Finding Your Way (ours): only a teleport that launched.
+          if (engine.query?.('mapTeleport', 'go', mapStreetOf(row), engine) === true) engine.query?.('findingYourWayDid', 'teleport', { thingId: th.id, tsid: row.tsid }, engine);
+        };
         acts.appendChild(tBtn);
 
         const infoBtn = document.createElement('button');
@@ -1021,6 +1034,8 @@ function paintMapPins(engine, rankedIn = null) {
     g.addEventListener('click', (e) => {
       e.stopPropagation();
       pickedTsid = row.tsid;
+      // Finding Your Way (ours): a pin picked.
+      engine.query?.('findingYourWayDid', 'pick', { thingId: ranked.thing.id, tsid: row.tsid }, engine);
       renderFindUi(engine);
     });
 

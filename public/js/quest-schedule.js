@@ -23,6 +23,9 @@ export const QUEST_SCHEDULE = Object.freeze({
   // Call 6 (A): two quests Tiny Speck started and never finished (quests/daily_mechanics.js, animal_friend.js).
   daily_mechanics: '2027-01-11',
   animal_friend: '2027-01-18',
+  // Call 1 (A): the Magic Rock's Finding Your Way, held until the Resource Finder left the Testers' Lab
+  // (Explainer dec-19-evening-check call 15, A; js/finding-your-way-quest.js).
+  finding_your_way: '2027-01-25',
 });
 
 /** The moment a quest opens, in ms, or 0 when it is not scheduled. PURE. */

@@ -39,9 +39,10 @@
 import { withOursQuests } from '../../public/js/vine-radio.js?v=73986513';
 import { withReplayQuest } from '../../public/js/newxp-replay.js?v=0f8d039f';
 import { withRefrigeratorQuest } from '../../public/js/refrigerator.js?v=ded2cfc6';
-import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=fdf5d2a0';
-import { withMakeItYoursQuest } from '../../public/js/make-it-yours-quest.js?v=56db5b91';
-import { withHallTourQuest } from '../../public/js/hall-tour-quest.js?v=a6343716';
+import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=c981af2c';
+import { withMakeItYoursQuest } from '../../public/js/make-it-yours-quest.js?v=4c51ab28';
+import { withHallTourQuest } from '../../public/js/hall-tour-quest.js?v=735d1adc';
+import { withFindingYourWayQuest } from '../../public/js/finding-your-way-quest.js?v=6bbbaa7f';
 
 export const CAMERA_LINE = Object.freeze(['say_cheese', 'questswhere_the_heart_isjs', 'snappy_explorer', 'animal_qrazy', 'omg_bacon', 'wierd_n_wild', 'dead_head']);
 
@@ -155,10 +156,11 @@ export const REMAKE_QUESTS = Object.freeze({
   craftybot_pockets_and_pebbles: Object.freeze({ status: 'new_remake', gave: 'Offered by your {people:npc_crafty_bot}.' }),
   make_it_yours: Object.freeze({ status: 'new_remake', gave: 'Offered by the {people:magic_rock} in your own house.' }),
   group_hall_tour: Object.freeze({ status: 'new_remake', gave: 'Offered by the {people:magic_rock} once you belong to a group with a Group Hall (online).' }),
+  finding_your_way: Object.freeze({ status: 'new_remake', gave: 'Offered by the {people:magic_rock} on the streets of Ur, once the tutorial is over.' }),
 });
 
 /** quests.json with our own quests added, in the order js/content-catalogs.js adds them for the game. */
-export const withRemakeQuests = (quests) => withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(quests))))));
+export const withRemakeQuests = (quests) => withFindingYourWayQuest(withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(quests)))))));
 
 /** A quest's status: this list's, else a remake quest's, else the inventory's. */
 export const questStatusOf = (id, inventoryStatus) => UNSHIPPED_QUESTS[id]?.status || REMAKE_QUESTS[id]?.status || inventoryStatus;

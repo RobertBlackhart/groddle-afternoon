@@ -38,8 +38,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog, getSkillCatalog, getAchievementCatalog } from '../../public/js/content-catalogs.js?v=1cf8bd3c';
-import { createQuestState, cleanQuestMarkup, listQuestLog } from '../../public/js/quests.js?v=0a23ed96';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog, getSkillCatalog, getAchievementCatalog } from '../../public/js/content-catalogs.js?v=0dec7e33';
+import { createQuestState, cleanQuestMarkup, listQuestLog } from '../../public/js/quests.js?v=fd5d492c';
 import {
   COUNTER_ROUTES,
   classifyQuests,
@@ -53,10 +53,10 @@ import {
   npcQuestOffers,
   setQuestHeldCheck,
   REMAKE_QUEST_NPCS,
-} from '../../public/js/quest-offers.js?v=858dfa75';
+} from '../../public/js/quest-offers.js?v=913d1f12';
 import { MULTIPLAYER_QUESTS } from '../../public/js/quests-mp.js?v=e697cec3';
 import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { placeIndex, questHold } from '../../public/js/quest-reach.js?v=4dcafbbd';
+import { placeIndex, questHold } from '../../public/js/quest-reach.js?v=d87c1b55';
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../../public/js/street-jobs.js?v=3090cdcf';
 import { routeGraph } from '../../public/js/map-routes.js?v=54b1ad25';
 import { TELEPORTERS } from '../../public/js/hidden-floors.js?v=51ab10a6';
@@ -94,6 +94,14 @@ export const FEEDERS = Object.freeze({
   'make_it_yours makeityours_put_away': { file: 'js/features/homes-feature.js', proof: /makeItYours\(engine, 'putAway'\)/ },
   'group_hall_tour hall_tour_books': { file: 'js/hall-tour-quest.js', proof: /bookcase: Object\.freeze\(\['books'\]\)/ },
   'group_hall_tour hall_tour_lend': { file: 'js/hall-tour-quest.js', proof: /stock: Object\.freeze\(\['lend'\]\)/ },
+  // Austin 2026-12-19 (Explainer dec-19-quests-for-finished-features call 1): Finding Your Way sends each step
+  // through count() by its key: the Find's acts (FYW_ACTS, called from finder-feature), the street you stand on,
+  // and the game's own harvest, donation or vendor event there.
+  'finding_your_way findingyourway_search': { file: 'js/finding-your-way-quest.js', proof: /search: Object\.freeze\(\['search'\]\)/ },
+  'finding_your_way findingyourway_pick': { file: 'js/finding-your-way-quest.js', proof: /pick: Object\.freeze\(\['pick'\]\)/ },
+  'finding_your_way findingyourway_go': { file: 'js/finding-your-way-quest.js', proof: /route: Object\.freeze\(\['go'\]\),\s*teleport: Object\.freeze\(\['go'\]\)/ },
+  'finding_your_way findingyourway_arrive': { file: 'js/finding-your-way-quest.js', proof: /return \{ steps: stepReady\(questState, 'arrive'\) \? \['arrive'\] : \[\], track: next \};/ },
+  'finding_your_way findingyourway_gather': { file: 'js/finding-your-way-quest.js', proof: /return stepReady\(questState, 'gather'\) \? \['gather'\] : \[\];/ },
   'transcendentalradiation_radiate_to_five_people transcendence_5players': { file: 'js/features/meditation-feature.js', proof: /if \(flag !== 'transcendence_5players'\) continue;\s*engine\.questFlag\?\.\(flag\);/ },
 });
 
