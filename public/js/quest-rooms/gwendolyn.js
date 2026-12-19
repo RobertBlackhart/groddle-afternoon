@@ -64,10 +64,18 @@
  * Remake notes: the buffs are drawn by the room (red
  * flashes, "So hot! -3 mood!") rather than added to the buff bar, since
  * they end with the room.
+ *
+ * The Inner Mind's Gurly Drink is put out once a chain (DRINK_KEY in the
+ * room's save row): Leave, Try again or a reload before part 3 is turned in
+ * finds it already taken, and Gwendolyn's turn-in puts it back for a paid
+ * repeat. Glitch made each run a new instance from the template
+ * (players/inc_instances.js instances_create after instances_left), so a
+ * failed chain started over had a fresh one; kept taken here so a free
+ * Leave and restart cannot hand out drink after drink.
  */
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=905d03d4';
-import { ensureQuestOfferState } from '../quest-offers.js?v=913d1f12';
+import { ensureQuestOfferState } from '../quest-offers.js?v=00f66172';
 import { MEDITATION_MUSIC, ORB_TOOL_SHEET } from '../meditation.js?v=5e214572';
 import { gainMetabolic, loseMood } from '../metabolics.js?v=48f784bf';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
@@ -117,6 +125,8 @@ export const HEAT = Object.freeze({
 export const COOLING_DOWN = Object.freeze({ color: '#9e67d1', steps: [[0.5, 1.0], [0.5, 0.5], [0, 1.0]], tip: 'Ahh ...', tipMs: 2500 });
 export const ITS_COOL = Object.freeze({ color: '#4781f1', steps: [[0.5, 0.5], [0.5, 0.25], [0, 0.5], [0, 1.25]], loop: true });
 export const STUCK_TEXT = 'Are you stuck? Do you want to leave this place?';
+/** The room's save row for the Inner Mind's Gurly Drink: { taken } until Gwendolyn turns part 3 (or the repeat) in. */
+export const DRINK_KEY = 'drink';
 
 /** items/npc_cactus.js onPlayerCollision + onConversation. */
 export const CACTUS_LINES = Object.freeze([
@@ -1353,22 +1363,28 @@ function enterInner(ctx) {
     const spr = ctx.add(ctx.quoinSprite(q.type, q.x, q.y, 0.62), 30);
     return { ...q, id: `im${i}`, spr, taken: false };
   });
-  const drink = new PIXI.Container();
-  drink.addChild(kit.icon(PIXI, 'gurly_drink', 0, 0, { scale: 0.85 }));
-  drink.x = L.drink.x;
-  drink.y = L.drink.y;
-  ctx.add(drink, 32);
-  ctx.data.drink = ctx.register({ classId: 'gurly_drink', label: 'Gurly Drink', subtitle: 'Put it in your pack', sprite: drink });
-  ctx.data.drinkTaken = false;
+  // Taken on an earlier run of this chain (Leave, a reload): not put out again.
+  ctx.data.drinkTaken = ctx.memory(DRINK_KEY).taken === true;
+  ctx.data.drink = null;
+  if (!ctx.data.drinkTaken) {
+    const drink = new PIXI.Container();
+    drink.addChild(kit.icon(PIXI, 'gurly_drink', 0, 0, { scale: 0.85 }));
+    drink.x = L.drink.x;
+    drink.y = L.drink.y;
+    ctx.add(drink, 32);
+    ctx.data.drink = ctx.register({ classId: 'gurly_drink', label: 'Gurly Drink', subtitle: 'Put it in your pack', sprite: drink });
+  }
   startMusic(ctx, MEDITATION_MUSIC.MEDITATIVE_ARTS_02);
 }
 
 function takeDrink(ctx) {
-  if (ctx.data.drinkTaken) return;
+  if (ctx.data.drinkTaken || !ctx.data.drink) return;
   if (packPickupRefused(ctx.engine, 'gurly_drink')) return;
   ctx.data.drinkTaken = true;
   const t = ctx.data.drink;
   ctx.give('gurly_drink', 1);
+  ctx.memory(DRINK_KEY).taken = true;
+  ctx.engine?.save?.();
   ctx.floatText(t.sprite.x, t.sprite.y - 40, '+1 Gurly Drink', '#ffffff');
   ctx.sound('ITEM_PICKUP', { volume: 0.5 });
   t.sprite.visible = false;
@@ -1597,6 +1613,9 @@ async function gwendolynTalk(ctx, epoch) {
     for (const id of [PART3, PART3_REPEAT]) {
       if (!ctx.quest(id).active()) continue;
       await ctx.quest(id).turnIn();
+      // The chain is done: a paid repeat's Inner Mind puts a Gurly Drink out again.
+      delete ctx.memory(DRINK_KEY).taken;
+      ctx.engine?.save?.();
       if (!live(ctx, epoch)) return;
       d.gwenDone = true;
       ctx.solve();
@@ -1736,7 +1755,7 @@ export const room = {
       const can = !d.talking && (ctx.quest(PART3).active() || ctx.quest(PART3_REPEAT).active());
       return [{ id: 'talk_to', label: 'Talk to', enabled: can, tooltip: 'Speak. With words' }];
     }
-    if (target === d.drink) return [packPickupVerb(ctx.engine, 'gurly_drink', { id: 'pick_up', label: 'Pick up', enabled: !d.drinkTaken, tooltip: 'Put it in your pack' })];
+    if (d.drink && target === d.drink) return [packPickupVerb(ctx.engine, 'gurly_drink', { id: 'pick_up', label: 'Pick up', enabled: !d.drinkTaken, tooltip: 'Put it in your pack' })];
     return [];
   },
 
@@ -1755,7 +1774,7 @@ export const room = {
       gwendolynTalk(ctx, d.epoch);
       return true;
     }
-    if (target === d.drink && verbId === 'pick_up') {
+    if (d.drink && target === d.drink && verbId === 'pick_up') {
       takeDrink(ctx);
       return true;
     }

@@ -233,7 +233,7 @@ const ROOM_MODULES = {
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=7dbf7445'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=bc78cb5f'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=211698b3'),
-  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=d4690604'),
+  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=bc99e4bc'),
   mental_block: () => import('../quest-rooms/mental-block.js?v=b274c450'),
   penalty: () => import('../quest-rooms/penalty.js?v=3d2a6da3'),
   esquibeth: () => import('../quest-rooms/esquibeth.js?v=6dde2e7f'),
