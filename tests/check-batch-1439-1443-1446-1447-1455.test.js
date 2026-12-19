@@ -70,10 +70,10 @@ globalThis.PIXI ??= new Proxy(
 globalThis.Image ??= class { set src(_) {} };
 
 const { TESTER_LAB_TSID, TESTER_LAB_WEIRD_ROOMS } = await import('../public/js/tester-lab.js?v=e2f23da3');
-const { enterTesterLab, enterWeirdRoom, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=feb4917d');
+const { enterTesterLab, enterWeirdRoom, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=c46cf728');
 const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=22ed396c');
-const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=d634be07');
-const { libraryTsid } = await import('../public/js/group-hall-library.js?v=403afcae');
+const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=7dc87cb8');
+const { libraryTsid } = await import('../public/js/group-hall-library.js?v=1826aa1e');
 const { hallRoomTsid: machineRoomTsid } = await import('../public/js/group-hall-room.js?v=bd836a40');
 const { HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID, HOME_TREEHOUSE_TSID } = await import('../public/js/homes.js?v=2b1db9f5');
 const { openSitePage } = await import('../public/js/site-pages.js?v=639cc988');

@@ -32,11 +32,11 @@ import {
   pigPose,
   touches,
 } from '../hog-haul-mp.js?v=67f873fe';
-import { HOG_HAUL_SPLASH, splashFor } from '../game-splash.js?v=ce8c1bf3';
+import { HOG_HAUL_SPLASH, splashFor } from '../game-splash.js?v=c2ff1101';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { playCountdownArt } from '../overlays.js?v=d7b8e851';
+import { playCountdownArt } from '../overlays.js?v=9b15e8ed';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
-import { standOnFeet } from '../sprite-feet.js?v=416d3d3c';
+import { standOnFeet } from '../sprite-feet.js?v=190bdb28';
 
 const HOLD = 'hog-haul-mp';
 const BAIT_ICON = 'assets/sprites/icons/pig_bait.webp'; // the races/ copy's pixels, with a 3x render

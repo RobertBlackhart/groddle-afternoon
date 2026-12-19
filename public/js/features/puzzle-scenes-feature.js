@@ -61,10 +61,10 @@ import {
 } from '../puzzle-scenes.js?v=5bb118a5';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { createStuckAsker } from '../stuck-prompt.js?v=d1917413';
-import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=df50f621';
+import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=25650351';
 import { formatMoodXpReward, grantMoodXp, moodXpMultiplierFor } from '../mood-xp.js?v=ef83f02b';
 import { partySpaceForStreet } from '../party-spaces.js?v=53d849e2';
-import { anchorBottomCentre } from '../sprite-feet.js?v=416d3d3c';
+import { anchorBottomCentre } from '../sprite-feet.js?v=190bdb28';
 import { teleportWithinStreet } from '../within-street.js?v=5ce33cdf';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 

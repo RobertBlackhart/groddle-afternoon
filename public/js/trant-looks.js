@@ -24,9 +24,9 @@ import { createByteLru } from './byte-lru.js?v=3c09d03e';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { fruitCapacityAt } from './trants.js?v=cf0fe1a3';
 import { TRANT_FRUIT_PIECES } from './trant-fruit-pieces.js?v=9aaba213';
-import { hiresSpriteUrl } from './sprite-hires.js?v=1bbd9063';
-import { setTextureFoot } from './sprite-feet.js?v=416d3d3c';
-import { isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=df50f621';
+import { hiresSpriteUrl } from './sprite-hires.js?v=6356524a';
+import { setTextureFoot } from './sprite-feet.js?v=190bdb28';
+import { isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=25650351';
 
 export const TRANT_FRAMES = 'assets/sprites/trants/frames';
 export const TRANT_FRAME_VERSION = 'all-species-cell-3';

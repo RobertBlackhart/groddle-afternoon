@@ -37,7 +37,7 @@ import {
   petCatVerbs,
   sanitizePetCatSkin,
 } from '../public/js/pet-cat.js?v=25389ff6';
-import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=1bbd9063';
+import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=6356524a';
 import { TIGGER_KITTY_SHEETS, petCatFeature as ownerCopy } from '../public/js/features/pet-cat-feature.js?fresh=owner';
 import { petCatFeature as visitorCopy } from '../public/js/features/pet-cat-feature.js?fresh=visitor';
 

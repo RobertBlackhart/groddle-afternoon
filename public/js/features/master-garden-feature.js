@@ -46,8 +46,8 @@ import {
 } from '../master-garden.js?v=cd6d7ab1';
 import { rollDropTable } from '../drop-tables.js?v=aeff31dc';
 import { payDrop } from './drops-feature.js?v=ddd344d9';
-import { textureFromUrl } from '../textures.js?v=df50f621';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=d9c86d10';
+import { textureFromUrl } from '../textures.js?v=25650351';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=08ef12a9';
 import { copyFromLedger, keepsCopies, verbCopy } from '../copy-charges.js?v=11d4b68d';
 import { gardenGrowModifier } from '../imagination-effects.js?v=0731ad34';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';

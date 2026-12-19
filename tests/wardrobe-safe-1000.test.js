@@ -30,7 +30,7 @@ import {
   createTileArt,
   paintTile,
   renderPartTiles,
-} from '../public/js/avatar-tiles.js?v=c89d029f';
+} from '../public/js/avatar-tiles.js?v=364c46bf';
 import {
   FACE_DIM_COALESCE_MS,
   renderFaceDims,

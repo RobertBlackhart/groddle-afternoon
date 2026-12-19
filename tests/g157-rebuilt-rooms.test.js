@@ -52,8 +52,8 @@ import {
   isRebuiltRoomTsid,
   rebuiltRoomEcology,
 } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
-import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=cc724d70';
-import { FEATURES } from '../public/js/features/index.js?v=7a3428c2';
+import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=23f6a1ff';
+import { FEATURES } from '../public/js/features/index.js?v=5591ed4c';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

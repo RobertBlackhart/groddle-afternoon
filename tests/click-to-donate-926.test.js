@@ -14,7 +14,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { OVERLAY_USES } from '../public/js/overlays.js?v=d7b8e851';
+import { OVERLAY_USES } from '../public/js/overlays.js?v=9b15e8ed';
 import { overAt, runDrop } from '../public/js/features/world-drop-feature.js?v=97c41d04';
 
 const ROOT = join(import.meta.dirname, '..');

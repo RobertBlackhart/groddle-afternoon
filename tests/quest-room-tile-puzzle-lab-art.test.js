@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as m from '../public/js/quest-rooms/tile-puzzle.js?v=lab-art';
+import * as m from '../public/js/quest-rooms/tile-puzzle.js?v=c215cf17';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(join(root, 'public/js/quest-rooms/tile-puzzle.js'), 'utf8');

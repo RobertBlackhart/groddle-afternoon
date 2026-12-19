@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { findRoute, randomWalk, seeded, worldGraph } from '../public/world/world-core.js';
+import { findRoute, randomWalk, seeded, worldGraph } from '../public/world/world-core.js?v=3de93652';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const data = JSON.parse(readFileSync(join(pub, 'world/data.json'), 'utf8'));

@@ -38,14 +38,14 @@ import {
   slatherVerb,
   SLATHER_VERB,
   SLATHER_COPY,
-} from '../public/js/features/quest-verbs-feature.js?v=d3462208';
+} from '../public/js/features/quest-verbs-feature.js?v=405ba8fd';
 import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=d89e5780';
 import {
   cubimalFor,
   giveCubimalVerb,
   GIVE_CUBIMAL_VERB,
   CUBIMAL_GIFT_RESPONSES,
-} from '../public/js/features/quest-verbs-feature.js?v=d3462208';
+} from '../public/js/features/quest-verbs-feature.js?v=405ba8fd';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 
 const here = dirname(fileURLToPath(import.meta.url));

@@ -20,7 +20,7 @@
  * see the rows as the site keeps them (Neighbours.php homesSlice copies a piece's row whole).
  */
 
-import { lightFor } from './home-night.js?v=021180d8';
+import { lightFor } from './home-night.js?v=351ac1d4';
 import { fireplaceLit, isFireplace } from './home-fireplace.js?v=d9ea6272';
 
 /** The dimmer's steps, brightest first. */

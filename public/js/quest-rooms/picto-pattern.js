@@ -35,9 +35,9 @@
  * meomi2 feltgrass tile, recoloured from the Snaps): tools/room-art picto_pattern.
  */
 
-import { JUMP_GAP, JUMP_RISE, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=05de882b';
+import { JUMP_GAP, JUMP_RISE, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=bd4a34fe';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { textureFromUrl } from '../textures.js?v=df50f621';
+import { textureFromUrl } from '../textures.js?v=25650351';
 import { PICTO_PATTERN_FILES } from '../picto-pattern-art.js?v=72120af4';
 
 const ROOM_ID = 'picto_pattern';

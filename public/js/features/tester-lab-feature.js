@@ -21,9 +21,9 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { offMapStreet } from '../map-graph.js?v=f0d9ca73';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
-import { textureFromUrl } from '../textures.js?v=df50f621';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=416d3d3c';
-import { sceneAnim } from '../deco-anim.js?v=b19c4aeb';
+import { textureFromUrl } from '../textures.js?v=25650351';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=190bdb28';
+import { sceneAnim } from '../deco-anim.js?v=fde9f929';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
 import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=db7c8776';
@@ -34,13 +34,13 @@ import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-st
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
 import { ownStaffPlaque } from '../staff-plaque.js?v=ea97ee28';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=4d479d02';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=ba39dd76';
 import { finderFlagOn, setFinderFlag } from '../finder.js?v=0e406ed8';
 import { openFindMode } from './finder-feature.js?v=5b5b5911';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=c23844af';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=8c3caeca';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=d634be07';
-import { libraryJob } from '../group-hall-library.js?v=403afcae';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=7dc87cb8';
+import { libraryJob } from '../group-hall-library.js?v=1826aa1e';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,

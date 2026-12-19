@@ -33,8 +33,8 @@ import {
   takeNarakaDrink,
 } from '../naraka-drinks.js?v=256271e6';
 import { FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=df50f621';
-import { standOnFeet } from '../sprite-feet.js?v=416d3d3c';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=25650351';
+import { standOnFeet } from '../sprite-feet.js?v=190bdb28';
 import { OUT_OF_REACH_LINE } from '../reach.js?v=1cb48301';
 
 export const NARAKA_DRINKS_FEATURE_ID = 'naraka-drinks';

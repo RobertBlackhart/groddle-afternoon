@@ -20,12 +20,12 @@ import { resolveTokens } from './css-tokens.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { accountBackupFeature } from '../public/js/features/account-backup-feature.js?v=288631f9';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=747d839a';
-import { yardVerbsMpFeature } from '../public/js/features/yard-verbs-mp-feature.js?v=b94aee42';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=14b18402';
+import { yardVerbsMpFeature } from '../public/js/features/yard-verbs-mp-feature.js?v=87ea7cc5';
 import { homePoolMpFeature } from '../public/js/features/home-pool-mp-feature.js?v=eda3419c';
-import { qurazyFeature, resetQurazyFeatureForTests } from '../public/js/features/qurazy-feature.js?v=7a5e38ad';
+import { qurazyFeature, resetQurazyFeatureForTests } from '../public/js/features/qurazy-feature.js?v=7bbec954';
 import { QURAZY_SPAWN_LINE } from '../public/js/qurazy.js?v=e0301456';
-import { QURAZY_PLACEMENT_GROUP } from '../public/js/features/qurazy-feature.js?v=7a5e38ad';
+import { QURAZY_PLACEMENT_GROUP } from '../public/js/features/qurazy-feature.js?v=7bbec954';
 import { hubMapArtNote, hubMapSubtitle, questLogSummary } from '../public/js/panel-copy.js?v=2c6a8507';
 
 const root = join(import.meta.dirname, '..');

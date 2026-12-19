@@ -66,9 +66,9 @@ import {
 import { getGameDayKey } from '../game-day.js?v=81cf01a3';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { countItem, removeItem } from '../inventory.js?v=2f6c65d7';
-import { frameTexture, sourceFromUrl } from '../textures.js?v=df50f621';
-import { standOnFeet } from '../sprite-feet.js?v=416d3d3c';
-import { vpSequence } from '../quest-rooms/vp-overlay.js?v=c18215d2';
+import { frameTexture, sourceFromUrl } from '../textures.js?v=25650351';
+import { standOnFeet } from '../sprite-feet.js?v=190bdb28';
+import { vpSequence } from '../quest-rooms/vp-overlay.js?v=c16aa044';
 import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=b4b98250';
 import { sharedStreet } from '../shared-street.js?v=52b196ba';
 

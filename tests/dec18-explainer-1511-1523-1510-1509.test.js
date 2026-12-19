@@ -20,12 +20,12 @@ import {
 import {
   closeUpgradePicker,
   openUpgradePicker,
-} from '../public/js/furniture-upgrade-picker.js?v=2092dbd9';
+} from '../public/js/furniture-upgrade-picker.js?v=7f0802ab';
 import { stylesSection } from '../tools/catalog/styles.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 
 import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=e2f23da3';
-import '../public/js/features/tester-lab-feature.js?v=feb4917d';
+import '../public/js/features/tester-lab-feature.js?v=c46cf728';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
 import { itemInfoCard } from '../public/js/item-info.js?v=ecb1a004';
 
@@ -44,7 +44,7 @@ import {
 import { lookMatrices } from '../public/js/avatar-rig.js?v=4bcbfc6e';
 import { normalizeAppearance } from '../public/js/character-builder.js?v=11404bc4';
 import { applyFaceLook, extractFaceLook } from '../public/js/clothing-sets.js?v=2a61132a';
-import { tileJob } from '../public/js/avatar-tiles.js?v=c89d029f';
+import { tileJob } from '../public/js/avatar-tiles.js?v=364c46bf';
 
 import {
   EVENT_HALL_TSID,
@@ -58,7 +58,7 @@ import {
   normalizeEventDecor,
   validateEventPlan,
 } from '../public/js/host-event.js?v=0e2881d8';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=4d479d02';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=ba39dd76';
 import { page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

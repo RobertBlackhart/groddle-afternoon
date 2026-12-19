@@ -41,7 +41,7 @@
  * toward the way they faced; and two may lie head to head on a bed long enough for both (bedPair),
  * each on their own half, never drawn over each other: on a shorter bed the second has no room.
  */
-import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=8ce613d4';
+import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=44271b13';
 import { POSE_STATES } from './avatar-anims.js?v=ac225e19';
 import { DECO_SEATS } from './deco-seats.js?v=e0c4b37e';
 

@@ -44,7 +44,7 @@ import { itemName } from '../item-names.js?v=76538c9e';
 import { addItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=2f6c65d7';
 import { DROP_ITEMS, rollDropTable } from '../drop-tables.js?v=aeff31dc';
 import { canUseTool, useToolCondition, TOOL_CONDITION_CATALOG } from '../tools.js?v=bf96d2f1';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=d7b8e851';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=9b15e8ed';
 import {
   ALL_ARTIFACT_CLASSES,
   ARRIVE_DELAY_MS,

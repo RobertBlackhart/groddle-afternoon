@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CUBIMAL_LIKENESS } from '../public/js/features/quest-verbs-feature.js?v=d3462208';
+import { CUBIMAL_LIKENESS } from '../public/js/features/quest-verbs-feature.js?v=405ba8fd';
 
 const ROOT = join(import.meta.dirname, '..');
 const page = (id) => readFileSync(join(ROOT, 'public/encyclopedia/quests', id, 'index.html'), 'utf8');

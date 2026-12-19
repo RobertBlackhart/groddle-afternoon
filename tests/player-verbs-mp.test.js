@@ -27,7 +27,7 @@ import {
   targetSide,
   underTheInfluence,
 } from '../public/js/player-verbs-mp.js?v=44bd6c24';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=aa7acbd8';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=0e827116';
 import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=4f5bc60e';
 import { createQuestState } from '../public/js/quests.js?v=6e6666bc';
 import { pendingQuestOffers, acceptOffer } from '../public/js/quest-offers.js?v=cb0088be';

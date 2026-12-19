@@ -26,7 +26,7 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
 import { YARD_FURNITURE } from '../public/js/yard-furniture-data.js?v=ab3ef8f2';
-import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=1bbd9063';
+import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=6356524a';
 import {
   OUTDOOR_STYLES,
   YARD_FIREPLACE,
@@ -53,7 +53,7 @@ import {
   snapPlacement,
   surfaceHeight,
   yardRestY,
-} from '../public/js/home-decor.js?v=8ce613d4';
+} from '../public/js/home-decor.js?v=44271b13';
 import {
   FURNITURE_UPGRADES,
   applyUpgrade,
@@ -81,8 +81,8 @@ import {
   hallFixtureBounds,
   hallRoomDecor,
   setHallCabinetStyle,
-} from '../public/js/group-hall-social.js?v=d634be07';
-import { arrangeOnlyChange } from '../public/js/home-steward.js?v=92ac89e7';
+} from '../public/js/group-hall-social.js?v=7dc87cb8';
+import { arrangeOnlyChange } from '../public/js/home-steward.js?v=e7340e40';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

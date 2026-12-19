@@ -1,5 +1,5 @@
-import { upgradeSource } from './sprite-hires.js?v=1bbd9063';
-import { frameTexture, loadKeptTexture, whenLoaded } from './textures.js?v=df50f621';
+import { upgradeSource } from './sprite-hires.js?v=6356524a';
+import { frameTexture, loadKeptTexture, whenLoaded } from './textures.js?v=25650351';
 
 /**
  * Packed animation sheets (js/packed-sheets-data.js, written by tools/packed-sheets/build.py): a

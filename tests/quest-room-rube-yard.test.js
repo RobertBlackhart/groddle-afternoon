@@ -13,8 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { RUBE_YARD_FILES } from '../public/js/rube-yard-art.js?v=0a67d3e6';
 import {
   YARD_ART_DIR, YARD_FLOOR, YARD_FRONT, YARD_PIECES, YARD_W, TIER1, TIER2, LAWN_TOP,
-} from '../public/js/rube-yard-scene.js?v=44e3dbbf';
-import * as room from '../public/js/quest-rooms/rube-yard.js?v=24f63e5a';
+} from '../public/js/rube-yard-scene.js?v=1f02e58b';
+import * as room from '../public/js/quest-rooms/rube-yard.js?v=ce837a72';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
