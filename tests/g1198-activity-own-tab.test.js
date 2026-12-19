@@ -6,7 +6,7 @@
  */
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=0bcb5e20';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=761fe69e';
 import { createNotifier } from '../public/js/notify.js?v=504a2fc6';
 import { memoryStore, page } from './social-fake-dom.js';
 

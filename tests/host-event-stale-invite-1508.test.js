@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=abea2338';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=3e5a6dab';
 import { EVENT_HALL_TSID } from '../public/js/host-event.js?v=c491ead8';
 import { FakeEl, page } from './social-fake-dom.js';
 import { PHP, phpSkip } from './php.js';

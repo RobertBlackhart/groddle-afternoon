@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { BOARD_TEXT } from '../public/js/hi-signs-mp.js?v=b37f4e98';
 import { CALENDAR_TEXT } from '../public/js/calendar.js?v=86895a2d';
 import { GUIDES, guideTexts } from '../tools/encyclopedia/guides.mjs';
-import { addFacts, createIndex, search } from '../public/encyclopedia/search-core.js?v=b6639d60';
+import { addFacts, createIndex, search } from '../public/encyclopedia/search-core.js?v=54fc9d8f';
 import { page } from './social-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');
@@ -36,7 +36,7 @@ describe('the clock names the Calendar', () => {
     game.append(clock);
     globalThis.document = doc;
     globalThis.window = { addEventListener() {}, removeEventListener() {} };
-    const { hiSignsFeature } = await import('../public/js/features/hi-signs-feature.js?v=329f9e14');
+    const { hiSignsFeature } = await import('../public/js/features/hi-signs-feature.js?v=1e5482df');
     hiSignsFeature._reset();
     const client = { state: 'online', on() {}, send() { return true; } };
     const engine = { mode: 'multiplayer', started: true, quoinState: { collectedToday: 0, dailyLimit: 100 }, setData() {}, param: () => null, pc: {}, query: (name) => (name === 'realtimeClient' ? client : null) };

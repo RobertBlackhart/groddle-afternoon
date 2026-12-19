@@ -12,7 +12,7 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=0bcb5e20';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=761fe69e';
 import { createNotifier } from '../public/js/notify.js?v=504a2fc6';
 import * as groups from '../public/js/groups.js?v=16e508df';
 

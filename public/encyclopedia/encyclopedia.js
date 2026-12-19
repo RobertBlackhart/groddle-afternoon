@@ -20,7 +20,7 @@
  *    player at a time.
  */
 import { combobox } from './items/combobox.js?v=5ca0df5b';
-import { addFacts, addRows, createIndex, search as find, snippet } from './search-core.js?v=b6639d60';
+import { addFacts, addRows, createIndex, search as find, snippet } from './search-core.js?v=54fc9d8f';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

@@ -17,7 +17,7 @@ import {
   composeTower,
   towerOrigin,
   towerSignFoot,
-} from '../public/js/home-tower.js?v=cc31aa2e';
+} from '../public/js/home-tower.js?v=811f4de9';
 import { NOTE_POLE_STAGE } from '../public/js/home-street-mp.js?v=2856fa83';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

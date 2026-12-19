@@ -46,7 +46,7 @@ import { acceptOffer, ensureQuestOfferState, markOffered } from '../quest-offers
 import { getQuestCatalog } from '../content-catalogs.js?v=4f5bc60e';
 import { parseQuestConversation } from '../quests.js?v=6e6666bc';
 import { HELL_LOCATION, HELL_QUESTS, isInHell, isInHellOne } from '../hell.js?v=280262b6';
-import { BARTENDER, PANKA_DOOR, PANKA_TSID, isHellBarTsid } from '../hell-bar.js?v=0e88bc5b';
+import { BARTENDER, PANKA_DOOR, PANKA_TSID, isHellBarTsid } from '../hell-bar.js?v=e1034d16';
 import {
   GRAVE_VISIT,
   HELL_HOLE_ACCEPTED_TEXT,
@@ -65,7 +65,7 @@ import {
   ticketDue,
 } from '../hell-tickets.js?v=119d8aa2';
 import { hellFeature } from './hell-feature.js?v=86cb212d';
-import { doorsFeature } from './doors-feature.js?v=fb17ab74';
+import { doorsFeature } from './doors-feature.js?v=5868aef2';
 
 export const HELL_TICKETS_FEATURE_ID = 'hell-tickets';
 

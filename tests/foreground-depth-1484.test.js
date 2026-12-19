@@ -30,8 +30,8 @@ import {
   snapPlacement,
   toggleForegroundFurniture,
 } from '../public/js/home-decor.js?v=e0240fea';
-import { nudgeFurniture } from '../public/js/home-arrange.js?v=2202572e';
-import { saveLayout, useLayout } from '../public/js/home-steward.js?v=b0f7e61a';
+import { nudgeFurniture } from '../public/js/home-arrange.js?v=7e5afcf2';
+import { saveLayout, useLayout } from '../public/js/home-steward.js?v=c510ae29';
 import { bogAllPodBounds, bogPodAt } from '../public/js/bog-apartment.js?v=a18702b4';
 
 const pub = join(import.meta.dirname, '../public');

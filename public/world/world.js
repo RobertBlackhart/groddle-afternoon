@@ -8,7 +8,7 @@
  * picture of itself, so each island's painting is one drawImage under setTransform and every line
  * is its ends projected. Data: data.json (tools/world-map/build.mjs). Rules: world-core.js.
  */
-import { FLAG, findRoute, findStreets, plural, randomWalk, seeded, worldGraph } from './world-core.js';
+import { FLAG, findRoute, findStreets, plural, randomWalk, seeded, worldGraph } from './world-core.js?v=3de93652';
 
 const ROOT = '../';
 const HUB_W = 760;

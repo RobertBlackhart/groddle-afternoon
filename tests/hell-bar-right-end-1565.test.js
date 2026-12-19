@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FLOOR_Y, HELL_BAR_BOUNDS, HELL_BAR_TSID, hellBarArt } from '../public/js/hell-bar.js';
+import { FLOOR_Y, HELL_BAR_BOUNDS, HELL_BAR_TSID, hellBarArt } from '../public/js/hell-bar.js?v=e1034d16';
 
 let chromium = null;
 try {

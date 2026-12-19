@@ -49,7 +49,7 @@ import {
   isHellBarTsid,
   pickBartenderLine,
   talkStateFor,
-} from '../hell-bar.js?v=0e88bc5b';
+} from '../hell-bar.js?v=e1034d16';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c22c813b';
 
 export const HELL_BAR_FEATURE_ID = 'hell-bar';

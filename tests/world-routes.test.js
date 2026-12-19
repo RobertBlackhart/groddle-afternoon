@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BOARD_STREETS, FLAG, findRoute, findStreets, randomWalk, seeded, worldGraph } from '../public/world/world-core.js';
+import { BOARD_STREETS, FLAG, findRoute, findStreets, randomWalk, seeded, worldGraph } from '../public/world/world-core.js?v=3de93652';
 
 const root = join(import.meta.dirname, '..');
 const pub = join(root, 'public');

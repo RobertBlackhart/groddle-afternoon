@@ -58,13 +58,13 @@ import {
   librarySkyAt,
   libraryTsid,
   mayNameBays,
-} from '../public/js/group-hall-library.js?v=48734e33';
+} from '../public/js/group-hall-library.js?v=f5247732';
 import { LIBRARY_FURNITURE_CLASSES, LIBRARY_KIT, hallFurnitureItem } from '../public/js/group-hall-furniture.js?v=b729949d';
 import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=e0240fea';
 import { hallPieceUrl, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=d0fdbcb9';
-import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=d343fda1';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=6801aa65';
-import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=e46070fb';
+import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=0a4abd89';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=38270259';
+import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=321328ad';
 
 setHallFeatures(true);
 // The drawing code makes its textures through the page's Pixi (js/textures.js).
