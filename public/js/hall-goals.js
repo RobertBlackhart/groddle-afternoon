@@ -30,6 +30,7 @@
 import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_YEAR_MS } from './game-day.js?v=81cf01a3';
 import { GIANT_NAMES } from './giant-names.js?v=0e295891';
 import { hallFeatures } from './group-hall-lot.js?v=69600f67';
+import { capLiftWaitText } from './street-jobs-mp.js';
 
 /* ------------------------------------------------------------------ */
 /* The switch                                                          */
@@ -117,27 +118,29 @@ const items = (...rows) => Object.freeze(rows.map(([c, n]) => Object.freeze({ c,
  * active member's share (requestTarget scales it), `give` a class to bring (the ledger takes it) or
  * `act` a verb from REQUEST_ACTS. Rewards to every contributor: `favor` with the request's Giant,
  * `mood`, and `items` by mail (upgrade materials, or the Giant's own sort of thing). No money anywhere.
+ * #1548 (Austin 2026-12-18): every `per` doubled, with each member's share capped at 25% for the
+ * week's first 12 hours (ours, as street projects cap a phase: hall_goals.go reqCap).
  */
 export const REQUEST_POOL = Object.freeze([
-  { id: 'alph_make', giant: 'alph', act: 'make', per: 6, items: items(['plank', 6]) },
-  { id: 'alph_planks', giant: 'alph', give: give('plank', 'Plank', 'Planks'), per: 10, items: items(['board', 2]) },
-  { id: 'cosma_bubbles', giant: 'cosma', give: give('plain_bubble', 'Plain Bubble', 'Plain Bubbles'), per: 15, items: items(['plank', 4], ['board', 1]) },
-  { id: 'cosma_butterflies', giant: 'cosma', act: 'milk_butterflies', per: 5, items: items(['milk_butterfly', 4]) },
-  { id: 'friendly_beer', giant: 'friendly', give: give('beer', 'Beer', 'Beers'), per: 4, items: items(['board', 2]) },
-  { id: 'grendaline_water', giant: 'grendaline', act: 'water_trees', per: 10, items: items(['plank', 6]) },
-  { id: 'humbaba_piggies', giant: 'humbaba', act: 'pet_piggies', per: 6, items: items(['meat', 4]) },
-  { id: 'humbaba_meat', giant: 'humbaba', give: give('meat', 'Meat', 'Meats'), per: 6, items: items(['board', 2]) },
-  { id: 'lem_paper', giant: 'lem', give: give('paper', 'Sheet of Paper', 'Sheets of Paper'), per: 10, items: items(['plank', 4], ['board', 1]) },
-  { id: 'mab_harvest', giant: 'mab', act: 'harvest', per: 12, items: items(['grain', 10]) },
-  { id: 'mab_grain', giant: 'mab', give: give('grain', 'Grain', 'Grains'), per: 15, items: items(['plank', 6]) },
-  { id: 'pot_eggs', giant: 'pot', give: give('egg_plain', 'Egg', 'Eggs'), per: 6, items: items(['board', 2]) },
-  { id: 'pot_cheese', giant: 'pot', give: give('cheese', 'Cheese', 'Cheeses'), per: 3, items: items(['plank', 4], ['board', 1]) },
-  { id: 'spriggan_pet', giant: 'spriggan', act: 'pet_trees', per: 10, items: items(['plank', 6]) },
-  { id: 'spriggan_cherries', giant: 'spriggan', give: give('cherry', 'Cherry', 'Cherries'), per: 20, items: items(['board', 2]) },
-  { id: 'tii_shrines', giant: 'tii', act: 'donate', per: 3, items: items(['pinch_of_salt', 6]) },
-  { id: 'tii_salt', giant: 'tii', give: give('pinch_of_salt', 'Pinch of Salt', 'Pinches of Salt'), per: 8, items: items(['plank', 6]) },
-  { id: 'zille_mine', giant: 'zille', act: 'mine', per: 40, items: items(['grade_aa_earth_block', 1]) },
-  { id: 'zille_dig', giant: 'zille', act: 'dig', per: 15, items: items(['plank', 4], ['board', 1]) },
+  { id: 'alph_make', giant: 'alph', act: 'make', per: 12, items: items(['plank', 6]) },
+  { id: 'alph_planks', giant: 'alph', give: give('plank', 'Plank', 'Planks'), per: 20, items: items(['board', 2]) },
+  { id: 'cosma_bubbles', giant: 'cosma', give: give('plain_bubble', 'Plain Bubble', 'Plain Bubbles'), per: 30, items: items(['plank', 4], ['board', 1]) },
+  { id: 'cosma_butterflies', giant: 'cosma', act: 'milk_butterflies', per: 10, items: items(['milk_butterfly', 4]) },
+  { id: 'friendly_beer', giant: 'friendly', give: give('beer', 'Beer', 'Beers'), per: 8, items: items(['board', 2]) },
+  { id: 'grendaline_water', giant: 'grendaline', act: 'water_trees', per: 20, items: items(['plank', 6]) },
+  { id: 'humbaba_piggies', giant: 'humbaba', act: 'pet_piggies', per: 12, items: items(['meat', 4]) },
+  { id: 'humbaba_meat', giant: 'humbaba', give: give('meat', 'Meat', 'Meats'), per: 12, items: items(['board', 2]) },
+  { id: 'lem_paper', giant: 'lem', give: give('paper', 'Sheet of Paper', 'Sheets of Paper'), per: 20, items: items(['plank', 4], ['board', 1]) },
+  { id: 'mab_harvest', giant: 'mab', act: 'harvest', per: 24, items: items(['grain', 10]) },
+  { id: 'mab_grain', giant: 'mab', give: give('grain', 'Grain', 'Grains'), per: 30, items: items(['plank', 6]) },
+  { id: 'pot_eggs', giant: 'pot', give: give('egg_plain', 'Egg', 'Eggs'), per: 12, items: items(['board', 2]) },
+  { id: 'pot_cheese', giant: 'pot', give: give('cheese', 'Cheese', 'Cheeses'), per: 6, items: items(['plank', 4], ['board', 1]) },
+  { id: 'spriggan_pet', giant: 'spriggan', act: 'pet_trees', per: 20, items: items(['plank', 6]) },
+  { id: 'spriggan_cherries', giant: 'spriggan', give: give('cherry', 'Cherry', 'Cherries'), per: 40, items: items(['board', 2]) },
+  { id: 'tii_shrines', giant: 'tii', act: 'donate', per: 6, items: items(['pinch_of_salt', 6]) },
+  { id: 'tii_salt', giant: 'tii', give: give('pinch_of_salt', 'Pinch of Salt', 'Pinches of Salt'), per: 16, items: items(['plank', 6]) },
+  { id: 'zille_mine', giant: 'zille', act: 'mine', per: 80, items: items(['grade_aa_earth_block', 1]) },
+  { id: 'zille_dig', giant: 'zille', act: 'dig', per: 30, items: items(['plank', 4], ['board', 1]) },
 ].map((r) => Object.freeze({ favor: 25, mood: 30, ...r })));
 
 export const REQUEST_BY_ID = Object.freeze(Object.fromEntries(REQUEST_POOL.map((r) => [r.id, r])));
@@ -152,6 +155,34 @@ export const ACTIVE_MS = 14 * 24 * 3600 * 1000;
 export function requestTarget(def, active = 1) {
   const n = Math.max(REQUEST_MEMBERS.min, Math.min(REQUEST_MEMBERS.max, Math.floor(Number(active) || 0)));
   return Math.max(1, Math.round((Number(def?.per) || 1) * n));
+}
+
+/**
+ * #1548: a member's share of the week's request while the cap holds ({ cap, left, used, liftsAt }),
+ * or null (no cap, or it has lifted: the server's hall_goals.go reqCap says which in its answer).
+ */
+export function requestCap(req, now = Date.now()) {
+  if (!req || req.done || !(req.cap > 0) || !(req.capLiftsAt > now)) return null;
+  const left = Math.max(0, Math.min(req.cap, req.capLeft));
+  return { cap: req.cap, left, used: req.cap - left, liftsAt: req.capLiftsAt };
+}
+
+/** #1548: the request window's share line ('' with no cap): what you've given of it, or that it is full. */
+export function requestCapLine(req, now = Date.now()) {
+  const c = requestCap(req, now);
+  if (!c) return '';
+  return c.left > 0 ? HALL_GOALS_TEXT.capShare(c.used, c.cap, c.liftsAt, now) : HALL_GOALS_TEXT.capFull(c.liftsAt, now);
+}
+
+/**
+ * The give form's range: at most what you have, 500 a give (hall_goals.go hallGoalsGiveMax) and, while
+ * the cap holds, your share left (#1548); its first value what the request still needs. full: your share is.
+ */
+export function giveRange(req, have, now = Date.now()) {
+  const c = requestCap(req, now);
+  const most = Math.min(Math.max(0, Math.floor(Number(have) || 0)), 500, c ? c.left : Infinity);
+  const need = Math.max(0, (Number(req?.target) || 0) - (Number(req?.total) || 0));
+  return { max: Math.max(1, most), value: Math.max(1, Math.min(most, need)), full: Boolean(c && c.left <= 0) };
 }
 
 /** A small stable hash (FNV-1a) the server's pick uses too (hall_goals.go hallGoalHash). */
@@ -341,6 +372,9 @@ export const HALL_GOALS_TEXT = Object.freeze({
   // hallux: what fulfilling it brings, said before it is done (the server's hall_goals.go reward).
   reward: (giant) => `Fulfil it and everyone who helped gets favor with ${giantName(giant)}, some mood and a few things by mail.`,
   fulfilled: (n) => `Requests fulfilled: ${n}`,
+  // #1548: a member's share for the week's first 12 hours (street projects' words, js/street-jobs-mp.js reqCapHint).
+  capShare: (used, cap, liftsAt, now = Date.now()) => `Your share of this request: ${used} of ${cap} so far. The limit lifts in ${capLiftWaitText(liftsAt, now)} so others can join in.`,
+  capFull: (liftsAt, now = Date.now()) => `You have reached your share of this request so others can join in. The limit lifts in ${capLiftWaitText(liftsAt, now)}.`,
   give: (one) => `Bring ${one}`,
   giveHow: 'How many?',
   giveNone: (many) => `You have no ${many} with you.`,
@@ -667,6 +701,7 @@ export function goalsFrom(msg) {
       total: num(r.total),
       mine: num(r.mine),
       done: num(r.done),
+      ...(num(r.cap) > 0 ? { cap: num(r.cap), capLeft: Math.max(0, Math.min(num(r.cap), num(r.capLeft))), capLiftsAt: num(r.capLiftsAt) } : {}),
       by: people(r.by).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)),
     } : null,
     seed: s ? {

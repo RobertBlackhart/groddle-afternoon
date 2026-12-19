@@ -115,9 +115,10 @@ describe('hall goals: the rules (js/hall-goals.js)', () => {
 
   it('scales with the active members (2 to 12) and picks the chosen Giant when there is one', () => {
     const r = REQUEST_BY_ID.zille_mine;
-    assert.equal(requestTarget(r, 1), 80);
-    assert.equal(requestTarget(r, 5), 200);
-    assert.equal(requestTarget(r, 40), 480);
+    // #1548: doubled (40 a member was 80, 200, 480).
+    assert.equal(requestTarget(r, 1), 160);
+    assert.equal(requestTarget(r, 5), 400);
+    assert.equal(requestTarget(r, 40), 960);
     assert.deepEqual([pickRequest(12, 5).giant, pickRequest(12, 5).def.id], ['humbaba', 'humbaba_meat']);
     assert.equal(pickRequest(12, 5, 'zille').def.id, 'zille_dig');
     assert.equal(goalHash('giant:12:5'), 3268307486);

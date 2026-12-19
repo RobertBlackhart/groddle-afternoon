@@ -21,7 +21,7 @@
  * online, &hallgoals=1 or the hall demo solo).
  *
  * QA (solo, the hall demo, a made-up server in this page):
- *   ?autostart=1&questoffer=off&halldemo=garden&hallstart=street&hallreq=new|half|done
+ *   ?autostart=1&questoffer=off&halldemo=garden&hallstart=street&hallreq=new|half|done&hallcap=on|full|off
  *   &hallseed=none|planted|sprout|sapling|young|ready|harvested, &hallgoalsopen=board|seed opens the panel.
  *   Canvas data: hallGoals (on|off), hallGoalsReq (id total/target done), hallGoalsSeed (stage or none),
  *   hallGoalsAt (board x,y|seed x,y in the street's world px), hallGoalsLast (the last thing done).
@@ -69,6 +69,7 @@ import {
   cleanHallMotionTitle,
   gameWeek,
   giantName,
+  giveRange,
   goalPlacesFrom,
   goalsFrom,
   hallGoalsOn,
@@ -78,6 +79,8 @@ import {
   normalizeHallMotions,
   pickRequest,
   requestAsk,
+  requestCap,
+  requestCapLine,
   requestTarget,
   seedArt,
   seedShare,
@@ -106,6 +109,7 @@ let queue = new Map(); // group id -> act increments waiting
 let inflight = new Map(); // group id -> n sent
 let flushAt = 0;
 let gives = new Map(); // op -> { group, cls, n }
+let capTold = new Set(); // #1548: `${group}:${week}` whose cap a dropped act report has said once
 let applied = []; // reward ids applied (the save slice)
 let applying = new Set();
 let last = '';
@@ -500,7 +504,16 @@ function said(engine, msg) {
     inflight.delete(group);
     const got = msg.ok ? Math.max(0, Number(msg.n) || 0) : 0;
     const back = Math.max(0, sent - got);
-    if (back && msg.why !== 'done' && msg.why !== 'not_that' && msg.why !== 'member' && msg.why !== 'hall') {
+    // #1548: past your share (cut, or none left) the rest is dropped, and the cap said once a week.
+    const capped = msg.why === 'cap' || (msg.ok && msg.capped === true);
+    if (capped) {
+      queue.delete(group);
+      const key = `${group}:${goals.get(group)?.week?.n || 0}`;
+      if (!capTold.has(key) && msg.text) {
+        capTold.add(key);
+        tell(engine, String(msg.text), 4200);
+      }
+    } else if (back && msg.why !== 'done' && msg.why !== 'not_that' && msg.why !== 'member' && msg.why !== 'hall') {
       queue.set(group, Math.min(QUEUE_MAX, (queue.get(group) || 0) + back));
       flushAt = Date.now() + (msg.why === 'pace' || got < sent ? BACKOFF_MS : FLUSH_MS);
     }
@@ -509,8 +522,12 @@ function said(engine, msg) {
     const op = String(msg.op || '');
     const g = gives.get(op);
     gives.delete(op);
-    if (g && msg.ok) gave(engine, op, g);
-    else if (g) tell(engine, String(msg.text || HALL_GOALS_TEXT.members));
+    // #1548: the server may have cut it to your share: only what it took (its n) leaves the pack.
+    const took = Math.floor(Number(msg.n));
+    if (g && msg.ok) {
+      gave(engine, op, Number.isFinite(took) && took > 0 ? { ...g, n: Math.min(g.n, took) } : g);
+      if (msg.capped === true && msg.text) tell(engine, String(msg.text), 4200);
+    } else if (g) tell(engine, String(msg.text || HALL_GOALS_TEXT.members));
     last = `give:${msg.ok ? 'ok' : msg.why || 'no'}`;
   } else if (what === 'plant') {
     // #1549: refused, no new goals follow; taken, the goals that follow end the wait (heard).
@@ -595,6 +612,7 @@ async function reward(engine, msg) {
 function counted(engine, counter, amount) {
   for (const [group, g] of goals) {
     if (!g.req || g.req.done || !g.req.def.act) continue;
+    if (requestCap(g.req)?.left === 0) continue; // #1548: your share is full until the cap lifts
     const n = actIncrement(g.req.def, counter, amount);
     if (n > 0) {
       queue.set(group, Math.min(QUEUE_MAX, (queue.get(group) || 0) + n));
@@ -609,7 +627,8 @@ function flush(now) {
   for (const [group, n] of queue) {
     const g = goals.get(group);
     if (!n || !g?.req?.def.act || inflight.has(group)) continue;
-    const send = Math.min(n, 100);
+    const cap = requestCap(g.req);
+    const send = Math.min(n, 100, cap ? Math.max(1, cap.left) : 100); // #1548: no more than your share left
     if (client.send('hall_req_add', { group, act: g.req.def.act, n: send }) === false) {
       flushAt = now + BACKOFF_MS;
       continue;
@@ -822,6 +841,8 @@ const CSS = `
 .note-view .hall-goal-bar { height: 14px; border-radius: 7px; background: var(--c-cream-91); overflow: hidden; margin: var(--sp-4) 0 var(--sp-2); }
 .note-view .hall-goal-bar span { display: block; height: 100%; background: var(--c-lime-77b); }
 .note-view .hall-goal-line { margin: var(--sp-2) 0; color: var(--c-sand-44b); }
+.note-view .hall-goal-cap { color: var(--c-sand-51b); }
+.note-view .hall-goal-cap.is-full { color: var(--c-umber-45); font-weight: 700; }
 .note-view .hall-goal-card h3 { margin: var(--sp-5) 0 var(--sp-2); font-size: var(--fs-base); color: var(--c-gold-63); letter-spacing: 0.04em; text-transform: uppercase; }
 .note-view .hall-goal-card ul { margin: 0; padding-left: 1.1rem; }
 .note-view .hall-goal-give { display: flex; gap: var(--sp-3); align-items: center; margin-top: var(--sp-4); }
@@ -1367,6 +1388,9 @@ export function openBoard(engine, initialTab = 'bulletin') {
     bulletinPanel.appendChild(head);
     bar(bulletinPanel, r.total, r.target);
     bulletinPanel.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-progress': '' }, HALL_GOALS_TEXT.progress(r.total, r.target)));
+    // #1548: your share while the cap holds (street projects' sj-cap line).
+    const capLine = requestCapLine(r);
+    if (capLine) bulletinPanel.appendChild(el('div', { className: `hall-goal-line hall-goal-cap${requestCap(r)?.left === 0 ? ' is-full' : ''}`, 'data-hall-goal-cap': '' }, capLine));
     if (r.done) {
       bulletinPanel.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.done(r.giant)));
       bulletinPanel.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.doneReward));
@@ -1386,14 +1410,16 @@ export function openBoard(engine, initialTab = 'bulletin') {
       const have = demo ? 99 : countItem(engine.inv, r.def.give.cls);
       const form = el('form', { className: 'hall-goal-give' });
       form.appendChild(el('label', { for: 'hall-goal-n' }, HALL_GOALS_TEXT.giveHow));
-      const input = el('input', { id: 'hall-goal-n', type: 'number', min: '1', max: String(Math.max(1, Math.min(have, 500))), value: String(Math.max(1, Math.min(have, r.target - r.total))) });
+      const range = giveRange(r, have);
+      const input = el('input', { id: 'hall-goal-n', type: 'number', min: '1', max: String(range.max), value: String(range.value) });
       form.appendChild(input);
       const b = el('button', { type: 'submit', className: 'is-primary', 'data-hall-goal-give': '' }, HALL_GOALS_TEXT.give(r.def.give.many));
       if (!have) markOff(b, HALL_GOALS_TEXT.giveNone(r.def.give.many));
+      else if (range.full) markOff(b, capLine);
       form.appendChild(b);
       form.addEventListener('submit', (e) => {
         e.preventDefault?.();
-        if (!have) return;
+        if (!have || range.full) return;
         if (give(engine, Number(input.value))) closeNoteView();
       });
       bulletinPanel.appendChild(form);
@@ -1531,6 +1557,12 @@ export function demoGoalsClient(search = globalThis.location?.search || '', now 
     by.set(3, Math.floor(total * 0.3));
     by.set(1, total - by.get(2) - by.get(3));
   }
+  // #1548: your share, as the server caps it (the week's first 12 hours); &hallcap=on|full forces it on
+  // (lifting in 9 hours), full with your share given; &hallcap=off never.
+  const capMode = ['on', 'full', 'off'].includes(q.get('hallcap')) ? q.get('hallcap') : '';
+  const capLiftsAt = capMode === 'off' ? 0 : capMode ? now + 9 * 3600e3 : wk.start + 12 * 3600e3;
+  const capMax = target >= 4 ? Math.ceil(target / 4) : 0;
+  if (capMode === 'full' && reqState !== 'done') by.set(1, capMax);
   const stages = { planted: 0, sprout: 1, sapling: 2, young: 3, ready: 4 };
   const garden = Boolean(hall) && (hallDemoLevel(hall.stage) >= 1 || hall.stage === 'garden' || seedState !== 'none');
   const w = {
@@ -1555,11 +1587,22 @@ export function demoGoalsClient(search = globalThis.location?.search || '', now 
   const people = (m) => [...m].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, name: DEMO_PEOPLE[id] || 'Someone', n }));
   const state = () => ({
     t: 'hall_goals', on: true, group, job: HALL_DEMO_JOB, week: wk, active: 4, fulfilled: w.fulfilled,
-    req: { ...w.req, total: total(), mine: by.get(1) || 0, by: people(by) },
+    req: { ...w.req, total: total(), mine: by.get(1) || 0, by: people(by), ...(capNow() || {}) },
     seed: w.seed ? { stage: w.seed.stage, ...(w.seed.stage >= SEED_READY ? { kind: w.seed.kind } : {}), planted: w.seed.planted, stageAt: w.seed.stageAt, growAt: stageTended(w.seed.tends, 2) ? w.seed.stageAt + 20 * 3600e3 : 0, helpers: 2, tends: w.seed.tends, by: people(w.seed.tenders) } : null,
     lastSeed: w.lastSeed, garden, canPlant: garden && !w.seed && !w.seedWeek, plantedWeek: w.seedWeek,
   });
+  const capNow = () => (capMax && !w.req.done && capLiftsAt > Date.now() ? { cap: capMax, capLeft: Math.max(0, capMax - (by.get(1) || 0)), capLiftsAt } : null);
   const say = (what, ok, extra = {}) => later('msg:hall_goal_said', { t: 'hall_goal_said', group, what, ok, ...extra });
+  // #1548: what of n counts (cut to your share), or null when your share is full (said so).
+  const share = (what, n, extra = {}) => {
+    const c = capNow();
+    if (!c) return { n, extra: {} };
+    if (c.capLeft <= 0) {
+      say(what, false, { ...extra, why: 'cap', n: 0, text: HALL_GOALS_TEXT.capFull(c.capLiftsAt) });
+      return null;
+    }
+    return n > c.capLeft ? { n: c.capLeft, extra: { capped: true, text: HALL_GOALS_TEXT.capFull(c.capLiftsAt) } } : { n, extra: {} };
+  };
   const count = (n) => {
     by.set(1, (by.get(1) || 0) + n);
     if (!w.req.done && total() >= w.req.target) {
@@ -1584,16 +1627,22 @@ export function demoGoalsClient(search = globalThis.location?.search || '', now 
       else if (t === 'hall_req_add') {
         if (w.req.done) say('add', false, { why: 'done', text: 'This week\'s request is already done.' });
         else {
-          count(Number(body.n) || 0);
-          say('add', true, { n: Number(body.n) || 0, act: body.act });
-          later('msg:hall_goals', state());
+          const got = share('add', Number(body.n) || 0);
+          if (got) {
+            count(got.n);
+            say('add', true, { n: got.n, act: body.act, ...got.extra });
+            later('msg:hall_goals', state());
+          }
         }
       } else if (t === 'hall_req_give') {
         if (w.req.done) say('give', false, { why: 'done', op: body.op, text: 'This week\'s request is already done.' });
         else {
-          count(Number(body.n) || 0);
-          say('give', true, { op: body.op, class: body.class, n: body.n });
-          later('msg:hall_goals', state());
+          const got = share('give', Number(body.n) || 0, { op: body.op, class: body.class });
+          if (got) {
+            count(got.n);
+            say('give', true, { op: body.op, class: body.class, n: got.n, ...got.extra });
+            later('msg:hall_goals', state());
+          }
         }
       } else if (t === 'hall_seed_plant') {
         if (!garden || w.seed || w.seedWeek) say('plant', false, { why: 'week', text: garden ? HALL_GOALS_TEXT.plantedWeek : HALL_GOALS_TEXT.needGarden });
@@ -1720,7 +1769,10 @@ export const hallGoalsFeature = {
       }
       if (r && !r.done) {
         const have = r.def.give ? (demo ? 99 : countItem(engine?.inv, r.def.give.cls)) : 1;
-        verbs.push({ id: 'hall_goal_help', label: HALL_GOALS_TEXT.contribute, tooltip: r.def.give ? HALL_GOALS_TEXT.give(r.def.give.many) : HALL_GOALS_TEXT.actHow(REQUEST_ACTS[r.def.act]?.one || ''), enabled: have > 0, reason: have > 0 ? '' : HALL_GOALS_TEXT.giveNone(r.def.give?.many || ''), durationMs: 0 });
+        // #1548: your share full until the cap lifts: Help says so.
+        const full = requestCap(r)?.left === 0;
+        const reason = full ? requestCapLine(r) : have > 0 ? '' : HALL_GOALS_TEXT.giveNone(r.def.give?.many || '');
+        verbs.push({ id: 'hall_goal_help', label: HALL_GOALS_TEXT.contribute, tooltip: r.def.give ? HALL_GOALS_TEXT.give(r.def.give.many) : HALL_GOALS_TEXT.actHow(REQUEST_ACTS[r.def.act]?.one || ''), enabled: have > 0 && !full, reason, durationMs: 0 });
       }
       return verbs;
     }
@@ -1811,6 +1863,7 @@ export const hallGoalsFeature = {
     inflight = new Map();
     flushAt = 0;
     gives = new Map();
+    capTold = new Set();
     applied = [];
     applying = new Set();
     last = '';
