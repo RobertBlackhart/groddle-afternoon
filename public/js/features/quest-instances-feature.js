@@ -139,10 +139,10 @@ import {
   questMoveNote,
   releaseFailedQuest,
   turnInQuest,
-} from '../quest-offers.js?v=913d1f12';
-import { holdChainOffer } from '../chain-offers.js?v=ffac0a99';
-import { parseQuestConversation } from '../quests.js?v=fd5d492c';
-import { getQuestCatalog } from '../content-catalogs.js?v=0dec7e33';
+} from '../quest-offers.js?v=00f66172';
+import { holdChainOffer } from '../chain-offers.js?v=6764a6e8';
+import { parseQuestConversation } from '../quests.js?v=e942b05a';
+import { getQuestCatalog } from '../content-catalogs.js?v=1407aea0';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { runStreetTransition } from '../screen-fx.js?v=f0e2f879';
 import { tripSound } from '../street-trip.js?v=4ec34cee';
@@ -195,6 +195,8 @@ let lastData = 0;
 let worldCtx = null;
 let rubeTraded = false;
 let strayLeaving = false;
+// #1607: true while leaveInstance carries the player out, so the stray check doesn't load the street a second time.
+let leavingRun = false;
 let strayData = null;
 // G904: away at a party with the run held ({ x, y, scale, parked }), and a held run to resume once
 // the game starts (a reload after the party ended meanwhile).
@@ -218,7 +220,7 @@ const ROOM_MODULES = {
   top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=fd372114'),
   color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=1190ee37'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=bf63d77e'),
-  kids_room: () => import('../quest-rooms/kids-room.js?v=1ba97e2b'),
+  kids_room: () => import('../quest-rooms/kids-room.js?v=46df044d'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=ce837a72'),
   le_miserable: () => import('../quest-rooms/le-miserable.js?v=7bed739b'),
   juju_camp: () => import('../quest-rooms/juju-camp.js?v=dee486db'),
@@ -227,13 +229,13 @@ const ROOM_MODULES = {
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=48051553'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=cf3fba14'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=52a00532'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=f25a8fa4'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=ae5d3844'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=7dbf7445'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=bc78cb5f'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=211698b3'),
-  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=83c42da9'),
-  mental_block: () => import('../quest-rooms/mental-block.js?v=54404bcc'),
-  penalty: () => import('../quest-rooms/penalty.js?v=5c442f35'),
+  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=d4690604'),
+  mental_block: () => import('../quest-rooms/mental-block.js?v=b274c450'),
+  penalty: () => import('../quest-rooms/penalty.js?v=3d2a6da3'),
   esquibeth: () => import('../quest-rooms/esquibeth.js?v=6dde2e7f'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=25e4fd14'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=9ff1091f'),
@@ -1420,7 +1422,12 @@ async function leaveInstance(engine, opts = {}) {
     }
     else await go(true);
   };
-  await (heldStreet && engine.holdInstanceUntilHome ? engine.holdInstanceUntilHome(trip) : trip());
+  leavingRun = true;
+  try {
+    await (heldStreet && engine.holdInstanceUntilHome ? engine.holdInstanceUntilHome(trip) : trip());
+  } finally {
+    leavingRun = false;
+  }
   publish(engine, true);
   if (activeQuest(engine, questId) && requirementsMet(engine, questId) && !hook.noTurnIn) {
     await turnIn(engine, questId);
@@ -1559,7 +1566,7 @@ function instanceKind(tsid, engine) {
  * (newxp-feature practiceStreetHeld) or a QA demo is about to start its room here.
  */
 function strayRoom(engine) {
-  if (run || entering || !engine?.streetTsid) return null;
+  if (run || entering || leavingRun || !engine?.streetTsid) return null;
   const roomId = instanceKind(engine.streetTsid, engine);
   if (!roomId) return null;
   if (engine.query?.('practiceStreetHeld', engine.streetTsid, engine) === true) return null;
