@@ -529,8 +529,9 @@ const plain = (html) => String(html || '').replace(/<br\s*\/?>/g, ' ').replace(/
  * <split butt_txt> pages, then `buttons` (labels) or `choices` ({label,
  * value}). Roots the avatar while it is open. Resolves with the value.
  */
-async function talk(t, who, text, { buttons = ['OK'], choices = null, vars = {}, input = null, free = false, mode = null } = {}) {
+async function talk(t, who, text, { buttons = ['OK'], choices = null, vars = {}, input = null, free = false, mode = null, gone = null } = {}) {
   alive(t);
+  let watch = 0;
   ensureUi();
   const finalChoices = choices || buttons.map((label, i) => ({ label, value: i === 0 ? 'ok' : label }));
   const pages = talkPages(text, nameVars(vars), finalChoices[0].label);
@@ -564,11 +565,15 @@ async function talk(t, who, text, { buttons = ['OK'], choices = null, vars = {},
         engineRef.setData('newxpTalk', plain(pages[i].text).slice(0, 80));
         if (field) setTimeout(() => field.focus(), 30);
         if (auto) setTimeout(() => resolve(field ? { value: opt0(opts), text: 'Tester' } : opt0(opts)), 260);
+        // `gone()`: the speaker left the street (the home rock, homeRockTalk): the talk ends as TALK_GONE.
+        if (gone) watch = setInterval(() => { if (gone()) resolve(TALK_GONE); }, 150);
       });
+      clearInterval(watch);
       alive(t);
-      if (last) return value;
+      if (value === TALK_GONE || last) return value;
     }
   } finally {
+    clearInterval(watch);
     if (ui) {
       ui.bubble.hidden = true;
       ui.resolve = null;
@@ -579,6 +584,9 @@ async function talk(t, who, text, { buttons = ['OK'], choices = null, vars = {},
   }
   return 'ok';
 }
+
+/** talk's answer when its speaker left mid-talk (its `gone` option). */
+const TALK_GONE = Symbol('newxp talk gone');
 
 const opt0 = (opts) => {
   const want = engineRef?.param('newxpchoice');
@@ -2349,6 +2357,100 @@ function askStyleRing(engine, choice, floorY, done) {
 /* Stage: house (the Magic Rock on your new home street)                 */
 /* ------------------------------------------------------------------ */
 
+/**
+ * #1584/#1585: the home street's Magic Rock (the house stage, runHouse; the island's wrap-up,
+ * homeWrapUp, and its On to the Big Time offer while the island is home_done). run.data.homeRock
+ * keeps { kind: 'house'|'wrap', step, npc, backAt, made }; a street change drops the npc
+ * (onStreetClear), and back on the home street homeRockTick makes it again, as
+ * newxp_house_exterior.js playerEnterCallback 9-18 did (findFirst('magic_rock'), else createRock
+ * 2 s later). The stage's script waits for it (homeRockTalk) and carries on at the step it was on.
+ */
+const HOME_ROCK_BACK_MS = 2000;
+
+function makeHomeRock(engine, x, y) {
+  const hr = run.data.homeRock;
+  const rock = makeNpc(engine, 'rock', x, y, { register: true, classId: 'newxp_rock', subtitle: 'Your Magic Rock', base: 'idle' });
+  run.npcs.push(rock);
+  rock.face(-1);
+  hr.npc = rock;
+  hr.backAt = 0;
+  hr.made += 1;
+  engine.setData('newxpHomeRock', `${hr.kind}:${hr.step}:${hr.made}`);
+  return rock;
+}
+
+function startHomeRock(kind, step) {
+  run.data.homeRock = { kind, step, npc: null, backAt: 0, made: 0 };
+  return run.data.homeRock;
+}
+
+function homeRockStep(step) {
+  const hr = run?.data?.homeRock;
+  if (!hr) return;
+  hr.step = step;
+  engineRef?.setData('newxpHomeRock', `${hr.kind}:${step}:${hr.made}`);
+}
+
+/** Each frame: the home rock again on the home street when it is missing (createRock, 2 s after entering). */
+function homeRockTick(engine, now) {
+  if (!run || engine.streetTsid !== HOME_STREET_TSID || !P()) return;
+  let hr = run.data.homeRock;
+  // home.js (is_postnewxp): the rock stays at home with the offer until On to the Big Time is taken (a reload too).
+  if (!hr && run.stage === 'island' && save.stage === 'island' && save.island === 'home_done') hr = startHomeRock('wrap', 'offer');
+  if (!hr || (hr.npc && !hr.npc.sprite.destroyed)) return;
+  if (hr.kind === 'wrap' && !['go_home', 'home_done'].includes(save.island)) {
+    run.data.homeRock = null;
+    return;
+  }
+  if (!hr.backAt) {
+    hr.backAt = now + (auto ? 300 : HOME_ROCK_BACK_MS);
+    return;
+  }
+  if (now < hr.backAt) return;
+  const rock = makeHomeRock(engine, homeRockSpot(engine, P().x + 240), engine.groundY);
+  // magic_rock.js onPlayerEnter 1017-1026: a new rock appears (appear1), then idles.
+  rock.setMode('appear');
+  setTimeout(() => { if (!rock.sprite.destroyed && rock.mode === 'appear') rock.setMode(null); }, 1000);
+}
+
+/**
+ * createRock's pc.x+240, moved along to the nearest spot clear of the street's other things: the rock
+ * is small, and back out of the door its spot can fall behind a delivery box or the mailbox (ours).
+ */
+export function homeRockSpot(engine, want) {
+  const b = engine.street?.bounds || {};
+  const lo = (b.l ?? 0) + 80;
+  const hi = (b.r || 1500) - 80;
+  const clamp = (x) => Math.max(lo, Math.min(hi, x));
+  const taken = (engine.interactables || [])
+    .filter((it) => it?.featureId !== NEWXP_FEATURE_ID && it?.sprite && !it.sprite.destroyed)
+    .map((it) => it.sprite.x);
+  for (const dx of [0, 120, -120, 240, -240, 360, -360]) {
+    const x = clamp(want + dx);
+    if (!taken.some((tx) => Math.abs(tx - x) < 100)) return x;
+  }
+  return clamp(want);
+}
+
+/** The home rock, once it is on this street (made again by homeRockTick after a trip away). */
+async function homeRockBack(t) {
+  let rock = null;
+  await until(t, () => {
+    rock = run?.data?.homeRock?.npc;
+    return Boolean(rock && !rock.sprite.destroyed);
+  });
+  return rock;
+}
+
+/** talk() with the home rock; left mid-talk, the same talk again once the rock is back. */
+async function homeRockTalk(t, text, opts = {}) {
+  for (;;) {
+    const rock = await homeRockBack(t);
+    const value = await talk(t, rock, text, { ...opts, gone: () => run?.data?.homeRock?.npc !== rock || rock.sprite.destroyed });
+    if (value !== TALK_GONE) return value;
+  }
+}
+
 async function runHouse(t) {
   const engine = engineRef;
   hud(HOME_PRACTICE_HUD);
@@ -2362,32 +2464,47 @@ async function runHouse(t) {
   alive(t);
   await sleep(t, 600);
   const p = P();
-  const rock = makeNpc(engine, 'rock', (p?.x || 250) + 240, owned ? engine.groundY : p.y, { register: true, classId: 'newxp_rock', subtitle: 'Your Magic Rock', base: 'idle' });
-  run.npcs.push(rock);
-  rock.face(-1);
+  const hr = startHomeRock('house', 'ooof');
+  const rock = makeHomeRock(engine, (p?.x || 250) + 240, owned ? engine.groundY : p.y);
   rock.setMode('appear');
   setStep('ooof');
   await sleep(t, 1000);
   say(rock, LINES.ooof, 1500);
   await sleep(t, 2500);
   rock.setMode('idle');
-  await talk(t, rock, LINES.homeStreet, { buttons: ['I bet'] });
+  homeRockStep('home_street');
+  await homeRockTalk(t, LINES.homeStreet, { buttons: ['I bet'] });
   setStep('choose_skill');
-  let answer = await talk(t, rock, LINES.chooseSkill, { choices: [{ label: 'I’m ready now', value: 'learn-skill' }, { label: 'Give me a minute', value: 'give-me-a-minute' }] });
+  homeRockStep('choose_skill');
+  // magic_rock.js callToNewxpPlayer 469-475: the choose-skill question and its two answers.
+  const chooseSkill = () => homeRockTalk(t, LINES.chooseSkill, { choices: [{ label: 'I’m ready now', value: 'learn-skill' }, { label: 'Give me a minute', value: 'give-me-a-minute' }] });
+  let answer = await chooseSkill();
   while (answer !== 'learn-skill') {
-    await talk(t, rock, LINES.giveMinute, { buttons: ['OK'] });
+    await homeRockTalk(t, LINES.giveMinute, { buttons: ['OK'] });
+    // Waits to be talked to (magic_rock.js 669-673), or for a trip into the house and back.
+    homeRockStep('give_minute');
     run.data.rockTalk = false;
-    await until(t, () => run.data.rockTalk, { help: () => { run.data.rockTalk = true; } });
-    answer = 'learn-skill';
+    const made = hr.made;
+    await until(t, () => run.data.rockTalk || hr.made !== made, { help: () => { run.data.rockTalk = true; } });
+    if (run.data.rockTalk) break;
+    // Back on the street the rock is made again and calls the player: the location's current_step is
+    // still choose_skill, so it asks again (newxp_house_exterior.js 9-18; magic_rock.js onPlayerEnter
+    // 1017-1026 waits 1 s on the house exterior, then callToNewxpPlayer 469-475).
+    await sleep(t, 1000);
+    if (run.data.rockTalk) break;
+    homeRockStep('choose_skill');
+    answer = await chooseSkill();
   }
-  await talk(t, rock, LINES.takePick, { buttons: ['OK'] });
+  homeRockStep('take_pick');
+  await homeRockTalk(t, LINES.takePick, { buttons: ['OK'] });
   const skill = await skillChooser(t);
   engine.grantSkill(skill.id);
   giveFinished(engine, skill.quest);
   save.skill = skill.id;
   engine.save();
   engine.updateHud();
-  await talk(t, rock, LINES.goodChoice, { buttons: ['OK'], vars: { skill: skill.name } });
+  homeRockStep('good_choice');
+  await homeRockTalk(t, LINES.goodChoice, { buttons: ['OK'], vars: { skill: skill.name } });
   return 'skill';
 }
 
@@ -2985,27 +3102,30 @@ async function homeWrapUp(engine, t) {
     setStep('home_gift');
     await sleep(t, 2000);
     const p = P();
-    const rock = makeNpc(engine, 'rock', Math.min((p?.x || 250) + 240, (engine.street?.bounds?.r || 1500) - 80), engine.groundY, { register: true, classId: 'newxp_rock', subtitle: 'Your Magic Rock', base: 'idle' });
-    run.npcs.push(rock);
-    rock.face(-1);
-    await talk(t, rock, LINES.homeGift, { buttons: ['Nice'] });
+    // #1585: kept in run.data.homeRock, so a trip into the house and back brings it again (homeRockTick).
+    startHomeRock('wrap', 'home_gift');
+    if (engine.streetTsid === HOME_STREET_TSID) makeHomeRock(engine, Math.min((p?.x || 250) + 240, (engine.street?.bounds?.r || 1500) - 80), engine.groundY);
+    await homeRockTalk(t, LINES.homeGift, { buttons: ['Nice'] });
     const studying = document.getElementById('study-chip')?.hidden === false;
     if (!studying) {
-      await talk(t, rock, LINES.skillBrain, { buttons: ['Will do'] });
+      homeRockStep('skill_brain');
+      await homeRockTalk(t, LINES.skillBrain, { buttons: ['Will do'] });
       // open-skills: the Skills panel; the rock carries on when it closes.
       const panel = () => document.getElementById('skills-panel');
       if (!auto) document.getElementById('skills-btn')?.click();
       await sleep(t, 300);
       await until(t, () => !panel() || panel().hidden, { every: 300 });
     }
-    await talk(t, rock, LINES.wellKid, { buttons: ['OK'] });
-    await talk(t, rock, LINES.chapterBye, { buttons: ['Bye'] });
+    homeRockStep('well_kid');
+    await homeRockTalk(t, LINES.wellKid, { buttons: ['OK'] });
+    await homeRockTalk(t, LINES.chapterBye, { buttons: ['Bye'] });
     await sleep(t, auto ? 300 : 4000);
     await vog(t, LINES.whenReady);
     save.island = 'home_done';
     engine.save();
     engine.setData('newxpIsland', save.island);
     setStep('leave_offer');
+    homeRockStep('offer');
     offerLeave(engine, t);
   } catch (err) {
     if (!(err instanceof Cancel)) console.warn('newxp home', err);
@@ -4342,6 +4462,11 @@ export const newxpFeature = {
     if (!run) return;
     // Scene and street changes destroy world entities; drop our references.
     run.npcs = [];
+    // #1584: the home rock's step stays; its sprite goes, made again back on the home street (homeRockTick).
+    if (run.data?.homeRock) {
+      run.data.homeRock.npc = null;
+      run.data.homeRock.backAt = 0;
+    }
     run.quoins = [];
     run.pickups = [];
     run.fixtures = [];
@@ -4438,6 +4563,7 @@ export const newxpFeature = {
       lightLetters(Date.now());
       revealPhrases(Date.now(), p);
     }
+    homeRockTick(engine, now);
     stepNpcs(dtMs);
     akStep(dtMs);
     // The practice street's hint signs follow their decos' fades and parallax every frame (G298).
@@ -4574,7 +4700,9 @@ export const newxpFeature = {
    */
   homeRockHeld(engine) {
     if (!active() || engine?.streetTsid !== HOME_STREET_TSID) return null;
-    if (run?.stage === 'house' || save.island === 'go_home') return true;
+    if (run?.stage === 'house' || save.island === 'go_home' || run?.data?.homeRock) return true;
+    // #1585: the rock with On to the Big Time stays the street's one rock until it is taken (a reload too).
+    if (save.stage === 'island' && save.island === 'home_done') return true;
     return run?.npcs?.some((npc) => npc.kind === 'rock' && npc.sprite && !npc.sprite.destroyed) ? true : null;
   },
 
