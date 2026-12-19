@@ -26,7 +26,11 @@ import {
 
 export const BOG_APARTMENT_STYLES = Object.freeze(['twin', 'stacked', 'grand', 'loft']);
 
-/** Metadata and swatch previews for the Decorate Layout tab (no em-dashes or en-dashes). */
+/**
+ * Metadata and swatch previews for the Decorate Layout tab (no em-dashes or en-dashes).
+ * #1572: `preview` is an image URL (the tray draws it as `background-image:url(...)`), a small plan of
+ * the layout's pods, ladders and root cellar; CSS gradients there drew nothing, four blank tiles.
+ */
 export const BOG_STYLE_META = Object.freeze({
   twin: Object.freeze({
     id: 'twin',
@@ -34,7 +38,7 @@ export const BOG_STYLE_META = Object.freeze({
     shortName: 'Twin-Pod',
     floor: 1,
     desc: 'Two linked Bottletree pods joined by wooden stump steps, with a floor ladder descending to a wide underground root cellar.',
-    preview: 'linear-gradient(180deg, #1b1610 0%, #5b3a1a 48%, #261c12 100%)',
+    get preview() { return bogLayoutPreview('twin'); },
   }),
   stacked: Object.freeze({
     id: 'stacked',
@@ -42,7 +46,7 @@ export const BOG_STYLE_META = Object.freeze({
     shortName: 'Stacked Cavern',
     floor: 2,
     desc: 'Two stacked Bottletree pods on the left overlooking a tall subterranean root cavern with jumpable terraced stone ledges.',
-    preview: 'linear-gradient(90deg, #523418 0%, #523418 52%, #1d2614 52%, #2c381c 100%)',
+    get preview() { return bogLayoutPreview('stacked'); },
   }),
   grand: Object.freeze({
     id: 'grand',
@@ -50,7 +54,7 @@ export const BOG_STYLE_META = Object.freeze({
     shortName: 'Grand 3-Pod',
     floor: 3,
     desc: 'Three rounded Bottletree pods tucked inside dark earth, joined by an inner ladder and a tall ladder shaft down to the root cellar.',
-    preview: 'linear-gradient(135deg, #5b3a1a 0%, #241b12 45%, #5b3a1a 60%, #1c1610 100%)',
+    get preview() { return bogLayoutPreview('grand'); },
   }),
   loft: Object.freeze({
     id: 'loft',
@@ -58,7 +62,7 @@ export const BOG_STYLE_META = Object.freeze({
     shortName: 'Open Loft',
     floor: 4,
     desc: 'Two wide level Bottletree pods with an open wall and a right-side ceiling-hatch exit ladder down to the root cellar.',
-    preview: 'linear-gradient(180deg, #24190f 0%, #633f1c 50%, #1d1710 100%)',
+    get preview() { return bogLayoutPreview('loft'); },
   }),
 });
 
@@ -690,6 +694,38 @@ const STYLES = Object.freeze({
 /** Look up the full geometry & visual spec for a Bog Apartment style ('twin' | 'stacked' | 'grand'). PURE. */
 export function bogStyleSpec(style = 'twin') {
   return STYLES[style] || STYLES.twin;
+}
+
+const layoutPreviews = new Map();
+
+/**
+ * #1572: the Layout tab's swatch for `style`, a data: URL of an SVG plan drawn from the layout's own
+ * geometry (pods, their rooms, ladders, the root cellar), so the four tiles tell the layouts apart.
+ * Near square, so the tray's background-size: cover keeps the whole plan (the loft's right-hand ladder too).
+ * Safe inside an unquoted CSS url(): every space, quote and parenthesis is percent-encoded. PURE.
+ */
+export function bogLayoutPreview(style = 'twin') {
+  const id = BOG_APARTMENT_STYLES.includes(style) ? style : 'twin';
+  if (layoutPreviews.has(id)) return layoutPreviews.get(id);
+  const spec = bogStyleSpec(id);
+  const r = (n) => Math.round(Number(n) || 0);
+  const parts = [
+    `<rect x="0" y="-240" width="${WORLD_W}" height="${WORLD_H + 480}" fill="#0a0806"/>`,
+    `<rect x="${CELLAR_LEFT}" y="${r(spec.cellarTopY)}" width="${CELLAR_RIGHT - CELLAR_LEFT}" height="${r(CELLAR_FLOOR_Y + 40 - spec.cellarTopY)}" rx="48" fill="#24301a"/>`,
+  ];
+  for (const pod of spec.pods || []) {
+    parts.push(`<rect x="${r(pod.x)}" y="${r(pod.y)}" width="${r(pod.w)}" height="${r(pod.h)}" rx="${r(Math.min(pod.w, pod.h) * 0.3)}" fill="#3a3020"/>`);
+    const inn = pod.inner;
+    if (inn) parts.push(`<rect x="${r(inn.x)}" y="${r(inn.y)}" width="${r(inn.w)}" height="${r(inn.h)}" rx="${r(inn.r)}" fill="#8a5e2c"/>`);
+  }
+  for (const lad of spec.ladders || []) {
+    const w = Math.max(24, r(lad.w));
+    parts.push(`<rect x="${r(lad.x - w / 2)}" y="${r(lad.yTop)}" width="${w}" height="${r(lad.yBot - lad.yTop)}" fill="#d9a35a"/>`);
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 -170 1360 1300">${parts.join('')}</svg>`;
+  const url = `data:image/svg+xml,${encodeURIComponent(svg).replace(/[()'!*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}`;
+  layoutPreviews.set(id, url);
+  return url;
 }
 
 /**
