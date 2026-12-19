@@ -614,6 +614,18 @@ function bindArrivals(used, line) {
   }
 }
 
+/** The rock's new holdings less what a waiting drop holds ({ class: n }): [{ cls, n }] with n > 0 only. PURE. */
+export function rockLinesLessHeld(holding, held) {
+  const left = { ...held };
+  const out = [];
+  for (const r of holding) {
+    const take = Math.min(r.n, Math.max(0, left[r.cls] || 0));
+    left[r.cls] = (left[r.cls] || 0) - take;
+    if (r.n - take > 0) out.push({ ...r, n: r.n - take });
+  }
+  return out;
+}
+
 function reconcileNow(engine) {
   const inv = engine?.inv || {};
   if (engine?.started) migrate(engine);
@@ -631,6 +643,10 @@ function reconcileNow(engine) {
     const changes = rockChanges(slice.rock, layout.rock, before?.slotted || layout.slotted, layout.slotted);
     // Starter bags a load already applied wait for the site's answer, which lays them out (no rock line for them).
     if (starterOpen(engine)) changes.holding = changes.holding.filter((r) => !isBag(r.cls));
+    // A drop waiting on the server's answer (drops-mp packHeld) is leaving the pack, not going to the rock: its
+    // units are not announced as the rock's (the Crafty Bot's overflow to the feet, #1566, flashed the rock line).
+    const held = changes.holding.length ? engine.query?.('packHeld', engine) : null;
+    if (held) changes.holding = rockLinesLessHeld(changes.holding, held);
     if (changes.holding.length) noteRockWent(engine, changes.holding);
     if (changes.given.length && before) {
       say(engine, PACK_COPY.rockGiven(listText(changes.given.map((r) => countOf(r.cls, r.n)))));
