@@ -408,6 +408,19 @@ function drawSlab(PIXI, s) {
   return c;
 }
 
+/**
+ * The bottom floor (LOW to the room's foot) drawn as the ledges are (ledgeStrip, made art in
+ * light-rig-art.js), run the room's full width with no end caps, over the strip's own dark body.
+ */
+function drawFloor(PIXI) {
+  const c = new PIXI.Container();
+  const g = new PIXI.Graphics();
+  g.rect(0, LOW + 30, W, H - LOW - 30).fill(0x1c1b21);
+  c.addChild(g);
+  c.addChild(ledgeStrip(PIXI, 0, W, LOW, { h: 48, left: false, right: false }));
+  return c;
+}
+
 /** A dish platform (made art), tinted by the light it appears in (the Snaps), over a soft glow. */
 function drawCloud(PIXI, c) {
   const col = LIGHT_COLORS[c.color];
@@ -553,13 +566,11 @@ export const room = {
       cones.addChild(spr);
       ctx.data.cones[l.id] = spr;
     }
-    const g = new PIXI.Graphics();
-    // The dark floor everything falls to.
-    g.rect(0, LOW, W, H - LOW).fill(0x1c1b21);
-    g.moveTo(0, LOW + 1);
-    g.lineTo(W, LOW + 1);
-    g.stroke({ width: 3, color: 0x47454f, alpha: 1 });
-    world.addChild(g);
+    // The dark floor everything falls to: the same stone block with a pale top edge as the ledges
+    // (drawFloor). Austin 2026-12-19, quick fixes after #1576: players' Snaps
+    // (research/wayback/raw/snaps/puzzle_level_light_perspective/PHVC70RF0C52KLS_261941-d38c71e237_o.png)
+    // show it so; it was a plain dark rectangle with a thin line.
+    world.addChild(drawFloor(PIXI));
     for (const s of layout.slabs) world.addChild(drawSlab(PIXI, s));
     const lg = new PIXI.Graphics();
     for (const l of layout.ladders) kit.drawLadder(lg, kit.ladder(l.x, l.top - 2, l.bottom ?? LOW), { rail: 0x3c3b44, rung: 0x55535e, half: 14 });

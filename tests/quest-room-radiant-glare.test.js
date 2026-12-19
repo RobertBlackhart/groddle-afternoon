@@ -199,6 +199,8 @@ describe('Radiant Glare (radiant_glare)', () => {
     const lines = walkable(layout, litByTier({}));
     for (const id of ['rg_floor_lamps', 'rg_console', 'rg_totem_slab', 'rg_ledge', 'rg_rainbow_200']) assert.ok(lines.some((l) => l.id === id), id);
     assert.ok(!lines.some((l) => l.id.startsWith('rg_lamps_')), 'no disc while dark');
-    assert.ok(existsSync(join(root, 'public/assets/decos/groddle/sign_exit_starter_01a.webp')));
+    // The EXIT is Tiny Speck's striped door under the grey plank (tests/quest-room-tree-light-fixes.test.js).
+    assert.ok(existsSync(join(root, 'public/assets/decos/groddle/door_asset_striped_01a_newxpblack.webp')));
+    assert.ok(existsSync(join(root, 'public/assets/decos/groddle/firebog_sign_blank_plank.webp')));
   });
 });

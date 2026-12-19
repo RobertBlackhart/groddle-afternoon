@@ -32,9 +32,9 @@
  * No recovered deco matches the wall spotlights, disc platforms, stone
  * floors, console bulbs or pipe knobs, so they are made for Groddle
  * (light-rig-art.js, shared with Walk Toward the Light; provenance in
- * tools/provenance/made-decos.json); the rails, stems, door and light cones
- * are vectors in the footage's palette. The EXIT sign is the recovered
- * sign_exit_starter_01a. The rainbow is Tiny Speck's own `rainbow`
+ * tools/provenance/made-decos.json); the rails, stems and light cones
+ * are vectors in the footage's palette. The EXIT is Tiny Speck's striped door
+ * under a grey firebog plank (drawDoor). The rainbow is Tiny Speck's own `rainbow`
  * deco (quest02.swf in tinyspeck/glitch-locations, CC0; the shipped
  * decos/groddle/rainbow is the byte-identical copy in groddle1.swf), whose
  * soft, faded bands match players' Snaps of this room (round3-levels-2026-10-29
@@ -359,23 +359,32 @@ function drawRainbow(PIXI, kit) {
   return c;
 }
 
-function drawDoor(PIXI, x, y) {
+/**
+ * The EXIT door and its sign as players' Snaps of this room show them
+ * (research/wayback/raw/snaps/radiant_glare/PHVSGKDV7SA2FK8_98916-c34c714cd1_o.png): Tiny Speck's
+ * striped door (door_asset_striped_01a_newxpblack, groddle1.swf) under a grey wooden plank with
+ * EXIT lettered on it, tilted. The plank is drawn exactly as Walk Toward the Light draws its EXIT
+ * plank (light-perspective.js: firebog_sign_blank_plank, firebog.swf, tinted 0x4a474e, scale 0.24,
+ * the same EXIT lettering). Austin 2026-12-19, quick fixes after #1576: it replaces a lit modern
+ * sign_exit_starter_01a box over a door drawn in code. The click box (doorHit) is unchanged.
+ */
+export const EXIT_DOOR = Object.freeze({ name: 'door_asset_striped_01a_newxpblack', scale: 0.42, ax: 128 / 260, h: Math.round(327 * 0.42) });
+
+function drawDoor(PIXI, kit, x, y) {
   const c = new PIXI.Container();
-  const g = new PIXI.Graphics();
-  g.moveTo(-34, 0);
-  g.lineTo(-34, -78);
-  g.arc(0, -78, 34, Math.PI, 0);
-  g.lineTo(34, 0);
-  g.closePath().fill(0x18171c).stroke({ width: 3, color: 0x6c6878, alpha: 1 });
-  for (let i = 0; i < 8; i++) {
-    for (let r = 0; r < 2; r++) {
-      g.rect(-32 + i * 8, -16 + r * 8, 8, 8).fill((i + r) % 2 ? 0xf2f2f2 : 0x222126);
-    }
+  const door = kit.deco(PIXI, EXIT_DOOR.name, x, y + 2, { ax: EXIT_DOOR.ax, scale: EXIT_DOOR.scale });
+  // The file's door is blue-grey; the Snaps show it grey, so it is drawn without colour.
+  if (PIXI.ColorMatrixFilter) {
+    const grey = new PIXI.ColorMatrixFilter();
+    grey.desaturate();
+    door.filters = [grey];
   }
-  g.circle(22, -52, 3).fill(0x8f8b9b);
-  c.addChild(g);
-  c.x = x;
-  c.y = y;
+  c.addChild(door);
+  const signY = y - EXIT_DOOR.h - 14;
+  c.addChild(kit.deco(PIXI, 'firebog_sign_blank_plank', x, signY, { ay: 0.5, scale: 0.24, rotation: -0.08, tint: 0x4a474e }));
+  const exitText = kit.label(PIXI, 'EXIT', x, signY - 1, { size: 15, fill: 0xf4f1ea, stroke: { color: 0x1d1b22, width: 2 }, weight: '800' });
+  exitText.rotation = -0.08;
+  c.addChild(exitText);
   return c;
 }
 
@@ -558,8 +567,7 @@ export const room = {
     const lg = new PIXI.Graphics();
     for (const l of layout.ladders) kit.drawLadder(lg, kit.ladder(l.x, l.yTop - 6, l.yBot), { rail: 0xb9b6c2, rung: 0x9c99a6, half: 15 });
     world.addChild(lg);
-    world.addChild(drawDoor(PIXI, layout.door.x, layout.door.y));
-    world.addChild(kit.deco(PIXI, 'sign_exit_starter_01a', layout.door.x, layout.door.y - 120, { scale: 0.62 }));
+    world.addChild(drawDoor(PIXI, kit, layout.door.x, layout.door.y));
     world.addChild(drawConsole(PIXI, layout.console));
     world.addChild(drawTotem(PIXI, layout.totem));
     // Platforms (one disc per colour; the two-tone one has both).

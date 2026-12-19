@@ -19,8 +19,8 @@
  * high_jumper, 1.5x jump) closes each gap. Branch art is the recovered
  * platform_branch_* deco family; the walking line sits on the needle tops.
  * The look follows a player's Snap (research/wayback/raw/snaps/top_of_tree/,
- * reference only): pure white with no floor band, a straight bark trunk on a
- * flared root base, and the place's own name.
+ * reference only): pure white with no floor band, a straight bark trunk on
+ * Tiny Speck's tree_stack_base roots, and the place's own name.
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
@@ -106,19 +106,37 @@ export function crownQuoins() {
 
 /**
  * The trunk as players' Snap PIF3L2MLDT53HEF_52894 shows it: a straight bark trunk (the CC0
- * tree_stack_trunk deco, 88 x 700 stage, stacked) about 0.7 of an avatar wide, on a flared root
- * base with claw-like roots (vector, in the deco's own bark tones), standing on nothing:
- * the memory is pure white.
+ * tree_stack_trunk deco, 88 x 700 stage, stacked) about 0.7 of an avatar wide, on Tiny Speck's
+ * flared root base, standing on nothing: the memory is pure white.
  */
 export const TRUNK_W = 90;
-// Bark tones sampled from the tree_stack_trunk render (left lit edge, middle, shaded right).
-const BARK = Object.freeze({ left: 0x563b15, mid: 0x49320e, right: 0x3d2a0a, light: 0x76552a });
+// Bark tone sampled from the tree_stack_trunk render (its middle), for the tapered tip.
+const BARK_MID = 0x49320e;
+/**
+ * The root base: Tiny Speck's tree_stack_base (groddle1.swf, 229 x 410 stage; the file is the 2x
+ * render, 458 x 820). Austin 2026-12-19, quick fixes after #1576: it replaces a hand-drawn root
+ * flare and a flat grey contact ellipse (research/wayback/raw/snaps/top_of_tree/
+ * PIF3L2MLDT53HEF_52894-423c3abebb_o.png shows these roots and the piece's own soft shadow).
+ * The archived street GA53SMVHGD13MA5 sets it at stage scale under an 88-wide tree_stack_trunk,
+ * in front of it; ours is TRUNK_W wide, so it is drawn at TRUNK_W / 88 of stage size. Its trunk
+ * column (file columns 168-331 at the top) is centred on the trunk (`ax`), and the root tips
+ * (file row ~795 of 820) touch the walking line.
+ */
+export const TREE_BASE = Object.freeze({
+  name: 'tree_stack_base',
+  scale: 0.5 * (TRUNK_W / 88),
+  ax: 249.5 / 458,
+  ay: 1,
+  /** World px under the ground the file's bottom edge sits: (820 - 795) * scale is about 13. */
+  below: 12,
+});
 
 function drawTrunk(PIXI, kit) {
   const c = new PIXI.Container();
   const top = CROWN_Y - 30;
   const seg = TRUNK_W * (700 / 88);
-  for (let y = GROUND + 10; y > top; y -= seg * 0.97) {
+  // The lowest segment ends inside the root base's trunk column, so no bark shows under its roots.
+  for (let y = GROUND - 200; y > top; y -= seg * 0.97) {
     const spr = kit.deco(PIXI, 'tree_stack_trunk', TRUNK_X, y, {});
     spr.width = TRUNK_W;
     spr.height = seg;
@@ -131,43 +149,11 @@ function drawTrunk(PIXI, kit) {
   tip.lineTo(TRUNK_X + 6, top - 70);
   tip.quadraticCurveTo(TRUNK_X + 22, top - 30, TRUNK_X + TRUNK_W / 2, top + 30);
   tip.closePath();
-  tip.fill(BARK.mid);
+  tip.fill(BARK_MID);
   c.addChild(tip);
-  // The flared base: two wings widen off the trunk's edges over its last ~130 px into root
-  // claws, with smaller claws in front; the bark texture stays visible down the middle.
-  const half = TRUNK_W / 2;
-  const L = TRUNK_X - half;
-  const R = TRUNK_X + half;
-  const base = new PIXI.Graphics();
-  base.moveTo(L + 6, GROUND - 140);
-  base.bezierCurveTo(L + 2, GROUND - 60, L - 34, GROUND - 16, L - 76, GROUND + 6);
-  base.lineTo(L - 40, GROUND + 4);
-  base.lineTo(L - 22, GROUND + 14);
-  base.bezierCurveTo(L - 4, GROUND - 4, L + 14, GROUND - 40, L + 22, GROUND - 90);
-  base.closePath();
-  base.fill(BARK.left);
-  base.moveTo(R - 6, GROUND - 140);
-  base.bezierCurveTo(R - 2, GROUND - 60, R + 34, GROUND - 16, R + 72, GROUND + 6);
-  base.lineTo(R + 36, GROUND + 10);
-  base.lineTo(R + 14, GROUND + 4);
-  base.bezierCurveTo(R - 2, GROUND - 6, R - 14, GROUND - 40, R - 22, GROUND - 90);
-  base.closePath();
-  base.fill(BARK.right);
-  // Front claws.
-  for (const [x, dx, col] of [[TRUNK_X - 18, -26, BARK.left], [TRUNK_X + 4, 6, BARK.mid], [TRUNK_X + 24, 30, BARK.right]]) {
-    base.moveTo(x - 14, GROUND - 40);
-    base.quadraticCurveTo(x - 10, GROUND - 6, x + dx, GROUND + 14);
-    base.quadraticCurveTo(x + 6, GROUND - 4, x + 14, GROUND - 40);
-    base.closePath();
-    base.fill(col);
-  }
-  // Ridges running into each claw.
-  for (const [x0, x1] of [[L + 10, L - 60], [L + 30, L - 26], [TRUNK_X + 4, TRUNK_X + 10], [R - 26, R + 30], [R - 10, R + 58]]) {
-    base.moveTo(x0, GROUND - 120);
-    base.quadraticCurveTo(x0 + (x1 - x0) * 0.15, GROUND - 30, x1, GROUND + 4);
-  }
-  base.stroke({ width: 2.5, color: BARK.light, alpha: 0.45 });
-  c.addChild(base);
+  // The root base in front of the trunk's foot (as on GA53SMVHGD13MA5, where it is drawn over it).
+  const b = TREE_BASE;
+  c.addChild(kit.deco(PIXI, b.name, TRUNK_X, GROUND + b.below, { ax: b.ax, ay: b.ay, scale: b.scale }));
   return c;
 }
 
@@ -194,10 +180,7 @@ export const room = {
     // Pure white, as in the Snap: no clouds, no floor band.
     sky.addChild(kit.gradient(PIXI, [[0, '#ffffff'], [1, '#ffffff']], 960, 640));
     const world = root.layer(1, 2);
-    // Only a faint contact shadow where the roots meet the white.
-    const shade = new PIXI.Graphics();
-    shade.ellipse(TRUNK_X + 4, GROUND + 10, 150, 9).fill({ color: 0xe6e8ec, alpha: 0.7 });
-    world.addChild(shade);
+    // The root base carries its own soft shadow (tree_stack_base): no drawn contact shadow.
     world.addChild(drawTrunk(PIXI, kit));
     // Branches: the needle tops sit on the walking line (about 26% down each sprite).
     treeBranches().forEach((b, i) => {
