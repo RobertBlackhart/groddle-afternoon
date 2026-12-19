@@ -1380,6 +1380,10 @@
  ],
  "lost": [
   {
+   "name": "Quest rooms",
+   "blurb": "Nothing of An Old Fashioned B&E's lab art survives, so it is drawn by hand to match players' snaps, and no snap shows what stood under the TVs in Being Watched."
+  },
+  {
    "name": "Streets",
    "blurb": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it."
   },
@@ -2867,131 +2871,131 @@
   "deployed": "2026-12-19"
  },
  "git": {
-  "commits": 7160,
+  "commits": 7227,
   "since": "2026-10-19",
   "recent": [
    {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "kind": "fix",
-    "text": "Space evenly says why it is off with fewer than three pieces picked"
+    "text": "Gwendolyn's Inner Mind puts its Gurly Drink out once, not again on each run"
    },
    {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "kind": "fix",
-    "text": "Party refreshments and the seed wait go through the shared stat and request rules"
+    "text": "Mental Block offers Climb out in a pocket after the station's ledge was reached"
    },
    {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "kind": "fix",
-    "text": "The roads of Ur loads keyed data, and the Light Switch icon gets its feet and @3x entries"
+    "text": "Talking 'bout Soil Appreciation puts its Hoe and Shovel out once, not again on each Try again"
    },
    {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "kind": "fix",
-    "text": "Wardrobe pages show no art file or class names, in plain words instead"
+    "text": "The phone Menu button stays centred when a dot or pip shows"
    },
    {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "kind": "fix",
-    "text": "An event's refreshments stay eaten after a reload: three servings a guest, kept in the save"
+    "text": "Leaving a quest room loads the street once, not twice"
    },
    {
-    "date": "2026-12-18",
-    "kind": "improve",
-    "text": "Hall Decorate: Toward the wall / Toward you buttons, In front / Behind, and a window that keeps off your piece (#1564)"
-   },
-   {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "kind": "fix",
-    "text": "A hall piece stays where you put it beside a door: ghost, drop, arrows and reload share one rule (#1559)"
+    "text": "Breezy, EZ Cookin' puts its food and Knife & Board out once, not again on each Try again"
    },
    {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "kind": "fix",
-    "text": "The Social drawer keeps its head, tabs and fold arrow under Brave's Social and Annoyances filters (#1557)"
+    "text": "A floor seen from below or above shows the items on it now, not ones already picked up"
    },
    {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
+    "kind": "fix",
+    "text": "A QA date in the address no longer opens scheduled quests early online"
+   },
+   {
+    "date": "2026-12-19",
+    "kind": "fix",
+    "text": "Gwendolyn's Outer Mind walls rise to the room top, so no fall past the head's rim"
+   },
+   {
+    "date": "2026-12-19",
+    "kind": "fix",
+    "text": "The loading card shows a restored apartment tower once it is restored"
+   },
+   {
+    "date": "2026-12-19",
+    "kind": "fix",
+    "text": "A Magic Rock quest offer shown late, behind an award, still takes its Accept"
+   },
+   {
+    "date": "2026-12-19",
     "kind": "new",
-    "text": "Wardrobe and Vanity in the Encyclopedia: every article with a picture of each colourway"
+    "text": "Finding Your Way, a Magic Rock quest for the Map's Find, opens Jan 25"
    },
    {
-    "date": "2026-12-18",
-    "kind": "fix",
-    "text": "Hell Bar's right end runs on into the dark instead of showing the bare street colour (#1565)"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "fix",
-    "text": "An ended event's card says so and offers no Join; a refused join takes you back out (#1508)"
-   },
-   {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "kind": "improve",
-    "text": "The roads of Ur draws each region's full painted map up close"
+    "text": "Mental Block frames the tube, its arrows and the Limit board as Glitch's camera did"
    },
    {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
+    "kind": "new",
+    "text": "Fen apartments hide built-in lights room by room, and the Light Switch can flip"
+   },
+   {
+    "date": "2026-12-19",
+    "kind": "improve",
+    "text": "Library bay numbers sit on the arch behind you, and the hall cabinet and vault move like furniture"
+   },
+   {
+    "date": "2026-12-19",
     "kind": "fix",
-    "text": "Top bar tooltips stay down after a room change (#1560)"
+    "text": "No doubled trees at a street's end with the Social drawer open"
    },
    {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "kind": "fix",
-    "text": "No sky gap at a street's right end with the Social drawer open"
+    "text": "Vendors don't buy furniture, and the Sloth-Slobber counter says what counts"
    },
    {
-    "date": "2026-12-18",
-    "kind": "improve",
-    "text": "Wear a top and trousers under a dress, and Tiny Speck's own wardrobe names (#1562)"
-   },
-   {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "kind": "new",
-    "text": "The roads of Ur, a standalone viewer of every street over Tiny Speck's world chart"
+    "text": "Give hands over a bag with everything in it"
    },
    {
-    "date": "2026-12-18",
-    "kind": "improve",
-    "text": "15 of the 29 Tower tops can be stood on, up from 5"
+    "date": "2026-12-19",
+    "kind": "new",
+    "text": "The Resource Finder leaves the Testers' Lab: the Map's Find is open to everyone"
    },
    {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "kind": "fix",
-    "text": "Hosting an event in a classic Party Space venue no longer throws you out to Hechey Track"
+    "text": "Mental Block's target and stop markers are easy to see"
    },
    {
-    "date": "2026-12-18",
-    "kind": "new",
-    "text": "Encyclopedia Tower costs and Home costs pages, with How many? planner links (#1547)"
+    "date": "2026-12-19",
+    "kind": "fix",
+    "text": "Make shows a batch's real energy cost and the grinder it will use, and a tap names a Glitchmas ornament"
    },
    {
-    "date": "2026-12-18",
-    "kind": "new",
-    "text": "The map maker's Walk wears your own look, and shared maps can be proposed for Ur (#1551)"
+    "date": "2026-12-19",
+    "kind": "fix",
+    "text": "The Map draws a route from a group's Hall Room or Library, and note windows keep Close in view on phones"
    },
    {
-    "date": "2026-12-18",
-    "kind": "improve",
-    "text": "Every Quarter mailbox stands in the same spot at its own lot (#1554)"
+    "date": "2026-12-19",
+    "kind": "fix",
+    "text": "Icons and Gnomes on furniture share its layer with flowers, and machines stand in front of gardens"
    },
    {
-    "date": "2026-12-18",
-    "kind": "improve",
-    "text": "The Tower elevator's floors window lights the other floor, so Enter, Enter rides (#1544)"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "new",
-    "text": "A Hog-Tied Piggy shown in a Storage Display Box counts for OMG, Bacon!"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "new",
-    "text": "Picking a thing under Find's In your home offers the trip there, or points at it (#1529)"
+    "date": "2026-12-19",
+    "kind": "fix",
+    "text": "Moving a piece in a group hall no longer adds a copy of the starting kit, and Decorate keeps off the player"
    }
   ]
  },
- "tests": 2623,
+ "tests": 2690,
  "generatedAt": "2026-12-19"
 }

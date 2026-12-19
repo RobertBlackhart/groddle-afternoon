@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 
 import { counterFeedReport, DYNAMIC_FEEDS, UNFED, dynamicHolds } from '../tools/achievements/counter-feeds.mjs';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=0dec7e33';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=1407aea0';
 import {
   applyAchievementProgress,
   browseAchievementLog,
@@ -28,7 +28,7 @@ import {
   timePlayedCounter,
   toolRepairAchievementCounters,
   worldVerbAchievementCounters,
-} from '../public/js/achievements.js?v=22b6a993';
+} from '../public/js/achievements.js?v=7695a3bb';
 import {
   createCultivationState,
   cultivate,

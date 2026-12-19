@@ -8,11 +8,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MAKE_IT_YOURS_DEF, MAKE_IT_YOURS_QUEST } from '../public/js/make-it-yours-quest.js?v=4c51ab28';
-import { questOpensAt } from '../public/js/quest-schedule.js?v=7cd193e0';
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=0dec7e33';
-import { createQuestState } from '../public/js/quests.js?v=fd5d492c';
-import { makeItYoursFeature } from '../public/js/features/make-it-yours-feature.js?v=b4f05f1b';
+import { MAKE_IT_YOURS_DEF, MAKE_IT_YOURS_QUEST } from '../public/js/make-it-yours-quest.js?v=1f8151d1';
+import { questOpensAt } from '../public/js/quest-schedule.js?v=8fa28f65';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=1407aea0';
+import { createQuestState } from '../public/js/quests.js?v=e942b05a';
+import { makeItYoursFeature } from '../public/js/features/make-it-yours-feature.js?v=d4e197f4';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

@@ -9,8 +9,8 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=0dec7e33';
-import { createQuestState } from '../public/js/quests.js?v=fd5d492c';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=1407aea0';
+import { createQuestState } from '../public/js/quests.js?v=e942b05a';
 import {
   acceptOffer,
   routeQuestEvent,
@@ -28,7 +28,7 @@ import {
   PURPLE_JOURNEY_STREETS,
   COLD_COMFORT,
   COLD_COMFORT_LEAVE_TEXT,
-} from '../public/js/quest-offers.js?v=913d1f12';
+} from '../public/js/quest-offers.js?v=00f66172';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=fc149e11';
 import { createPlot, performPlotVerb } from '../public/js/patches.js?v=58add684';
 import { createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
@@ -39,7 +39,7 @@ import {
   SLATHER_VERB,
   SLATHER_COPY,
 } from '../public/js/features/quest-verbs-feature.js?v=405ba8fd';
-import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=8d9a8672';
+import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=a40220aa';
 import {
   cubimalFor,
   giveCubimalVerb,

@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=25c6ede4';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=b832eb7e';
 import { hallGoalsFeature as goals } from '../public/js/features/hall-goals-feature.js?v=1dec02d0';
 import { gameWeek } from '../public/js/hall-goals.js?v=048d4748';
 import * as hallStreet from '../public/js/group-hall-street.js?v=22ed396c';

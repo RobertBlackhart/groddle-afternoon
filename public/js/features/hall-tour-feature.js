@@ -22,9 +22,9 @@
  *   complete (taken, then every step counted, for the completion card).
  *   Canvas data: hallTour ("<id>:<offered|active|done>" and the steps counted), hallTourLast.
  */
-import { HALL_TOUR_DEF, HALL_TOUR_EVENTS, HALL_TOUR_QUEST, actSteps, hallTourToOffer, placeCounts, stepOpen, tourPlace } from '../hall-tour-quest.js?v=735d1adc';
-import { acceptOffer } from '../quest-offers.js?v=913d1f12';
-import { parseQuestConversation } from '../quests.js?v=fd5d492c';
+import { HALL_TOUR_DEF, HALL_TOUR_EVENTS, HALL_TOUR_QUEST, actSteps, hallTourToOffer, placeCounts, stepOpen, tourPlace } from '../hall-tour-quest.js?v=fadfafae';
+import { acceptOffer } from '../quest-offers.js?v=00f66172';
+import { parseQuestConversation } from '../quests.js?v=e942b05a';
 import { addItem, countItem } from '../inventory.js?v=2f6c65d7';
 import { OPEN_HALL_STREETS, hallFeatures } from '../group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS, hallOwnerOf } from '../group-hall-street.js?v=22ed396c';

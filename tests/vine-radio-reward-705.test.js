@@ -14,9 +14,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { CRAB_TUNES_COUNTER, RADIO_ART, RADIO_QUEST, RADIO_QUEST_ID, RADIO_QUEST_TUNES, radioOwned } from '../public/js/vine-radio.js?v=73986513';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=0dec7e33';
-import { createQuestState, questUnlockNotices, questUnlockRows } from '../public/js/quests.js?v=fd5d492c';
-import { acceptOffer, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=913d1f12';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=1407aea0';
+import { createQuestState, questUnlockNotices, questUnlockRows } from '../public/js/quests.js?v=e942b05a';
+import { acceptOffer, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=00f66172';
 import { rewardChips } from '../public/js/ui/moment-card.js?v=fec24d39';
 import { questRewardChips } from '../public/js/ui/quest-sheet.js?v=aa186e82';
 

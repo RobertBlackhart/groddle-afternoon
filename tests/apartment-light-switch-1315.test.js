@@ -24,7 +24,7 @@ const { APT_LOOK } = await import('../public/js/apartment-style.js?v=28acb462');
 const { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, apartmentDecorSeed } = await import('../public/js/apartment.js?v=35d79a6a');
 const { createHomeDecorState, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=3e4d53df');
 const { enableHomeNight } = await import(`../public/js/${homeNightSpec}`);
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6c94dbab');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6509b3ea');
 
 after(() => {
   enableHomeNight(false);
