@@ -3,6 +3,9 @@
 export const AN_AUTUMN_DAY_FILES = Object.freeze({
   blur_tree_01_white: ['blur_tree_01_white@1x.webp', 160, 870],
   blur_tree_03_white: ['blur_tree_03_white@1x.webp', 382, 1180],
+  ground_01: ['ground_01@2x.webp', 557, 211],
+  ground_02: ['ground_02@2x.webp', 670, 193],
+  ground_03: ['ground_03@2x.webp', 673, 193],
   tree_foliage_red_big: ['tree_foliage_red_big@1.5x.webp', 260, 131],
   tree_foliage_red_small: ['tree_foliage_red_small@1.5x.webp', 105, 71],
   tree_foliage_red_small2: ['tree_foliage_red_small2@1.5x.webp', 87, 71],

@@ -48,7 +48,7 @@
  * left end of the bench, so she sits there; where the leaves fall is ours.
  */
 
-import { AN_AUTUMN_DAY_FILES } from '../an-autumn-day-art.js?v=d6b2601b';
+import { AN_AUTUMN_DAY_FILES } from '../an-autumn-day-art.js?v=d8c8d046';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { textureFromUrl } from '../textures.js?v=df50f621';
 import { sceneAnim } from '../deco-anim.js?v=b19c4aeb';
@@ -454,26 +454,72 @@ function drawRockWall(g, w, floor) {
   tufts(g, w.x1 + 6, w.x2 - 6, w.top, 9);
 }
 
+/**
+ * #1576: grass along a narrow top (a rock wall, the fallen trunk) too short for a ground piece: the
+ * soft, uneven edge of limbo1's ground pieces (GROUND_EDGE), drawn as clumps of thin blades of mixed
+ * height and lean at uneven spacing, instead of a row of even spikes. `step` is the clumps' mean spacing.
+ */
 function tufts(g, x1, x2, y, step = 14) {
-  for (let x = x1; x < x2; x += step) {
-    const h = 6 + ((x * 7) % 9);
-    g.moveTo(x - 4, y + 1);
-    g.lineTo(x - 1, y - h);
-    g.lineTo(x + 1, y + 1);
-    g.lineTo(x + 3, y - h * 0.7);
-    g.lineTo(x + 5, y + 1);
+  let r = (Math.round(x1 * 31 + x2 * 17 + y) >>> 0) || 1;
+  const rand = () => {
+    r = (r * 1103515245 + 12345) >>> 0;
+    return (r >>> 8) / 16777216;
+  };
+  for (let x = x1 + rand() * step * 0.5; x < x2; x += step * (0.55 + rand() * 0.9)) {
+    const blades = 3 + Math.floor(rand() * 4);
+    const tall = 3 + rand() * 6;
+    for (let i = 0; i < blades; i++) {
+      const bx = x + (rand() - 0.5) * 7;
+      const h = tall * (0.45 + rand() * 0.75);
+      const lean = (rand() - 0.5) * h * 0.9;
+      g.moveTo(bx - 0.9, y + 1);
+      g.quadraticCurveTo(bx + lean * 0.4, y - h * 0.6, bx + lean, y - h);
+      g.quadraticCurveTo(bx + lean * 0.4 + 0.5, y - h * 0.5, bx + 0.9, y + 1);
+    }
   }
   g.fill(INK);
 }
 
+/**
+ * #1576 (a player: the grass "was more grassy, less spiky"): the ground's edge is Tiny Speck's own
+ * silhouette ground (limbo1.swf ground_03, its flattest piece: its solid top stays within about 5 px),
+ * as A Summer's Day laid limbo1's ground pieces along its floor at about 1x (GNVV9IM8PL4301V.xml). Each
+ * piece's solid top (GROUND_EDGE.top below the art's top, measured on the file) sits GROUND_EDGE.sink
+ * under the walking line, so feet stand in the grass, and the pieces overlap and turn in turns so the
+ * edge never repeats plainly. The drawn ground starts GROUND_EDGE.under below the line, under them.
+ */
+export const GROUND_EDGE = Object.freeze({ piece: 'ground_03', top: 18.5, sink: 4, step: 540, under: 40 });
+
+/** Where the ground pieces stand along a floor 0..W: [{ x (left edge), flip }]. PURE. */
+export function groundEdgeSpots(W) {
+  const [, pw] = AN_AUTUMN_DAY_FILES[GROUND_EDGE.piece];
+  const out = [];
+  let i = 0;
+  for (let x = -pw * 0.3; x < W; x += GROUND_EDGE.step + ((i * 37) % 60) - 30) {
+    out.push({ x: Math.round(x), flip: i % 2 === 1 });
+    i += 1;
+  }
+  return out;
+}
+
+/** The ground's grassy edge along the floor: limbo1's ground pieces (groundEdgeSpots). */
+function groundEdge(PIXI, W, floor) {
+  const c = new PIXI.Container();
+  const [, pw] = AN_AUTUMN_DAY_FILES[GROUND_EDGE.piece];
+  const y = floor + GROUND_EDGE.sink - GROUND_EDGE.top;
+  for (const { x, flip } of groundEdgeSpots(W)) c.addChild(art(PIXI, GROUND_EDGE.piece, x + pw / 2, y, { ay: 0, flip }));
+  return c;
+}
+
 function drawGround(g, W, H, floor) {
-  g.moveTo(0, floor + 2);
-  for (let x = 0; x <= W; x += 120) g.lineTo(x, floor + 2 - ((x / 120) % 3 === 1 ? 4 : 0));
-  g.lineTo(W, H + GROUND_RUN);
-  g.lineTo(0, H + GROUND_RUN);
+  // #1576: the grassy edge is groundEdge's pieces; this is the black under them.
+  const top = floor + GROUND_EDGE.under;
+  g.moveTo(-PAD, top);
+  g.lineTo(W + PAD, top);
+  g.lineTo(W + PAD, H + GROUND_RUN);
+  g.lineTo(-PAD, H + GROUND_RUN);
   g.closePath();
   g.fill(INK);
-  tufts(g, 0, W, floor + 2, 11);
 }
 
 function skyGradient(PIXI, kit, W, H, floor) {
@@ -616,6 +662,7 @@ function drawMain(ctx) {
   g.fill(INK);
   tufts(g, props.trunk.x1 + 10, props.trunk.x2 - 10, props.trunk.top, 12);
   world.addChild(g);
+  world.addChild(groundEdge(PIXI, W + PAD, FLOOR));
   world.addChild(bench(PIXI, kit, props.bench.x, props.bench.y));
   const caption = wordText(PIXI, CAPTION, { size: 19, weight: '700', fill: 0xf4e6d6 });
   caption.x = CAPTION_AT.x;
@@ -680,6 +727,7 @@ function drawFeelingRoom(ctx, feeling) {
   if (warm) drawLamp(g, 780, FLOOR);
   drawFence(g, 1260, 1390, FLOOR);
   world.addChild(g);
+  world.addChild(groundEdge(PIXI, W + PAD, FLOOR));
   // The Comfort Snaps: the girl sits at the bench's left end, behind its back.
   if (warm) world.addChild(sceneAnim(PIXI, GIRL.deco, lay.bench.x + GIRL.dx, FLOOR + 1, { scale: GIRL.scale, resolution: ctx.engine?.resolution }));
   world.addChild(bench(PIXI, kit, lay.bench.x, lay.bench.y));

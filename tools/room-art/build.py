@@ -37,7 +37,8 @@ Sets (each: decos, world scale per deco, output folder, a plan and a generated J
 - color_unblocking (G69): Keita Takahashi's finale drawing (quest01.swf unclutter_your_mind_keita_pic)
   and the purple exit door (arbito1.swf) from the Colour Unblocking Snaps. js/quest-rooms/color-unblocking.js.
 - an_autumn_day (G75): limbo1.swf's blurred gnarled trees (rendered white for tinting), red leaf
-  puffs and cattail sprigs, the backdrop of every An Autumn Day Snap. js/quest-rooms/an-autumn-day.js.
+  puffs and cattail sprigs, the backdrop of every An Autumn Day Snap, and its silhouette ground pieces
+  with their grass edge (#1576). js/quest-rooms/an-autumn-day.js.
 - rainbow_run (G108): arbito1.swf's sliced planet, profile head, rainbow slide, chequered ribbon, pink
   stairs and the meadow pieces the street set lacks, from the Rainbow Run Snaps. js/quest-rooms/rainbow-run.js.
 - birthday_party (lane bdayfun, Austin 2026-12-07): the birthday party's cake. Glitch had no
@@ -237,6 +238,11 @@ SETS = {
             'tree_foliage_red_small2': (1, 1.5, 0),
             'willow_01': (1, 2, 0),
             'willow_02': (1, 2, 0),
+            # #1576: the silhouette ground with its soft grass edge (A Summer's Day, GNVV9IM8PL4301V, lays
+            # ground_01/02 at about 1x along its floor), ramped to the room's INK so it matches the drawn ground.
+            'ground_01': (1, 2, 0, 'limbo1.swf', {'ramp': [[0, '#0c0707'], [255, '#0c0707']]}),
+            'ground_02': (1, 2, 0, 'limbo1.swf', {'ramp': [[0, '#0c0707'], [255, '#0c0707']]}),
+            'ground_03': (1, 2, 0, 'limbo1.swf', {'ramp': [[0, '#0c0707'], [255, '#0c0707']]}),
         },
     },
     # Rainbow Run (G108): the course (template LIF9NRCLF273JBA) is lost, but four Snaps (research/wayback/

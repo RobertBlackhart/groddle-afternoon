@@ -32,7 +32,7 @@ import { buildReachGraph, runArc, streetBuff } from '../public/js/builder/reach-
 import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS, TERMINAL_VY } from '../public/js/avatar-step.js?v=1e864828';
 import * as kit from '../public/js/quest-rooms/kit.js?v=ff930596';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { FEELINGS } from '../public/js/quest-rooms/an-autumn-day.js?v=5f5a3fa4';
+import { FEELINGS } from '../public/js/quest-rooms/an-autumn-day.js?v=6477e907';
 import { STAGE as FALLING_STAGE } from '../public/js/quest-rooms/falling-room.js?v=9054bcda';
 import { FLOOR as FALL_FLOOR, TELEPORTER as FALL_TELEPORTER, sx as fallX } from '../public/js/quest-rooms/falling-room-scene.js?v=82959c72';
 import * as esquibeth from '../public/js/quest-rooms/esquibeth.js?v=e3f557e2';

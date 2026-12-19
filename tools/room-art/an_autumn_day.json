@@ -102,6 +102,123 @@
    "err": 0.0,
    "sha": "d6e0651f78b08191"
   },
+  "ground_01": {
+   "scale": 1,
+   "density": 2,
+   "band": 0,
+   "stage": [
+    556.9,
+    211.15
+   ],
+   "px": [
+    1114,
+    422
+   ],
+   "file": "ground_01@2x.webp",
+   "swf": "bundle:limbo1.swf#ground_01",
+   "swf_sha": "2f3ba77c9a040402",
+   "key": "2f3ba77c9a040402:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}:ramp=[[0, \"#0c0707\"], [255, \"#0c0707\"]]",
+   "ramp": [
+    [
+     0,
+     "#0c0707"
+    ],
+    [
+     255,
+     "#0c0707"
+    ]
+   ],
+   "out_px": [
+    1114,
+    422
+   ],
+   "world": [
+    557,
+    211
+   ],
+   "bytes": 18220,
+   "lossless": false,
+   "err": 0.99,
+   "sha": "31ff8eb5ec73497a"
+  },
+  "ground_02": {
+   "scale": 1,
+   "density": 2,
+   "band": 0,
+   "stage": [
+    669.3,
+    192.85
+   ],
+   "px": [
+    1339,
+    386
+   ],
+   "file": "ground_02@2x.webp",
+   "swf": "bundle:limbo1.swf#ground_02",
+   "swf_sha": "09b6be98d1155cd3",
+   "key": "09b6be98d1155cd3:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}:ramp=[[0, \"#0c0707\"], [255, \"#0c0707\"]]",
+   "ramp": [
+    [
+     0,
+     "#0c0707"
+    ],
+    [
+     255,
+     "#0c0707"
+    ]
+   ],
+   "out_px": [
+    1339,
+    386
+   ],
+   "world": [
+    670,
+    193
+   ],
+   "bytes": 19892,
+   "lossless": false,
+   "err": 0.99,
+   "sha": "d605df10fdb90b95"
+  },
+  "ground_03": {
+   "scale": 1,
+   "density": 2,
+   "band": 0,
+   "stage": [
+    672.4,
+    193.05
+   ],
+   "px": [
+    1345,
+    386
+   ],
+   "file": "ground_03@2x.webp",
+   "swf": "bundle:limbo1.swf#ground_03",
+   "swf_sha": "d5834307d71fed5e",
+   "key": "d5834307d71fed5e:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}:ramp=[[0, \"#0c0707\"], [255, \"#0c0707\"]]",
+   "ramp": [
+    [
+     0,
+     "#0c0707"
+    ],
+    [
+     255,
+     "#0c0707"
+    ]
+   ],
+   "out_px": [
+    1345,
+    386
+   ],
+   "world": [
+    673,
+    193
+   ],
+   "bytes": 15872,
+   "lossless": false,
+   "err": 0.99,
+   "sha": "a407134fa8c6d3d5"
+  },
   "tree_foliage_red_big": {
    "scale": 1,
    "density": 1.5,
