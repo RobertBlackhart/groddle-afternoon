@@ -18,7 +18,7 @@
 import { addItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { offMapStreet } from '../map-graph.js?v=f0d9ca73';
+import { offMapStreet } from '../map-graph.js?v=a3552f04';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
 import { textureFromUrl } from '../textures.js?v=25650351';
@@ -26,21 +26,19 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=190bdb28';
 import { sceneAnim } from '../deco-anim.js?v=0497252b';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=db7c8776';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=abc74120';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=28acb462';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=ea97ee28';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=ba39dd76';
-import { finderFlagOn, setFinderFlag } from '../finder.js?v=0e406ed8';
-import { openFindMode } from './finder-feature.js?v=5b5b5911';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=8c3caeca';
+import { ownStaffPlaque } from '../staff-plaque.js?v=7e9eb358';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=15341767';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=5c576722';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=7dc87cb8';
-import { libraryJob } from '../group-hall-library.js?v=1826aa1e';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=0c7776d1';
+import { libraryJob } from '../group-hall-library.js?v=3d2fe01f';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
@@ -82,7 +80,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   weirdRoomByTsid,
-} from '../tester-lab.js?v=e2f23da3';
+} from '../tester-lab.js?v=64753264';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -660,37 +658,6 @@ export function openTeleporterModal(engine) {
               onclick: () => { closeModal(); openHostEventPlan(engine); },
             }),
           ];
-    } else if (p.action === 'resource-finder') {
-      const on = finderFlagOn();
-      actions = [
-        el('button', {
-          type: 'button',
-          class: `tlab-btn${on ? '' : ' primary'}`,
-          'data-tlab-finder-toggle': '1',
-          text: on ? 'Feature Flag: ON (Disable)' : 'Enable Resource Finder Flag',
-          onclick: () => {
-            const next = !finderFlagOn();
-            setFinderFlag(next);
-            engine.query?.('finderToggle', next, engine);
-            engine.toast?.(next ? 'Resource Finder enabled! Open the Map (M) and click Find.' : 'Resource Finder disabled.', 3400);
-            openTeleporterModal(engine);
-          },
-        }),
-        el('button', {
-          type: 'button',
-          class: 'tlab-btn primary',
-          'data-tlab-launch-finder': '1',
-          text: 'Open Resource Finder',
-          onclick: () => {
-            if (!finderFlagOn()) {
-              setFinderFlag(true);
-              engine.query?.('finderToggle', true, engine);
-            }
-            closeModal();
-            openFindMode(engine);
-          },
-        }),
-      ];
     } else if (p.action === 'library-card-catalog') {
       const on = cardCatalogFlagOn();
       actions = [

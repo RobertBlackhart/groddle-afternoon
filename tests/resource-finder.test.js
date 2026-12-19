@@ -1,10 +1,9 @@
 /**
- * Verification for Resource Finder (Testers' Lab Beta, behind Lab-only feature flag):
+ * Verification for Resource Finder (for everyone since 2026-12-19; it began in The Testers' Lab):
  * - finder.json catalog parity & verified CC0 icons on disk
  * - Search ranking, item-to-source, made-not-found, and 1-typo fuzzy suggestions
  * - Real Otterlane distance ranking (Open / Being built / Unreachable)
- * - Strict Lab-only feature flag gating (off by default, requires Lab eligibility + flag)
- * - Testers' Lab Prototype Teleporter + Map + Route note + Item Info wiring
+ * - Map + Route note + Item Info wiring (no Lab flag left: tests/resource-finder-for-everyone.test.js)
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -13,24 +12,21 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { streetGraph, _useStreetGraph } from '../public/js/street-graph.js?v=ff2ae4b9';
 import {
-  FINDER_FLAG_KEY,
   FINDER_HARVEST_KEY,
   FINDER_KIND_ORDER,
   FINDER_TEXT,
-  finderEnabled,
   finderForItem,
   finderThingFromEvent,
   loadFinderHarvests,
   rankFinderStreets,
   recordFinderHarvest,
   searchFinder,
-  setFinderFlag,
   streetHarvestStatus,
-} from '../public/js/finder.js?v=0e406ed8';
+} from '../public/js/finder.js?v=e9bbbbfb';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=81cf01a3';
-import { currentStartTsid, finderFeature, openFindMode } from '../public/js/features/finder-feature.js?v=5b5b5911';
-import { testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=d6f6fd8b';
-import { TESTER_LAB_PROTOTYPES, TESTER_LAB_TSID, TESTER_LAB_MP_STREET } from '../public/js/tester-lab.js?v=e2f23da3';
+import { currentStartTsid, finderFeature, openFindMode } from '../public/js/features/finder-feature.js?v=0881ff7a';
+import { testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=23c24596';
+import { TESTER_LAB_TSID, TESTER_LAB_MP_STREET } from '../public/js/tester-lab.js?v=64753264';
 import { INTERROGATION_FALLBACK } from '../public/js/interrogation-room.js?v=f621c3b9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -205,45 +201,7 @@ describe('Resource Finder catalog & pure rules', () => {
     assert.equal(itemHit?.nearest?.label, 'Blue Mountain Bore');
   });
 
-  it('enforces Lab-only feature flag gating (OFF by default, never enabled for non-Lab online players)', () => {
-    const store = new Map();
-    const prev = globalThis.localStorage;
-    globalThis.localStorage = {
-      getItem: (k) => (store.has(k) ? store.get(k) : null),
-      setItem: (k, v) => store.set(k, String(v)),
-      removeItem: (k) => store.delete(k),
-    };
-    const prevBoot = globalThis.GRODDLE_MP_BOOT;
-    try {
-      const plainOnline = { mode: 'multiplayer' };
-      const testerOnline = { mode: 'multiplayer' };
-      const soloQa = { mode: 'solo', param: (k) => (k === 'finder' ? '1' : '') };
-
-      globalThis.GRODDLE_MP_BOOT = { testerLab: false, testerTier: 0, isAdmin: false };
-      assert.equal(finderEnabled(plainOnline), false);
-
-      globalThis.GRODDLE_MP_BOOT = { testerLab: true, testerTier: 1, isAdmin: false };
-      assert.equal(finderEnabled(testerOnline), false, 'OFF by default even for testers');
-
-      setFinderFlag(true);
-      assert.equal(store.get(FINDER_FLAG_KEY), '1');
-
-      globalThis.GRODDLE_MP_BOOT = { testerLab: false, testerTier: 0, isAdmin: false };
-      assert.equal(finderEnabled(plainOnline), false, 'still OFF for non-Lab online players even with localStorage set');
-
-      globalThis.GRODDLE_MP_BOOT = { testerLab: true, testerTier: 1, isAdmin: false };
-      assert.equal(finderEnabled(testerOnline), true, 'ON for Lab-eligible tester once enabled');
-
-      assert.equal(finderEnabled(soloQa), true, 'ON for explicit solo ?finder=1 QA');
-      setFinderFlag(false);
-      assert.equal(finderEnabled(testerOnline), false);
-    } finally {
-      globalThis.localStorage = prev;
-      globalThis.GRODDLE_MP_BOOT = prevBoot;
-    }
-  });
-
-  it('wires Testers Lab Prototype Teleporter, Map, route note, and Item Info cleanly with dash-free copy', () => {
+  it('wires Map, route note, and Item Info cleanly with dash-free copy', () => {
     for (const [k, v] of Object.entries(FINDER_TEXT)) {
       if (typeof v === 'string') assert.doesNotMatch(v, DASH, `dash in FINDER_TEXT.${k}`);
     }
@@ -251,10 +209,6 @@ describe('Resource Finder catalog & pure rules', () => {
     const foot = FINDER_TEXT.footer('Otterlane');
     assert.doesNotMatch(foot, DASH);
     assert.match(foot, /online streets are shared/);
-    assert.ok(TESTER_LAB_PROTOTYPES.some((p) => p.id === 'resource-finder'));
-    const labSrc = readFileSync(join(pub, 'js/features/tester-lab-feature.js'), 'utf8');
-    assert.match(labSrc, /data-tlab-finder-toggle/);
-    assert.match(labSrc, /data-tlab-launch-finder/);
     const idxSrc = readFileSync(join(pub, 'js/features/index.js'), 'utf8');
     assert.match(idxSrc, /finderFeature/);
     const itemSrc = readFileSync(join(pub, 'js/ui/item-info-window.js'), 'utf8');

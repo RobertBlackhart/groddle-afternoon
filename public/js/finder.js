@@ -1,16 +1,15 @@
 /**
- * Resource Finder (Testers' Lab Beta, Groddle__Resource_Finder_design 2026-12-13):
- * Pure rules: Lab-only feature flag, fuzzy search across things/items/made-not-found,
+ * Resource Finder (Groddle__Resource_Finder_design 2026-12-13; out of the Testers' Lab for everyone 2026-12-19):
+ * Pure rules: fuzzy search across things/items/made-not-found,
  * single-pass routeDistances ranking into Open / Being built / No way from here,
  * per-region counts, and Item Info card "Where to find it" summary. No DOM, no Pixi.
  */
 
 import { getGameDayKey } from './game-day.js?v=81cf01a3';
 import { closedNow, routeDistances, streetGraph } from './street-graph.js?v=ff2ae4b9';
-import { testerLabAllowed } from './tester-lab.js?v=e2f23da3';
+import { offMapStreet, unlistedStreet } from './map-graph.js?v=a3552f04';
 
 export const FINDER_FEATURE_ID = 'resource-finder';
-export const FINDER_FLAG_KEY = 'groddle_lab_finder_flag';
 export const FINDER_HARVEST_KEY = 'groddle_finder_harvests_v1';
 export const FINDER_DATA_URL = 'assets/content/finder.json';
 
@@ -80,36 +79,53 @@ export const FINDER_TEXT = Object.freeze({
 });
 
 /* ------------------------------------------------------------------ */
-/* Lab-only Feature Flag                                              */
+/* Only streets the Map shows                                         */
 /* ------------------------------------------------------------------ */
 
-export function finderFlagOn() {
-  try {
-    return globalThis.localStorage?.getItem(FINDER_FLAG_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-export function setFinderFlag(on) {
-  try {
-    if (on) globalThis.localStorage?.setItem(FINDER_FLAG_KEY, '1');
-    else globalThis.localStorage?.removeItem(FINDER_FLAG_KEY);
-  } catch { /* ignore storage errors */ }
-  return Boolean(on);
+/**
+ * Every street a region map draws for everyone, as G tsids: map-places.json `drawn` (hub id -> the
+ * streets map-graph.js drawnStreetsOf keeps, so not invisible_to_outsiders: MapHub.as drawStreet 634-640).
+ */
+export function finderDrawnStreets(mapPlaces) {
+  const out = new Set();
+  for (const list of Object.values(mapPlaces?.drawn || {})) for (const t of list || []) out.add(String(t).replace(/^L/, 'G'));
+  return out;
 }
 
 /**
- * Resource Finder is strictly gated behind its Lab feature flag AND Testers' Lab eligibility
- * (>25 report points or admin online; or ?qa=testerlab / ?finder=1 in solo QA).
+ * Whether the Map shows a street, by the Map street search's rule (map-graph.js mapSearchStreets, #1153):
+ * never one left out (unlistedStreet); else drawn on a region map, or a block off the maps (a Quarter or
+ * treehouse block, offMapStreet) whose parent street is drawn. `drawn` is finderDrawnStreets' Set.
  */
-export function finderEnabled(engine) {
-  if (!engine) return false;
-  if (engine.mode !== 'multiplayer' && String(engine.param?.('finder') || '') === '1') {
-    return true;
+export function finderMapShows(tsid, drawn, hubId = '') {
+  const g = String(tsid || '').replace(/^L/, 'G');
+  if (!g || unlistedStreet(g, hubId)) return false;
+  if (drawn.has(g)) return true;
+  const parent = offMapStreet(g);
+  return Boolean(parent && !unlistedStreet(parent.tsid, parent.hubId) && drawn.has(String(parent.tsid).replace(/^L/, 'G')));
+}
+
+/**
+ * The catalog with only streets the Map shows (Egret Taun Towers Basement, a tower basement the Map
+ * hides, is not a Community Garden to find): a thing left with none goes, and so do item sources and
+ * made-not-found hints that pointed at it. `drawn` null (map-places.json did not load) keeps the catalog.
+ */
+export function finderCatalogForMap(catalog, drawn, streetIndex = null) {
+  if (!catalog || !drawn) return catalog;
+  const meta = streetIndex?.streets || streetIndex || {};
+  const things = [];
+  for (const th of catalog.things || []) {
+    const streets = (th.streets || []).filter(([t]) => finderMapShows(t, drawn, String(meta[G(t)]?.hubId || '')));
+    if (streets.length) things.push(streets.length === th.streets.length ? th : { ...th, streets });
   }
-  if (!testerLabAllowed(engine)) return false;
-  return finderFlagOn();
+  const kept = new Set(things.map((t) => t.id));
+  const items = {};
+  for (const [cls, it] of Object.entries(catalog.items || {})) {
+    const sources = (it.sources || []).filter((id) => kept.has(id));
+    if (sources.length) items[cls] = sources.length === it.sources.length ? it : { ...it, sources };
+  }
+  const made = Object.fromEntries(Object.entries(catalog.made || {}).filter(([, m]) => !m.findId || kept.has(m.findId)));
+  return { ...catalog, things, items, made };
 }
 
 /* ------------------------------------------------------------------ */

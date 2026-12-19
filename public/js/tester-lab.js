@@ -304,14 +304,6 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
     tag: 'Lab Beta',
   }),
   Object.freeze({
-    id: 'resource-finder',
-    name: 'Resource Finder',
-    desc: 'Search the Map for any rock, tree, animal, harvestable node, shrine, or vendor nearest you, with open vs being-built counts, map pins, and "Where to find it" on item cards. Behind a Lab-only feature flag.',
-    href: '/play/online/',
-    action: 'resource-finder',
-    tag: 'Lab Feature Flag',
-  }),
-  Object.freeze({
     id: 'library-card-catalog',
     name: 'Group Library Card Catalog',
     desc: 'Click any Group Library Card Catalog to search every book shelved in that Library by title, author, page headings, text, or bay, and jump straight to reading it. Behind a Lab-only feature flag.',
@@ -537,7 +529,7 @@ export const TESTER_LAB_GUIDE = Object.freeze({
     Object.freeze({
       id: 'prototype-teleporter',
       heading: 'Prototype Teleporter',
-      body: 'Use the Prototype Teleporter to try upcoming features (Climb Lab, Resource Finder, Host an Event, Group Library Card Catalog) and report bugs directly from your online character.',
+      body: 'Use the Prototype Teleporter to try upcoming features (Climb Lab, Host an Event, Group Library Card Catalog) and report bugs directly from your online character.',
     }),
     Object.freeze({
       id: 'keepsakes-buttons',

@@ -1,34 +1,31 @@
 /**
- * Resource Finder (Testers' Lab Beta, Groddle__Resource_Finder_design 2026-12-13):
- * Gated strictly behind the Lab-only feature flag (finderEnabled(engine)):
+ * Resource Finder (Groddle__Resource_Finder_design 2026-12-13), for everyone, solo and online, since 2026-12-19
+ * (it began in The Testers' Lab behind a feature flag):
  * - Find button in the Map head + Map Find bar + live autocomplete dropdown
  * - Results column (Open from here, Being built with Go to the board, No way from here)
  * - Live count pins & NEAREST badge drawn onto the rendered Hub Map SVG
  * - Route card note ("Metal Rock · 3 here") via mapRoute set { findNote }
- * - Item Info card "Where to find it" hook + /find chat slash command
+ * - Item Info card "Where to find it" hook
  * - Modern, Classic (:root[data-ui="classic"]), and phone bottom-sheet layouts
- *
- * Never shown to players outside The Testers' Lab or when the Lab flag is off.
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { offMapStreet } from '../map-graph.js?v=f0d9ca73';
-import { energyMax } from '../metabolics.js?v=48f784bf';
+import { offMapStreet } from '../map-graph.js?v=a3552f04';
+import { MAP_PLACES_URL } from '../map-places.js?v=aceb338a';
 import { roadsFor } from '../street-graph.js?v=ff2ae4b9';
-import { canMapTeleport } from '../teleportation.js?v=3d5b8aa9';
 import {
   FINDER_DATA_URL,
   FINDER_FEATURE_ID,
   FINDER_TEXT,
-  finderEnabled,
+  finderCatalogForMap,
+  finderDrawnStreets,
   finderForItem as pureFinderForItem,
   finderThingFromEvent,
   loadFinderHarvests,
   rankFinderStreets,
   recordFinderHarvest,
   searchFinder,
-  setFinderFlag,
-} from '../finder.js?v=0e406ed8';
+} from '../finder.js?v=e9bbbbfb';
 
 let catalog = null;
 let catalogPromise = null;
@@ -250,6 +247,8 @@ const STYLE = `
   .rf-bar { gap: 8px; padding: 8px 10px; }
   .rf-search-wrap { flex: 1 1 160px; min-width: 140px; max-width: none; }
   .rf-x { padding: 6px 11px; }
+  /* The ID rule above outranks a bare .rf-list: without it the sheet sat at the top, over the Find bar. */
+  #map-panel .map-card.map-hub > .rf-list,
   .rf-list {
     left: 6px; right: 6px; width: auto; top: auto; bottom: 6px; max-height: 46vh;
   }
@@ -266,12 +265,16 @@ function ensureStyles() {
   document.head.appendChild(s);
 }
 
+/** The catalog, kept to the streets the Map shows (finderCatalogForMap; the Map's drawn streets from map-places.json). */
 export async function ensureFinderCatalog() {
   if (catalog) return catalog;
   if (!catalogPromise) {
-    catalogPromise = fetchRetry(FINDER_DATA_URL)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { catalog = d; return d; })
+    const json = (url) => fetchRetry(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    catalogPromise = Promise.all([json(FINDER_DATA_URL), json(MAP_PLACES_URL)])
+      .then(([d, places]) => {
+        catalog = d ? finderCatalogForMap(d, places ? finderDrawnStreets(places) : null, getStreetIndex(engineRef)) : null;
+        return catalog;
+      })
       .catch(() => null);
   }
   return catalogPromise;
@@ -328,6 +331,20 @@ function rankNow(engine, thingId) {
 /* Map UI Injection & Find Mode Rendering                             */
 /* ------------------------------------------------------------------ */
 
+/** A Finder row as the Map's street menu hands it to Teleport Here (game.js openMapStreetMenu). */
+function mapStreetOf(row) {
+  return { tsid: row.tsid, label: row.label, hubId: row.hubId || '', hubName: row.hubName || '' };
+}
+
+/**
+ * Teleport Here on a picked row asks what the Map's street menu asks (teleportation-feature mapTeleport
+ * 'check': skill, visited, cooldown, energy, travel gates), so the button and the Map agree.
+ */
+export function finderTeleportCheck(engine, row) {
+  const out = engine?.query?.('mapTeleport', 'check', mapStreetOf(row), engine);
+  return out && typeof out === 'object' ? out : { ok: false, error: 'You cannot teleport from here.' };
+}
+
 function mapPanel() {
   return typeof document !== 'undefined' ? document.getElementById('map-panel') : null;
 }
@@ -337,7 +354,6 @@ function ensureFindButton(engine) {
   if (!panel) return null;
   ensureStyles();
   let btn = panel.querySelector('[data-rf-head-btn]');
-  const on = finderEnabled(engine);
   if (!btn) {
     const head = panel.querySelector('.map-head');
     if (!head) return null;
@@ -345,7 +361,7 @@ function ensureFindButton(engine) {
     btn.type = 'button';
     btn.className = 'rf-head-btn';
     btn.dataset.rfHeadBtn = '1';
-    btn.title = 'Resource Finder (Testers\' Lab Beta)';
+    btn.title = 'Resource Finder: the nearest rock, tree, animal, shrine or vendor';
     btn.innerHTML = '<span aria-hidden="true">🔍</span><span>Find</span>';
     btn.addEventListener('click', () => {
       if (activeThingId || dropdownOpen) {
@@ -361,8 +377,7 @@ function ensureFindButton(engine) {
     if (hubPicker && hubPicker.parentElement === head) head.insertBefore(btn, hubPicker);
     else head.appendChild(btn);
   }
-  btn.hidden = !on;
-  btn.classList.toggle('is-on', on && Boolean(activeThingId || dropdownOpen));
+  btn.classList.toggle('is-on', Boolean(activeThingId || dropdownOpen));
   return btn;
 }
 
@@ -466,7 +481,7 @@ function closeFindMode(engine) {
 }
 
 export async function openFindMode(engine, { thingId = null, query = '' } = {}) {
-  if (!finderEnabled(engine)) return false;
+  if (!engine) return false;
   engineRef = engine;
   await ensureFinderCatalog();
   if (!mapPanel() || mapPanel().hidden) {
@@ -641,7 +656,6 @@ function renderDropdown(engine, wrap) {
 }
 
 function renderFindUi(engine) {
-  if (!finderEnabled(engine)) return;
   const { bar, list, canvas } = ensureFindContainers(engine);
   if (!bar) return;
   ensureFindButton(engine);
@@ -828,19 +842,14 @@ function renderFindUi(engine) {
         addBtn.onclick = () => addStopForRow(engine, row, th, false);
         acts.appendChild(addBtn);
 
-        const tele = engine.player ? canMapTeleport?.({
-          tsid: row.tsid,
-          visited: row.visited,
-          level: engine.player.teleportLevel || 0,
-          energy: engine.player.energy || 0,
-          maxEnergy: energyMax(engine.player),
-        }) : { ok: false, reason: 'You need Teleportation IV to teleport from the map.' };
+        const tele = finderTeleportCheck(engine, row);
         const tBtn = document.createElement('button');
         tBtn.type = 'button';
         tBtn.className = 'rf-btn';
-        tBtn.textContent = FINDER_TEXT.teleportHere;
-        tBtn.disabled = !tele?.ok;
-        tBtn.onclick = () => engine.teleportToStreet?.(row.tsid);
+        tBtn.textContent = tele.ok && tele.energyCost ? `${FINDER_TEXT.teleportHere} · ${tele.energyCost} energy` : FINDER_TEXT.teleportHere;
+        tBtn.disabled = !tele.ok;
+        if (tele.ok && tele.tooltip) tBtn.title = tele.tooltip;
+        tBtn.onclick = () => engine.query?.('mapTeleport', 'go', mapStreetOf(row), engine);
         acts.appendChild(tBtn);
 
         const infoBtn = document.createElement('button');
@@ -851,10 +860,10 @@ function renderFindUi(engine) {
         acts.appendChild(infoBtn);
 
         el.appendChild(acts);
-        if (!tele?.ok && tele?.reason) {
+        if (!tele.ok && tele.error) {
           const r = document.createElement('div');
           r.className = 'rf-reason';
-          r.textContent = `Teleport Here: ${tele.reason}`;
+          r.textContent = `Teleport Here: ${tele.error}`;
           el.appendChild(r);
         }
       }
@@ -1093,13 +1102,11 @@ function watchMap(engine) {
       clearDropdown();
       return;
     }
-    if (finderEnabled(engine)) {
-      ensureFinderCatalog().then(() => {
-        if (activeThingId) {
-          renderFindUi(engine);
-        }
-      });
-    }
+    ensureFinderCatalog().then(() => {
+      if (activeThingId) {
+        renderFindUi(engine);
+      }
+    });
   });
   mapObserver.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('pointerdown', (e) => {
@@ -1121,7 +1128,7 @@ function watchMap(engine) {
   const canvas = document.getElementById('map-canvas');
   if (canvas) {
     svgObserver = new MutationObserver(() => {
-      if (activeThingId && finderEnabled(engine)) {
+      if (activeThingId) {
         if (currentStartTsid(engine) !== lastRenderedStreet) {
           renderFindUi(engine);
         } else {
@@ -1153,13 +1160,13 @@ export const finderFeature = {
   /** #1489: Refresh active Find results & map pins whenever the player enters a new street. */
   onStreetEnter(_street, engine) {
     engineRef = engine;
-    if (!activeThingId || !finderEnabled(engine)) return;
+    if (!activeThingId) return;
     if (currentStartTsid(engine) === lastRenderedStreet) return;
     if (catalog) {
       renderFindUi(engine);
     } else {
       ensureFinderCatalog().then(() => {
-        if (activeThingId && finderEnabled(engine) && currentStartTsid(engine) !== lastRenderedStreet) {
+        if (activeThingId && currentStartTsid(engine) !== lastRenderedStreet) {
           renderFindUi(engine);
         }
       });
@@ -1174,23 +1181,15 @@ export const finderFeature = {
     const thingId = finderThingFromEvent(counter);
     if (!thingId) return;
     recordFinderHarvest(tsid, thingId);
-    if (activeThingId === thingId && finderEnabled(engine)) {
+    if (activeThingId === thingId) {
       renderFindUi(engine);
     }
   },
 
   onNewDay(now, engine) {
-    if (activeThingId && finderEnabled(engine)) {
+    if (activeThingId) {
       renderFindUi(engine);
     }
-  },
-
-  /** Query: toggle Lab beta flag on/off from The Testers' Lab. */
-  finderToggle(on, engine) {
-    setFinderFlag(Boolean(on));
-    ensureFindButton(engine);
-    if (!on) closeFindMode(engine);
-    return finderEnabled(engine);
   },
 
   /** Query: open Map directly in Resource Finder mode. */
@@ -1198,9 +1197,9 @@ export const finderFeature = {
     return openFindMode(engine, opts || {});
   },
 
-  /** Query: Item Info card "Where to find it" lookup (returns null when Lab flag is off). */
+  /** Query: Item Info card "Where to find it" lookup (null for an item nothing on the streets gives). */
   finderForItem(cls, engine) {
-    if (!finderEnabled(engine)) return null;
+    if (!engine) return null;
     if (!catalog) {
       return ensureFinderCatalog().then((cat) => {
         if (!cat) return null;
@@ -1222,14 +1221,14 @@ export const finderFeature = {
 
   /** Query: set destination directly from an Item Info card's "Where to find it" block. */
   finderSetDest(payload, engine) {
-    if (!finderEnabled(engine) || !payload?.row || !payload?.thing) return false;
+    if (!engine || !payload?.row || !payload?.thing) return false;
     setDestinationForRow(engine, payload.row, payload.thing, Boolean(payload.isBoard));
     return true;
   },
 
   /** Query: add a Resource Finder street as a stop in the multi-stop route queue (#1459 / #1392). */
   finderAddStop(payload, engine) {
-    if (!finderEnabled(engine) || !payload?.row || !payload?.thing) return { ok: false };
+    if (!engine || !payload?.row || !payload?.thing) return { ok: false };
     return addStopForRow(engine, payload.row, payload.thing, Boolean(payload.isBoard));
   },
 
