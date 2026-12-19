@@ -26,7 +26,7 @@ import { drawListFor, paintItems, prepareLook } from './avatar-compositor.js?v=4
 import { drawListBounds } from './avatar-rig.js?v=4bcbfc6e';
 import { lookKey, resolveLook } from './avatar-looks.js?v=22166034';
 
-/** Tiles on a page (six across, two down in Classic; four across, three down in Modern). */
+/** Tiles on a page (six across, two down in Classic; six across, two down in a wide Modern panel, four across and three down on a phone; #1582). */
 export const TILE_PAGE = 12;
 /** Finished tile pictures kept for redraws. */
 export const TILE_CACHE_MAX = 180;
