@@ -15,6 +15,13 @@
  * - The "Do it all!" flag was the exit's box (as box_7 on the archived Light Green Thumb street).
  * The tutorial's own EZ Cooking pick (magic_rock.js 662-665: quests_give_finished, then the
  * same street) walks this street from features/newxp-feature.js, not from this room.
+ * - #1607: the food is put out once. playerEnterCallback calls reset() (removeItems, then
+ *   createItemStack) only on a first entry; coming back after leaving resumes the event script
+ *   (pc.newxp_step, set by playerExitCallback) and makes nothing again. So what a run took stays
+ *   taken through Leave and Try again (ctx.memory 'taken': row id -> count taken), and a stack
+ *   a full pack left lying is still there, at what it had left.
+ * - The quest needs only the "Do it all!" flag, set by walking into the exit's box (location.js
+ *   hitBox quest:flag:), so it completes with nothing picked up, as Glitch's did.
  *
  * QA: ?autostart=1&fresh=1&resetgame=1&questoffer=off&questdemo=ezcooking_1 (&questautoplay=1).
  * Canvas data: ezcFlamingo, ezcTaken (ids picked up), ezcKnife.
@@ -38,6 +45,30 @@ export const QUEST = 'ezcooking_1';
 export const FLAG = 'finish_ezcooking';
 /** skillquest_ezc_v2.js flamingo_1_talk3. */
 export const HELLO = Object.freeze([Object.freeze({ text: 'Ah, EZ Cooking. Let\'s get started!', reply: 'Aiight', head: 'tall' })]);
+/** The room's save row: how many of each pickup row earlier runs took. */
+export const TAKEN_KEY = 'taken';
+const PICKUPS = Object.freeze([
+  Object.freeze({ row: Object.freeze({ ...EZ_KNIFE_AND_BOARD, label: 'Knife & Board' }), scale: 0.62 }),
+  ...EZ_FOOD.map((row) => Object.freeze({ row, scale: 0.5 })),
+]);
+
+/** What is left of a row after earlier runs (0: all taken). */
+export function leftOf(took, row) {
+  return Math.max(0, row.count - Math.max(0, Math.floor(Number(took?.[row.id]) || 0)));
+}
+
+/** A pick up: into the pack, and what it took kept in the room's save row. */
+function take(ctx, id) {
+  const pick = ctx.data.pickups?.[id];
+  if (!pick || pick.taken) return false;
+  const before = pick.row.count;
+  if (!takePickup(ctx, id)) return false;
+  const got = pick.taken ? before : before - pick.row.count;
+  const took = ctx.memory(TAKEN_KEY);
+  took[id] = (Math.floor(Number(took[id]) || 0)) + got;
+  ctx.engine?.save?.();
+  return true;
+}
 
 const finishBox = () => {
   const p = practiceScreen(EZ_COOKIN_TSID, EZ_FINISH_BOX.x, EZ_FINISH_BOX.y);
@@ -64,8 +95,12 @@ export const room = {
   enter(ctx) {
     ctx.data.pickups = {};
     addFlamingo(ctx, EZ_COOKIN_TSID, PRACTICE_FLAMINGO);
-    addPickup(ctx, EZ_COOKIN_TSID, { ...EZ_KNIFE_AND_BOARD, label: 'Knife & Board' }, { scale: 0.62 });
-    for (const food of EZ_FOOD) addPickup(ctx, EZ_COOKIN_TSID, food, { scale: 0.5 });
+    const took = ctx.memory(TAKEN_KEY);
+    for (const { row, scale } of PICKUPS) {
+      const left = leftOf(took, row);
+      if (left > 0) addPickup(ctx, EZ_COOKIN_TSID, left < row.count ? { ...row, count: left } : row, { scale });
+      else ctx.data.pickups[row.id] = { row, target: null, spr: null, taken: true };
+    }
   },
 
   verbs(ctx, target) {
@@ -75,7 +110,7 @@ export const room = {
   },
 
   runVerb(ctx, target, verbId) {
-    if (target.practicePickup && verbId === 'pick_up') return takePickup(ctx, target.practicePickup);
+    if (target.practicePickup && verbId === 'pick_up') return take(ctx, target.practicePickup);
     return false;
   },
 
@@ -112,7 +147,7 @@ export const room = {
     ctx.step('hello', ctx.data.flamingoStep !== 'wait' && !ctx.dialogOpen());
     if (mode === 'hello') return 'hello';
     for (const row of [EZ_KNIFE_AND_BOARD, ...EZ_FOOD]) {
-      takePickup(ctx, row.id);
+      take(ctx, row.id);
       ctx.step(`take:${row.id}`, taken(ctx, row.id));
     }
     if (mode === 'food') return 'food';
