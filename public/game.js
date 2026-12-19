@@ -26294,6 +26294,95 @@ function summersDayAnnexDeco(name, x, y, w, h, { flip = false, z = 0 } = {}) {
 }
 
 /**
+ * Austin 2026-12-19, quick fixes after #1576: the veil's rim and the bowl's sides are limbo1.swf's own
+ * silhouette ground pieces (shipped decos ground_01, ground_02), as A Summer's Day lays them along its
+ * floor (GNVV9IM8PL4301V: ground_01 at 690 x 236, ground_02 at 669 x 192), not drawn spikes. The Glitch
+ * Tribute Blog's Annex Snaps (research/coverage/round5-tribute-blog/images/37303553830_*, 37343946886_*)
+ * show the rim as soft fine grass hanging from the pale, and the bowl's sides fringed the same way.
+ * Art size (1x) and `top`, the art row of each piece's highest solid ground.
+ */
+const SUMMERS_DAY_ANNEX_GROUND_ART = Object.freeze({
+  ground_01: Object.freeze({ w: 1112, h: 422, top: 26 }),
+  ground_02: Object.freeze({ w: 1338, h: 384, top: 37 }),
+});
+
+/**
+ * Where the ground pieces lie, centre-anchored: { name, x, y, w, h, rot, flip }. PURE.
+ * rim: turned over (rot pi) along the veil's foot, the grass hanging into the bowl; each piece's highest
+ * ground lands `dy` under SUMMERS_DAY_ANNEX_VEIL_Y, so the rim wanders 15-45 px under the lowest pair
+ * (306 1:17: 15-70 recorded px), deep over the pair shelves (hidden until the reveal) and highest over
+ * the bubble's string. Laid by hand, as the main memory lays its own, and squashed about as it squashes
+ * them (sx, sy), so the blades stay fine.
+ * sides: upright along the bowl's slopes, each piece turned to its stretch of the walk line with the art
+ * row `row` `sink` px under it, so feet stand in the grass; where a piece dips, the ground under the bowl
+ * (the same pale) carries on. The bowl's flat floor keeps its plant_grass tufts.
+ */
+function summersDayAnnexGroundSpots() {
+  const art = SUMMERS_DAY_ANNEX_GROUND_ART;
+  const vy = SUMMERS_DAY_ANNEX_VEIL_Y;
+  const rim = [
+    ['ground_02', 330, -14, 0.3, 0.4, false],
+    ['ground_01', 455, 8, 0.46, 0.42, false],
+    ['ground_02', 650, -4, 0.44, 0.4, true],
+    ['ground_01', 830, 8, 0.46, 0.42, true],
+    ['ground_02', 960, -8, 0.3, 0.4, true],
+  ].map(([name, x, dy, sx, sy, flip]) => {
+    const { w, h, top } = art[name];
+    return Object.freeze({ name, x, y: vy + dy - (h * sy) / 2 + top * sy, w: w * sx, h: h * sy, rot: Math.PI, flip });
+  });
+  const bowl = SUMMERS_DAY_ANNEX_BOWL;
+  const along = (name, p, q, sx, sy, flip, row, sink) => {
+    const { w, h } = art[name];
+    const rot = Math.atan2(q.y - p.y, q.x - p.x);
+    const down = (h * sy) / 2 - row * sy + sink;
+    return Object.freeze({
+      name,
+      x: (p.x + q.x) / 2 - Math.sin(rot) * down,
+      y: (p.y + q.y) / 2 + Math.cos(rot) * down,
+      w: w * sx,
+      h: h * sy,
+      rot,
+      flip,
+    });
+  };
+  // The bowl is a valley, so a piece running past its stretch's end runs under the next stretch.
+  const sides = [
+    along('ground_01', bowl[0], bowl[3], 0.3, 0.46, false, 36, 1),
+    along('ground_02', bowl[0], bowl[1], 0.12, 0.44, true, 42, 1),
+    along('ground_01', bowl[1], bowl[3], 0.14, 0.46, true, 36, 1),
+    along('ground_02', bowl[4], bowl[5], 0.13, 0.44, false, 42, 1),
+    along('ground_01', bowl[4], bowl[5], 0.1, 0.46, true, 36, 1),
+    along('ground_01', bowl[5], bowl[6], 0.13, 0.44, true, 36, 1),
+    along('ground_02', bowl[5], bowl[6], 0.1, 0.44, false, 42, 1),
+    along('ground_02', bowl[6], bowl[7], 0.13, 0.44, true, 42, 1),
+    along('ground_01', bowl[6], bowl[7], 0.1, 0.46, false, 36, 1),
+  ];
+  return { rim, sides };
+}
+
+/**
+ * The ground pieces in the memory's white light, pinned to the surround's own pale: the light alone
+ * turns every pixel 228 grey (contrast -100 leaves only its offsets), a shade off the surround and the
+ * veil, and the pieces must meet both without a seam.
+ */
+function summersDayAnnexGround(spots, label) {
+  const layer = new PIXI.Container();
+  layer.label = label;
+  const m = glitchLayerMatrix(SUMMERS_DAY_DECO_LIGHT).slice();
+  m[4] = ((SUMMERS_DAY_ANNEX_SURROUND >> 16) & 0xff) / 255;
+  m[9] = ((SUMMERS_DAY_ANNEX_SURROUND >> 8) & 0xff) / 255;
+  m[14] = (SUMMERS_DAY_ANNEX_SURROUND & 0xff) / 255;
+  layer.filters = [flashColorMatrixFilter(PIXI, m)];
+  for (const spot of spots) {
+    const piece = summersDayAnnexDeco(spot.name, spot.x, spot.y, spot.w, spot.h, { flip: spot.flip });
+    piece.anchor.set(0.5, 0.5);
+    piece.rotation = spot.rot;
+    layer.addChild(piece);
+  }
+  return layer;
+}
+
+/**
  * The Annex as the recordings show it (js/summers-day.js): the pale surround, the blue cavity
  * from the grassy bowl up the straight walls to the pitched roof, its decos in the memory's
  * white light, and the veil over the climb until the bubble over the bowl is touched.
@@ -26352,11 +26441,14 @@ function drawSummersDayBonusBackground() {
   // The ladder exit on the top centre shelf, into the roof.
   const ladder = SUMMERS_DAY_ANNEX_LADDER;
   decos.addChild(summersDayAnnexDeco('firebog_ladder', ladder.x, ladder.y + 2, ladder.w, ladder.h + 2, { z: 8 }));
-  // The bowl: a log railing at right (stood on), a ladder stub at left, grass and a reed.
+  // The bowl: a log railing at right (stood on), a ladder stub at left, grass and cattails.
   const rail = SUMMERS_DAY_ANNEX_RAILING;
   decos.addChild(summersDayAnnexDeco('railing', (rail.x1 + rail.x2) / 2, SUMMERS_DAY_ANNEX_FLOOR_Y + 10, rail.x2 - rail.x1, 40, { z: 6 }));
   decos.addChild(summersDayAnnexDeco('firebog_ladder', 508, SUMMERS_DAY_ANNEX_FLOOR_Y + 30, 62, 74, { z: 5 }));
-  decos.addChild(summersDayAnnexDeco('plant_fern_4', 404, 942, 26, 70, { z: 7 }));
+  // Austin 2026-12-19, quick fixes after #1576: cattails on the left slope, as the Snaps show them
+  // (37303553830_*, 37343946886_*), not a fern: the main memory's own willow_02 (groddle1.swf,
+  // GNVV9IM8PL4301V at 50 x 141), about two thirds the avatar's height as there.
+  decos.addChild(summersDayAnnexDeco('willow_02', 414, 946, 31, 88, { z: 7 }));
   const tufts = [[334, 884, 0.8], [372, 912, 1], [446, 966, 0.7], [560, 1004, 0.6], [612, 1004, 0.8], [668, 1004, 0.5], [760, 1004, 0.6], [902, 966, 0.9], [948, 924, 1], [962, 900, 0.7]];
   tufts.forEach(([x, y, k], i) => {
     decos.addChild(summersDayAnnexDeco('plant_grass_1', x, y + 4, 22 * k, 46 * k, { flip: i % 2 === 1, z: 9 }));
@@ -26372,21 +26464,20 @@ function drawSummersDayBonusBackground() {
   ]).fill(SUMMERS_DAY_ANNEX_SURROUND);
   ground.zIndex = -500;
   root.addChild(ground);
+  const { rim, sides } = summersDayAnnexGroundSpots();
+  // The bowl's slopes fringed with grass, over the ground's edge and the decos' feet.
+  const fringe = summersDayAnnexGround(sides, 'summers-day-annex-fringe');
+  fringe.zIndex = -450;
+  root.addChild(fringe);
 
-  // The veil over the climb: pale down to the bowl's grassy rim (306 1:17).
-  const veil = new PIXI.Graphics();
+  // The veil over the climb: pale down to the bowl's grassy rim (306 1:17), the rim limbo1's ground
+  // pieces turned over (summersDayAnnexGroundSpots), under the pale they hang from.
+  const veil = new PIXI.Container();
   const vy = SUMMERS_DAY_ANNEX_VEIL_Y;
-  // The rim, right to left: grass blades standing up out of the bowl into the pale.
-  const rim = [];
-  const wobble = (i, k) => Math.abs(Math.sin(i * k + 0.7) * Math.cos(i * 0.37));
-  for (let x = right + 10, i = 0; x >= left - 10; i += 1) {
-    // Uneven blades: a root on the rim, then a tip leaning a little, 6 to 50 px tall.
-    const blade = 6 + 30 * wobble(i, 1.9) + (wobble(i, 0.61) > 0.8 ? 14 : 0);
-    const lean = 3 * Math.sin(i * 2.9);
-    rim.push(x, vy - 2 * wobble(i, 3.1), x - 3 + lean, vy - blade);
-    x -= 5 + 7 * wobble(i, 1.3);
-  }
-  veil.poly([left - 24, 0, right + 24, 0, right + 24, vy - 40, ...rim, left - 24, vy - 40]).fill(SUMMERS_DAY_ANNEX_SURROUND);
+  const pale = new PIXI.Graphics();
+  pale.rect(left - 24, 0, right - left + 48, vy - 40).fill(SUMMERS_DAY_ANNEX_SURROUND);
+  veil.addChild(pale);
+  veil.addChild(summersDayAnnexGround(rim, 'summers-day-annex-rim'));
   veil.zIndex = -400;
   veil.label = 'summers-day-annex-veil';
   root.addChild(veil);

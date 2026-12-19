@@ -387,7 +387,7 @@ test('client integration runs the real street, its HUD and deterministic QA', ()
   const html = fs.readFileSync(path.join(root, 'public/play/index.html'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'public/style.css'), 'utf8');
   // The Annex is drawn from the main memory's own decos.
-  for (const file of ['pulseDot.png', 'firebog_ladder.png', 'wall_shelf1.png', 'railing.png', 'plant_grass_1.png', 'plant_fern_4.png']) {
+  for (const file of ['pulseDot.png', 'firebog_ladder.png', 'wall_shelf1.png', 'railing.png', 'plant_grass_1.png', 'willow_02.png', 'ground_01.png', 'ground_02.png']) {
     assert.equal(
       fs.existsSync(path.join(root, 'public/assets/decos/groddle', file.replace(/\.png$/, '.webp'))),
       true,
