@@ -2798,8 +2798,10 @@
     "glitch-had-none: * about it) lies over the street's top. Glitch never showed one: CameraMan kept the view inside": "not-an-invention",
     "glitch-had-none: art parked wholly over the street's top, which Glitch never": "not-an-invention",
     "invented: (tools/provenance/made-decos.json `standsFor`; inventions": "made-greedy-street-decos",
+    "invented: // sky gradient. Ours (inventions:": "edge-reach-backing",
     "invented: the very end is in it, as in a basement). Ours (inventions:": "tower-floor-end-shade",
     "ours: // Meteors (js/meteor-shower.js, ours): a layer pinned to the view as the stars are,": "meteor-shower",
+    "ours: // sky gradient. Ours (inventions:": "edge-reach-backing",
     "ours: at the very end is in it, as in a basement). Ours": "tower-floor-end-shade",
     "ours: frame instead, empty, its plaque blank (CUTS, ours).": "stoot-shrine-empty-frame"
   },

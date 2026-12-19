@@ -16124,6 +16124,21 @@
    "why": "Glitch had no view of the whole street graph. Ours: /world/ floats each region as a card over the world_map_unlocked chart, with routes, a random walk and street search; regions the chart never placed (the Seams, Moshi Moshi, the Jethimadh Tower, the quest and party places) are put by us (OFF_CHART). Unlinked, for fun (Austin 2026-12-19).",
    "ruling": "Austin 2026-12-19: a standalone viewer in its own subfolder, not linked.",
    "noCompare": "A standalone page, not game art."
+  },
+  {
+   "id": "edge-reach-backing",
+   "title": "Reach backing: far layers the drawer's edge reach slides are drawn again behind, where Glitch's slide would put them",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/street-render.js",
+     "symbol": "renderReachBacking"
+    }
+   ],
+   "why": "With the Social drawer open, the edge reach slides far layers slower near a street's right end, so sky showed through low middleground (Sabudana Drama's yellow patch, 2026-12-19). Glitch had no drawer reserve; the backing redraws the moved far layers at Glitch's slide in a band around the walk line so the sky shows only where Glitch's would.",
+   "ruling": "Austin 2026-12-19: fix the visual gap he found on Sabudana Drama.",
+   "noCompare": "A redraw of Tiny Speck's own layers at their original slide; no new art."
   }
  ]
 }

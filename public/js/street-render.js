@@ -3565,6 +3565,92 @@ export function edgeMirrorResolution(strips, base = 1, budget = EDGE_MIRROR_BYTE
   return res;
 }
 
+/**
+ * REACH BACKING (Austin on Sabudana Drama 2026-12-18, live, 1000 x 650 with the Social drawer
+ * open, at the right end by the Visiting Stone: a yellow patch at bush height left of the drawer):
+ * how far above the walk line at the right end a far layer's backing reaches, and over how many px
+ * at its top it fades out.
+ */
+export const REACH_BACKING_UP = 360;
+export const REACH_BACKING_FADE = 64;
+/** REACH BACKING: how far under the walk line at the right end the backing runs (the view shows the ground's top there; the skirt is under it). */
+export const REACH_BACKING_DOWN = 240;
+/** REACH BACKING: the backings' texture budget (their resolution drops to fit), and the widest texture side. */
+export const REACH_BACKING_BYTES = 16 * 1024 * 1024;
+const REACH_BACKING_MAX_TEXELS = 4096;
+
+/**
+ * PURE (REACH BACKING, root R34 with #1042): the part of a far layer drawn a second time, behind
+ * every layer, where Glitch's slide puts it. EDGE REACH (parallaxSlideWidth) slides a far layer
+ * slower over the last EDGE_REACH_EASE reserves so its art meets the view's right edge past the
+ * street's end; moved off Glitch's place, it can leave the sky gradient bare where its art had
+ * stood behind a gap in the walking layers (Sabudana Drama: the middleground's last bushes are
+ * low, and the yellow sky bottom showed in a band over them inside the street). The edge reach
+ * caps (js/edge-reach-caps.js) were measured at 1920 px and wider only, where the reserve is a
+ * smaller share of the view, and counted no sky over the walk line's horizon. The backing is the
+ * layer as Glitch's slide places it, so wherever every layer over it leaves the sky bare, what
+ * Glitch showed there shows instead; where Glitch's slide showed sky, it is clear. It holds at
+ * every screen and on every street, with no table. Only the walk's band: from REACH_BACKING_UP
+ * over the walk line at the right end (`groundY`, street y; in the layer's y as edgeMirrorBandTop
+ * puts it), its top REACH_BACKING_FADE px fading, down to REACH_BACKING_DOWN under it, so the sky
+ * high up stays the layer's own (no tree or cloud drawn twice there).
+ *
+ * Returns the layer's region (its own coordinates) { x0, x1, y0, y1, fade } or null: a layer the
+ * reach never moves (parallaxLayerReaches, `reachCap` 0), no reserve, or no art there. x: the
+ * columns Glitch's slide shows from where the ease starts (EDGE_REACH_EASE reserves before the
+ * furthest camera) to the layer's end. The left end needs none: the camera never runs past it
+ * (the reserve is the right drawer's only; a left sheet covers the world and moves no camera).
+ */
+export function reachBackingRegion({ layerW, layerH, far = false, reachCap = 1, streetW, sourceH, vpW, maxInset = 0, groundY, boxes = [] }) {
+  const W = Number(streetW) || 0;
+  const view = Number(vpW) || 0;
+  const lw = Number(layerW) || 0;
+  const lh = Number(layerH) || 0;
+  if (!parallaxLayerReaches({ w: lw, far }, W, view) || !(lh > 0)) return null;
+  const cap = Number.isFinite(reachCap) ? Math.min(1, Math.max(0, reachCap)) : 1;
+  const r = Math.min(Math.max(0, Number(maxInset) || 0), view * 0.48) * cap;
+  if (!(r > 0)) return null;
+  const maxX = W - view;
+  const start = Math.max(0, maxX + r - r * EDGE_REACH_EASE);
+  const x0 = Math.max(0, Math.floor((start / maxX) * (lw - view)));
+  const x1 = Math.ceil(lw);
+  const ground = Number(groundY);
+  const line = (Number.isFinite(ground) ? ground : Number(sourceH)) + (lh - (Number(sourceH) || lh));
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  for (const b of boxes || []) {
+    if (!b || b.x1 <= x0 || b.x0 >= x1 || b.y1 <= b.y0) continue;
+    y0 = Math.min(y0, b.y0);
+    y1 = Math.max(y1, b.y1);
+  }
+  y0 = Math.floor(Math.max(y0, line - REACH_BACKING_UP));
+  y1 = Math.ceil(Math.min(y1, line + REACH_BACKING_DOWN));
+  if (!(y1 > y0) || !(x1 > x0)) return null;
+  return { x0, x1, y0, y1, fade: Math.min(REACH_BACKING_FADE, y1 - y0) };
+}
+
+/**
+ * PURE (REACH BACKING): where the backing stands against its layer: Glitch's slide x less the
+ * reached slide x at `camX` (parallaxLayerOffset with and without the reach), 0 where they agree.
+ */
+export function reachBackingShift(layer, camX, vpW, streetW, reach = 0) {
+  const maxX = Number(streetW) - Number(vpW);
+  if (!(maxX > 0) || !layer) return 0;
+  const cam = Number(camX) || 0;
+  const slide = parallaxSlideWidth(layer, cam, vpW, streetW, reach);
+  if (!(slide > 0) || slide === maxX) return 0;
+  return (cam / maxX - cam / slide) * (Number(vpW) - Number(layer.w));
+}
+
+/** PURE (REACH BACKING): the backings' resolution: the renderer's (2 at most), lowered to fit `budget` and the widest texture side. */
+export function reachBackingResolution(regions, base = 1, budget = REACH_BACKING_BYTES) {
+  let res = Math.min(2, Number(base) || 1);
+  const px = (regions || []).reduce((n, g) => n + (g.x1 - g.x0) * (g.y1 - g.y0), 0);
+  const side = (regions || []).reduce((n, g) => Math.max(n, g.x1 - g.x0, g.y1 - g.y0), 0);
+  while (res > 0.25 && (px * res * res * 4 > budget || side * res > REACH_BACKING_MAX_TEXELS)) res /= 1.25;
+  return res;
+}
+
 /** EDGE MIRROR: a layer's drawn art as boxes in its coordinates (blur tiles by their tile). */
 function layerArtBoxes(PIXI, lc) {
   const boxes = [];
@@ -3689,6 +3775,59 @@ function renderEdgeStrip(PIXI, renderer, root, lc, strip, boxes, res) {
     const wrap = new PIXI.Container();
     wrap.addChild(ramp);
     if (above) wrap.addChild(above);
+    try {
+      renderer.render({ container: wrap, target: rt, clear: false });
+    } finally {
+      wrap.destroy({ children: true });
+    }
+  }
+  return rt;
+}
+
+/**
+ * REACH BACKING: render one far layer's region (reachBackingRegion) as on screen (as renderEdgeStrip
+ * does a column: its colour filter applied, its blur tiles and recoloured copies there baked,
+ * nothing culled, the sky-clock tint left to the view), its top `fade` px erased away.
+ */
+function renderReachBacking(PIXI, renderer, root, lc, g, boxes, res) {
+  const w = wholeTexels(g.x1 - g.x0, res) / res;
+  const h = wholeTexels(g.y1 - g.y0, res) / res;
+  const crossing = boxes.filter((b) => !(b.x1 <= g.x0 || b.x0 >= g.x0 + w || b.y1 <= g.y0 || b.y0 >= g.y0 + h));
+  const unculled = [];
+  for (const b of crossing) {
+    const child = b.child;
+    if (child.blurTile && root.blurStats) bakeBlurTile(child.blurTile, root.blurStats);
+    else if (child.recolour && !child.recolour.entry.texture && root.recolourCache) ensureRecoloured(PIXI, renderer, root.recolourCache, child);
+    if (child.culled) {
+      child.culled = false;
+      unculled.push(child);
+    }
+  }
+  const home = { parent: lc.parent, index: lc.parent ? lc.parent.getChildIndex(lc) : -1, x: lc.x, y: lc.y, tint: lc.tint };
+  const shell = new PIXI.Container();
+  shell.addChild(lc);
+  lc.x = 0;
+  lc.y = 0;
+  if (home.tint !== undefined) lc.tint = 0xffffff;
+  const rt = PIXI.RenderTexture.create({ width: w, height: h, resolution: res });
+  try {
+    renderer.render({ container: shell, target: rt, transform: new PIXI.Matrix(1, 0, 0, 1, -g.x0, -g.y0), clear: true });
+  } finally {
+    if (home.tint !== undefined) lc.tint = home.tint;
+    lc.x = home.x;
+    lc.y = home.y;
+    if (home.parent) home.parent.addChildAt(lc, Math.min(home.index, home.parent.children.length));
+    shell.destroy();
+    for (const child of unculled) child.culled = true;
+  }
+  if (g.fade > 0) {
+    root.edgeMirrorBand ||= edgeMirrorBandTexture(PIXI);
+    const ramp = new PIXI.Sprite(root.edgeMirrorBand);
+    ramp.blendMode = 'erase';
+    ramp.width = w;
+    ramp.height = g.fade;
+    const wrap = new PIXI.Container();
+    wrap.addChild(ramp);
     try {
       renderer.render({ container: wrap, target: rt, clear: false });
     } finally {
@@ -3884,7 +4023,7 @@ export function extEndClipFrame(layers, camX, vpW) {
  * only a narrow street's ends then); a change rebuilds.
  */
 export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, insetShare = 0, ground = null, { extLayers = null } = {}) {
-  const state = { vpW: 0, share: 0, ready: false, timer: null, key: '', views: [], textures: [], strips: [], builds: 0, bytes: 0, res: 0, base: 0, ms: 0 };
+  const state = { vpW: 0, share: 0, ready: false, timer: null, key: '', views: [], textures: [], strips: [], builds: 0, bytes: 0, res: 0, base: 0, ms: 0, backings: [], backingRes: 0, backingBytes: 0 };
   const shareNow = () => Math.max(0, Number(typeof insetShare === 'function' ? insetShare() : insetShare) || 0);
   state.share = shareNow();
   const free = () => {
@@ -3899,12 +4038,22 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
       if (lc && lc.edgeMirror === view) lc.edgeMirror = null;
       if (!view.destroyed) view.destroy({ children: true });
     }
+    for (const b of state.backings) {
+      if (b.view.edgeOf?.reachBacking === b.view) b.view.edgeOf.reachBacking = null;
+      if (!b.view.destroyed) b.view.destroy({ children: true });
+    }
     for (const t of state.textures) t.destroy(true);
     state.views = [];
     state.textures = [];
     state.strips = [];
     state.bytes = 0;
+    state.backings = [];
+    state.backingBytes = 0;
   };
+  /** REACH BACKING: the far layers the reach can move at this view (reachBackingRegion decides the rest). */
+  // A street extension's copies (`extOf`) are clipped at the layer's end: never backed.
+  const reaching = (vpW) => (state.share > 0 ? layers.filter((lc) => !lc.destroyed && lc.visible && lc.parent && lc.parallaxLayer && !lc.extOf
+    && parallaxLayerReaches(lc.parallaxLayer, W, vpW) && lc.parallaxLayer.reachCap !== 0) : []);
   const plan = (vpW) => layers
     .filter((lc) => !lc.destroyed && lc.visible && lc.parent)
     .map((lc) => {
@@ -3926,7 +4075,8 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
     const plans = plan(state.vpW);
     const base = streetBakeResolution(renderer, root.bakeResolutionCap);
     const wanted = plans.filter((p) => p.left || p.right);
-    const key = wanted.length ? `${base}|${wanted.map((p) => `${p.lc.label}:${p.left},${p.right}`).join(';')}` : 'none';
+    const backed = reaching(state.vpW);
+    const key = `${wanted.length ? `${base}|${wanted.map((p) => `${p.lc.label}:${p.left},${p.right}`).join(';')}` : 'none'}${backed.length ? `|backing:${base}:${state.vpW}:${state.share}:${backed.map((lc) => `${lc.label}@${lc.parallaxLayer.reachCap ?? 1}`).join(',')}` : ''}`;
     state.base = base;
     if (key === state.key) return;
     const t0 = performance.now();
@@ -4011,6 +4161,46 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
       lc.addChild(clip);
       view.edgeClip = clip;
     }
+    // REACH BACKING: each far layer the reach moves, drawn again where Glitch's slide puts it,
+    // behind every layer and over the sky alone (reachBackingRegion), so its move never bares the
+    // sky gradient. Ours (inventions: edge-reach-backing).
+    const regions = [];
+    for (const lc of backed) {
+      const pl = lc.parallaxLayer;
+      const boxes = strips.find((s) => s.plan.lc === lc)?.boxes || layerArtBoxes(PIXI, lc);
+      const g = reachBackingRegion({ layerW: pl.w, layerH: pl.h, far: pl.far, reachCap: pl.reachCap ?? 1, streetW: W, sourceH, vpW: state.vpW, maxInset: state.vpW * state.share, groundY: ground?.right, boxes });
+      if (g) regions.push({ ...g, lc, boxes });
+    }
+    const backingRes = reachBackingResolution(regions, base);
+    // Over the sky (its gradient at -1100, a street without one its painted sky and clouds), under the
+    // backstop (-1050) and every layer: the further layer's backing under the nearer one's.
+    const skyAt = root.children.some((c) => c.label === 'street-sky') ? -1075 : -850;
+    for (const g of regions) {
+      let rt;
+      try {
+        rt = renderReachBacking(PIXI, renderer, root, g.lc, g, g.boxes, backingRes);
+      } catch {
+        continue;
+      }
+      state.textures.push(rt);
+      state.backingBytes += wholeTexels(g.x1 - g.x0, backingRes) * wholeTexels(g.y1 - g.y0, backingRes) * 4;
+      const view = new PIXI.Container();
+      view.label = `reach-backing-${g.lc.label}`;
+      view.zIndex = skyAt + g.lc.zIndex * 1e-4;
+      view.eventMode = 'none';
+      // The layer's sky-clock tint carries over (setSkyLook reads edgeOf, #749).
+      view.edgeOf = g.lc;
+      view.tint = g.lc.tint ?? 0xffffff;
+      view.visible = false;
+      const spr = new PIXI.Sprite(rt);
+      spr.x = g.x0;
+      spr.y = g.y0;
+      view.addChild(spr);
+      g.lc.parent.addChild(view);
+      g.lc.reachBacking = view;
+      state.backings.push({ view, lc: g.lc, layer: g.lc.label, x0: g.x0, w: g.x1 - g.x0, y0: g.y0, h: g.y1 - g.y0 });
+    }
+    state.backingRes = backingRes;
     state.res = res;
     state.builds += 1;
     state.ms = Math.round(performance.now() - t0);
@@ -4028,8 +4218,11 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
     state.key = '';
     if (state.ready && state.vpW) schedule(0);
   };
-  /** Once a frame from updateParallax: follow the layers, hide strips off screen, rebuild on a new width or resolution. */
-  root.edgeMirrorFrame = (camX, vpW) => {
+  /**
+   * Once a frame from updateParallax: follow the layers, hide strips off screen, rebuild on a new
+   * width or resolution. `reach`: the camera's reserve the layers slid with (REACH BACKING).
+   */
+  root.edgeMirrorFrame = (camX, vpW, reach = 0) => {
     const share = shareNow();
     if (vpW !== state.vpW || share !== state.share) {
       const first = !state.vpW;
@@ -4038,6 +4231,18 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
       if (state.ready) schedule(first ? 0 : 250);
     } else if (state.ready && state.builds && state.timer === null && streetBakeResolution(renderer, root.bakeResolutionCap) !== state.base) {
       schedule(250);
+    }
+    // REACH BACKING: where Glitch's slide puts the layer, shown only while the reach has moved it.
+    for (const b of state.backings) {
+      const { view, lc } = b;
+      if (lc.destroyed || view.destroyed) continue;
+      const shift = vpW === state.vpW ? reachBackingShift(lc.parallaxLayer, camX, vpW, W, reach) : 0;
+      view.visible = lc.visible && Math.abs(shift) >= 0.25;
+      if (!view.visible) continue;
+      view.x = lc.x + shift;
+      view.y = lc.y;
+      const sx = view.x - camX;
+      view.visible = sx + b.x0 < vpW && sx + b.x0 + b.w > 0;
     }
     for (const view of state.views) {
       const lc = view.edgeOf;
@@ -4076,6 +4281,7 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
     ms: state.ms,
     ground: ground ? { ...ground } : null,
     strips: state.strips.map((s) => ({ ...s })),
+    backing: { resolution: Math.round(state.backingRes * 100) / 100, bytes: state.backingBytes, layers: state.backings.map(({ layer, x0, w, y0, h, view }) => ({ layer, x0, w, y0, h, shown: Boolean(view.visible && !view.destroyed) })) },
   });
   root.once('destroyed', () => {
     if (state.timer !== null) clearTimeout(state.timer);
@@ -5280,7 +5486,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
     if (skyOrbs) skyOrbs.locH = vpH;
     root.placeSky(camX, camY, vpW, skyH);
     extEndClipFrame(layerContainers, camX, vpW);
-    root.edgeMirrorFrame?.(camX, vpW);
+    root.edgeMirrorFrame?.(camX, vpW, reach);
   };
 
   // Collision geometry is normally invisible, as it was in the original
