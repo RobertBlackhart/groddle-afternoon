@@ -35,7 +35,7 @@ import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40'
 import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=7dc87cb8';
 import { BANNER_CREST } from '../group-hall-furniture.js?v=b729949d';
 import { setChatAvatarHook } from '../ui/social-drawer.js?v=7a0a0e4d';
-import { markStreetEntity } from '../street-render.js?v=ec56fdaf';
+import { markStreetEntity } from '../street-render.js?v=05f3a133';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
 

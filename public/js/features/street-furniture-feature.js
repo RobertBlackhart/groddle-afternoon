@@ -129,19 +129,19 @@ import {
   recordVisit,
   visitorLetter,
 } from '../neighbours.js?v=13f35acd';
-import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=c0dfa8a3';
+import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=d28ae7e6';
 import { homeMusicFile } from '../homes.js?v=2b1db9f5';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=f3050ee1';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=47ea7a6d';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=0a640a4f';
 import { textureFromUrl } from '../textures.js?v=25650351';
-import { butlerApi } from './butler-feature.js?v=259f7b88';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=36efcc99';
+import { butlerApi } from './butler-feature.js?v=dc054ae0';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=41a7f007';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=8b7984f5';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=190bdb28';
-import { markStreetEntity } from '../street-render.js?v=ec56fdaf';
+import { markStreetEntity } from '../street-render.js?v=05f3a133';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';
 const PLAYER_ID = 'player';

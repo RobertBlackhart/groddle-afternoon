@@ -27,7 +27,7 @@ import { createKeptCache, KEPT_ART_WAITS_MS } from '../public/js/late-art.js?v=4
 import { CODE_ART, CODE_FX } from '../public/js/code-mode.js?v=a6cfd8b1';
 import { codeModeFeature, _resetCodeMode } from '../public/js/features/code-mode-feature.js?v=0018c580';
 import { towerMark } from '../public/js/apartment-tower-look.js?v=c322be53';
-import { attachAnim } from '../public/js/deco-anim.js?v=fde9f929';
+import { attachAnim } from '../public/js/deco-anim.js?v=0497252b';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

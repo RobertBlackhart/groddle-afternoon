@@ -101,7 +101,7 @@ describe('#954 Plain Crystal: the Crafty Bot as the Make window', () => {
   });
 
   it("the bot's own pack world counts only full jars and empties the one it used (craftybot-feature)", async () => {
-    const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=cd46bc6d');
+    const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=73d1e4ad');
     const { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } = await import('../public/js/tools.js?v=bf96d2f1');
     const inv = { firefly_jar: 0, barnacle_talc: 7, crystallizer: 1 };
     const toolState = createToolConditionState();

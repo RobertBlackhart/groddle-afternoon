@@ -139,7 +139,7 @@ async function build(tsid) {
       setTimeout(() => this.onload?.(), 0);
     }
   };
-  const { buildStreetView } = await import('../public/js/street-render.js?v=ec56fdaf');
+  const { buildStreetView } = await import('../public/js/street-render.js?v=05f3a133');
   // Colour and blur filters need a GPU; what is drawn where does not depend on them.
   const raw = street(tsid);
   const s = { ...raw, gradient: null, signposts: [], layers: raw.layers.map(({ filters, ...layer }) => layer) };

@@ -25,7 +25,7 @@ import { stylesSection } from '../tools/catalog/styles.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 
 import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=e2f23da3';
-import '../public/js/features/tester-lab-feature.js?v=c46cf728';
+import '../public/js/features/tester-lab-feature.js?v=d6f6fd8b';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
 import { itemInfoCard } from '../public/js/item-info.js?v=ecb1a004';
 

@@ -116,7 +116,8 @@ test('purely local: no save, server or multiplayer module knows the zoom', () =>
     if (!String(rel).endsWith('.js')) continue;
     // Code only: a comment naming the zoom (home-arrange.js: "like groddle.zoom") is not a module knowing it.
     const src = read(path.join('js', String(rel))).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
-    if (!/from '[^']*world-zoom\.js|groddle\.zoom/.test(src)) continue;
+    // groddle.zoomKeys (the zoom keys switch, synced with the account's settings) is not the zoom level.
+    if (!/from '[^']*world-zoom\.js|groddle\.zoom(?![A-Za-z])/.test(src)) continue;
     offenders.push(String(rel));
   }
   assert.deepEqual(offenders.sort(), ['classic/classic-frame.js', 'classic/classic-prefs.js', 'classic/classic-zoom.js', 'ui/topbar.js', 'world-zoom.js']);
