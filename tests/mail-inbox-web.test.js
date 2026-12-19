@@ -40,8 +40,7 @@ describe('the Mailbox in the Community app (source)', { skip: skipWithoutSite },
     const pages = src('src/CommunityPages.php');
     const chats = pages.indexOf('id="cx-sec-chats"');
     const mail = pages.indexOf('MailPages::railSection(');
-    const boards = pages.indexOf('id="cx-sec-boards"');
-    assert.ok(chats > 0 && mail > chats && boards > mail, 'after Chats, before the boards');
+    assert.ok(chats > 0 && mail > chats, 'after Chats');
     assert.match(pages, /if \(\$signed && \(\$viewer\['player'\] \?\? false\)\) \{\s*\/\/[^\n]*\n\s*\$rail \.= MailPages::railSection\(\(new LedgerMail\(\$this->minn\)\)->unreadCount\(\(int\) \$viewer\['id'\]\), \$active === MailPages::ACTIVE\);/);
     assert.match(pages, /if \(\$board === SupportPages::SLUG \|\| \$board === MailPages::SLUG\) \{\s*throw new RouteMiss\(\);/);
     const ext = src('src/Extension.php');
@@ -139,7 +138,7 @@ describe('the Mailbox and its read and deleted marks on a throwaway database', {
 
   it('puts the Mailbox beside the chats with the unread count, the same the list shows', () => {
     assert.equal(r.rail.status, 200, r.rail.error);
-    assert.deepEqual(r.rail.sections, ['channels', 'chats', 'mail', 'boards', 'support', 'buddies']);
+    assert.deepEqual(r.rail.sections, ['channels', 'boards', 'chats', 'mail', 'support', 'buddies']);
     assert.equal(r.rail.link, true);
     assert.equal(r.rail.badge, '5', 'a letter that came back counts at once (returns swept first)');
     assert.equal(r.list.badge, '5');

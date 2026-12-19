@@ -236,7 +236,10 @@ describe('the routes (src/Community.php, CommunityPages.php, AdminCommunity.php)
     const php = src('src/CommunityPages.php');
     const at = (id) => php.indexOf(`id="cx-sec-${id}"`);
     for (const id of ['channels', 'chats', 'boards', 'buddies']) assert.ok(at(id) > 0, `the rail has ${id}`);
-    assert.ok(at('channels') < at('chats') && at('chats') < at('boards') && at('boards') < at('buddies'), 'Channels, Chats, Boards, Buddies');
+    // Since 2026-12-19 (Explainer dec-19-afternoon-check call 12) the boards are built first and added right after the
+    // channels, above groups and IMs (tests/chat-rail-boards-first.test.js checks the order they are added in).
+    const added = php.indexOf('$rail .= $boardsRail;');
+    assert.ok(at('channels') < added && added < at('chats') && at('chats') < at('buddies'), 'Channels, Boards, Chats, Buddies');
   });
 
   it('reads are open, writes need a signed-in player, the console needs manage_options', () => {
