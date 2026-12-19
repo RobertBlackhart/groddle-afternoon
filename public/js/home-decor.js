@@ -75,7 +75,7 @@ import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOr
 import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=9b90d1ad';
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=b862b70d';
-import { bogBuiltInShelves, bogFurnitureBounds, bogNearestPod, bogPodAt } from './bog-apartment.js?v=a18702b4';
+import { bogBuiltInShelves, bogFurnitureBounds, bogNearestPod, bogPodAt } from './bog-apartment.js?v=bf4a751d';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */

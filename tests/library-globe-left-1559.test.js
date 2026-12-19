@@ -10,10 +10,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { LIBRARY_EXIT, libraryDoorClearX, libraryRoomDecor } from '../public/js/group-hall-library.js?v=f5247732';
-import { DOOR_KEEP_CLEAR, HALL_TEXT, hallDoorClearX, hallDragSnap, hallRoomDecor, hallRoomDoors } from '../public/js/group-hall-social.js?v=146b4e61';
-import { furnitureSize, interiorWidth, moveFurniture, normalizeHomeDecorState, placementSpan } from '../public/js/home-decor.js?v=e0240fea';
-import { nudgeFurniture } from '../public/js/home-arrange.js?v=736491f9';
+import { LIBRARY_EXIT, libraryDoorClearX, libraryRoomDecor } from '../public/js/group-hall-library.js?v=403afcae';
+import { DOOR_KEEP_CLEAR, HALL_TEXT, hallDoorClearX, hallDragSnap, hallRoomDecor, hallRoomDoors } from '../public/js/group-hall-social.js?v=d634be07';
+import { furnitureSize, interiorWidth, moveFurniture, normalizeHomeDecorState, placementSpan } from '../public/js/home-decor.js?v=8ce613d4';
+import { nudgeFurniture } from '../public/js/home-arrange.js?v=7d566ace';
 
 const copy = (o) => JSON.parse(JSON.stringify(o));
 const freshLibrary = () => normalizeHomeDecorState(copy(libraryRoomDecor(undefined)));

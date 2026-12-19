@@ -59,7 +59,7 @@ const {
   bogNearestPod,
   bogStyleSpec,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=a18702b4');
+} = await import('../public/js/bog-apartment.js?v=bf4a751d');
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6b7f2f96');
 const { APARTMENT_TSID, setBogApartment } = await import('../public/js/apartment.js?v=35d79a6a');
 const { homeNightScope, lightFor } = await import('../public/js/home-night.js?v=021180d8');
@@ -95,14 +95,14 @@ const {
   snapPlacement,
   toggleApartmentBareBulb,
   toggleSnapFrameOrientation,
-} = await import('../public/js/home-decor.js?v=e0240fea');
+} = await import('../public/js/home-decor.js?v=8ce613d4');
 const { findClimbWallNear } = await import('../public/js/street-model.js?v=dd61bc83');
 const {
   greenhouseSkyPalette,
   homesFeature,
   isGreenhouseCeiling,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=2d86c778');
+} = await import('../public/js/features/homes-feature.js?v=12f4c644');
 
 after(() => {
   setBogApartment(false);

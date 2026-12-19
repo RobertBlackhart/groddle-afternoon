@@ -12,7 +12,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { offMapStreet } from '../map-graph.js?v=d8041034';
+import { offMapStreet } from '../map-graph.js?v=f0d9ca73';
 import { energyMax } from '../metabolics.js?v=48f784bf';
 import { roadsFor } from '../street-graph.js?v=ff2ae4b9';
 import { canMapTeleport } from '../teleportation.js?v=3d5b8aa9';

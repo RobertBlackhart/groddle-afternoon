@@ -22,7 +22,7 @@ import {
 } from '../public/js/bog-apartments.js?v=6b7f2f96';
 import { apartmentQuarterField, blockOf, isApartmentStreet, lotLabel, quarterOfStreet } from '../public/js/quarter.js?v=5a352176';
 import { APARTMENT_TOWER_LOOKS, towerLook } from '../public/js/apartment-tower-look.js?v=c322be53';
-import { blockMapStreet, offMapStreet } from '../public/js/map-graph.js?v=d8041034';
+import { blockMapStreet, offMapStreet } from '../public/js/map-graph.js?v=f0d9ca73';
 import { DOOR_PLATES, doorPlateDigits } from '../public/js/door-plate-art.js?v=65132bed';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

@@ -48,13 +48,13 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const { normalizePlayerSave } = await import('../public/js/player-save.js?v=195ee161');
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=35d79a6a');
-const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=e0240fea');
-const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=1ffe500a');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=2ea7ae42');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=2d86c778');
+const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=8ce613d4');
+const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=f9cff2f7');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=a2df5b13');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=12f4c644');
 const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=7728ac7b');
 const { createGarden } = await import('../public/js/garden.js?v=f6b3fd55');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=802d1614');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=aeb5be75');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

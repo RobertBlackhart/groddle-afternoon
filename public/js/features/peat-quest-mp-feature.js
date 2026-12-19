@@ -21,7 +21,7 @@ import { ensureQuestOfferState } from '../quest-offers.js?v=cb0088be';
 import { nodeId } from '../street-objects.js?v=71232b57';
 import { PEAT_ANSWER_GRACE_MS, PEAT_EVENT, PEAT_QUEST, PEAT_TEXT, fullBogNear, peatHelperRow, peatHelperRun } from '../peat-quest.js?v=654cdb1b';
 import { getBuffCatalog } from '../content-catalogs.js?v=4f5bc60e';
-import { BUFF_ICONS } from '../buff-triggers.js?v=e3eaf5d1';
+import { BUFF_ICONS } from '../buff-triggers.js?v=161df41b';
 
 export const PEAT_QUEST_FEATURE_ID = 'peat-quest-mp';
 
