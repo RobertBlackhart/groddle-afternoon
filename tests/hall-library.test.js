@@ -58,13 +58,13 @@ import {
   librarySkyAt,
   libraryTsid,
   mayNameBays,
-} from '../public/js/group-hall-library.js?v=3d2fe01f';
+} from '../public/js/group-hall-library.js?v=8d22260d';
 import { LIBRARY_FURNITURE_CLASSES, LIBRARY_KIT, hallFurnitureItem } from '../public/js/group-hall-furniture.js?v=b729949d';
-import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=184b0f79';
+import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=3e4d53df';
 import { hallPieceUrl, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=d0fdbcb9';
-import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=a289aaa2';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=b4872eba';
-import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=8304cd81';
+import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=0d1282c0';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=d9036fa6';
+import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=586a23fe';
 
 setHallFeatures(true);
 // The drawing code makes its textures through the page's Pixi (js/textures.js).
@@ -459,7 +459,7 @@ describe('the Library on the hall street and inside (features/hall-library-featu
     assert.equal(data.hallLibraryBays, '2;0;0');
   });
 
-  it('bay names: an officer names a bay (over its arch, on its target); a member cannot', async () => {
+  it('bay names: an officer names a bay (on its plinth, on its target); a member cannot', async () => {
     fresh({ library: true, officer: false });
     room();
     await wait(10);
@@ -467,12 +467,14 @@ describe('the Library on the hall street and inside (features/hall-library-featu
     assert.equal(data.hallLibraryLast, 'named:refused:2');
     assert.equal(L._state().room.bays[1].label, 'Bay 2');
     fresh({ library: true, officer: true });
-    room();
+    const house = room();
     await wait(10);
     await L._api(engine).nameBay(2, '  Poetry  ');
     assert.equal(data.hallLibraryLast, 'named:2:Poetry');
     assert.equal(L._state().room.bays[1].label, 'Poetry');
-    assert.equal(engine.entityLayer.children.find((c) => c.label === 'hall-library-bay-2-name').text, 'Poetry');
+    // #1597: painted on the back wall (the room's backdrop), not in the entity layer over the avatars.
+    assert.equal(house.children.find((c) => c.label === 'hall-library-bay-2-name').text, 'Poetry');
+    assert.equal(engine.entityLayer.children.find((c) => c.label === 'hall-library-bay-2-name'), undefined);
     assert.equal(targets.find((t) => t.state?.bay === 2).label, 'Poetry');
   });
 });

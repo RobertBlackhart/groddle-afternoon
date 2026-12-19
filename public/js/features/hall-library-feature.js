@@ -10,7 +10,7 @@
  *   the Library Annex of the hall's hub (Forest or Meadow) in the Bookcase's place (hall-books-feature puts
  *   the Bookcase away: hallBookcaseHidden). The Annex's door leads into the reading room (hallLibraryEnter).
  * - In the reading room (hallLibraryShown): the three bays' Books on their shelves (each its cover's shelf
- *   book), each bay's name over its arch, and the two windows' sky at Ur's hour (#1150: stars at night).
+ *   book), each bay's sign on the back wall (#1597: its number on the arch, or its name on the plinth), and the two windows' sky at Ur's hour (#1150: stars at night).
  *   A bay opens its own Bookcase window: read, take out and shelve into that bay (sixty each); the
  *   administrator and officers name it there.
  * - The realtime server's hall_library (a Book shelved, taken out, a bay named) reads the shelves again.
@@ -36,12 +36,11 @@ import {
   buildCardCatalogIndex,
   cardCatalogEnabled,
   searchCardCatalog,
-} from '../library-card-catalog.js?v=5c576722';
-import { hallLive } from '../hall-demo.js?v=220bf8a2';
+} from '../library-card-catalog.js?v=3a490182';
+import { hallLive } from '../hall-demo.js?v=995ef9fa';
 import { hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
 import {
   LIBRARY_BAY_CAPACITY,
-  LIBRARY_BAY_LABEL,
   LIBRARY_BAY_NAME_MAX,
   LIBRARY_ROOM,
   LIBRARY_TEXT,
@@ -54,14 +53,17 @@ import {
   libraryAnnexFor,
   libraryAnnexRoofLines,
   libraryAnnexX,
+  LIBRARY_BAY_NUMBER,
+  libraryBayPlaque,
+  libraryBaySign,
   libraryBays,
   libraryJob,
   libraryShelfSpots,
   librarySkyAt,
   mayNameBays,
   shelfBookUrl,
-} from '../group-hall-library.js?v=3d2fe01f';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=a289aaa2';
+} from '../group-hall-library.js?v=8d22260d';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=0d1282c0';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';
@@ -71,11 +73,14 @@ const CARD_CATALOG_PIECE = 'library_furniture_card_catalog';
 /** The bays' shelves and hit boxes: behind the furniture (homes-feature's holders, 12 and up) and the avatars. */
 const SHELF_Z = 7;
 /**
- * #1378: bay names draw above the furniture holders (12, 90) and seated avatars (50, 91, 91.5),
- * below drag ghosts (95), so moving the Reading Table or other pieces never hides a bay's label
- * (matching home-night.js, which already lifts them over the room at night).
+ * #1597 (Austin 2026-12-19, of "Bay 2" over his avatar: "it's showing in front of the player not behind"): a bay's
+ * sign is painted on the back wall, so the avatars and the furniture stand in front of it. In the room's
+ * backdrop (over its wall art, under everything in the entity layer, and never lifted over the night's dark,
+ * js/home-night.js liftText lifts only the entity layer's words); with no backdrop, in the entity layer
+ * just over the shelves and under the furniture holders (12) and the avatars (50). This undoes #1378's
+ * BAY_LABEL_Z 92 (names over the furniture and the avatars).
  */
-export const BAY_LABEL_Z = 92;
+export const BAY_LABEL_Z = SHELF_Z + 0.5;
 
 let street = null; // { job, state, root, target, x, y, bounds }
 let lib = null; // { job, group, name, data, bays, shelves: Map(bay -> container), labels, targets, sky }
@@ -302,6 +307,39 @@ function clearRoom(engine) {
   lib = null;
 }
 
+/**
+ * #1597: a bay's sign where libraryBaySign puts it, at its size and colour: its number on the keystone's plaque
+ * (shown only then), or its name on the plinth.
+ */
+function placeSign(label, sign) {
+  label.x = sign.x;
+  label.y = sign.y;
+  label.signAt = sign.at;
+  const arch = sign.at === 'arch';
+  const look = arch ? { fill: LIBRARY_BAY_NUMBER.fill, stroke: LIBRARY_BAY_NUMBER.outline } : { fill: BAY_NAME_FILL, stroke: BAY_NAME_OUTLINE };
+  if (label.style) {
+    if (label.style.fontSize !== sign.fontSize) label.style.fontSize = sign.fontSize;
+    if (label.style.fill !== look.fill) label.style.fill = look.fill;
+    if (label.style.stroke && typeof label.style.stroke === 'object' && label.style.stroke.color !== look.stroke) label.style.stroke = { color: look.stroke, width: sign.stroke };
+  }
+  if (label.plaque && !label.plaque.destroyed) label.plaque.visible = arch;
+}
+
+const BAY_NAME_FILL = 0xfff3d6;
+const BAY_NAME_OUTLINE = 0x3b2410;
+
+/** #1597: the walnut plaque with a brass rim on bay `bay`'s keystone, under its number (LIBRARY_BAY_NUMBER.plaque). */
+function makePlaque(PIXI, bay) {
+  const at = libraryBayPlaque(bay);
+  const P = LIBRARY_BAY_NUMBER.plaque;
+  const g = new PIXI.Graphics();
+  g.label = `hall-library-bay-${bay}-plaque`;
+  g.eventMode = 'none';
+  g.zIndex = BAY_LABEL_Z;
+  g.roundRect(at.x, at.y, at.w, at.h, at.r).fill({ color: P.fill }).stroke({ width: P.rim, color: P.rimColor });
+  return g;
+}
+
 /** Draw the reading room's own parts once its scene is up (group-hall-social-feature showLibrary). */
 function showRoom(engine, info) {
   clearRoom(engine);
@@ -310,6 +348,8 @@ function showRoom(engine, info) {
   lib = { job: String(info.job), group: Number(info.group) || 0, name: String(info.name || ''), data: null, bays: libraryBays({}), shelves: new Map(), labels: [], targets: [], catalogTargets: [], windowLights: [], pieces: [], decorating: null, sky: null };
   // The windows' sky, under the wall.
   const house = backdropOf(info.background);
+  // #1597: the bays' signs go on the back wall (BAY_LABEL_Z).
+  const wall = house?.addChild && house.children ? house : null;
   if (house?.addChildAt) {
     const g = new PIXI.Graphics();
     g.label = 'hall-library-sky';
@@ -323,12 +363,13 @@ function showRoom(engine, info) {
     shelf.zIndex = SHELF_Z;
     shelf.eventMode = 'none';
     lib.shelves.set(B.bay, shelf);
-    // Its name, on the alcove's plinth under its sill (eye level: the camera never crops it).
-    const label = new PIXI.Text({ text: LIBRARY_TEXT.bay(B.bay), style: { fontFamily: WORLD_FONT_FAMILY, fontSize: LIBRARY_BAY_LABEL.fontSize, fontWeight: '700', fill: 0xfff3d6, stroke: { color: 0x3b2410, width: LIBRARY_BAY_LABEL.stroke }, align: 'center', padding: 2 } });
+    // #1597: its sign on the back wall (libraryBaySign): its number on the arch, or its name on the plinth.
+    const sign = libraryBaySign(B.bay);
+    const label = new PIXI.Text({ text: sign.text, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: sign.fontSize, fontWeight: '700', fill: BAY_NAME_FILL, stroke: { color: BAY_NAME_OUTLINE, width: sign.stroke }, align: 'center', padding: 2 } });
+    label.plaque = makePlaque(PIXI, B.bay);
     label.resolution = 3;
     label.anchor?.set(0.5, 0.5);
-    label.x = B.outer[0] + B.outer[2] / 2;
-    label.y = B.outer[1] + B.outer[3] + LIBRARY_BAY_LABEL.dy;
+    placeSign(label, sign);
     label.zIndex = BAY_LABEL_Z;
     label.eventMode = 'none';
     label.label = `hall-library-bay-${B.bay}-name`;
@@ -341,7 +382,11 @@ function showRoom(engine, info) {
     hit._worldHitW = B.inner[2];
     hit._worldHitH = B.inner[3];
     hit.zIndex = SHELF_Z;
-    engine.entityLayer.addChild(shelf, label, hit);
+    if (wall?.addChild) {
+      wall.addChild(label.plaque, label);
+      engine.entityLayer.addChild(shelf, hit);
+    } else engine.entityLayer.addChild(shelf, label.plaque, label, hit);
+    lib.labels.push(label.plaque);
     lib.labels.push(hit);
     const target = engine.register?.({ featureId: HALL_LIBRARY_FEATURE_ID, classId: CLASS_BAY, label: LIBRARY_TEXT.bay(B.bay), subtitle: LIBRARY_TEXT.baySub(0), sprite: hit, state: { bay: B.bay, job: lib.job } });
     if (target) lib.targets.push(target);
@@ -406,8 +451,10 @@ function drawShelves(engine, data) {
       shelf.addChild(s);
     });
     const label = lib.labels.find((l) => l.label === `hall-library-bay-${b.bay}-name`);
-    if (label && !label.destroyed && label.text !== b.label) {
-      label.text = b.label;
+    const sign = b.sign || libraryBaySign(b.bay, b.name);
+    if (label && !label.destroyed && sign && (label.text !== sign.text || label.signAt !== sign.at)) {
+      label.text = sign.text;
+      placeSign(label, sign);
       redrawLifted(label);
     }
     const target = lib.targets.find((t) => t?.state?.bay === b.bay);
@@ -783,11 +830,12 @@ export const hallLibraryFeature = {
   /** group-hall-social-feature showLibrary: the reading room is up. */
   hallLibraryShown(info, engine) {
     showRoom(engine, info || {});
-    // QA (solo pages only: qa-gate): open a bay's window, search the Card Catalog, read the state.
+    // QA (solo pages only: qa-gate): open a bay's window, search the Card Catalog, name a bay, read the state.
     exposeQA('groddleHallLibrary', {
       state: () => hallLibraryFeature._state(),
       openBay: (bay) => openBay(engine, Number(bay) || 1),
       openCardCatalog: () => openCardCatalog(engine),
+      nameBay: (bay, name) => nameBay(engine, Number(bay) || 1, String(name ?? '')),
     });
     return true;
   },

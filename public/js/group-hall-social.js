@@ -37,9 +37,9 @@ import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=22ed39
 import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=bd836a40';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=69600f67';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=b729949d';
-import { hallSavedStorage, libraryRowClearX } from './group-hall-library.js?v=3d2fe01f';
+import { hallSavedStorage, libraryRowClearX } from './group-hall-library.js?v=8d22260d';
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
-import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=184b0f79';
+import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=3e4d53df';
 import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=abc74120';
 import { footOf } from './sprite-feet.js?v=190bdb28';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
@@ -438,6 +438,48 @@ export const HALL_FIXTURE_GAP = Object.freeze({ wall: 36, apart: 20, keep: 12 })
 /** The most a stored x may be: a room of twenty segments (home-decor.js MAX_WALL_SEGMENTS x SEGMENT_W). */
 export const HALL_FIXTURE_X_MAX = 3000;
 
+/**
+ * #1595 (The Catface: "be able to put them in different places in the room when decorating"; #1168, Faereluth,
+ * before; Austin's call 14 A): the vault and the cabinet also stand at a floor piece's three depths, back to front
+ * (home-decor.js PLAT_DEPTH): on the back wall's line (bookshelf, where they stood alone before), the middle
+ * (chair) or the front (front). A depth is kept beside its x in the decor's `fixtures` as `vaultPlat` /
+ * `cabinetPlat` (none: the back wall); the site checks the same (src/HallSocial.php cleanDecor). Their x stays
+ * the back wall's span at every depth (off the doors, clear of each other), so they stay in the room. Ours.
+ */
+export const HALL_FIXTURE_PLATS = Object.freeze(['bookshelf', 'chair', 'front']);
+/**
+ * Their drawing order by depth: at the back as before (HALL_CABINET.z, HALL_VAULT.z, behind every piece); in the
+ * middle over the back furniture holder (12) and under the avatars (50); at the front over the avatars and under
+ * the front holder (90), as a front-plat piece draws.
+ */
+export const HALL_FIXTURE_Z = Object.freeze({ chair: 13, front: 89 });
+const fixturePlatKey = (id) => `${id}Plat`;
+
+/** PURE: the depth fixture `id` stands at in hall `decor` (HALL_FIXTURE_PLATS; the back wall when none is kept). */
+export function hallFixturePlat(decor, id) {
+  const plat = decor?.fixtures?.[fixturePlatKey(id)];
+  return HALL_FIXTURE_PLATS.includes(plat) ? plat : 'bookshelf';
+}
+
+/** PURE: how far forward of the back wall's line depth `plat` stands a fixture's feet (px, 0 at the back). */
+export const hallFixtureDy = (plat) => (PLAT_DEPTH[HALL_FIXTURE_PLATS.includes(plat) ? plat : 'bookshelf'] - PLAT_DEPTH.bookshelf);
+
+/** PURE: fixture `id`'s zIndex at depth `plat` (HALL_FIXTURE_Z). */
+export const hallFixtureZ = (id, plat) => HALL_FIXTURE_Z[plat] ?? (id === 'vault' ? HALL_VAULT.z : HALL_CABINET.z);
+
+/** PURE: the depth nearest feet `dy` px forward of the back wall's line (a drag's drop; the back one on a tie). */
+export function hallFixturePlatNear(dy) {
+  const d = Number(dy) || 0;
+  return HALL_FIXTURE_PLATS.reduce((best, p) => (Math.abs(hallFixtureDy(p) - d) < Math.abs(hallFixtureDy(best) - d) ? p : best));
+}
+
+/** PURE: the depth fixture `id` would step to, `step` -1 toward the wall or 1 toward the viewer; null at the last. */
+export function hallFixtureDepthTarget(decor, id, step) {
+  if (!HALL_FIXTURE_IDS.includes(id)) return null;
+  const i = HALL_FIXTURE_PLATS.indexOf(hallFixturePlat(decor, id));
+  return HALL_FIXTURE_PLATS[i + Math.sign(Number(step) || 0)] || null;
+}
+
 /** PURE: half a fixture's drawn width (whole px). */
 export function hallFixtureHalf(id, decor = null) {
   return Math.ceil((id === 'vault' ? HALL_VAULT.w : furnitureSize(HALL_CABINET.cls, hallCabinetStyle(decor)).w || 0) / 2);
@@ -451,13 +493,19 @@ export function hallBackWall(width, decor = null) {
   return { l: from('left'), r: w - from('right') };
 }
 
-/** PURE: a decor's stored fixture spots, cleaned: { vault?, cabinet? } whole px, 0 to HALL_FIXTURE_X_MAX. */
+/**
+ * PURE: a decor's stored fixture spots, cleaned: { vault?, cabinet? } whole px, 0 to HALL_FIXTURE_X_MAX, and
+ * #1595's { vaultPlat?, cabinetPlat? } ('chair' or 'front'; the back wall is kept as none).
+ */
 export function cleanHallFixtures(raw) {
   const out = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   for (const id of HALL_FIXTURE_IDS) {
     const x = raw[id];
     if (Number.isInteger(x) && x >= 0 && x <= HALL_FIXTURE_X_MAX) out[id] = x;
+    // #1595: its depth, when not the back wall's.
+    const plat = raw[fixturePlatKey(id)];
+    if (plat !== 'bookshelf' && HALL_FIXTURE_PLATS.includes(plat)) out[fixturePlatKey(id)] = plat;
   }
   return out;
 }
@@ -539,27 +587,48 @@ export const hallCabinetX = (width, decor = null) => hallFixtureSpots(decor, wid
  * drawn), standing at `x`: what a Decorate drag picks it up by.
  */
 export function hallFixtureBounds(id, x, groundY, decor = null) {
-  if (id === 'vault') return { x: x - HALL_VAULT.w / 2, y: hallVaultY(groundY) - HALL_VAULT.h, w: HALL_VAULT.w, h: HALL_VAULT.h };
+  // #1595: at its depth (hallFixturePlat), that much forward of the back wall's line.
+  const dy = hallFixtureDy(hallFixturePlat(decor, id));
+  if (id === 'vault') return { x: x - HALL_VAULT.w / 2, y: hallVaultY(groundY) + dy - HALL_VAULT.h, w: HALL_VAULT.w, h: HALL_VAULT.h };
   const style = hallCabinetStyle(decor);
   const { w, h } = furnitureSize(HALL_CABINET.cls, style);
-  return { x: x - w / 2, y: hallCabinetY(groundY, style) - h, w, h };
+  return { x: x - w / 2, y: hallCabinetY(groundY, style) + dy - h, w, h };
 }
 
 /**
  * PURE, the Decorate drag's rule (homes' moveFurniture's shape: changes `decor`, answers { ok, msg }): fixture
  * `id` dropped at `x` stands at the legal spot nearest it (hallFixtureClampX, clear of the other where it
- * stands), stored in `decor.fixtures`. Not ok when nothing moves.
+ * stands), stored in `decor.fixtures`; #1595: at depth `plat` (HALL_FIXTURE_PLATS; left out, where it stands
+ * now). Not ok when nothing moves.
  */
-export function moveHallFixture(decor, id, x) {
+export function moveHallFixture(decor, id, x, plat = null) {
   if (!decor || !HALL_FIXTURE_IDS.includes(id) || !Number.isFinite(Number(x))) return { ok: false };
+  const was = hallFixturePlat(decor, id);
+  const to = plat == null ? was : HALL_FIXTURE_PLATS.includes(plat) ? plat : null;
+  if (!to) return { ok: false };
   const w = interiorWidth(decor);
   const spots = hallFixtureSpots(decor, w);
   const otherId = id === 'vault' ? 'cabinet' : 'vault';
   const at = hallFixtureClampX(id, x, { width: w, decor, other: { id: otherId, x: spots[otherId] } });
-  if (at === spots[id]) return { ok: false };
-  // Both stored: the other stays where it stands, even where it stood aside for this one before.
-  decor.fixtures = { ...spots, [id]: at };
-  return { ok: true, x: at };
+  if (at === spots[id] && to === was) return { ok: false };
+  // Both stored: the other stays where it stands, even where it stood aside for this one before; both keep their depths.
+  const kept = cleanHallFixtures(decor.fixtures);
+  const fixtures = { ...spots, [id]: at };
+  for (const f of HALL_FIXTURE_IDS) if (kept[fixturePlatKey(f)]) fixtures[fixturePlatKey(f)] = kept[fixturePlatKey(f)];
+  if (to === 'bookshelf') delete fixtures[fixturePlatKey(id)];
+  else fixtures[fixturePlatKey(id)] = to;
+  decor.fixtures = fixtures;
+  return { ok: true, x: at, plat: to };
+}
+
+/**
+ * PURE (#1595): step fixture `id` one depth toward the wall (`step` -1) or toward the viewer (1), where it stands
+ * along the room (moveHallFixture). Refused with { ok: false, reason: 'edge' } at the last depth that way.
+ */
+export function stepHallFixture(decor, id, step) {
+  const plat = hallFixtureDepthTarget(decor, id, step);
+  if (!plat) return { ok: false, reason: 'edge' };
+  return moveHallFixture(decor, id, hallFixtureSpots(decor)[id], plat);
 }
 
 /**
@@ -1027,7 +1096,9 @@ export const HALL_TEXT = Object.freeze({
   decorateTitle: 'Decorate the hall',
   decorateDragHint: 'Drag furniture in the room to move it, to the back, middle or front.',
   // Lane hallfixtures (Austin 2026-12-11: "How's decorate mode work? Can we do drag and drop to move these around?").
-  decorateFixturesHint: (vault) => `Drag the ${vault ? 'vault and the cabinet' : 'cabinet'} along the back wall.`,
+  // #1595: and to the back, middle or front, as the furniture (their rows below).
+  decorateFixturesHint: (vault) => `The ${vault ? 'vault and the cabinet move' : 'cabinet moves'} too: drag ${vault ? 'them' : 'it'} along the room, to the back, middle or front.`,
+  fixtureVault: 'Group Vault',
   decorateNot: 'The group\'s administrator and officers choose who decorates the hall.',
   decoratePlace: 'Place here',
   decoratePack: 'Furniture in your pack',

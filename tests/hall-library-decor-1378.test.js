@@ -6,8 +6,8 @@
  * 2. R74: Hall & Library Decorate exposes Bring Forward / Send Back (`restackFurniture`),
  *    wired into Hall undo/redo history (`hall-arrange.js`), so players can reorder the
  *    Library armchair behind the Reading Table or restack Hall tables and benches.
- * 3. Library bay labels render above the furniture holders (`BAY_LABEL_Z > 90`), so moving
- *    the Reading Table (which strips starter `sink: 18`) never obscures bay names.
+ * 3. (Reversed by #1597, Austin 2026-12-19: the bay signs are painted on the back wall, behind the
+ *    furniture and the avatars; tests/library-bay-signs-1597.test.js.)
  *
  * Run: node --test tests/hall-library-decor-1378.test.js
  */
@@ -17,15 +17,15 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { Display, FakeEl, chain, fakePixi } from './fake-scene.js';
 import { LIBRARY_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=b729949d';
-import { LIBRARY_BAY_LABEL, LIBRARY_ROOM, libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=3d2fe01f';
-import { HALL_TEXT } from '../public/js/group-hall-social.js?v=0c7776d1';
+import { LIBRARY_ROOM, libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=8d22260d';
+import { HALL_TEXT } from '../public/js/group-hall-social.js?v=e8af7a5c';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=220bf8a2';
-import { INTERIOR, createHomeDecorState, furnitureSize, moveFurniture, platLineY, renderOrder, restY } from '../public/js/home-decor.js?v=184b0f79';
-import { BAY_LABEL_Z, hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=b4872eba';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=8304cd81';
-import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=a4bd50bc';
+import { setHallDemo } from '../public/js/hall-demo.js?v=995ef9fa';
+import { INTERIOR, createHomeDecorState, furnitureSize, moveFurniture, platLineY, renderOrder, restY } from '../public/js/home-decor.js?v=3e4d53df';
+import { BAY_LABEL_Z, hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=d9036fa6';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=586a23fe';
+import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=ec5a2904';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 
@@ -46,12 +46,11 @@ describe('#1378 R12: Library Globe rests on the floor instead of hovering', () =
   });
 });
 
-describe('#1378: Library bay labels stay legible above moved furniture', () => {
-  it('bay labels draw at BAY_LABEL_Z above both home-furniture (12) and home-furniture-front (90), even after the table is moved', () => {
-    assert.ok(BAY_LABEL_Z > 91, `BAY_LABEL_Z (${BAY_LABEL_Z}) must exceed home-furniture-front (90) and OVER_FRONT_Z (91)`);
-    assert.ok(BAY_LABEL_Z < 95, `BAY_LABEL_Z (${BAY_LABEL_Z}) stays below drag ghost (95)`);
+describe('#1378 / #1597: Library bay signs are painted on the back wall, behind moved furniture and the avatars', () => {
+  it('#1597 reverses #1378\'s BAY_LABEL_Z 92: in the room\'s backdrop, or with none just over the shelves, under home-furniture (12) and the avatars (50)', () => {
+    assert.ok(BAY_LABEL_Z > 7 && BAY_LABEL_Z < 12, `BAY_LABEL_Z (${BAY_LABEL_Z}) between the shelves (7) and home-furniture (12)`);
 
-    // Moving the starter Reading Table to chair plat deletes `sink` and overlaps the plinth (y = 537..557).
+    // Moving the starter Reading Table to chair plat deletes `sink`, and the table stands in front of the plinth.
     const room = createHomeDecorState(libraryRoomDecor(null));
     const table = room.placed.find((r) => r.classTsid === 'library_furniture_table');
     moveFurniture(room, table.id, { x: 750, plat: 'chair' });
@@ -59,7 +58,6 @@ describe('#1378: Library bay labels stay legible above moved furniture', () => {
     const tableTop = table.y - furnitureSize(table.classTsid).h;
     assert.ok(tableTop < LIBRARY_ROOM.floorY, `moved table top (${tableTop}) overlaps plinth area (< ${LIBRARY_ROOM.floorY})`);
 
-    // Bay labels still sit on the plinth at BAY_LABEL_Z above the furniture layer.
     const layer = new Display();
     const engine = { PIXI: fakePixi, entityLayer: layer, setData() {}, register: (t) => t, unregister() {}, query: () => null };
     L._reset();
@@ -67,9 +65,8 @@ describe('#1378: Library bay labels stay legible above moved furniture', () => {
     for (const B of LIBRARY_ROOM.bays) {
       const label = layer.children.find((c) => c.label === `hall-library-bay-${B.bay}-name`);
       assert.ok(label, `bay ${B.bay} label`);
-      assert.equal(label.y, B.outer[1] + B.outer[3] + LIBRARY_BAY_LABEL.dy);
       assert.equal(label.zIndex, BAY_LABEL_Z);
-      assert.ok(label.zIndex > 90, `bay ${B.bay} label zIndex (${label.zIndex}) renders above front furniture (90)`);
+      assert.ok(label.zIndex < 12, `bay ${B.bay} label zIndex (${label.zIndex}) under the furniture (12)`);
     }
     L._reset();
   });

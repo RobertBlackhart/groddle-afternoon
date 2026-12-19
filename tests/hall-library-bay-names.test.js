@@ -4,7 +4,7 @@
  * The starter kit (js/group-hall-library.js LIBRARY_STARTER) covers no bay's name: the table stands lower than the
  * front plat's line, at the floor's front edge (home-decor.js frontSink), and the armchair and its lamp (which hid
  * the third bay's name) stand under the second window. A room the first kit set out is moved the same way while
- * its pieces stand where that kit put them; a piece a player placed is left alone. The names stay where they were.
+ * its pieces stand where that kit put them; a piece a player placed is left alone. Named bays keep their names on the plinth (#1597: an unnamed one shows its number on its arch).
  * Run: node --test tests/hall-library-bay-names.test.js
  */
 import assert from 'node:assert/strict';
@@ -12,18 +12,20 @@ import { describe, it } from 'node:test';
 import { Display, fakePixi } from './fake-scene.js';
 import {
   LIBRARY_BAY_LABEL,
+  LIBRARY_BAY_NUMBER,
   LIBRARY_EXIT,
   LIBRARY_ROOM,
   LIBRARY_STARTER,
   LIBRARY_STARTER_BEFORE,
   LIBRARY_TEXT,
   libraryBayLabelBox,
+  libraryBaySign,
   libraryClearOfDoor,
   libraryRoomDecor,
-} from '../public/js/group-hall-library.js?v=3d2fe01f';
-import { FRONT_SINK_MAX, INTERIOR, createHomeDecorState, frontSink, furnitureSize, moveFurniture, platLineY, restY } from '../public/js/home-decor.js?v=184b0f79';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=a289aaa2';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=b4872eba';
+} from '../public/js/group-hall-library.js?v=8d22260d';
+import { FRONT_SINK_MAX, INTERIOR, createHomeDecorState, frontSink, furnitureSize, moveFurniture, platLineY, restY } from '../public/js/home-decor.js?v=3e4d53df';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=0d1282c0';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=d9036fa6';
 
 globalThis.PIXI = fakePixi;
 
@@ -109,8 +111,8 @@ describe('a Library set out by the first kit', () => {
   });
 });
 
-describe('the names stay where they were (features/hall-library-feature.js)', () => {
-  it('each bay\'s name on its plinth, in its box', () => {
+describe('#1597: each bay\'s sign (features/hall-library-feature.js)', () => {
+  it('an unnamed bay\'s number on its arch\'s crown; a named bay\'s name on its plinth, in its box', () => {
     const layer = new Display();
     const engine = { PIXI: fakePixi, entityLayer: layer, setData() {}, register: (t) => t, unregister() {}, query: () => null };
     L._reset();
@@ -118,12 +120,16 @@ describe('the names stay where they were (features/hall-library-feature.js)', ()
     for (const B of LIBRARY_ROOM.bays) {
       const label = layer.children.find((c) => c.label === `hall-library-bay-${B.bay}-name`);
       assert.ok(label, `bay ${B.bay}`);
-      assert.equal(label.y, B.outer[1] + B.outer[3] - 8, 'on the plinth, as before');
-      assert.equal(LIBRARY_BAY_LABEL.dy, -8);
-      const b = libraryBayLabelBox(B.bay, LIBRARY_TEXT.bay(B.bay));
-      assert.ok(label.x > b.l && label.x < b.r && label.y > b.t && label.y < b.b);
+      assert.equal(label.y, B.outer[1] + LIBRARY_BAY_NUMBER.dy, 'on the arch\'s crown');
     }
     L._reset();
+    for (const B of LIBRARY_ROOM.bays) {
+      const sign = libraryBaySign(B.bay, LIBRARY_TEXT.bay(B.bay));
+      assert.equal(sign.y, B.outer[1] + B.outer[3] - 8, 'a name on the plinth, as before');
+      assert.equal(LIBRARY_BAY_LABEL.dy, -8);
+      const b = libraryBayLabelBox(B.bay, sign.text);
+      assert.ok(sign.x > b.l && sign.x < b.r && sign.y > b.t && sign.y < b.b);
+    }
   });
 });
 

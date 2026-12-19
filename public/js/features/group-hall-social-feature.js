@@ -44,7 +44,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=2f6c65d7';
-import { flipFurniture, furnitureDef, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=184b0f79';
+import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=3e4d53df';
 import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=abc74120';
 import { closeUpgradePicker, openUpgradePicker } from '../furniture-upgrade-picker.js?v=a851e47d';
 import { textureFromUrl } from '../textures.js?v=25650351';
@@ -61,14 +61,21 @@ import { HALL_MASCOT, LOT_SHOP_SIGN, floorYAt, hallMascotChoice, hallMascotPose,
 import { daylightState } from '../game-day.js?v=81cf01a3';
 import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=22ed396c';
 import {
-  HALL_CABINET,
   hallCabinetPiece,
   hallCabinetStyle,
   hallCabinetY,
   hallFixtureBounds,
+  hallFixtureDepthTarget,
+  hallFixtureDy,
+  hallFixturePlat,
+  hallFixturePlatNear,
   hallFixtureSpots,
+  hallFixtureZ,
   hallVaultStyle,
+  hallVaultY,
   moveHallFixture,
+  stepHallFixture,
+  hallVaultArt,
   setHallCabinetStyle,
   setHallVaultStyle,
   HALL_MACHINE_DOOR,
@@ -113,24 +120,24 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=0c7776d1';
+} from '../group-hall-social.js?v=e8af7a5c';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=220bf8a2';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=d7e94a42';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=995ef9fa';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=6c94dbab';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=a4bd50bc';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=ec5a2904';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';
 import { platformsScreen } from '../street-model.js?v=dd61bc83';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=3d2fe01f';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=8d22260d';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=9a19668b';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=e10ef32b';
-import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=4656c302';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=fbda2248';
+import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=c72ba9f6';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=7be57021';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=01a681bb';
 import { isHomePlaceTsid } from '../homes.js?v=2b1db9f5';
 import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=64753264';
-import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=7ba370fa';
+import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=3902146c';
 import { createContextMenu } from '../ui/context-menu.js?v=fa5ba5ce';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
@@ -1006,6 +1013,8 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   // Lane hallseats: features/seats-feature.js puts Sit on the room's seats from these pieces, for everyone
   // in the room (its name for their subtitle), and holds them while the Decorate window is open.
   engine.query?.('hallRoomShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, doorX: built.doorX, width: built.width, decor: room.decor, pieces: room.pieces, decorate: Boolean(room.decorate), decorating: () => Boolean(decorWin) }, engine);
+  // #1595: the vault (hall-extras-feature's, drawn on the back wall's line) at its depth.
+  placeVaultDepth(engine, built.groundY);
   room.syncDepth = wrapHallSyncDepth(spots?.syncDepth || null, room.pieces);
   mascot = hallMascotChoice().on ? spawnMascot(engine, built.groundY, built.doorX) : null;
   // Lane hallfixtures: what Decorate's drag of the vault and the cabinet measures by.
@@ -1015,6 +1024,15 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   if (hallReturnTo && hallReturnTo.job === room.job) hallReturnTo.entered = true;
   engine.setData?.('hallFixtures', `vault:${fx.vault},cabinet:${fx.cabinet}`);
   renderBar(engine);
+}
+
+/** #1595: the vault's sprite at its depth: its y forward of the back wall's line (hallVaultY), its drawing order. */
+function placeVaultDepth(engine, groundY) {
+  const spr = engine?.query?.('hallVaultView');
+  if (!spr || spr.destroyed || !room || room.lib || !Number.isFinite(Number(groundY))) return;
+  const plat = hallFixturePlat(room.decor, 'vault');
+  spr.y = hallVaultY(groundY) + hallFixtureDy(plat);
+  spr.zIndex = hallFixtureZ('vault', plat);
 }
 
 /**
@@ -1051,7 +1069,8 @@ function spawnMachineDoor(engine, groundY, width) {
 /**
  * The group cabinet. Lane hallseats (Austin 2026-12-11: "Move cabinet back to the wall."): against the back
  * wall, its foot where a house's Cabinet stands (hallCabinetY: the bookshelf plat less the art's foot), drawn
- * with the room's doors behind the furniture and the avatars (HALL_CABINET.z); its click box is its art.
+ * with the room's doors behind the furniture and the avatars (HALL_CABINET.z; #1595: or at the depth Decorate
+ * stood it, hallFixtureZ); its click box is its art.
  * Lane hallfixtures: at its default spot, or where Decorate moved it (hallFixtureSpots).
  * #1335 (I491): respects room.decor.cabinetStyle (or live preview while the style picker is open).
  */
@@ -1064,7 +1083,10 @@ function applyCabinetSpriteLook(spr, groundY, style = '') {
     spr.width = size.w;
     spr.height = size.h;
   } else spr.scale.set(0.5);
-  spr.y = hallCabinetY(groundY, style);
+  // #1595: at its depth (hallFixturePlat), forward of the back wall's line.
+  const plat = hallFixturePlat(room?.decor, 'cabinet');
+  spr.y = hallCabinetY(groundY, style) + hallFixtureDy(plat);
+  spr.zIndex = hallFixtureZ('cabinet', plat);
 }
 
 function spawnCabinet(engine, groundY) {
@@ -1074,7 +1096,6 @@ function spawnCabinet(engine, groundY) {
   anchorBottomCentre(spr, 'deco');
   applyCabinetSpriteLook(spr, groundY, style);
   spr.x = hallFixtureSpots(room?.decor).cabinet;
-  spr.zIndex = HALL_CABINET.z;
   spr.label = 'group-hall-cabinet';
   // #1132: its click box is the art as drawn, not a hand-set 90 x 120 that left its upper doors dead.
   engine.entityLayer.addChild(spr);
@@ -1385,11 +1406,12 @@ function hallFixtureView(engine, fx) {
   return spr && !spr.destroyed ? spr : null;
 }
 
-/** The fixture under `point` (room px): 'vault', 'cabinet' or ''. Behind every piece (HALL_CABINET.z, HALL_VAULT.z): asked when no piece is. */
+/** The fixture under `point` (room px): 'vault', 'cabinet' or ''; #1595: the one drawn in front first (hallFixtureZ). */
 function hallFixtureHit(engine, point) {
   if (!room || room.lib || !point || !Number.isFinite(room.groundY)) return '';
   const spots = hallFixtureSpots(room.decor, room.width);
-  for (const fx of ['vault', 'cabinet']) {
+  const z = (fx) => hallFixtureZ(fx, hallFixturePlat(room.decor, fx));
+  for (const fx of ['vault', 'cabinet'].sort((a, b) => z(b) - z(a))) {
     if (!hallFixtureView(engine, fx)) continue;
     const b = hallFixtureBounds(fx, spots[fx], room.groundY, room.decor);
     if (point.x >= b.x && point.x <= b.x + b.w && point.y >= b.y && point.y <= b.y + b.h) return fx;
@@ -1397,11 +1419,19 @@ function hallFixtureHit(engine, point) {
   return '';
 }
 
-/** What a press or a hover over `point` takes: { id, item } for a piece, { id: 'fx:<name>', fx } for a fixture, or null. */
+/**
+ * What a press or a hover over `point` takes: { id, item } for a piece, { id: 'fx:<name>', fx } for a fixture, or
+ * null. A fixture at the back is behind every piece (asked when no piece is); #1595: one stood forward is taken
+ * before the pieces it draws over (in the middle: the back holder's; at the front: those too, HALL_FIXTURE_Z).
+ */
 function hallGrabAt(engine, point) {
   const item = hallHit(engine, point);
-  if (item) return { id: item.id, item };
   const fx = hallFixtureHit(engine, point);
+  if (fx && item && room) {
+    const plat = hallFixturePlat(room.decor, fx);
+    if (plat === 'front' || (plat === 'chair' && !furnitureDrawsInFront(item))) return { id: `${FIXTURE_PREFIX}${fx}`, fx };
+  }
+  if (item) return { id: item.id, item };
   return fx ? { id: `${FIXTURE_PREFIX}${fx}`, fx } : null;
 }
 
@@ -1647,6 +1677,12 @@ function pressFixture(eng, e, fx, p) {
   const spots = hallFixtureSpots(room.decor, room.width);
   const dx = spots[fx] - p.x;
   const id = `${FIXTURE_PREFIX}${fx}`;
+  // #1595: the pointer's height picks the depth, as a piece's drag does: the feet's spot as grabbed, from the back line.
+  const was = hallFixturePlat(room.decor, fx);
+  const box = hallFixtureBounds(fx, spots[fx], room.groundY, room.decor);
+  const footBack = box.y + box.h - hallFixtureDy(was);
+  const grabDy = box.y + box.h - p.y;
+  const platAt = (pt) => hallFixturePlatNear(pt.y + grabDy - footBack);
   const onMove = (ev) => {
     if (!hallPress || ev.pointerId !== hallPress.pointerId) return;
     if (!canHallDrag(eng)) {
@@ -1659,7 +1695,7 @@ function pressFixture(eng, e, fx, p) {
       clearHallHover();
       const view = hallFixtureView(eng, fx);
       if (view) view.alpha = 0.3;
-      hallDrag = { id, fx, ghost: makeFixtureGhost(eng, fx), x: spots[fx] };
+      hallDrag = { id, fx, ghost: makeFixtureGhost(eng, fx), x: spots[fx], plat: was };
       decorWin?.classList?.add('is-dragging');
       const canvas = hallCanvas();
       if (canvas?.style) canvas.style.cursor = 'grabbing';
@@ -1668,9 +1704,16 @@ function pressFixture(eng, e, fx, p) {
     if (!pt) return;
     hallPress.lastPoint = pt;
     const x = fixtureDropX(fx, pt.x, dx);
+    const plat = platAt(pt);
     hallDrag.x = x;
-    if (hallDrag.ghost && !hallDrag.ghost.destroyed) hallDrag.ghost.x = x;
-    eng.setData?.('hallDrag', `${id}:${x}`);
+    hallDrag.plat = plat;
+    const view = hallFixtureView(eng, fx);
+    if (hallDrag.ghost && !hallDrag.ghost.destroyed) {
+      hallDrag.ghost.x = x;
+      if (view) hallDrag.ghost.y = view.y + hallFixtureDy(plat) - hallFixtureDy(was);
+    }
+    eng.setData?.('hallDrag', `${id}:${x}${plat === 'bookshelf' ? '' : `:${plat}`}`);
+    updateHallDragHelpers(eng, null, { plat }, ev);
   };
   const onUp = (ev) => {
     if (!hallPress || ev.pointerId !== hallPress.pointerId) return;
@@ -1680,8 +1723,9 @@ function pressFixture(eng, e, fx, p) {
     cancelHallDrag();
     if (!wasDragging || cancelled || !pt || !canHallDrag(eng)) return;
     const x = fixtureDropX(fx, pt.x, dx);
-    if (x === spots[fx]) return;
-    arrangeFor(eng).tracked((s) => moveHallFixture(s, fx, x), [id]);
+    const plat = platAt(pt);
+    if (x === spots[fx] && plat === was) return;
+    arrangeFor(eng).tracked((s) => moveHallFixture(s, fx, x, plat), [id]);
   };
   const onKey = (ev) => {
     if (ev.key !== 'Escape' || (!hallDrag && !hallPress)) return;
@@ -2144,14 +2188,21 @@ function renderDecorate(engine) {
     }
     nodes.push(ul);
   }
-  // In the room: nearest first.
+  // In the room: nearest first. #1595: the vault and the cabinet among them (Move here and their depths).
   nodes.push(el('h3', {}, HALL_TEXT.decorateRoom));
   const px = Number(engine.player?.x) || 0;
-  const placed = [...(hallRoomNorm()?.placed || [])].sort((a, b) => Math.abs(a.x - px) - Math.abs(b.x - px));
+  const fixtures = room.lib ? [] : ['vault', 'cabinet'].filter((fx) => hallFixtureView(engine, fx));
+  const spots = fixtures.length ? hallFixtureSpots(room.decor, room.width) : {};
+  const placed = [...(hallRoomNorm()?.placed || []).map((row) => ({ row, x: row.x })), ...fixtures.map((fx) => ({ fx, x: spots[fx] }))]
+    .sort((a, b) => Math.abs(a.x - px) - Math.abs(b.x - px));
   if (!placed.length) nodes.push(el('p', { class: 'hall-note' }, HALL_TEXT.decorateEmpty));
   else {
     const ul = el('ul');
-    for (const row of placed.slice(0, 40)) {
+    for (const { row, fx } of placed.slice(0, 40)) {
+      if (fx) {
+        ul.append(fixtureRow(engine, fx));
+        continue;
+      }
       const li = el('li', { 'data-hall-piece': String(row.id) });
       const styleVerb = !only ? upgradeVerb(row) : null;
       const strungLock = row.classTsid === 'glitchmas_tree' && row.strung === true;
@@ -2192,6 +2243,28 @@ function renderDecorate(engine) {
   }
   nodes.push(ul);
   decorWin.replaceChildren(...nodes);
+}
+
+/**
+ * #1595: the vault's or the cabinet's row in the room's list: Move here (where you stand, the nearest legal spot on
+ * the back wall's span, moveHallFixture) and Toward the wall / Toward you (stepHallFixture), each off at the last
+ * depth that way. They stay the hall's: no Put away, no Flip (their art faces the room).
+ */
+function fixtureRow(engine, fx) {
+  const id = `${FIXTURE_PREFIX}${fx}`;
+  const li = el('li', { 'data-hall-fixture': fx });
+  const style = fx === 'cabinet' ? hallCabinetStyle(room.decor) : '';
+  const icon = fx === 'cabinet' ? iconOf(CABINET_CLASS) : hallVaultArt(hallVaultStyle(room.decor)).art;
+  const name = fx === 'vault' ? HALL_TEXT.fixtureVault : style ? pieceLabel({ classTsid: CABINET_CLASS, upgradeId: style }, HALL_TEXT.cabinet) : HALL_TEXT.cabinet;
+  const step = (dir) => () => arrangeFor(engine).tracked((s) => stepHallFixture(s, fx, dir), [id]);
+  const wall = button(HALL_TEXT.towardWall, { 'data-hall-depth': `wall:${id}`, title: HALL_TEXT.towardWallTip }, step(-1));
+  const near = button(HALL_TEXT.towardYou, { 'data-hall-depth': `near:${id}`, title: HALL_TEXT.towardYouTip }, step(1));
+  if (!hallFixtureDepthTarget(room.decor, fx, -1)) wall.disabled = true;
+  if (!hallFixtureDepthTarget(room.decor, fx, 1)) near.disabled = true;
+  li.append(Object.assign(el('img', { alt: '' }), { src: icon }), el('span', {}, name),
+    button(HALL_TEXT.moveHere, { 'data-hall-move': id }, () => arrangeFor(engine).tracked((s) => moveHallFixture(s, fx, Number(engine.player?.x) || hallFixtureSpots(s)[fx]), [id])),
+    wall, near);
+  return li;
 }
 
 /** #1564: a piece's Toward the wall / Toward you, each off at the last depth that way (none for a piece with one depth). */
@@ -3615,7 +3688,7 @@ export const groupHallSocialFeature = {
 /** QA: the module's state as plain data. */
 export function hallSocialState() {
   const placed = hallRoomNorm()?.placed || [];
-  return { last, returnTo: hallReturnTo ? { ...hallReturnTo } : null, room: room ? { job: room.job, group: room.group, rev: room.rev, library: Boolean(room.lib), pieces: placed.length, placed: placed.map((p) => ({ id: p.id, classTsid: p.classTsid, x: p.x, y: p.y, plat: p.plat || '', z: p.z })), banners: placed.filter((p) => p.classTsid === 'hall_furniture_banner').map((p) => p.x), member: room.member, decorate: room.decorate, wall: room.decor?.wall, floor: room.decor?.floor, fixtures: room.lib ? null : hallFixtureSpots(room.decor, room.width), cabinetStyle: room.lib ? '' : hallCabinetStyle(room.decor), vaultStyle: room.lib ? '' : hallVaultStyle(room.decor) } : null, shop: shop ? { job: shop.job, group: shop.group, decorate: shop.decorate, boxes: [...shop.boxes.values()] } : null, open: [...openHalls.values()] };
+  return { last, returnTo: hallReturnTo ? { ...hallReturnTo } : null, room: room ? { job: room.job, group: room.group, rev: room.rev, library: Boolean(room.lib), pieces: placed.length, placed: placed.map((p) => ({ id: p.id, classTsid: p.classTsid, x: p.x, y: p.y, plat: p.plat || '', z: p.z })), banners: placed.filter((p) => p.classTsid === 'hall_furniture_banner').map((p) => p.x), member: room.member, decorate: room.decorate, wall: room.decor?.wall, floor: room.decor?.floor, fixtures: room.lib ? null : hallFixtureSpots(room.decor, room.width), fixturePlats: room.lib ? null : { vault: hallFixturePlat(room.decor, 'vault'), cabinet: hallFixturePlat(room.decor, 'cabinet') }, cabinetStyle: room.lib ? '' : hallCabinetStyle(room.decor), vaultStyle: room.lib ? '' : hallVaultStyle(room.decor) } : null, shop: shop ? { job: shop.job, group: shop.group, decorate: shop.decorate, boxes: [...shop.boxes.values()] } : null, open: [...openHalls.values()] };
 }
 
 /** For QA and tests: the engine-bound helpers. */
@@ -3635,7 +3708,7 @@ export function hallSocialApi(engine) {
     // #1564: Toward the wall (-1) / Toward you (1).
     depth: (id, dir) => hallDepthStep(engine, id, dir),
     // Lane hallfixtures: the drag's own save, for QA and tests ('vault' or 'cabinet', room x).
-    moveFixture: (fx, x) => decorEdit(engine, (s) => moveHallFixture(s, fx, x)),
+    moveFixture: (fx, x, plat = null) => decorEdit(engine, (s) => moveHallFixture(s, fx, x, plat)),
     // Lane nudgery2: 'undo', 'redo', 'select' (a piece id or 'fx:vault'), 'nudge' ([dx, dy], fast), 'state'.
     arrange: (action, ...a) => {
       const arr = arrangeFor(engine);

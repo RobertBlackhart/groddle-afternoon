@@ -21,7 +21,7 @@ import { HALL_STREET_JOBS } from './group-hall-street.js?v=22ed396c';
 import { floorYAt } from './group-hall-lot.js?v=69600f67';
 import { hallArt } from './group-hall-upgrades.js?v=39c307d6';
 import { LIBRARY_KIT } from './group-hall-furniture.js?v=b729949d';
-import { createHomeDecorState, furnitureSize, interiorWidth, placeFurniture, placementSpan, frontSink, restY } from './home-decor.js?v=184b0f79';
+import { createHomeDecorState, furnitureSize, interiorWidth, placeFurniture, placementSpan, frontSink, restY } from './home-decor.js?v=3e4d53df';
 import { skyLook } from './sky-clock.js?v=f3bea57b';
 
 /** The reading room's street id (the realtime server's group_hall_library.go hallLibPrefix). */
@@ -291,7 +291,7 @@ export function libraryBays(data = {}) {
     const row = got.get(bay);
     const name = cleanBayName(row?.name);
     const count = row && Number.isFinite(Number(row.count)) ? Math.max(0, Math.floor(Number(row.count))) : books.filter((b) => bookBay(b) === bay).length;
-    return { bay, name, label: name || LIBRARY_TEXT.bay(bay), count };
+    return { bay, name, label: name || LIBRARY_TEXT.bay(bay), count, sign: libraryBaySign(bay, name) };
   });
 }
 
@@ -329,6 +329,49 @@ export function libraryBayLabelBox(bay, text = 'W'.repeat(LIBRARY_BAY_NAME_MAX))
   const x = B.outer[0] + B.outer[2] / 2;
   const y = B.outer[1] + B.outer[3] + dy;
   return { l: Math.floor(x - half), r: Math.ceil(x + half), t: Math.floor(y - fontSize * 0.6 - stroke), b: Math.ceil(y + fontSize * 0.6 + stroke) };
+}
+
+/**
+ * #1597 (The Catface: "Bay 1" read like a label, not a sign; Austin's call 12 A): a bay nobody has named shows
+ * only its number on its arch's keystone, on a small walnut plaque with a brass rim (`plaque`, room px, its middle
+ * `dy` under the arch frame's top), the number in a light warm colour, so it reads at 1280x720 and still looks
+ * painted on the room. Ours: Glitch had no Library.
+ */
+export const LIBRARY_BAY_NUMBER = Object.freeze({
+  dy: 9,
+  fontSize: 22,
+  stroke: 3,
+  fill: 0xffe6b0,
+  outline: 0x2a170a,
+  plaque: Object.freeze({ w: 30, h: 28, r: 8, rim: 2, fill: 0x4a2c14, rimColor: 0xd8b46a }),
+});
+
+/** PURE: the plaque under an unnamed bay's number (room px { x, y, w, h, r }: its top left), or null for no such bay. */
+export function libraryBayPlaque(bay) {
+  const B = LIBRARY_ROOM.bays[Number(bay) - 1];
+  if (!B) return null;
+  const { w, h, r } = LIBRARY_BAY_NUMBER.plaque;
+  const cx = B.outer[0] + B.outer[2] / 2;
+  const cy = B.outer[1] + LIBRARY_BAY_NUMBER.dy;
+  return { x: cx - w / 2, y: cy - h / 2, w, h, r };
+}
+
+/**
+ * PURE: what bay `bay` has painted on the back wall for `name` (its site name, cleaned): a named bay, its name on
+ * the plinth (LIBRARY_BAY_LABEL); an unnamed one, its number on the arch's crown (LIBRARY_BAY_NUMBER).
+ * { at: 'ledge' | 'arch', text, x, y, fontSize, stroke } (room px, the text's middle), or null for no such bay.
+ */
+export function libraryBaySign(bay, name = '') {
+  const B = LIBRARY_ROOM.bays[Number(bay) - 1];
+  if (!B) return null;
+  const x = B.outer[0] + B.outer[2] / 2;
+  const clean = cleanBayName(name);
+  if (clean) {
+    const { dy, fontSize, stroke } = LIBRARY_BAY_LABEL;
+    return { at: 'ledge', text: clean, x, y: B.outer[1] + B.outer[3] + dy, fontSize, stroke };
+  }
+  const { dy, fontSize, stroke } = LIBRARY_BAY_NUMBER;
+  return { at: 'arch', text: String(B.bay), x, y: B.outer[1] + dy, fontSize, stroke };
 }
 
 /**

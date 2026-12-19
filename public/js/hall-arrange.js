@@ -13,9 +13,9 @@
  * The pure parts take the decor; createHallArrange holds the list and the target and asks the feature
  * to save through `edit`.
  */
-import { ARRANGE_HISTORY_LIMIT, ARRANGE_TEXT, FURNITURE_FIELDS, createArrangeHistory, diffSnapshots, nudgeDistance, nudgeFurniture, snapshotRows } from './home-arrange.js?v=4656c302';
-import { moveFurniture, placedItem } from './home-decor.js?v=184b0f79';
-import { HALL_FIXTURE_IDS, hallFixtureSpots, moveHallFixture } from './group-hall-social.js?v=0c7776d1';
+import { ARRANGE_HISTORY_LIMIT, ARRANGE_TEXT, FURNITURE_FIELDS, createArrangeHistory, diffSnapshots, nudgeDistance, nudgeFurniture, snapshotRows } from './home-arrange.js?v=c72ba9f6';
+import { moveFurniture, placedItem } from './home-decor.js?v=3e4d53df';
+import { HALL_FIXTURE_IDS, hallFixturePlat, hallFixtureSpots, moveHallFixture } from './group-hall-social.js?v=e8af7a5c';
 import { hasFineTouch } from './nudgery.js?v=721329e6';
 
 export const HALL_ARRANGE_TEXT = Object.freeze({
@@ -29,11 +29,16 @@ export const HALL_ARRANGE_TEXT = Object.freeze({
 export const FIXTURE_TARGET = 'fx:';
 export const fixtureOfTarget = (t) => (typeof t === 'string' && t.startsWith(FIXTURE_TARGET) && HALL_FIXTURE_IDS.includes(t.slice(FIXTURE_TARGET.length)) ? t.slice(FIXTURE_TARGET.length) : '');
 
-/** PURE: what undo can put back in a hall room's decor: the pieces' fields, and the fixtures' spots (not in the Library). */
+/**
+ * PURE: what undo can put back in a hall room's decor: the pieces' fields, and the fixtures' spots and (#1595)
+ * depths (not in the Library).
+ */
 export function hallSnapshot(decor, { lib = false, width = null } = {}) {
+  const none = lib || !decor;
   return {
     furniture: snapshotRows(decor?.placed || [], FURNITURE_FIELDS),
-    fixtures: lib || !decor ? {} : hallFixtureSpots(decor, width),
+    fixtures: none ? {} : hallFixtureSpots(decor, width),
+    fixturePlats: none ? {} : Object.fromEntries(HALL_FIXTURE_IDS.map((fx) => [fx, hallFixturePlat(decor, fx)])),
   };
 }
 
@@ -51,12 +56,23 @@ export function hallDiff(before, after, targets) {
   if (f && (Object.keys(f.before).length || Object.keys(f.after).length)) parts.furniture = f;
   const fb = {};
   const fa = {};
+  const pb = {};
+  const pa = {};
   for (const fx of fxs) {
-    if (before.fixtures?.[fx] == null || after.fixtures?.[fx] == null || before.fixtures[fx] === after.fixtures[fx]) continue;
+    if (before.fixtures?.[fx] == null || after.fixtures?.[fx] == null) continue;
+    // #1595: a depth step changes its depth and not its x.
+    const platWas = before.fixturePlats?.[fx] || 'bookshelf';
+    const platNow = after.fixturePlats?.[fx] || 'bookshelf';
+    if (before.fixtures[fx] === after.fixtures[fx] && platWas === platNow) continue;
     fb[fx] = before.fixtures[fx];
     fa[fx] = after.fixtures[fx];
+    if (platWas !== platNow) {
+      pb[fx] = platWas;
+      pa[fx] = platNow;
+    }
   }
   if (Object.keys(fb).length) parts.fixtures = { before: fb, after: fa };
+  if (Object.keys(pb).length) parts.fixturePlats = { before: pb, after: pa };
   return parts;
 }
 
@@ -80,8 +96,10 @@ export function applyHallSide(decor, parts, side) {
     }
   }
   for (const [fx, x] of Object.entries(parts.fixtures?.[side] || {})) {
-    if (hallFixtureSpots(decor)[fx] === x) continue;
-    const res = moveHallFixture(decor, fx, x);
+    // #1595: and its depth, when the move changed it.
+    const plat = parts.fixturePlats?.[side]?.[fx] ?? null;
+    if (hallFixtureSpots(decor)[fx] === x && (plat == null || hallFixturePlat(decor, fx) === plat)) continue;
+    const res = moveHallFixture(decor, fx, x, plat);
     if (!res.ok || res.x !== x) return { ok: false, reason: 'blocked', msg: ARRANGE_TEXT.blocked };
   }
   return { ok: true };
