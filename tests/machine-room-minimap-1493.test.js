@@ -25,7 +25,7 @@ import { HOPPER_ART } from '../public/js/hall-extras.js?v=8f2c68c2';
 import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
 import { itemZ } from '../public/js/item-bands.js?v=ef8603a4';
 import { platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
-import { snapshotEntities, streetEntities } from '../public/js/features/street-minimap-feature.js?v=d03312bf';
+import { snapshotEntities, streetEntities } from '../public/js/features/street-minimap-feature.js?v=a9be19df';
 import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=21be95ab';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

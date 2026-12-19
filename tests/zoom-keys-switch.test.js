@@ -4,7 +4,7 @@
  * 2012 client's own keys) and the Map while it is open. A Settings switch "Zoom keys", on by default,
  * turns them off: then the keys do nothing to the zoom, and the sliders still work.
  *
- * A device choice like the zoom level itself (localStorage['groddle.zoomKeys'], never in a save),
+ * Kept in localStorage['groddle.zoomKeys'] and copied into the character save (js/synced-prefs.js),
  * shown in Modern's Menu Settings (under the Zoom slider's rows) and in Preferences on `,` (both skins).
  * Run: node --test tests/zoom-keys-switch.test.js
  */
@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import * as zoom from '../public/js/world-zoom.js?v=917f486e';
+import * as zoom from '../public/js/world-zoom.js?v=34036a34';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

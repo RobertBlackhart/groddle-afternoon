@@ -80,7 +80,7 @@ import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/j
 import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=ea97ee28';
 import { codeAllowed } from '../public/js/code-mode.js?v=69f5d2e2';
 import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=195ee161';
-import { bootDataFrom } from '../public/js/online-boot.js?v=75b35bd7';
+import { bootDataFrom } from '../public/js/online-boot.js?v=1488d043';
 import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=d68868a1';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { joinableStreet } from '../public/js/shared-street.js?v=52b196ba';

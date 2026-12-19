@@ -14,12 +14,12 @@
  * Built on first open. Keys pressed in it stay in it (the game's movement keys never fire under it);
  * Esc, `,` and Done close it and focus goes back where it was. Its look is style.css's SETTINGS block.
  */
-import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/ui-mode.js?v=08d34674';
+import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/ui-mode.js?v=874f72e8';
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=0e404893';
-import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=d619367f';
-import { NIGHT_TINT_LABEL } from '../night-tint.js?v=1dfc9c89';
-import { SKY_ORB_LABEL, skyOrbSetting } from '../sky-orb-setting.js?v=8869fc68';
-import { STREET_MAP_LABEL } from './street-minimap.js?v=6433f2db';
+import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=e593a487';
+import { NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
+import { SKY_ORB_LABEL, skyOrbSetting } from '../sky-orb-setting.js?v=85bf37d6';
+import { STREET_MAP_LABEL } from './street-minimap.js?v=8ba1aec0';
 import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_LABEL, LITE_GRAPHICS_SHORT_HINT, liteGraphics } from '../lite-memory.js?v=6519a96d';
 import {
   SAFE_GRAPHICS_LABEL,
@@ -42,7 +42,7 @@ import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, routePref } from '../route-pref.j
 import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=d40d26b7';
 import { OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
 import { focusBack } from './focus-return.js?v=da190597';
-import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=761fe69e';
+import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=7a0a0e4d';
 
 export const SETTINGS_TITLE = 'Settings';
 

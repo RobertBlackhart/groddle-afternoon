@@ -19,7 +19,7 @@ import { PROFILE_PAGE_VERB } from '../public/js/profiles.js?v=de7bfb6f';
 import { IM_VERB_ID } from '../public/js/player-im.js?v=03d21285';
 import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=47d0f3c9';
 import { PARTY_TEXT, inviteCandidates } from '../public/js/party.js?v=7615aab8';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=761fe69e';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=7a0a0e4d';
 import { createNotifier } from '../public/js/notify.js?v=504a2fc6';
 import { partyFeature } from '../public/js/features/party-feature.js?v=0a16a44b';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';

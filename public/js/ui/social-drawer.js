@@ -128,7 +128,7 @@ import { htmlToText } from '../html-text.js?v=6bbf4d1f';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=cb26ad03';
 
 export const SOCIAL_STORE_KEY = 'groddle-social-drawer';
-/** #1361 Option A: optional Focus follows mouse (Chat <-> Game) device preference, off by default. */
+/** #1361 Option A: optional Focus follows mouse (Chat <-> Game) preference, off by default; it follows the character (js/synced-prefs.js). */
 export const FOCUS_FOLLOWS_MOUSE_STORAGE_KEY = 'groddle.focusFollowsMouse';
 export const FOCUS_FOLLOWS_MOUSE_EVENT = 'groddle:focus-follows-mouse';
 export const FOCUS_FOLLOWS_MOUSE_DEFAULT = false;

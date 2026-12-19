@@ -3,7 +3,8 @@
  * "Can make now" box is ours (Glitch had no filter: MakingDialog.as 166 listed every known recipe,
  * MakingRecipeUI.as 90-98 greyed the ones you could not make). It starts unticked, and a player who
  * ticks it keeps it ticked: the choice lives in localStorage['groddle.makeCanMakeNow'] on this
- * device ('on' or 'off', read and written in try/catch: private windows), never in a save.
+ * device ('on' or 'off', read and written in try/catch: private windows), and js/synced-prefs.js copies it into
+ * the character save, so it follows the character.
  *
  * Unticked, the list is Glitch's: only the recipes you know. The ones you haven't learned yet fold
  * into one row at the end ("21 recipes you haven't learned yet"), closed unless the player opened

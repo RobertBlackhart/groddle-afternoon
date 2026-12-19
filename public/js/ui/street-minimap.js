@@ -85,7 +85,8 @@
  * css/classic.css the 2012 look. The width comes from CSS (--mm-w); everything scales by
  * u = width / 160 (the root's --mm-u).
  *
- * The setting: on by default, localStorage['groddle.streetMap'] ('on'/'off', in try/catch),
+ * The setting: on by default, localStorage['groddle.streetMap'] ('on'/'off', in try/catch; it follows the
+ * character through js/synced-prefs.js),
  * Shift+M (js/client-hotkeys.js), the Menu's Settings (js/ui/topbar.js), Preferences
  * (js/classic/classic-prefs.js) and the card's own hide button.
  *

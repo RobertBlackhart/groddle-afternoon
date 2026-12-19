@@ -11,7 +11,10 @@
  *      this ignores the flag in a multiplayer game even if one got through. The
  *      flag holds for that page load; it never changes the saved choice.
  *   2. localStorage['groddle.ui'] (the player's choice in Preferences or the
- *      Menu), read and written inside try/catch (private windows).
+ *      Menu), read and written inside try/catch (private windows). It follows
+ *      the character: js/synced-prefs.js keeps it in the save, and online
+ *      js/online-boot.js writes it back before this module loads. The window
+ *      size (groddle.ui.size) stays on the device.
  *   3. Modern.
  * Classic is desktop only (open question 11): a window under 960 x 540 CSS px
  * shows Modern, and the saved choice comes back when the window grows.

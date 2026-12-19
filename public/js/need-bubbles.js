@@ -9,8 +9,8 @@
  * (js/features/tend-bubbles-feature.js, a phone has no mouse-over); this lets a computer have it too.
  * Off is the default and keeps the 2012 look.
  *
- * The choice lives in localStorage['groddle.needBubbles'] on this device only ('on' or 'off', read
- * and written in try/catch: private windows), never in a save and never sent to the realtime server.
+ * The choice lives in localStorage['groddle.needBubbles'] ('on' or 'off', read and written in try/catch:
+ * private windows), copied into the character save (js/synced-prefs.js); never sent to the realtime server.
  *
  * Controls: Settings' Display tab in Modern (js/ui/settings-window.js) and Preferences on `,` in
  * Classic (js/classic/classic-prefs.js).

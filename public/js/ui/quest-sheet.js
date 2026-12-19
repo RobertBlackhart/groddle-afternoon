@@ -308,8 +308,8 @@ export function questCardMenuRows(card) {
  *   renderText?: (el: HTMLElement, markup: string) => void, setData?: (k: string, v: string) => void,
  *   onToggle?: () => void, extraActions?: (classTsid: string, card: HTMLElement) => HTMLElement[],
  *   storage?: Storage|null, onChange?: () => void }} opts
- *   storage: where the sort choice is kept (default: this device's localStorage, a device preference
- *   like the street map's); onChange: the search or sort changed (draw again).
+ *   storage: where the sort choice is kept (default: this device's localStorage, which js/synced-prefs.js
+ *   copies into the character save); onChange: the search or sort changed (draw again).
  */
 export function createQuestSheet({ document: doc = globalThis.document, questInfo = () => null, renderText = (el, s) => { el.textContent = s; }, setData = () => {}, onToggle = () => {}, extraActions = () => [], isPinned = () => false, contextMenu = null, storage = deviceStorage(), onChange = () => {} } = {}) {
   let tab = 'active';

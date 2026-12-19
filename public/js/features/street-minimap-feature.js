@@ -73,9 +73,9 @@
  */
 
 import { STREET_ENTITY_KINDS } from '../street-render.js?v=2f796276';
-import { DOOR_LOOKS, createPictureCache, createStreetMinimap, doorArtName, doorMarks, markArt, minimapVisibility, onStreetMapChange, sceneDoorMarks, sceneSignMarks, setStreetMap, signpostMarks, snapshotScale, snapshotStreetView, snapsWithScene, stationMarks, streetMapOn, teleporterMarks, withDoorArt } from '../ui/street-minimap.js?v=6433f2db';
+import { DOOR_LOOKS, createPictureCache, createStreetMinimap, doorArtName, doorMarks, markArt, minimapVisibility, onStreetMapChange, sceneDoorMarks, sceneSignMarks, setStreetMap, signpostMarks, snapshotScale, snapshotStreetView, snapsWithScene, stationMarks, streetMapOn, teleporterMarks, withDoorArt } from '../ui/street-minimap.js?v=8ba1aec0';
 import { classicArtHd, classicArtUrl } from '../classic/classic-art.js?v=37201593';
-import { onUiModeChange } from '../classic/ui-mode.js?v=08d34674';
+import { onUiModeChange } from '../classic/ui-mode.js?v=874f72e8';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { isFailed, isLoaded, onFailed, onLoaded } from '../textures.js?v=df50f621';

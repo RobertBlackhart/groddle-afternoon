@@ -40,7 +40,7 @@ export const GRID_LABELS = Object.freeze({ fine: 'Fine', medium: 'Medium', coars
 export const NUDGE_FAST = 10;
 /** How close (room px) an edge, centre or bottom comes before it lines up. */
 export const GUIDE_SNAP = 6;
-/** The preferences' localStorage key (this device only, like groddle.zoom). */
+/** The preferences' localStorage key; js/synced-prefs.js copies it into the character save. */
 export const ARRANGE_PREFS_KEY = 'groddle.arrange';
 /** Fields of a placed piece a move, flip, layer change, foreground toggle, or (Nudgery III) tilt may touch. */
 export const FURNITURE_FIELDS = Object.freeze(['x', 'y', 'on', 'plat', 'yard', 'facingRight', 'z', 'sink', 'tilt', 'fg']);
@@ -92,8 +92,8 @@ export function normalizeArrangePrefs(raw = {}) {
 
 /**
  * This device's storage for the preferences (localStorage), or null where the page has none or refuses it.
- * A device preference like the world zoom, never a save: the one place the arrange tools touch localStorage
- * (tests/save-store.test.js ALLOWED).
+ * The one place the arrange tools touch localStorage (tests/save-store.test.js ALLOWED); the choice follows
+ * the character through js/synced-prefs.js.
  */
 export function arrangeStorage() {
   try {

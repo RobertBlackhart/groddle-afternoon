@@ -80,8 +80,8 @@ export const ZOOM_KEYS_HINT = 'Keys: - out, = in, 0 Original';
 /**
  * ZOOM KEYS SWITCH (Austin 2026-11-29, a Live Help request; ours, inventions zoom-keys-switch): a
  * Settings switch "Zoom keys", on by default. Off, `=`, `+`, `-` and `0` leave the world's zoom (and
- * the open Map's) alone; the sliders still move it. A device choice like the level itself, in
- * localStorage['groddle.zoomKeys'] ('on' or 'off'), never in a save. Controls: the Menu's Settings
+ * the open Map's) alone; the sliders still move it. Kept in localStorage['groddle.zoomKeys'] ('on' or
+ * 'off') and copied into the character save (js/synced-prefs.js); the zoom level itself stays on the device. Controls: the Menu's Settings
  * group (js/ui/topbar.js, Modern) and Preferences on `,` (js/classic/classic-prefs.js, both skins).
  */
 export const ZOOM_KEYS_STORAGE_KEY = 'groddle.zoomKeys';

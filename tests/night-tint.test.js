@@ -19,7 +19,7 @@ import {
   parseNightTint,
   saveNightTint,
   worldTintOpacity,
-} from '../public/js/night-tint.js?v=1dfc9c89';
+} from '../public/js/night-tint.js?v=f9f7e5f2';
 import { daylightState, timestampForGameHour } from '../public/js/game-day.js?v=81cf01a3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

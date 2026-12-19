@@ -7,9 +7,9 @@
  * turn it off. On is the default and keeps the current look; off means no tint at
  * any hour. A place with its own light (`ownLight: true`) is never tinted either way.
  *
- * The choice lives in localStorage['groddle.nightTint'] on this device only
- * ('off' or 'on', read and written in try/catch: private windows), never in a
- * save and never sent to the realtime server.
+ * The choice lives in localStorage['groddle.nightTint'] ('off' or 'on', read and
+ * written in try/catch: private windows), copied into the character save so it
+ * follows the character (js/synced-prefs.js); never sent to the realtime server.
  *
  * Controls: the Menu's Settings group next to Zoom (js/ui/topbar.js) and
  * Preferences on `,` (js/classic/classic-prefs.js).

@@ -10,7 +10,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { page, memoryStore } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=761fe69e';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=7a0a0e4d';
 import { createNotifier } from '../public/js/notify.js?v=504a2fc6';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

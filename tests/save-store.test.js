@@ -41,9 +41,9 @@ import { persist as persistTrade } from '../public/js/features/trade-feature.js?
 import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=e898905b';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=31693bf0';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=22fc1f08';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=61ba49b6';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=e81abeda';
-import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=b94a9adb';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=62e5dd59';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=9154dcde';
+import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=2e87dd39';
 import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=cfad7541';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';
@@ -1133,7 +1133,8 @@ describe('every save read and write goes through the store', () => {
   const files = (dir) => readdirSync(join(pub, dir), { recursive: true })
     .filter((f) => f.endsWith('.js'))
     .map((f) => join(dir, f));
-  // Storage layers and device preferences that stay on localStorage directly;
+  // Storage layers and device preferences that stay on localStorage directly (the ones that follow the character are
+  // copied to its save by js/synced-prefs.js, SYNCED_PREF_KEYS, and still read here by their owners);
   // online-boot.js keeps one per-tab flag (Play as <name> picked) in sessionStorage, never a save;
   // groups-feature.js remembers which chat tabs a multiplayer player has open on this device, never a save;
   // ui/social-drawer.js remembers whether the player keeps the Social drawer open or as the rail, a device preference;
@@ -1168,9 +1169,12 @@ describe('every save read and write goes through the store', () => {
   // js/features/climb-lab-feature.js keeps Climb Lab summit personal bests (groddle.climblab.records.v1, passed through by practice-mode), never a save.
   // js/ui/finder-window.js keeps whether Find's "In your home" group is open or closed (groddle.finderHomeOpen) for this device (#1529), a window's fold, never a save.
   const ALLOWED = new Set(['js/home-arrange.js', 'js/safe-graphics.js', 'js/simple-graphics.js', 'js/home-night.js', 'js/features/slash-commands-feature.js', 'js/edge-review-qa.js', 'js/lite-memory.js', 'js/buddies.js', 'js/touch-controls.js', 'js/shared-patches.js', 'js/ui/quest-sheet.js', 'js/ui/projects-sheet.js', 'js/ui/featured-project.js', 'js/save-store.js', 'js/practice-mode.js', 'js/audio-pref.js', 'js/online-boot.js', 'js/features/groups-feature.js', 'js/ui/social-drawer.js', 'js/classic/ui-mode.js', 'js/world-zoom.js', 'js/night-tint.js', 'js/need-bubbles.js', 'js/sky-orb-setting.js', 'js/ui/street-minimap.js', 'js/builder/editor.js', 'js/builder/maker-demo.js', 'js/phone/companion.js', 'js/save-claim.js', 'js/whats-new.js', 'js/renderer-fallback.js', 'js/make-filter-pref.js', 'js/finder.js', 'js/library-card-catalog.js', 'js/features/apartment-tower-restore-feature.js', 'js/features/climb-lab-feature.js', 'js/ui/finder-window.js',
-    // Saved multi-stop routes (#1459, #1392) are kept on this device under groddle_saved_routes_v1, like the zoom and Find's open
-    // groups; moving them into each character's save is a call for Austin (2026-12-19), so the device-only list stays for v0.115.0.
-    'js/map-routes.js']);
+    // Saved multi-stop routes (#1459, #1392) ride in the character save since 2026-12-19; js/map-routes.js only reads the
+    // v0.115.0 browser list (groddle_saved_routes_v1) once, for a save that has none yet.
+    'js/map-routes.js',
+    // js/synced-prefs.js copies the settings that follow the character (Austin 2026-12-19: Settings' switches, the interface,
+    // Decorate's grid, the list sorts and Make filters) between their localStorage keys and the save slice 'synced-prefs'.
+    'js/synced-prefs.js']);
 
   it('game.js and js/ make no direct localStorage or sessionStorage calls', () => {
     const offenders = [];

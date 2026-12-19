@@ -32,6 +32,7 @@ import { EMAIL_LINK_COPY, FORM_COPY, characterNameProblem, emailLinkFrom, emailL
 import { claimCharacter, newWriterId, takeHandoff } from './save-claim.js?v=6f416e71';
 import { gateFor, quietSession, suspendedNow } from './online-session.js?v=6f1348c8';
 import { isLocalHost } from './qa-gate.js?v=f4e2cd82';
+import { applyBootPrefs } from './synced-prefs.js?v=c66647fb';
 
 // The gate's session check lives in js/online-session.js, so the phone companion loads it without this card.
 export { gateFor, quietSession, suspendedNow };
@@ -940,6 +941,8 @@ async function enter(gate, script, account, session, onSignedIn) {
     await claimCharacter({ player: session.player?.id, writer });
     save = await account.multiplayerSave({ writer });
     window.GRODDLE_MP_BOOT = bootDataFrom({ account, session, save, writer });
+    // The character's settings onto this device before any game module reads them (js/synced-prefs.js).
+    applyBootPrefs(window.GRODDLE_MP_BOOT);
     markContinued(session.player?.id);
   } catch (err) {
     console.warn('[online] save did not load', err);

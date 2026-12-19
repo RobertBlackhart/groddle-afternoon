@@ -41,7 +41,7 @@ import { yardLook } from '../public/js/home-styles.js?v=c103372c';
 import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=e0bc4d06';
 import { indoorReason } from '../public/js/indoors.js?v=e4b274ba';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=f3bea57b';
-import { SKY_ORB_LABEL, createSkyOrbSetting, parseSkyOrb } from '../public/js/sky-orb-setting.js?v=8869fc68';
+import { SKY_ORB_LABEL, createSkyOrbSetting, parseSkyOrb } from '../public/js/sky-orb-setting.js?v=85bf37d6';
 import { clockSkyView, farOrbLayer, homeSkyHorizon } from '../public/js/sky-clock-view.js?v=739fbdfb';
 import { parallaxLayerOffset, skyGradientLayerIndex } from '../public/js/street-render.js?v=2f796276';
 import {
@@ -51,7 +51,7 @@ import {
   skyOrbFeature,
   skyOrbRun,
   sunAtmosphereForHub,
-} from '../public/js/features/sky-orb-feature.js?v=4afe6771';
+} from '../public/js/features/sky-orb-feature.js?v=c27ac0c2';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

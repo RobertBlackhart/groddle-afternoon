@@ -24,10 +24,10 @@
  *   (RightSideView.as 1166). The choice is kept on this device; it is closed by default.
  * Everything here shows only under Classic (inline display, so Modern is untouched).
  */
-import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=08d34674';
+import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=874f72e8';
 import { classicArtUrl } from './classic-art.js?v=37201593';
 import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=5c0cf06e';
-import { handleChatHoverFocus } from '../ui/social-drawer.js?v=761fe69e';
+import { handleChatHoverFocus } from '../ui/social-drawer.js?v=7a0a0e4d';
 import { pressLeavesKeys, reconcileChildren } from '../ui/keyed-nodes.js?v=9ab4de5c';
 
 /** The tabs that are the bottom pane, not a pane above it. */

@@ -23,7 +23,7 @@ const NIGHT_LIGHT = { opacity: 0.3, color: [18, 28, 68] };
 const DUSK_LIGHT = { opacity: 0.17, color: [139, 66, 112] };
 
 // The module is new with this change: before it, every assertion below fails on the import.
-const mod = await import('../public/js/loading-sky.js?v=d2265103').catch(() => ({}));
+const mod = await import('../public/js/loading-sky.js?v=fc41deb8').catch(() => ({}));
 const { composeStripPixels, loadingCardSky, stripDaySkyCss, stripDaySkyStops, upscaleFar } = mod;
 
 describe('#749 on the loading card: the look is the street\'s own on arrival', () => {

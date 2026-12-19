@@ -3,8 +3,8 @@
  * release"): whether the sun and moon cross the sky (js/sky-orb.js, features/sky-orb-feature.js), a device
  * preference like the night tint (js/night-tint.js). On is the default; off hides them at once.
  *
- * The choice lives in localStorage['groddle.skyOrb'] on this device only ('on' or 'off', read and written in
- * try/catch: private windows), never in a save and never sent to the realtime server.
+ * The choice lives in localStorage['groddle.skyOrb'] ('on' or 'off', read and written in try/catch: private
+ * windows), copied into the character save (js/synced-prefs.js); never sent to the realtime server.
  *
  * Controls: Settings' Display tab in Modern (js/ui/settings-window.js) and Preferences on `,` in Classic
  * (js/classic/classic-prefs.js). In solo `?skyorb=0` (or 1) wins over it for QA (sky-orb.js skyOrbOptions).
