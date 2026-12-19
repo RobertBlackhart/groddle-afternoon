@@ -2863,11 +2863,11 @@
   ]
  },
  "release": {
-  "game": "0.114.0",
-  "deployed": "2026-12-18"
+  "game": "0.115.0",
+  "deployed": "2026-12-19"
  },
  "git": {
-  "commits": 7157,
+  "commits": 7160,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2993,5 +2993,5 @@
   ]
  },
  "tests": 2623,
- "generatedAt": "2026-12-18"
+ "generatedAt": "2026-12-19"
 }
