@@ -8305,6 +8305,26 @@
    "rows": []
   },
   {
+   "id": "craftybot-overflow-feet-line",
+   "title": "The Crafty Bot says where overflow went: one line when what didn't fit in the pack went on the ground at your feet",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/craftybot.js",
+     "symbol": "CRAFTYBOT_COPY.overflowFeet"
+    },
+    {
+     "file": "public/js/features/craftybot-feature.js",
+     "symbol": "overflow to the feet"
+    }
+   ],
+   "why": "Glitch put the bot's overflow on the floor by the player without a word (npc_crafty_bot.js 1139 and 1515, inc_items.js createItem 286). The remake now drops it the same way (it had gone to the magic rock), and says so in one line, so the pile is not a surprise.",
+   "ruling": "Austin 2026-12-19, Explainer dec-19-afternoon-check call 1 (#1566): let the overflow drop at the feet as Glitch handled it",
+   "noCompare": "A line of text, not a picture.",
+   "rows": []
+  },
+  {
    "id": "unexpand-refund-what-was-spent",
    "title": "Un-expanding a house gives back what that expansion took and that segment's share of the upper floors at the price each was built at (Glitch gave a fixed parts set, from below the starting width too); taking a machine apart stands in the ledger as far as its parts were paid for",
    "kind": "behaviour",

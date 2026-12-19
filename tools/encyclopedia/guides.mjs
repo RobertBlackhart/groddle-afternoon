@@ -77,6 +77,7 @@ import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upg
 import { MAX_CASES_PER_HOME } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { commandsGuide } from './commands.mjs';
 import { homeCostsGuide, towerCostsGuide } from './cost-guides.mjs';
+import { craftyBotGuide } from './crafty-bot.mjs';
 import { FLOATING_CLASSES } from '../../public/js/item-floats-data.js?v=9e0726de';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -1398,6 +1399,8 @@ export const GUIDES = [
       { say: 'Groddle settles things onto whatever is under them when a room changes', ok: () => says('js/walk-surface.js', 'export function settleStackY(platforms, x, y, solid = isItemSolid) {', 'A floor line moved between releases') },
     ],
   },
+  // I569 (Austin 2026-12-19, Explainer dec-19-afternoon-check call 2): how to use the Crafty Bot (crafty-bot.mjs).
+  craftyBotGuide(),
   // #1547 (Austin 2026-12-18): the Tower's costs in one table, and the rest of a home's costs (cost-guides.mjs),
   // last so a page's own guides come before them in its "How do I…" links.
   towerCostsGuide(),

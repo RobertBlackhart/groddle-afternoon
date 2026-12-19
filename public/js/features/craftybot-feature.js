@@ -460,6 +460,49 @@ function isToolClass(cls) {
   return Boolean(TOOL_CATALOG[cls]) || getToolCondition(null, cls).tracked;
 }
 
+/**
+ * What the bot may use of a class in the pack: the pack's count less what a Drop already sent to the
+ * server takes out of it (drops-mp-feature packHeld), so a unit on its way to the ground is not also
+ * fetched for a job (#1566: the bot's own overflow goes down that way online).
+ */
+function packHave(engine, cls) {
+  const held = engine.query?.('packHeld', engine)?.[cls] || 0;
+  return Math.max(0, countItem(engine.inv, cls) - held);
+}
+
+/** Feet to where a dropped stack starts: players/inc_items.js 286 createItem at this.y - 29 (making.js GRINDER_DROP_RISE). */
+const OVERFLOW_RISE = 29;
+
+/**
+ * #1566: `n` of `cls` the pack holds but can't carry, set down at the player's feet; returns { count, shared }:
+ * how many went or were sent (0: they stay in the pack, with the magic rock, as before: nothing is lost).
+ *  - Online on a shared floor or street: the player's own Drop (drops-mp-feature sharedDrop, the realtime
+ *    server's ground_drop, the site's LedgerDrop), which takes them out of the pack only on the server's
+ *    settled answer, applied once; a refusal or no answer leaves them in the pack.
+ *  - Elsewhere (solo, a private place, a class the ledger does not carry): the player's own stack, the
+ *    pack and the ground saved in one go (droppedItemsChanged), as game.js dropPackItem's fallback.
+ * The player's Drop refuses elements (game.js packDropBlockReason, element_red.js canDrop); this is not
+ * the player's Drop but the bot's createItem, which put them on the location in Glitch.
+ */
+export function overflowToFeet(engine, cls, n) {
+  const p = engine?.player;
+  const want = Math.min(Math.max(0, Math.floor(Number(n) || 0)), countItem(engine?.inv || {}, cls));
+  if (!want || !p || !engine.streetTsid || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return { count: 0, shared: false };
+  const x = Math.round(p.x);
+  const y = Math.round(p.y - OVERFLOW_RISE);
+  // Sent to the server: its answer says so in Activity ("You dropped ..."), or why not.
+  if (engine.query?.('sharedDrop', { classTsid: cls, count: want, x, y, copy: null }, engine)) return { count: want, shared: true };
+  removeItem(engine.inv, cls, want);
+  const res = engine.dropWorldStack?.(cls, want, x, y, undefined, undefined, { merge: true });
+  if (!res?.ok) {
+    addItem(engine.inv, cls, want);
+    return { count: 0, shared: false };
+  }
+  engine.droppedItemsChanged?.();
+  engine.refreshPack?.();
+  return { count: want, shared: false };
+}
+
 function makeWorld(engine) {
   const where = bot.where;
   const inLocation = where !== 'pack';
@@ -469,6 +512,26 @@ function makeWorld(engine) {
   const usable = (cls, toolWear) => !isToolClass(cls) || toolUsable(engine, cls, toolWear);
   // A cabinet's tools carry their own wear (slot points), a shared stack's tool its own (r); the floor's and the pack's are the pack's tool state.
   const sharedToolCount = (r, toolWear) => (r.wear >= Math.max(1, Number(toolWear) || 0) ? r.count : 0);
+  /*
+   * #1566 (Austin 2026-12-19, Explainer dec-19-afternoon-check call 1, "Drop at feet, as Glitch"): what the
+   * bot hands into the pack goes in, and what the pack can't carry (bags-feature packRoom: an element past
+   * its pouch's 5,000, or no pouch) waits in `pending` for flush, which sets it down at the player's feet
+   * (overflowToFeet). Glitch: craftDropItems' container.createItem (npc_crafty_bot.js 1139) and Collect's
+   * createItemFromSource (1515) left what addItemStack could not take on the location at the player
+   * (players/inc_items.js 285-286, 545-556). Until now the magic rock held it and filled the pouch again
+   * after each make (js/pack-slots.js layoutPack).
+   */
+  const pending = {};
+  const toPack = (cls, n) => {
+    const k = Math.max(0, Math.floor(Number(n) || 0));
+    if (!k) return;
+    const room = engine.query?.('packRoom', cls, k, engine);
+    const over = Number.isFinite(room) ? Math.max(0, k - room) : 0;
+    addItem(engine.inv, cls, k);
+    // The pack is laid out again once flush has set the overflow down, so the magic rock never says it took it.
+    if (over > 0) pending[cls] = (pending[cls] || 0) + over;
+    else engine.refreshPack?.();
+  };
   const rowCount = (r, toolWear) => (r.machine ? r.count : r.id.startsWith('cab:') || r.ground || r.bag ? cabinetToolCount(r, toolWear) : r.shared && r.wear != null && isToolClass(r.cls) ? sharedToolCount(r, toolWear) : usable(r.cls, toolWear) ? r.count : 0);
   const world = {
     inLocation,
@@ -480,14 +543,14 @@ function makeWorld(engine) {
           continue;
         }
         if (inLocation) n += rows().filter((r) => r.cls === c).reduce((s, r) => s + rowCount(r, toolWear), 0);
-        else if (usable(c, toolWear)) n += countItem(engine.inv, c);
+        else if (usable(c, toolWear)) n += packHave(engine, c);
       }
       return n;
     },
     find(cls, { toolWear, full } = {}) {
       for (const c of String(cls).split('|')) {
         if (!inLocation) {
-          if (full > 0 ? fullCopies(engine, null, c, full) > 0 : usable(c, toolWear) && countItem(engine.inv, c) > 0) return { id: c, cls: c, x: bot.x };
+          if (full > 0 ? fullCopies(engine, null, c, full) > 0 : usable(c, toolWear) && packHave(engine, c) > 0) return { id: c, cls: c, x: bot.x };
           continue;
         }
         const list = rows().filter((r) => r.cls === c && r.count > 0 && (full > 0 ? fullCopies(engine, r, c, full) > 0 : rowCount(r, toolWear) > 0));
@@ -502,7 +565,7 @@ function makeWorld(engine) {
       n = Math.max(0, Math.floor(n));
       if (!n) return 0;
       if (!inLocation) {
-        const have = countItem(engine.inv, id);
+        const have = packHave(engine, id);
         const k = Math.min(have, n);
         if (k > 0) removeItem(engine.inv, id, k);
         if (k > 0) engine.refreshPack?.();
@@ -657,9 +720,9 @@ function makeWorld(engine) {
       }
     },
     drop(cls, n, x) {
+      // craftDropItems in the pack (npc_crafty_bot.js 1137-1140): into the pack, the rest at the feet (toPack).
       if (!inLocation) {
-        addItem(engine.inv, cls, n);
-        engine.refreshPack?.();
+        toPack(cls, n);
         return;
       }
       const state = ownGroundState(engine);
@@ -668,9 +731,9 @@ function makeWorld(engine) {
       state.streets[tsid].push({ id: `world-item-${state.nextId++}`, streetTsid: tsid, classTsid: cls, count: n, x: Math.round(x), y: engine.groundY || 620, droppedAt: Date.now() });
       dirty = dirty || 'ground';
     },
+    // Collect (distributeCraftedItems 1506-1520, createItemFromSource): the same rule.
     give(cls, n) {
-      addItem(engine.inv, cls, n);
-      engine.refreshPack?.();
+      toPack(cls, n);
     },
     imagination(n) {
       const k = Math.floor(n);
@@ -713,6 +776,18 @@ function makeWorld(engine) {
       engine.achievement?.(`craftybot_crafted:${cls}`, n);
     },
     flush() {
+      // #1566: what the pack could not carry goes down at the feet now, one pile a class (as #1515's grinder).
+      for (const [cls, n] of Object.entries(pending)) {
+        delete pending[cls];
+        const down = overflowToFeet(engine, cls, n);
+        if (down.count > 0 && !down.shared) {
+          const line = CRAFTYBOT_COPY.overflowFeet(down.count, itemName(cls, down.count));
+          engine.toast?.(line, 5000);
+          engine.pushActivity?.(line);
+        }
+        // Not set down (nowhere to): the magic rock holds it, and says so, as before.
+        engine.refreshPack?.();
+      }
       if (!dirty) return;
       if (dirty === 'sdb') {
         engine.save?.();
@@ -1175,7 +1250,9 @@ function pickUp(engine) {
       view.bot = null;
       view.target = null;
     }
-    onMoved(bot, makeWorld(engine));
+    const moved = makeWorld(engine);
+    onMoved(bot, moved);
+    moved.flush();
     engine.refreshPack?.();
     engine.pushActivity('You picked up the Crafty Bot.');
     lastSig = null;
@@ -1206,7 +1283,9 @@ function dropBot(engine, atX = null) {
     bot.floor = currentFloor(engine);
     bot.x = Math.round(x);
     bot.move = null;
-    onMoved(bot, makeWorld(engine));
+    const moved = makeWorld(engine);
+    onMoved(bot, moved);
+    moved.flush();
     engine.refreshPack?.();
     lastSig = null;
     if (view) {

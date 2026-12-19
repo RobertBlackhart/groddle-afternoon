@@ -111,6 +111,8 @@ export const CRAFTYBOT_COPY = Object.freeze({
   looksInPack: 'Looking in your pack',
   looksInHouseTip: 'It uses what is on the floor, in cabinets and in display boxes, not your pack.',
   looksInPackTip: 'It uses what is in your pack.',
+  // #1566 (ours, Austin 2026-12-19): Glitch put the overflow down without a word (inc_items.js createItem).
+  overflowFeet: (n, label) => `${n} ${label} didn't fit in your pack, so ${n === 1 ? 'it' : 'they'} went on the ground at your feet.`,
   tooltips: {
     install_crystal: 'Install a crystal to increase the queue size',
     kick: 'Am I standing there looking like a goof?',

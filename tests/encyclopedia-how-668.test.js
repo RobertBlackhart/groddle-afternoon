@@ -33,7 +33,7 @@ const info = (key) => (built(hrefOf(key, () => true)) ? {} : null);
 
 describe('#668 How do I… pages', () => {
   it('has twenty guides, each a page with its question, its answer and its parts, and an index of them all', () => {
-    assert.equal(GUIDES.length, 20); // + tower-costs and home-costs (#1547), + drop-in-mid-air (#1534), calendar (lane hints), get-a-treehouse (lane treehome1206), build-a-group-hall (lane hallux), chat-commands (lane cmds), get-a-home, street-projects, get-around, rook-attacks, quest-log, sell-buy-trade and furnish-and-decorate (lane encyguides)
+    assert.equal(GUIDES.length, 21); // + use-the-crafty-bot (I569), tower-costs and home-costs (#1547), + drop-in-mid-air (#1534), calendar (lane hints), get-a-treehouse (lane treehome1206), build-a-group-hall (lane hallux), chat-commands (lane cmds), get-a-home, street-projects, get-around, rook-attacks, quest-log, sell-buy-trade and furnish-and-decorate (lane encyguides)
     const all = read(`${HOW_PATH}index.html`);
     assert.match(all, /<h1>How do I…<\/h1>/);
     for (const g of GUIDES) {
@@ -173,6 +173,7 @@ describe('#668 How do I… search', () => {
       'learning-time': ['skill slow', 'learning takes long'],
       'find-things': ['find a resource', 'where animals'],
       'get-a-treehouse': ['treehouse', 'groddle gazette'],
+      'use-the-crafty-bot': ['crafty bot', 'crafting robot'],
       'build-a-group-hall': ['group hall', 'build a group hall'],
       'chat-commands': ['chat commands', 'slash commands'],
       'get-a-home': ['first house', 'apartments'],
