@@ -16,6 +16,12 @@
  *   with the Shovel (items/dirt_pile.js: Lumps of Earth; the skill package dig_dirt_pile at
  *   soil_appreciation_1 pays 2, js/resource-nodes.js).
  * - The "Do it all!" flag was the exit's box, as on the archived practice streets.
+ * - Tools once: playerEnterCallback calls reset() only on a first entry; coming back after
+ *   leaving resumes the event script (pc.newxp_step, set by playerExitCallback) on the same
+ *   street, so the Hoe and the Shovel a run took stay taken through Leave and Try again
+ *   (ctx.memory 'taken': row id -> count taken), as in ez-cookin.js (#1607). The street's own
+ *   state stays as it was too (patch_tended on the location; ctx.memory 'street': the Patch and
+ *   the dug Dirt Pile), so its Lumps of Earth come once.
  * Lost: the 'light' and sign events' decos (no location XML), so nothing lights up here; the
  * tools' spots (ours, near the start).
  *
@@ -51,6 +57,36 @@ export const HELLO = Object.freeze([
 export const TEND_FIRST = 'You must tend this Patch first';
 /** dig_dirt_pile soil_appreciation_1 bonus_amount (js/resource-nodes.js RESOURCE_SKILL_PACKAGES). */
 export const DIRT_PILE_EARTH = 2;
+/** The room's save rows: how many of each tool earlier runs took, and the Patch and the Dirt Pile. */
+export const TAKEN_KEY = 'taken';
+export const STREET_KEY = 'street';
+const PATCH_STATES = Object.freeze(['weedy', 'tended', 'dug']);
+
+/** What is left of a row after earlier runs (0: all taken). */
+export function leftOf(took, row) {
+  return Math.max(0, row.count - Math.max(0, Math.floor(Number(took?.[row.id]) || 0)));
+}
+
+/** The Patch and the Dirt Pile kept in the room's save row. */
+function keepStreet(ctx) {
+  const street = ctx.memory(STREET_KEY);
+  street.patch = ctx.data.patch;
+  street.dug = ctx.data.dug === true;
+  ctx.engine?.save?.();
+}
+
+/** A pick up: into the pack, and what it took kept in the room's save row. */
+function take(ctx, id) {
+  const pick = ctx.data.pickups?.[id];
+  if (!pick || pick.taken) return false;
+  const before = pick.row.count;
+  if (!takePickup(ctx, id)) return false;
+  const got = pick.taken ? before : before - pick.row.count;
+  const took = ctx.memory(TAKEN_KEY);
+  took[id] = (Math.floor(Number(took[id]) || 0)) + got;
+  ctx.engine?.save?.();
+  return true;
+}
 
 const finishBox = () => {
   const p = practiceScreen(SOIL_TSID, SOIL_FINISH_BOX.x, SOIL_FINISH_BOX.y);
@@ -79,6 +115,7 @@ function setPatchArt(ctx) {
 function tend(ctx) {
   if (ctx.data.patch !== 'weedy' || !ctx.count('hoe')) return false;
   ctx.data.patch = 'tended';
+  keepStreet(ctx);
   setPatchArt(ctx);
   ctx.sound('HOE', { volume: 0.6 });
   ctx.activity('You tended the Patch. Now it can be dug.');
@@ -88,6 +125,7 @@ function tend(ctx) {
 function digPatch(ctx) {
   if (ctx.data.patch !== 'tended' || !ctx.count('shovel')) return false;
   ctx.data.patch = 'dug';
+  keepStreet(ctx);
   setPatchArt(ctx);
   ctx.sound('SHOVEL', { volume: 0.6 });
   ctx.activity('You dug the Patch.');
@@ -98,6 +136,7 @@ function digPile(ctx) {
   if (ctx.data.dug || !ctx.count('shovel')) return false;
   ctx.data.dug = true;
   ctx.give('earth', DIRT_PILE_EARTH);
+  keepStreet(ctx);
   ctx.sound('SHOVEL', { volume: 0.6 });
   ctx.activity(`You dug the Dirt Pile and got ${DIRT_PILE_EARTH} Lumps of Earth.`);
   const spr = ctx.data.pileSpr;
@@ -126,18 +165,27 @@ export const room = {
 
   enter(ctx) {
     ctx.data.pickups = {};
-    ctx.data.patch = 'weedy';
-    ctx.data.dug = false;
+    const street = ctx.memory(STREET_KEY);
+    ctx.data.patch = PATCH_STATES.includes(street.patch) ? street.patch : 'weedy';
+    ctx.data.dug = street.dug === true;
     addFlamingo(ctx, SOIL_TSID, PRACTICE_FLAMINGO);
-    for (const tool of SOIL_TOOLS) addPickup(ctx, SOIL_TSID, tool, { scale: 0.62 });
+    const took = ctx.memory(TAKEN_KEY);
+    for (const tool of SOIL_TOOLS) {
+      const left = leftOf(took, tool);
+      if (left > 0) addPickup(ctx, SOIL_TSID, left < tool.count ? { ...tool, count: left } : tool, { scale: 0.62 });
+      else ctx.data.pickups[tool.id] = { row: tool, target: null, spr: null, taken: true };
+    }
     const pp = practiceScreen(SOIL_TSID, SOIL_PATCH.x, SOIL_PATCH.y);
-    const patch = new ctx.PIXI.Sprite(textureFromUrl(patchArt('weedy')));
+    const patch = new ctx.PIXI.Sprite(textureFromUrl(patchArt(ctx.data.patch)));
     patch.anchor.set(0.5, 0.8);
     patch.scale.set(1.2);
     patch.x = pp.x;
     patch.y = pp.y;
     ctx.data.patchSpr = ctx.add(patch, 22);
     ctx.data.patchTarget = ctx.register({ classId: 'patch', label: 'Patch', subtitle: 'Weedy', sprite: ctx.data.patchSpr });
+    ctx.data.pileSpr = null;
+    ctx.data.pileTarget = null;
+    if (ctx.data.dug) return;
     const dp = practiceScreen(SOIL_TSID, SOIL_DIRT_PILE.x, SOIL_DIRT_PILE.y);
     ctx.data.pileSpr = ctx.add(ctx.kit.icon(ctx.PIXI, 'dirt_pile', dp.x, dp.y + 6, { scale: 1.1 }), 22);
     ctx.data.pileTarget = ctx.register({ classId: 'dirt_pile', label: 'Dirt Pile', subtitle: 'Dig it with a Shovel', sprite: ctx.data.pileSpr });
@@ -153,7 +201,7 @@ export const room = {
   },
 
   runVerb(ctx, target, verbId) {
-    if (target.practicePickup && verbId === 'pick_up') return takePickup(ctx, target.practicePickup);
+    if (target.practicePickup && verbId === 'pick_up') return take(ctx, target.practicePickup);
     if (target === ctx.data.patchTarget && verbId === 'tend') return tend(ctx);
     if (target === ctx.data.patchTarget && verbId === 'dig') return digPatch(ctx);
     if (target === ctx.data.pileTarget && verbId === 'dig') return digPile(ctx);
@@ -201,7 +249,7 @@ export const room = {
     ctx.step('hello', ctx.data.flamingoStep !== 'wait' && !ctx.dialogOpen());
     if (mode === 'hello') return 'hello';
     for (const tool of SOIL_TOOLS) {
-      takePickup(ctx, tool.id);
+      take(ctx, tool.id);
       ctx.step(`take:${tool.id}`, taken(ctx, tool.id));
     }
     if (mode === 'tools') return 'tools';
