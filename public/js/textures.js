@@ -533,7 +533,15 @@ export function imageFailureStats() {
  */
 export function imageFailureLine(max = 300) {
   const rows = imageFailureStats();
-  if (!rows.length) return '';
+  // #1553: pictures whose natural size changed after their load, after the failures.
+  const sized = [...sizeChanges].map(([path, r]) => `${path} ${r.from} then ${r.to}${r.count > 1 ? ` x${r.count}` : ''}`);
+  const sizeLine = sized.length ? `image size changed: ${sized.join(', ')}` : '';
+  if (!rows.length) return sizeLine.slice(0, max);
+  if (sizeLine) return [failedLine(rows, Math.max(60, max - sizeLine.length - 2)), sizeLine].join('; ').slice(0, max);
+  return failedLine(rows, max);
+}
+
+function failedLine(rows, max) {
   const parts = rows.map((r) => `${r.path} x${r.count}${r.loaded ? ' (loaded later)' : ''}`);
   let line = `images failed: ${parts.join(', ')}`;
   while (line.length > max && parts.length > 1) {
@@ -546,6 +554,46 @@ export function imageFailureLine(max = 300) {
 /** #662: forget the failure counts (tests). */
 export function resetImageFailures() {
   imageFailures.clear();
+  sizeChanges.clear();
+}
+
+/**
+ * #1553 (Femke, iPhone Safari: a Coconut Armchair drawn as the top-left half of its picture, at half
+ * its size, standing on its foot as if sunk in the floor, until a reload): a source is sized from its
+ * <img>'s natural size, and Pixi's WebGL 2 upload hands that size to texImage2D, which takes only the
+ * top-left corner of a picture larger than it. Her phone read 516@3x.webp (381 x 354) as half that,
+ * the size the style picker's 64 px tiles draw it at on a 3x screen (192 x 178), as she changed its
+ * style. An <img>'s natural size is read again a moment after the load and whenever its URL is asked
+ * for again (a room drawn again), and a source read short or long takes the true size in place: its
+ * sprites and GPU copy follow the resize. Each change is named in the bug report's image line.
+ * Austin 2026-12-19, Explainer dec-19-afternoon-check call 10.
+ */
+export const NATURAL_RECHECK_MS = 1000;
+
+/** #1553: natural sizes that changed after a load, by path: { from, to, count }. */
+const sizeChanges = new Map();
+
+/** #1553: true when the source took a new natural size. */
+function checkNaturalSize(source, state) {
+  // Only a state this module made (test doubles may answer every key), filled from an <img>.
+  const was = state && typeof state.attempts === 'number' ? state.natural : null;
+  if (!was || state.loaded !== true || source?.destroyed === true) return false;
+  const img = source.resource;
+  const w = Number(img?.naturalWidth) || 0;
+  const h = Number(img?.naturalHeight) || 0;
+  if (!(w > 0 && h > 0) || (w === was.w && h === was.h)) return false;
+  // Past the GPU's side limit the picture keeps its size (#583 sizes such a picture on load only).
+  if (fitTextureSide(w, h).k !== 1) return false;
+  state.natural = { w, h };
+  const path = failurePath(state.asked || state.url);
+  const row = sizeChanges.get(path) || { from: `${was.w}x${was.h}`, to: '', count: 0 };
+  row.to = `${w}x${h}`;
+  row.count += 1;
+  sizeChanges.delete(path);
+  sizeChanges.set(path, row);
+  if (sizeChanges.size > MAX_FAILURE_PATHS) sizeChanges.delete(sizeChanges.keys().next().value);
+  if (!source.resize(w / state.resolution, h / state.resolution, state.resolution)) source.update();
+  return true;
 }
 
 function createSource(url, opts) {
@@ -678,6 +726,12 @@ function startLoad(source, state) {
     const h = (decoded.naturalHeight || decoded.height) / resolution;
     const res = image === decoded ? resolution : resolution * ((image.width || 1) / (decoded.naturalWidth || decoded.width || 1));
     if (!source.resize(w, h, res)) source.update();
+    // #1553: the <img>'s natural size as read now, read again later (checkNaturalSize).
+    state.natural = image === decoded && decoded.naturalWidth > 0 ? { w: decoded.naturalWidth, h: decoded.naturalHeight } : null;
+    if (state.natural) {
+      const t = setTimeout(() => checkNaturalSize(source, state), NATURAL_RECHECK_MS);
+      t?.unref?.();
+    }
     state.loaded = true;
     if (state.attempts > 1) noteImageRecovered(state);
     // #1045: a street's art goes to the GPU now, a few MB a frame, not all in its first frame.
@@ -846,6 +900,8 @@ function cachedSource(url, opts) {
     // G663: asked for by name without lazy (a module that wants it now): it loads.
     if (!opts.lazy && source[LOAD]?.lazy) wakeLazy(source);
     retryIfDue(source);
+    // #1553: asked for again (a room drawn again): its natural size read again.
+    checkNaturalSize(source, source[LOAD]);
   }
   noteAsked(source);
   return source;
@@ -861,6 +917,7 @@ function cachedWhole(url, opts) {
     textures.set(key, texture);
   } else {
     retryIfDue(texture.source);
+    checkNaturalSize(texture.source, texture.source[LOAD]);
     noteAsked(texture.source);
   }
   return texture;
