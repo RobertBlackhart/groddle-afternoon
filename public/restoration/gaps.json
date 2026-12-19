@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.113.0",
+  "release": "v0.115.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -42,7 +42,7 @@
     "fixing": 12,
     "known": 30,
     "unreleased": 0,
-    "fixed": 1198,
+    "fixed": 1223,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -2089,6 +2089,13 @@
           "version": "v0.108.0"
         },
         {
+          "id": "F738",
+          "text": "Binding a Book could move another Book between bags.",
+          "report": 1530,
+          "state": "fixed",
+          "version": "v0.115.0"
+        },
+        {
           "id": "G174",
           "text": "A few dozen items in the encyclopedia have no icon, because their art was never archived.",
           "state": "lost"
@@ -3331,6 +3338,20 @@
           "version": "v0.112.0"
         },
         {
+          "id": "F726",
+          "text": "Quarter mailboxes stood over the neighbour's lot or floated above rolling blocks.",
+          "report": 1554,
+          "state": "fixed",
+          "version": "v0.115.0"
+        },
+        {
+          "id": "F735",
+          "text": "A bed already in use took a second sleeper, and lying players drew over anyone standing in front.",
+          "report": 1542,
+          "state": "fixed",
+          "version": "v0.115.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -3981,6 +4002,12 @@
           "report": 1344,
           "state": "fixed",
           "version": "v0.111.0"
+        },
+        {
+          "id": "F730",
+          "text": "A piggy could freeze after its menu cut a sniff or look short.",
+          "state": "fixed",
+          "version": "v0.115.0"
         }
       ]
     },
@@ -5420,6 +5447,13 @@
           "report": 1214,
           "state": "fixed",
           "version": "v0.107.0"
+        },
+        {
+          "id": "F737",
+          "text": "Volcano Villa's lava pit let you stand in it.",
+          "report": 1204,
+          "state": "fixed",
+          "version": "v0.115.0"
         }
       ]
     },
@@ -5450,6 +5484,19 @@
           "report": 296,
           "state": "fixed",
           "version": "v0.37.0"
+        },
+        {
+          "id": "F725",
+          "text": "Only a few Tower tops could be stood on.",
+          "state": "fixed",
+          "version": "v0.115.0"
+        },
+        {
+          "id": "F727",
+          "text": "The Tower elevator's floors window was slow to open, sat away from the column and did not take the arrow keys and Enter.",
+          "report": 1544,
+          "state": "fixed",
+          "version": "v0.115.0"
         }
       ]
     },
@@ -5486,6 +5533,13 @@
           "text": "The Ancestral Lands could send you past a closed road when the roads loaded slowly.",
           "state": "fixed",
           "version": "v0.55.0"
+        },
+        {
+          "id": "F736",
+          "text": "Follow stopped at your home street's edge, and the Map could not teleport you back to the street you came home from.",
+          "report": 1537,
+          "state": "fixed",
+          "version": "v0.115.0"
         }
       ]
     },
@@ -5907,6 +5961,20 @@
           "text": "Water all was hard to reach on treehouse yard gardens and other beds drawn without a rim.",
           "state": "fixed",
           "version": "v0.107.0"
+        },
+        {
+          "id": "F728",
+          "text": "The Mystery Seed's menu could repeat a tend if Enter was pressed twice.",
+          "report": 1549,
+          "state": "fixed",
+          "version": "v0.115.0"
+        },
+        {
+          "id": "F733",
+          "text": "Fireflies took the action prompt from the resource you walked up to.",
+          "report": 1535,
+          "state": "fixed",
+          "version": "v0.115.0"
         }
       ]
     },
@@ -6126,6 +6194,13 @@
           "text": "A Hoe never said when aggressive hoeing was on, or what a cleared plot would wear.",
           "state": "fixed",
           "version": "v0.49.0"
+        },
+        {
+          "id": "F732",
+          "text": "With Internal Sortitude, tools went into any bag before a toolbox.",
+          "report": 1527,
+          "state": "fixed",
+          "version": "v0.115.0"
         }
       ]
     },
@@ -6313,6 +6388,13 @@
           "report": 1406,
           "state": "fixed",
           "version": "v0.112.0"
+        },
+        {
+          "id": "F721",
+          "text": "With some of Brave's optional filters on, the Social drawer lost its title, tabs and fold arrow and could not be closed.",
+          "report": 1557,
+          "state": "fixed",
+          "version": "v0.115.0"
         }
       ]
     },
@@ -7456,6 +7538,19 @@
           "text": "A slow move to another street showed no Moving to line, as Glitch did after a second.",
           "state": "fixed",
           "version": "v0.106.0"
+        },
+        {
+          "id": "F720",
+          "text": "The level ring's tooltip popped up by itself after leaving a room.",
+          "report": 1560,
+          "state": "fixed",
+          "version": "v0.115.0"
+        },
+        {
+          "id": "F739",
+          "text": "The signpost's Edit button and the hall vote flag drew blank.",
+          "state": "fixed",
+          "version": "v0.115.0"
         }
       ]
     },
@@ -7480,6 +7575,26 @@
           "report": 1241,
           "state": "fixed",
           "version": "v0.107.0"
+        },
+        {
+          "id": "F715",
+          "text": "Hosting an event in a classic Party Space venue flashed you into the room and threw you out to Hechey Track.",
+          "state": "fixed",
+          "version": "v0.115.0"
+        },
+        {
+          "id": "F716",
+          "text": "An invite to an event that had already ended still offered Join, and a refused join left you in an empty room.",
+          "report": 1508,
+          "state": "fixed",
+          "version": "v0.115.0"
+        },
+        {
+          "id": "F717",
+          "text": "Events the server lost during a restart stayed listed as open and kept their slot.",
+          "report": 1508,
+          "state": "fixed",
+          "version": "v0.115.0"
         }
       ]
     },
@@ -7797,6 +7912,19 @@
           "report": 1400,
           "state": "fixed",
           "version": "v0.112.0"
+        },
+        {
+          "id": "F718",
+          "text": "With the Social drawer open, the sky could show through at a street's right end (a yellow patch on Sabudana Drama).",
+          "state": "fixed",
+          "version": "v0.115.0"
+        },
+        {
+          "id": "F719",
+          "text": "With the Social drawer open, Hell Bar's right end showed the bare street colour past the bar.",
+          "report": 1565,
+          "state": "fixed",
+          "version": "v0.115.0"
         }
       ]
     },
@@ -7906,6 +8034,27 @@
           "report": 1017,
           "state": "fixed",
           "version": "v0.95.0"
+        },
+        {
+          "id": "F722",
+          "text": "A Library or Hall Room piece dragged toward a door looked placed in one spot, saved in another and jumped back on reload.",
+          "report": 1559,
+          "state": "fixed",
+          "version": "v0.115.0"
+        },
+        {
+          "id": "F723",
+          "text": "Hall Decorate had no button to move a piece toward the wall or toward you, Forward and Back only changed which piece drew on top, and the window covered the room.",
+          "report": 1564,
+          "state": "fixed",
+          "version": "v0.115.0"
+        },
+        {
+          "id": "F734",
+          "text": "A piece lost its previewed style while being dragged in Decorate.",
+          "report": 1531,
+          "state": "fixed",
+          "version": "v0.115.0"
         }
       ]
     },
@@ -7985,6 +8134,13 @@
           "text": "Classic 2011 house cabinet styles rendered from 1x art instead of crisp 3x vectors.",
           "state": "fixed",
           "version": "v0.112.0"
+        },
+        {
+          "id": "F731",
+          "text": "Things set on a front table drew behind it, ladders grabbed too far away, and shrines took favor that would be wasted without warning.",
+          "report": 1546,
+          "state": "fixed",
+          "version": "v0.115.0"
         }
       ]
     },
@@ -8233,6 +8389,13 @@
           "report": 1273,
           "state": "fixed",
           "version": "v0.108.0"
+        },
+        {
+          "id": "F729",
+          "text": "The group vault's Change style picker opened off screen.",
+          "report": 1550,
+          "state": "fixed",
+          "version": "v0.115.0"
         }
       ]
     },
@@ -8424,6 +8587,13 @@
           "text": "The Tracy Turnblad hair's front lock draws as a grey panel over the face.",
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F724",
+          "text": "A top and trousers could not be worn under a dress, as they could in Glitch.",
+          "report": 1562,
+          "state": "fixed",
+          "version": "v0.115.0"
         }
       ]
     }

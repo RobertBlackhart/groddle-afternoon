@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.115.0",
+      "date": "2026-12-18",
+      "lines": [
+        "The Encyclopedia has Wardrobe and Vanity: every outfit and face, with a picture of each colour.",
+        "Towers: 15 of 29 tops can be stood on, the elevator rides on Enter, and the Encyclopedia lists floor costs.",
+        "Wear a top and trousers under a dress, sit or lie on beds, and Light Switches run a room's lamps.",
+        "Giant's Requests ask twice as much with a 25% share each, and Feats can show every contributor.",
+        "Hall Decorate moves pieces toward the wall or toward you, and Find lists your furniture."
+      ]
+    },
+    {
       "version": "v0.114.0",
       "date": "2026-12-18",
       "lines": [
@@ -202,17 +213,6 @@
       "lines": [
         "You can support Groddle Afternoon on the site with Stripe: once or monthly, and it gives nothing in the game.",
         "The home page picture viewer keeps a picture's caption on screen, upright shots included."
-      ]
-    },
-    {
-      "version": "v0.97.0",
-      "date": "2026-12-07",
-      "lines": [
-        "Own a treehouse: find the day's Groddle Gazette, then buy a lot on Doon Way Treehouses as a third home.",
-        "Animals let out on a Quarter lot are seen by all on the block, and spacetime portal doors are shared again.",
-        "Buy as many House Radios as you like and try Play where I am. Paradise courses can be left at any time.",
-        "Stafli Joli and Sliding Skimmers are slippery with ice. Rewards and sales arrive safely after a reload.",
-        "Smoother on slower computers, a Lite graphics option, and 1,363 streets now carry on past their end."
       ]
     }
   ]
