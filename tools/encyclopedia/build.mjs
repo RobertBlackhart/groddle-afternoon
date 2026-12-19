@@ -1262,7 +1262,7 @@ function homePage(bySection, items, info, nameOf, stations = 0, regions = 0, fur
 
 /* -- Write / check ------------------------------------------ */
 
-const STATIC = new Set(['encyclopedia.js', 'search-core.js', 'street-live.js', 'sections.css', 'streets.css', 'map.js', 'map.css', 'planner.js', 'planner-core.js', 'planner.css']);
+const STATIC = new Set(['encyclopedia.js', 'search-core.js', 'street-live.js', 'sections.css', 'streets.css', 'map.js', 'map.css', 'planner.js', 'planner-core.js', 'planner.css', 'costs.css']);
 /** The Items section's folder: tools/catalog/build.mjs writes and checks it, so it is never a stray here. */
 const CATALOG = `${OUT}/items`;
 

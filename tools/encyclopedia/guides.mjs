@@ -76,6 +76,7 @@ import { CABINETS } from '../../public/js/home-storage.js?v=7e13b3c3';
 import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=db7c8776';
 import { MAX_CASES_PER_HOME } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { commandsGuide } from './commands.mjs';
+import { homeCostsGuide, towerCostsGuide } from './cost-guides.mjs';
 import { FLOATING_CLASSES } from '../../public/js/item-floats-data.js?v=9e0726de';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -408,6 +409,7 @@ export const GUIDES = [
       { h: 'Making the house wider', p: [
         'Expanding works on every floor at once, so each new wall segment takes one [[item:wall_segment]] per floor. On two floors it also takes an [[item:grade_aa_earth_block]]; on three floors, 3 of them. Every fourth segment on more than one floor also takes [[item:girder|Girders]].',
         'Un-expanding gives back what that wall segment cost, its share of the upper floors too. A floor built when floors cost 100 Planks gives back its share of those Planks.',
+        'Every widening and every floor, by how wide your house is, is in the tables on [[how:home-costs]].',
       ] },
     ],
     covers: () => ['item:furniture_door'],
@@ -602,6 +604,7 @@ export const GUIDES = [
         'What its cabinets, display boxes and floor held is packed into a [[item:bag_moving_box]] in your house.',
         'Changed your mind? Buy it back within a Groddle day (four real hours) and it is put back as it was.',
         'In Glitch a player held one home of any kind; Groddle lets you hold one of each.',
+        'Every price in one place: see [[how:home-costs]] and [[how:tower-costs]].',
       ] },
     ],
     covers: () => [`item:${HOME_TICKET_CLASS}`, 'item:homestreet_ticket_dispenser', 'item:bag_moving_box', `quests:${BUILD_A_TOWER.id}`, 'item:furniture_tower_chassis',
@@ -1254,6 +1257,7 @@ export const GUIDES = [
         "Only members go into the hall, unless the group's administrator or an officer holds an open house for an hour.",
         'If the clock runs out, everyone who helped is told.',
         'The claim window lists the skills the tool work needs and marks the ones nobody online in your group has.',
+        'What every lot\'s phases and the hall\'s upgrades ask for, in tables: see [[how:home-costs]].',
       ] },
       { h: `The ${words[hallsCount]} lots`, list: hallJobs().map(hallLotLine) },
     ],
@@ -1393,6 +1397,10 @@ export const GUIDES = [
       { say: 'Groddle settles things onto whatever is under them when a room changes', ok: () => says('js/walk-surface.js', 'export function settleStackY(platforms, x, y, solid = isItemSolid) {', 'A floor line moved between releases') },
     ],
   },
+  // #1547 (Austin 2026-12-18): the Tower's costs in one table, and the rest of a home's costs (cost-guides.mjs),
+  // last so a page's own guides come before them in its "How do I…" links.
+  towerCostsGuide(),
+  homeCostsGuide(),
 ];
 
 const near = (a, b) => Math.abs(a - b) < 1e-9;

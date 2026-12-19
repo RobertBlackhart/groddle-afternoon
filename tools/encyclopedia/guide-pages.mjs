@@ -17,6 +17,8 @@ function partHtml(part, ctx) {
     ...(part.p || []).map((t) => `<p>${line(t)}</p>`),
     part.steps ? `<ol class="how-steps">${part.steps.map((t) => `<li>${line(t)}</li>`).join('')}</ol>` : '',
     part.list ? `<ul class="how-list">${part.list.map((t) => `<li>${line(t)}</li>`).join('')}</ul>` : '',
+    // #1547: a table of costs drawn from the game's data (cost-guides.mjs), its numbers outside the guide's text.
+    part.table ? part.table.html(ctx) : '',
   ].filter(Boolean).join('\n        ');
 }
 
@@ -38,7 +40,7 @@ function needHtml(g, ctx, P) {
 /** The pages a guide links, in the order it first names them: entries as tiles, lists and pages as chips. */
 function pagesUsed(g, ctx, P, p) {
   const seen = new Set();
-  const keys = guideTexts(g).flatMap((t) => linksIn(t)).filter(({ key }) => !seen.has(key) && seen.add(key));
+  const keys = [...guideTexts(g), ...g.parts.flatMap((part) => part.table?.uses || [])].flatMap((t) => linksIn(t)).filter(({ key }) => !seen.has(key) && seen.add(key));
   const entryKinds = (key) => !/^(?:list|search|page|how):/.test(key);
   const tiles = keys.filter(({ key }) => entryKinds(key)).map(({ key }) => P.tile(key));
   const chips = keys.filter(({ key }) => /^(?:list|page):/.test(key)).map(({ key, words }) => {
@@ -64,7 +66,7 @@ export function guidePages(ctx) {
     <section class="band${n % 2 ? ' band-alt' : ''} how-part" aria-labelledby="how-${n + 1}">
       <div class="wrap">
         <h2 id="how-${n + 1}">${esc(part.h)}</h2>
-        ${partHtml(part, { ...ctx, p })}
+        ${partHtml(part, { ...ctx, p, P })}
       </div>
     </section>`).join('');
     const used = pagesUsed(g, ctx, P, p);
@@ -101,7 +103,7 @@ export function guidePages(ctx) {
     </nav>
   </main>
 `;
-    out.push([g.slug, { title: `${g.question} · Groddle Encyclopedia`, description: guidePlain(g.answer, ctx), body }]);
+    out.push([g.slug, { title: `${g.question} · Groddle Encyclopedia`, description: guidePlain(g.answer, ctx), body, ...(g.css ? { css: g.css } : {}) }]);
   });
   return out;
 }

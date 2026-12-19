@@ -1,0 +1,46 @@
+/*
+ * #1547: the cost tables of the "How do I…" cost guides (tools/encyclopedia/cost-guides.mjs), on
+ * changelog.css's note-table, from the site's tokens so light and dark both work.
+ */
+.cost-wrap { margin-top: 14px; }
+.how-part .cost-wrap + p { margin-top: 14px; }
+.cost-table th[scope="row"] { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--fg); font-weight: 700; min-width: 9em; }
+.cost-table th[scope="row"] a, .cost-table td a { color: var(--moss); font-weight: 700; }
+.cost-table th, .cost-table td { padding: 10px 10px; }
+.cost-table th:first-child, .cost-table td:first-child { padding-left: 14px; }
+.cost-table th:last-child, .cost-table td:last-child { padding-right: 14px; }
+.cost-table thead th { vertical-align: bottom; white-space: normal; }
+.cost-table thead th a { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--fg); text-decoration: none; }
+.cost-table thead th a:hover { color: var(--moss); text-decoration: underline; }
+.cost-table thead th.num-col { text-align: right; white-space: normal; }
+.cost-ic { display: block; width: 28px; height: 28px; object-fit: contain; margin: 0 0 4px auto; }
+.cost-table td, .cost-table td a { font-size: 15px; line-height: 1.45; }
+.cost-table tbody tr:nth-child(even) > * { background: color-mix(in srgb, var(--fg) 3%, transparent); }
+.cost-table tfoot th, .cost-table tfoot td { border-top: 2px solid var(--border); font-weight: 700; }
+.cost-table tfoot th { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--fg); }
+.cost-sub, .cost-sum { display: block; color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.35; }
+.cost-table td .cost-sub a { font-size: 13px; }
+.cost-sum { white-space: nowrap; font-size: 12px; }
+.cost-line { display: block; white-space: nowrap; }
+.cost-line + .cost-line { margin-top: 2px; }
+.cost-table a.cost-plan { text-decoration: underline dotted; text-underline-offset: 3px; }
+.cost-table a.cost-plan-sum { font-weight: 400; color: var(--muted); }
+.cost-table a.cost-plan:hover { text-decoration-style: solid; }
+.cost-plans { display: block; margin-top: 4px; }
+.cost-plans .cost-plan-all { display: inline-block; margin: 0 10px 2px 0; }
+.cost-plan-all { font-size: 13px; white-space: nowrap; }
+.cost-plan-all::after { content: " \2192"; }
+.cost-work { font-size: 14px; }
+.cost-work a { font-size: 14px; }
+.cost-table tr.cost-here > * { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.cost-table tr:target > * { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+/* The Tower's table is wide: its project column stays in view while it scrolls sideways. */
+.cost-tower th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+.cost-tower tbody tr:nth-child(even) > th[scope="row"] { background: color-mix(in srgb, var(--fg) 3%, var(--surface)); }
+.cost-tower tr:target > th[scope="row"] { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+@media (max-width: 560px) {
+  .cost-table th, .cost-table td { padding: 8px 8px; }
+  .cost-table th[scope="row"] { min-width: 7em; }
+}
+/* A line's hidden comma (.ency-sep, for readers) and the space after it take no room at its start. */
+.cost-sub > .ency-sep:first-child, .cost-sum > .ency-sep:first-child, .cost-plans > .ency-sep:first-child, .cost-line > .ency-sep:first-child { margin-right: calc(-1px - 0.27em); }

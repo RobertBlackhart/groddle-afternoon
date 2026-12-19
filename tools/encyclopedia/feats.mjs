@@ -407,13 +407,15 @@ function homeProjectPage(e, P, { info, kit }) {
     `<div class="cat-desc">${paras(tsHtml(projectText(def.desc), () => null))}</div>`,
     def.completion ? sub('When it is done', `<div class="ency-talk">${paras(tsHtml(projectText(def.completion), () => null))}</div>`) : '',
   ].filter(Boolean).join('\n        ');
+  // #1547: every Tower project in one table, with the running totals and the planner (cost-guides.mjs).
+  const towerAll = kind === 'tower' ? `\n        <p class="ency-lead-small ency-plan-link"><a href="${kit.p}encyclopedia/how/tower-costs/#${esc(e.id)}">Tower costs</a>: the Tower and every floor in one table, with the totals so far and What do I need? for each.</p>` : '';
   const remake = kind === 'restore'
     ? 'In the remake, solo and online, at the original amounts: in your yard, your back yard, a treehouse yard or an apartment balcony.'
     : `In the remake, solo and online, at the original amounts.${floor ? ' Online, the items go back to whoever gave them if you call the floor off.' : ''}`;
   return `${entryHead(e, P, { subline: esc(kind === 'restore' ? 'Restore project · your yard' : 'Tower project · your home street') })}
   <main>
 ${band('when-h', 'When it is offered', when)}
-${band('needs-h', 'What it needs', `<ol class="ency-steps">${steps.join('\n          ')}</ol>`, { lead: 'The original amounts. Work is done with any tool from its list, one go at a time; some steps open only once the steps before them are done.', alt: true })}
+${band('needs-h', 'What it needs', `<ol class="ency-steps">${steps.join('\n          ')}</ol>${towerAll}`, { lead: 'The original amounts. Work is done with any tool from its list, one go at a time; some steps open only once the steps before them are done.', alt: true })}
 ${band('words-h', 'In Tiny Speck’s words', `${words}\n        <p class="cat-source">From Tiny Speck’s game code.</p>`)}
 ${band('remake-h', 'In the remake', `<div class="cat-remake-body"><p class="cat-status-text">${esc(remake)}</p></div>`, { alt: true })}
   </main>`;
