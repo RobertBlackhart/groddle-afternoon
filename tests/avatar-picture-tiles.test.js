@@ -68,13 +68,23 @@ describe('paging', () => {
     assert.deepEqual(filterOptions(list, 'BAND').map((o) => o.name), ['eightiesBandana']);
     assert.deepEqual(filterOptions(list, 'none'), []);
   });
+
+  it('players find the Rookist dress by its skull and tail, and the dark nose as a cat nose (#1562)', () => {
+    const dresses = catalog.types.dress, noses = catalog.types.nose;
+    assert.equal(dresses.find((o) => o.name === 'rook_dress').label, 'Rookist dress');
+    for (const q of ['skull', 'tail', 'rookist']) assert.ok(filterOptions(dresses, q).some((o) => o.name === 'rook_dress'), q);
+    assert.ok(filterOptions(noses, 'cat').some((o) => o.name === 'nose_20101109E'));
+    // A colourway's blog name is a search word: "tangerine wellies" finds the rain boots.
+    assert.ok(filterOptions(catalog.types.shoes, 'tangerine wellies').some((o) => o.name === 'rain_boots'));
+  });
 });
 
 describe('what a tile wears', () => {
-  it('pickPart keeps the old chips\' rules: a dress replaces top and trousers, a skirt the trousers', () => {
-    assert.deepEqual(pickPart({ outfit: { shirt: 'a', pants: 'b' }, variant: { dress: 2 } }, 'dress', 'd').outfit, { shirt: 'none', pants: 'none', skirt: 'none', dress: 'd' });
+  it('pickPart: a top and trousers stay on under a dress (Glitch, #1562); a skirt replaces trousers and a dress', () => {
+    assert.deepEqual(pickPart({ outfit: { shirt: 'a', pants: 'b', skirt: 's' }, variant: { dress: 2 } }, 'dress', 'd').outfit, { shirt: 'a', pants: 'b', skirt: 'none', dress: 'd' });
+    assert.deepEqual(pickPart({ outfit: { dress: 'd' } }, 'shirt', 'long_sleeve_v_neck').outfit, { dress: 'd', shirt: 'long_sleeve_v_neck' });
     assert.deepEqual(pickPart({ outfit: { pants: 'b', dress: 'd' } }, 'skirt', 's').outfit, { pants: 'none', dress: 'none', skirt: 's' });
-    assert.deepEqual(pickPart({ outfit: { dress: 'd', skirt: 's' } }, 'pants', 'p').outfit, { dress: 'none', skirt: 'none', pants: 'p' });
+    assert.deepEqual(pickPart({ outfit: { dress: 'd', skirt: 's' } }, 'pants', 'p').outfit, { dress: 'd', skirt: 'none', pants: 'p' });
     const v = pickPart({ outfit: { hat: 'cap' }, variant: { hat: 3 }, tint: { hat: 'ff0000' } }, 'hat', 'none');
     assert.equal(v.outfit.hat, 'none');
     assert.equal(v.variant.hat, undefined);

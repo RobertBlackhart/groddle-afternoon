@@ -51,8 +51,10 @@ export const TILE_MIN_SPAN = Object.freeze({ eyes: 30, mouth: 30, nose: 28, ears
 
 /**
  * Wear `name` as the look's `type`, dropping what it cannot be worn with
- * (a dress replaces top and trousers; a skirt replaces trousers; AvatarSwf:
- * skirt excludes dress). A new article starts in its first colourway.
+ * (a skirt replaces trousers; AvatarSwf: skirt excludes dress). A top and
+ * trousers stay on under a dress, as in Glitch (AvatarSwf adds pants, shirt,
+ * then the dress; inc_avatar.js saves each slot on its own; #1562).
+ * A new article starts in its first colourway.
  * Mutates and returns `v` (saved vector fields).
  */
 export function pickPart(v, type, name) {
@@ -60,9 +62,8 @@ export function pickPart(v, type, name) {
   v.outfit[type] = name;
   if (v.variant) delete v.variant[type];
   if (v.tint) delete v.tint[type];
-  if (type === 'dress' && name !== 'none') { v.outfit.skirt = 'none'; v.outfit.pants = 'none'; v.outfit.shirt = 'none'; }
+  if (type === 'dress' && name !== 'none') v.outfit.skirt = 'none';
   if (type === 'skirt' && name !== 'none') { v.outfit.pants = 'none'; v.outfit.dress = 'none'; }
-  if ((type === 'shirt' || type === 'pants') && name !== 'none') v.outfit.dress = 'none';
   if (type === 'pants' && name !== 'none') v.outfit.skirt = 'none';
   return v;
 }
@@ -111,8 +112,27 @@ export const SEARCH_ALIASES = Object.freeze({
   snow_boots: Object.freeze(['winter', 'glitchmas', 'christmas']),
   pumpkin_mask: Object.freeze(['halloween', 'zilloween', 'jack o lantern']),
   evil: Object.freeze(['halloween', 'zilloween', 'demon', 'horns']),
-  dotd_mask: Object.freeze(['halloween', 'zilloween', 'skull']),
-  mexican_dead_hat: Object.freeze(['halloween', 'zilloween', 'skull']),
+  dotd_mask: Object.freeze(['halloween', 'zilloween', 'skull', 'sunflower day of the dead mask', 'santa muerte mask']),
+  mexican_dead_hat: Object.freeze(['halloween', 'zilloween', 'skull', 'day of the dead sombrero', 'sombrero']),
+  // Tiny Speck's blog names for single colourways (#1562; labels.mjs takes the names that cover a whole article).
+  top_fur_boots: Object.freeze(['biscuit fuzz boots', 'chestnut snow boots']),
+  rain_boots: Object.freeze(['wellies', 'tangerine wellies', 'yellow wellies']),
+  revolution_military_shirt: Object.freeze(['green revolution shirt']),
+  chinese_dress: Object.freeze(['shanghai sunshine dress']),
+  tree_print_summer_dress: Object.freeze(['feijoa green summer dress']),
+  plaid_coat: Object.freeze(['mocha pea coat', 'pea coat']),
+  fez_hat: Object.freeze(['tarboosh']),
+  Shirt_and_Tie: Object.freeze(['black shirt and white tie']),
+  dead_mask_asia: Object.freeze(['screaming skull mask', 'skull']),
+  lucha_libre: Object.freeze(['irish fly']),
+  three_layer_skirt: Object.freeze(['singing revolution']),
+  sunray_top: Object.freeze(['rebuild nippon shirt']),
+  native_top: Object.freeze(['nuxalk top', 'tsimshian top']),
+  native_pants: Object.freeze(['nuxalk', 'tsimshian']),
+  lady_cake_dress: Object.freeze(['chocolate punch-out dress']),
+  // What players remember them by (#1562): the skull buckle and tail are drawn by the dress art.
+  rook_dress: Object.freeze(['skull', 'tail', 'rook', 'navy', 'tattered']),
+  nose_20101109E: Object.freeze(['cat nose', 'animal nose', 'small dark nose']),
 });
 
 /** Options matching a search (label, article name, or alias), None kept only with no search. */
