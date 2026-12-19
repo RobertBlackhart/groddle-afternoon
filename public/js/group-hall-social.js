@@ -37,10 +37,10 @@ import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=22ed39
 import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=bd836a40';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=69600f67';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=b729949d';
-import { libraryRowClearX } from './group-hall-library.js?v=1826aa1e';
+import { hallSavedStorage, libraryRowClearX } from './group-hall-library.js?v=3d2fe01f';
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
-import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=44271b13';
-import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=db7c8776';
+import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=184b0f79';
+import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=abc74120';
 import { footOf } from './sprite-feet.js?v=190bdb28';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
 import { isTrophyDecor } from './home-trophies.js?v=5b611604';
@@ -84,13 +84,16 @@ export const HALL_ROOM_SEED = Object.freeze({ layout: 'house', wallSegments: 10,
  */
 export function hallRoomDecor(raw) {
   const { fresh, ...d } = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const saved = Array.isArray(d.placed) && !fresh;
   const out = { ...HALL_ROOM_SEED, storage: { ...HALL_ROOM_SEED.storage }, ...d, layout: 'house', starterKit: true, place: 'hall' };
+  // #1559: a saved room keeps its own storage (even empty); the seed's kit is a never-saved room's only.
+  if (saved) out.storage = hallSavedStorage(d, HALL_FURNITURE_KIT);
   // hallux: a room nobody has decorated yet (no placed list, or the site's fresh: true, HallSocial.php
   // decorOf) stands its six pieces out, not in storage (the store keeps them all).
   // Lane hallobby: a piece placed before the room had its three doors stands beside them, for everyone
   // alike, in the room as it is drawn (normalized: a decor from before the 150 px wall segments is spread
   // onto today's floor first, home-decor.js fitPlacements, so the doors are measured where it will stand).
-  const room = Array.isArray(d.placed) && !fresh ? createHomeDecorState(out) : hallRoomStarter(out);
+  const room = saved ? createHomeDecorState(out) : hallRoomStarter(out);
   hallClearOfDoors(room);
   // Lane hallfixtures: where the vault and the cabinet were moved to (hallFixtureSpots); the homes' state keeps no such key.
   const fixtures = cleanHallFixtures(d.fixtures);
@@ -141,6 +144,34 @@ export function hallRoomStarter(seed) {
   }
   return s;
 }
+
+/**
+ * PURE (#1559): the side ('left' or 'right') the hall's Decorate window stands on. `pref` is the side away
+ * from what is worked on (the piece last pressed, or the room's middle: #1564); `wins` the window's screen
+ * rect on each side ({ left, right }, each { left, top, right, bottom }); `keep` the screen rects to keep in
+ * sight: `piece` (the one last pressed), `pieces` (the room's others) and `avatar` (the player's), any null
+ * or empty when unknown. The pressed piece first, then the room's pieces (#1564: a press must reach them),
+ * then the player (the window had covered a player standing under it: decorWinFit shortens it instead
+ * when the other side would cover pieces); with a tie, `pref`.
+ */
+export function decorWinSide(pref, wins, { piece = null, pieces = [], avatar = null } = {}) {
+  const cost = (side) => (rectsMeet(wins?.[side], piece) ? 4 : 0) + ((pieces || []).some((r) => rectsMeet(wins?.[side], r)) ? 2 : 0) + (rectsMeet(wins?.[side], avatar) ? 1 : 0);
+  const want = pref === 'right' ? 'right' : 'left';
+  const other = want === 'right' ? 'left' : 'right';
+  return cost(other) < cost(want) ? other : want;
+}
+
+/**
+ * PURE (#1559): the most the Decorate window at `win` may be tall (px) to end above the player's head
+ * (`avatar`, 8 px clear), or null when it does not cover them or would be under `min` px tall (then it stays).
+ */
+export function decorWinFit(win, avatar, min = 160) {
+  if (!rectsMeet(win, avatar)) return null;
+  const h = Math.floor(avatar.top - 8 - win.top);
+  return h >= min ? h : null;
+}
+
+const rectsMeet = (a, b) => Boolean(a && b) && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 /** What the room's decor sends the site: the whole room, its store with it (the site checks nothing leaves the hall). */
 export function decorForSite(state) {

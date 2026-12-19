@@ -172,9 +172,11 @@ try {
 
     // == 2. The last member leaves: the hall has no members (its row), the realtime server told ==
     $social = $db->table(HallSocial::TABLE);
-    $decor = ['placed' => [['id' => 1, 'classTsid' => 'furniture_chair', 'x' => 300, 'y' => 500]], 'storage' => HallSocial::HALL_KIT + ['furniture_painting' => 1]];
+    // #1559: with phantom-kit copies (a second bench, three lecterns in all; a second globe and lamp in the Library): none is mailed.
+    $decor = ['placed' => [['id' => 1, 'classTsid' => 'furniture_chair', 'x' => 300, 'y' => 500], ['id' => 2, 'classTsid' => 'hall_furniture_bench', 'x' => 700, 'y' => 500]], 'storage' => ['hall_furniture_lectern' => 3] + HallSocial::HALL_KIT + ['furniture_painting' => 1]];
+    $libraryDecor = ['placed' => [['id' => 1, 'classTsid' => 'library_furniture_globe', 'x' => 600, 'y' => 620], ['id' => 2, 'classTsid' => 'library_furniture_lamp', 'x' => 900, 'y' => 620]], 'storage' => HallSocial::LIBRARY_KIT];
     // Open to everyone for the next hour: the open house ends with the group.
-    $db->execute("INSERT INTO {$social} (group_id, job_id, decor, rev, cabinet, open_until, updated_at) VALUES (?, '692', ?, 1, ?, ?, ?)", [$sun, json_encode($decor), json_encode([['classTsid' => 'apple', 'count' => 5], null, ['classTsid' => 'plum', 'count' => 2]]), $at($now + 3600), $at($now)]);
+    $db->execute("INSERT INTO {$social} (group_id, job_id, decor, library_decor, rev, cabinet, open_until, updated_at) VALUES (?, '692', ?, ?, 1, ?, ?, ?)", [$sun, json_encode($decor), json_encode($libraryDecor), json_encode([['classTsid' => 'apple', 'count' => 5], null, ['classTsid' => 'plum', 'count' => 2]]), $at($now + 3600), $at($now)]);
     for ($uid = 1; $uid <= HallSocial::BOXES; $uid++) {
         $db->execute('INSERT INTO ' . $db->table(HallSocial::BOXES_TABLE) . " (group_id, uid, class_tsid, stock, price, income, updated_at) VALUES (?, ?, '', 0, 0, 0, ?)", [$sun, $uid, $at($now)]);
     }

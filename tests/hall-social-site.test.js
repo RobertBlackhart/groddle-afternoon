@@ -235,6 +235,21 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.equal(r.decorBadStorage.code, 'groddle_hall_decor');
   });
 
+  it('#1559: a room with every kit piece out keeps its empty storage; a save adding kit pieces is refused', () => {
+    assert.deepEqual([r.kitAllOut.status, r.kitAllOut.body.status, r.kitAllOut.body.rev], [200, 'settled', 2]);
+    assert.deepEqual(r.kitAllOutView.decor.storage, [], 'the empty storage is kept (not read back as the starting kit)');
+    assert.equal(r.kitAllOutView.decor.fresh, undefined);
+    for (const k of ['kitInventStored', 'kitInventPlaced']) {
+      assert.deepEqual([r[k].status, r[k].body?.status, r[k].body?.why], [409, 'refused', 'kit'], k);
+      assert.equal(r[k].body.text, 'The hall already has that piece. Reopen the hall to see it as it is.');
+    }
+    // A room saved before rooms kept a storage gets the pieces it lacks once, never a second copy.
+    assert.deepEqual([r.kitLegacy.status, r.kitLegacy.body.status], [200, 'settled']);
+    assert.deepEqual([r.kitLegacyAgain.status, r.kitLegacyAgain.body?.why], [409, 'kit']);
+    assert.equal(r.kitView.rev, 3);
+    assert.deepEqual(r.kitAfter, r.kitBefore, 'nothing moved through anyone\'s ledger');
+  });
+
   it('the administrator or an officer opens the hall for an hour; Global hears it at most every three hours', () => {
     assert.equal(r.openMember.code, 'groddle_hall_open_role');
     assert.equal(r.openOfficer.body.announced, true);

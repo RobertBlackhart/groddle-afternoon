@@ -241,6 +241,22 @@ try {
     $out['libraryCalls'] = array_values(array_filter($calls(), static fn (array $c): bool => ($c['body']['kind'] ?? '') === 'decor' && ($c['body']['room'] ?? '') === 'library'));
     $out['libraryAfter'] = $view(BEA, $sun)['body'];
     $out['libraryDi'] = $view(DI, $sun)['body']['library'];
+    // == #1559: every kit piece out keeps an empty storage, and no save adds a kit piece (none is in a pack) ==
+    $libKit = ['armchair', 'card_catalog', 'globe', 'ladder', 'lamp', 'table'];
+    $libAll = array_map(static fn (string $k, int $i): array => ['id' => $i + 1, 'classTsid' => "library_furniture_{$k}", 'x' => 400 + 150 * $i, 'y' => 620], $libKit, array_keys($libKit));
+    $libStore = array_fill_keys(array_map(static fn (string $k): string => "library_furniture_{$k}", $libKit), 1);
+    $out['kitBefore'] = $peek();
+    $out['kitAllOut'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 1, 'room' => 'library', 'decor' => ['placed' => $libAll, 'floor' => 'library_room_floor', 'storage' => []]]);
+    $out['kitAllOutView'] = $view(BEA, $sun)['body']['library'];
+    $out['kitInventStored'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 2, 'room' => 'library', 'decor' => ['placed' => $libAll, 'floor' => 'library_room_floor', 'storage' => $libStore]]);
+    $out['kitInventPlaced'] = $decor(ADA, ['op' => $op('hd'), 'rev' => 2, 'room' => 'library', 'decor' => ['placed' => [...$libAll, ['id' => 7, 'classTsid' => 'library_furniture_globe', 'x' => 300, 'y' => 620]], 'floor' => 'library_room_floor']]);
+    // A room saved before rooms kept a storage (no storage key, only the table out): it gets the kit pieces it lacks, once.
+    $db->execute('UPDATE ' . $db->table(HallSocial::TABLE) . ' SET library_decor = ? WHERE group_id = ?', ['{"placed":[{"id":1,"classTsid":"library_furniture_table","x":750,"y":620}]}', $sun]);
+    $legacyStore = array_diff_key($libStore, ['library_furniture_table' => 1]);
+    $out['kitLegacy'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 2, 'room' => 'library', 'decor' => ['placed' => [$libTable], 'storage' => $legacyStore]]);
+    $out['kitLegacyAgain'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 3, 'room' => 'library', 'decor' => ['placed' => [$libTable], 'storage' => $libStore]]);
+    $out['kitAfter'] = $peek();
+    $out['kitView'] = $view(BEA, $sun)['body']['library'];
     // == Lane hallfixtures: where the vault and the cabinet stand, kept with the hall's decor ==
     $room = $out['viewAfterStorage'];
     $out['fixturesDi'] = $decor(DI, ['op' => $op('hd'), 'rev' => 5, 'decor' => $room + ['fixtures' => ['vault' => 900]]]);

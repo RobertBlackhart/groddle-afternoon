@@ -190,5 +190,7 @@ describe('hallrules: the site mails back once and frees a hall with no members (
     assert.equal(r.releasedSubject, "Your Group Hall's things");
     assert.deepEqual(r.releasedLeft, { social: 0, boxes: 0, pool: 0, bank: 0 });
     assert.ok(!Object.keys(r.releasedMail.items).some((c) => c.startsWith('hall_furniture_')));
+    // #1559: nor any copy of the kit the phantom-kit bug made (the fixture's hall holds 2 benches, 3 lecterns, 2 globes, 2 lamps).
+    assert.ok(!Object.keys(r.releasedMail.items).some((c) => c.startsWith('hall_furniture_') || c.startsWith('library_furniture_')), JSON.stringify(r.releasedMail.items));
   });
 });

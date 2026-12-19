@@ -44,9 +44,9 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=2f6c65d7';
-import { flipFurniture, furnitureDef, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=44271b13';
-import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=db7c8776';
-import { closeUpgradePicker, openUpgradePicker } from '../furniture-upgrade-picker.js?v=7f0802ab';
+import { flipFurniture, furnitureDef, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=184b0f79';
+import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=abc74120';
+import { closeUpgradePicker, openUpgradePicker } from '../furniture-upgrade-picker.js?v=a851e47d';
 import { textureFromUrl } from '../textures.js?v=25650351';
 import { anchorBottomCentre } from '../sprite-feet.js?v=190bdb28';
 import { pickFront } from '../pick.js?v=f901d1ee';
@@ -79,6 +79,8 @@ import {
   SHOP_BOXES,
   SHOP_BOX_CLASS,
   decorForSite,
+  decorWinFit,
+  decorWinSide,
   hallChoices,
   hallClearOfDoors,
   hallClearPiece,
@@ -111,23 +113,23 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=7dc87cb8';
+} from '../group-hall-social.js?v=0c7776d1';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=e0a811fc';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=27ae24ed';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=220bf8a2';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=d7e94a42';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=385bb007';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=a4bd50bc';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';
 import { platformsScreen } from '../street-model.js?v=dd61bc83';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=1826aa1e';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=3d2fe01f';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=9a19668b';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=49f05412';
-import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=138885da';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=e10ef32b';
+import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=4656c302';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=e7340e40';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=7be57021';
 import { isHomePlaceTsid } from '../homes.js?v=2b1db9f5';
-import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=e2f23da3';
+import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=64753264';
 import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=7ba370fa';
 import { createContextMenu } from '../ui/context-menu.js?v=fa5ba5ce';
 
@@ -1991,10 +1993,43 @@ function decorFocus(engine) {
   return { x: (Number(room?.width) || 1500) / 2, y: Number(room?.groundY) || Number(engine?.player?.y) || 0 };
 }
 
+/**
+ * #1559: the screen rects (CSS px) Decorate keeps clear of: the piece (or the vault or cabinet) last pressed,
+ * and the player's avatar (the window had covered a player standing under it). `toScreen` maps a room point.
+ */
+function decorKeepClear(engine, toScreen) {
+  const rectOf = (b) => {
+    if (!b || ![b.x, b.y, b.w, b.h].every(Number.isFinite)) return null;
+    const a = toScreen(b.x, b.y);
+    const z = toScreen(b.x + b.w, b.y + b.h);
+    return a && z ? { left: Math.min(a.x, z.x), top: Math.min(a.y, z.y), right: Math.max(a.x, z.x), bottom: Math.max(a.y, z.y) } : null;
+  };
+  const t = hallArrange?.target;
+  const fx = t != null ? fixtureOfTarget(t) : '';
+  let piece = null;
+  if (fx && room && !room.lib) piece = rectOf(hallFixtureBounds(fx, hallFixtureSpots(room.decor, room.width)[fx], room.groundY, room.decor));
+  else if (t != null) {
+    const row = placedItem(hallRoomNorm(), Number(t));
+    piece = row ? rectOf(hallPieceBounds(row)) : null;
+  }
+  const pieces = (hallRoomNorm()?.placed || []).filter((r) => r.slot !== 'ceiling' && r.slot !== 'rug').map((r) => rectOf(hallPieceBounds(r))).filter(Boolean);
+  const p = engine?.player;
+  const px = Number(p?.x);
+  const py = Number(p?.y);
+  // The avatar stands on (x, y), about 60 px wide and its own height tall (as meditation-feature.js avatarHeight).
+  const ph = Number(p?.height) > 40 ? Math.min(150, Number(p.height)) : 96;
+  const pw = Number(p?.width) > 10 ? Math.min(120, Number(p.width)) : 60;
+  const avatar = Number.isFinite(px) && Number.isFinite(py) ? rectOf({ x: px - pw / 2, y: py - ph, w: pw, h: ph }) : null;
+  return { piece, pieces, avatar };
+}
+
 function cssInset(name) {
   if (typeof getComputedStyle !== 'function' || typeof document === 'undefined') return 0;
   return Math.max(0, parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0);
 }
+
+/** #1559: the Decorate window's stylesheet max-height (px), read while no fit shortens it. */
+let decorFullMax = 0;
 
 function placeDecorWin(engine) {
   if (!decorWin || hallDrag) return;
@@ -2012,10 +2047,33 @@ function placeDecorWin(engine) {
   const span = Math.max(1, hi - lo);
   // A little give around the middle, so a piece standing there does not swing it from side to side.
   const sx = (Number(rect.left) || 0) + at.x * k - lo;
-  const right = decorWin.dataset.side === 'right' ? sx < span * 0.6 : sx < span * 0.4;
-  const side = right ? 'right' : 'left';
+  const pref = (decorWin.dataset.side === 'right' ? sx < span * 0.6 : sx < span * 0.4) ? 'right' : 'left';
   const w = decorWin.offsetWidth || 360;
-  const left = right ? `${Math.max(12, Math.round(hi - w - 16))}px` : lo > (Number(rect.left) || 0) + 1 ? `${Math.round(lo + 16)}px` : '';
+  const rightX = Math.max(12, Math.round(hi - w - 16));
+  const leftX = lo > (Number(rect.left) || 0) + 1 ? Math.round(lo + 16) : null;
+  // #1559: and off the player's avatar (the pieces kept in sight first): the other side, or shortened above their head.
+  let side = pref;
+  let maxH = '';
+  const box = decorWin.getBoundingClientRect?.();
+  if (Number.isFinite(Number(box?.top)) && Number(box?.height) > 0) {
+    const top = Number(box.top);
+    // Its height as the stylesheet lets it be (not as a past fit shortened it): the content, up to the CSS cap.
+    if (!decorWin.style.maxHeight) decorFullMax = (typeof getComputedStyle === 'function' && parseFloat(getComputedStyle(decorWin).maxHeight)) || Number(box.height);
+    const h = decorWin.style.maxHeight ? Math.min(Number(decorWin.scrollHeight) || Number(box.height), decorFullMax || Infinity) : Number(box.height);
+    const toScreen = (x, y) => {
+      const g = engine.entityLayer.toGlobal(new engine.PIXI.Point(x, y));
+      return g && Number.isFinite(g.x) && Number.isFinite(g.y) ? { x: (Number(rect.left) || 0) + g.x * k, y: (Number(rect.top) || 0) + g.y * k } : null;
+    };
+    const lx = leftX ?? 16; // the stylesheet's left: max(var(--sp-4), the safe area)
+    const wins = { left: { left: lx, top, right: lx + w, bottom: top + h }, right: { left: rightX, top, right: rightX + w, bottom: top + h } };
+    const keep = decorKeepClear(engine, toScreen);
+    side = decorWinSide(pref, wins, keep);
+    const fit = decorWinFit(wins[side], keep.avatar);
+    if (fit != null) maxH = `${fit}px`;
+  }
+  const right = side === 'right';
+  const left = right ? `${rightX}px` : leftX != null ? `${leftX}px` : '';
+  if (decorWin.style.maxHeight !== maxH) decorWin.style.maxHeight = maxH;
   if (decorWin.dataset.side === side && decorWin.style.left === left) return;
   decorWin.dataset.side = side;
   decorWin.style.left = left;

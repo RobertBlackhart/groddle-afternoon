@@ -21,7 +21,7 @@ import { HALL_STREET_JOBS } from './group-hall-street.js?v=22ed396c';
 import { floorYAt } from './group-hall-lot.js?v=69600f67';
 import { hallArt } from './group-hall-upgrades.js?v=39c307d6';
 import { LIBRARY_KIT } from './group-hall-furniture.js?v=b729949d';
-import { createHomeDecorState, furnitureSize, interiorWidth, placeFurniture, placementSpan, frontSink, restY } from './home-decor.js?v=44271b13';
+import { createHomeDecorState, furnitureSize, interiorWidth, placeFurniture, placementSpan, frontSink, restY } from './home-decor.js?v=184b0f79';
 import { skyLook } from './sky-clock.js?v=f3bea57b';
 
 /** The reading room's street id (the realtime server's group_hall_library.go hallLibPrefix). */
@@ -404,11 +404,33 @@ export function libraryStarterMoved(decor) {
   return moved;
 }
 
+/**
+ * PURE (#1559): a saved hall room's own storage (`d`: the decor as the site keeps it, `kit`: the room's
+ * starting kit). The starting kit is a never-saved room's only: a saved storage, even an empty one (the
+ * site sends {} or [] when every piece is out), is the room's. A room saved before rooms kept a storage
+ * (no storage key) gets the kit pieces it does not have standing, never a second copy (the site's
+ * HallSocial::kitOver allows the same).
+ */
+export function hallSavedStorage(d, kit) {
+  const s = d?.storage;
+  if (s && typeof s === 'object') return Array.isArray(s) ? {} : { ...s };
+  const out = {};
+  const placed = Array.isArray(d?.placed) ? d.placed : [];
+  for (const [cls, n] of Object.entries(kit || {})) {
+    const left = (Number(n) || 0) - placed.filter((r) => r?.classTsid === cls).length;
+    if (left > 0) out[cls] = left;
+  }
+  return out;
+}
+
 /** PURE: the reading room as the site keeps it (HallSocial view library.decor), or the seed set out. */
 export function libraryRoomDecor(raw) {
   const { fresh, ...d } = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const saved = Array.isArray(d.placed) && !fresh;
   const out = { ...LIBRARY_ROOM_SEED, storage: { ...LIBRARY_ROOM_SEED.storage }, ...d, layout: 'house', starterKit: true, place: 'library' };
-  const room = Array.isArray(d.placed) && !fresh ? createHomeDecorState(out) : libraryRoomStarter(out);
+  // #1559: a saved room keeps its own storage; the seed's kit is a never-saved room's only.
+  if (saved) out.storage = hallSavedStorage(d, LIBRARY_KIT);
+  const room = saved ? createHomeDecorState(out) : libraryRoomStarter(out);
   libraryStarterMoved(room);
   libraryClearOfDoor(room);
   return room;
