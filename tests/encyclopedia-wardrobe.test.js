@@ -60,8 +60,10 @@ describe('Wardrobe and Vanity: pages', () => {
       assert.equal(x.origin, want, `${x.type}/${x.name}`);
     }
     assert.match(text(pageOf('dress', 'rook_dress')), /Tiny Speck’s own name for it, from its blog/);
-    assert.match(text(pageOf('nose', 'nose_20101109E')), /Ours: Tiny Speck’s files name it only nose_20101109E/);
-    assert.match(text(pageOf('shoes', 'converse')), /Tiny Speck’s class name for it, converse/);
+    assert.match(text(pageOf('nose', 'nose_20101109E')), /Ours: Tiny Speck’s files give it only a code, so the remake wrote a short plain name/);
+    assert.match(text(pageOf('shoes', 'converse')), /From Tiny Speck’s game data: the name it gave the article, in plain words\./);
+    // No class id or art file on a page (tests/player-copy-dev-refs.test.js): the search finds it by them instead.
+    for (const [t, n] of [['dress', 'rook_dress'], ['coat', 'alph_lem_mab'], ['nose', 'nose_20101109E']]) assert.doesNotMatch(text(pageOf(t, n)), new RegExp(`\\b${n}\\b|\\.swf\\b`), `${t}/${n}`);
   });
 
   it("dates an article by Tiny Speck's earliest blog post that links one of its colourways", () => {

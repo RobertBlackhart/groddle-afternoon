@@ -44,6 +44,7 @@ export const NATIVE_SELECT_ALLOW = Object.freeze({
   'public/encyclopedia/recipes/index.html': 'An encyclopedia page (website): themed by items/combobox.js.',
   'public/encyclopedia/stores/index.html': 'An encyclopedia page (website): themed by items/combobox.js.',
   'public/encyclopedia/streets/index.html': 'An encyclopedia page (website): its region picker is themed by items/combobox.js.',
+  'public/encyclopedia/wardrobe/index.html': 'An encyclopedia page (website, encyclopedia-wardrobe): its Slot picker is themed by items/combobox.js (encyclopedia.js).',
   'public/encyclopedia/recipes/all/index.html': 'Every recipe, A to Z (website, encyplan): its filters are native selects styled by encyclopedia/planner.css .rz-filters.',
   'public/encyclopedia/recipes/planner/index.html': 'What do I need? (website, encyplan): its Make list is a native select styled by encyclopedia/planner.css .pl-form.',
 });

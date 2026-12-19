@@ -182,7 +182,7 @@ function add({ add: addEntry, picture }) {
   for (const x of wardrobeArticles()) {
     const pic = picture(sheetPath(x.type, x.name));
     const icon = pic ? { ...pic, crop: cellCrop(0) } : null;
-    const nameWords = x.origin === 'blog' ? 'Tiny Speck’s blog name' : x.origin === 'ours' ? 'a name of ours' : 'from its class name';
+    const nameWords = x.origin === 'blog' ? 'Tiny Speck’s blog name' : x.origin === 'ours' ? 'a name of ours' : 'a name from Tiny Speck’s files';
     addEntry('wardrobe', x.id, {
       name: x.pageName, status: x.reimagined ? 'reimagined' : 'source', register: '', group: SLOT_WORDS[x.type].group, icon,
       desc: `${x.label}: ${SLOT_WORDS[x.type].one.toLowerCase()} in Glitch’s ${partOf(x.type)}, ${x.cells > 1 ? `${x.cells} colourways` : 'one look'}, ${nameWords}.`,
@@ -193,11 +193,14 @@ function add({ add: addEntry, picture }) {
   }
 }
 
-/** Where its name comes from, in a sentence. */
+/**
+ * Where its name comes from, in a sentence. Plain words only: like the item pages, a page shows no
+ * class id or art file name (tests/player-copy-dev-refs.test.js); the search still finds it by them.
+ */
 function nameSource(x) {
   if (x.origin === 'blog') return `Tiny Speck’s own name for it, from its blog${x.blog ? ` (“${esc(x.blog.title)}”)` : ''}.`;
-  if (x.origin === 'ours') return `Ours: Tiny Speck’s files name it only <code>${esc(x.cls || x.name)}</code>, so the remake wrote a short plain name from its picture.`;
-  return x.cls ? `Tiny Speck’s class name for it, <code>${esc(x.cls)}</code>, in plain words.` : `Tiny Speck’s file name for it, <code>${esc(x.name)}</code>, in plain words.`;
+  if (x.origin === 'ours') return 'Ours: Tiny Speck’s files give it only a code, so the remake wrote a short plain name from its picture.';
+  return x.cls ? 'From Tiny Speck’s game data: the name it gave the article, in plain words.' : 'From Tiny Speck’s art: the name of its art file, in plain words.';
 }
 
 /** Where its colours come from. */
@@ -264,8 +267,6 @@ function page(e, P, { kit }) {
     ['Name', nameSource(x)],
     ...(x.posts.length ? [['Added', x.posts.map(added).join(' ')]] : []),
     ...(x.ids.length ? [[x.ids.length === 1 ? 'Glitch id' : 'Glitch ids', esc(x.ids.join(', '))]] : []),
-    ...(x.cls ? [['Class', `<code>${esc(x.cls)}</code>`]] : []),
-    ['Art', `<code>${esc(x.asset)}</code> in Tiny Speck’s avatar files`],
     ...(colourSource(x, P) ? [['Colours', colourSource(x, P)]] : []),
     ...(x.aliases.length ? [['Also found as', esc(x.aliases.join(', '))]] : []),
   ];
