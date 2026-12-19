@@ -2970,6 +2970,19 @@ export function cultivationArtHalf(row) {
 }
 
 /**
+ * The home street Mailbox's drawn span, [{ x1, x2 }] in world x, as the street draws it (its usual spot
+ * at the house's sign corner, houseFixtureX, or where the owner moved it, stepped aside from the
+ * yard: fixtureRx); [] in a back yard. The same for the owner and a visitor (from the saved yard).
+ */
+export function drawnMailboxSpan(layout, state, houseStyle = 'cottage') {
+  const { signX, doorX } = houseFixtureX(layout, houseStyle);
+  const rx = fixtureRx(state, 'mailbox', { at: { mailboxX: Math.round(signX), doorX, doorway: houseDoorway(layout, houseStyle) } });
+  if (rx == null) return [];
+  const x = layout.houseX + rx;
+  return [{ x1: x - MOVABLE_FIXTURES.mailbox.half, x2: x + MOVABLE_FIXTURES.mailbox.half }];
+}
+
+/**
  * YARDBUSH: the home street's front-fringe movers (fringeMover) from its saved yard: `near` for
  * the grass and plants along the yard (kept off the house lot and a Tower's doorway,
  * streetNearSkip), `trim` for the border by the house (kept off the house front); both off the
@@ -2978,7 +2991,12 @@ export function cultivationArtHalf(row) {
  */
 export function homeFringeMovers(state, { houseStyle = 'cottage' } = {}) {
   const layout = homeStreetLayout(state);
-  const spans = cultivationSpans(state, cultivationArtHalf);
+  // The yard's cultivations, and the Mailbox where it is drawn (moved or not, after it steps aside
+  // from a garden, fixtureRx): a plant under it steps aside or is not drawn, as under a cultivation
+  // (Austin 2026-12-19, "Visual overlap issue": a visited street's Mailbox stood on a border plant;
+  // an unmoved one did on 206 of 370 style and house pairs). Glitch drew its street decos under every
+  // item (MiddleGroundRenderer.as); here the plant would read as growing through the post.
+  const spans = [...cultivationSpans(state, cultivationArtHalf), ...drawnMailboxSpan(layout, state, houseStyle)];
   const fixtures = groundFixtures(layout, state);
   const disp = dispatcherRx(state);
   if (disp != null) fixtures.push({ id: 'dispatcher', x1: layout.houseX + disp - DISPATCHER_HALF, x2: layout.houseX + disp + DISPATCHER_HALF });
