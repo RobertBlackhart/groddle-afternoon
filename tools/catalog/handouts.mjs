@@ -63,14 +63,14 @@ const HANDOUTS = [
   {
     items: ['knife_and_board'],
     site: 'js/quest-rooms/ez-cookin.js',
-    mark: 'addPickup(ctx, EZ_COOKIN_TSID, { ...EZ_KNIFE_AND_BOARD',
+    mark: "row: Object.freeze({ ...EZ_KNIFE_AND_BOARD, label: 'Knife & Board' })",
     start: true,
     text: (h) => `One waits on the practice street of the quest ${h.quest('ezcooking_1')}, which starts when you learn ${h.skill('ezcooking_1')}.`,
   },
   {
     items: ['hoe', 'shovel'],
     site: 'js/quest-rooms/soil-appreciation.js',
-    mark: 'for (const tool of SOIL_TOOLS) addPickup(ctx, SOIL_TSID, tool',
+    mark: 'if (left > 0) addPickup(ctx, SOIL_TSID, left < tool.count',
     start: true,
     text: (h) => `One waits on the practice street of the quest ${h.quest('soilappreciation_1')}, which starts when you learn ${h.skill('soil_appreciation_1')}.`,
   },
