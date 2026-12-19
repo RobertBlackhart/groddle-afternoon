@@ -8,7 +8,8 @@
  * caps (js/edge-reach-caps.js) were measured at 1920 px and wider only (the reserve is a third of a
  * 1000 px view) and never counted sky over the walk line's horizon. Fix (REACH BACKING): each far
  * layer the reach moves is drawn again, behind every layer, where Glitch's slide puts it, in the
- * walk's band, so the sky shows only where Glitch's slide showed it.
+ * walk's band, so the sky shows only where Glitch's slide showed it. #1601: ground pieces only (the
+ * bushes here), never a tree, rock or cloud (tests/reach-backing-doubles-1601.test.js).
  * Run: node --test tests/street-end-gap-sabudana.test.js
  */
 import { describe, it } from 'node:test';
@@ -16,7 +17,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as R from '../public/js/street-render.js?v=05f3a133';
+import * as R from '../public/js/street-render.js?v=04e7b7a5';
 import { platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
 
 let chromium = null;
@@ -33,6 +34,8 @@ const geo = (street) => {
   const H = street.bounds.b - street.bounds.t;
   return { W, H, ground: R.edgeMirrorGroundY(platformsScreen(street), 'right', H) };
 };
+/** A layer's decos as the backing reads them (street-render layerPieces, unrotated here). */
+const pieces = (l) => (l.decos || []).map((d) => ({ x0: d.x - d.w / 2, x1: d.x + d.w / 2, y0: d.y - d.h, y1: d.y, sprite: d.sprite, w: d.w, h: d.h }));
 /** Austin's screen: a 1000 px view, the open drawer's reserve (game.js syncCameraSafeArea). */
 const VIEW = 1000;
 const RESERVE = 322;
@@ -42,22 +45,30 @@ describe('street end gap: the reach backing (pure)', () => {
   const street = readStreet(SABUDANA);
   const { W, H, ground } = geo(street);
   const far = street.layers.filter((l) => l.id !== 'middleground' && l.z < 0);
-  const whole = (l) => [{ x0: 0, y0: 0, x1: l.w, y1: l.h }];
 
-  it('backs every far layer Sabudana Drama\'s reach moves, over the band where the patch showed', () => {
+  it('backs the far layers Sabudana Drama\'s reach moves, their ground over the band where the patch showed', () => {
     assert.equal(typeof R.reachBackingRegion, 'function', 'no reach backing (before the fix)');
     assert.equal(far.length, 4);
     const camX = W - VIEW + RESERVE;
+    // The far woods (z -1): the bushes Glitch's slide showed behind the middleground's last ones.
+    const woods = R.reachBackingRegion({ layerW: far[0].w, layerH: far[0].h, far: true, streetW: W, sourceH: H, vpW: VIEW, maxInset: VIEW * SHARE, groundY: ground, boxes: pieces(far[0]) });
+    const at0 = (x) => x - camX + (camX / (W - VIEW)) * (far[0].w - VIEW);
+    const line0 = ground + far[0].h - H;
+    assert.ok(woods.items.some((b) => /bush/.test(b.sprite) && b.x0 <= at0(5882) && b.x1 >= at0(5998) && b.y0 <= line0 - 120 && b.y1 >= line0 - 90), JSON.stringify(woods.items.map((b) => b.sprite)));
     for (const l of far) {
-      const g = R.reachBackingRegion({ layerW: l.w, layerH: l.h, far: true, streetW: W, sourceH: H, vpW: VIEW, maxInset: VIEW * SHARE, groundY: ground, boxes: whole(l) });
+      const g = R.reachBackingRegion({ layerW: l.w, layerH: l.h, far: true, streetW: W, sourceH: H, vpW: VIEW, maxInset: VIEW * SHARE, groundY: ground, boxes: pieces(l) });
+      // The back hills (z -3) hold no ground piece there: no backing.
+      if (l.id === 'T_1309388549234') {
+        assert.equal(g, null);
+        continue;
+      }
       assert.ok(g, l.id);
       // The patch: street x 5882 to 5998, 90 to 120 px over the walk line, at the furthest camera.
       // Glitch's slide shows the layer's columns there from x0 on, and the band reaches that high.
       const at = (x) => x - camX + (camX / (W - VIEW)) * (l.w - VIEW);
       assert.ok(g.x0 <= at(5882) && g.x1 >= Math.min(l.w, at(5998)), `${l.id} ${JSON.stringify(g)}`);
-      const line = ground + l.h - H;
-      assert.ok(g.y0 <= line - 120 && g.y1 >= line, `${l.id} ${JSON.stringify(g)}`);
       assert.equal(g.x1, l.w);
+      assert.ok(g.items.length && g.items.every((b) => R.reachBackingGround(b, ground + l.h - H)), l.id);
       // The shift: Glitch's place less the reached one, 0 where they agree.
       const layer = { w: l.w, h: l.h, far: true };
       const shift = R.reachBackingShift(layer, camX, VIEW, W, RESERVE);
@@ -72,17 +83,17 @@ describe('street end gap: the reach backing (pure)', () => {
 
   it('backs nothing the reach never moves: the walking layers, a capped layer, no reserve, a narrow street', () => {
     const mg = street.layers.find((l) => l.id === 'middleground');
-    const args = (l, more = {}) => ({ layerW: l.w, layerH: l.h, far: true, streetW: W, sourceH: H, vpW: VIEW, maxInset: VIEW * SHARE, groundY: ground, boxes: whole(l), ...more });
+    const args = (l, more = {}) => ({ layerW: l.w, layerH: l.h, far: true, streetW: W, sourceH: H, vpW: VIEW, maxInset: VIEW * SHARE, groundY: ground, boxes: pieces(l), ...more });
     assert.equal(R.reachBackingRegion(args(mg)), null, 'the street\'s width');
     assert.equal(R.reachBackingRegion(args(far[0], { far: false })), null, 'in front of the middleground');
     assert.equal(R.reachBackingRegion(args(far[0], { reachCap: 0 })), null, 'capped to Glitch\'s slide');
     assert.equal(R.reachBackingRegion(args(far[0], { maxInset: 0 })), null, 'Classic: no reserve');
     assert.equal(R.reachBackingRegion(args(far[0], { streetW: 900 })), null, 'narrower than the view');
     assert.equal(R.reachBackingRegion(args(far[0], { boxes: [] })), null, 'no art');
-    // The sky high up stays the layer's own: nothing over the band.
+    // The sky high up stays the layer's own: each piece whole under the band's top, none cut.
     const g = R.reachBackingRegion(args(far[0]));
-    assert.equal(g.y0, Math.floor(ground + far[0].h - H - R.REACH_BACKING_UP));
-    assert.equal(g.fade, R.REACH_BACKING_FADE);
+    assert.ok(g.y0 >= ground + far[0].h - H - R.REACH_BACKING_UP, JSON.stringify(g.y0));
+    assert.equal(g.y0, Math.floor(Math.min(...g.items.map((b) => b.y0))));
   });
 
   it('fits every street\'s right end at 1000 and 1920 px: within the budget, no texture side over 4096', () => {
@@ -96,7 +107,7 @@ describe('street end gap: the reach backing (pure)', () => {
       for (const view of [VIEW, 1920]) {
         const regions = (s.layers || [])
           .filter((l) => l.id !== 'middleground' && Number(l.z) < 0)
-          .map((l) => R.reachBackingRegion({ layerW: l.w, layerH: l.h, far: true, streetW: G.W, sourceH: G.H, vpW: view, maxInset: view * SHARE, groundY: G.ground, boxes: whole(l) }))
+          .map((l) => R.reachBackingRegion({ layerW: l.w, layerH: l.h, far: true, streetW: G.W, sourceH: G.H, vpW: view, maxInset: view * SHARE, groundY: G.ground, boxes: pieces(l) }))
           .filter(Boolean);
         if (!regions.length) continue;
         backed++;

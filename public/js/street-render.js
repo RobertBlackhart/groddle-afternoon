@@ -3568,16 +3568,43 @@ export function edgeMirrorResolution(strips, base = 1, budget = EDGE_MIRROR_BYTE
 /**
  * REACH BACKING (Austin on Sabudana Drama 2026-12-18, live, 1000 x 650 with the Social drawer
  * open, at the right end by the Visiting Stone: a yellow patch at bush height left of the drawer):
- * how far above the walk line at the right end a far layer's backing reaches, and over how many px
- * at its top it fades out.
+ * how far above the walk line at the right end a ground piece in a far layer's backing may reach
+ * (it is drawn whole, or not at all).
  */
 export const REACH_BACKING_UP = 360;
-export const REACH_BACKING_FADE = 64;
 /** REACH BACKING: how far under the walk line at the right end the backing runs (the view shows the ground's top there; the skirt is under it). */
 export const REACH_BACKING_DOWN = 240;
 /** REACH BACKING: the backings' texture budget (their resolution drops to fit), and the widest texture side. */
 export const REACH_BACKING_BYTES = 16 * 1024 * 1024;
 const REACH_BACKING_MAX_TEXELS = 4096;
+/**
+ * REACH BACKING (#1601, Austin 2026-12-19: Parsin's Trail E's acacias twice): the words of a
+ * ground piece's sprite name (grass, bushes, dirt, flowers ...), the only art a backing draws.
+ * Ours (inventions: edge-reach-backing): by name, as a far layer's art carries no other mark of what it is.
+ */
+export const REACH_BACKING_GROUND = new Set(['grass', 'bush', 'bushes', 'shrub', 'fern', 'pampas', 'clover', 'flower', 'flowers', 'wildflowers', 'moss', 'dirt', 'ground', 'gravel', 'patch', 'horizon', 'beach', 'sand', 'plant', 'sprout', 'weed', 'weeds', 'reed', 'reeds', 'cover', 'splotch', 'platform', 'meadow', 'lawn', 'soil', 'mud', 'turf']);
+/** REACH BACKING (#1601): a sprite name holding any of these is an object (a tree, a rock, a cloud ...), never backed, whatever else it says. */
+export const REACH_BACKING_OBJECT = /tree|pine|rock|stone|boulder|cliff|cloud|trunk|stump|branch|mountain|stalag|shadow|light|shaft|sign|house|roof|wall|reflection/i;
+
+/**
+ * PURE (REACH BACKING, #1601): whether a far layer's piece of art goes into its backing: only a
+ * ground piece lying below the far land's horizon. Its sprite name says ground (a word of
+ * REACH_BACKING_GROUND, none of REACH_BACKING_OBJECT); it is not a tall clump (as tall as
+ * EDGE_MIRROR_OBJECT_H and less than three times as wide: `w` x `h`, its size unrotated); and it
+ * lies whole under REACH_BACKING_UP over the walk line (`line`, the layer's y; its box `y0`). A
+ * tree, a rock or a cloud backed shows twice: once where Glitch's slide puts it, once where the
+ * reach moved it (Parsin's Trail E's acacias, ghosted beside themselves).
+ */
+export function reachBackingGround({ sprite, w, h, y0 } = {}, line) {
+  const name = String(sprite || '');
+  if (!name || REACH_BACKING_OBJECT.test(name)) return false;
+  const words = name.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase().split(/[^a-z]+/);
+  if (!words.some((word) => REACH_BACKING_GROUND.has(word))) return false;
+  const pw = Math.abs(Number(w) || 0);
+  const ph = Math.abs(Number(h) || 0);
+  if (ph >= EDGE_MIRROR_OBJECT_H && pw < ph * 3) return false;
+  return Number(y0) >= Number(line) - REACH_BACKING_UP;
+}
 
 /**
  * PURE (REACH BACKING, root R34 with #1042): the part of a far layer drawn a second time, behind
@@ -3588,18 +3615,20 @@ const REACH_BACKING_MAX_TEXELS = 4096;
  * low, and the yellow sky bottom showed in a band over them inside the street). The edge reach
  * caps (js/edge-reach-caps.js) were measured at 1920 px and wider only, where the reserve is a
  * smaller share of the view, and counted no sky over the walk line's horizon. The backing is the
- * layer as Glitch's slide places it, so wherever every layer over it leaves the sky bare, what
- * Glitch showed there shows instead; where Glitch's slide showed sky, it is clear. It holds at
- * every screen and on every street, with no table. Only the walk's band: from REACH_BACKING_UP
- * over the walk line at the right end (`groundY`, street y; in the layer's y as edgeMirrorBandTop
- * puts it), its top REACH_BACKING_FADE px fading, down to REACH_BACKING_DOWN under it, so the sky
- * high up stays the layer's own (no tree or cloud drawn twice there).
+ * layer's ground pieces as Glitch's slide places them (reachBackingGround: grass, bushes, dirt;
+ * never a tree, a rock or a cloud, #1601), so where every layer over it leaves the sky bare, the
+ * far ground Glitch showed there shows instead. It holds at every screen and on every street,
+ * with no table. Only the walk's band: each piece whole under REACH_BACKING_UP over the walk line
+ * at the right end (`groundY`, street y; in the layer's y as edgeMirrorBandTop puts it), cut at
+ * REACH_BACKING_DOWN under it.
  *
- * Returns the layer's region (its own coordinates) { x0, x1, y0, y1, fade } or null: a layer the
- * reach never moves (parallaxLayerReaches, `reachCap` 0), no reserve, or no art there. x: the
- * columns Glitch's slide shows from where the ease starts (EDGE_REACH_EASE reserves before the
- * furthest camera) to the layer's end. The left end needs none: the camera never runs past it
- * (the reserve is the right drawer's only; a left sheet covers the world and moves no camera).
+ * `boxes`: the layer's pieces { x0, y0, x1, y1, sprite, w, h } (their box in its coordinates, the
+ * sprite name, the size unrotated). Returns the layer's region { x0, x1, y0, y1, items } (`items`
+ * the pieces backed) or null: a layer the reach never moves (parallaxLayerReaches, `reachCap`
+ * 0), no reserve, or no ground piece there. x: the columns Glitch's slide shows from where the
+ * ease starts (EDGE_REACH_EASE reserves before the furthest camera) to the layer's end. The left
+ * end needs none: the camera never runs past it (the reserve is the right drawer's only; a left
+ * sheet covers the world and moves no camera).
  */
 export function reachBackingRegion({ layerW, layerH, far = false, reachCap = 1, streetW, sourceH, vpW, maxInset = 0, groundY, boxes = [] }) {
   const W = Number(streetW) || 0;
@@ -3618,15 +3647,18 @@ export function reachBackingRegion({ layerW, layerH, far = false, reachCap = 1, 
   const line = (Number.isFinite(ground) ? ground : Number(sourceH)) + (lh - (Number(sourceH) || lh));
   let y0 = Infinity;
   let y1 = -Infinity;
+  const items = [];
   for (const b of boxes || []) {
-    if (!b || b.x1 <= x0 || b.x0 >= x1 || b.y1 <= b.y0) continue;
+    if (!b || b.x1 <= x0 || b.x0 >= x1 || b.y1 <= b.y0 || b.y0 >= line + REACH_BACKING_DOWN) continue;
+    if (!reachBackingGround(b, line)) continue;
+    items.push(b);
     y0 = Math.min(y0, b.y0);
     y1 = Math.max(y1, b.y1);
   }
-  y0 = Math.floor(Math.max(y0, line - REACH_BACKING_UP));
+  y0 = Math.floor(y0);
   y1 = Math.ceil(Math.min(y1, line + REACH_BACKING_DOWN));
-  if (!(y1 > y0) || !(x1 > x0)) return null;
-  return { x0, x1, y0, y1, fade: Math.min(REACH_BACKING_FADE, y1 - y0) };
+  if (!items.length || !(y1 > y0) || !(x1 > x0)) return null;
+  return { x0, x1, y0, y1, items };
 }
 
 /**
@@ -3785,19 +3817,85 @@ function renderEdgeStrip(PIXI, renderer, root, lc, strip, boxes, res) {
 }
 
 /**
- * REACH BACKING: render one far layer's region (reachBackingRegion) as on screen (as renderEdgeStrip
- * does a column: its colour filter applied, its blur tiles and recoloured copies there baked,
- * nothing culled, the sky-clock tint left to the view), its top `fade` px erased away.
+ * REACH BACKING (#1601): a far layer's decos as reachBackingRegion reads them: { x0, y0, x1, y1,
+ * sprite, w, h, child } (the box rotated, in the layer's coordinates; the size unrotated). A
+ * blurred layer's are its parked originals (its tiles hold many decos, trees with grass); its
+ * playing decos (drawn live through the blur) are left out.
  */
-function renderReachBacking(PIXI, renderer, root, lc, g, boxes, res) {
+function layerPieces(lc) {
+  const pieces = [];
+  const kids = lc.blurLayer ? lc.blurLayer.parked?.children || [] : lc.children;
+  for (const child of kids) {
+    if (!child.visible || child.edgeClip || child.blurTile || !child.glitchDecoSprite) continue;
+    const orig = child.texture?.orig;
+    if (!orig) continue;
+    const w = orig.width * child.scale.x;
+    const h = orig.height * child.scale.y;
+    const ax = child.anchor?.x ?? 0;
+    const ay = child.anchor?.y ?? 0;
+    const cos = Math.cos(child.rotation || 0);
+    const sin = Math.sin(child.rotation || 0);
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (const [cx, cy] of [[-ax * w, -ay * h], [(1 - ax) * w, -ay * h], [-ax * w, (1 - ay) * h], [(1 - ax) * w, (1 - ay) * h]]) {
+      const x = child.x + cx * cos - cy * sin;
+      const y = child.y + cx * sin + cy * cos;
+      x0 = Math.min(x0, x);
+      y0 = Math.min(y0, y);
+      x1 = Math.max(x1, x);
+      y1 = Math.max(y1, y);
+    }
+    pieces.push({ x0, y0, x1, y1, sprite: child.glitchDecoSprite, w: Math.abs(w), h: Math.abs(h), child });
+  }
+  return pieces;
+}
+
+/**
+ * REACH BACKING: render one far layer's region (reachBackingRegion) as on screen, its ground
+ * pieces (`g.items`) alone: the rest of the layer hidden while it renders (as renderEdgeStrip
+ * leaves art out of a column), its colour filter applied, its recoloured copies there made,
+ * nothing culled, the sky-clock tint left to the view. A blurred layer's pieces are drawn from its
+ * parked originals through its colour and blur (as bakeBlurTile does a tile), so a tree sharing
+ * their tile stays out.
+ */
+function renderReachBacking(PIXI, renderer, root, lc, g, res) {
   const w = wholeTexels(g.x1 - g.x0, res) / res;
   const h = wholeTexels(g.y1 - g.y0, res) / res;
-  const crossing = boxes.filter((b) => !(b.x1 <= g.x0 || b.x0 >= g.x0 + w || b.y1 <= g.y0 || b.y0 >= g.y0 + h));
+  const rt = PIXI.RenderTexture.create({ width: w, height: h, resolution: res });
+  const items = g.items.map((b) => b.child);
+  const blur = lc.blurLayer;
+  if (blur) {
+    const inner = new PIXI.Container();
+    inner.sortableChildren = true;
+    inner.x = -g.x0;
+    inner.y = -g.y0;
+    const holder = new PIXI.Container();
+    holder.addChild(inner);
+    holder.filters = blur.filters;
+    try {
+      for (const child of items) inner.addChild(child);
+      renderer.render({ container: holder, target: rt, clear: true });
+    } finally {
+      for (const child of items) blur.parked.addChild(child);
+      holder.filters = null;
+      holder.destroy({ children: true });
+    }
+    return rt;
+  }
+  const keep = new Set(items);
+  const hidden = [];
   const unculled = [];
-  for (const b of crossing) {
-    const child = b.child;
-    if (child.blurTile && root.blurStats) bakeBlurTile(child.blurTile, root.blurStats);
-    else if (child.recolour && !child.recolour.entry.texture && root.recolourCache) ensureRecoloured(PIXI, renderer, root.recolourCache, child);
+  for (const child of lc.children) {
+    if (!keep.has(child)) {
+      if (child.visible) {
+        child.visible = false;
+        hidden.push(child);
+      }
+      continue;
+    }
+    if (child.recolour && !child.recolour.entry.texture && root.recolourCache) ensureRecoloured(PIXI, renderer, root.recolourCache, child);
     if (child.culled) {
       child.culled = false;
       unculled.push(child);
@@ -3809,7 +3907,6 @@ function renderReachBacking(PIXI, renderer, root, lc, g, boxes, res) {
   lc.x = 0;
   lc.y = 0;
   if (home.tint !== undefined) lc.tint = 0xffffff;
-  const rt = PIXI.RenderTexture.create({ width: w, height: h, resolution: res });
   try {
     renderer.render({ container: shell, target: rt, transform: new PIXI.Matrix(1, 0, 0, 1, -g.x0, -g.y0), clear: true });
   } finally {
@@ -3818,21 +3915,8 @@ function renderReachBacking(PIXI, renderer, root, lc, g, boxes, res) {
     lc.y = home.y;
     if (home.parent) home.parent.addChildAt(lc, Math.min(home.index, home.parent.children.length));
     shell.destroy();
+    for (const child of hidden) child.visible = true;
     for (const child of unculled) child.culled = true;
-  }
-  if (g.fade > 0) {
-    root.edgeMirrorBand ||= edgeMirrorBandTexture(PIXI);
-    const ramp = new PIXI.Sprite(root.edgeMirrorBand);
-    ramp.blendMode = 'erase';
-    ramp.width = w;
-    ramp.height = g.fade;
-    const wrap = new PIXI.Container();
-    wrap.addChild(ramp);
-    try {
-      renderer.render({ container: wrap, target: rt, clear: false });
-    } finally {
-      wrap.destroy({ children: true });
-    }
   }
   return rt;
 }
@@ -4161,15 +4245,14 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
       lc.addChild(clip);
       view.edgeClip = clip;
     }
-    // REACH BACKING: each far layer the reach moves, drawn again where Glitch's slide puts it,
-    // behind every layer and over the sky alone (reachBackingRegion), so its move never bares the
-    // sky gradient. Ours (inventions: edge-reach-backing).
+    // REACH BACKING: each far layer the reach moves, its ground pieces drawn again where Glitch's
+    // slide puts them, behind every layer and over the sky alone (reachBackingRegion), so its move
+    // never bares the sky gradient; never a tree, rock or cloud (#1601). Ours (inventions: edge-reach-backing).
     const regions = [];
     for (const lc of backed) {
       const pl = lc.parallaxLayer;
-      const boxes = strips.find((s) => s.plan.lc === lc)?.boxes || layerArtBoxes(PIXI, lc);
-      const g = reachBackingRegion({ layerW: pl.w, layerH: pl.h, far: pl.far, reachCap: pl.reachCap ?? 1, streetW: W, sourceH, vpW: state.vpW, maxInset: state.vpW * state.share, groundY: ground?.right, boxes });
-      if (g) regions.push({ ...g, lc, boxes });
+      const g = reachBackingRegion({ layerW: pl.w, layerH: pl.h, far: pl.far, reachCap: pl.reachCap ?? 1, streetW: W, sourceH, vpW: state.vpW, maxInset: state.vpW * state.share, groundY: ground?.right, boxes: layerPieces(lc) });
+      if (g) regions.push({ ...g, lc });
     }
     const backingRes = reachBackingResolution(regions, base);
     // Over the sky (its gradient at -1100, a street without one its painted sky and clouds), under the
@@ -4178,7 +4261,7 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
     for (const g of regions) {
       let rt;
       try {
-        rt = renderReachBacking(PIXI, renderer, root, g.lc, g, g.boxes, backingRes);
+        rt = renderReachBacking(PIXI, renderer, root, g.lc, g, backingRes);
       } catch {
         continue;
       }
@@ -4198,7 +4281,7 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
       view.addChild(spr);
       g.lc.parent.addChild(view);
       g.lc.reachBacking = view;
-      state.backings.push({ view, lc: g.lc, layer: g.lc.label, x0: g.x0, w: g.x1 - g.x0, y0: g.y0, h: g.y1 - g.y0 });
+      state.backings.push({ view, lc: g.lc, layer: g.lc.label, x0: g.x0, w: g.x1 - g.x0, y0: g.y0, h: g.y1 - g.y0, items: g.items.map((b) => ({ sprite: b.sprite, x0: Math.round(b.x0), y0: Math.round(b.y0), x1: Math.round(b.x1), y1: Math.round(b.y1) })) });
     }
     state.backingRes = backingRes;
     state.res = res;
@@ -4281,7 +4364,7 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
     ms: state.ms,
     ground: ground ? { ...ground } : null,
     strips: state.strips.map((s) => ({ ...s })),
-    backing: { resolution: Math.round(state.backingRes * 100) / 100, bytes: state.backingBytes, layers: state.backings.map(({ layer, x0, w, y0, h, view }) => ({ layer, x0, w, y0, h, shown: Boolean(view.visible && !view.destroyed) })) },
+    backing: { resolution: Math.round(state.backingRes * 100) / 100, bytes: state.backingBytes, layers: state.backings.map(({ layer, x0, w, y0, h, view, items }) => ({ layer, x0, w, y0, h, shown: Boolean(view.visible && !view.destroyed), items: items.map((i) => ({ ...i })) })) },
   });
   root.once('destroyed', () => {
     if (state.timer !== null) clearTimeout(state.timer);
