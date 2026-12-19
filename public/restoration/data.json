@@ -2867,131 +2867,131 @@
   "deployed": "2026-12-18"
  },
  "git": {
-  "commits": 7097,
+  "commits": 7152,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-18",
     "kind": "fix",
-    "text": "Tower lobbies no longer ask for a ceiling fixture file that is gone"
+    "text": "An event's refreshments stay eaten after a reload: three servings a guest, kept in the save"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Hall Decorate: Toward the wall / Toward you buttons, In front / Behind, and a window that keeps off your piece (#1564)"
    },
    {
     "date": "2026-12-18",
     "kind": "fix",
-    "text": "Showroom, route and Finder styles use the design tokens"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "improve",
-    "text": "Stinky Cheese icon redrawn, nine lost item icons drawn"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "improve",
-    "text": "Style unlock wording, keepsake notes, streaked hair, party hall refreshments (#1511, #1523, #1510, #1509)"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "new",
-    "text": "Housing Style Showroom to try house, apartment and treehouse styles (#1536)"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "improve",
-    "text": "Softer sun on misty and overcast hubs (#1464)"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "improve",
-    "text": "Placed Icons rest on the floor, with Float as an owner choice (#1291)"
+    "text": "A hall piece stays where you put it beside a door: ghost, drop, arrows and reload share one rule (#1559)"
    },
    {
     "date": "2026-12-18",
     "kind": "fix",
-    "text": "Volcano Villa's lava pit throws you back out (#1204)"
+    "text": "The Social drawer keeps its head, tabs and fold arrow under Brave's Social and Annoyances filters (#1557)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "new",
+    "text": "Wardrobe and Vanity in the Encyclopedia: every article with a picture of each colourway"
    },
    {
     "date": "2026-12-18",
     "kind": "fix",
-    "text": "Binding a Book no longer moves another Book between bags (#1530)"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "new",
-    "text": "Groddle Snap links show inline in Notes and Group Library books (#1440)"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "new",
-    "text": "Multi-stop routes with saved and shareable routes (#1459, #1392)"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "new",
-    "text": "Light Switch wired to a room's lamps, and Only this one in Brightness"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "new",
-    "text": "Show all contributors under a Feat's top five"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "new",
-    "text": "Icons and Garden Gnomes line up with Nudgery II and III in Decorate"
+    "text": "Hell Bar's right end runs on into the dark instead of showing the bare street colour (#1565)"
    },
    {
     "date": "2026-12-18",
     "kind": "fix",
-    "text": "Climb Lab chained bounds finish the climb at the top, and the cloud band no longer hides you"
+    "text": "An ended event's card says so and offers no Join; a refused join takes you back out (#1508)"
    },
    {
     "date": "2026-12-18",
     "kind": "improve",
-    "text": "Reporting from an IM says the whole conversation goes to the administrators, in a tidier report window"
+    "text": "The roads of Ur draws each region's full painted map up close"
    },
    {
     "date": "2026-12-18",
     "kind": "fix",
-    "text": "Climb Lab jump from the summit's far end no longer snaps you back to the lip"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "improve",
-    "text": "Climb Lab chains run evenly: no corner surges, no stand on a late press"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "improve",
-    "text": "Climb Lab summit: jump off freely, the rope pays out and swings you back"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "improve",
-    "text": "Climb Lab Rope up in mid-air starts the climb from there"
-   },
-   {
-    "date": "2026-12-18",
-    "kind": "improve",
-    "text": "Climb Lab rope catches you off the summit and swings you back"
+    "text": "Top bar tooltips stay down after a room change (#1560)"
    },
    {
     "date": "2026-12-18",
     "kind": "fix",
-    "text": "Climb Lab invisible walls at the summit and odd bounds at corners"
+    "text": "No sky gap at a street's right end with the Social drawer open"
    },
    {
     "date": "2026-12-18",
     "kind": "improve",
-    "text": "Climb Lab bounds, chains and quoins (faster novice climb)"
+    "text": "Wear a top and trousers under a dress, and Tiny Speck's own wardrobe names (#1562)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "new",
+    "text": "The roads of Ur, a standalone viewer of every street over Tiny Speck's world chart"
    },
    {
     "date": "2026-12-18",
     "kind": "improve",
-    "text": "Signpost Edit button shows Tiny Speck's edit pencil"
+    "text": "15 of the 29 Tower tops can be stood on, up from 5"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "Hosting an event in a classic Party Space venue no longer throws you out to Hechey Track"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "new",
+    "text": "Encyclopedia Tower costs and Home costs pages, with How many? planner links (#1547)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "new",
+    "text": "The map maker's Walk wears your own look, and shared maps can be proposed for Ur (#1551)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "Every Quarter mailbox stands in the same spot at its own lot (#1554)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "improve",
+    "text": "The Tower elevator's floors window lights the other floor, so Enter, Enter rides (#1544)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "new",
+    "text": "A Hog-Tied Piggy shown in a Storage Display Box counts for OMG, Bacon!"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "new",
+    "text": "Picking a thing under Find's In your home offers the trip there, or points at it (#1529)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "new",
+    "text": "Giant's Requests ask twice as much, and the window shows your 25% share (#1548)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "Things on a front table draw on it, ladders grab at Glitch's reach, shrines warn before wasted favor (#1546, #1552)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "The Tower elevator's floors window takes the arrow keys and Enter (#1544)"
+   },
+   {
+    "date": "2026-12-18",
+    "kind": "fix",
+    "text": "The Mystery Seed's menu waits for the server, so Enter can't repeat a tend (#1549)"
    }
   ]
  },
- "tests": 2588,
+ "tests": 2623,
  "generatedAt": "2026-12-18"
 }
