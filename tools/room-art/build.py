@@ -433,6 +433,29 @@ SETS = {
             'arbito_arrow_1': (1.2, 2, 0),
         },
     },
+    # The Outer Mind (template LCR8MQ9JJI12IIK, lost), drawn with Tiny Speck's own tower_quest decos in place of
+    # the pictures made for G922 (Austin 2026-12-19, Explainer dec-19-rooms-vs-glitch call 1). Its Snaps
+    # (research/wayback/raw/snaps/gwendolyn_outer_mind/, reference only; 191039 and 26533 whole) match these
+    # arbito1.swf decos at world scale 1 (the Snap's avatar is the remake's height): headroom_frame (the stone
+    # head, starry sky, hills and checker floor), headroom_optic_bg (the pink ground), headroom_optic_1 and
+    # headroom_optic2 (the orange and cream ray discs whose overlap makes the moire), headroom_optic_eye and
+    # headroom_optic_pupil (the two loose eyes), ramp_3_headroom (the whole tube, foot to socket eye).
+    # js/quest-rooms/gwendolyn.js lays them out.
+    'gwendolyn_outer_mind': {
+        'bundle': 'arbito1.swf',
+        'out': 'assets/sprites/quest-rooms/gwendolyn/outer_mind',
+        'js': 'js/quest-rooms/gwendolyn-outer-art.js',
+        'export': 'GWENDOLYN_OUTER_FILES',
+        'pieces': {
+            'headroom_frame': (1.0, 1.5, 0),
+            'headroom_optic_bg': (1.0, 0.1, 0),
+            'headroom_optic_1': (1.0, 1, 0),
+            'headroom_optic2': (1.0, 1, 0),
+            'headroom_optic_eye': (1.0, 2, 0),
+            'headroom_optic_pupil': (1.0, 2, 0),
+            'ramp_3_headroom': (1.0, 2, 0),
+        },
+    },
     # G71: Room 23 (template LCR8MORFJI12IR4, the tower_quest instance behind Corridor Five's Red-Green
     # Triangle Key door) is lost; Corridor Five's archived door into it carries firebog/1305051759.swf
     # (GTJ10M515812V0C.xml), though that is also Corridor Five's own SWF. Its two Snaps (research/wayback/

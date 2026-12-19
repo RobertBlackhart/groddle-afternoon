@@ -6,6 +6,7 @@
  */
 import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,10 +45,9 @@ import {
   heatTick,
   innerLayout,
   outerLayout,
+  outerWalks,
   OUTER,
   OUTER_ART,
-  footEnd,
-  socketRing,
   resetChain,
   room,
   stageForQuest,
@@ -56,6 +56,24 @@ import {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = (p) => join(root, 'public', p);
+
+/** dwebp (libwebp) decodes a WebP's pixels for the tube check; it is skipped where dwebp is not installed. */
+let dwebp = true;
+try {
+  execFileSync('dwebp', ['-version'], { stdio: 'ignore' });
+} catch {
+  dwebp = false;
+}
+function rgbaOf(file) {
+  const buf = execFileSync('dwebp', ['-quiet', '-pam', file, '-o', '-'], { maxBuffer: 64 * 1024 * 1024 });
+  const end = buf.indexOf('ENDHDR\n');
+  const head = buf.subarray(0, end).toString('latin1');
+  const num = (key) => Number(new RegExp(`^${key} (\\d+)$`, 'm').exec(head)?.[1]);
+  const w = num('WIDTH');
+  const h = num('HEIGHT');
+  const rgba = buf.subarray(end + 7);
+  return { w, h, alpha: (x, y) => rgba[(y * w + x) * 4 + 3] };
+}
 
 /** An ordinary jump peaks near 110 px (the other rooms' measured apex). */
 const JUMP_RISE = 105;
@@ -269,103 +287,108 @@ describe("Gwendolyn's Task: The Outer Mind", () => {
   const L = outerLayout(kit);
   const byId = (id) => L.platforms.find((p) => p.id === id);
   const line = (prefix) => L.platforms.filter((p) => p.id.startsWith(prefix));
+  const plan = JSON.parse(readFileSync(join(root, 'tools/room-art/gwendolyn_outer_mind.json'), 'utf8')).pieces;
+  const DECOS = ['headroom_frame', 'headroom_optic2', 'headroom_optic_1', 'headroom_optic_bg', 'headroom_optic_eye', 'headroom_optic_pupil', 'ramp_3_headroom'];
 
-  it('G922: is re-laid to its 2012 shape, 4:3, the head picture the whole room', () => {
-    assert.equal(L.W / L.H, 4 / 3);
-    assert.deepEqual([OUTER_ART.head.w, OUTER_ART.head.h], [L.W, L.H]);
-    // Three glass eyes as Snaps 191039 and 26533 show them: two up top, the right-hand one taking the tube.
-    assert.equal(L.eyes.length, 3);
-    assert.deepEqual(L.eyes.map((e) => Boolean(e.socket)), [false, false, true]);
-    const [e1, e2, e3] = L.eyes;
-    assert.ok(e1.x < e2.x && e2.x < e3.x && e3.y > e1.y && e3.y > e2.y);
-    // ONE tube: from under the foot to the socket's ring, unbroken, narrowing into the ring.
-    const ring = socketRing();
-    const end = L.tube.at(-1);
-    assert.ok(Math.abs(end.x - ring.x) <= 6 && Math.abs(end.y - ring.y) <= 2, 'the tube ends in the ring');
-    assert.ok(end.w <= ring.h, 'no wider than the ring');
-    const foot = footEnd();
-    assert.ok(Math.abs(L.tube[0].y - foot.y) < 1 && L.tube[0].x < foot.x, "the tube starts under the foot's open end");
-    for (let i = 1; i < L.tube.length; i++) {
-      const d = Math.hypot(L.tube[i].x - L.tube[i - 1].x, L.tube[i].y - L.tube[i - 1].y);
-      assert.ok(d > 0 && d < 40, `tube sample ${i} is ${d.toFixed(1)} from the last`);
+  it("Austin 2026-12-19 (Explainer dec-19-rooms-vs-glitch call 1): Tiny Speck's own arbito1.swf decos, not G922's made pictures", () => {
+    assert.deepEqual(Object.keys(OUTER_ART).sort(), DECOS);
+    for (const name of DECOS) {
+      const row = plan[name];
+      assert.equal(row.swf, `bundle:arbito1.swf#${name}`, name);
+      // World scale 1: each is drawn at its own SWF stage size, as the Snaps show it against the avatar.
+      assert.equal(row.scale, 1, name);
+      assert.ok(Math.abs(OUTER_ART[name].w - row.stage[0]) <= 1 && Math.abs(OUTER_ART[name].h - row.stage[1]) <= 1, name);
+      assert.ok(existsSync(pub(`assets/sprites/quest-rooms/gwendolyn/outer_mind/${row.file}`)), row.file);
     }
-    // The foot's end is drawn as thick as the tube (P's 122 px end to the tube's 60).
-    assert.equal(OUTER.foot.s * (OUTER_ART.foot.end[1] - OUTER_ART.foot.end[0]), OUTER.T);
+    const src = readFileSync(pub('js/quest-rooms/gwendolyn.js'), 'utf8');
+    assert.doesNotMatch(src, /gz_ai_om_/, 'no made picture is drawn');
+    assert.doesNotMatch(src, /new PIXI\.Mesh\(/, 'no bent tube: ramp_3_headroom is the whole tube');
+    // The room is the stone head's frame, cut just under the floor as Snap 191039's view is.
+    assert.equal(L.W, Math.floor(plan.headroom_frame.stage[0]));
+    assert.ok(L.H > L.FLOOR + 60 && L.H < OUTER_ART.headroom_frame.h);
+    // The tube, foot to socket eye, sits inside the room; the two loose eyes are above the top run.
+    assert.ok(OUTER.ramp.x > 0 && OUTER.ramp.x + OUTER_ART.ramp_3_headroom.w < L.W);
+    assert.equal(OUTER.eyes.length, 2);
+    const topY = Math.min(...outerWalks().top.map(([, y]) => y));
+    for (const e of OUTER.eyes) assert.ok(e.y + OUTER_ART.headroom_optic_eye.h < topY, 'eye over the top run');
   });
 
-  it('climbs by walking up the foot, one hop at each turn, to the squid by the eye', () => {
+  it('climbs up the leg, round the knee, along the run, one hop up the U-turn, to the squid by the eye', () => {
     const r = reach(L.platforms, [], 'om_floor');
     for (const p of L.platforms) assert.ok(r.reachedIds.has(p.id), p.id);
     assert.ok(r.reached(L.squid.x, L.squid.y), 'the squid spot');
-    // Each line is walked end to end: its pieces meet, and none is steeper than the foot's ankle (0.6).
-    for (const prefix of ['om_foot_', 'om_run_', 'om_top_']) {
+    // Each line's pieces meet; none is too steep to walk (street-model.js STEEP_SIDE_RISE 2), the leg no steeper than 0.7.
+    for (const prefix of ['om_leg_', 'om_run_', 'om_top_']) {
       const ps = line(prefix).sort((a, b) => a.x1 - b.x1);
       for (let i = 1; i < ps.length; i++) assert.deepEqual([ps[i - 1].x2, ps[i - 1].y2], [ps[i].x1, ps[i].y1], `${ps[i].id} meets ${ps[i - 1].id}`);
-      for (const p of ps) assert.ok(Math.abs(p.y2 - p.y1) <= 0.6 * (p.x2 - p.x1), `${p.id} slope`);
+      for (const p of ps) assert.ok(Math.abs(p.y2 - p.y1) <= 0.7 * (p.x2 - p.x1), `${p.id} slope`);
     }
-    // The foot starts on the floor; the two hops are comfortable (~90), straight up through the tube above.
-    const toes = line('om_foot_').sort((a, b) => a.x1 - b.x1)[0];
+    // The leg starts on the floor at the toes.
+    const toes = line('om_leg_').sort((a, b) => a.x1 - b.x1)[0];
     assert.equal(toes.y1, L.FLOOR);
-    assert.equal(L.hops.length, 2);
-    for (const h of L.hops) {
-      const a = byId(h.from);
-      const b = byId(h.to);
-      const xs = [Math.max(a.x1, b.x1), Math.min(a.x2, b.x2)];
-      assert.ok(xs[1] - xs[0] >= 20, `${h.from} -> ${h.to} overlap`);
-      const rise = Math.min(...xs.map((x) => kit.surfaceAt(a, x) - kit.surfaceAt(b, x)));
-      assert.ok(rise >= 80 && rise <= 96, `${h.from} -> ${h.to} rise ${rise}`);
-    }
-    // Each hop is needed: without the foot the run is out of reach, without the run the top is.
-    const noFoot = reach(L.platforms, [], 'om_floor', new Set(line('om_foot_').map((p) => p.id)));
-    assert.ok(!line('om_run_').some((p) => noFoot.reachedIds.has(p.id)), 'the run without the foot');
+    // Round the knee: at the leg's top the run is within a step above it (resolveGroundY takes a line up to 12 px over the feet).
+    const legTop = byId(L.knee.from);
+    const runStart = byId(L.knee.to);
+    const step = legTop.y2 - kit.surfaceAt(runStart, legTop.x2);
+    assert.ok(step > 0 && step <= 11, `knee step ${step}`);
+    // Up the U-turn: a hop, from the run's end to the top run above it, within an ordinary jump.
+    const runEnd = byId(L.hop.from);
+    const topStart = byId(L.hop.to);
+    const rise = runEnd.y1 - kit.surfaceAt(topStart, runEnd.x1);
+    assert.ok(rise >= 30 && rise <= 90, `U-turn hop ${rise}`);
+    // Each line is needed: without the leg the run is out of reach, without the run the top is.
+    const noLeg = reach(L.platforms, [], 'om_floor', new Set(line('om_leg_').map((p) => p.id)));
+    assert.ok(!line('om_run_').some((p) => noLeg.reachedIds.has(p.id)), 'the run without the leg');
     const noRun = reach(L.platforms, [], 'om_floor', new Set(line('om_run_').map((p) => p.id)));
     assert.ok(!line('om_top_').some((p) => noRun.reachedIds.has(p.id)), 'the top without the run');
+    // Walls keep the floor on the checker.
+    const floor = byId('om_floor');
+    assert.deepEqual(L.barriers.map((w) => w.x), [floor.x1, floor.x2]);
+    for (const w of L.barriers) assert.ok(w.pc_perm == null && w.y + w.h === L.FLOOR && w.h > JUMP_RISE, w.id);
   });
 
-  it('walks on the drawn tube: every walking line rides inside the tube, just over its centre line', () => {
-    const near = (x, y) => L.tube.reduce((best, t) => {
-      const d = Math.hypot(t.x - x, t.y - y);
-      return d < best.d ? { d, t } : best;
-    }, { d: Infinity, t: null });
-    for (const p of [...line('om_run_'), ...line('om_top_'), byId(L.hops[0].from)]) {
-      for (let x = p.x1; x <= p.x2; x += 5) {
+  it("walks on ramp_3_headroom's own tube: every walking line stands inside its drawn shape", { skip: dwebp ? false : 'no dwebp (libwebp)' }, () => {
+    const row = plan.ramp_3_headroom;
+    const img = rgbaOf(pub(`assets/sprites/quest-rooms/gwendolyn/outer_mind/${row.file}`));
+    const k = row.density;
+    const inside = (x, y) => {
+      const px = Math.round((x - OUTER.ramp.x) * k);
+      const py = Math.round((y - OUTER.ramp.y) * k);
+      return px >= 0 && py >= 0 && px < img.w && py < img.h && img.alpha(px, py) > 128;
+    };
+    let n = 0;
+    for (const p of [...line('om_leg_'), ...line('om_run_'), ...line('om_top_')]) {
+      for (let x = p.x1; x <= p.x2; x += 4) {
         const y = kit.surfaceAt(p, x);
-        const { d, t } = near(x, y);
-        assert.ok(d <= t.w / 2 - 4, `${p.id} at ${x}: ${d.toFixed(1)} off the tube's centre (half width ${t.w / 2})`);
+        if (L.FLOOR - y < 12) continue; // the toes' tip, where the leg leaves the floor
+        assert.ok(inside(x, y - 6) && inside(x, y + 6), `${p.id} at ${x},${Math.round(y)} is off the tube`);
+        n += 1;
       }
     }
+    assert.ok(n > 300, `${n} samples`);
   });
 
   it('places the boxes in order along the path', () => {
     assert.ok(L.spawn.x < L.vogX, 'the VOG fires soon after you start');
-    assert.ok(L.appear.yMax > L.squid.y && L.appear.yMax - L.squid.y < 40);
+    assert.ok(L.vogX < byId('om_leg_1').x1, 'before the toes');
+    assert.ok(L.spawn.x > byId('om_floor').x1);
+    assert.ok(L.appear.yMax > L.squid.y && L.appear.yMax - L.squid.y < 60);
     assert.ok(L.appear.x2 - L.squid.x < 480, 'the squid bamfs in on screen');
     assert.ok(L.endBox.x1 <= L.squid.x && L.endBox.x2 >= L.squid.x);
     const top = line('om_top_');
     assert.ok(top.some((p) => L.squid.x >= p.x1 && L.squid.x <= p.x2), 'the squid waits over the top run');
-    // Only the top run is in the appear box's height: the run below stays under its line.
-    for (const p of line('om_run_')) assert.ok(Math.min(p.y1, p.y2) > L.appear.yMax, p.id);
+    // Only the top run is in the appear box's height: the run and the leg below stay under its line.
+    for (const p of [...line('om_run_'), ...line('om_leg_')]) assert.ok(Math.min(p.y1, p.y2) > L.appear.yMax, p.id);
     for (const p of top) assert.ok(Math.max(p.y1, p.y2) <= L.appear.yMax, p.id);
     // The source spawn (-911, -410) sits 540 below and 368 left of the squid's spot (-543, -950).
     const rise = L.FLOOR - L.squid.y;
     assert.ok(rise >= 480 && rise <= 720, `rise ${rise}`);
-    assert.ok(Math.abs(L.squid.x - L.spawn.x - 368) <= 20, 'the squid waits right of the spawn');
-  });
-
-  it('G922: draws the made pictures, every one with its provenance', () => {
-    const made = JSON.parse(readFileSync(join(root, 'tools/provenance/made-decos.json'), 'utf8')).art;
-    const src = readFileSync(pub('js/quest-rooms/gwendolyn.js'), 'utf8');
-    for (const piece of Object.values(OUTER_ART)) {
-      const row = made[piece.name];
-      assert.ok(row, piece.name);
-      assert.deepEqual(row.rooms, ['gwendolyn']);
-      assert.equal(row.code, 'public/js/quest-rooms/gwendolyn.js');
-      assert.equal(row.w, piece.w, `${piece.name}: its size in units`);
-      assert.ok(existsSync(join(root, row.file)), row.file);
+    assert.equal(L.squid.x - L.spawn.x, 368);
+    // Autoplay's spots stand on the top run inside the boxes.
+    for (const s of [L.topSpot, L.squidSpot]) {
+      assert.ok(s.x >= L.appear.x1 && s.x <= L.appear.x2 && s.y <= L.appear.yMax, JSON.stringify(s));
+      assert.ok(top.some((p) => Math.abs((kit.surfaceAt(p, s.x) ?? Infinity) - s.y) <= 1));
     }
-    // No vector stand-ins left: the old strokes, rim and burst are gone, and the eyes no longer track (fixed irises in every Snap).
-    assert.doesNotMatch(src, /const PINK = |roundRect\(head\.x|eye\.iris\.x/);
-    assert.match(src, /new PIXI\.Mesh\(/, 'the tube is N bent along its path');
   });
 });
 

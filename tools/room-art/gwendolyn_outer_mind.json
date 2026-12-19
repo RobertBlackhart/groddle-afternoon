@@ -1,0 +1,231 @@
+{
+ "source": "tinyspeck/glitch-locations arbito1.swf (CC0), rendered by tools/deco-pipeline",
+ "settings": {
+  "version": 1,
+  "zoom": 3,
+  "quality": 82,
+  "lossless_over": 4.5,
+  "same_colour": 8.0,
+  "same_alpha": 12.0,
+  "svg_colour": 4.0,
+  "svg_alpha": 5.0,
+  "min_gain": 6.0,
+  "dense": 2.9,
+  "max_3x": 8192,
+  "big_3x": 4096,
+  "seam_radius": 3,
+  "seam_radius_free": 2,
+  "seam_min": 4,
+  "seam_max": 0.2
+ },
+ "tools": {
+  "cwebp": "1.6.0",
+  "ffdec_jar_sha": "090ab695053ad94c",
+  "ffdec_render": "msaa4"
+ },
+ "pieces": {
+  "headroom_frame": {
+   "scale": 1.0,
+   "density": 1.5,
+   "band": 0,
+   "stage": [
+    1502.5,
+    1501.6
+   ],
+   "px": [
+    2254,
+    2252
+   ],
+   "file": "headroom_frame@1.5x.webp",
+   "swf": "bundle:arbito1.swf#headroom_frame",
+   "swf_sha": "9794576fe1b4105e",
+   "key": "9794576fe1b4105e:1.0:1.5:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "out_px": [
+    2254,
+    2252
+   ],
+   "world": [
+    1503,
+    1501
+   ],
+   "bytes": 190912,
+   "lossless": false,
+   "err": 1.49,
+   "sha": "f5fc5eb40811b4f7"
+  },
+  "headroom_optic2": {
+   "scale": 1.0,
+   "density": 1,
+   "band": 0,
+   "stage": [
+    1500.0,
+    1500.0
+   ],
+   "px": [
+    1500,
+    1500
+   ],
+   "file": "headroom_optic2@1x.webp",
+   "swf": "bundle:arbito1.swf#headroom_optic2",
+   "swf_sha": "8dfa5a08445e044e",
+   "key": "8dfa5a08445e044e:1.0:1:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "out_px": [
+    1500,
+    1500
+   ],
+   "world": [
+    1500,
+    1500
+   ],
+   "bytes": 313920,
+   "lossless": false,
+   "err": 2.91,
+   "sha": "bb05a657caa123bf"
+  },
+  "headroom_optic_1": {
+   "scale": 1.0,
+   "density": 1,
+   "band": 0,
+   "stage": [
+    1500.0,
+    1500.0
+   ],
+   "px": [
+    1500,
+    1500
+   ],
+   "file": "headroom_optic_1@1x.webp",
+   "swf": "bundle:arbito1.swf#headroom_optic_1",
+   "swf_sha": "91aa96cd8a52d320",
+   "key": "91aa96cd8a52d320:1.0:1:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "out_px": [
+    1500,
+    1500
+   ],
+   "world": [
+    1500,
+    1500
+   ],
+   "bytes": 426056,
+   "lossless": false,
+   "err": 2.7,
+   "sha": "05dd864be33cd774"
+  },
+  "headroom_optic_bg": {
+   "scale": 1.0,
+   "density": 0.1,
+   "band": 0,
+   "stage": [
+    1500.0,
+    1500.0
+   ],
+   "px": [
+    150,
+    150
+   ],
+   "file": "headroom_optic_bg@0.1x.webp",
+   "swf": "bundle:arbito1.swf#headroom_optic_bg",
+   "swf_sha": "4de2fff83e2c818d",
+   "key": "4de2fff83e2c818d:1.0:0.1:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "out_px": [
+    150,
+    150
+   ],
+   "world": [
+    1500,
+    1500
+   ],
+   "bytes": 128,
+   "lossless": false,
+   "err": 0.02,
+   "sha": "2baf5e6c50ef0007"
+  },
+  "headroom_optic_eye": {
+   "scale": 1.0,
+   "density": 2,
+   "band": 0,
+   "stage": [
+    148.5,
+    148.5
+   ],
+   "px": [
+    297,
+    297
+   ],
+   "file": "headroom_optic_eye@2x.webp",
+   "swf": "bundle:arbito1.swf#headroom_optic_eye",
+   "swf_sha": "4f4b8255a931b740",
+   "key": "4f4b8255a931b740:1.0:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "out_px": [
+    297,
+    297
+   ],
+   "world": [
+    149,
+    149
+   ],
+   "bytes": 6152,
+   "lossless": false,
+   "err": 1.62,
+   "sha": "1d01dbedef13d738"
+  },
+  "headroom_optic_pupil": {
+   "scale": 1.0,
+   "density": 2,
+   "band": 0,
+   "stage": [
+    40.0,
+    40.0
+   ],
+   "px": [
+    80,
+    80
+   ],
+   "file": "headroom_optic_pupil@2x.webp",
+   "swf": "bundle:arbito1.swf#headroom_optic_pupil",
+   "swf_sha": "95fece38c067cf81",
+   "key": "95fece38c067cf81:1.0:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "out_px": [
+    80,
+    80
+   ],
+   "world": [
+    40,
+    40
+   ],
+   "bytes": 1174,
+   "lossless": true,
+   "err": 5.78,
+   "sha": "ceedd9a5ea7ec258"
+  },
+  "ramp_3_headroom": {
+   "scale": 1.0,
+   "density": 2,
+   "band": 0,
+   "stage": [
+    1042.75,
+    591.2
+   ],
+   "px": [
+    2086,
+    1182
+   ],
+   "file": "ramp_3_headroom@2x.webp",
+   "swf": "bundle:arbito1.swf#ramp_3_headroom",
+   "swf_sha": "75c563c6be53fa66",
+   "key": "75c563c6be53fa66:1.0:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "out_px": [
+    2086,
+    1182
+   ],
+   "world": [
+    1043,
+    591
+   ],
+   "bytes": 116530,
+   "lossless": false,
+   "err": 3.0,
+   "sha": "112fc1eb26040f24"
+  }
+ }
+}
