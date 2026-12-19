@@ -60,6 +60,15 @@ export const BUTTON_RESET_MS = 1000; // source: wall_button reset_timer
 export const TRAP = { x1: END_X1 + 220, x2: END_X1 + 380 };
 export const END_BOX = { x: END_X1 + 120, y: LINE };
 export const DOOR = { x: END_X1 + 590, y: FLOOR };
+/**
+ * The EXIT plate by the door: Tiny Speck's sign_exit_starter_01a (starter.swf, a shipped deco; dark plate, corner
+ * screws, lit EXIT letters), 67x39 in GIFM4BD43383DKV.xml, here at 0.55 of its 134x78 file (74x43, sized to our door).
+ * Placed where players' Snaps show it, left of the door at half its height
+ * (research/wayback/raw/snaps/btc_room_3/PHF624MH10D2RFE_135683-13b9ab5f5b_o.png); the location XML hangs it above the
+ * door instead (x 2468, y -348 over the door's 2468, -179). dx/dy: the plate's centre from DOOR.
+ * Austin 2026-12-19, quick fixes after #1576: replaces our drawn dark box and text label.
+ */
+export const EXIT_SIGN = Object.freeze({ deco: 'sign_exit_starter_01a', dx: -124, dy: -88, scale: 0.55 });
 export const SPAWN = { x: 150, y: FLOOR };
 /** Hole in an upper tile's floor and the two steps under it, relative to the tile centre. */
 export const HOLE = { dx1: 10, dx2: 150 };
@@ -477,10 +486,7 @@ function drawDoor(PIXI, kit) {
   g.rect(-2, -162, 4, 162).fill(0xa5a7a3);
   g.roundRect(-36, -160, 72, 8, 4).fill({ color: 0xffffff, alpha: 0.8 });
   c.addChild(g);
-  const sign = new PIXI.Graphics();
-  sign.roundRect(-150, -128, 66, 30, 4).fill(0x3a3a36);
-  c.addChild(sign);
-  c.addChild(kit.label(PIXI, 'EXIT', -117, -113, { size: 17, fill: 0xf1f1ea }));
+  c.addChild(kit.deco(PIXI, EXIT_SIGN.deco, EXIT_SIGN.dx, EXIT_SIGN.dy, { ax: 0.5, ay: 0.5, scale: EXIT_SIGN.scale }));
   c.x = DOOR.x;
   c.y = DOOR.y;
   return c;

@@ -157,6 +157,18 @@ export const HUTS = Object.freeze({
   clothes: { x1: 1640, x2: 1960, deck: 'clothes', h: 190, sign: { x: 1690, up: 104 } },
   vases: { x1: 2290, x2: 2590, deck: 'vases', h: 180, sign: { x: 2335, up: 108 } },
 });
+/**
+ * The red crowns (tree_foliage_red_big, bottom-centre x, y and scale), drawn behind the decks and in front of the pines.
+ * In Glitch they fill the space at and below deck level down to the fence top (Snap
+ * research/coverage/snaps-round3-2026-10-31/keen_eyed_noticers/PUV581RBDPB3VUG_124315-78db586d22_o.png, and the
+ * contact sheet keen_eyed_noticers.jpg there); they used to sit above the decks, mostly off screen. Austin 2026-12-19, quick
+ * fixes after #1576: moved down and sized as separate clumps with pines between, art only (decks, rungs and walk lines
+ * unchanged). One hangs under the jars deck.
+ */
+export const RED_CROWNS = Object.freeze([
+  [280, 1230, 0.7], [680, 1185, 0.6], [1050, 1240, 0.7], [1440, 1225, 0.6], [1560, 1010, 0.6], [1880, 1235, 0.7],
+  [2260, 1200, 0.65], [2700, 1235, 0.7], [3120, 1225, 0.7], [3520, 1240, 0.65], [3860, 1200, 0.6],
+].map((c) => Object.freeze(c)));
 export const CLUBHOUSE = Object.freeze({
   wallX1: 2960,
   wallX2: 3400,
@@ -546,10 +558,7 @@ function buildClub(ctx) {
 
   // Trunks, red crowns behind the decks.
   for (const [x, top] of [[430, 760], [1255, 560], [2100, 700], [2920, 640], [3830, 600]]) trunk(kit, PIXI, world, x, top);
-  for (const [x, y, s] of [[300, 980, 0.9], [760, 860, 0.8], [1080, 700, 0.7], [1500, 620, 0.8], [1900, 900, 0.9], [2250, 780, 0.8],
-    [2700, 860, 0.9], [3100, 760, 0.9], [3600, 760, 0.8], [3850, 900, 0.7]]) {
-    world.addChild(kit.deco(PIXI, 'tree_foliage_red_big', x, y, { scale: s, tint: 0xd8d0d0 }));
-  }
+  for (const [x, y, s] of RED_CROWNS) world.addChild(kit.deco(PIXI, 'tree_foliage_red_big', x, y, { scale: s, tint: 0xd8d0d0 }));
   world.addChild(kit.deco(PIXI, 'tree_stack_branch_1', 1180, 760, { scale: 0.8 }));
   world.addChild(kit.deco(PIXI, 'tree_stack_branch_2', 3000, 760, { scale: 0.8, flip: true }));
 
