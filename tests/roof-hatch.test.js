@@ -41,7 +41,7 @@ describe('which homes have a hatch', () => {
         assert.equal(towerNeedsHatch(tower(style, top, 9)), true, 'nine floors: out of reach');
       }
     }
-    assert.equal(towerNeedsHatch(tower('adobe', 2, 9)), false, 'a pitched top');
+    assert.equal(towerNeedsHatch(tower('mushroom', 1, 9)), false, 'a rounded cap');
     assert.equal(towerNeedsHatch({ ...tower('adobe', 1, 9), built: false }), false);
   });
 

@@ -34,7 +34,7 @@ const { homesFeature, visitorHomeScene } = await import('../public/js/features/h
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const TOWER_X = 1000;
 const GROUND_Y = 870;
-const saved = (floors) => ({ built: true, floors, style: 'quarry', config: { floor_top: 1 } });
+const saved = (floors, style = 'quarry', top = 1) => ({ built: true, floors, style, config: { floor_top: top } });
 
 /** The home street with the Tower drawn at TOWER_X: its flat top in the street's lines (drawExterior's setTowerRoofLines). */
 function streetEngine(player, state) {
@@ -48,8 +48,8 @@ function streetEngine(player, state) {
 }
 
 /** Choose the Tower's "enter" standing at `at` (or on its roof); the floor and how you arrived. */
-async function enterFrom(floors, at) {
-  const state = saved(floors);
+async function enterFrom(floors, at, style, top) {
+  const state = saved(floors, style, top);
   homeTowerFeature.restore(state, streetEngine({ x: 0, y: 0 }, state));
   const st = towerApi.state();
   const roof = towerRoofSpot(st, { x: TOWER_X, groundY: GROUND_Y });
@@ -97,6 +97,31 @@ describe('#1063 entering your Tower from its roof', () => {
     assert.equal(standsOnTowerRoof(streetEngine({ x: roof.x, y: roof.y - 120 }, state)), true, 'jumping on the roof');
     assert.equal(standsOnTowerRoof(streetEngine({ x: roof.x, y: GROUND_Y }, state)), false, 'at the door');
     assert.equal(standsOnTowerRoof(streetEngine({ x: TOWER_X + 900, y: roof.y }, state)), false, 'level with it, off to the side');
+  });
+});
+
+describe('#1063 on the Tower tops that stand a line since 2026-12-19 (railed walks, funnel rims, level ledges)', () => {
+  for (const [style, top] of [['base', 1], ['base', 6], ['quarry', 2], ['spaceship', 1], ['spaceship', 4], ['adobe', 2]]) {
+    it(`${style} ${top}, 7 floors: from its roof, the top floor; from the door, floor 0`, async () => {
+      const roof = await enterFrom(7, 'roof', style, top);
+      assert.equal(roof.floor, 6);
+      assert.equal(roof.via, 'roof');
+      const door = await enterFrom(7, { x: TOWER_X, y: GROUND_Y }, style, top);
+      assert.equal(door.floor, 0);
+      assert.equal(door.via, 'door');
+    });
+  }
+
+  it('a top with several surfaces: standing on any of them is on the roof', () => {
+    for (const top of [1, 4]) {
+      const state = saved(7, 'spaceship', top);
+      const lines = towerRoofLines(state.style, extraFloors(state), state.config, true, TOWER_X, GROUND_Y);
+      assert.ok(lines.length > 1);
+      for (const l of lines) {
+        assert.equal(standsOnTowerRoof(streetEngine({ x: Math.round((l.x1 + l.x2) / 2), y: l.y1 }, state)), true, `spaceship ${top} ${l.id}`);
+      }
+      assert.equal(standsOnTowerRoof(streetEngine({ x: TOWER_X, y: GROUND_Y }, state)), false);
+    }
   });
 });
 

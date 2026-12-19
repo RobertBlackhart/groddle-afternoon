@@ -461,47 +461,64 @@ export function towerBounds(ops) {
  * catalog_furniture.js gives the chassis plats {}). Austin 2026-12-05: "Similar to the apartments, I like
  * the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go
  * up on the roof but only if it's a flat design, like the new house styles recently added. Most houses do
- * not have a flat roof and shouldn't have an option to go up top."
+ * not have a flat roof and shouldn't have an option to go up top." Then 2026-12-19 (a player asked for more
+ * roofs to stand on): "Yes, let's make more towers able to stand on." So every top with a level surface
+ * drawn on it stands one, not only the wholly flat ones; pitched roofs, rounded caps and pointed tops still
+ * stand none.
  *
  * Classed from each style's Top Floor art (every floor_top choice drawn as composeTower lays it, facing
- * right, its silhouette's top measured column by column): flat are the Tree Tower's sawn stump (5), the
- * Quarry Tower's level rock tops (1, and 3 between its two raised corners) and the Adobe Tower's
- * battlements (1) and log-beamed roof (3). Not flat: the Tower's mansard domes (1, 2, 5, 6: a railed walk
- * crowns each, but the roof under it is domed) and its pitched slate roofs (3, 4, 7), the Tree Tower's
- * flower caps (1-4), hollow stump (6) and leafy crowns (7, 8), the Quarry Tower's posts and rope (2), every
- * Mushroom Tower cap (1-4), the Spaceship Tower's funnels (1-4) and the Adobe Tower's rounded top (2).
- * Each is [x1, x2, y]: shares of the top article's drawn box, from its left and from its top, facing right.
+ * right, its silhouette's top measured column by column). Standing: the Tower's railed walks crowning its
+ * mansard domes (1, 2, 5, 6: the railing's width, at the walk's floor), the Tree Tower's sawn stump (5), the
+ * Quarry Tower's level rock tops (1, and 3 between its two raised corners) and the level stones of its
+ * rope fence's wall right of the middle post (2), the Spaceship Tower's funnel rims (1: the big one and the
+ * two in front; 2, 3: the one big funnel; 4: all four small ones), and the Adobe Tower's battlements (1),
+ * its level mud top between the chimney and the rounded end (2) and its log-beamed roof (3). None: the
+ * Tower's pitched slate roofs (3, 4, 7; their chimneys are hollow), the Tree Tower's flower caps (1-4),
+ * hollow stump (6) and leafy crowns (7, 8), and every Mushroom Tower cap (1-4).
+ * Each top is a list of [x1, x2, y], one per surface (most have one): shares of the top article's drawn box,
+ * from its left and from its top, facing right.
  */
+const seg = (...rows) => Object.freeze(rows.map((r) => Object.freeze(r)));
+const RAILED_WALK = seg([0.18, 0.84, 0.125]);
 export const TOWER_FLAT_TOPS = Object.freeze({
-  tree: Object.freeze({ 5: Object.freeze([0.06, 0.94, 0.05]) }),
-  quarry: Object.freeze({ 1: Object.freeze([0.22, 0.95, 0.07]), 3: Object.freeze([0.06, 0.86, 0.2]) }),
-  adobe: Object.freeze({ 1: Object.freeze([0.07, 0.93, 0.09]), 3: Object.freeze([0.04, 0.86, 0.03]) }),
+  base: Object.freeze({ 1: RAILED_WALK, 2: RAILED_WALK, 5: RAILED_WALK, 6: RAILED_WALK }),
+  tree: Object.freeze({ 5: seg([0.06, 0.94, 0.05]) }),
+  quarry: Object.freeze({ 1: seg([0.22, 0.95, 0.07]), 2: seg([0.56, 0.95, 0.345]), 3: seg([0.06, 0.86, 0.2]) }),
+  spaceship: Object.freeze({
+    1: seg([0.37, 0.685, 0.19], [0.33, 0.485, 0.37], [0.615, 0.77, 0.37]),
+    2: seg([0.32, 0.73, 0.05]),
+    3: seg([0.23, 0.82, 0.06]),
+    4: seg([0.265, 0.445, 0.295], [0.57, 0.755, 0.295], [0.30, 0.46, 0.40], [0.62, 0.80, 0.40]),
+  }),
+  adobe: Object.freeze({ 1: seg([0.07, 0.93, 0.09]), 2: seg([0.22, 0.80, 0.32]), 3: seg([0.04, 0.86, 0.03]) }),
 });
 
 /** Ids of the Tower top's line on a home street (towerRoofLines). */
 export const TOWER_ROOF_PREFIX = 'home-tower-roof-';
 
 /**
- * PURE: the line a built Tower's flat top stands (TOWER_FLAT_TOPS), in world px with the Tower's foot at
- * (x, groundY): [{ id, x1, y1, x2, y2, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true }], or [] for a top that is
- * not flat. It rides on the top article wherever composeTower lays it, so it rises with every floor and
- * turns with Flip. Like the apartment balcony's ledge (#854) it is a floor a jump lands on from below, and
- * walking off its end is a fall to the street; players only, so a stack let go up there drops to the street.
+ * PURE: the lines a built Tower's top stands (TOWER_FLAT_TOPS), in world px with the Tower's foot at
+ * (x, groundY): [{ id, x1, y1, x2, y2, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true }, ...], or []
+ * for a top with nothing level to stand on. They ride on the top article wherever composeTower lays it, so
+ * they rise with every floor and turn with Flip. Like the apartment balcony's ledge (#854) each is a floor a
+ * jump lands on from below, and walking off its end is a fall; players only, so a stack let go up there drops
+ * to the street.
  */
 export function towerRoofLines(styleId, extra = 0, config = null, facingRight = true, x = 0, groundY = 0, { prefix = TOWER_ROOF_PREFIX } = {}) {
   const style = TOWER_ART[styleId] ? styleId : 'base';
   const cfg = normalizeTowerConfig(style, config || {});
-  const row = TOWER_FLAT_TOPS[style]?.[cfg.floor_top];
-  if (!row) return [];
+  const rows = TOWER_FLAT_TOPS[style]?.[cfg.floor_top];
+  if (!rows) return [];
   const top = composeTower(style, extra, cfg, facingRight).find((op) => op.part === 'floor_top');
   if (!top) return [];
   const b = towerBounds([top]);
-  const [a, c, fy] = row;
-  const s1 = facingRight === false ? 1 - c : a;
-  const s2 = facingRight === false ? 1 - a : c;
   const fx = Number(x) || 0;
-  const y = Math.round((Number(groundY) || 0) + b.t + fy * b.h);
-  return [{ id: `${prefix}0`, x1: Math.round(fx + b.l + s1 * b.w), y1: y, x2: Math.round(fx + b.l + s2 * b.w), y2: y, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true }];
+  return rows.map(([a, c, fy], i) => {
+    const s1 = facingRight === false ? 1 - c : a;
+    const s2 = facingRight === false ? 1 - a : c;
+    const y = Math.round((Number(groundY) || 0) + b.t + fy * b.h);
+    return { id: `${prefix}${i}`, x1: Math.round(fx + b.l + s1 * b.w), y1: y, x2: Math.round(fx + b.l + s2 * b.w), y2: y, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true };
+  });
 }
 
 /* ------------------------------------------------------------------ */
