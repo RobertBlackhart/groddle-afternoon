@@ -90,6 +90,7 @@ let radioRecvAt = 0;
 let pendingDecorSaves = 0;
 let boundEventLink = null;
 let boundHashChange = null;
+let pendingEnter = null; // #1508: { ev, arrived, refused } until the server answers event_enter
 
 let roomLayer = null;
 let decorSprites = [];
@@ -843,6 +844,43 @@ function clampDecorX(x, venueId) {
   return Math.max(-halfW, Math.min(halfW, Math.round(Number(x) || 0)));
 }
 
+const LIVE_EVENT_PHASES = new Set(['prep', 'queued', 'gathering', 'running']);
+
+/**
+ * Event times arrive two ways: milliseconds from the realtime server, or a
+ * 'Y-m-d H:i:s' UTC string from the site's events/code view (#1508).
+ * 0 when unknown.
+ */
+function eventTimeMs(v) {
+  if (v == null || v === '') return 0;
+  if (typeof v === 'number') return Number.isFinite(v) && v > 0 ? v : 0;
+  const s = String(v).trim();
+  if (/^\d+$/.test(s)) return Number(s);
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(s);
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : 0;
+}
+
+/**
+ * #1508: an invite card (site view, chat card or #event= link) can outlive its
+ * event. Over when the phase says so, or the running clock or fill window has
+ * already run out.
+ */
+function eventCardEnded(card, now = Date.now()) {
+  if (!card) return true;
+  if (card.expired === true) return true;
+  const phase = String(card.phase || '');
+  if (phase && !LIVE_EVENT_PHASES.has(phase)) return true;
+  if (phase === 'running') {
+    const end = eventTimeMs(card.endsAt);
+    return end > 0 && end <= now;
+  }
+  if (phase === 'gathering') {
+    const fill = eventTimeMs(card.fillUntil);
+    return fill > 0 && fill <= now;
+  }
+  return false;
+}
+
 function normalizeRemoteEvent(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const styleId = EVENT_STYLE_MAP[raw.style] ? raw.style : 'birthday';
@@ -874,10 +912,10 @@ function normalizeRemoteEvent(raw) {
     guests: Array.isArray(raw.guests) ? raw.guests : [],
     coming: Array.isArray(raw.coming) ? raw.coming : [],
     decor: normalizeEventDecor(raw.decor, styleId),
-    prepUntil: Number(raw.prepUntil || (Date.now() + EVENT_PREP_HOLD_MS)),
-    fillUntil: Number(raw.fillUntil || 0),
-    startedAt: Number(raw.startedAt || 0),
-    endsAt: Number(raw.endsAt || 0),
+    prepUntil: eventTimeMs(raw.prepUntil) || (Date.now() + EVENT_PREP_HOLD_MS),
+    fillUntil: eventTimeMs(raw.fillUntil),
+    startedAt: eventTimeMs(raw.startedAt),
+    endsAt: eventTimeMs(raw.endsAt),
     radio,
     solo: Boolean(raw.solo),
   };
@@ -940,8 +978,12 @@ export async function enterEventRoom(engine, ev) {
   const arrive = venue.id === 'staff_room' ? EVENT_STAFF_ARRIVE
     : venue.id === 'party_hall' ? EVENT_HALL_ARRIVE
       : PARTY_SPACES[venue.id]?.exit || { x: 0, y: -120 };
+  let pending = null;
   if (isMp(engine) && !ev.solo) {
-    rtSend(engine, 'event_enter', { id: ev.id, code: ev.code });
+    if (rtSend(engine, 'event_enter', { id: ev.id, code: ev.code }) !== false) {
+      pending = { ev, arrived: false, refused: false };
+      pendingEnter = pending;
+    }
   }
   const entered = await engine.enter?.(venue.streetTsid, {
     spawnX: arrive.x - b.l,
@@ -950,15 +992,46 @@ export async function enterEventRoom(engine, ev) {
     teleport: true,
   });
   if (entered === false) {
+    if (pendingEnter === pending) pendingEnter = null;
     if (engine.instanceHold === HOLD) engine.instanceHold = null;
     return false;
   }
+  if (pending) {
+    pending.arrived = true;
+    // The server said no while the page was still on its way in: go back out.
+    if (pending.refused) {
+      leaveEventRoom(engine, 'refused');
+      return false;
+    }
+  }
   return true;
+}
+
+/**
+ * #1508: the page moves into the room before the server answers event_enter.
+ * When the answer is a refusal (event over, kicked, not open yet), drop the
+ * event and take the player back where they came from, the way an end does.
+ */
+function handleEnterRefused(engine) {
+  const p = pendingEnter;
+  pendingEnter = null;
+  if (!p) return;
+  p.refused = true;
+  if (activeEv === p.ev) {
+    activeEv = null;
+    closePopovers();
+    hideTray();
+    renderHud(engine);
+  }
+  if (!p.arrived) return; // enterEventRoom leaves once the page lands
+  const venue = EVENT_VENUES[p.ev.venue] || EVENT_VENUES.party_hall;
+  if (engine?.streetTsid === venue.streetTsid) leaveEventRoom(engine, 'refused');
 }
 
 async function leaveEventRoom(engine, why = 'left') {
   if (leaving) return;
   leaving = true;
+  pendingEnter = null;
   closePopovers();
   hideTray();
   if (activeEv && isMp(engine) && !activeEv.solo) {
@@ -1740,12 +1813,34 @@ export function openGuestInviteCard(engine, card) {
   const need = Math.max(1, Number(card.need || card.minGuests || 1));
   const have = Math.max(0, Number(card.have || 0));
   const pct = Math.min(100, Math.round((have / need) * 100));
+  const ended = eventCardEnded(card);
   const leftMs = card.phase === 'running'
-    ? Math.max(0, Number(card.endsAt || 0) - Date.now())
-    : Math.max(0, Number(card.fillUntil || 0) - Date.now());
-  const statusLine = card.phase === 'running'
-    ? `Party running · ${formatEventCountdown(leftMs)} left`
-    : `${have} of ${need} so far · ${formatEventCountdown(leftMs)} left to fill`;
+    ? Math.max(0, eventTimeMs(card.endsAt) - Date.now())
+    : Math.max(0, eventTimeMs(card.fillUntil) - Date.now());
+  const statusLine = ended
+    ? HOST_EVENT_TEXT.overRefusal
+    : card.phase === 'running'
+      ? `Party running · ${formatEventCountdown(leftMs)} left`
+      : `${have} of ${need} so far · ${formatEventCountdown(leftMs)} left to fill`;
+  if (ended) {
+    openModal(engine, {
+      title: card.title || 'Event invite',
+      subtitle: `Hosted by ${card.hostName || 'Glitch'} · ${style.label}`,
+      icon: style.thumb,
+      narrow: true,
+      body: el('div', {}, [
+        el('div', { style: 'font-size:13px;font-weight:800;color:#4a2894', text: statusLine }),
+        el('div', { class: 'hev-note', text: 'Invite links stop working once the party is over.' }),
+      ]),
+      footer: el('div', { class: 'hev-foot' }, [
+        el('div', {}),
+        el('div', { class: 'hev-foot-actions' }, [
+          el('button', { type: 'button', class: 'hev-btn primary', text: 'OK', onclick: () => closeModal() }),
+        ]),
+      ]),
+    });
+    return;
+  }
 
   openModal(engine, {
     title: card.title || 'Event invite',
@@ -1779,6 +1874,11 @@ export function openGuestInviteCard(engine, card) {
             closeModal();
             try {
               const full = card.decor ? card : (await acct(engine).hostEventByCode(card.code))?.event || card;
+              // The card may have sat open past the end; check again before moving the page.
+              if (eventCardEnded(full) || eventCardEnded(card)) {
+                engine.toast?.(HOST_EVENT_TEXT.overRefusal, 3600);
+                return;
+              }
               enterEventRoom(engine, normalizeRemoteEvent(full));
             } catch (e) {
               engine.toast?.(String(e?.message || 'Could not join that event.'), 3600);
@@ -2090,6 +2190,7 @@ function ensureMp(engine) {
   rt.on('msg:event_state', (msg) => {
     const next = normalizeRemoteEvent(msg?.event);
     if (!next) return;
+    if (pendingEnter && pendingEnter.ev.id === next.id) pendingEnter = null;
     if (activeEv && next.id !== activeEv.id && here(engine)) return;
     const prevRadio = activeEv?.radio || null;
     if (pendingDecorSaves > 0 && activeEv && next.id === activeEv.id && next.phase === 'prep' && isHost(engine, next)) {
@@ -2151,6 +2252,7 @@ function ensureMp(engine) {
 
   rt.on('msg:event_refused', (msg) => {
     if (msg?.text) engine.toast?.(String(msg.text), 3800);
+    if (pendingEnter) handleEnterRefused(engine);
   });
 
   rt.on('msg:event_radio', (msg) => {
@@ -2539,6 +2641,7 @@ export const hostEventFeature = {
     mpWired = false;
     qaStarted = false;
     hashChecked = false;
+    pendingEnter = null;
     selectedIdx = -1;
     prepEditing = true;
     undoStack = [];
