@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MAP_TRAIL_MAX, findCurrentStreet, noteMapTrail, pickMapSpot } from '../public/js/map-graph.js?v=f0d9ca73';
+import { MAP_TRAIL_MAX, findCurrentStreet, noteMapTrail, pickMapSpot } from '../public/js/map-graph.js?v=a3552f04';
 import { CAR_TSID, STATIONS, stationById } from '../public/js/subway.js?v=132d381e';
 import { subwayFeature } from '../public/js/features/subway-feature.js?v=139a752c';
 

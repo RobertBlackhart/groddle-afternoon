@@ -16319,6 +16319,51 @@
    "why": "Glitch kept clothing out of its item encyclopedia: players browsed it in the Wardrobe and Vanity themselves. Ours: an Encyclopedia section of its own, grouped by slot, one page per catalog article (public/assets/avatar/catalog.json), every colourway drawn by the game's own avatar renderer on Tiny Speck's new-player look with no other clothes, the names' sources (labels.mjs) and the dates of Tiny Speck's blog posts that linked them. Tiny Speck's testers and work copies the builder does not offer have no page.",
    "noCompare": "Pictures of Tiny Speck's own articles drawn by the game's renderer; nothing made to compare.",
    "rows": []
+  },
+  {
+   "id": "ornament-tap-slack",
+   "title": "A finger tap just off a Glitchmas ornament still names it",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "ornament tap slack"
+    }
+   ],
+   "why": "Named ornaments are ours and only a mouse hover showed the name; on phones a tap opened the tree's menu (chat report 2026-12-19). An 8 px allowance lets a finger name an ornament it lands just beside.",
+   "noCompare": "A touch allowance on our own ornament names; no art.",
+   "ruling": "Austin 2026-12-19: 'start with the fixes' (check of 12-19, ornaments on phones from chat)."
+  },
+  {
+   "id": "newxp-home-rock-spot",
+   "title": "The tutorial's remade Magic Rock steps clear of a delivery box or the mailbox",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/newxp-feature.js",
+     "symbol": "homeRockSpot"
+    }
+   ],
+   "why": "Glitch remade the rock on entering the home street (newxp_house_exterior.js 9-18) at its own spot; ours can land behind the fresh save's Special One-Time Delivery box, where it can't be clicked (#1584, #1585). It moves to the nearest clear spot.",
+   "noCompare": "A placement nudge for Tiny Speck's own rock; no new art.",
+   "ruling": "Austin 2026-12-19: 'start with the fixes' (check of 12-19, #1584, #1585)."
+  },
+  {
+   "id": "mental-block-landing-ring",
+   "title": "Mental Block shows a ring on the top block where the next block lands",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/quest-rooms/mental-block.js",
+     "symbol": "landing ring"
+    }
+   ],
+   "why": "Glitch's only cue was a pale floor light at the column's base, and its camera kept the tube in view. Ours frames the room lower and the light vanished under light-blue blocks (#1598). A white ring with a dark outline on the landing block reads on any colour.",
+   "noCompare": "A drawn ring in the quest room, not a Tiny Speck asset.",
+   "ruling": "Austin 2026-12-19: 'start with the fixes' (check of 12-19, #1577, #1598); the camera stays a call in Explainer dec-19-evening-check."
   }
  ]
 }

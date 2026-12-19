@@ -13,7 +13,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hubColour, withHubColours } from '../public/js/hub-colour.js?v=51e3ad0e';
 import { cssColor, loadingCardBackgrounds } from '../public/js/screen-fx.js?v=f0e2f879';
-import { buildHubMapView, goColour } from '../public/js/map-graph.js?v=f0d9ca73';
+import { buildHubMapView, goColour } from '../public/js/map-graph.js?v=a3552f04';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const index = JSON.parse(readFileSync(join(root, 'assets/maps/index.json'), 'utf8'));

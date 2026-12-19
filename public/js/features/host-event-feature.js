@@ -13,7 +13,7 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=190bdb28';
 import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=53d849e2';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=e2f23da3';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=64753264';
 import { EVENT_LINK_EVENT } from '../chat-links.js?v=bb3e768f';
 import {
   EVENT_ATM_OPTIONS,

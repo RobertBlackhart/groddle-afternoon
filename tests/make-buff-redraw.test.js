@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { packStamp } from '../public/js/inventory.js?v=2f6c65d7';
-import { freeUnitBuffFor } from '../public/js/making.js?v=de9968bf';
+import { freeUnitBuffFor } from '../public/js/making.js?v=6e36daf2';
 
 const game = readFileSync(join(import.meta.dirname, '..', 'public/game.js'), 'utf8');
 const fnSrc = (name) => {

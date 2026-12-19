@@ -20,7 +20,7 @@ import {
   isToolItem,
   getItemUseInfo,
 } from '../public/js/inventory.js?v=2f6c65d7';
-import { starterToolsInventory, ensureMakingItems } from '../public/js/making.js?v=de9968bf';
+import { starterToolsInventory, ensureMakingItems } from '../public/js/making.js?v=6e36daf2';
 import {
   createQuestState,
   assignQuest,
@@ -52,7 +52,7 @@ import {
   segmentMid,
   listHubsFromIndex,
   resolveHubId,
-} from '../public/js/map-graph.js?v=f0d9ca73';
+} from '../public/js/map-graph.js?v=a3552f04';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=058d1dc0';
 import { listMapDestinations } from '../public/js/travel.js?v=7fd6e363';
 import { readFileSync } from 'node:fs';

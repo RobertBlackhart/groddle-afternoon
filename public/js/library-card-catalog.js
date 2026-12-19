@@ -5,8 +5,8 @@
  * No Pixi, no DOM.
  */
 
-import { testerLabAllowed } from './tester-lab.js?v=e2f23da3';
-import { LIBRARY_ROW_SHARES, LIBRARY_TEXT, bookBay } from './group-hall-library.js?v=1826aa1e';
+import { testerLabAllowed } from './tester-lab.js?v=64753264';
+import { LIBRARY_ROW_SHARES, LIBRARY_TEXT, bookBay } from './group-hall-library.js?v=3d2fe01f';
 
 export const CARD_CATALOG_FEATURE_ID = 'library-card-catalog';
 export const CARD_CATALOG_FLAG_KEY = 'groddle_lab_card_catalog_flag';

@@ -41,7 +41,7 @@ import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATAL
 import { gameNow, getGameDayKey } from '../game-day.js?v=81cf01a3';
 import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=f6b3fd55';
 import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=f6b3fd55';
-import { setSeasonalRecipeCheck } from '../making.js?v=de9968bf';
+import { setSeasonalRecipeCheck } from '../making.js?v=6e36daf2';
 import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=bf96d2f1';
 import { cardAwaitsWords } from '../copy-tags.js?v=65211884';
 import {
@@ -114,7 +114,7 @@ import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spell
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { emblemCostFor } from '../shrines.js?v=8de6d7fa';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=aeff31dc';
-import { openNoteView, noteViewOpen } from '../note-view.js?v=f3050ee1';
+import { openNoteView, noteViewOpen } from '../note-view.js?v=8664c2e1';
 import { payDrop } from './drops-feature.js?v=9b4ea863';
 import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=38c28548';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';

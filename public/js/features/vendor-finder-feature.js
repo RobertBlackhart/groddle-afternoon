@@ -17,7 +17,7 @@
  */
 import { getStreetEcologyCatalog } from '../street-ecology.js?v=23b3ea42';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
-import { VENDOR_FINDER_TEXT, kindsSelling, sameStreet, vendorFinderRows, vendorKinds, vendorRowWhere } from '../vendor-finder.js?v=8853dbfc';
+import { VENDOR_FINDER_TEXT, kindsSelling, sameStreet, vendorFinderRows, vendorKinds, vendorRowWhere } from '../vendor-finder.js?v=51b6fefc';
 
 export const VENDOR_FINDER_FEATURE_ID = 'vendor-finder';
 

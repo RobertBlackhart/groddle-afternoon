@@ -795,7 +795,8 @@
   },
   "public/js/features/glitchmas-tree-feature.js": {
     "invented: * rules are js/glitchmas-tree.js (ours; inventions register glitchmas-tree-*); this module puts": "glitchmas-tree-project",
-    "ours: * rules are js/glitchmas-tree.js (ours; inventions register glitchmas-tree-*); this": "glitchmas-tree-project"
+    "ours: * rules are js/glitchmas-tree.js (ours; inventions register glitchmas-tree-*); this": "glitchmas-tree-project",
+    "ours: ornament, in screen px, when it lands on none (ours).": "ornament-tap-slack"
   },
   "public/js/features/greeters-feature.js": {
     "ours: * the new player \"Did <name> help?\" (ours) when the greet ends, Great! / Meh., sent to the": "self-sufficient-greeters",
@@ -1094,6 +1095,7 @@
   "public/js/features/newxp-feature.js": {
     "no-source: hubName: 'Tutorial', // remake label (G310: no source names the newxp levels'": "ours-newxp",
     "ours: Gentle Island: a skipped tutorial played later (ours)": "ours-back-to-gentle-island",
+    "ours: can fall behind a delivery box or the mailbox (ours).": "newxp-home-rock-spot",
     "remake-own: '').trim().slice(0, TUTORIAL_NAME_MAX)); // the remake's own word filter": "word-filter"
   },
   "public/js/features/party-spaces-feature.js": {
@@ -2418,7 +2420,8 @@
   },
   "public/js/quest-rooms/mental-block.js": {
     "ours: * #1100 Climb out (ours; Austin 2026-12-08). In the footage a station's": "mental-block-climb-out",
-    "ours: * Ours (#1100, Austin 2026-12-08, \"Add Climb out\"): the": "mental-block-climb-out"
+    "ours: * Ours (#1100, Austin 2026-12-08, \"Add Climb out\"): the": "mental-block-climb-out",
+    "ours: // next block lands) is ours, so the target reads on a light-blue block": "mental-block-landing-ring"
   },
   "public/js/quest-rooms/penalty.js": {
     "ours: cost }): the night vendor on Haqiq Cedony adds ours": "stoot-doll-rare-vendor"
