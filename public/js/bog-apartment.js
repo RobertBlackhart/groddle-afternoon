@@ -1071,6 +1071,33 @@ export function bogPodHasOwnLook(state, layout, podId) {
   return Boolean(own && typeof own === 'object' && (own.wall || own.floor || own.ceiling));
 }
 
+/**
+ * #1572 (Austin 2026-12-19, Explainer dec-19-evening-check call 11 A, ours: Glitch's apartments had no Decorate):
+ * the pods of `layout` that have a built-in lantern (a lantern's id is its pod's), in the layout's order. PURE.
+ */
+export function bogLanternPods(layout) {
+  const spec = bogStyleSpec(layout);
+  const pods = new Set(spec.pods.map((p) => p.id));
+  return spec.lanterns.map((l) => l.id).filter((id) => pods.has(id));
+}
+
+/**
+ * #1572: the lantern pods of `layout` whose built-in lights are hidden: every one while `bogHideLights` (the
+ * all-at-once toggle, and every save from before per-room hiding), else those in `bogHideLightPods[layout]`. PURE.
+ */
+export function bogHiddenLightPods(state, layout) {
+  const all = bogLanternPods(layout);
+  if (state?.bogHideLights === true) return all;
+  const mine = state?.bogHideLightPods?.[layout];
+  return Array.isArray(mine) ? all.filter((id) => mine.includes(id)) : [];
+}
+
+/** #1572: is every built-in light of `layout` hidden (then its wall switch goes too)? PURE. */
+export function bogAllLightsHidden(state, layout) {
+  const all = bogLanternPods(layout);
+  return bogHiddenLightPods(state, layout).length === all.length;
+}
+
 // Active style state for ladder-foot cultivation checks (mirrors treehouseGroundHere in treehouse.js).
 let activeBogStyle = 'twin';
 
@@ -1185,6 +1212,13 @@ export const BOG_APARTMENT_TEXT = Object.freeze({
   switchLabel: 'Pod Lantern Switch',
   switchOffTip: 'Switch the pod lanterns off',
   switchOnTip: 'Switch the pod lanterns on',
+  // #1572: Decorate's per-room stock lights.
+  hideRoomLights: 'Hide lights in this room',
+  showRoomLights: 'Show lights in this room',
+  hideRoomLightsTip: 'Hide the stock lantern in the room you are standing in (free).',
+  showRoomLightsTip: 'Show the stock lantern in the room you are standing in (free).',
+  hidRoomLights: 'You hid the stock lights in one room of your apartment.',
+  showedRoomLights: 'You showed the stock lights in one room of your apartment.',
   decorateNote: 'Set out your furniture inside your Bottletree pods, switch pod layouts in the Layout tab, or restyle the walls and floor.',
   styleTip: 'Change the pod layout, walls, floors or ceilings inside your Bottletree apartment',
   layoutNote: 'Switch freely between all five Bottletree apartment layouts. Your furniture and root cellar stay with you.',
@@ -1434,7 +1468,8 @@ function drawBogPodStyles(engine, root, shell, state, deps, spec) {
     shell.addChild(podStyled, mask);
   }
 
-  mountBogLights(engine, root, shell, state?.bulb !== false, { markHomeLight, hideLights: state?.bogHideLights === true }, spec);
+  // #1572: the pods whose built-in lights are hidden (all of them while bogHideLights).
+  mountBogLights(engine, root, shell, state?.bulb !== false, { markHomeLight, hiddenPods: bogHiddenLightPods(state, spec.id) }, spec);
   root.aptRoom = aroom;
   engine.setData?.('homeAptStyle', aroom.summary);
   // QA: each pod's walls|floor|ceiling as drawn.
@@ -1455,7 +1490,7 @@ function drawBogPodStyles(engine, root, shell, state, deps, spec) {
 }
 
 /** Mount switchable warm pod lanterns, wooden wall switch plate, and soft root-cellar bioluminescence. */
-function mountBogLights(engine, root, shell, initialOn, { markHomeLight, hideLights = false }, spec) {
+function mountBogLights(engine, root, shell, initialOn, { markHomeLight, hiddenPods = [] }, spec) {
   const { PIXI } = engine;
   const bulbBoxes = [];
   const offOverlays = [];
@@ -1473,7 +1508,11 @@ function mountBogLights(engine, root, shell, initialOn, { markHomeLight, hideLig
   markHomeLight(PIXI, cellarGlow, cellarHalo, 'bog_cellar_glow', '', { level: 1, light: BOG_CELLAR_LIGHT });
   shell.addChild(cellarGlow);
 
-  if (hideLights) {
+  // #1572: a hidden pod's lantern has no light; with every one hidden the wall switch goes too.
+  const lanterns = spec.lanterns.filter((l) => !hiddenPods.includes(l.id));
+  // QA: the pods whose stock lights are hidden.
+  engine.setData?.('homeBogLightsHidden', hiddenPods.join(','));
+  if (!lanterns.length) {
     root.bulbBox = null;
     root.bulbOn = false;
     root.syncBulb = () => {
@@ -1484,7 +1523,7 @@ function mountBogLights(engine, root, shell, initialOn, { markHomeLight, hideLig
     return;
   }
 
-  for (const l of spec.lanterns) {
+  for (const l of lanterns) {
     const box = new PIXI.Container();
     box.label = `bog-lantern-light-${l.id}`;
     box.eventMode = 'none';
@@ -2123,6 +2162,7 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
       },
       texDeps,
     );
+    lanSpr.bogPodId = l.id;
     lanternNodes.push(lanSpr);
     podsFront.addChild(lanSpr);
   }
@@ -2179,10 +2219,11 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
 
   const syncBogFixtures = (st) => {
     const hideRugs = st?.bogHideRugs === true;
-    const hideLights = st?.bogHideLights === true;
+    // #1572: lanterns per pod (every one while bogHideLights).
+    const hiddenPods = bogHiddenLightPods(st, spec.id);
     const hideLogs = st?.bogHideLogs === true;
     for (const n of rugNodes) if (n && !n.destroyed) n.visible = !hideRugs;
-    for (const n of lanternNodes) if (n && !n.destroyed) n.visible = !hideLights;
+    for (const n of lanternNodes) if (n && !n.destroyed) n.visible = !hiddenPods.includes(n.bogPodId);
     for (const n of logNodes) if (n && !n.destroyed) n.visible = !hideLogs;
   };
   syncBogFixtures(state);
@@ -2333,7 +2374,8 @@ export function bogApartmentScene(engine, deps) {
 
       liveScene.aptSwitchTarget = null;
       let switchTarget = null;
-      if (!decor?.bogHideLights) {
+      // #1572: the wall switch stays while any built-in lantern of this layout shows.
+      if (!bogAllLightsHidden(decor, bogStyle)) {
         const sw = bogApartmentSwitchSprite(engine, bogStyle);
         engine.entityLayer.addChild(sw);
         const bulbOn = decor?.bulb !== false;

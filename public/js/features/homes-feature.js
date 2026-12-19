@@ -111,7 +111,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround,
 import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=141122f4';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=bf96d2f1';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=6eabe14e';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=6fdea431';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=6ffdfe97';
 import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -200,12 +200,13 @@ import {
   surfaceHeight,
   textureConfig,
   toggleApartmentBareBulb,
+  toggleBogPodLights,
   toggleBogStockFixture,
   toggleForegroundFurniture,
   toggleSnapFrameOrientation,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=184b0f79';
+} from '../home-decor.js?v=3e4d53df';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=5b611604';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=a9dad3a0';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
@@ -289,7 +290,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=6b699426';
+} from '../home-cultivation.js?v=ea4d1a62';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): undo, redo and the readout for everyone; the grid,
 // guides, nudging and swapping with Nudgery II (js/home-arrange.js, js/nudgery.js, js/home-arrange-ui.js).
@@ -323,10 +324,10 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=4656c302';
+} from '../home-arrange.js?v=c72ba9f6';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 // Make It Yours (ours: Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 3): its steps.
-import { MAKE_IT_YOURS_EVENTS, makeItYoursStep } from '../make-it-yours-quest.js?v=56db5b91';
+import { MAKE_IT_YOURS_EVENTS, makeItYoursStep } from '../make-it-yours-quest.js?v=4c51ab28';
 import { FINE_TOUCH_TEACHES, STEWARD_TEACHES, hasFineTouch, hasSteward } from '../nudgery.js?v=721329e6';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): Nudgery III, Steward's tools in Decorate (js/home-steward.js).
 import {
@@ -347,10 +348,10 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=7be57021';
+} from '../home-steward.js?v=01a681bb';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=8d82e666';
 // #1538 (ours): Icons and Garden Gnomes arrange with Nudgery II and III as pieces do.
-import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=07e73230';
+import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=efe81c12';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, fitLayout, frameFit, frameOrientation, framedSnapId, refreshFramedHolder, snapFrameGeometry } from '../snap-frame.js?v=c0ad0a82';
@@ -364,17 +365,17 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=921a2bfe';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=f8b04860';
 import { fadeInNewNear } from '../poof-fade.js?v=f92909ff';
-import { projectApi } from './street-jobs-feature.js?v=04c74a7a';
+import { projectApi } from './street-jobs-feature.js?v=25c6ede4';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=811f4de9';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=1933ef24';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=5a2f0fef';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=0da3af1e';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=6b81d39a';
 import { renderHomeLocation } from '../home-shot-render.js?v=98776e45';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=557e507f';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=a8d2af54';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=607c8dd8';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=38c28548';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=65f566a9';
 import { patchesFeature, plotStill } from './patches-feature.js?v=74d7150f';
 import { BAND_Z, depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=58add684';
@@ -401,8 +402,8 @@ import {
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=25650351';
 import { attachLitFrame, hasLitFrame, setLampLit } from '../lamp-lit.js?v=8e0567a6';
 import { markHomeLight } from '../home-night.js?v=351ac1d4';
-import { LIGHT_TEXT, canUnderLight, hasUnderLight, isLampFurniture, lightPickerRows, lightStep, mayTendLights, onlyThisLight, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight, togglePieceLight } from '../home-lights.js?v=7ba370fa';
-import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ITEM, LIGHT_SWITCH_ON_PATH, LIGHT_SWITCH_TEXT, canWire, flipSwitch, isLightSwitch, switchIsOn, toggleWire, wiredLights } from '../home-light-switch.js?v=33f0515f';
+import { LIGHT_TEXT, canUnderLight, hasUnderLight, isLampFurniture, lightPickerRows, lightStep, mayTendLights, onlyThisLight, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight, togglePieceLight } from '../home-lights.js?v=3902146c';
+import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ITEM, LIGHT_SWITCH_ON_PATH, LIGHT_SWITCH_TEXT, canWire, flipSwitch, isLightSwitch, switchIsOn, switchWorks, toggleWire, wiredLights } from '../home-light-switch.js?v=48fd658e';
 import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace, setFireplaceLit } from '../home-fireplace.js?v=d9ea6272';
 import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, canStyleOutdoors, goesOutdoors, yardFixedSpans, indoorStyleOf, isYardPiece, outdoorStyle, overYard, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=b862b70d';
 import { attachFireplaceFire } from '../fireplace-view.js?v=3390679f';
@@ -410,9 +411,9 @@ import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurni
 import { attachHouseFlames, houseFlamesState, tickHouseFlames } from '../house-flames.js?v=c0cbb411';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
-import { oneArmSignpost } from '../street-render.js?v=05f3a133';
+import { oneArmSignpost } from '../street-render.js?v=04e7b7a5';
 import { ROCK_CATALOG } from '../mining.js?v=312c5dea';
-import { itemBaseCost } from '../vendor.js?v=932286ac';
+import { itemBaseCost } from '../vendor.js?v=dbf6f8c0';
 import {
   HOUSE_SIGN,
   IMG_BUBBLE_MS,
@@ -434,7 +435,7 @@ import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=a83a96c7';
 import { pickFront } from '../pick.js?v=f901d1ee';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=e06f4800';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
-import { payDrop } from './drops-feature.js?v=9b4ea863';
+import { payDrop } from './drops-feature.js?v=d29fecba';
 import { rollDropTable } from '../drop-tables.js?v=aeff31dc';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, homeHeldCounts, isStorageClass, storagePickupLock } from '../home-storage.js?v=7e13b3c3';
@@ -470,7 +471,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=fbc97094';
+} from '../home-floors.js?v=d2971c93';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=190bdb28';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -481,7 +482,7 @@ import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownS
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=64753264';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=abdc7b26';
 import { YARD_WALL_DX } from '../yard-wander.js?v=0671e0fc';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=8c57589b';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=163399d9';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=739fbdfb';
 import { lookOwnOrb } from '../sky-orb.js?v=884b61b0';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
@@ -494,6 +495,7 @@ import {
   BOG_APARTMENT_TEXT,
   BOG_STYLE_META,
   activeBogStyleNow,
+  bogAllLightsHidden,
   bogAllPodBounds,
   bogApartmentBackground,
   bogApartmentDoorSprite,
@@ -502,16 +504,18 @@ import {
   bogApartmentShotFrame,
   bogApartmentSwitchSprite,
   bogFurnitureBounds,
+  bogHiddenLightPods,
+  bogLanternPods,
   bogNearestPod,
   bogStyleSpec,
   resolveBogStyle,
   setActiveBogStyle,
-} from '../bog-apartment.js?v=736d43da';
+} from '../bog-apartment.js?v=3e20bf2a';
 import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=28acb462';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=75e83d82';
-import { readVisitScene } from '../neighbours-mp.js?v=9a41eab8';
+import { readVisitScene } from '../neighbours-mp.js?v=0e14d252';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=cb3b97c5';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=4acdf598';
 import { copyIcon } from '../books.js?v=03dbb440';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -4751,7 +4755,7 @@ function furnitureView(PIXI, item) {
     box.frameOrientation = 'portrait';
   } else {
     // #1539: a Light Switch shows its lever up while any light it works is on.
-    const path = isLightSwitch(item) && switchIsOn(item, decor?.placed) ? LIGHT_SWITCH_ON_PATH : art.path;
+    const path = isLightSwitch(item) && switchIsOn(item, decor?.placed, switchBuiltIn(item, decor?.placed)) ? LIGHT_SWITCH_ON_PATH : art.path;
     spr = new PIXI.Sprite(textureFromUrl(path));
     spr.anchor.set(0.5, item.slot === 'ceiling' ? 0 : 1);
     const dir = item.facingRight ? 1 : -1;
@@ -5251,12 +5255,13 @@ function syncLampTargets(engine) {
     box.rimArt = () => scene?.furnitureViews?.get(item.id)?.art || null;
     engine.entityLayer.addChild(box);
     if (isSwitch) {
-      const on = switchIsOn(item, decor.placed);
+      const builtIn = switchBuiltIn(item, decor.placed);
+      const on = switchIsOn(item, decor.placed, builtIn);
       const target = engine.register({
         featureId: HOMES_FEATURE_ID,
         classId: 'home_light_switch',
         label: pieceLabel(item, furnitureDef(item.classTsid).label),
-        subtitle: wiredLights(item, decor.placed).length ? (on ? LIGHT_SWITCH_TEXT.subtitleOn : LIGHT_SWITCH_TEXT.subtitleOff) : LIGHT_SWITCH_TEXT.unwired,
+        subtitle: switchWorks(item, decor.placed, builtIn) ? (on ? LIGHT_SWITCH_TEXT.subtitleOn : LIGHT_SWITCH_TEXT.subtitleOff) : LIGHT_SWITCH_TEXT.unwired,
         sprite: box,
         reachAnywhere: true,
         state: { uid: item.id, itemClass: item.classTsid },
@@ -6811,6 +6816,16 @@ function decorateBannerActions(engine) {
     const hideRugs = decor?.bogHideRugs === true;
     const hideLights = decor?.bogHideLights === true;
     const hideLogs = decor?.bogHideLogs === true;
+    // #1572: the lights of the room you stand in, when it has a stock lantern.
+    const podHere = bogLightPodHere(engine);
+    const podHidden = Boolean(podHere) && bogHiddenLightPods(decor, bogLayoutHere()).includes(podHere);
+    const roomLights = podHere ? [{
+      label: podHidden ? BOG_APARTMENT_TEXT.showRoomLights : BOG_APARTMENT_TEXT.hideRoomLights,
+      pressed: podHidden,
+      title: podHidden ? BOG_APARTMENT_TEXT.showRoomLightsTip : BOG_APARTMENT_TEXT.hideRoomLightsTip,
+      attrs: { 'data-bog-fixture': 'room-lights', 'data-bog-pod': podHere },
+      onClick: () => toggleBogPodLightsFor(engine, podHere),
+    }] : [];
     return [
       {
         label: hideRugs ? 'Show stock rugs' : 'Hide stock rugs',
@@ -6830,6 +6845,7 @@ function decorateBannerActions(engine) {
         attrs: { 'data-bog-fixture': 'lights' },
         onClick: () => toggleBogStockFixtureFor(engine, 'lights'),
       },
+      ...roomLights,
       {
         label: hideLogs ? 'Show cellar logs' : 'Hide cellar logs',
         pressed: hideLogs,
@@ -7257,8 +7273,11 @@ function furniturePop(engine) {
   // #1539: a Light Switch says what it works; while wiring, how to wire.
   if (isLightSwitch(item)) {
     const n = wiredLights(item, decor.placed).length;
-    key += `:w${wiring?.id === item.id ? 1 : 0}:${n}:${switchIsOn(item, decor.placed) ? 1 : 0}`;
-    const sub = wiring?.id === item.id ? LIGHT_SWITCH_TEXT.wiring(n) : n ? LIGHT_SWITCH_TEXT.pressTip(n) : LIGHT_SWITCH_TEXT.unwired;
+    // #1572: and its Bog pod's stock lanterns.
+    const builtIn = switchBuiltIn(item, decor.placed);
+    const works = switchWorks(item, decor.placed, builtIn);
+    key += `:w${wiring?.id === item.id ? 1 : 0}:${n}:${works}:${switchIsOn(item, decor.placed, builtIn) ? 1 : 0}`;
+    const sub = wiring?.id === item.id ? LIGHT_SWITCH_TEXT.wiring(n) : works ? LIGHT_SWITCH_TEXT.pressTip(works) : LIGHT_SWITCH_TEXT.unwired;
     return { key, title: pieceLabel(item, def.label), sub, actions, extra };
   }
   return { key, title: pieceLabel(item, def.label), sub: def.desc || '', actions, extra };
@@ -9340,7 +9359,7 @@ function openLightPicker(engine, id, { at = null, anchor = null, keys = false } 
   const where = at || anchor ? { at, anchor } : { anchor: pieceClientRect(engine, id) };
   return homePieceMenu(engine).open({
     title: `${LIGHT_TEXT.pickerTitle}: ${pieceLabel(item, furnitureDef(item.classTsid).label)}`,
-    rows: lightPickerRows(item, decor.placed),
+    rows: lightPickerRows(item, decor.placed, bogBuiltInLights()),
     ...where,
     keys,
     owner: `home-light:${item.id}`,
@@ -9378,7 +9397,7 @@ function onlyThisLightFor(engine, id) {
   const item = placedItem(decor, id);
   if (!item || !(ownLightOf(item) || hasUnderLight(item))) return { ok: false, reason: 'none' };
   if (!mayTendLightsHere(engine)) return { ok: false, reason: 'owner', msg: LIGHT_TEXT.ownerOnly };
-  const changed = onlyThisLight(decor.placed, item);
+  const changed = onlyThisLight(decor.placed, item) + setBogBuiltInLights(false);
   if (changed) engine.playSound?.('CLICK_SUCCESS', { volume: 0.4 });
   lightsChanged(engine, `only:${id}:${changed}`);
   return { ok: true, changed };
@@ -9392,7 +9411,9 @@ function flipSwitchFor(engine, id) {
     engine.toast?.(LIGHT_TEXT.ownerOnly);
     return { ok: false, reason: 'owner', msg: LIGHT_TEXT.ownerOnly };
   }
-  const res = flipSwitch(sw, decor.placed);
+  const res = flipSwitch(sw, decor.placed, switchBuiltIn(sw, decor.placed));
+  // #1572: and its Bog pod's stock lanterns.
+  if (res.ok && res.builtIn != null) setBogBuiltInLights(res.builtIn);
   if (!res.ok) {
     engine.toast?.(res.msg);
     engine.setData?.('homeLightLast', `switch:${id}:unwired`);
@@ -9489,6 +9510,8 @@ function switchButtons(engine, item) {
   if (!isLightSwitch(item)) return [];
   const on = wiring?.id === item.id;
   const n = wiredLights(item, decor.placed).length;
+  const builtIn = switchBuiltIn(item, decor.placed);
+  const works = switchWorks(item, decor.placed, builtIn);
   return [
     {
       label: on ? LIGHT_SWITCH_TEXT.done : LIGHT_SWITCH_TEXT.wire,
@@ -9498,9 +9521,9 @@ function switchButtons(engine, item) {
       onClick: () => (on ? endWiring(engine) : beginWiring(engine, item.id)),
     },
     {
-      label: switchIsOn(item, decor.placed) ? LIGHT_SWITCH_TEXT.turnOff : LIGHT_SWITCH_TEXT.turnOn,
-      title: n ? LIGHT_SWITCH_TEXT.pressTip(n) : LIGHT_SWITCH_TEXT.unwired,
-      disabled: !n,
+      label: switchIsOn(item, decor.placed, builtIn) ? LIGHT_SWITCH_TEXT.turnOff : LIGHT_SWITCH_TEXT.turnOn,
+      title: works ? LIGHT_SWITCH_TEXT.pressTip(works) : LIGHT_SWITCH_TEXT.unwired,
+      disabled: !works,
       attrs: { 'data-home-action': 'switch-flip' },
       onClick: () => flipSwitchFor(engine, item.id),
     },
@@ -9629,7 +9652,8 @@ function toggleApartmentBareBulbFor(engine, hidden = null) {
 function syncBogSwitchTarget(engine) {
   if (!scene || !inBogApartment()) return;
   const d = apartmentDecor();
-  const hidden = Boolean(d?.bogHideLights);
+  // #1572: the stock switch goes only when every lantern of the layout shown is hidden.
+  const hidden = bogAllLightsHidden(d, bogLayoutHere());
   const existing = scene.aptSwitchTarget;
   if (hidden) {
     if (existing) {
@@ -9659,6 +9683,88 @@ function syncBogSwitchTarget(engine) {
   });
 }
 
+/** #1572: the Bog layout shown. */
+function bogLayoutHere() {
+  return scene?.bogStyle || activeBogStyleNow();
+}
+
+/** #1572: the pod you stand in when it has a stock lantern, else null. */
+function bogLightPodHere(engine) {
+  if (!inBogApartment()) return null;
+  const p = engine?.player;
+  if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return null;
+  const layout = bogLayoutHere();
+  const pod = bogNearestPod(layout, p.x - roomX0(), p.y - roomY0());
+  return bogLanternPods(layout).includes(pod?.podId) ? pod.podId : null;
+}
+
+/** #1572: Decorate's room-lights button follows you from pod to pod. */
+let bogLightPodShown = null;
+function syncBogLightPodBar(engine) {
+  const here = mode && inBogApartment() ? bogLightPodHere(engine) : null;
+  if (here === bogLightPodShown) return;
+  bogLightPodShown = here;
+  if (mode) renderBar(engine);
+}
+
+/**
+ * #1572 (Austin 2026-12-19, Explainer dec-19-evening-check call 11 A): hide or show the stock lights of one
+ * pod ("This room"; home-decor.js toggleBogPodLights). Free, as the all-at-once toggle.
+ */
+function toggleBogPodLightsFor(engine, podId = bogLightPodHere(engine), hidden = null) {
+  if (!inBogApartment()) return { ok: false, reason: 'not_bog', msg: 'Stock fixture toggles apply to Bottletree apartments.' };
+  const res = toggleBogPodLights(apartmentDecor(), bogLayoutHere(), podId, hidden);
+  if (!res.ok) {
+    if (res.msg) engine?.toast?.(res.msg, 2800);
+    return res;
+  }
+  if (!res.changed) return res;
+  engine?.playSound?.('UI_TOGGLE', { volume: 0.45 });
+  engine?.pushActivity?.(res.hidden ? BOG_APARTMENT_TEXT.hidRoomLights : BOG_APARTMENT_TEXT.showedRoomLights);
+  scene?.background?.redraw?.();
+  syncBogSwitchTarget(engine);
+  renderFurniture(engine);
+  renderBar(engine);
+  publish(engine);
+  engine?.save?.();
+  return res;
+}
+
+/**
+ * #1572: a Bog apartment's stock lanterns as one more light of the room ({ on }), for "Turn all lights in this
+ * room off/on" and Only this one; null when none shows. They share one switch (`bulb`), as the stock one works them.
+ */
+function bogBuiltInLights() {
+  if (!inBogApartment()) return null;
+  const d = apartmentDecor();
+  if (!d || bogAllLightsHidden(d, bogLayoutHere())) return null;
+  return { on: d.bulb !== false };
+}
+
+/**
+ * #1572 (Austin 2026-12-19, call 11 A): a placed Light Switch in your Bog apartment also works the stock
+ * lanterns when its own pod has one shown. The lanterns are one circuit (`bulb`, as the stock switch works
+ * them all), so it turns every shown lantern on or off. `rows` must be your apartment's (never a visit's).
+ */
+function switchBuiltIn(sw, rows) {
+  if (!isLightSwitch(sw) || !aptDecor || rows !== aptDecor.placed) return null;
+  const builtIn = bogBuiltInLights();
+  if (!builtIn) return null;
+  const layout = bogLayoutHere();
+  const pod = bogNearestPod(layout, sw.x, sw.y)?.podId;
+  return pod && bogLanternPods(layout).includes(pod) && !bogHiddenLightPods(aptDecor, layout).includes(pod) ? builtIn : null;
+}
+
+/** #1572: set the stock lanterns on or off (as their wall switch does). Returns 1 when they changed. */
+function setBogBuiltInLights(on) {
+  const now = bogBuiltInLights();
+  if (!now || now.on === on) return 0;
+  apartmentDecor().bulb = on;
+  scene?.background?.syncBulb?.(on);
+  if (scene?.aptSwitchTarget) scene.aptSwitchTarget.subtitle = on ? BOG_APARTMENT_TEXT.switchOffTip : BOG_APARTMENT_TEXT.switchOnTip;
+  return 1;
+}
+
 /** Free hide/show toggle for Froughtful Villa Bog Apartment stock fixtures (rugs, lights, cellar logs). */
 function toggleBogStockFixtureFor(engine, kind, hidden = null) {
   if (!inBogApartment()) {
@@ -9675,7 +9781,10 @@ function toggleBogStockFixtureFor(engine, kind, hidden = null) {
   const what = names[res.kind] || 'stock fixtures';
   engine?.pushActivity?.(res.hidden ? `You hid your Bottletree apartment ${what}.` : `You showed your Bottletree apartment ${what}.`);
   scene?.background?.redraw?.();
-  if (res.kind === 'lights') syncBogSwitchTarget(engine);
+  if (res.kind === 'lights') {
+    syncBogSwitchTarget(engine);
+    renderFurniture(engine);
+  }
   renderBar(engine);
   publish(engine);
   engine?.save?.();
@@ -9685,7 +9794,7 @@ function toggleBogStockFixtureFor(engine, kind, hidden = null) {
 /** The room's switch: every light off, or every light that is off back on. Owner only. */
 function setRoomLightsFor(engine, on) {
   if (!mayTendLightsHere(engine)) return { ok: false, reason: 'owner', msg: LIGHT_TEXT.ownerOnly };
-  const n = setRoomLights(decor.placed, on);
+  const n = setRoomLights(decor.placed, on) + setBogBuiltInLights(on);
   lightsChanged(engine, `room:${on ? 'on' : 'off'}:${n}`);
   return { ok: true, changed: n };
 }
@@ -13831,7 +13940,7 @@ function demoSetup(engine) {
       wiring: () => wiring?.id ?? null,
       wireMode: (id) => beginWiring(engine, id),
       wires: (id) => wiredLights(placedItem(decor, id), decor.placed).map((row) => row.id),
-      switchOn: (id) => switchIsOn(placedItem(decor, id), decor.placed),
+      switchOn: (id) => switchIsOn(placedItem(decor, id), decor.placed, switchBuiltIn(placedItem(decor, id), decor.placed)),
       point: (id) => {
         const b = furnitureBounds(placedItem(decor, id));
         return clientPoint(engine, roomX0() + b.x + b.w / 2, b.y + b.h / 2);
@@ -18264,6 +18373,11 @@ export const homesFeature = {
     return toggleBogStockFixtureFor(engine, kind, hidden);
   },
 
+  /** #1572: hide or show one Bog pod's stock lights (the pod you stand in when `podId` is null). */
+  toggleBogPodLights(podId, engine, hidden = null) {
+    return toggleBogPodLightsFor(engine, podId ?? bogLightPodHere(engine), hidden);
+  },
+
   /** #1356 (I500): toggle or set "Quiet finished decor" on the current room. */
   setQuietDecor(on, engine) {
     return toggleQuietDecorFor(engine, on);
@@ -18363,6 +18477,8 @@ export const homesFeature = {
       interiorCameraLook(engine, dtMs);
     }
     if (mode) {
+      // #1572: Decorate's room-lights button names the pod you stand in.
+      if (inBogApartment()) syncBogLightPodBar(engine);
       // CultManager: what you carry by walking rides at your feet.
       if (placing && carryBy === 'avatar') updateGhost(engine);
       syncFloating(engine);
@@ -18401,7 +18517,7 @@ export const homesFeature = {
     }
     if (target?.classId === 'apartment_switch') {
       if (!inBogApartment() && aptDecor?.bareBulbHidden === true) return [];
-      if (inBogApartment() && aptDecor?.bogHideLights === true) return [];
+      if (inBogApartment() && bogAllLightsHidden(aptDecor, bogLayoutHere())) return [];
       const on = aptDecor?.bulb !== false;
       const bog = inBogApartment();
       return [{
@@ -18420,10 +18536,11 @@ export const homesFeature = {
       // #1539: Flip (Turn on / Turn off what it works), owner only as every light.
       const sw = placedItem(decor, target?.state?.uid);
       if (!isLightSwitch(sw) || !mayTendLightsHere(engine)) return [];
-      const n = wiredLights(sw, decor.placed).length;
+      const builtIn = switchBuiltIn(sw, decor.placed);
+      const n = switchWorks(sw, decor.placed, builtIn);
       return [{
         id: SWITCH_FLIP_VERB,
-        label: n ? (switchIsOn(sw, decor.placed) ? LIGHT_SWITCH_TEXT.turnOff : LIGHT_SWITCH_TEXT.turnOn) : LIGHT_SWITCH_TEXT.press,
+        label: n ? (switchIsOn(sw, decor.placed, builtIn) ? LIGHT_SWITCH_TEXT.turnOff : LIGHT_SWITCH_TEXT.turnOn) : LIGHT_SWITCH_TEXT.press,
         tooltip: n ? LIGHT_SWITCH_TEXT.pressTip(n) : LIGHT_SWITCH_TEXT.unwired,
         enabled: true,
         reason: '',
@@ -18479,7 +18596,7 @@ export const homesFeature = {
     }
     if (target?.classId === 'apartment_switch' && verbId === 'apartment_light_toggle') {
       if (!inBogApartment() && apartmentDecor()?.bareBulbHidden === true) return false;
-      if (inBogApartment() && apartmentDecor()?.bogHideLights === true) return false;
+      if (inBogApartment() && bogAllLightsHidden(apartmentDecor(), bogLayoutHere())) return false;
       // #1315 (I484): flip the apartment's ceiling bulb / pod lanterns on/off and save (syncs live via #1314).
       const d = apartmentDecor();
       const next = d.bulb === false;
@@ -18490,6 +18607,8 @@ export const homesFeature = {
         ? (bog ? BOG_APARTMENT_TEXT.switchOffTip : APARTMENT_ROOM_TEXT.switchOffTip)
         : (bog ? BOG_APARTMENT_TEXT.switchOnTip : APARTMENT_ROOM_TEXT.switchOnTip);
       engine.playSound?.('CLICK_SUCCESS', { volume: 0.45 });
+      // #1572: a placed Light Switch that works the lanterns shows its lever as they are.
+      if (bog) renderFurniture(engine);
       engine.save?.();
       return true;
     }

@@ -48,7 +48,7 @@
 
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=5b611604';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=4c6863fa';
-import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, copyWires, switchesReady } from './home-light-switch.js?v=33f0515f';
+import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, copyWires, switchesReady } from './home-light-switch.js?v=48fd658e';
 import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=d540a171';
 import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from './group-hall-furniture.js?v=b729949d';
 import { HALL_STYLE, HALL_TEXTURES, LIBRARY_STYLE, LIBRARY_TEXTURES, isHallTexture, isLibraryTexture } from './group-hall-style.js?v=d0fdbcb9';
@@ -72,10 +72,10 @@ import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=fb70e3f8';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=e005f10d';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=28acb462';
 import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOrientation, snapFrameGeometry } from './snap-frame.js?v=c0ad0a82';
-import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=7ba370fa';
+import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=3902146c';
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=b862b70d';
-import { bogBuiltInShelves, bogFurnitureBounds, bogNearestPod, bogPodAt, bogPodLook, bogStyleSpec } from './bog-apartment.js?v=736d43da';
+import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodLook, bogStyleSpec } from './bog-apartment.js?v=3e20bf2a';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -1153,7 +1153,59 @@ export function toggleBogStockFixture(state, kind, hidden = null) {
   const next = hidden == null ? state[key] !== true : Boolean(hidden);
   if (next) state[key] = true;
   else delete state[key];
+  // #1572: the all-at-once lights toggle covers every pod, so no pod keeps its own any more.
+  if (cleanKind === 'lights') delete state.bogHideLightPods;
   return { ok: true, kind: cleanKind, key, hidden: next };
+}
+
+/**
+ * #1572 (Austin 2026-12-19, Explainer dec-19-evening-check call 11 A, ours): the built-in lights of one pod
+ * hidden or shown ("This room"), kept as `bogHideLightPods[layout] = [podIds]`. `bogHideLights` stays the
+ * all-at-once toggle and means every pod of every layout (so saves that hid all read the same): showing one
+ * pod while it is set moves every other lantern pod into the per-pod lists, and hiding the last shown pod
+ * turns it back into `bogHideLights` (normalizeBogHideLightPods). PURE but for `state`.
+ */
+export function toggleBogPodLights(state, layout, podId, hidden = null) {
+  if (!state || state.place !== 'apartment') {
+    return { ok: false, reason: 'not_apartment', msg: 'Stock fixture toggles apply to apartments.' };
+  }
+  if (!BOG_APARTMENT_LAYOUTS.includes(layout)) return { ok: false, reason: 'unknown_layout' };
+  if (!bogLanternPods(layout).includes(podId)) return { ok: false, reason: 'no_lights', msg: 'This room has no stock lights.' };
+  const was = bogHiddenLightPods(state, layout).includes(podId);
+  const next = hidden == null ? !was : Boolean(hidden);
+  if (next === was) return { ok: true, layout, podId, hidden: next, changed: false };
+  if (state.bogHideLights === true) {
+    delete state.bogHideLights;
+    state.bogHideLightPods = Object.fromEntries(BOG_APARTMENT_LAYOUTS.map((l) => [l, bogLanternPods(l)]));
+  }
+  const pods = { ...(state.bogHideLightPods || {}) };
+  const mine = new Set(pods[layout] || []);
+  if (next) mine.add(podId);
+  else mine.delete(podId);
+  pods[layout] = [...mine];
+  const clean = normalizeBogHideLightPods(pods);
+  delete state.bogHideLightPods;
+  if (clean === true) state.bogHideLights = true;
+  else if (clean) state.bogHideLightPods = clean;
+  return { ok: true, layout, podId, hidden: next, changed: true };
+}
+
+/**
+ * #1572: a `bogHideLightPods` value cleaned: known layouts, their lantern pods only, each once, in the layout's
+ * order. Returns null for none, or true when every lantern pod of every layout is hidden (that is bogHideLights).
+ */
+function normalizeBogHideLightPods(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out = {};
+  let full = true;
+  for (const layout of BOG_APARTMENT_LAYOUTS) {
+    const all = bogLanternPods(layout);
+    const mine = Array.isArray(raw[layout]) ? all.filter((id) => raw[layout].includes(id)) : [];
+    if (mine.length) out[layout] = mine;
+    if (mine.length < all.length) full = false;
+  }
+  if (full) return true;
+  return Object.keys(out).length ? out : null;
 }
 
 /**
@@ -1635,6 +1687,12 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
     // Free hide/show toggles for Bog Apartment stock fixtures (rugs, lights, cellar logs).
     if (seed?.bogHideRugs === true) out.bogHideRugs = true;
     if (seed?.bogHideLights === true) out.bogHideLights = true;
+    else {
+      // #1572: per-pod hidden lights (none kept while every one is hidden).
+      const lightPods = normalizeBogHideLightPods(seed?.bogHideLightPods);
+      if (lightPods === true) out.bogHideLights = true;
+      else if (lightPods) out.bogHideLightPods = lightPods;
+    }
     if (seed?.bogHideLogs === true) out.bogHideLogs = true;
   }
   // #1356 (I500): "Quiet finished decor" hides hover highlights & accidental prompts on purely decorative pieces outside Decorate mode.

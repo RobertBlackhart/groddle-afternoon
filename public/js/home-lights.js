@@ -154,17 +154,23 @@ export function onlyThisLight(rows, row) {
   return n;
 }
 
-/** PURE (#1539): would Only this one change anything (another light lit, or this one off)? */
-export function onlyThisWouldChange(rows, row) {
+/**
+ * PURE (#1539): would Only this one change anything (another light lit, or this one off)? #1572: `builtIn`
+ * ({ on }) is a room's built-in lights shown (a Bog apartment's pod lanterns), null for none.
+ */
+export function onlyThisWouldChange(rows, row, builtIn = null) {
   if (!row || !isSwitchable(row)) return false;
-  if (pieceLightLevel(row) === 0) return true;
+  if (pieceLightLevel(row) === 0 || builtIn?.on === true) return true;
   return (Array.isArray(rows) ? rows : []).some((other) => other !== row && isSwitchable(other) && !isFireplace(other) && pieceLightLevel(other) > 0);
 }
 
-/** PURE: what the room's switch can do now: { off, on } (any light lit, any light off; fireplaces not counted). */
-export function roomLightState(rows) {
-  let lit = 0;
-  let dark = 0;
+/**
+ * PURE: what the room's switch can do now: { off, on } (any light lit, any light off; fireplaces not counted).
+ * #1572: `builtIn` ({ on }) counts a room's built-in lights shown (a Bog apartment's pod lanterns) as one more.
+ */
+export function roomLightState(rows, builtIn = null) {
+  let lit = builtIn ? (builtIn.on === true ? 1 : 0) : 0;
+  let dark = builtIn ? (builtIn.on === true ? 0 : 1) : 0;
   for (const row of Array.isArray(rows) ? rows : []) {
     if (!isSwitchable(row) || isFireplace(row)) continue;
     if (pieceGivesLight(row)) lit++;
@@ -193,12 +199,12 @@ export function mayTendLights(ctx) {
 }
 
 /** PURE: the picker's rows (context-menu rows: the five steps as a choice, then Only this one and the room's switch). */
-export function lightPickerRows(row, roomRows) {
+export function lightPickerRows(row, roomRows, builtIn = null) {
   const now = pieceLightLevel(row);
   const rows = LIGHT_STEPS.map((s) => ({ id: `light:${s.id}`, label: s.label, current: s.level === now }));
   // #1539: Only this one, first of the room's rows (the one flask asked for).
-  if (onlyThisWouldChange(roomRows, row)) rows.push({ id: 'room:only', label: LIGHT_TEXT.onlyThis });
-  const room = roomLightState(roomRows);
+  if (onlyThisWouldChange(roomRows, row, builtIn)) rows.push({ id: 'room:only', label: LIGHT_TEXT.onlyThis });
+  const room = roomLightState(roomRows, builtIn);
   if (room.off) rows.push({ id: 'room:off', label: LIGHT_TEXT.roomOff });
   if (room.on) rows.push({ id: 'room:on', label: LIGHT_TEXT.roomOn });
   return rows;

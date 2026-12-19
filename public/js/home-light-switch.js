@@ -19,7 +19,7 @@
  * - Pressed outside Decorate (owner only, as every light: home-lights mayTendLights): any wired light on
  *   turns them all off; all off turns them all on at Full. The lever shows up while any wired light is on.
  */
-import { isSwitchable, pieceLightLevel, setPieceLight } from './home-lights.js?v=7ba370fa';
+import { isSwitchable, pieceLightLevel, setPieceLight } from './home-lights.js?v=3902146c';
 import { isFireplace } from './home-fireplace.js?v=d9ea6272';
 
 export const LIGHT_SWITCH_CLASS = 'furniture_light_switch';
@@ -80,8 +80,9 @@ export const LIGHT_SWITCH_DECOR = Object.freeze({
   placementSet: Object.freeze(['wall']),
   slot: 'wall',
   tabletop: false,
-  // The lever is drawn straight on: nothing to mirror.
-  canFlip: false,
+  // #1583 (Austin 2026-12-19, Explainer dec-19-evening-check call 10 A): the apartment plate is drawn at an
+  // angle, so Flip mirrors it to face the other way (a front-facing plate is queued art).
+  canFlip: true,
   art: LIGHT_SWITCH_ART,
   noTrade: true,
   storeCost: null,
@@ -126,9 +127,17 @@ export function wiredLights(sw, rows) {
   return cleanWires(sw.wires).map((id) => list.find((row) => row?.id === id)).filter(canWire);
 }
 
-/** PURE: is the switch on (any wired light lit)? */
-export function switchIsOn(sw, rows) {
-  return wiredLights(sw, rows).some((row) => pieceLightLevel(row) > 0);
+/**
+ * PURE: is the switch on (any wired light lit)? #1572: `builtIn` ({ on }) is the built-in lights of the
+ * switch's room it works too (a Bog apartment pod's stock lanterns, homes-feature switchBuiltIn), null for none.
+ */
+export function switchIsOn(sw, rows, builtIn = null) {
+  return builtIn?.on === true || wiredLights(sw, rows).some((row) => pieceLightLevel(row) > 0);
+}
+
+/** PURE (#1572): how many lights the switch works: its wired lights, and its room's built-in lights as one. */
+export function switchWorks(sw, rows, builtIn = null) {
+  return wiredLights(sw, rows).length + (builtIn ? 1 : 0);
 }
 
 /**
@@ -150,15 +159,18 @@ export function toggleWire(sw, light, rows) {
 
 /**
  * Flip the switch: any wired light on turns every one off; all off turns every one on at Full.
- * Returns { ok, on, changed } or { ok: false, reason: 'unwired' }.
+ * #1572: `builtIn` ({ on }) counts the room's built-in lights too; the caller sets them to `builtIn` in the
+ * answer (true on, false off; left out when there are none), as only it knows where they are kept.
+ * Returns { ok, on, changed, builtIn? } or { ok: false, reason: 'unwired' }.
  */
-export function flipSwitch(sw, rows) {
+export function flipSwitch(sw, rows, builtIn = null) {
   const lights = wiredLights(sw, rows);
-  if (!lights.length) return { ok: false, reason: 'unwired', msg: LIGHT_SWITCH_TEXT.unwired };
-  const on = !lights.some((row) => pieceLightLevel(row) > 0);
+  if (!lights.length && !builtIn) return { ok: false, reason: 'unwired', msg: LIGHT_SWITCH_TEXT.unwired };
+  const on = !switchIsOn(sw, rows, builtIn);
   let changed = 0;
   for (const row of lights) if (setPieceLight(row, on ? 1 : 0)) changed++;
-  return { ok: true, on, changed };
+  if (builtIn && builtIn.on !== on) changed++;
+  return builtIn ? { ok: true, on, changed, builtIn: on } : { ok: true, on, changed };
 }
 
 /** PURE: how many switches the tray offers: storage, but never fewer than LIGHT_SWITCH_ALWAYS. */
