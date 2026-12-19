@@ -995,8 +995,8 @@ export const room = {
     const left = i >= 0 ? geo.sections[i].queue.length - st[i].next : 0;
     let text = 'Drop blocks from the tube to build a way up to the ledge.';
     if (ctx.data.phase === 'done') text = 'You done did it!';
-    else if (cleared >= st.length) text = geo.end.kind === 'door' ? 'Go through the door.' : 'Drop down and step into the teleporter.';
     else if (playerPocket(ctx)) text = POCKET_TEXT;
+    else if (cleared >= st.length) text = geo.end.kind === 'door' ? 'Go through the door.' : 'Drop down and step into the teleporter.';
     else if (i >= 0 && st[i].next >= geo.sections[i].queue.length && !st[i].cleared) text = 'Out of blocks? Press Reset to start this station over.';
     const stats = [['ledges', `${cleared}/${st.length}`]];
     if (i >= 0) stats.push(['blocks left', left]);
@@ -1669,7 +1669,8 @@ function playerPocket(ctx) {
   const p = ctx.player;
   if (!g || !p || ctx.data.phase !== 'play') return null;
   const i = currentSection(ctx);
-  if (i < 0 || ctx.data.state[i]?.cleared) return null;
+  // Stuck press 13: a cleared station's pocket too (back for its quoins after the ledge, a missed step).
+  if (i < 0 || !ctx.data.state[i]) return null;
   const got = pocketAt(g.sections[i], ctx.data.state[i].cols, p.x, p.y);
   return got ? { section: i, ...got } : null;
 }
