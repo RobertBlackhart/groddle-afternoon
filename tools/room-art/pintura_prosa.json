@@ -1,0 +1,260 @@
+{
+ "source": "tinyspeck/glitch-locations maytang.swf (CC0), rendered by tools/deco-pipeline",
+ "settings": {
+  "version": 1,
+  "zoom": 3,
+  "quality": 82,
+  "lossless_over": 4.5,
+  "same_colour": 8.0,
+  "same_alpha": 12.0,
+  "svg_colour": 4.0,
+  "svg_alpha": 5.0,
+  "min_gain": 6.0,
+  "dense": 2.9,
+  "max_3x": 8192,
+  "big_3x": 4096,
+  "seam_radius": 3,
+  "seam_radius_free": 2,
+  "seam_min": 4,
+  "seam_max": 0.2
+ },
+ "tools": {
+  "cwebp": "1.6.0",
+  "ffdec_jar_sha": "090ab695053ad94c",
+  "ffdec_render": "msaa4"
+ },
+ "pieces": {
+  "blur_purple_flower_1_maytang": {
+   "scale": 0.8,
+   "density": 2,
+   "band": 0,
+   "stage": [
+    214.0,
+    156.35
+   ],
+   "px": [
+    342,
+    250
+   ],
+   "file": "blur_purple_flower_1_maytang@2x.webp",
+   "swf": "bundle:maytang.swf#blur_purple_flower_1_maytang",
+   "swf_sha": "6f6187246e91c326",
+   "key": "6f6187246e91c326:0.8:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "out_px": [
+    342,
+    250
+   ],
+   "world": [
+    171,
+    125
+   ],
+   "bytes": 36972,
+   "lossless": true,
+   "err": 4.82,
+   "sha": "b02e40167570a0a9"
+  },
+  "blur_purple_flower_bunch_maytang": {
+   "scale": 0.8,
+   "density": 2,
+   "band": 0,
+   "stage": [
+    205.8,
+    216.1
+   ],
+   "px": [
+    329,
+    346
+   ],
+   "file": "blur_purple_flower_bunch_maytang@2x.webp",
+   "swf": "bundle:maytang.swf#blur_purple_flower_bunch_maytang",
+   "swf_sha": "2727b1a163359326",
+   "key": "2727b1a163359326:0.8:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "out_px": [
+    329,
+    346
+   ],
+   "world": [
+    165,
+    173
+   ],
+   "bytes": 61318,
+   "lossless": true,
+   "err": 5.06,
+   "sha": "d028c6c2aa0286f6"
+  },
+  "evenground_patch_1_maytang": {
+   "scale": 0.8,
+   "density": 2,
+   "band": 0,
+   "stage": [
+    427.0,
+    171.0
+   ],
+   "px": [
+    683,
+    274
+   ],
+   "file": "evenground_patch_1_maytang@2x.webp",
+   "swf": "bundle:maytang.swf#evenground_patch_1_maytang",
+   "swf_sha": "ad18c3b0eee6f9e5",
+   "key": "ad18c3b0eee6f9e5:0.8:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "out_px": [
+    683,
+    274
+   ],
+   "world": [
+    342,
+    137
+   ],
+   "bytes": 14452,
+   "lossless": false,
+   "err": 1.71,
+   "sha": "65ab6d5d1ebc8792"
+  },
+  "transition_hill_1_maytang": {
+   "scale": 0.8,
+   "density": 1.5,
+   "band": 0,
+   "stage": [
+    840.0,
+    94.4
+   ],
+   "px": [
+    1008,
+    113
+   ],
+   "file": "transition_hill_1_maytang@1.5x.webp",
+   "swf": "bundle:maytang.swf#transition_hill_1_maytang",
+   "swf_sha": "86d775a9e340d7c8",
+   "key": "86d775a9e340d7c8:0.8:1.5:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "out_px": [
+    1008,
+    113
+   ],
+   "world": [
+    672,
+    75
+   ],
+   "bytes": 7188,
+   "lossless": false,
+   "err": 1.19,
+   "sha": "2a35bc1258282735"
+  },
+  "waterlilies_leaves_1_maytang": {
+   "scale": 1.4,
+   "density": 2,
+   "band": 0,
+   "stage": [
+    118.6,
+    135.9
+   ],
+   "px": [
+    332,
+    381
+   ],
+   "file": "waterlilies_leaves_1_maytang@2x.webp",
+   "swf": "bundle:maytang.swf#waterlilies_leaves_1_maytang",
+   "swf_sha": "79e7a71eef894161",
+   "key": "79e7a71eef894161:1.4:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "out_px": [
+    332,
+    381
+   ],
+   "world": [
+    166,
+    191
+   ],
+   "bytes": 13150,
+   "lossless": false,
+   "err": 3.16,
+   "sha": "b37eb010e428b88f"
+  },
+  "waterlilies_leaves_2_maytang": {
+   "scale": 1.2,
+   "density": 2,
+   "band": 0,
+   "stage": [
+    150.8,
+    196.3
+   ],
+   "px": [
+    362,
+    471
+   ],
+   "file": "waterlilies_leaves_2_maytang@2x.webp",
+   "swf": "bundle:maytang.swf#waterlilies_leaves_2_maytang",
+   "swf_sha": "182199f1e2907662",
+   "key": "182199f1e2907662:1.2:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "out_px": [
+    362,
+    471
+   ],
+   "world": [
+    181,
+    236
+   ],
+   "bytes": 18614,
+   "lossless": false,
+   "err": 3.22,
+   "sha": "7a1ffd24b64d0e01"
+  },
+  "waterlilies_leaves_3_maytang": {
+   "scale": 1,
+   "density": 2,
+   "band": 0,
+   "stage": [
+    215.4,
+    287.7
+   ],
+   "px": [
+    431,
+    575
+   ],
+   "file": "waterlilies_leaves_3_maytang@2x.webp",
+   "swf": "bundle:maytang.swf#waterlilies_leaves_3_maytang",
+   "swf_sha": "bb3206db61c6a695",
+   "key": "bb3206db61c6a695:1:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "out_px": [
+    431,
+    575
+   ],
+   "world": [
+    216,
+    288
+   ],
+   "bytes": 19864,
+   "lossless": false,
+   "err": 2.98,
+   "sha": "3c8115dc10b398fd"
+  },
+  "waterlilies_leaves_bunch_maytang": {
+   "scale": 0.8,
+   "density": 2,
+   "band": 0,
+   "stage": [
+    421.0,
+    287.7
+   ],
+   "px": [
+    674,
+    460
+   ],
+   "file": "waterlilies_leaves_bunch_maytang@2x.webp",
+   "swf": "bundle:maytang.swf#waterlilies_leaves_bunch_maytang",
+   "swf_sha": "cc13365bc6002d95",
+   "key": "cc13365bc6002d95:0.8:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "out_px": [
+    674,
+    460
+   ],
+   "world": [
+    337,
+    230
+   ],
+   "bytes": 35320,
+   "lossless": false,
+   "err": 3.49,
+   "sha": "0f5fac09e975d611"
+  }
+ }
+}

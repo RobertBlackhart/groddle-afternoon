@@ -573,6 +573,29 @@ SETS = {
                 'ramp': [[0, '#090000'], [50, '#1a0100'], [90, '#2b0e00'], [150, '#4a3100'], [210, '#5e3e00'], [255, '#6e4c02']]}),
         },
     },
+    # Pintura Prosa (Join the Club's painting, LIFD72UKNOA3679, lost) was built from maytang.swf: its Snaps
+    # (research/coverage/snaps-round3-2026-10-31/pintura_prosa/, best PIFC9L6RU463IE3_123652) show the
+    # waterlilies_leaves pads on their root-footed stalks and the blur_purple_flower bell flowers over the
+    # May Soup ground (GA9QQQ8LV4F3TJ2: evenground_patch, transition_hill). The pieces assets/decos/groddle
+    # lacks are rendered here: the pads at the size of the room's walk lines (it stretches each stalk down to
+    # the ground), the rest at ~0.8 of their stage, the remake's avatar against May Soup's. Austin 2026-12-19, Explainer
+    # dec-19-rooms-vs-glitch call 2. js/quest-rooms/clubhouse.js buildProsa lays them out.
+    'pintura_prosa': {
+        'bundle': 'maytang.swf',
+        'out': 'assets/sprites/quest-rooms/pintura_prosa',
+        'js': 'js/quest-rooms/pintura-prosa-art.js',
+        'export': 'PINTURA_PROSA_FILES',
+        'pieces': {
+            'waterlilies_leaves_1_maytang': (1.4, 2, 0),
+            'waterlilies_leaves_2_maytang': (1.2, 2, 0),
+            'waterlilies_leaves_3_maytang': (1, 2, 0),
+            'waterlilies_leaves_bunch_maytang': (0.8, 2, 0),
+            'blur_purple_flower_1_maytang': (0.8, 2, 0),
+            'blur_purple_flower_bunch_maytang': (0.8, 2, 0),
+            'evenground_patch_1_maytang': (0.8, 2, 0),
+            'transition_hill_1_maytang': (0.8, 1.5, 0),
+        },
+    },
 }
 
 

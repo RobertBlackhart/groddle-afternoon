@@ -48,15 +48,16 @@
  * Art: recovered Groddle decos (tree_stack_base, tree_foliage_red_big,
  * pinehills, fence_wood_1, bridge, hanging_clothes_*, jar*, vase_1,
  * vase_broken_1, bling_charms_1, cattle_skull, charm_*, lantern,
- * mushroom_amanita_1, rug_red, deco_chair/table_wooden_ghtest,
- * tree_group_bg_2_maytang, tree_dark_1, purple flowers) and OGA
+ * mushroom_amanita_1, rug_red, deco_chair/table_wooden_ghtest) and OGA
  * club_house_picture, wall_button (lockOut / lockIn) and the
- * furniture_fireplace frame. Huts, decks, sketches, lily pads and the
- * signpost are drawn here.
+ * furniture_fireplace frame. Huts, decks, sketches and the signpost are
+ * drawn here. Pintura Prosa is maytang.swf's, as Glitch built it (see
+ * "Drawing Pintura Prosa").
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { textureFromUrl } from '../textures.js?v=df50f621';
+import { frameTexture, textureFromUrl } from '../textures.js?v=df50f621';
+import { PINTURA_PROSA_FILES } from './pintura-prosa-art.js';
 import { butlerApi } from '../features/butler-feature.js?v=d1e1795c';
 import { anchorBottomCentre } from '../sprite-feet.js?v=416d3d3c';
 
@@ -670,67 +671,154 @@ function buildClub(ctx) {
 /* Drawing Pintura Prosa                                                */
 /* ------------------------------------------------------------------ */
 
-function drawPad(g, p, floor) {
-  // A tall stalk and a shallow lily pad with a lighter rim, its top on the walk line.
-  g.moveTo(p.x - 7, floor + 4);
-  g.quadraticCurveTo(p.x - 14, (floor + p.y) / 2, p.x - 5, p.y + 10);
-  g.lineTo(p.x + 5, p.y + 10);
-  g.quadraticCurveTo(p.x - 2, (floor + p.y) / 2, p.x + 8, floor + 4);
-  g.closePath();
-  g.fill(0x1d4a44);
-  g.ellipse(p.x, p.y + 12, p.half + 6, 10).fill({ color: 0x133632, alpha: 0.6 });
-  g.ellipse(p.x, p.y + 4, p.half + 8, 11).fill(0x3f8f80);
-  g.ellipse(p.x, p.y + 1, p.half + 2, 7).fill(0x67b5a2);
-  g.ellipse(p.x, p.y + 1, p.half * 0.55, 3.5).stroke({ width: 2, color: 0x9fdcc8, alpha: 0.55 });
+/**
+ * Pintura Prosa's art is maytang.swf's (Snaps research/coverage/snaps-round3-2026-10-31/pintura_prosa/, best
+ * PIFC9L6RU463IE3_123652; Austin 2026-12-19, Explainer dec-19-rooms-vs-glitch call 2): waterlilies_leaves pads on
+ * root-footed stalks, flying_light puffs on their strings, light_middle glows on the ground, May Soup's
+ * (GA9QQQ8LV4F3TJ2) evenground_patch ground and transition_hill rises, tree_canopy_1 maroon trees and the
+ * blur_purple_flower bells. Pieces assets/decos/groddle lacks are tools/room-art/build.py's pintura_prosa set.
+ */
+const PROSA_ART = 'assets/sprites/quest-rooms/pintura_prosa/';
+
+/**
+ * Each pad piece's rows in its file's world units: `cap` the leaf and its rim, `foot` where the roots begin,
+ * `walk` the leaf's widest row (the middle of its top face, where the feet stand), `half` its leaf's half width.
+ * The stalk between cap and foot stretches so the leaf's walk row sits on the pad's walk line and the roots on
+ * the ground (a three-slice: the leaf and roots keep their shape).
+ */
+export const PAD_ART = Object.freeze({
+  waterlilies_leaves_1_maytang: Object.freeze({ cap: 42, foot: 168, walk: 15, half: 83 }),
+  waterlilies_leaves_2_maytang: Object.freeze({ cap: 68, foot: 212, walk: 30, half: 90 }),
+  waterlilies_leaves_3_maytang: Object.freeze({ cap: 72, foot: 256, walk: 32, half: 108 }),
+});
+/** Where the pads' roots stand: just behind the walk line, on the ground patches. */
+export const PAD_ROOTS_Y = PROSA_FLOOR - 14;
+
+/** The pad piece for a walk line (wider pads take the bigger leaf), drawn a little wider than the line. */
+export function padArt(p) {
+  const name = p.half >= 90 ? 'waterlilies_leaves_3_maytang' : p.half >= 70 ? 'waterlilies_leaves_2_maytang' : 'waterlilies_leaves_1_maytang';
+  const art = PAD_ART[name];
+  const s = (p.half + 12) / art.half;
+  const [, , h] = PINTURA_PROSA_FILES[name];
+  const top = p.y - art.walk * s;
+  const stalk = PAD_ROOTS_Y - top - (art.cap + h - art.foot) * s;
+  return { name, s, top, stalk, sy: stalk / (art.foot - art.cap) };
 }
+
+/** A pintura_prosa room-art piece, bottom-centre anchored, at its world size times `scale`. */
+function prosaArt(PIXI, name, x, y, opts = {}) {
+  const [file] = PINTURA_PROSA_FILES[name];
+  const spr = new PIXI.Sprite(textureFromUrl(`${PROSA_ART}${file}`));
+  spr.anchor.set(opts.ax ?? 0.5, opts.ay ?? 1);
+  const s = opts.scale ?? 1;
+  spr.scale.set(opts.flip ? -s : s, s);
+  spr.x = x;
+  spr.y = y;
+  if (opts.tint != null) spr.tint = opts.tint;
+  if (opts.alpha != null) spr.alpha = opts.alpha;
+  return spr;
+}
+
+/** One lily pad: its leaf, its stalk stretched to the ground and its roots, cut from one maytang piece. */
+function padSprite(PIXI, p, flip) {
+  const { name, s, top, stalk } = padArt(p);
+  const art = PAD_ART[name];
+  const [file, w, h] = PINTURA_PROSA_FILES[name];
+  const tex = textureFromUrl(`${PROSA_ART}${file}`);
+  const c = new PIXI.Container();
+  const rows = [[0, art.cap, 0, art.cap * s], [art.cap, art.foot - art.cap, art.cap * s, Math.max(0, stalk)], [art.foot, h - art.foot, art.cap * s + Math.max(0, stalk), (h - art.foot) * s]];
+  for (const [y, rh, at, drawH] of rows) {
+    if (drawH <= 0) continue;
+    const spr = new PIXI.Sprite(frameTexture(tex, new PIXI.Rectangle(0, y, w, rh)));
+    spr.anchor?.set?.(0.5, 0);
+    spr.x = 0;
+    spr.y = at;
+    spr.scale.set(s, drawH / rh);
+    c.addChild(spr);
+  }
+  c.x = p.x;
+  c.y = top;
+  if (flip) c.scale.x = -1;
+  return c;
+}
+
+/** Ground glows (light_middle_*_maytang, May Soup's middleground): [x, piece, scale]. */
+const PROSA_GLOWS = Object.freeze([
+  [180, 1, 0.55], [470, 2, 0.5], [760, 3, 0.45], [1080, 1, 0.5], [1330, 2, 0.45], [1600, 3, 0.55], [1900, 1, 0.45],
+  [2150, 2, 0.55], [2420, 3, 0.5], [2700, 1, 0.5], [2980, 2, 0.45], [3200, 3, 0.5],
+]);
+/** The purple bell flowers, in front of the walk line as in the Snaps: [x, piece, scale, flip]. */
+export const PROSA_FLOWERS = Object.freeze([
+  [270, 'blur_purple_flower_1_maytang', 0.8, false], [905, 'blur_purple_flower_bunch_maytang', 0.75, false],
+  [1465, 'blur_purple_flower_2_maytang', 0.55, true], [2170, 'blur_purple_flower_bunch_maytang', 0.85, true],
+  [2560, 'blur_purple_flower_1_maytang', 0.7, true], [3250, 'blur_purple_flower_2_maytang', 0.5, false],
+]);
+/** Flying lights (flying_light_maytang: a white puff on its string): [x, y of its foot, scale]. */
+const PROSA_LIGHTS = Object.freeze([
+  [240, 640, 0.32], [470, 420, 0.22], [700, 760, 0.42], [900, 520, 0.26], [1130, 380, 0.34], [1330, 690, 0.22],
+  [1560, 480, 0.4], [1760, 860, 0.26], [1960, 420, 0.24], [2200, 560, 0.36], [2380, 820, 0.22], [2600, 460, 0.3],
+  [2780, 660, 0.42], [3000, 520, 0.24], [3180, 760, 0.3],
+]);
 
 function buildProsa(ctx) {
   const { PIXI, kit } = ctx;
   const root = kit.sceneRoot(PIXI, PROSA_W, PROSA_H);
   const sky = root.layer(0, 0);
-  sky.addChild(kit.gradient(PIXI, [[0, '#0b2430'], [0.55, '#123a40'], [1, '#1b5550']], 960, 640));
-  for (let i = 0; i < 2; i++) sky.addChild(kit.deco(PIXI, 'sky_stars_1', 240 + i * 480, 640, { scale: 0.8, alpha: 0.75 }));
+  // The Snaps' night: deep navy over the trees, a little lighter at the horizon, full of stars.
+  sky.addChild(kit.gradient(PIXI, [[0, '#01101f'], [0.55, '#03243c'], [1, '#08374b']], 960, 640));
+  for (let i = 0; i < 2; i++) sky.addChild(kit.deco(PIXI, 'sky_stars_1', 240 + i * 480, 640, { scale: 0.8, alpha: 0.85 }));
   // Parallax layer y: screen y = y - factor * cameraY for a 408 px view (camera y runs ~290 on the top pad to ~790
   // on the floor); a taller view keeps the layers where its bottom edge would (kit.js roomLayerOffset, G999).
   const far = root.layer(0.3, 1);
   // Bottoms stay under the floor line at every camera height; canopy tops clear the sky on the floor.
-  for (let i = 0; i < 11; i++) far.addChild(kit.deco(PIXI, 'tree_group_bg_2_maytang', 80 + i * 330, 830, { scale: 0.75 + (i % 3) * 0.05, tint: 0x6e3d4b, alpha: 0.75 }));
+  // May Soup's back rows (bg2, bg3): tree_canopy_1 and the tree groups, darker the further back.
+  for (let i = 0; i < 9; i++) {
+    const x = 60 + i * 420 + (i % 2) * 60;
+    if (i % 3 === 1) far.addChild(kit.deco(PIXI, 'tree_group_bg_4_maytang', x, 840, { scale: 0.7, tint: 0x3a2428, flip: i % 2 === 0 }));
+    else far.addChild(kit.deco(PIXI, 'tree_canopy_1_maytang', x, 850, { scale: 0.5 + (i % 3) * 0.04, tint: 0x40262a, flip: i % 2 === 1 }));
+  }
+  for (let i = 0; i < 6; i++) far.addChild(kit.deco(PIXI, 'transition_hill_6_maytang', 140 + i * 640, 860, { scale: 1.1, tint: 0x0b1c1c, flip: i % 2 === 1 }));
   const mid = root.layer(0.6, 2);
-  for (let i = 0; i < 8; i++) mid.addChild(kit.deco(PIXI, 'tree_dark_1', 160 + i * 470, 930, { scale: 0.8, tint: 0x3a2420 }));
-  for (let i = 0; i < 6; i++) mid.addChild(kit.deco(PIXI, 'tree_group_bg_2_maytang', 380 + i * 600, 910, { scale: 0.62, tint: 0x8c4f5f }));
+  for (let i = 0; i < 8; i++) mid.addChild(kit.deco(PIXI, 'tree_dark_1', 160 + i * 470, 930, { scale: 0.8, tint: 0x2a1a1a }));
+  for (let i = 0; i < 6; i++) {
+    mid.addChild(kit.deco(PIXI, 'tree_canopy_1_maytang', 330 + i * 700 + (i % 2) * 90, 940, { scale: 0.68 + (i % 2) * 0.08, tint: 0x7a5054, flip: i % 2 === 0 }));
+  }
+  for (let i = 0; i < 6; i++) mid.addChild(prosaArt(PIXI, 'transition_hill_1_maytang', 200 + i * 640, 952, { scale: 1.3, tint: 0x1a3a36, flip: i % 2 === 1 }));
+  // Pads far off in the meadow (the Snaps' small back pads): the bunch, dim, not walkable.
+  for (const [x, s] of [[620, 0.36], [1500, 0.32], [2350, 0.38], [3200, 0.34]]) {
+    mid.addChild(prosaArt(PIXI, 'waterlilies_leaves_bunch_maytang', x, 935, { scale: s, tint: 0x4a6e68, flip: x > 2000 }));
+  }
   const world = root.layer(1, 3);
+  // The ground: May Soup's asset mg layer lays evenground_patch_4/5 in overlapping rows down the field.
   const g = new PIXI.Graphics();
-  g.rect(0, PROSA_FLOOR - 40, PROSA_W, PROSA_H).fill(0x1f5a4c);
-  g.rect(0, PROSA_FLOOR - 40, PROSA_W, 14).fill(0x2a6d5c);
+  g.rect(0, PROSA_FLOOR - 40, PROSA_W, PROSA_H - PROSA_FLOOR + 40).fill(0x0d4a3e);
   world.addChild(g);
-  for (let i = 0; i < 22; i++) {
-    const x = 90 + i * 150 + (i % 3) * 30;
-    world.addChild(kit.deco(PIXI, 'light_spot', x, PROSA_FLOOR - 12 + (i % 2) * 14, { ay: 0.5, scale: 0.09, sy: 0.03, tint: 0xfff0a0, alpha: 0.8 }));
-  }
-  const pads = new PIXI.Graphics();
-  for (const p of PADS) drawPad(pads, p, PROSA_FLOOR - 20);
+  for (let i = 0; i < 14; i++) world.addChild(kit.deco(PIXI, 'evenground_patch_5_maytang', 60 + i * 260, PROSA_FLOOR - 6, { scale: 0.6, flip: i % 2 === 1 }));
+  for (let i = 0; i < 12; i++) world.addChild(prosaArt(PIXI, 'evenground_patch_1_maytang', 150 + i * 290, PROSA_FLOOR + 40, { scale: 0.9, flip: i % 2 === 0 }));
+  for (let i = 0; i < 14; i++) world.addChild(kit.deco(PIXI, 'evenground_patch_4_maytang', 20 + i * 255, PROSA_FLOOR + 110 + (i % 2) * 18, { scale: 0.62, flip: i % 3 === 0 }));
+  for (const [x, n, s] of PROSA_GLOWS) world.addChild(kit.deco(PIXI, `light_middle_${n}_maytang`, x, PROSA_FLOOR + 22, { scale: s, alpha: 0.9 }));
+  const pads = new PIXI.Container();
+  PADS.forEach((p, i) => pads.addChild(padSprite(PIXI, p, i % 3 === 2)));
   world.addChild(pads);
-  for (const [x, s] of [[260, 0.55], [900, 0.45], [1460, 0.5], [2160, 0.55], [2760, 0.45], [3020, 0.6]]) {
-    world.addChild(kit.deco(PIXI, 'bling_branchflowerbrush_purple_1', x, PROSA_FLOOR - 16, { scale: s }));
+  for (const [x, name, s, flip] of PROSA_FLOWERS) {
+    world.addChild(name in PINTURA_PROSA_FILES
+      ? prosaArt(PIXI, name, x, PROSA_FLOOR + 18, { scale: s / 0.8, flip })
+      : kit.deco(PIXI, name, x, PROSA_FLOOR + 18, { scale: s, flip }));
   }
-  for (const x of [520, 1760, 2420]) world.addChild(kit.deco(PIXI, 'purple_mushroom_1', x, PROSA_FLOOR - 18, { scale: 0.5 }));
-  // Drifting motes and big pale lights.
+  // Drifting motes and the flying lights.
   const motes = new PIXI.Container();
   ctx.data.motes = [];
   for (let i = 0; i < 70; i++) {
     const m = new PIXI.Graphics();
-    const r = 2 + kit.hash01(`m${i}`) * 4.5;
-    m.setFillStyle({ color: 0xf4efe6, alpha: 0.45 + kit.hash01(`a${i}`) * 0.4 });
+    const r = 1.5 + kit.hash01(`m${i}`) * 3;
+    m.setFillStyle({ color: 0xf4efe6, alpha: 0.4 + kit.hash01(`a${i}`) * 0.4 });
     m.circle(0, 0, r).fill();
     m.x = kit.hash01(`x${i}`) * PROSA_W;
     m.y = 300 + kit.hash01(`y${i}`) * 760;
     motes.addChild(m);
     ctx.data.motes.push({ m, vx: 0.08 + kit.hash01(`v${i}`) * 0.12, vy: 0.12 + kit.hash01(`w${i}`) * 0.18 });
   }
-  for (let i = 0; i < 12; i++) {
-    const o = kit.deco(PIXI, 'glowing_orb_bright', 240 + i * 260, 560 + (i % 4) * 110, { ay: 0.5, scale: 0.22, alpha: 0.75 });
-    motes.addChild(o);
-  }
+  for (const [x, y, s] of PROSA_LIGHTS) motes.addChild(kit.deco(PIXI, 'flying_light_maytang', x, y, { scale: s, flip: x % 3 === 0 }));
   world.addChild(motes);
   return {
     label: 'Pintura Prosa',
