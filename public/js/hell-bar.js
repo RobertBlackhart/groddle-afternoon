@@ -81,6 +81,15 @@ const R = 1460;
 const T = -560;
 const B = 0;
 export const HELL_BAR_BOUNDS = Object.freeze({ l: L, r: R, t: T, b: B });
+/**
+ * #1565 (1895 x 837, Social drawer open): the Modern camera keeps the right end left of the drawer,
+ * so the world past it shows. The room is drawn here (features/hell-bar-feature.js), never as street
+ * layers, so the street's edge mirrors never carry it on: its rocks stopped 200 px past the end, its
+ * shadow 40, and past that the street's own sky gradient showed. The right end is lost in the dark
+ * (video t115-t145, the Snaps), so the wall, its shadow, the ceiling and the floor carry on this far
+ * past it (the widest drawer reserve is 0.42 of a 1920 px view), the dark deepening.
+ */
+export const HELL_BAR_DARK_RUN = 800;
 
 /** Hell's Bartender: behind the counter's middle (video t115-t135: x ~980), drawn at the sheets' x1 size. */
 export const BARTENDER = Object.freeze({
@@ -137,12 +146,12 @@ const fill = (fillColour, x1, x2, y1, y2, z, alpha = 1) => ({ name: 'fill', fill
 
 /** The stone wall: the dark mortar behind, then groddle1 heights_face_rock clusters packed over it. */
 function wallArt() {
-  const out = [fill(0x1a0a03, L - 40, R + 40, T - 40, B + 40, -100)];
+  const out = [fill(0x1a0a03, L - 40, R + HELL_BAR_DARK_RUN, T - 40, B + 40, -100)];
   const names = ['wall_rock_2', 'wall_rock_3', 'wall_rock_1'];
   let k = 0;
   for (let y = T + 60; y < FLOOR_Y + 20; y += 78) {
     const row = Math.round((y - T) / 78);
-    for (let x = L - 160 + (row % 2) * 170 + Math.round(rnd(row + 3) * 80); x < R + 200; x += 300) {
+    for (let x = L - 160 + (row % 2) * 170 + Math.round(rnd(row + 3) * 80); x < R + HELL_BAR_DARK_RUN - 150; x += 300) {
       const name = names[k % 3];
       out.push(piece(name, x + Math.round((rnd(k + 17) - 0.5) * 60), y + Math.round(rnd(k + 41) * 24), -96 + (k % 4), { flip: k % 2 === 1 }));
       k += 1;
@@ -155,9 +164,10 @@ function wallArt() {
 function shadowArt() {
   const out = [];
   for (const [x1, x2, a] of [[L - 40, 50, 0.9], [50, 110, 0.6], [110, 170, 0.3]]) out.push(fill(0x050100, x1, x2, T - 40, B + 40, -62, a));
-  for (const [x1, x2, a] of [[1290, 1340, 0.35], [1340, 1385, 0.65], [1385, R + 40, 0.92]]) out.push(fill(0x020000, x1, x2, T - 40, B + 40, -62, a));
+  // #1565: the right end's dark runs on past the end (HELL_BAR_DARK_RUN), over the wall carried on there.
+  for (const [x1, x2, a] of [[1290, 1340, 0.35], [1340, 1385, 0.65], [1385, R + HELL_BAR_DARK_RUN, 0.92]]) out.push(fill(0x020000, x1, x2, T - 40, B + 40, -62, a));
   // The ceiling: the top of the room is lost in the dark, as above the shelves and sign in the Snaps.
-  out.push(fill(0x050100, L - 40, R + 40, T - 40, FLOOR_Y - 430, -61, 0.7));
+  out.push(fill(0x050100, L - 40, R + HELL_BAR_DARK_RUN, T - 40, FLOOR_Y - 430, -61, 0.7));
   return out;
 }
 
@@ -198,9 +208,15 @@ export function hellBarArt() {
     piece('hell_bar_bartender_flames_01a', BARTENDER.x - 4, FLOOR_Y - 64, -58, { why: "kukubee hell_bar_bartender_flames_01a: the fire behind the Bartender (Snap PUVPMQJQBD73BMJ)." }),
     ...shadowArt(),
     // The floor in front of the counter: dark boards fading to black (video t35 rows 330-370).
-    fill(0x140b05, L - 40, R + 40, FLOOR_Y - 6, B + 40, -57.5),
+    fill(0x140b05, L - 40, R + HELL_BAR_DARK_RUN, FLOOR_Y - 6, B + 40, -57.5),
     deco('room_background3a_floor', (L + R) / 2, FLOOR_Y + 236, R - L + 120, 240, -57, 'firebog room_background3a_floor: the dark plank floor.'),
-    fill(0x070300, L - 40, R + 40, FLOOR_Y + 70, B + 40, -56, 0.75),
+    // #1565: the planks carry on past the right end (the first piece stops 60 px past it), into the dark.
+    deco('room_background3a_floor', R + 60 + (HELL_BAR_DARK_RUN - 60) / 2, FLOOR_Y + 236, HELL_BAR_DARK_RUN - 60, 240, -57, 'firebog room_background3a_floor: the plank floor carried on past the right end (#1565).'),
+    fill(0x070300, L - 40, R + HELL_BAR_DARK_RUN, FLOOR_Y + 70, B + 40, -56, 0.75),
+    // #1565: the floor past the right end falls into the dark with the wall, so its edge is no hard line.
+    // Twelve 20 px steps from 120 px inside the end deepen to the wall's darkest, then it holds to the run's end.
+    ...Array.from({ length: 12 }, (_, i) => fill(0x020000, R - 120 + i * 20, R - 100 + i * 20, FLOOR_Y - 6, B + 40, -55.5, Math.round(((i + 1) / 13) * 0.92 * 100) / 100)),
+    fill(0x020000, R + 120, R + HELL_BAR_DARK_RUN, FLOOR_Y - 6, B + 40, -55.5, 0.92),
     piece('counter', COUNTER.x, COUNTER.bottom, -52, { w: COUNTER.w, h: COUNTER.h, why: counterWhy }),
     piece('skull_decal', 940, FLOOR_Y - 8, -51, { why: "kukubee k01_fossil_01 (a skull and its bones on felt) in the decal's orange: the counter front's emblem (Snaps, video t115)." }),
     ...STOOLS.map((x) => piece('stool', x, STOOL_BOTTOM, -50, { why: 'firebog chair, the round three-legged stool before the counter (Snaps, video).' })),
