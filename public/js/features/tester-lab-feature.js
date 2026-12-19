@@ -35,10 +35,10 @@ import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
 import { ownStaffPlaque } from '../staff-plaque.js?v=7e9eb358';
 import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=15341767';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=5c576722';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=3a490182';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=0c7776d1';
-import { libraryJob } from '../group-hall-library.js?v=3d2fe01f';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=e8af7a5c';
+import { libraryJob } from '../group-hall-library.js?v=8d22260d';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,

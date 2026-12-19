@@ -31,11 +31,11 @@ import {
   yourSignLine,
 } from '../public/js/hi-signs-mp.js?v=b37f4e98';
 import { HI_VARIANTS, HI_VARIANT_COLORS, HI_VARIANT_NAMES, hiDay } from '../public/js/hi-signs.js?v=8a33a776';
-import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=f9066bc3';
+import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=96a41145';
 import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=0f9d6821';
 import { addItem, countItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { applyAchievementProgress, createAchievementState, getAchievementProgress, seedAchievementNearCompletion } from '../public/js/achievements.js?v=157599b5';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=1cf8bd3c';
+import { applyAchievementProgress, createAchievementState, getAchievementProgress, seedAchievementNearCompletion } from '../public/js/achievements.js?v=22b6a993';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=0dec7e33';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

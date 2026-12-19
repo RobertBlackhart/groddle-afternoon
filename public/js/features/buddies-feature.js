@@ -91,7 +91,7 @@ import {
   saveBuddySort,
   sortBuddies,
 } from '../buddies.js?v=cb26ad03';
-import { AUCTION_TEXT } from '../auctions.js?v=0b7e13ff';
+import { AUCTION_TEXT } from '../auctions.js?v=97a7389d';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=ae564271';
 import { openReportView } from '../note-view.js?v=8664c2e1';

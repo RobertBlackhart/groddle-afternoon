@@ -312,7 +312,8 @@
   },
   "public/js/bog-apartment.js": {
     "ours: * call 9; ours: Glitch's Firebog apartments had no such plan).": "bog-den-and-pod-styles",
-    "ours: Explainer dec-19-afternoon-check call 8, ours): the look of": "bog-den-and-pod-styles"
+    "ours: Explainer dec-19-afternoon-check call 8, ours): the look of": "bog-den-and-pod-styles",
+    "ours: Explainer dec-19-evening-check call 11 A, ours: Glitch's apartments had no": "bog-den-and-pod-styles"
   },
   "public/js/bookcase-styles.js": {
     "invented: * Ours (inventions bookcase-styles; the art in made-sprites): five": "bookcase-styles",
@@ -502,7 +503,8 @@
   "public/js/content-catalogs.js": {
     "ours: * The quest catalog also gets our own quests (G1245: Tunes for Crabs, the": "ours-vine-radio",
     "ours: Ours (Austin 2026-12-19, Explainer": "crafty-bot-quests",
-    "ours: Ours (Austin 2026-12-19, Explainer #2": "make-it-yours-quest"
+    "ours: Ours (Austin 2026-12-19, Explainer #2": "make-it-yours-quest",
+    "ours: Ours (Austin 2026-12-19, Explainer #3": "finding-your-way-quest"
   },
   "public/js/conversations.js": {
     "remake-own: * `heard` is the remake's own: when the player first opened": "ours-conversations",
@@ -779,6 +781,18 @@
   "public/js/features/find-sellers-feature.js": {
     "ours: * - Any other item: the window's search (ours; Glitch's card opened on any item, from a store,": "find-sellers-window"
   },
+  "public/js/features/finder-feature.js": {
+    "ours: // Finding Your Way (ours): Nearest picks the street as it sets the": "finding-your-way-quest",
+    "ours: // Finding Your Way (ours): a pin": "finding-your-way-quest",
+    "ours: // Finding Your Way (ours): a row": "finding-your-way-quest",
+    "ours: // Finding Your Way (ours): a stop the Map": "finding-your-way-quest",
+    "ours: // Finding Your Way (ours): a thing chosen in the": "finding-your-way-quest",
+    "ours: // Finding Your Way (ours): only a teleport that": "finding-your-way-quest",
+    "ours: // Finding Your Way (ours, Austin 2026-12-19, Explainer": "finding-your-way-quest"
+  },
+  "public/js/features/finding-your-way-feature.js": {
+    "ours: * streets, its accept, and its steps. Ours: Austin 2026-12-19, Explainer": "finding-your-way-quest"
+  },
   "public/js/features/fireplace-feature.js": {
     "ours: the fire on a Fireplace in your own home (#1173, ours: Austin 2026-12-10;": "fireplace-light"
   },
@@ -789,6 +803,9 @@
   "public/js/features/giant-icons-feature.js": {
     "ours: // ours: a placed Icon is kept in your own save, so": "ours-giant-icons",
     "ours: // ours: icon_place_conditions hid Place in someone": "icon-place-refusal-words"
+  },
+  "public/js/features/gifts-feature.js": {
+    "ours: * takeable.js 266-270); ours: the ledger has moved it already, so it arrives": "gift-bag-whole"
   },
   "public/js/features/glitchmas-keepsake-feature.js": {
     "ours: Tree keepsake in a home (G1375 slice 2; ours, CC0 tree_xmas): Light up / Lights": "glitchmas-tree-keepsake"
@@ -1378,6 +1395,11 @@
     "ours: // Ours: solo has no other players'": "find-sellers-window",
     "ours: tip: 'See who sells these from their Tower', // ours": "find-sellers-window"
   },
+  "public/js/finding-your-way-quest.js": {
+    "glitch-had-none: * removed_feature). Glitch had no Resource Finder. Ours keeps that quest's giver": "finding-your-way-quest",
+    "ours: * Finding Your Way: a short quest of our own that teaches the Map's Find, the Resource Finder": "finding-your-way-quest",
+    "ours: removed_feature). Glitch had no Resource Finder. Ours keeps that quest's giver (the familiar, which is": "finding-your-way-quest"
+  },
   "public/js/fire-dragon.js": {
     "ours: * Tiny Speck's game: the rules and words are ours, and the art is AI-generated": "made-sprites"
   },
@@ -1438,8 +1460,12 @@
     "ours: 'There is nobody here to give it to.', // ours": "remake-copy",
     "ours: 'Wait until your Gift Box has been given.', // ours (#1073): a box being given can't go down": "remake-copy",
     "ours: Gift Boxes. Give or unwrap some first.', // ours": "remake-copy",
+    "ours: anything soulbound in it, with its own words. Ours: anything else inside that": "gift-bag-whole",
+    "ours: bagGone: 'That bag is gone.', // ours": "gift-bag-whole",
     "ours: boxFull: 'A Gift Box holds three stacks.', // ours (capacity": "remake-copy",
-    "ours: hold this class (canContain)? Notes stay out (ours: a note's writing is given on its own).": "ours-gifts"
+    "ours: hold this class (canContain)? Notes stay out (ours: a note's writing is given on its own).": "ours-gifts",
+    "ours: out first. A note is given on its own.', // ours (#1586): a note's writing goes only on its": "gift-bag-whole",
+    "ours: this bag can't be given. Take it out first.\", // ours (#1586): the ledger can't carry": "gift-bag-whole"
   },
   "public/js/glitchmas-keepsake.js": {
     "ours: * The String of Lights (slice 3, G1375; ours, pack 1's D icon): wound round a keepsake you": "glitchmas-tree-string-of-lights"
@@ -1479,9 +1505,11 @@
     "ours: own furniture (lane library408, idea I408; ours, inventions hall-library-art: Grok Bot's": "hall-library"
   },
   "public/js/group-hall-library.js": {
+    "glitch-had-none: * painted on the room. Ours: Glitch had no": "hall-library",
     "invented: * house roofs; ours, inventions hall-library-annex-roof). Each look's lines": "hall-library-annex-roof",
     "invented: Library (lane library408, idea I408; ours, inventions hall-library-art). Austin": "hall-library",
     "ours: * house roofs; ours, inventions hall-library-annex-roof). Each": "hall-library-annex-roof",
+    "ours: * painted on the room. Ours: Glitch had no": "hall-library",
     "ours: Hall's Library (lane library408, idea I408; ours, inventions hall-library-art). Austin": "hall-library"
   },
   "public/js/group-hall-lot.js": {
@@ -1522,6 +1550,7 @@
     "ours: // Roles (group.js:46-50; Officer ours).": "group-hall-social",
     "ours: // The open house (ours).": "group-hall-social",
     "ours: // The room (ours).": "group-hall-social",
+    "ours: clear of each other), so they stay in the room. Ours.": "group-hall-fixtures",
     "ours: ferry that was never written: \"Go to my hall\" is ours in its place,": "group-hall-social",
     "ours: group's members get when their hall is finished (ours).": "group-hall-ux-hallux",
     "ours: here are those two, and an Officer between (ours,": "group-hall-social"
@@ -1680,6 +1709,7 @@
     "ours: // Nudgery III (ours, js/home-steward.js): a small decoration's": "nudgery-3-steward",
     "ours: // Nudgery III (ours, js/home-steward.js): the room's saved": "nudgery-3-steward",
     "ours: Explainer dec-19-afternoon-check call 8, ours:": "bog-den-and-pod-styles",
+    "ours: Explainer dec-19-evening-check call 11 A, ours): the built-in lights of one": "bog-den-and-pod-styles",
     "ours: elements go in too, as before v0.98.0 (ours: Glitch's element_base canDrop refused": "sdb-elements",
     "ours: fortune_cookie.js, hogtied_piggy.js), so this is ours until they": "sdb-copy-words",
     "ours: takeable_drop_conditions (#868, inventions ours-sdb-display-only).": "ours-sdb-display-only"
@@ -2421,7 +2451,8 @@
   "public/js/quest-rooms/mental-block.js": {
     "ours: * #1100 Climb out (ours; Austin 2026-12-08). In the footage a station's": "mental-block-climb-out",
     "ours: * Ours (#1100, Austin 2026-12-08, \"Add Climb out\"): the": "mental-block-climb-out",
-    "ours: // next block lands) is ours, so the target reads on a light-blue block": "mental-block-landing-ring"
+    "ours: // next block lands) is ours, so the target reads on a light-blue block": "mental-block-landing-ring",
+    "ours: stays over the pack, down to a 720 px window. Ours:": "mental-block-framing"
   },
   "public/js/quest-rooms/penalty.js": {
     "ours: cost }): the night vendor on Haqiq Cedony adds ours": "stoot-doll-rare-vendor"
@@ -2872,12 +2903,14 @@
     "glitch-had-none: * about it) lies over the street's top. Glitch never showed one: CameraMan kept the view inside": "not-an-invention",
     "glitch-had-none: art parked wholly over the street's top, which Glitch never": "not-an-invention",
     "invented: (tools/provenance/made-decos.json `standsFor`; inventions": "made-greedy-street-decos",
-    "invented: // sky gradient. Ours (inventions:": "edge-reach-backing",
+    "invented: * Ours (inventions: edge-reach-backing): by name, as a far layer's": "edge-reach-backing",
+    "invented: never a tree, rock or cloud (#1601). Ours (inventions:": "edge-reach-backing",
     "invented: the very end is in it, as in a basement). Ours (inventions:": "tower-floor-end-shade",
+    "ours: * Ours (inventions: edge-reach-backing): by name, as a": "edge-reach-backing",
     "ours: // Meteors (js/meteor-shower.js, ours): a layer pinned to the view as the stars are,": "meteor-shower",
-    "ours: // sky gradient. Ours (inventions:": "edge-reach-backing",
     "ours: at the very end is in it, as in a basement). Ours": "tower-floor-end-shade",
-    "ours: frame instead, empty, its plaque blank (CUTS, ours).": "stoot-shrine-empty-frame"
+    "ours: frame instead, empty, its plaque blank (CUTS, ours).": "stoot-shrine-empty-frame",
+    "ours: gradient; never a tree, rock or cloud (#1601). Ours (inventions:": "edge-reach-backing"
   },
   "public/js/street-rewards.js": {
     "invented: /** Ours (inventions street-reward-unnu-dragon-mouth): the box,": "street-reward-unnu-dragon-mouth",

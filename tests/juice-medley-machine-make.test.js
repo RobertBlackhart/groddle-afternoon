@@ -18,9 +18,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=1cf8bd3c';
-import { createQuestState } from '../public/js/quests.js?v=0a23ed96';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=858dfa75';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=0dec7e33';
+import { createQuestState } from '../public/js/quests.js?v=fd5d492c';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=913d1f12';
 import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=6e36daf2';
 import { stationForRecipe } from '../public/js/make-tools.js?v=86877c3e';
 

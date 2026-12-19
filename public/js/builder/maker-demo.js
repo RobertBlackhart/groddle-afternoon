@@ -120,7 +120,7 @@ async function boot() {
   try { Object.defineProperty(window, 'localStorage', { configurable: true, get: () => storage }); } catch { /* left as it is */ }
 
   await loadScript(PIXI_SRC);
-  const [{ DECO_TWINS }, { ensureStreetIndex }] = await Promise.all([import('../street-render.js?v=05f3a133'), import('../street-loader.js?v=058d1dc0')]);
+  const [{ DECO_TWINS }, { ensureStreetIndex }] = await Promise.all([import('../street-render.js?v=04e7b7a5'), import('../street-loader.js?v=058d1dc0')]);
   const fetchJson = async (path) => {
     const r = await fetch(path);
     if (!r.ok) throw new Error(`${path}: ${r.status}`);
@@ -163,7 +163,7 @@ async function boot() {
   });
   watch.observe(root, { subtree: true, childList: true, characterData: true });
 
-  await import('./editor.js?v=4a9d5ab9');
+  await import('./editor.js?v=8c0664ad');
 }
 
 if (typeof document !== 'undefined' && document.querySelector) {

@@ -13,7 +13,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=ed9347b6';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=f25a8fa4';
 import { PINTURA_PROSA_FILES } from '../public/js/quest-rooms/pintura-prosa-art.js?v=b66e584b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

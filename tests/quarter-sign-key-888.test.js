@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { QUARTER_PARENT_SIGN_ID, QUARTER_PARENT_TSID } from '../public/js/quarter.js?v=5a352176';
-import { addQuarterBoard } from '../public/js/street-render.js?v=05f3a133';
+import { addQuarterBoard } from '../public/js/street-render.js?v=04e7b7a5';
 import { fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

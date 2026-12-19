@@ -18,12 +18,12 @@ import {
   makeItYoursStep,
   makeItYoursToOffer,
   withMakeItYoursQuest,
-} from '../public/js/make-it-yours-quest.js?v=56db5b91';
-import { QUEST_SCHEDULE, questOpensAt } from '../public/js/quest-schedule.js?v=f1e9b0ee';
+} from '../public/js/make-it-yours-quest.js?v=4c51ab28';
+import { QUEST_SCHEDULE, questOpensAt } from '../public/js/quest-schedule.js?v=7cd193e0';
 // The hashed URLs the quest modules share their catalog through (as tests/crafty-bot-polish-dec19.test.js).
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=1cf8bd3c';
-import { createQuestState } from '../public/js/quests.js?v=0a23ed96';
-import { acceptOffer, classifyQuests, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=858dfa75';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=0dec7e33';
+import { createQuestState } from '../public/js/quests.js?v=fd5d492c';
+import { acceptOffer, classifyQuests, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=913d1f12';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

@@ -16283,7 +16283,7 @@
   },
   {
    "id": "edge-reach-backing",
-   "title": "Reach backing: far layers the drawer's edge reach slides are drawn again behind, where Glitch's slide would put them",
+   "title": "Reach backing: ground pieces of the far layers the drawer's edge reach slides are drawn again behind, where Glitch's slide would put them",
    "kind": "visual",
    "status": "kept",
    "where": [
@@ -16292,8 +16292,8 @@
      "symbol": "renderReachBacking"
     }
    ],
-   "why": "With the Social drawer open, the edge reach slides far layers slower near a street's right end, so sky showed through low middleground (Sabudana Drama's yellow patch, 2026-12-19). Glitch had no drawer reserve; the backing redraws the moved far layers at Glitch's slide in a band around the walk line so the sky shows only where Glitch's would.",
-   "ruling": "Austin 2026-12-19: fix the visual gap he found on Sabudana Drama.",
+   "why": "With the Social drawer open, the edge reach slides far layers slower near a street's right end, so sky showed through low middleground (Sabudana Drama's yellow patch, 2026-12-19). Glitch had no drawer reserve. The backing redraws only the moved layers' ground pieces (grass, bushes, dirt, picked by sprite name, whole and within 360 px over the walk line) at Glitch's slide, behind every layer. Trees, rocks, clouds and anything rising higher are never backed: drawn at both slides they showed twice (Parsin's Trail E's acacias, #1601).",
+   "ruling": "Austin 2026-12-19: fix the visual gap he found on Sabudana Drama. Ground pieces only: Austin 2026-12-19, Explainer dec-19-evening-check call 5 (A).",
    "noCompare": "A redraw of Tiny Speck's own layers at their original slide; no new art."
   },
   {
@@ -16364,6 +16364,64 @@
    "why": "Glitch's only cue was a pale floor light at the column's base, and its camera kept the tube in view. Ours frames the room lower and the light vanished under light-blue blocks (#1598). A white ring with a dark outline on the landing block reads on any colour.",
    "noCompare": "A drawn ring in the quest room, not a Tiny Speck asset.",
    "ruling": "Austin 2026-12-19: 'start with the fixes' (check of 12-19, #1577, #1598); the camera stays a call in Explainer dec-19-evening-check."
+  },
+  {
+   "id": "finding-your-way-quest",
+   "title": "Finding Your Way, the Magic Rock's quest teaching the Map's Find (the Resource Finder)",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/finding-your-way-quest.js",
+     "symbol": "FINDING_YOUR_WAY_QUEST"
+    },
+    {
+     "file": "public/js/features/finding-your-way-feature.js",
+     "symbol": "findingYourWayFeature"
+    },
+    {
+     "file": "public/js/features/finder-feature.js",
+     "symbol": "findingYourWayDid hooks"
+    }
+   ],
+   "why": "Players miss Set as Destination and the Resource Finder (I293, I562, #1018, #1088, #1379). Glitch taught the Map in A Little Tutorial Reinforcement (quests/tutorial_reinforcement.js, reach a map destination), retired with the old tutorial; it stays retired. Ours keeps its giver (the familiar, our Magic Rock), its reach-the-place step and its rewards (150 iMG, 30 mood, 20 energy, once), and adds the Find: search, pick a street, Set as Destination or Teleport Here, get there, then mine, harvest, donate or shop there. Each step counts only after the game did it, in order. Offered on the streets after the tutorial; opens on its scheduled date (quest-schedule.js).",
+   "ruling": "Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 1 (A); scheduled 2027-01-25, Explainer dec-19-evening-check call 15 (A)",
+   "noCompare": "A quest of our own; its nearest, Tiny Speck's retired tutorial_reinforcement, is never offered in the remake.",
+   "rows": []
+  },
+  {
+   "id": "gift-bag-whole",
+   "title": "A bag given with Give arrives whole with what's in it, even into a full pack",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/gifts.js",
+     "symbol": "bagGiveReason"
+    },
+    {
+     "file": "public/js/features/gifts-feature.js",
+     "symbol": "bag gift"
+    }
+   ],
+   "why": "Glitch's Give moved a bag with its contents (takeable.js 276) and refused only soulbound things inside (225-233), and refused a receiver whose pack was full. Ours moves the bag through the ledger in one write, so a full pack gets the overflow on the magic rock (the ledger has already moved it), and anything inside that can't be given (no-trade, quest, kept, a note, another bag) refuses it with our words. #1586.",
+   "ruling": "Austin 2026-12-19, Explainer dec-19-evening-check call 3 (A): give the bag whole, as Glitch did.",
+   "noCompare": "A gifting rule, no art."
+  },
+  {
+   "id": "mental-block-framing",
+   "title": "Mental Block's camera holds still and zooms out to show the tube, its arrows and the Limit board",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/quest-rooms/mental-block.js",
+     "symbol": "FIT_VIEW_H"
+    }
+   ],
+   "why": "Glitch's camera kept the tube in view (footage Y0GgASrJ_GE 72-78 s). Our room's tube sits higher than the footage's, so following at Glitch's anchor still hid it; the room fits 880 px and holds still on computers (phones keep following the feet). #1598.",
+   "ruling": "Austin 2026-12-19, Explainer dec-19-evening-check call 13 (A): frame the room like Glitch did.",
+   "noCompare": "Camera framing of Tiny Speck's own room; no new art."
   }
  ]
 }

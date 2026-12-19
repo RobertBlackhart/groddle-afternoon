@@ -8,7 +8,7 @@
 
 import { FURNITURE_CATALOG } from './homes-catalog.js?v=4c14cf75';
 import { SNAPSHOTTERY } from './snaps.js?v=a3731bb5';
-import { BOG_APARTMENT_STYLES } from './bog-apartment.js?v=736d43da';
+import { BOG_APARTMENT_STYLES } from './bog-apartment.js?v=3e20bf2a';
 
 export const SHOWROOM_FEATURE_ID = 'housing-showroom';
 export const SHOWROOM_STOCK_QTY = 20;

@@ -15,10 +15,10 @@ import { slotFitHtml } from '../public/js/pack-slots.js?v=d2caba15';
 import { ITEM_CATALOG, getItemUseInfo } from '../public/js/inventory.js?v=2f6c65d7';
 import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=bf96d2f1';
 import { SEED_CATALOG } from '../public/js/garden.js?v=f6b3fd55';
-import { itemBaseCost } from '../public/js/vendor.js?v=932286ac';
+import { itemBaseCost } from '../public/js/vendor.js?v=dbf6f8c0';
 import { COLLECTION_TROPHIES } from '../public/js/collection-trophies.js?v=e45565a7';
 import { badgeOfTrophy } from '../public/js/home-trophies.js?v=5b611604';
-import { trophyInfoFeature, CLASS_TROPHY } from '../public/js/features/trophy-info-feature.js?v=acfa9840';
+import { trophyInfoFeature, CLASS_TROPHY } from '../public/js/features/trophy-info-feature.js?v=791e1a62';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');
