@@ -403,7 +403,7 @@ SETS = {
     # reflections, faded ones behind, separate magenta and orange jelly "beehives", glass domes of
     # treats, glass ledges and purple lightning cracks: every one an arbito1.swf deco (the tower_quest
     # set): object_1/2/5-9 shards, object_4/4b jellies, object_3/3b/3c domes, object_10/10b cracks
-    # (the far wall and the near lip, a sliver of purple between), platform_2b glass. World scales
+    # (the far wall and the near lip, a sliver of purple between), platform_2b glass, arbito_arrow_1 the EXIT. World scales
     # from the Snaps against the avatar (~130 world px tall): the jellies ~200 px wide, the big indigo
     # block ~370, the domes ~135. js/quest-rooms/gwendolyn.js lays them out.
     'gwendolyn_inner_mind': {
@@ -427,6 +427,10 @@ SETS = {
             'object_10': (0.32, 2, 0),
             'object_10b': (0.32, 2, 0),
             'platform_2b': (1.0, 2, 0),
+            # The EXIT arrow (crystine_across): arbito1.swf's glossy purple-to-cyan arbito_arrow_1, in place of
+            # a hand-drawn arrow (Austin 2026-12-19, quick fixes after #1576). No Inner Mind Snap shows the exit,
+            # so it keeps the old arrow's size, ~135 world px wide.
+            'arbito_arrow_1': (1.2, 2, 0),
         },
     },
     # G71: Room 23 (template LCR8MORFJI12IR4, the tower_quest instance behind Corridor Five's Red-Green

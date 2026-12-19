@@ -1414,17 +1414,47 @@ function glassShelf(PIXI, x1, x2, y) {
   return spr;
 }
 
+/**
+ * The EXIT arrow: Tiny Speck's arbito_arrow_1 (arbito1.swf, the tower_quest set; glossy purple to cyan, tools/room-art
+ * set gwendolyn_inner_mind) in place of a hand-drawn arrow (Austin 2026-12-19, quick fixes after #1576), the EXIT label
+ * kept on its shaft. No Inner Mind Snap (research/wayback/raw/snaps/gwendolyn_inner_mind/) shows the exit.
+ */
 function drawExitArrow(PIXI, kit, x, y) {
   const c = new PIXI.Container();
-  const g = new PIXI.Graphics();
-  g.moveTo(-70, -14).lineTo(10, -14).lineTo(10, -34).lineTo(64, 0).lineTo(10, 34).lineTo(10, 14).lineTo(-70, 14).closePath().fill(0xc9b2ff);
-  g.moveTo(10, -34).lineTo(64, 0).lineTo(10, 0).closePath().fill({ color: 0xff8bc8, alpha: 0.85 });
-  g.moveTo(10, 34).lineTo(64, 0).lineTo(10, 0).closePath().fill({ color: 0x7fe0f2, alpha: 0.85 });
-  c.addChild(g);
-  c.addChild(kit.label(PIXI, 'EXIT', -26, 0, { size: 18, fill: 0xffffff, stroke: { color: 0x7a5fc0, width: 4 },  weight: '900' }));
+  const [file, w, h] = GWENDOLYN_INNER_FILES.arbito_arrow_1;
+  const spr = new PIXI.Sprite(textureFromUrl(`${INNER_ART}${file}`));
+  spr.anchor.set(0.5);
+  spr.width = w;
+  spr.height = h;
+  spr.eventMode = 'none';
+  c.addChild(spr);
+  // The shaft's middle: the left 60% of the art, a little above its centre.
+  c.addChild(kit.label(PIXI, 'EXIT', -w * 0.2, -h * 0.04, { size: 18, fill: 0xffffff, stroke: { color: 0x7a5fc0, width: 4 },  weight: '900' }));
   c.x = x;
   c.y = y;
   return c;
+}
+
+/** How far above the Inner Mind's floor its white fades in (world px): the floor has no edge, as in the Snaps. */
+export const INNER_FLOOR_BLEND = 48;
+
+function innerFloorBlend(PIXI, L) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 4;
+  canvas.height = 64;
+  const g = canvas.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 64);
+  grad.addColorStop(0, 'rgba(255,255,255,0)');
+  grad.addColorStop(1, 'rgba(255,255,255,1)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 4, 64);
+  const spr = new PIXI.Sprite(PIXI.Texture.from(canvas));
+  spr.x = 0;
+  spr.y = L.FLOOR - INNER_FLOOR_BLEND;
+  spr.width = L.W;
+  spr.height = INNER_FLOOR_BLEND;
+  spr.eventMode = 'none';
+  return spr;
 }
 
 function buildInner(ctx) {
@@ -1433,16 +1463,19 @@ function buildInner(ctx) {
   const root = kit.sceneRoot(PIXI, L.W, L.H);
   const sky = root.layer(0, 0);
   sky.addChild(kit.gradient(PIXI, [[0, '#ffffff'], [0.7, '#fbfaff'], [1, '#f1f0f8']], 960, 640));
+  // Behind every shard: the sky's faint tint fades into the floor's white, so the floor has no edge (the shards keep
+  // their own crisp bases over it).
+  root.layer(1, 0.5).addChild(innerFloorBlend(PIXI, L));
   // Faded shards far behind, nearer ones in between.
   for (const band of [L.far, L.mid]) {
     const layer = root.layer(band.factor, band === L.far ? 1 : 2);
     for (const sh of band.shards) layer.addChild(innerArt(PIXI, sh.art, sh.x, band.base, { scale: sh.scale, alpha: band.alpha, flip: sh.flip }));
   }
   const world = root.layer(1, 3);
-  // A glossy white floor with soft reflections.
+  // A white floor with no line along it: the Snaps (research/wayback/raw/snaps/gwendolyn_inner_mind/) are one seamless
+  // white void, shards and reflections only (Austin 2026-12-19, quick fixes after #1576: the 3 px grey line went).
   const floor = new PIXI.Graphics();
   floor.rect(0, L.FLOOR, L.W, 120).fill(0xffffff);
-  floor.rect(0, L.FLOOR, L.W, 3).fill({ color: 0xe9e5f6, alpha: 0.8 });
   world.addChild(floor);
   // Purple lightning cracks across the floor: the fissure's far wall (object_10) with the floor's
   // near lip (object_10b) over it, so a jagged purple sliver shows, as in the Snaps.
@@ -1601,6 +1634,60 @@ function drawGroveSprig(PIXI, x, floor, s, color) {
   return g;
 }
 
+/** PURE: the Chamber's fade to black, [[0..1, alpha], ...] down from CHAMBER_FADE.top above the floor to the floor. */
+export const CHAMBER_FADE = Object.freeze({ top: 250, below: 120, stops: Object.freeze([[0, 0], [0.35, 0.3], [0.7, 0.72], [1, 0.94]]) });
+
+/** A black veil over the Chamber's trees and sprigs, clear at CHAMBER_FADE.top over the floor and near black at it. */
+function chamberFloorFade(PIXI, L) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 4;
+  canvas.height = 256;
+  const g = canvas.getContext('2d');
+  const span = CHAMBER_FADE.top + CHAMBER_FADE.below;
+  const grad = g.createLinearGradient(0, 0, 0, 256);
+  for (const [at, a] of CHAMBER_FADE.stops) grad.addColorStop((at * CHAMBER_FADE.top) / span, `rgba(0,0,0,${a})`);
+  grad.addColorStop(1, `rgba(0,0,0,${CHAMBER_FADE.stops.at(-1)[1]})`);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 4, 256);
+  const spr = new PIXI.Sprite(PIXI.Texture.from(canvas));
+  spr.x = 0;
+  spr.y = L.FLOOR - CHAMBER_FADE.top;
+  spr.width = L.W;
+  spr.height = span;
+  spr.eventMode = 'none';
+  return spr;
+}
+
+/**
+ * Gwendolyn's halo: a tight, soft glow hugging her, as the Chamber Snaps show it (research/wayback/raw/snaps/
+ * gwendolyn_chamber/), one smooth radial falloff in place of five stepped ellipses that banded (Austin 2026-12-19,
+ * quick fixes after #1576). Drawn round on a canvas and stretched to her height.
+ */
+export const GWEN_HALO = Object.freeze({ color: [169, 240, 255], w: 120, h: 190, cy: -88, alpha: 0.42 });
+
+function gwenHalo(PIXI) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const g = canvas.getContext('2d');
+  const [r, gr, b] = GWEN_HALO.color;
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  // A smooth falloff (about a Gaussian), no flat rings.
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10;
+    grad.addColorStop(t, `rgba(${r},${gr},${b},${(GWEN_HALO.alpha * Math.exp(-4.5 * t * t) * (1 - t)).toFixed(4)})`);
+  }
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 128);
+  const spr = new PIXI.Sprite(PIXI.Texture.from(canvas));
+  spr.anchor.set(0.5);
+  spr.width = GWEN_HALO.w;
+  spr.height = GWEN_HALO.h;
+  spr.y = GWEN_HALO.cy;
+  spr.eventMode = 'none';
+  return spr;
+}
+
 function buildChamber(ctx) {
   const { PIXI, kit } = ctx;
   const L = chamberLayout(kit);
@@ -1622,10 +1709,10 @@ function buildChamber(ctx) {
     if (k < 0.45) continue;
     world.addChild(drawGroveSprig(PIXI, x + k * 30, L.FLOOR + 4, 0.7 + k * 0.6, 0x2c4f46));
   }
-  // A soft light where you came in (gwendolyn_chamber_exit).
-  const exitGlow = new PIXI.Graphics();
-  for (let i = 5; i >= 1; i--) exitGlow.ellipse(L.exit.x, L.FLOOR - 70, 26 + i * 12, 70 + i * 10).fill({ color: 0xcfe9e4, alpha: 0.05 * (6 - i) });
-  world.addChild(exitGlow);
+  // The trees and sprigs fade into the dark over the view's bottom third, as in every Chamber Snap
+  // (research/wayback/raw/snaps/gwendolyn_chamber/), the floor itself black. No light marks the way out: no Snap
+  // shows one (Austin 2026-12-19, quick fixes after #1576: the stepped exit glow went).
+  world.addChild(chamberFloorFade(PIXI, L));
   return {
     label: INSTANCES.chamber.label,
     width: L.W,
@@ -1640,9 +1727,9 @@ function enterChamber(ctx) {
   const { PIXI } = ctx;
   const L = chamberLayout(ctx.kit);
   ctx.data.chamber = L;
-  const glow = new PIXI.Graphics();
+  const glow = new PIXI.Container();
   // A close, soft glow round her (the screenshots show no wide halo).
-  for (let i = 5; i >= 1; i--) glow.ellipse(0, -90, 34 + i * 9, 70 + i * 10).fill({ color: 0xa9f0ff, alpha: 0.03 * (6 - i) });
+  glow.addChild(gwenHalo(PIXI));
   glow.x = L.gwen.x;
   glow.y = L.gwen.y - L.gwen.hover;
   ctx.add(glow, 38);
