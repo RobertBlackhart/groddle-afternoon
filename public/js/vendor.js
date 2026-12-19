@@ -18,8 +18,18 @@ import { miningVendorOffers } from './mining.js?v=312c5dea';
 
 import { STORE_CATALOG, ITEM_BASE_COSTS, NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
+import { takesNoSlot } from './pack-slots.js?v=d2caba15';
 
 /** @typedef {{ classTsid: string, label: string, buyPrice: number, sellPrice: number, stock?: number }} VendorOffer */
+
+/**
+ * #1580: furniture and trophies never go to a vendor. Glitch kept them in hidden bags (bag.js 98-105,
+ * canContain 438-439) and storeSell counted and took only what a search outside hidden bags found
+ * (inc_stores.js 261-275), so a vendor neither listed nor bought them.
+ */
+export function storeHides(classTsid) {
+  return takesNoSlot(String(classTsid || ''));
+}
 
 const BUYBACK_MULTIPLIER = 0.66;
 
@@ -307,6 +317,10 @@ export function vendorSell(pc, inv, offers, classTsid, qty = 1, opts = {}) {
   if (ITEM_CATALOG[classTsid]?.sellable === false || NO_VENDOR_ITEMS.has(classTsid) || houseRadioRefusal(classTsid)) {
     return { ok: false, reason: 'not_sellable', msgs: ["You can't sell that kind of thing."] };
   }
+  // #1580: inc_stores.js 273-275 when no stack is found outside the hidden bags.
+  if (storeHides(classTsid)) {
+    return { ok: false, reason: 'not_sellable', msgs: ["I can't find the thing you wanted to sell."] };
+  }
   const offer = findOffer(offers, classTsid);
   const amount = Math.floor(Number(qty));
   if (!Number.isFinite(amount) || amount < 1) {
@@ -379,6 +393,7 @@ export function listBuyOffers(offers, upgrades = []) {
 function sellSlots(inv, opts = {}) {
   const toolCost = typeof opts.toolBaseCost === 'function' ? opts.toolBaseCost : null;
   return listPackSlots(inv)
+    .filter((slot) => !storeHides(slot.classTsid))
     .map((slot) => {
       const n = slottedCount(slot.classTsid, opts);
       return n == null || n >= slot.count ? slot : { ...slot, count: n };

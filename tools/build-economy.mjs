@@ -101,6 +101,7 @@ import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM, withRefrigeratorQuest } from '../public/js/refrigerator.js?v=ded2cfc6';
 import { ITEM_BASE_COSTS, NO_VENDOR_ITEMS } from '../public/js/store-catalog.js?v=0f856000';
+import { takesNoSlot } from '../public/js/pack-slots.js?v=d2caba15';
 import { STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
 import { obtainableItems } from './job-obtainable.mjs';
 import { DROP_TABLES } from '../public/js/drop-tables-data.js?v=c696dc0a';
@@ -114,9 +115,9 @@ import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=f6
 import { SKILL_PACKAGES } from '../public/js/skill-packages-data.js?v=cb4e9ab3';
 import { creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=e697cec3';
 import { FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=4c14cf75';
-import { GIANTS } from '../public/js/shrines.js?v=8de6d7fa';
+import { GIANTS } from '../public/js/shrines.js?v=45aaba4f';
 import { FOUR_LETTER_QUEST_ID } from '../public/js/four-letter-quest.js?v=9540cc6f';
-import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=a53da8f0';
+import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=22754e47';
 import { GREEDY_STREET_SPIRIT_QUEST_ID, GREEDY_STREET_SPIRIT_REPEAT_ID } from '../public/js/greedy-street-spirit.js?v=b0ce2437';
 import { WINTER_WALK_QUEST_ID, WINTER_WALK_REPEAT_QUEST_ID } from '../public/js/winter-walk.js?v=2d2b2bac';
 import { SUMMERS_DAY_QUEST_ID, SUMMERS_DAY_REPEAT_QUEST_ID } from '../public/js/summers-day.js?v=c67bb7df';
@@ -127,9 +128,9 @@ import { PHANTOM_QUEST_ID, REMEMBER_QUEST_ID } from '../public/js/ghost-quest.js
 import { HOG_HAUL_QUEST_ID } from '../public/js/hog-haul.js?v=50d2e072';
 import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=e7220e60';
 // G979: Buy a Bag starts with the first skill learned, without its prerequisites (learn_first_skill.js 74-76).
-import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=858dfa75';
+import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=913d1f12';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=a3731bb5';
-import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=967d7158';
+import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=7787f87b';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 // #927: the trades street scripts make with the player (Unnu Slight's dragon).
 import { streetRewardTransforms } from '../public/js/street-rewards.js?v=7fed7a86';
@@ -214,6 +215,8 @@ export function unitValue(classTsid) {
 /** C2: maximum vendor sell value for a tradeable class (0 when no vendor buys it). */
 export function sellValue(classTsid) {
   if (NO_VENDOR_ITEMS.has(classTsid) || classTsid === BOOK_CLASS) return 0;
+  // #1580: furniture and trophies never sell to a vendor (js/vendor.js storeHides), so their loss pays nothing.
+  if (takesNoSlot(classTsid)) return 0;
   const base = Number(ITEM_BASE_COSTS[classTsid] ?? POT_LUCK_ITEMS[classTsid]?.baseCost ?? (classTsid === STUFFING ? STUFFING_ITEM.baseCost : classTsid === MADE_CASE ? MADE_CASE_ITEM.baseCost : classTsid === REFRIGERATOR_CLASS ? REFRIGERATOR_ITEM.baseCost : 0)) || 0;
   if (base <= 0) return 0;
   return Math.min(unitValue(classTsid), Math.max(1, Math.round(Math.round(base * 0.75) * 1.1)));

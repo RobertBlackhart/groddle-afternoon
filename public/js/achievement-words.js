@@ -351,7 +351,8 @@ export const ACHIEVEMENT_CONDITION_WORDS = Object.freeze({
   "signpost:num_neighbors": "Friends on Your Signpost",
   "skills_unlearned:unlearning_1": "Unlearning Unlearned",
   "sloth:fed_until_full": "Sloth Fed Until Full",
-  "sloth:got_bonus_snails": "Times Spat At by a Sloth",
+  // #1599: what counts is a hiding Sloth spitting on you as you walk under it (npc_sloth.js 590-599).
+  "sloth:got_bonus_snails": "Spat on Walking Under a Hiding Sloth",
   "sloth:snails_received": "Snails from a Sloth",
   "sloths:played_music_for": "Metal Music Played for Sloths",
   "smelter:ingots_created": "Metal Ingots Smelted",
