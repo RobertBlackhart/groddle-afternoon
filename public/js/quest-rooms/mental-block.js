@@ -53,6 +53,7 @@
 import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=6b49b38c';
 import { textureFromUrl } from '../textures.js?v=25650351';
 import { deco } from './kit.js?v=2db2ce0d';
+import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 
 const ROOM_ID = 'mental_block';
 const ART = `assets/sprites/quest-rooms/${ROOM_ID}/`;
@@ -67,6 +68,23 @@ const H = 960;
 /** Highest column top (cells above the shelf) the tube still clears. */
 export const MAX_STACK = 7;
 const TUBE_MOUTH_Y = SHELF_Y - 7.5 * CELL;
+/** A tube stop's grey arrow: its tip 18 over the mouth, 64 tall (drawArrow). */
+const ARROW_TOP_Y = TUBE_MOUTH_Y - 18 - 64;
+/** The Limit board's frame, over the corridor floor (makeStationView). */
+const BOARD_TOP_Y = CORR_Y - 112;
+const BOARD_BOTTOM_Y = CORR_Y - 8;
+/**
+ * #1598 (Austin's pick 2026-12-19): the view height these rooms ask for (the scene's `fitViewH`,
+ * js/location-view.js computerStage zooms out to it), so one view holds a whole station: the tube
+ * with its arrows over the shelf, and the corridor with its Limit board over the pack. Glitch's
+ * footage (Y0GgASrJ_GE 72-78 s) frames the tube and arrows over the blocks while you play there, with
+ * the avatar near Glitch's own size. 880 is over the 810 a 960 px room needs to hold still
+ * (movement.js cameraHoldsStillY), so the camera pins as CameraMan bounded it to the location
+ * (CameraMan.as setCameraCenterLimits 446-452): it keeps the room's top at the view's top while the
+ * deepest floor (the scene's ground line, 880) stays over the pack, down to a 720 px window. Ours:
+ * Glitch's view was 600 px of a smaller-scaled level (its blocks ~59 px to our 72), its tube lower.
+ */
+export const FIT_VIEW_H = 880;
 // source: questInstanceLocation(pc, ..., 5*60, ...) -> instances_schedule_exit_prompt.
 export const EXIT_PROMPT_MS = 5 * 60 * 1000;
 // source: players/inc_instances.js instances_exit_via_prompt, "no" -> 2*60.
@@ -800,6 +818,12 @@ export const room = {
     const geo = levelGeometry(stage);
     ctx.data.geo = geo;
     const root = kit.sceneRoot(PIXI, geo.W, H);
+    // #1598: a view that holds the whole station (FIT_VIEW_H), and a camera that holds still in it
+    // (game.js cameraHoldsStillY reads sourceWorldH, as the Rook Museum's hall); other rooms keep theirs.
+    // An upright phone already shows the room's whole height and keeps following the feet: pinned, it
+    // would keep the scene's ground line (880) over the stick and Jump and lift the tube's arrows under the top bar.
+    root.fitViewH = FIT_VIEW_H;
+    if (!isPhoneDevice()) root.sourceWorldH = H;
     const sky = root.layer(0, 0);
     // The snaps' sky: plain grey, lightest at the top (93) and darkest at the ground (44); no far hills.
     sky.addChild(kit.gradient(PIXI, SKY_STOPS, 960, 640));
@@ -824,7 +848,8 @@ export const room = {
   enter(ctx) {
     const geo = ctx.data.geo;
     const { PIXI } = ctx;
-    // A lower camera anchor (y_cam_offset 240): the shelf and its towers stay in view.
+    // A lower camera anchor (y_cam_offset 240): the shelf and its towers stay in view where the camera
+    // still follows the feet (a phone; a computer's holds still since #1598, FIT_VIEW_H).
     if (ctx.engine.street) {
       const phys = ctx.engine.street.physics || {};
       ctx.engine.street.physics = { ...phys, setting: { ...(phys.setting || {}), y_cam_offset: 240 } };
@@ -1867,4 +1892,4 @@ function makeCaution(ctx, x) {
   ctx.data.demos.push(col);
 }
 
-export const MENTAL_BLOCK_FACTS = Object.freeze({ CELL, SHELF_Y, CORR_Y, SHELF_T, H, TUBE_MOUTH_Y, MAX_STACK, REACH });
+export const MENTAL_BLOCK_FACTS = Object.freeze({ CELL, SHELF_Y, CORR_Y, SHELF_T, H, TUBE_MOUTH_Y, ARROW_TOP_Y, BOARD_TOP_Y, BOARD_BOTTOM_Y, MAX_STACK, REACH });
