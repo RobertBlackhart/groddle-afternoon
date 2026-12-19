@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BUDGET_BYTES, STRIP_DIR, allStreets, skippedStreets, stripMap } from '../tools/loading-strips/build.mjs';
+import { BUDGET_BYTES, STRIP_DIR, STRIP_LOOKS, allStreets, skippedStreets, stripMap } from '../tools/loading-strips/build.mjs';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');
 
@@ -24,9 +24,11 @@ describe('loading-card strips for every street (#543)', () => {
         assert.equal(map[t], undefined, `${t}: skipped, so no card picture`);
         assert.equal(existsSync(join(pub, STRIP_DIR, `${t}.webp`)), false, `${t}: skipped, so no file`);
       } else {
+        // #1587a: a street with another look (STRIP_LOOKS) names its strip too.
+        const looks = Object.fromEntries(Object.keys(STRIP_LOOKS[t] || {}).map((k) => [k, undefined]));
         assert.deepEqual(
-          { ...map[t], day: undefined },
-          { local: `${STRIP_DIR}/${t}.webp`, tsid: t, far: `${STRIP_DIR}/${t}.far.webp`, day: undefined },
+          { ...map[t], day: undefined, ...looks },
+          { local: `${STRIP_DIR}/${t}.webp`, tsid: t, far: `${STRIP_DIR}/${t}.far.webp`, day: undefined, ...looks },
           `${t}: in the card map`,
         );
         assert.ok(existsSync(join(pub, map[t].local)), `${t}: strip file`);
@@ -39,17 +41,18 @@ describe('loading-card strips for every street (#543)', () => {
     assert.ok(Object.keys(map).length >= streets.length - 40, `${Object.keys(map).length} of ${streets.length} streets have a strip`);
   });
 
-  it('the whole set stays under 95 MB, a picture and a far map per street and nothing else', () => {
+  it('the whole set stays under 95 MB, a picture and a far map per street (and per other look) and nothing else', () => {
     const dir = join(pub, STRIP_DIR);
     const files = readdirSync(dir);
     let total = 0;
     for (const f of files) {
-      assert.match(f, /^G[A-Z0-9]+(\.far)?\.webp$/, f);
+      assert.match(f, /^G[A-Z0-9]+(\.restored)?(\.far)?\.webp$/, f);
       const size = statSync(join(dir, f)).size;
       assert.ok(size < (f.includes('.far.') ? 16 : 400) * 1024, `${f}: ${size} bytes`);
       total += size;
     }
-    assert.equal(files.length, 2 * Object.keys(stripMap()).length);
+    const looks = Object.values(stripMap()).reduce((n, r) => n + Object.keys(STRIP_LOOKS[r.tsid] || {}).filter((k) => r[k]).length, 0);
+    assert.equal(files.length, 2 * (Object.keys(stripMap()).length + looks));
     assert.ok(total < BUDGET_BYTES, `strips total ${(total / 1048576).toFixed(1)} MB`);
     assert.equal(BUDGET_BYTES, 95 * 1024 * 1024);
   });

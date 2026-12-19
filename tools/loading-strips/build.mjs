@@ -28,8 +28,19 @@
  * public/assets/content/loading-images.json (street tsid -> { local, tsid, far, day }; the game
  * looks a card up by the street's G or L tsid).
  *
+ * #1587a (2026-12-19): a street a project changes gets a second strip in its changed look
+ * (STRIP_LOOKS: the two apartment tower streets restored, js/apartment-tower-restore.js), drawn by
+ * the same renderer after the game's own transform (render.html LOOKS), written as
+ * <street>.<look>.webp and <street>.<look>.far.webp, and named in its row as
+ * `<look>: { tower, local, far }` (the day sky is the street's own, unchanged). The card picks it
+ * when the street stands in that look (game.js stripInLook). Glitch retook a street's loading snap
+ * by hand after an edit (TSFrontController.as 1433-1448 saveLocationLoadingImg); this tool renders
+ * both ahead. Same provenance as every strip: renders of the game's own street over CC0 Tiny Speck art
+ * (here also the CC0 apartment_exterior, apartment_topper_1 and door_asset_apartment_exterior).
+ *
  *   node tools/loading-strips/build.mjs [--only <tsid,...>] [--missing] [--port 8797]
  *       [--scale 2] [--quality 70] [--out <dir>] [--batch 15]
+ *   node tools/loading-strips/build.mjs --only <tsid,...> --looks   (only the STRIP_LOOKS strips)
  *   node tools/loading-strips/build.mjs --check   (map, skip list and files agree; no browser)
  *
  * --missing renders only streets with no strip and no skip entry (resume a stopped run).
@@ -42,6 +53,7 @@ import { tmpdir } from 'node:os';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TOWER_RESTORES } from '../../public/js/apartment-tower-restore.js?v=f0ef2589';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -58,6 +70,18 @@ export const STRIP_W = 840;
 export const STRIP_H = 160;
 /** The renderer's sky where a street has no gradient (render.html). */
 export const NO_GRADIENT_SKY = '8ec8e8';
+/**
+ * #1587a: street tsid -> { look: { tower } }, the other looks a street gets a strip for: each
+ * apartment tower street restored (js/apartment-tower-restore.js, register row apt-tower-restore).
+ */
+export const STRIP_LOOKS = Object.freeze(Object.fromEntries(
+  Object.values(TOWER_RESTORES).map((r) => [r.street, Object.freeze({ restored: Object.freeze({ tower: r.tower }) })]),
+));
+/** The picture and far map of `street` in `look` ('' its own). */
+export const stripFiles = (street, look = '') => {
+  const base = `${STRIP_DIR}/${street}${look ? `.${look}` : ''}`;
+  return { local: `${base}.webp`, far: `${base}.far.webp` };
+};
 
 const arg = (name, fallback = null) => {
   const i = process.argv.indexOf(name);
@@ -143,6 +167,11 @@ export function stripMap() {
     }
     const street = JSON.parse(readFileSync(join(PUBLIC, index[t].file), 'utf8'));
     out[t] = { local: `${STRIP_DIR}/${t}.webp`, tsid: t, far: `${STRIP_DIR}/${t}.far.webp`, day: stripDaySky(street) };
+    // #1587a: its other looks that are rendered.
+    for (const [look, row] of Object.entries(STRIP_LOOKS[t] || {})) {
+      const f = stripFiles(t, look);
+      if (existsSync(join(PUBLIC, f.local))) out[t][look] = { ...row, ...f };
+    }
   }
   return out;
 }
@@ -153,8 +182,9 @@ function check() {
   const problems = [];
   const streets = new Set(allStreets());
   for (const t of Object.keys(skippedStreets())) if (!streets.has(t)) problems.push(`skipped.json names ${t}, not a street`);
+  for (const [t, looks] of Object.entries(STRIP_LOOKS)) for (const k of Object.keys(looks)) if (want[t] && !want[t][k]) problems.push(`${t} has no ${k} strip (--only ${t} --looks)`);
   if (JSON.stringify(map) !== JSON.stringify(want)) problems.push('loading-images.json is not the strip map (run build.mjs)');
-  const files = (r) => [r.local, r.far].filter(Boolean);
+  const files = (r) => [r.local, r.far, ...Object.keys(STRIP_LOOKS[r.tsid] || {}).flatMap((k) => [r[k]?.local, r[k]?.far])].filter(Boolean);
   for (const row of Object.values(want)) for (const f of files(row)) if (!existsSync(join(PUBLIC, f))) problems.push(`missing ${f}`);
   const shipped = new Set(Object.values(want).flatMap((r) => files(r).map((f) => f.split('/').pop())));
   let bytes = 0;
@@ -185,6 +215,9 @@ async function build() {
   const skipped = trial ? {} : skippedStreets();
   let streets = allStreets().filter((t) => !only || only.has(t));
   if (process.argv.includes('--missing')) streets = streets.filter((t) => !skipped[t] && !existsSync(join(out, `${t}.webp`)));
+  // #1587a: --looks draws only the streets' other looks (STRIP_LOOKS) and leaves their own strips as they are.
+  const looksOnly = process.argv.includes('--looks');
+  if (looksOnly) streets = streets.filter((t) => STRIP_LOOKS[t] && !skipped[t]);
   // 15 a batch holds the shared browser lock under a minute (about 3 s a street).
   const batch = Number(arg('--batch', '15'));
   const port = Number(arg('--port', '8797'));
@@ -234,10 +267,31 @@ async function build() {
           const skip = (why) => {
             delete skipped[tsid];
             skipped[tsid] = { label, why };
-            if (!trial) for (const e of ['jpg', 'webp', 'far.webp']) rmSync(join(out, `${tsid}.${e}`), { force: true });
+            if (!trial) for (const e of ['jpg', 'webp', 'far.webp', ...Object.keys(STRIP_LOOKS[tsid] || {}).flatMap((k) => [`${k}.webp`, `${k}.far.webp`])]) rmSync(join(out, `${tsid}.${e}`), { force: true });
             console.log(`${tsid} ${label}: skipped, ${why}`);
           };
-          const render = () => withTimeout(page.evaluate((file) => window.renderStrip(file), index[tsid].file), 120000);
+          const render = (look = '') => withTimeout(page.evaluate(([file, l]) => window.renderStrip(file, l), [index[tsid].file, look]), 120000);
+          // #1587a: the street's other looks, each its own strip (a failure leaves that look out; the card keeps the street's own).
+          const renderLooks = async () => {
+            for (const look of Object.keys(STRIP_LOOKS[tsid] || {})) {
+              const f = stripFiles(tsid, look);
+              try {
+                const lr = await render(look);
+                if (!lr.drawn || lr.spread < MIN_SPREAD) throw new Error(`blank picture (spread ${lr.spread})`);
+                const bytes = encodePicture(Buffer.from(lr.url.split(',')[1], 'base64'), join(out, f.local.split('/').pop()));
+                const farBytes = encodeFar(Buffer.from(lr.farUrl.split(',')[1], 'base64'), join(out, f.far.split('/').pop()));
+                console.log(`${tsid} ${label} (${look}): ${lr.W}x${lr.H}, ${lr.drawn} decos${lr.missing ? `, ${lr.missing} textures never loaded` : ''}, spread ${lr.spread}, ${bytes} + ${farBytes} bytes`);
+              } catch (e) {
+                console.log(`${tsid} ${label} (${look}): not drawn, ${String(e.message || e).split('\n')[0].slice(0, 160)}`);
+                await open();
+              }
+            }
+          };
+          if (looksOnly) {
+            await renderLooks();
+            done += 1;
+            continue;
+          }
           let r = null;
           let err = null;
           try {
@@ -270,6 +324,7 @@ async function build() {
           // The painted strip it replaces (before #749 on the card) goes.
           if (!trial) rmSync(join(out, `${tsid}.jpg`), { force: true });
           console.log(`${tsid} ${label}: ${r.W}x${r.H}, ${r.drawn} decos${r.missing ? `, ${r.missing} textures never loaded` : ''}, spread ${r.spread}, ${bytes} + ${farBytes} bytes`);
+          await renderLooks();
         }
         await context.close();
       } finally {

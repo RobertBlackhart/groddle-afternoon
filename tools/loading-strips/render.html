@@ -26,6 +26,15 @@ const textureUrls = await import(keyed('textures'));
 const { installHiresDecos } = await import(keyed('deco-hires'));
 const { buildStreetEntities, buildStreetView, loadDecoManifest } = await import(keyed('street-render'));
 const { streetWidth, streetHeight } = await import(keyed('street-model'));
+/**
+ * #1587a: a street's other look (a restored apartment tower) is drawn with the transform the game
+ * itself applies before it builds the street (features/apartment-tower-restore-feature.js
+ * prepareStreet), imported under that feature's own key. game.js does not import it.
+ */
+const towerKey = /from '\.\.\/(apartment-tower-restore\.js(?:\?v=[0-9a-f]+)?)'/.exec(await (await fetch('js/features/apartment-tower-restore-feature.js')).text())?.[1];
+if (!towerKey) throw new Error('features/apartment-tower-restore-feature.js does not import apartment-tower-restore.js');
+const { applyTowerStreetLook } = await import(`./js/${towerKey}`);
+const LOOKS = { restored: (street) => applyTowerStreetLook(street, true) === 'restored' };
 
 const PIXI = globalThis.PIXI;
 /**
@@ -75,8 +84,10 @@ async function settle(root, ms = 30000) {
  * parallax layer scaled (uniformly) to the street's width and stood on the
  * street's bottom, the sky gradient behind; the strip is the bottom band.
  */
-window.renderStrip = async (file) => {
+window.renderStrip = async (file, look = '') => {
   const street = await (await fetch(file)).json();
+  // #1587a: the street in another look (LOOKS), as the game draws it then.
+  if (look && !LOOKS[look]?.(street)) throw new Error(`no ${look} look for ${street.tsid}`);
   const view = buildStreetView(street, PIXI, { renderer: app.renderer });
   const W = streetWidth(street);
   const H = streetHeight(street);

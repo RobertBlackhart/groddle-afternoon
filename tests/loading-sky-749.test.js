@@ -182,6 +182,8 @@ describe('#749 on the loading card: the trip and the card use it', () => {
       tsid: GREGARIOUS_GRANGE,
       far: 'assets/loading-strips/GLI32G3NUTD100I.far.webp',
       day: { top: gg.gradient.top.toLowerCase(), bottom: gg.gradient.bottom.toLowerCase(), t0: Math.round((1 - (160 / 840) * ((gg.bounds.r - gg.bounds.l) / (gg.bounds.b - gg.bounds.t))) * 10000) / 10000 },
+      // #1587a: its tower restored, the same street's sky (tests/loading-card-tower-1587.test.js).
+      restored: { tower: 'gregarious', local: 'assets/loading-strips/GLI32G3NUTD100I.restored.webp', far: 'assets/loading-strips/GLI32G3NUTD100I.restored.far.webp' },
     });
     assert.deepEqual(stripDaySky(gg), row.day);
     for (const r of Object.values(map)) {
