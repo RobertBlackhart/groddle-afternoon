@@ -55,6 +55,13 @@ const EXEMPT = [
     action: true,
   },
   {
+    file: 'public/js/features/homes-feature.js',
+    at: "'data-home-thing': 'pickup'",
+    why: 'a placed thing\'s Pick up in Decorate runs the thing\'s own pickUp, which refuses through packPickupRefused (garden-gnome-feature.js pickUp, giant-icons-feature.js pickUpView; #1538)',
+    menu: true,
+    action: true,
+  },
+  {
     file: 'public/js/home-machines.js',
     at: "if (m.loose) return [verbRow('machine_part_pickup'",
     why: 'a loose machine part: machine_base verbs.pickup asks no isBagFull and gives the part by createItemFromSource (fuelmaker.js 351-440, 894-934)',
