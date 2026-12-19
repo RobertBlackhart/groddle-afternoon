@@ -740,6 +740,8 @@ async function boot() {
     worldPoint: (p) => worldPoint(street(), p),
     zoomChanged: () => { zoomLabel.textContent = `${Math.round(S.cam.zoom * 100)}%`; saveCamera(); },
     walked: () => tips.done('walk'),
+    // #1551: the walker wears the player's own look (the site's read-only me/look; the demo has none).
+    look: typeof api.look === 'function' ? () => api.look() : null,
     changed: (on) => { walkBtn.setAttribute('aria-pressed', String(on)); stage.classList.toggle('is-walking', on); },
   });
   const editTools = mountTools({

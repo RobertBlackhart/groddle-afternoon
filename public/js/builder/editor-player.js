@@ -15,6 +15,12 @@
  *   player the maps gate allows may play it, never edit it) and Shared maps (the maps testers
  *   shared: title, by <author>, Play), a list in a dialog from the bar, also drawn into the site
  *   shell's [data-maps-shared] when the page has one.
+ * - Propose for Ur (#1551, Austin 2026-12-18 pick A; ours: Glitch had no player maps): beside
+ *   "Shared with testers", for a shared map, its maker proposes it for the world (and may withdraw
+ *   it while it waits); the button then says where it stands: proposed, accepted or declined
+ *   (maps/me's drafts carry `ur`). The site checks it is the player's own, shared map and keeps the
+ *   pace (PlayerMaps propose, withdraw); the decision is the administrators', and linking a map into
+ *   the world stays theirs too.
  * - Play as <character> (scratchpad maps-visit, Austin 2026-11-29: visit only): the bar's Play and
  *   each shared map's Play open the map as the signed-in player's online character
  *   (&as=online, js/map-visit.js: nothing there saves back), with "Fresh character" beside them for
@@ -32,6 +38,24 @@ export function quotaShare(me) {
   const max = Number(me?.maxDrafts);
   if (!Number.isInteger(max) || max <= 0) return 0;
   return Math.min(1, Math.max(0, draftCount(me) / max));
+}
+
+/**
+ * PURE: the Propose for Ur button for a draft row (maps/me's, with `ur`): { hidden, label, title,
+ * pressed, disabled, action: 'propose' | 'withdraw' | null }. Hidden for no map, and for a map not
+ * shared that was never proposed (it must be shared first).
+ */
+export function urButton(row) {
+  const state = row?.ur?.state || null;
+  if (!row || (!row.shared && !state)) return { hidden: true, label: 'Propose for Ur', title: '', pressed: false, disabled: true, action: null };
+  if (state === 'proposed') return { hidden: false, label: 'Proposed for Ur', title: 'Waiting for review. Press to withdraw the proposal.', pressed: true, disabled: false, action: 'withdraw' };
+  if (state === 'accepted') return { hidden: false, label: 'Accepted for Ur', title: 'This map was accepted for Ur.', pressed: true, disabled: true, action: null };
+  if (state === 'declined') {
+    return row.shared
+      ? { hidden: false, label: 'Declined for Ur', title: 'This map was declined for Ur. Press to propose it again.', pressed: false, disabled: false, action: 'propose' }
+      : { hidden: false, label: 'Declined for Ur', title: 'This map was declined for Ur. Share it to propose it again.', pressed: false, disabled: true, action: null };
+  }
+  return { hidden: false, label: 'Propose for Ur', title: 'Ask for this map to be considered for the world. It stays yours, and it stays shared.', pressed: false, disabled: false, action: 'propose' };
 }
 
 export function mountPlayerMode(ctx) {
@@ -69,6 +93,7 @@ export function mountPlayerMode(ctx) {
   const renameBtn = btn('Rename', { 'data-builder-rename': '', hidden: true, 'aria-haspopup': 'dialog', title: 'Change this map\'s name' });
   const archiveBtn = btn('Archive map', { 'data-builder-archive': '', hidden: true, title: 'Put this map away. It no longer counts toward your maps.' });
   const shareBtn = btn('Shared with testers', { class: 'builder-btn builder-share', 'data-builder-share': '', hidden: true, 'aria-pressed': 'false', title: 'When this is on, the other testers can play this map (never change it). Archiving a map stops sharing it.' });
+  const proposeBtn = btn('Propose for Ur', { class: 'builder-btn builder-share builder-propose', 'data-builder-propose': '', hidden: true, 'aria-pressed': 'false' });
   const sharedBtn = btn('Shared maps', { 'data-builder-shared-open': '', 'aria-haspopup': 'dialog', title: 'Maps the testers shared: play them' });
   saveBtn.addEventListener('click', async () => {
     if (!ctx.session()) return say('Open one of your maps first.');
@@ -91,7 +116,7 @@ export function mountPlayerMode(ctx) {
   const first = ctx.bar.querySelector('.builder-bar-group');
   first?.prepend(newMapBtn);
   first?.append(quota, sharedBtn);
-  ctx.bar.querySelectorAll('.builder-bar-group')[1]?.append(saveBtn, renameBtn, shareBtn, archiveBtn);
+  ctx.bar.querySelectorAll('.builder-bar-group')[1]?.append(saveBtn, renameBtn, shareBtn, proposeBtn, archiveBtn);
 
   // —— Play as your character (a visit) or with a fresh one ——
   let character = '';
@@ -126,7 +151,32 @@ export function mountPlayerMode(ctx) {
     const on = Boolean(draftRow()?.shared);
     shareBtn.setAttribute('aria-pressed', String(on));
     shareBtn.dataset.on = on ? '1' : '';
+    drawPropose();
   }
+  function drawPropose() {
+    const b = urButton(ctx.session() ? draftRow() : null);
+    proposeBtn.hidden = b.hidden;
+    proposeBtn.textContent = b.label;
+    proposeBtn.title = b.title;
+    proposeBtn.setAttribute('aria-pressed', String(b.pressed));
+    proposeBtn.disabled = b.disabled;
+    proposeBtn.dataset.action = b.action || '';
+    proposeBtn.dataset.state = draftRow()?.ur?.state || '';
+  }
+  proposeBtn.addEventListener('click', async () => {
+    const s = ctx.session();
+    const action = proposeBtn.dataset.action;
+    if (!s || !action || typeof api.propose !== 'function') return;
+    const name = s.zone.title || 'This map';
+    if (action === 'withdraw' && !globalThis.confirm(`Withdraw ${name} from Ur? You can propose it again later.`)) return;
+    proposeBtn.disabled = true;
+    try {
+      await api.propose(s.id, action === 'propose');
+      await refresh();
+      say(action === 'propose' ? `${name} is proposed for Ur. This button shows when it has been reviewed.` : `${name} is no longer proposed for Ur.`);
+    } catch (err) { failed(err); }
+    drawPropose();
+  });
   shareBtn.addEventListener('click', async () => {
     const s = ctx.session();
     if (!s) return;

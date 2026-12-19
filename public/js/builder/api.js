@@ -76,6 +76,8 @@ export function createBuilderApi({ fetchImpl = (...a) => globalThis.fetch(...a) 
     intake: (body) => call('admin/builder/assets', { method: 'POST', body }),
     /** The shipped street index as the console has it: [{tsid, label, hub}]. */
     streets: () => call('admin/streets').then((r) => r.streets || []),
+    /** The signed-in character's look only (site PlayerMaps me/look, #1551): {signedIn, appearance, patchHoodie}. */
+    look: () => call('me/look'),
   };
 }
 
@@ -157,6 +159,13 @@ export function createMapsApi({ fetchImpl = (...a) => globalThis.fetch(...a), st
     art: (id) => call(`${draftPath(id)}/art`),
     /** Shared with testers, on or off: POST maps/drafts/{id}/share or /unshare -> {id, shared, sharedAt}. */
     share: (id, shared) => call(`${draftPath(id)}/${shared ? 'share' : 'unshare'}`, { method: 'POST' }),
+    /**
+     * Propose for Ur (#1551), on or off: POST maps/drafts/{id}/propose or /withdraw -> {id, ur:
+     * {state: proposed|accepted|declined|null, proposedAt, decidedAt}}. A shared map of the player's own only.
+     */
+    propose: (id, on) => call(`${draftPath(id)}/${on ? 'propose' : 'withdraw'}`, { method: 'POST' }),
+    /** The signed-in character's look only (site PlayerMaps me/look, #1551): {signedIn, appearance, patchHoodie}. */
+    look: () => call('me/look'),
     /** The maps shared with testers, newest first: [{id, title, author: {id, name}, basedOn, streets: [{key, tsid, label}], updatedAt}]. */
     shared: () => call('maps/shared').then((r) => (Array.isArray(r?.maps) ? r.maps : [])),
     /** The shipped streets, for "Start from a street": [{tsid, label, hub, hubId}]. */

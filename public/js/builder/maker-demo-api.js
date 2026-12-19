@@ -208,6 +208,10 @@ export function createDemoMapsApi({ fetchJson, streetIndex = null, twins = {}, m
       return { art: [], usage: { pieces: 0, bytes: 0 }, artPieces: PLAYER_LIMITS.artPieces, artMB: PLAYER_LIMITS.artMB };
     },
     async share() { throw demoRefusal('share'); },
+    /** Propose for Ur (#1551) is for a shared map, which the demo never has. */
+    async propose() { throw demoRefusal('share'); },
+    /** No account here: Walk wears this browser's solo look, else the default (walk-look.js). */
+    async look() { return { signedIn: false, appearance: null, patchHoodie: false }; },
     async shared() { return []; },
     async streets() { return streetRows(await index()); },
     /**

@@ -11,8 +11,11 @@
  * (the game's physics() frame) in the game's sub-steps (frameSteps), steering is steerBody, the jump
  * is js/movement.js's edge-triggered jump with its buffer and coyote time, and ladders use
  * street-model.js findClimbWallNear and ladderTopDeck with movement.js ladderMount. It is the plain
- * jump the reach map assumes (no triple jump, no upgrades). The avatar is the default look's own
- * sheets (js/avatar-vector-sheets.js) with the game's frame lists (js/avatar-anims.js).
+ * jump the reach map assumes (no triple jump, no upgrades). The avatar is drawn with the game's
+ * frame lists (js/avatar-anims.js): first in the default look's own sheets
+ * (js/avatar-vector-sheets.js), then, once painted, in the player's own look (#1551, pick A; ours:
+ * js/builder/walk-look.js reads it through the site's read-only me/look, or this browser's solo look
+ * when signed out, and paints base, jump and climb; ctx.look is the editor's api.look).
  *
  * Not here: items, animals and other players (none are colliders), street events and doors, the
  * camera's pack allowance. reach-graph.js loads on the first walk, as the editor loads it for the
@@ -167,6 +170,27 @@ export function createWalkMode(ctx) {
   const sprite = new PIXI.Sprite();
   sprite.label = 'builder-walker';
   const textures = {};
+  /** The player's own look once painted ({ from, textures, defs }, walk-look.js), else null: the default's sheets draw. */
+  let own = null;
+  /** Where the look came from: '' until read, then 'online', 'solo' or 'default'. */
+  let lookFrom = '';
+  let lookAsked = false;
+  const sheetOf = (name) => own?.defs[name] || VECTOR_AVATAR.sheets[name];
+  const cellsOf = (name) => own?.textures[name] || textures[name];
+  /** Reads and paints the player's own look once (the first walk); the default draws meanwhile and on any failure. */
+  async function ownLook() {
+    if (lookAsked) return;
+    lookAsked = true;
+    try {
+      const mod = await import('./walk-look.js');
+      const pick = await mod.readWalkLook({ look: typeof ctx.look === 'function' ? ctx.look : null });
+      lookFrom = pick.from;
+      own = await mod.bakeWalkLook(PIXI, pick);
+    } catch {
+      own = null;
+      lookFrom ||= 'default';
+    }
+  }
   /** The default look's sheets, cut into cells on the first walk. */
   function loadSheets() {
     if (textures.base) return;
@@ -216,6 +240,7 @@ export function createWalkMode(ctx) {
     try { w = await physicsWorld(); } catch { return ctx.say('Walking did not start. Try again in a moment.', 'bad'); }
     if (!w) return;
     loadSheets();
+    ownLook();
     const cam = ctx.cam();
     saved = { ...cam };
     const { w: vw, h: vh } = ctx.viewSize();
@@ -317,8 +342,8 @@ export function createWalkMode(ctx) {
     const host = ctx.world;
     if (sprite.parent !== host && v.frontView?.parent === host) host.addChildAt(sprite, host.getChildIndex(v.frontView));
     const f = walkFrame(walker, now);
-    const sh = VECTOR_AVATAR.sheets[f.sheet];
-    sprite.texture = textures[f.sheet][f.cell] || textures.base[14];
+    const sh = sheetOf(f.sheet);
+    sprite.texture = cellsOf(f.sheet)[f.cell] || cellsOf('base')[14];
     sprite.anchor.set(sh.midX / sh.fw, sh.feetY / sh.fh);
     sprite.scale.set((walker.facing < 0 ? -1 : 1) * world.scale, world.scale);
     sprite.position.set(walker.body.x, walker.body.y);
@@ -341,6 +366,6 @@ export function createWalkMode(ctx) {
     key,
     dropAt,
     tick,
-    state: () => (walker ? { active: true, x: Math.round(walker.body.x), y: Math.round(walker.body.y), onGround: walker.body.onGround, climbing: Boolean(walker.climb), walked: Math.round(walker.walked) } : { active: false }),
+    state: () => (walker ? { active: true, x: Math.round(walker.body.x), y: Math.round(walker.body.y), onGround: walker.body.onGround, climbing: Boolean(walker.climb), walked: Math.round(walker.walked), look: lookFrom, ownLook: Boolean(own) } : { active: false }),
   };
 }
