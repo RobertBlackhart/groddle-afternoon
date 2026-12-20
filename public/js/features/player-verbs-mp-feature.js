@@ -168,6 +168,19 @@ function createSession(engine, client) {
     engine.toast?.(text, ms);
   }
 
+  /**
+   * #1630: a line between two players (who did what to whom). Glitch's sendActivity and the target's
+   * vp_overlay msg were the growl and a line in the Local chat pane (glitch-client NCMsgHandler.as
+   * 1926-1952, AnnouncementController.as 966-971, RightSideManager.as 439-457); only the two players
+   * got it. The notice and Activity line as say(), and a note in Local (the drawer's Local tab; the
+   * Classic pane shows the note in place of its Activity copy, social-drawer logNodes).
+   */
+  function sayBoth(text, ms) {
+    if (!text) return;
+    say(text, ms);
+    engine.social?.push?.('local', { note: true, text });
+  }
+
   // —— The target's overlay (vp_overlay: the bear's state, or the Plank's emote_animation) ——
 
   function showFx(overlay, caption) {
@@ -254,7 +267,7 @@ function createSession(engine, client) {
     const garlic = verbId === 'kiss' && engine.hasBuff?.(GARLIC_BREATH) === true;
     const refusal = energyRefusal(verbId, { energy: pc()?.energy, garlic, name: to.name });
     if (refusal) {
-      say(refusal);
+      sayBoth(refusal);
       note(`${verbId}:tired`);
       return true;
     }
@@ -282,7 +295,7 @@ function createSession(engine, client) {
     const p = pending.get(String(m?.ref || ''));
     if (p) pending.delete(String(m.ref));
     if (m?.status !== 'ok') {
-      if (m?.text) say(String(m.text));
+      if (m?.text) sayBoth(String(m.text));
       note(`${m?.verb || 'verb'}:refused`);
       return;
     }
@@ -297,7 +310,7 @@ function createSession(engine, client) {
     if (side.energy) loseEnergy(player, side.energy);
     if (side.mood) gainMetabolic(player, 'mood', side.mood);
     if (side.sound) engine.playSound?.(side.sound, { volume: 0.6 });
-    say(side.text);
+    sayBoth(side.text);
     if (engine.player) engine.floatText?.(engine.player.x, engine.player.y - 88, PLAYER_VERBS[verbId].label, 0xf09ac1);
     const counted = doerCounters(verbId, { to: to.id, garlic, block });
     for (const c of counted.achievements) engine.achievement?.(c, 1);
@@ -330,7 +343,7 @@ function createSession(engine, client) {
 
   /** The giver's line, with which landed (self_msgs, random_kindness.js 302, 309). */
   function onLanded(m) {
-    say(VERB_TEXT.bestowed(cleanName(m?.to?.name), m?.stat === 'mood' || m?.stat === 'energy' ? m.stat : '', Number(m?.n) || 0));
+    sayBoth(VERB_TEXT.bestowed(cleanName(m?.to?.name), m?.stat === 'mood' || m?.stat === 'energy' ? m.stat : '', Number(m?.n) || 0));
     note(`bestow:landed:${m?.stat || 'none'}`);
   }
 
@@ -339,7 +352,7 @@ function createSession(engine, client) {
     const player = pc();
     const stat = kindnessStat(player);
     const gained = Math.round(gainMetabolic(player, stat, KINDNESS_AMOUNT));
-    if (gained) say(VERB_TEXT.gotKindness(from.name, stat, gained));
+    if (gained) sayBoth(VERB_TEXT.gotKindness(from.name, stat, gained));
     client.send('verb_landed', gained ? { id, stat, n: gained } : { id });
     const p = engine.player;
     if (p && engine.PIXI) showRainbow(engine.PIXI, 'rainbow_randomkindness', { layer: engine.fxLayer || engine.entityLayer, at: () => ({ x: p.x, y: p.y }), resolution: engine.resolution || 1 });
@@ -381,13 +394,13 @@ function createSession(engine, client) {
         // musicblock_*.js 124-164: the block and its notes over you, its bubble over you for everyone else.
         engine.showMusicblockFx?.(block);
         const fx = [mood ? `+${mood} mood` : '', xp ? `+${xp} iMG` : ''].filter(Boolean).join(', ');
-        say(`${VERB_TEXT.heard(label, heard.lines)}${fx ? ` ${fx}` : ''}`, 4200);
+        sayBoth(`${VERB_TEXT.heard(label, heard.lines)}${fx ? ` ${fx}` : ''}`, 4200);
         engine.achievement?.(`musicblocks_heard:${block}`, 1);
       }
     } else {
       if (side.sound) engine.playSound?.(side.sound, { volume: 0.7 });
       showFx(side.overlay, side.text);
-      say(side.text);
+      sayBoth(side.text);
       if (verbId === 'kiss' && from.id) engine.achievement?.(`been_kissed:${from.id}`, 1);
     }
     note(`${verbId}:got:${from.id}`);
@@ -411,7 +424,7 @@ function createSession(engine, client) {
     else engine.playSound?.('CONCH', { volume: 0.6 });
     engine.showMusicblockFx?.(CONCH_CLASS, { durationMs: CONCH.musicMs });
     const fx = [mood ? `+${mood} mood` : '', xp ? `+${xp} iMG` : ''].filter(Boolean).join(', ');
-    say(`${VERB_TEXT.heard('a Conch', heard.lines)}${fx ? ` ${fx}` : ''}`, 4200);
+    sayBoth(`${VERB_TEXT.heard('a Conch', heard.lines)}${fx ? ` ${fx}` : ''}`, 4200);
   }
 
   // —— Charades ——
