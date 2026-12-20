@@ -66,7 +66,7 @@ import {
   training2MeterFull,
   tutorialPhysics,
   vogPages,
-} from '../public/js/newxp.js?v=276c0b20';
+} from '../public/js/newxp.js?v=35ea24b7';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(ROOT, 'assets/streets', `${tsid}.json`), 'utf8'));
@@ -528,8 +528,9 @@ describe('newxp island order (newbie_island.js, home.js, magic_rock.js)', () => 
     assert.ok(bags.includes(LINES.backAndForth), 'backAndForth');
     for (const key of ['homeGift', 'skillBrain', 'wellKid']) assert.ok(home.includes(LINES[key].replace(/"/g, '\\"')), key);
     assert.ok(rock.includes(LINES.chapterBye), 'chapterBye');
-    // The one adaptation: the source's "use the iMG Menu" is the Home panel's Return to Ur here.
-    assert.ok(home.includes(LINES.whenReady.replace('use Return to Ur', 'use the iMG Menu')), 'whenReady');
+    // The one adaptation: the source's "use the iMG Menu ... to go back to Gentle Island" is the Home
+    // window's Return to Gentle Island here (newxp.js ISLAND_WAY).
+    assert.ok(home.includes(LINES.whenReady.replace('use Return to Gentle Island to go back', 'use the iMG Menu to go back to Gentle Island')), 'whenReady');
   });
 });
 

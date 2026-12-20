@@ -404,8 +404,8 @@ export const LINES = Object.freeze({
   // magic_rock.js checkSideStreetsConvo (force_bye).
   chapterBye: 'This chapter is just fascinating … bye!',
   // magic_rock.js remind-img; the source says "use the iMG Menu" (the remake's
-  // way back is the Home panel's Return to Ur, as 'Q' stands in for 'L' above).
-  whenReady: 'When you’re ready, use Return to Ur to go back to Gentle Island and head to the real world.',
+  // way back is the Home window's Return to Gentle Island, as 'Q' stands in for 'L' above).
+  whenReady: 'When you’re ready, use Return to Gentle Island to go back and head to the real world.',
   relic: 'Lo, a relic of the Island came along with you!',
   greeterTwig: 'It’s a Greeter Twig! You can use it to summon another player to come and say hi.',
   explore: 'Good luck! And just explore … try everything, see what happens. You\'ll learn all you need that way.',
@@ -722,6 +722,34 @@ export function islandHomeReturn(save, back) {
   if (save?.status !== 'active' || save?.stage !== 'island' || save?.island === 'exited') return null;
   if (back?.tsid && GENTLE_ISLAND_TSIDS.includes(back.tsid)) return null;
   return { tsid: GENTLE_ISLAND.progress_way };
+}
+
+/**
+ * Gentle Island confusion (Austin 2026-12-20, chat 12-20): while home's way out leads back to the island,
+ * its button says so. Glitch's iMG menu read "Back to world" with the street as its tooltip ("Progress
+ * Way, Gentle Island", ImgMenuHome.as 54-67); ours read "Return to Ur", and a new player looked for the
+ * way back to the island. The arrival line adds the way home again: newbie_island.js street4_check's
+ * second page ("Use the iMG menu to go back to your home street."), in our controls' words.
+ */
+export const ISLAND_WAY = Object.freeze({
+  label: 'Return to Gentle Island',
+  arrived: 'Back on Gentle Island.',
+  homeAgainKeys: 'To go home again, press X and pick Home, or type /home.',
+  homeAgainTouch: 'To go home again, open the Menu and tap Home.',
+});
+
+/**
+ * PURE: home's way-out button while the tutorial holds the island ({ label, tip, arrived }), or null when
+ * it leads into Ur as usual. `tsid` is where the way out leads (game.js homeReturnDestination).
+ */
+export function islandWayBack(save, tsid, { label = '', touch = false } = {}) {
+  if (save?.status !== 'active' || save?.stage !== 'island' || save?.island === 'exited') return null;
+  if (!GENTLE_ISLAND_TSIDS.includes(tsid)) return null;
+  return {
+    label: ISLAND_WAY.label,
+    tip: label ? `${label}, Gentle Island` : 'Gentle Island',
+    arrived: `${ISLAND_WAY.arrived} ${touch ? ISLAND_WAY.homeAgainTouch : ISLAND_WAY.homeAgainKeys}`,
+  };
 }
 
 /**

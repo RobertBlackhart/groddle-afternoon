@@ -16538,6 +16538,30 @@
    "why": "#1627 (Osprey): Glitch had no sky orbs; 0.28 (#1402) kept pace with home tree rows. Halfway between far layer and first tree row, never under 0.12 so it does not follow you.",
    "ruling": "Austin 2026-12-20, Explainer dec-20-check-fixes call 196 (A).",
    "rows": []
+  },
+  {
+   "id": "island-way-back-labels",
+   "title": "During the tutorial, home's way out says Return to Gentle Island (the signpost arm says Gentle Island), arriving back says how to go home again, and the map stays Gentle Island only at home too",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/newxp.js",
+     "symbol": "islandWayBack"
+    },
+    {
+     "file": "public/js/features/newxp-feature.js",
+     "symbol": "islandHud"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "WAY_OUT_ISLAND"
+    }
+   ],
+   "why": "Chat 2026-12-20: a new player looked for the way back to Gentle Island and asked how to go home. Glitch's iMG menu said Back to world with the street as its tip, and hid the world map until the tutorial ended (newbie_island.js hideUIOnLoad).",
+   "ruling": "Austin 2026-12-20: yes to the relabel and go-home hint; only Gentle Island on the map.",
+   "rows": [],
+   "noCompare": "labels and hidden map controls; no picture of its own"
   }
  ]
 }

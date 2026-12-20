@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=76b3e843';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=76538c9e';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ec1212e4';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e1919ea3';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ff8c9fcf';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -48,14 +48,14 @@ import {
   cleanQuestMarkup,
   questDoneAt,
   paidRewardBits,
-} from './js/quests.js?v=b26751e7';
+} from './js/quests.js?v=f7f70aa3';
 // Quest copy is Flash htmlText: <b>/<i>/<br> drawn as formatting, the rest dropped, never innerHTML.
 import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMarkup } from './js/quest-text.js?v=92213536';
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
-import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=3b7b2df6';
-import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=75dabd25';
+import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=757d18ad';
+import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=745208de';
 import { REFRIGERATOR_QUEST_ID } from './js/refrigerator.js?v=ded2cfc6';
-import { repairLostChainOffers } from './js/chain-offers.js?v=300b8cf8';
+import { repairLostChainOffers } from './js/chain-offers.js?v=1921b1bc';
 import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=16ee72d3';
 import { keptLine, tradeRefusal } from './js/tradeable.js?v=66736859';
 import {
@@ -165,7 +165,7 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=0c04ccf1';
+} from './js/legalize-it.js?v=57856896';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=db20729e';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=132d381e';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=c5b00ea6';
@@ -488,7 +488,7 @@ import {
   timePlayedCounter,
   playedGapSeconds,
   toolRepairAchievementCounters,
-} from './js/achievements.js?v=19ba9c31';
+} from './js/achievements.js?v=5f5e6bf4';
 import {
   applyStreetVisit,
   hasNoWayIn,
@@ -529,10 +529,10 @@ import {
   grantSkillWithPrereqs,
   canLearnSkill,
   listLearnedSkills,
-} from './js/skills.js?v=383aa2ae';
-import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=a7bcedf2';
+} from './js/skills.js?v=0c5e6793';
+import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=cfa4cedb';
 import { CARD_ART_LAYERS } from './js/imagination-data.js?v=97e742bd';
-import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=6ee0168d';
+import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=c5f90d69';
 import {
   createBuffState,
   applyBuff,
@@ -553,7 +553,7 @@ import {
   formatBuffRemaining,
   consumeRewardBuff,
   studyBuffBlockReason,
-} from './js/buffs.js?v=a224909c';
+} from './js/buffs.js?v=7b3c7a8d';
 import { PARADISE_LOW_MOOD_WARNING, formatMoodXpReward, grantMoodXp, moodXpMultiplierFor, setMoodXpEnv } from './js/mood-xp.js?v=ef83f02b';
 import {
   loadContentCatalogs,
@@ -562,7 +562,7 @@ import {
   getAchievementCatalog,
   getSkillCatalog,
   getBuffCatalog,
-} from './js/content-catalogs.js?v=ced935d5';
+} from './js/content-catalogs.js?v=ad2d1f99';
 import {
   createInventory,
   useItem,
@@ -581,7 +581,7 @@ import {
   isToolItem,
 } from './js/inventory.js?v=2f6c65d7';
 import { createStuckAsker } from './js/stuck-prompt.js?v=d1917413';
-import { stockUseVerb } from './js/stock-use.js?v=16b21cb2';
+import { stockUseVerb } from './js/stock-use.js?v=77531d9a';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=5b611604';
 import { COLLECTION_TROPHIES, HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { BAG_NOT_FOUND, noteBagAction } from './js/bag-trail.js?v=fe9c0e14';
@@ -616,7 +616,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=0ccd03ac';
+} from './js/player-save.js?v=4981df8c';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -643,7 +643,7 @@ import {
   homeHouseTry,
   setHomeLotHouse,
 } from './js/homes.js?v=2b1db9f5';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=c8d9683f';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=e909d1b8';
 import { houseLabel, shownHouse } from './js/home-house.js?v=62a06dcb';
 import { houseThumb } from './js/ui/house-picker.js?v=abdc7b26';
 import { towerThumb } from './js/apartment-tower-look.js?v=c322be53';
@@ -1125,7 +1125,7 @@ import {
   shrineFavorLabelText,
   shrineCheckFavorSummary,
   shrinePanelMode,
-} from './js/shrines.js?v=28d32a61';
+} from './js/shrines.js?v=e4442ed8';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=1997ff8a';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=7b012b27';
@@ -1312,7 +1312,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=670d6aba';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=ecb1a004';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7888480a';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=cbf6e334';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=b089b298';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1349,7 +1349,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=0d58da1d';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=00c519cc';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1365,7 +1365,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=5162dc5a';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=42cae196';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=6fd04698';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=c1071faf';
@@ -18807,7 +18807,8 @@ const engine = {
     // G328: where the home's way back leads (a visit to someone's home from yours returns there).
     const returnLocation = retSrc ? Object.freeze({ ...retSrc }) : null;
     // GATESIGN: where the signpost's Back to Ur leads (the remembered street, else your arrival street).
-    const wayOut = Object.freeze({ tsid: destTsid, label: destLabel, hubName: destHubName });
+    // While the tutorial leads it back to Gentle Island, its arm names the island (homeIslandWay).
+    const wayOut = Object.freeze({ tsid: destTsid, label: destLabel, hubName: destHubName, island: Boolean(homeIslandWay({ tsid: destTsid, label: destLabel })) });
     homeContextCache = Object.freeze({
       inHome,
       room,
@@ -31241,11 +31242,13 @@ function renderHomePanel() {
   // Off your home the window speaks of all your places, not of one home (at home, still "<Region> home").
   if (title && picker && !atHome) title.textContent = HOME_PLACE_TEXT.yourPlaces;
   // The actions where they work (at home; Leave apartment in it), in that place's own row; with none, no
-  // empty box: the visits and unread line goes to the footer.
+  // empty box: the visits and unread line goes to the footer. While the tutorial's way out leads back to
+  // Gentle Island, Return to Ur says so (homeIslandWay).
+  const islandWay = atHome ? homeIslandWay() : null;
   const actions = atHome
     ? `<button type="button" class="btn-glitch-primary" data-home-action="mail">${unread ? `Open mailbox (${unread})` : 'Open mailbox'}</button>
            <button type="button" data-home-action="${homeState.room === 'interior' ? 'outside' : 'inside'}">${homeState.room === 'interior' ? 'Go outside' : 'Enter house'}</button>
-           <button type="button" data-home-action="return">Return to Ur</button>`
+           <button type="button" data-home-action="return"${islandWay ? ` title="${escapeHtml(islandWay.tip)}"` : ''}>${islandWay ? islandWay.label : 'Return to Ur'}</button>`
     : inApartment ? `<button type="button" data-home-action="return" title="Out by its door, to ${escapeHtml(hereApartment?.hall || 'the hall')}">Leave apartment</button>`
       : inTreehouse ? `<button type="button" data-home-action="return" title="${escapeHtml(HOME_PLACE_TEXT.leaveTreehouseTip)}">${HOME_PLACE_TEXT.leaveTreehouseVerb}</button>` : '';
   // The home's visits and unread mail, by the home's actions (its mailbox); none in your apartment,
@@ -31959,7 +31962,7 @@ function makeHomeDoorSprite(room) {
   return sprite;
 }
 
-function makeHomeReturnSprite() {
+function makeHomeReturnSprite(text = 'Return to Ur') {
   const marker = new PIXI.Container();
   marker.x = 115;
   marker.y = GROUND_Y;
@@ -31968,7 +31971,7 @@ function makeHomeReturnSprite() {
   pole.roundRect(-7, -142, 14, 142, 6).fill(0x70455b);
   pole.roundRect(-64, -145, 128, 46, 14).fill(0xf2d76d);
   marker.addChild(pole);
-  const label = new PIXI.Text({ text: 'Return to Ur', style: {
+  const label = new PIXI.Text({ text, style: {
     fontFamily: WORLD_FONT_FAMILY,
     fontSize: 15,
     fontWeight: '700',
@@ -32008,8 +32011,8 @@ function spawnHomeSceneTargets(room) {
       sprite: door,
       state: { room: 'street' },
     });
-    const marker = makeHomeReturnSprite();
     const way = homeReturnDestination();
+    const marker = makeHomeReturnSprite(homeIslandWay(way)?.label);
     homeReturnTarget = register({
       classId: 'home_return_marker',
       label: way.label,
@@ -32456,6 +32459,11 @@ function homeWayOut() {
   return { ...base, tip, ...loadingStripArt(base.tsid) };
 }
 
+/** Home's way-out button while the tutorial leads it back to Gentle Island ({ label, tip, arrived }), else null. */
+function homeIslandWay(dest = homeReturnDestination()) {
+  return features.query('homeIslandWay', dest, engine) || null;
+}
+
 async function returnFromHome() {
   if (!homeIsInstanced()) return false;
   // G1129: Back to world is a trip you ask for: not while another runs.
@@ -32481,6 +32489,7 @@ async function returnFromHomeTrip() {
   const result = endHomeVisit(homeState);
   if (!result.ok) return false;
   const destination = homeReturnDestination(result.returnLocation);
+  const islandWay = homeIslandWay(destination);
   closeHomePanel();
   closeMailboxPanel();
   // This trip's own street (returnFromHome runs it as one trip; a queued one would wait on itself).
@@ -32492,7 +32501,9 @@ async function returnFromHomeTrip() {
   if (apartment) pushActivity(`You left ${apartment}.`);
   else {
     pushActivity(`Returned from home to ${currentStreet?.label || destination.label}.`);
-    toast('Back in Ur.', 2200);
+    // On the island, the way home again (newbie_island.js street4_check's iMG menu page, in our words).
+    if (islandWay) toast(islandWay.arrived, 6000);
+    else toast('Back in Ur.', 2200);
   }
   savePlayerState();
   savePlayerLocation({ tsid: destination.tsid, x: player?.x, y: player?.y });
@@ -33944,7 +33955,9 @@ function renderHomeMapCallout(panel) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'content-action-btn';
-  button.textContent = atHome ? 'Return to Ur' : homeState.owned ? 'Teleport home' : 'Get your home street';
+  const islandWay = atHome ? homeIslandWay() : null;
+  button.textContent = atHome ? (islandWay?.label || 'Return to Ur') : homeState.owned ? 'Teleport home' : 'Get your home street';
+  if (islandWay) button.title = islandWay.tip;
   if (atHome) button.dataset.mapHomeReturn = '1';
   button.addEventListener('click', () => {
     closeMap();

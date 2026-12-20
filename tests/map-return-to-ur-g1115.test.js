@@ -23,7 +23,7 @@ describe('G1115 Return to Ur on the Map at home', () => {
     // #865 (R34): homePlaceHere's answer; your apartment is not home (its card offers Teleport home).
     assert.match(card, /const place = homePlaceHere\(\);\n\s+const atHome = homeState\.owned && atHomeProper\(place\);/);
     assert.match(card, /box\.classList\.add\('map-home-return'\);/);
-    assert.match(card, /button\.textContent = atHome \? 'Return to Ur' :/);
+    assert.match(card, /button\.textContent = atHome \? \(islandWay\?\.label \|\| 'Return to Ur'\) :/);
     assert.match(card, /closeMap\(\);\s+if \(atHome\) returnFromHome\(\);\s+else if \(homeState\.owned\) teleportHome\(\);/);
     // The same function the Home panel's Return to Ur runs, not a copy of it.
     const panel = part(game, "button.addEventListener('click', async () => {\n      const action = button.dataset.homeAction;", '});');

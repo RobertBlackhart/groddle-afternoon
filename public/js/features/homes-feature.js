@@ -365,17 +365,17 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=921a2bfe';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=0ce6f177';
 import { fadeInNewNear } from '../poof-fade.js?v=f92909ff';
-import { projectApi } from './street-jobs-feature.js?v=c476dc99';
+import { projectApi } from './street-jobs-feature.js?v=7fbdc6bb';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=811f4de9';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=1933ef24';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=b0676f34';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=3550b743';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=6b81d39a';
 import { renderHomeLocation } from '../home-shot-render.js?v=ee56664a';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=557e507f';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=c92ca721';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=607c8dd8';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=c1445e62';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=1f1ae5a0';
 import { patchesFeature, plotStill } from './patches-feature.js?v=f6420b98';
 import { BAND_Z, depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=1981cbb1';
@@ -431,11 +431,11 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=81c922ff';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=c8d9683f';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=e909d1b8';
 import { pickFront } from '../pick.js?v=f901d1ee';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=e06f4800';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
-import { payDrop } from './drops-feature.js?v=e7ac1525';
+import { payDrop } from './drops-feature.js?v=d4a10133';
 import { rollDropTable } from '../drop-tables.js?v=aeff31dc';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, homeHeldCounts, isStorageClass, storagePickupLock } from '../home-storage.js?v=7e13b3c3';
@@ -4116,8 +4116,8 @@ function fixtureBannerActions(engine) {
  * original had no gate: you left through the Imagination menu (ImgMenuHome.as,
  * ImgMenuBackToWorld.as), whose Back to world the hub keeps.
  */
-function makeHomeSignpost(engine) {
-  const post = oneArmSignpost(engine.PIXI, WAY_OUT_ARM, { left: true });
+function makeHomeSignpost(engine, arm = WAY_OUT_ARM) {
+  const post = oneArmSignpost(engine.PIXI, arm, { left: true });
   post._worldHitW = WAY_OUT_HIT.w;
   post._worldHitH = WAY_OUT_HIT.h;
   // FRIENDPOST: the Enter hint sits over the post's top, clear of its arms (game.js, as a street post's T hint).
@@ -4133,6 +4133,12 @@ export const SIGN_PROMPT_LIFT = Math.round(246 * 0.8 + 10);
 
 /** The top arm's words. */
 export const WAY_OUT_ARM = 'Back to Ur';
+/**
+ * While the tutorial leads home's way out back to Gentle Island (game.js homeContext wayOut.island): the arm
+ * names the island, as a street signpost names where it leads, and its target says Return to Gentle Island,
+ * the Home window's button (js/newxp.js ISLAND_WAY; chat 2026-12-20, a new player looking for the way back).
+ */
+export const WAY_OUT_ISLAND = Object.freeze({ arm: 'Gentle Island', label: 'Return to Gentle Island' });
 
 /**
  * The way out's hit box: the post and its top arm. The friends' arms' own box (home-street-mp-feature)
@@ -4145,7 +4151,8 @@ export function wayOutTarget(way = {}) {
   const label = String(way?.label || '').trim();
   const hub = String(way?.hubName || '').trim();
   return {
-    label: WAY_OUT_ARM,
+    label: way?.island ? WAY_OUT_ISLAND.label : WAY_OUT_ARM,
+    arm: way?.island ? WAY_OUT_ISLAND.arm : WAY_OUT_ARM,
     subtitle: label ? `${label}${hub && hub !== label ? `, ${hub}` : ''}` : 'Back out into the world',
   };
 }
@@ -4193,7 +4200,7 @@ function spawnStreetTargets(engine) {
   // GATESIGN: the street you came from (else your arrival street), as returnFromHome goes.
   const way = ctx.wayOut || { label: ctx.returnLabel || '', hubName: '' };
   const words = wayOutTarget(way);
-  const gate = makeHomeSignpost(engine);
+  const gate = makeHomeSignpost(engine, words.arm);
   gate.x = signpostX(layout);
   gate.y = STREET_GROUND_Y + 2;
   gate.zIndex = 20;

@@ -119,6 +119,7 @@ import {
   islandExitOpen,
   exitBoxAction,
   islandHomeReturn,
+  islandWayBack,
   nextStage,
   normalizeNewxpSave,
   pickNewxpExit,
@@ -149,7 +150,7 @@ import {
   tutorialHold as tutorialHoldRule,
   tutorialHoldLine,
   tutorialPlace,
-} from '../newxp.js?v=276c0b20';
+} from '../newxp.js?v=35ea24b7';
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=f5b98430';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
@@ -158,8 +159,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=ff2ae4b9';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=d7daccc7';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
-import { assignQuest, completeQuest } from '../quests.js?v=b26751e7';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=75dabd25';
+import { assignQuest, completeQuest } from '../quests.js?v=f7f70aa3';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=745208de';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -170,15 +171,15 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=c230bbed';
-import { getQuestCatalog } from '../content-catalogs.js?v=ced935d5';
+} from '../newxp-replay.js?v=2f135dad';
+import { getQuestCatalog } from '../content-catalogs.js?v=ad2d1f99';
 import { locationEventsApi } from './location-events-feature.js?v=ca35b300';
 import * as kit from '../quest-rooms/kit.js?v=62f6cf70';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=25650351';
 import { upgradeSource } from '../sprite-hires.js?v=6356524a';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=51da23e2';
-import { HOME_MACHINE } from '../home-ticket.js?v=c8d9683f';
+import { HOME_MACHINE } from '../home-ticket.js?v=e909d1b8';
 import { createAnimalState } from '../animals.js?v=34bf2f63';
 import {
   AK_ANIMALS,
@@ -365,6 +366,8 @@ body.nx-hide-map #map-btn,body.nx-hide-map #street-nameplate,body.nx-hide-locati
    already shuts while the bar is hidden). */
 body.nx-hide-home #homes-modes,body.nx-hide-actions #pack-search-btn{visibility:hidden}
 body.nx-island-map #map-panel .map-feature-card:not(.nx-map-card),body.nx-island-map #map-panel .map-home-card,body.nx-island-map #map-panel .map-quest-teleport,body.nx-island-map #map-panel .map-hub-picker{display:none!important}
+body.nx-island-world #map-panel .map-feature-card:not(.nx-map-card),body.nx-island-world #map-panel .map-quest-teleport,body.nx-island-world #map-panel .map-hub-picker{display:none!important}
+body.nx-island-map #map-panel .map-view-toggles,body.nx-island-map #map-panel .rf-head-btn,body.nx-island-world #map-panel .map-view-toggles,body.nx-island-world #map-panel .rf-head-btn{display:none!important}
 @keyframes nx-callout{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--c-gold-89) 0%, transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb, var(--c-gold-89) 85%, transparent)}}
 .nx-callout{animation:nx-callout .9s ease-in-out 4;border-radius:var(--radius-md)}
 @keyframes nx-map-pulse{0%,100%{stroke:var(--c-gold-88b);stroke-width:9}50%{stroke:var(--c-yellow-98b);stroke-width:13}}
@@ -3532,6 +3535,8 @@ function setFlag(f) {
 
 const onIsland = (engine) => GENTLE_ISLAND_TSIDS.includes(engine.streetTsid);
 const islandLive = (engine) => active() && save.stage === 'island' && onIsland(engine);
+/** The island stage still runs (on the island or home in the middle of it). */
+const islandHeld = () => active() && save.stage === 'island' && save.island !== 'exited';
 let scriptBusy = false;
 
 /** newbie_island.js hideUIOnLoad: no map or location until Mappery; Surveyor's Stroll hides currants until the rock's gift. */
@@ -3546,6 +3551,11 @@ function islandHud(engine) {
   b.toggle('nx-hide-map', hudHidden.map);
   // hideUIOnLoad 'world_map' / 'home_street_visiting': the island map shows only the island.
   b.toggle('nx-island-map', live);
+  // Austin 2026-12-20 ("only show them Gentle Island"): home during the island stage too. Glitch had no
+  // world map until the tutorial ended (hideUIOnLoad 'world_map'); at home the map kept its region picker,
+  // so a new player could browse all of Ur. The home card stays: it is the way back to the island. Both
+  // also hide the World and Subway views and the Resource Finder (finder-feature's Find), which reach all of Ur.
+  b.toggle('nx-island-world', !live && islandHeld());
   b.toggle('nx-hide-currants', live && engine.streetTsid === GENTLE_ISLAND.surveyors_stroll && save.island === 'arrive' && !hasFlag('currants_revealed'));
 }
 
@@ -4074,7 +4084,7 @@ function teardown(engine) {
   scriptBusy = false;
   hudHidden = {};
   hud({});
-  if (typeof document !== 'undefined') document.body.classList.remove('nx-hide-map', 'nx-hide-currants', 'nx-island-map');
+  if (typeof document !== 'undefined') document.body.classList.remove('nx-hide-map', 'nx-hide-currants', 'nx-island-map', 'nx-island-world');
   if (ui) {
     for (const n of [ui.bubble, ui.vog, ui.card, ui.say, ui.instr]) n.hidden = true;
     ui.pill.hidden = true;
@@ -4764,6 +4774,11 @@ export const newxpFeature = {
   /** G1319: Back to world from home leads back to Gentle Island while the island stage runs (islandHomeReturn). */
   homeReturnTo(back) {
     return islandHomeReturn(save, back);
+  },
+
+  /** Home's way-out button while it leads back to Gentle Island (newxp.js islandWayBack), else null. */
+  homeIslandWay(dest) {
+    return islandWayBack(save, dest?.tsid, { label: dest?.label || '', touch: globalThis.GRODDLE_DEVICE === 'phone' });
   },
 
   /** Back to Gentle Island's offer gate (quest-instances-feature customPrereq asks): a skipper who has not done it. */

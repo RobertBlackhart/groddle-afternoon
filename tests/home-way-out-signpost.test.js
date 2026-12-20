@@ -17,8 +17,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { getVerbsFor } from '../public/content.js?v=76b3e843';
 import { SIGN_FIRST_ARM_Y, SIGN_POST_W, SIGN_SCALE } from '../public/js/street-render.js?v=e3dab8cf';
-import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=87e86092';
-import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=0d2f1792';
+import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=13078659';
+import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=6a63edee';
 import {
   SIGNPOST_POST_HALF,
   createCultivationState,
@@ -32,7 +32,7 @@ import {
 import { DISPATCHER_TEXT, SIGNPOST, dispatcherDefaultRx, dispatcherFits, signpostX, streetFixtures } from '../public/js/home-street-fixtures.js?v=db14c1f3';
 import { sceneSignMarks } from '../public/js/ui/street-minimap.js?v=b1cd8e8f';
 import { HUB_TILES, hubTileBackground, hubTileForKey, hubTileState } from '../public/js/ui/imagination-hub.js?v=0be6dc60';
-import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=a41bdf84';
+import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=22157a83';
 
 const root = join(import.meta.dirname, '..');
 const pub = join(root, 'public');
@@ -45,7 +45,7 @@ describe('one signpost at home: its top arm says Back to Ur', () => {
 
   it('homes-feature draws the one post, from Tiny Speck\'s PNGs, where the friends\' signpost stands', () => {
     assert.doesNotMatch(homes, /makeGateSprite|makeWayOutSignpost|gateX/);
-    assert.match(homes, /function makeHomeSignpost\(engine\) \{\n\s+const post = oneArmSignpost\(engine\.PIXI, WAY_OUT_ARM, \{ left: true \}\);/);
+    assert.match(homes, /function makeHomeSignpost\(engine, arm = WAY_OUT_ARM\) \{\n\s+const post = oneArmSignpost\(engine\.PIXI, arm, \{ left: true \}\);/);
     // Your own street and a visitor's view of someone's both draw it, at the friends' signpost's x.
     assert.equal((homes.match(/makeHomeSignpost\(/g) || []).length, 3);
     assert.equal((homes.match(/gate\.x = signpostX\(layout\);/g) || []).length, 2);
@@ -89,9 +89,9 @@ describe('one signpost at home: its top arm says Back to Ur', () => {
   });
 
   it('the top arm\'s target is Back to Ur, its tip the street you will return to and its hub', () => {
-    assert.deepEqual(wayOutTarget({ label: 'Hechey Track', hubName: 'Groddle Forest' }), { label: 'Back to Ur', subtitle: 'Hechey Track, Groddle Forest' });
-    assert.deepEqual(wayOutTarget({ label: 'Groddle', hubName: 'Groddle' }), { label: 'Back to Ur', subtitle: 'Groddle' });
-    assert.deepEqual(wayOutTarget({}), { label: 'Back to Ur', subtitle: 'Back out into the world' });
+    assert.deepEqual(wayOutTarget({ label: 'Hechey Track', hubName: 'Groddle Forest' }), { label: 'Back to Ur', arm: 'Back to Ur', subtitle: 'Hechey Track, Groddle Forest' });
+    assert.deepEqual(wayOutTarget({ label: 'Groddle', hubName: 'Groddle' }), { label: 'Back to Ur', arm: 'Back to Ur', subtitle: 'Groddle' });
+    assert.deepEqual(wayOutTarget({}), { label: 'Back to Ur', arm: 'Back to Ur', subtitle: 'Back out into the world' });
     assert.match(homes, /classId: 'home_return_marker',\n\s+label: words\.label,\n\s+subtitle: words\.subtitle,/);
     // The remembered street, else your arrival street, as returnFromHome goes (game.js).
     const game = read('game.js');
