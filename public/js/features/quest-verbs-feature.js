@@ -118,6 +118,16 @@ export function cubimalFor(target) {
   return CUBIMAL_LIKENESS[canonical] ?? null;
 }
 
+/**
+ * #1642 (flask): which cubimals you have given and which a character still takes, for Mini Me, Mini You's
+ * card. Glitch's log showed only the count, so players could not tell "no one takes this one" from "already
+ * given". `left` is every cubimal some character's likeness matches (CUBIMAL_LIKENESS), not yet given.
+ */
+export function cubimalGiftProgress(given = givenCubimals) {
+  const takers = [...new Set(Object.values(CUBIMAL_LIKENESS))];
+  return { given: takers.filter((c) => given.includes(c)), left: takers.filter((c) => !given.includes(c)) };
+}
+
 /** The Give a cubimal row for a character, or null (conditions 147-160). */
 export function giveCubimalVerb(target, questState, inv, given = givenCubimals) {
   const cubimal = cubimalFor(target);

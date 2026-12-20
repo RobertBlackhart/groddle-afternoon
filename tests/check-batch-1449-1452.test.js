@@ -33,7 +33,7 @@ import {
   cubimalFor,
   giveCubimalVerb,
   questVerbsFeature,
-} from '../public/js/features/quest-verbs-feature.js?v=405ba8fd';
+} from '../public/js/features/quest-verbs-feature.js?v=e15439f5';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=233fb0c6';
 import { createQuestState } from '../public/js/quests.js?v=b2f7f20d';
 import { acceptOffer } from '../public/js/quest-offers.js?v=72599eda';

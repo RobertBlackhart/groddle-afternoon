@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=191225d1';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=76538c9e';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=da1a3941';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b648368c';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ff8c9fcf';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -960,6 +960,7 @@ import {
   fruitCapacityAt,
 } from './js/trants.js?v=cf0fe1a3';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=2a61a6a2';
+import { CUBIMAL_QUEST, cubimalGiftProgress } from './js/features/quest-verbs-feature.js?v=e15439f5';
 import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, PATCH_WORKING_HINT, PATCH_WORKING_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=e124328c';
 import {
   cardTip,
@@ -8876,6 +8877,27 @@ function drawQuestLogCard(p) {
     hint.dataset.beanRegions = 'hint';
     hint.textContent = BEAN_REGIONS_HINT;
     card.appendChild(hint);
+  }
+  // #1642 (flask): Mini Me, Mini You names the cubimals given, and folds away the ones a character still takes.
+  if (p.active && p.def.classTsid === CUBIMAL_QUEST) {
+    const { given, left } = cubimalGiftProgress();
+    const names = (list) => list.map((c) => itemName(c).replace(/ Cubimal$/, '')).sort((a, b) => a.localeCompare(b)).join(', ');
+    const line = document.createElement('div');
+    line.className = 'q-req';
+    line.dataset.cubimalGifts = 'given';
+    line.textContent = given.length ? `Given: ${names(given)}` : 'Given: none yet';
+    card.appendChild(line);
+    if (left.length) {
+      const fold = document.createElement('details');
+      fold.className = 'q-req q-hint q-cubimals-left';
+      fold.dataset.cubimalGifts = 'left';
+      const summary = document.createElement('summary');
+      summary.textContent = `Not given yet (${left.length})`;
+      const list = document.createElement('p');
+      list.textContent = names(left);
+      fold.append(summary, list);
+      card.appendChild(fold);
+    }
   }
   // G334: in multiplayer the Hog Haul is raced between players by ticket (races.go), never against the bot.
   if (isSolo() && p.active && p.def.classTsid === HOG_HAUL_QUEST_ID && !hogHaulIsInstanced()) {
