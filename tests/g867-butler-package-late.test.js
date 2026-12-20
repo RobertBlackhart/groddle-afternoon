@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=e0c76e71';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=cb873dd8';
 import { createInventory } from '../public/js/inventory.js?v=2f6c65d7';
 import { FakeEl, Display, fakePixi } from './fake-scene.js';
 

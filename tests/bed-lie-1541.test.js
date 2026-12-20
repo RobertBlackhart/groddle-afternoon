@@ -9,10 +9,10 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { SEAT_CLASSES, SIT_LIE_TEXT, pillowFor, seatCommand, seatFor, seatTaken, seatVerbs, turnedLie, verbForPose } from '../public/js/sit-lie.js?v=135566bf';
-import { poseOf } from '../public/js/features/realtime-feature.js?v=b081d400';
+import { SEAT_CLASSES, SIT_LIE_TEXT, pillowFor, seatCommand, seatFor, seatTaken, seatVerbs, turnedLie, verbForPose } from '../public/js/sit-lie.js?v=4889da11';
+import { poseOf } from '../public/js/features/realtime-feature.js?v=355eda8e';
 
-const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=939d232d');
+const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=35a0f2b4');
 
 const STILL = Object.freeze({ onGround: true, climbing: false, water: false, moving: false, acting: false });
 const bed = { id: 3, classTsid: 'furniture_bed', upgradeId: '', x: 400, y: 600, facingRight: true };
