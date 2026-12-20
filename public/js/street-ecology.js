@@ -4,9 +4,9 @@
  */
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { avatarHeadReach, groundBeneath, isItemSolid, isStandable, platformYAt, worldToScreen } from './street-model.js?v=dd61bc83';
+import { avatarHeadReach, groundBeneath, isItemSolid, isStandable, platformYAt, worldToScreen } from './street-model.js?v=ddb8ecaf';
 import { behindFloor } from './reach.js?v=1cb48301';
-import { MAILBOX_SHEETS, signpostSpan, streetMailboxes, streetStones } from './street-furniture.js?v=9cba582c';
+import { MAILBOX_SHEETS, signpostSpan, streetMailboxes, streetStones } from './street-furniture.js?v=4f508ca6';
 import { QUOIN_SPOTS } from './quoin-spots-data.js?v=7c343cbc';
 import { PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=e7a976fa';
 import { footageQuoinRow } from './quoin-footage-spots.js?v=9a678742';
@@ -29,14 +29,14 @@ import { HALL_LOT_TREE_SPOTS, WOOD_TREE_SPOTS } from './wood-tree-spots.js?v=0c6
 import { gardenBedWidth, measuredGardenBeds, pictureGardenBeds } from './garden-beds.js?v=04d74264';
 import { JELLISAC_HOLE_SPOTS } from './jellisac-hole-spots-data.js?v=256c00e9';
 import { STONE_FRONT_MASKS } from './stone-front-masks-data.js?v=31b2b54a';
-import { decoCovers } from './barnacle-walls.js?v=1f9e59c6';
+import { decoCovers } from './barnacle-walls.js?v=53b692e7';
 import { SLOTH_SPOTS } from './sloth-spots-data.js?v=0fb481e0';
 import { slothGeometry } from './sloth-geometry.js?v=c1b4e6f3';
 import { SLOTH_KNOCKER_ART } from './sloth-art.js?v=01556b75';
 import { ICE_NUBBIN_SPOTS } from './ice-nubbin-spots-data.js?v=0a86af3c';
 import { slothSpotFromRow } from './sloth-trees.js?v=775bef07';
-import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=f5568675';
-import { STREET_INDEX } from './street-loader.js?v=058d1dc0';
+import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=ff8c9fcf';
+import { STREET_INDEX } from './street-loader.js?v=85f922cb';
 import { PUZZLE_TRIGGER_BOXES } from './puzzle-trigger-boxes-data.js?v=1b6162b1';
 
 export const STREET_ECOLOGY_URL = 'assets/content/street-ecology.json?v=official-ecology-6';

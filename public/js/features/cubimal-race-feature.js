@@ -77,7 +77,7 @@
 import { addItem, countItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=bf96d2f1';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=921a2bfe';
-import { landingY, walkSurfaceY } from '../walk-surface.js?v=141122f4';
+import { landingY, walkSurfaceY } from '../walk-surface.js?v=bbb3b64d';
 import { playPoofIn, poofInAlpha } from '../overlay-art.js?v=51da23e2';
 import {
   CUBIMAL_FREE,

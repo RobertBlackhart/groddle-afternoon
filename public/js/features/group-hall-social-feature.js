@@ -44,7 +44,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=2f6c65d7';
-import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=3e4d53df';
+import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=735d01b5';
 import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=abc74120';
 import { closeUpgradePicker, openUpgradePicker } from '../furniture-upgrade-picker.js?v=a851e47d';
 import { textureFromUrl } from '../textures.js?v=25650351';
@@ -120,21 +120,21 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=643e7489';
+} from '../group-hall-social.js?v=4e35ce99';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=ed90dab7';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=ca325a02';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=326ed44c';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=d0a62ce5';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=9f1b2aef';
-import { loadStreetData } from '../street-loader.js?v=058d1dc0';
-import { platformsScreen } from '../street-model.js?v=dd61bc83';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=8d22260d';
-import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=9a19668b';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=05167d01';
-import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=3f36b0e3';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=254809bc';
+import { loadStreetData } from '../street-loader.js?v=85f922cb';
+import { platformsScreen } from '../street-model.js?v=ddb8ecaf';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=84577bb1';
+import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=103428f4';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=872aa0b5';
+import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=c3b9f22c';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=721329e6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=4dc307d0';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=a995d50e';
 import { isHomePlaceTsid } from '../homes.js?v=2b1db9f5';
 import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=64753264';
 import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=3902146c';

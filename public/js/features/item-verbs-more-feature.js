@@ -45,14 +45,14 @@ import { getGameDayKey } from '../game-day.js?v=81cf01a3';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
 import { hasPouch, POUCH_CLASS } from '../elemental-pouch.js?v=0cf896df';
-import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=b4b98250';
+import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=f8f4aec6';
 import { SKILLQUEST_AK_TSID } from '../skillquest-ak.js?v=397a9d19';
 import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=bf96d2f1';
 import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=11d4b68d';
-import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=f21759ef';
+import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=1ab93f2e';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=921a2bfe';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=25650351';
-import { landingY, walkSurfaceY } from '../walk-surface.js?v=141122f4';
+import { landingY, walkSurfaceY } from '../walk-surface.js?v=bbb3b64d';
 import { overlayOrStandIn } from '../overlay-stand-in.js?v=c3a6ec7d';
 import {
   BUNDLE_OF_JOY,

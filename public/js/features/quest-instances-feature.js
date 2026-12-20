@@ -128,7 +128,7 @@ import {
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=ff2ae4b9';
 import { FAMILIAR_GATES, HELD_ITEM_ROOMS, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=c1d5dc9c';
 import * as kit from '../quest-rooms/kit.js?v=2db2ce0d';
-import { locationEventsApi } from './location-events-feature.js?v=f0b05edb';
+import { locationEventsApi } from './location-events-feature.js?v=ca35b300';
 import {
   acceptOffer,
   ensureQuestOfferState,
@@ -139,10 +139,10 @@ import {
   questMoveNote,
   releaseFailedQuest,
   turnInQuest,
-} from '../quest-offers.js?v=00f66172';
-import { holdChainOffer } from '../chain-offers.js?v=6764a6e8';
-import { parseQuestConversation } from '../quests.js?v=e942b05a';
-import { getQuestCatalog } from '../content-catalogs.js?v=1407aea0';
+} from '../quest-offers.js?v=a9eb3017';
+import { holdChainOffer } from '../chain-offers.js?v=90dc2291';
+import { parseQuestConversation } from '../quests.js?v=9deefc1d';
+import { getQuestCatalog } from '../content-catalogs.js?v=b8949d73';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { runStreetTransition } from '../screen-fx.js?v=f0e2f879';
 import { tripSound } from '../street-trip.js?v=4ec34cee';
@@ -153,9 +153,9 @@ import { placeDialogueBySpeaker } from '../speaker-card.js?v=1b69fa6e';
 import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight, setEnterCancel, typingIn } from '../ui/enter-primary.js?v=722c81f9';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=34876cac';
 import { sourceFromUrl } from '../textures.js?v=25650351';
-import { FIRST_SKILLS } from '../newxp.js?v=b4b98250';
+import { FIRST_SKILLS } from '../newxp.js?v=f8f4aec6';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../puzzle-triggers.js?v=7a6034de';
-import { REMAKE_ROOM_PHYSICS } from '../avatar-step.js?v=1e864828';
+import { REMAKE_ROOM_PHYSICS } from '../avatar-step.js?v=ebe6f50b';
 import { playRoomAutoplay } from '../autoplay-log.js?v=55bb4823';
 
 let quoinFrames = null;
@@ -220,7 +220,7 @@ const ROOM_MODULES = {
   top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=fd372114'),
   color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=251d8a0c'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=e308116b'),
-  kids_room: () => import('../quest-rooms/kids-room.js?v=17d9377a'),
+  kids_room: () => import('../quest-rooms/kids-room.js?v=82b0ea7d'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=9b3245f9'),
   le_miserable: () => import('../quest-rooms/le-miserable.js?v=1463bbe5'),
   juju_camp: () => import('../quest-rooms/juju-camp.js?v=5b7f4462'),
@@ -229,13 +229,13 @@ const ROOM_MODULES = {
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=48051553'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=97c8a59a'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=304bcd62'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=cd041464'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=5a1fdf32'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=2e6611fd'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=b1446498'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=6089bf8d'),
-  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=ff1bc3e0'),
-  mental_block: () => import('../quest-rooms/mental-block.js?v=a286a1cd'),
-  penalty: () => import('../quest-rooms/penalty.js?v=f0dc7cb0'),
+  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=dc9c223b'),
+  mental_block: () => import('../quest-rooms/mental-block.js?v=c28970a5'),
+  penalty: () => import('../quest-rooms/penalty.js?v=c7a36108'),
   esquibeth: () => import('../quest-rooms/esquibeth.js?v=556ab934'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=e9c980ed'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=59be8422'),

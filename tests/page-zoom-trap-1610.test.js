@@ -10,9 +10,9 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { installPinchZoom } from '../public/js/touch-pinch.js';
-import { createMapZoom } from '../public/js/map-zoom.js';
-import { guardPageZoom, pageScaleZoomed, pageZoomed, ZOOMED_TOUCH_ACTION } from '../public/js/page-zoom-guard.js';
+import { installPinchZoom } from '../public/js/touch-pinch.js?v=4534ee89';
+import { createMapZoom } from '../public/js/map-zoom.js?v=6c8f6b2f';
+import { guardPageZoom, pageScaleZoomed, pageZoomed, ZOOMED_TOUCH_ACTION } from '../public/js/page-zoom-guard.js?v=6456fdc2';
 
 /** A fake element: listeners, style, dataset, attributes. */
 function fakeEl(doc = null) {

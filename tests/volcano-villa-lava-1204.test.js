@@ -22,9 +22,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as le from '../public/js/location-events.js?v=dda5848f';
-import * as st from '../public/js/avatar-step.js?v=1e864828';
-import { barriersScreen, platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
-import { locationEventsApi, locationEventsFeature } from '../public/js/features/location-events-feature.js?v=f0b05edb';
+import * as st from '../public/js/avatar-step.js?v=ebe6f50b';
+import { barriersScreen, platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
+import { locationEventsApi, locationEventsFeature } from '../public/js/features/location-events-feature.js?v=ca35b300';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

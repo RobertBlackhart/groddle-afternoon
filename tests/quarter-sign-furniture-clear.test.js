@@ -14,13 +14,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=058d1dc0';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=23b3ea42';
-import { BOARD_ART, MAILBOX_HALF, QUARTER_BOARD_RIGHT, STONE_ART, boardSpotRow, furnitureFor, stoneSpotRow, streetFurnitureSpots } from '../public/js/street-furniture.js?v=9cba582c';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=85f922cb';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=eff71602';
+import { BOARD_ART, MAILBOX_HALF, QUARTER_BOARD_RIGHT, STONE_ART, boardSpotRow, furnitureFor, stoneSpotRow, streetFurnitureSpots } from '../public/js/street-furniture.js?v=4f508ca6';
 import { QUARTERS } from '../public/js/quarter.js?v=5a352176';
 import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=75e83d82';
-import { QUARTER_ARM_MIN_W } from '../public/js/street-render.js?v=1b7566d7';
+import { QUARTER_ARM_MIN_W } from '../public/js/street-render.js?v=2515add1';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 
 const root = join(import.meta.dirname, '..');

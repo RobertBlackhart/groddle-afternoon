@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SCENE_DOOR_CLASSES, doorMarks, sceneDoorMarks, stationMarks, tipFor, markHasMenu } from '../public/js/ui/street-minimap.js?v=8ba1aec0';
-import { phoneSignRows } from '../public/js/features/street-minimap-feature.js?v=f43d465d';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=9bc74001';
+import { SCENE_DOOR_CLASSES, doorMarks, sceneDoorMarks, stationMarks, tipFor, markHasMenu } from '../public/js/ui/street-minimap.js?v=a28693ef';
+import { phoneSignRows } from '../public/js/features/street-minimap-feature.js?v=9a74735a';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=c28b13a2';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

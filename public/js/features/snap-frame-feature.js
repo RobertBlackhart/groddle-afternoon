@@ -35,9 +35,9 @@
 import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { isSnapUrl } from '../snaps.js?v=a3731bb5';
-import { furnitureDef, furnitureSize } from '../home-decor.js?v=3e4d53df';
+import { furnitureDef, furnitureSize } from '../home-decor.js?v=735d01b5';
 import { openReportView } from '../note-view.js?v=8664c2e1';
-import { homesFeature } from './homes-feature.js?v=ca325a02';
+import { homesFeature } from './homes-feature.js?v=d0a62ce5';
 import {
   SNAP_FRAME_CLASS,
   SNAP_FRAME_TEXT as T,

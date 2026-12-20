@@ -62,7 +62,7 @@ import {
   wallHitBoxFor,
 } from '../climb-lab.js?v=d9d56d59';
 import { climbLabLandmarks } from '../climb-lab-street.js?v=c93e2226';
-import { climbLabSession } from '../climb-lab-boot.js?v=e5214f77';
+import { climbLabSession } from '../climb-lab-boot.js?v=e7d37f0e';
 import { mapVisit } from '../map-visit.js?v=3f1b804f';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { onArrives, sourceFromUrl, textureFromUrl } from '../textures.js?v=25650351';

@@ -13,9 +13,9 @@ import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
-import { GENTLE_ISLAND, ISLAND_ARRIVAL } from '../public/js/newxp.js?v=b4b98250';
-import { loadStreetDataFromFs } from '../public/js/street-loader.js?v=058d1dc0';
-import { isStandable, platformYAt, platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
+import { GENTLE_ISLAND, ISLAND_ARRIVAL } from '../public/js/newxp.js?v=f8f4aec6';
+import { loadStreetDataFromFs } from '../public/js/street-loader.js?v=85f922cb';
+import { isStandable, platformYAt, platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

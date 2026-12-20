@@ -13,8 +13,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { join } from 'node:path';
-import { gardenGnomeFeature } from '../public/js/features/garden-gnome-feature.js?v=2ee72bf2';
-import { giantIconsFeature } from '../public/js/features/giant-icons-feature.js?v=84fae347';
+import { gardenGnomeFeature } from '../public/js/features/garden-gnome-feature.js?v=0b6b308a';
+import { giantIconsFeature } from '../public/js/features/giant-icons-feature.js?v=7817da9a';
 
 const root = join(import.meta.dirname, '..');
 

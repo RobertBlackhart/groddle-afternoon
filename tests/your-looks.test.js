@@ -12,7 +12,7 @@ import {
 } from '../public/js/your-looks.js?v=e1016e6b';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { yourLooksFeature, YOUR_LOOKS_FEATURE_ID } from '../public/js/features/your-looks-feature.js?v=02fa538e';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=94c36af5';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=057d064d';
 import { APPEARANCE_PRESETS } from '../public/js/character-builder.js?v=11404bc4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -23,7 +23,7 @@
  *   still acts. Back at scale 1 the canvas takes every touch again.
  * Computers and tablets never install it.
  */
-import { guardPageZoom } from './page-zoom-guard.js';
+import { guardPageZoom } from './page-zoom-guard.js?v=6456fdc2';
 
 /** A finger that strays this far (CSS px) from where it landed is a drag, not a tap. */
 export const TAP_SLOP_PX = 12;

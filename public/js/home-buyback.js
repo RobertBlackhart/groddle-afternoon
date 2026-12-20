@@ -24,7 +24,7 @@
  * the rooms' `placed` rows, never this.
  */
 import { GAME_DAY_MS } from './game-day.js?v=81cf01a3';
-import { placeFurniture, storedStyles } from './home-decor.js?v=3e4d53df';
+import { placeFurniture, storedStyles } from './home-decor.js?v=735d01b5';
 import { copyLightSettings } from './home-lights.js?v=3902146c';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
 

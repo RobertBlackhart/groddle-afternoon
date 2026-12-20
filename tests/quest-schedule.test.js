@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { QUEST_SCHEDULE, questOpensAt, questScheduledOpen, parseQuestDate } from '../public/js/quest-schedule.js?v=8fa28f65';
-import { craftyQuestToOffer, CRAFTY_QUEST_ONE } from '../public/js/crafty-bot-quests.js?v=f2be2041';
+import { craftyQuestToOffer, CRAFTY_QUEST_ONE } from '../public/js/crafty-bot-quests.js?v=169caa4f';
 
 const day = (d) => Date.UTC(...d.split('-').map((n, i) => Number(n) - (i === 1 ? 1 : 0)), 20, 0, 0);
 

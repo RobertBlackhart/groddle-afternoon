@@ -28,7 +28,7 @@
  *
  * The pure math first (tests/map-zoom.test.js), then the controller (DOM).
  */
-import { guardPageZoom } from './page-zoom-guard.js';
+import { guardPageZoom } from './page-zoom-guard.js?v=6456fdc2';
 
 /** The closest the Map zooms, times the fit view. */
 export const MAP_ZOOM_MAX = 3;

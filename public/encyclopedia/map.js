@@ -12,7 +12,7 @@
  *    /encyclopedia/map/<region>/#<street> picks the street: lit, flashing, zoomed to, its card shown.
  *  - Find a street: a search over every street and region (map/streets.json); picking one goes there.
  */
-import { createMapZoom } from '../js/map-zoom.js?v=63723e4b';
+import { createMapZoom } from '../js/map-zoom.js?v=6c8f6b2f';
 
 const main = globalThis.document?.querySelector('main[data-map]') || null;
 const kind = main?.dataset.map || '';

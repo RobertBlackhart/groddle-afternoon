@@ -16,10 +16,10 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=058d1dc0';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=72cb7ae3';
-import { snapTravelGateOk } from '../public/js/features/snaps-feature.js?v=1692e409';
-import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=9fd1edd2';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=85f922cb';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=ca222e09';
+import { snapTravelGateOk } from '../public/js/features/snaps-feature.js?v=16e73274';
+import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=1f1f24e8';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');

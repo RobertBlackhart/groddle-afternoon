@@ -7,7 +7,7 @@
 import { CLIMB_LAB_DATA_URL, climbLabParams } from './climb-lab.js?v=d9d56d59';
 import { climbLabSpawn, climbLabStreet } from './climb-lab-street.js?v=c93e2226';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { registerDraftStreets } from './street-loader.js?v=058d1dc0';
+import { registerDraftStreets } from './street-loader.js?v=85f922cb';
 
 let labData = null;
 let labParams = null;

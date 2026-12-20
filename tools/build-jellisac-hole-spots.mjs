@@ -29,9 +29,9 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JELLISAC_SPOTS } from '../public/js/node-spots-data.js?v=97d4281c';
-import { FRONT_SEE_THROUGH, MEASURED_NODE_COVERS, frontDrift, streetEcologyAliases } from '../public/js/street-ecology.js?v=23b3ea42';
-import { decoCovers } from '../public/js/barnacle-walls.js?v=1f9e59c6';
-import { DECO_TWINS } from '../public/js/street-render.js?v=1b7566d7';
+import { FRONT_SEE_THROUGH, MEASURED_NODE_COVERS, frontDrift, streetEcologyAliases } from '../public/js/street-ecology.js?v=eff71602';
+import { decoCovers } from '../public/js/barnacle-walls.js?v=53b692e7';
+import { DECO_TWINS } from '../public/js/street-render.js?v=2515add1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = 'public/js/jellisac-hole-spots-data.js';

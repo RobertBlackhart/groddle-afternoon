@@ -8,11 +8,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=058d1dc0';
-import { platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
-import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, footOverAir, planStreetPlacements, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=23b3ea42';
-import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=4603e8f6';
-import { soilSpawnClasses } from '../public/js/patches.js?v=58add684';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=85f922cb';
+import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
+import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, footOverAir, planStreetPlacements, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=eff71602';
+import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=c736d874';
+import { soilSpawnClasses } from '../public/js/patches.js?v=0855ab48';
 import { streetPatchLayout } from '../tools/build-realtime-patches.mjs';
 import { setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 

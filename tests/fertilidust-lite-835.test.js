@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { worldToScreen } from '../public/js/street-model.js?v=dd61bc83';
+import { worldToScreen } from '../public/js/street-model.js?v=ddb8ecaf';
 import { ENCHANTED_FORESTS, hollowTreeSpots } from '../public/js/enchanted-forests.js?v=f280df86';
 import { closestTarget, fertilidustLiteTarget, fertilizeTree } from '../public/js/powders.js?v=7b012b27';
 

@@ -14,7 +14,7 @@ import { join, posix } from 'node:path';
 import { WORLD_MAP } from '../public/js/map-views-data.js?v=07734585';
 import { buildHubMapView, renderHubMapSvg } from '../public/js/map-graph.js?v=a3552f04';
 import { MAP_DATA, MAP_PATH, MAP_TEXT, linkRegionSvg, mapDeepLink, regionMapFromEntry } from '../tools/encyclopedia/map.mjs';
-import { findStreets, fold, parseMapHash, regionAddress } from '../public/encyclopedia/map.js?v=9ec7b110';
+import { findStreets, fold, parseMapHash, regionAddress } from '../public/encyclopedia/map.js?v=cc3fcfcc';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (rel) => readFileSync(join(pub, rel), 'utf8');

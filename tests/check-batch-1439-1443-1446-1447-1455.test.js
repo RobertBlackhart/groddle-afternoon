@@ -70,17 +70,17 @@ globalThis.PIXI ??= new Proxy(
 globalThis.Image ??= class { set src(_) {} };
 
 const { TESTER_LAB_TSID, TESTER_LAB_WEIRD_ROOMS } = await import('../public/js/tester-lab.js?v=64753264');
-const { enterTesterLab, enterWeirdRoom, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=8ce27105');
+const { enterTesterLab, enterWeirdRoom, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=b4c0b545');
 const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=22ed396c');
-const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=643e7489');
-const { libraryTsid } = await import('../public/js/group-hall-library.js?v=8d22260d');
+const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=4e35ce99');
+const { libraryTsid } = await import('../public/js/group-hall-library.js?v=84577bb1');
 const { hallRoomTsid: machineRoomTsid } = await import('../public/js/group-hall-room.js?v=bd836a40');
 const { HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID, HOME_TREEHOUSE_TSID } = await import('../public/js/homes.js?v=2b1db9f5');
 const { openSitePage } = await import('../public/js/site-pages.js?v=639cc988');
 const { vendorKinds } = await import('../public/js/vendor-finder.js?v=51b6fefc');
 const { PUBLIC_HUBS, unlistedStreet } = await import('../public/js/map-graph.js?v=a3552f04');
 const { PRIVATE_STREETS, isPrivateStreet } = await import('../public/js/private-streets.js?v=e0a38930');
-const { populationForStreet, setStreetEcologyCatalog } = await import('../public/js/street-ecology.js?v=23b3ea42');
+const { populationForStreet, setStreetEcologyCatalog } = await import('../public/js/street-ecology.js?v=eff71602');
 const { FINDER_TEXT } = await import('../public/js/finder.js?v=e9bbbbfb');
 
 const ORIGIN = { tsid: 'GLI2V0UN7RD1T2J', label: 'Groddle Meadow', hubName: 'Groddle Forest', x: 420, y: 710 };

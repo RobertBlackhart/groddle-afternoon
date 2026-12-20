@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
 import {
   PERCH_DROP_PX,
   PLACEMENT_FOOTPRINTS,
@@ -29,11 +29,11 @@ import {
   streetReservedSpots,
   measuredTreeSpots,
   measuredWoodTreeSpots,
-} from '../public/js/street-ecology.js?v=23b3ea42';
+} from '../public/js/street-ecology.js?v=eff71602';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
-import { SHRINE_SHEETS } from '../public/js/shrine-variants.js?v=8c329365';
-import { adoptedPlan } from '../public/js/features/patches-feature.js?v=4603e8f6';
-import { createPlot } from '../public/js/patches.js?v=58add684';
+import { SHRINE_SHEETS } from '../public/js/shrine-variants.js?v=1997ff8a';
+import { adoptedPlan } from '../public/js/features/patches-feature.js?v=c736d874';
+import { createPlot } from '../public/js/patches.js?v=0855ab48';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

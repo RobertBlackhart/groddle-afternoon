@@ -11,13 +11,13 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isStandable, platformsScreen, streetWidth, streetHeight } from '../public/js/street-model.js?v=dd61bc83';
-import { ecologyForStreet, measuredNodeSpots, measuredShrineSpot, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=23b3ea42';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=16b1d099';
-import { BARNACLE_LIFTS, barnacleWallSpots } from '../public/js/barnacle-walls.js?v=1f9e59c6';
+import { isStandable, platformsScreen, streetWidth, streetHeight } from '../public/js/street-model.js?v=ddb8ecaf';
+import { ecologyForStreet, measuredNodeSpots, measuredShrineSpot, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=eff71602';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=496d01ec';
+import { BARNACLE_LIFTS, barnacleWallSpots } from '../public/js/barnacle-walls.js?v=53b692e7';
 import { fixedPictureBoxes, plannedTreeCanopyBoxes } from '../tools/build-barnacle-wall-spots.mjs';
 import { BARNACLE_WALL_SPOTS } from '../public/js/barnacle-wall-spots-data.js?v=21f093d4';
-import { MEASURED_NODE_COVERS, MEASURED_NODE_SPOTS } from '../public/js/street-ecology.js?v=23b3ea42';
+import { MEASURED_NODE_COVERS, MEASURED_NODE_SPOTS } from '../public/js/street-ecology.js?v=eff71602';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => JSON.parse(readFileSync(join(root, rel), 'utf8'));

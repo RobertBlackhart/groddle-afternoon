@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=058d1dc0';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=dd61bc83';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=85f922cb';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
 import {
   FRONT_BOXES,
   FRONT_HIDE_SHARE,
@@ -26,8 +26,8 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=23b3ea42';
-import { FURNITURE_GROUPS, measuredStones } from '../public/js/street-furniture.js?v=9cba582c';
+} from '../public/js/street-ecology.js?v=eff71602';
+import { FURNITURE_GROUPS, measuredStones } from '../public/js/street-furniture.js?v=4f508ca6';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 import { census } from '../tools/furniture-front-census.mjs';
 

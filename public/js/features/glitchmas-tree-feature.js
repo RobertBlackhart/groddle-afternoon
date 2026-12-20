@@ -41,14 +41,14 @@ import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=81cf01a3';
 import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
 import { KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=d540a171';
-import { landingY, nearestSurfaceY } from '../walk-surface.js?v=141122f4';
+import { landingY, nearestSurfaceY } from '../walk-surface.js?v=bbb3b64d';
 import { yCamOffsetAnchor } from '../movement.js?v=e06f4800';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c1071faf';
 import { textureFromUrl } from '../textures.js?v=25650351';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
-import { projectApi } from './street-jobs-feature.js?v=72cb7ae3';
-import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=f3464855';
+import { projectApi } from './street-jobs-feature.js?v=ca222e09';
+import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=fa285557';
 import {
   ART_FIT_W,
   BULBS,

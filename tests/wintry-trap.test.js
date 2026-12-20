@@ -21,12 +21,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { platformYAt, platformsScreen, stuckWay, worldToScreen } from '../public/js/street-model.js?v=dd61bc83';
-import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=1e518f8e';
+import { platformYAt, platformsScreen, stuckWay, worldToScreen } from '../public/js/street-model.js?v=ddb8ecaf';
+import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=915503ca';
 import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=837015a2';
-import { onTrapFloor, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=a5f44147';
+import { onTrapFloor, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=2ad8dcdc';
 import { trapEntry } from '../tools/ecology/build-street-traps.mjs';
-import { DRINK_TICKS } from '../public/js/buffs.js?v=e512ff46';
+import { DRINK_TICKS } from '../public/js/buffs.js?v=ccb6a828';
 import { coldPlaceMessage, isKukubeeWinter } from '../public/js/buff-triggers.js?v=161df41b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

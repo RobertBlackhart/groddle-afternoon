@@ -20,9 +20,9 @@ import { canUseTool, useToolCondition } from './tools.js?v=bf96d2f1';
 import { foxBrushingCard, scaledToolWear } from './imagination-effects.js?v=0731ad34';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
-import { isStandable } from './street-model.js?v=dd61bc83';
-import { frontArtShare } from './street-ecology.js?v=23b3ea42';
-import { followFloorY, landingY, nearestSurfaceY } from './walk-surface.js?v=141122f4';
+import { isStandable } from './street-model.js?v=ddb8ecaf';
+import { frontArtShare } from './street-ecology.js?v=eff71602';
+import { followFloorY, landingY, nearestSurfaceY } from './walk-surface.js?v=bbb3b64d';
 
 export const FOX_ID = 'npc_fox';
 export const FOX_RANGER_ID = 'npc_fox_ranger';

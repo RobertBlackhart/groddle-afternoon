@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { canvasTransparent, configureReadback, ensureDepthStencil, pixelsTransparent, probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=b8bc631d';
-import { snapshotEmpty, snapshotStreetView } from '../public/js/ui/street-minimap.js?v=8ba1aec0';
-import { SKIRT_DEEP_SHADE, shadeColour, skirtFadeColour } from '../public/js/street-render.js?v=1b7566d7';
+import { snapshotEmpty, snapshotStreetView } from '../public/js/ui/street-minimap.js?v=a28693ef';
+import { SKIRT_DEEP_SHADE, shadeColour, skirtFadeColour } from '../public/js/street-render.js?v=2515add1';
 import { captureFrame, reportContext } from '../public/js/features/bug-report-feature.js?v=f1f3c3f9';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');

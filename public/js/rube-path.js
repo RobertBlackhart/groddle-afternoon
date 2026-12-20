@@ -14,8 +14,8 @@
  */
 
 import { NAV_AVATAR_JUMP_SCALE, buildNavGraph, findNavPathToward, navReachableTo, nearestNavNode } from './nav-graph.js?v=1b4ad0b8';
-import { isItemSolid } from './street-model.js?v=dd61bc83';
-import { landingY, walkSurfaceY } from './walk-surface.js?v=141122f4';
+import { isItemSolid } from './street-model.js?v=ddb8ecaf';
+import { landingY, walkSurfaceY } from './walk-surface.js?v=bbb3b64d';
 
 /** He stops and calls out this close to the player (px, horizontal, on the player's floor). */
 export const RUBE_NEAR_PX = 100;

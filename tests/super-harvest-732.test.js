@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=fc149e11';
-import { announceSuperHarvest, sfxFor } from '../public/js/features/resource-nodes-feature.js?v=16b1d099';
+import { announceSuperHarvest, sfxFor } from '../public/js/features/resource-nodes-feature.js?v=496d01ec';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');

@@ -22,8 +22,8 @@ import { groundYAt } from '../public/js/quarter.js?v=5a352176';
 import { HOUSE_STYLES, houseLot } from '../public/js/home-house.js?v=62a06dcb';
 import { LOT_HOUSE_DOORS } from '../public/js/lot-houses.js?v=e9af4677';
 import { LOT_MAILBOX, lotMailboxAt } from '../public/js/quarter-lot-look.js?v=1336c92c';
-import { platformsScreen } from '../public/js/street-model.js?v=dd61bc83';
-import { QUARTER_HOUSE_LINE_PREFIX, lotMailboxFootY } from '../public/js/features/quarter-feature.js?v=d7e627e4';
+import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
+import { QUARTER_HOUSE_LINE_PREFIX, lotMailboxFootY } from '../public/js/features/quarter-feature.js?v=c51b1ed0';
 
 const root = join(import.meta.dirname, '..');
 const streetsDir = join(root, 'public/assets/streets');
