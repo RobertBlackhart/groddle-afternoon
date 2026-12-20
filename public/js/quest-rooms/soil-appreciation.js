@@ -43,7 +43,7 @@ import {
   practiceScreen,
 } from '../practice-streets.js?v=557238c1';
 import { textureFromUrl } from '../textures.js?v=25650351';
-import { addFlamingo, addPickup, clearDialogs, pickupVerbs, takePickup, taken, tickExit, tickFlamingo } from './practice-kit.js?v=0c548ddc';
+import { addFlamingo, addPickup, clearDialogs, pickupVerbs, takePickup, taken, tickExit, tickFlamingo } from './practice-kit.js?v=2960829d';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 
 export const QUEST = 'soilappreciation_1';

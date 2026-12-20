@@ -13,8 +13,8 @@ import { FakeEl, fakePixi } from './fake-scene.js';
 import { HALL_GOALS_TEXT, setHallGoals } from '../public/js/hall-goals.js?v=048d4748';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=995ef9fa';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=1dec02d0';
+import { setHallDemo } from '../public/js/hall-demo.js?v=ed90dab7';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=d5ef7e1b';
 import { closeNoteView } from '../public/js/note-view.js?v=8664c2e1';
 import { ensureMakingItems, loadRecipeCatalogFromFile, searchRecipes } from '../public/js/making.js?v=6e36daf2';
 

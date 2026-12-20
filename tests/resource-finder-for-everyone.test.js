@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { _useStreetGraph } from '../public/js/street-graph.js?v=ff2ae4b9';
 import * as finder from '../public/js/finder.js?v=e9bbbbfb';
-import { finderFeature, finderTeleportCheck } from '../public/js/features/finder-feature.js?v=25aaf6e6';
+import { finderFeature, finderTeleportCheck } from '../public/js/features/finder-feature.js?v=cc48f4fa';
 import { TESTER_LAB_GUIDE, TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=64753264';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -106,7 +106,7 @@ import { frameTexture, sourceFromUrl } from '../textures.js?v=25650351';
 import { setMetalMakingMusic } from '../sound-moments.js?v=b83975f8';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=190bdb28';
+import { standOnFeet } from '../sprite-feet.js?v=c1071faf';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 
 export const SUPPLY_FEATURE_ID = 'supply';

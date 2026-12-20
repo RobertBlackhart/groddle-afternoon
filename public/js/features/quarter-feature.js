@@ -49,7 +49,7 @@
  * Homesteader and the furnishings, as a lot holder sees it on the first visit after the update.
  */
 
-import { anchorBottomCentre } from '../sprite-feet.js?v=190bdb28';
+import { anchorBottomCentre } from '../sprite-feet.js?v=c1071faf';
 import { doorSaleArt } from '../door-sign-art.js?v=4d1e9a2f';
 import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=e9af4677';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=25650351';
@@ -58,8 +58,8 @@ import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=70d5d624';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=6509b3ea';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=04e7b7a5';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=ca325a02';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=1b7566d7';
 import { homeStreetLayout } from '../home-cultivation.js?v=ea4d1a62';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=058d1dc0';

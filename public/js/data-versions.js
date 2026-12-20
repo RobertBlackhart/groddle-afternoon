@@ -10,7 +10,7 @@
       "assets/audio/sfx/ACTIVE.mp3": "8ed34dd9",
       "assets/audio/sfx/COLLECT.mp3": "df8da8d1",
       "assets/avatar/catalog.json": "aa609941",
-      "assets/content/deco-catalog.json": "009c469c",
+      "assets/content/deco-catalog.json": "2d5f2c8b",
       "assets/content/finder.json": "a6d2a40f",
       "assets/content/loading-images.json": "3093544f",
       "assets/content/making-items.json": "d590c9c1",

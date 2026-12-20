@@ -22,7 +22,7 @@ import { offMapStreet } from '../map-graph.js?v=a3552f04';
 import { STREET_INDEX } from '../street-loader.js?v=058d1dc0';
 import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
 import { textureFromUrl } from '../textures.js?v=25650351';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=190bdb28';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c1071faf';
 import { sceneAnim } from '../deco-anim.js?v=0497252b';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
@@ -34,10 +34,10 @@ import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-st
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
 import { ownStaffPlaque } from '../staff-plaque.js?v=7e9eb358';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=15341767';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=db19ae8e';
 import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=3a490182';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=e8af7a5c';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=643e7489';
 import { libraryJob } from '../group-hall-library.js?v=8d22260d';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {

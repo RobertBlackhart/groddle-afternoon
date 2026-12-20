@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import * as fx from '../public/js/job-work-fx.js?v=369c8abd';
+import * as fx from '../public/js/job-work-fx.js?v=4112e654';
 import { OVERLAY_BUBBLE_URL, overlayBubbleBox } from '../public/js/overlays.js?v=9b15e8ed';
 
 const pub = join(import.meta.dirname, '../public');

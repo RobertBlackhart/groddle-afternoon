@@ -90,7 +90,7 @@ import {
   normalizeCrabMemory,
   playToday,
 } from '../crabs.js?v=a4ee07c6';
-import { standOnFeet } from '../sprite-feet.js?v=190bdb28';
+import { standOnFeet } from '../sprite-feet.js?v=c1071faf';
 import { placeCardBySpeaker, placeCardOverSpeaker } from '../speaker-card.js?v=1b69fa6e';
 import { measureLocationViewport } from '../familiar.js?v=3e8b85a8';
 

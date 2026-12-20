@@ -24,7 +24,7 @@
 import { getGameDayKey } from '../game-day.js?v=81cf01a3';
 import { animalStatusLabel } from '../animals.js?v=43779405';
 import { namedAnimalLabel } from '../animal-husbandry.js?v=f21759ef';
-import { standOnFeet } from '../sprite-feet.js?v=190bdb28';
+import { standOnFeet } from '../sprite-feet.js?v=c1071faf';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { nearestSurfaceY } from '../walk-surface.js?v=141122f4';
 import { followYardPath, holdYardWalk } from '../yard-wander.js?v=0671e0fc';

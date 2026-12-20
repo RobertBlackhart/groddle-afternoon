@@ -7,11 +7,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { furnitureStoreProfile } from '../public/js/features/homes-feature.js?v=6509b3ea';
+import { furnitureStoreProfile } from '../public/js/features/homes-feature.js?v=ca325a02';
 import { FOX_LICENSE, foxRangerStoreProfile } from '../public/js/foxes.js?v=c56dd3ab';
 import { RACE_DISPENSER_STREETS, RACE_STORE_ITEMS, RACE_TICKET_PRICE, RACE_TICKET_STACK } from '../public/js/races.js?v=ab22a079';
 import { HALL_STORE, hallItems } from '../public/js/bureaucratic-hall.js?v=db20729e';
-import { rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=3d2a6da3';
+import { rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=f0dc7cb0';
 import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=f71b3e34';
 
 const pub = join(import.meta.dirname, '..', 'public');

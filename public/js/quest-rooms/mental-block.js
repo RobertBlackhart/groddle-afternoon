@@ -50,7 +50,7 @@
  * flat, as the snaps show them.
  */
 
-import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=6b49b38c';
+import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=b77af681';
 import { textureFromUrl } from '../textures.js?v=25650351';
 import { deco } from './kit.js?v=2db2ce0d';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';

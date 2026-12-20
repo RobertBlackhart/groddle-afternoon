@@ -22,7 +22,7 @@ import {
   tourPlace,
   withHallTourQuest,
 } from '../public/js/hall-tour-quest.js?v=fadfafae';
-import { hallTourFeature, resetHallTour } from '../public/js/features/hall-tour-feature.js?v=d9306311';
+import { hallTourFeature, resetHallTour } from '../public/js/features/hall-tour-feature.js?v=358d096e';
 // The hashed URLs the quest modules share their catalog through (as tests/crafty-bot-polish-dec19.test.js).
 import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=1407aea0';
 import { createQuestState } from '../public/js/quests.js?v=e942b05a';

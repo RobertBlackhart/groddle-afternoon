@@ -12,8 +12,8 @@ import { describe, it } from 'node:test';
 
 import { SEED_CATALOG, createGarden, harvestPlot, plantPlot, tickGarden, waterAllPlots, waterPlot } from '../public/js/garden.js?v=f6b3fd55';
 import { GARDEN_LOCK_MS, HALL_GARDEN_STREETS, LOCK_LINE, SHARED_GARDEN_STREETS, applyPlot, isSharedGardenStreet, localPlot, lockedFor, parsePlotId, plotId, rollPasses } from '../public/js/shared-gardens.js?v=df1563ef';
-import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=33735840';
-import { FEATURES } from '../public/js/features/index.js?v=0d63961b';
+import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=ca0cd7bc';
+import { FEATURES } from '../public/js/features/index.js?v=a4a710dd';
 import { mgDetails, potionPlotCount, potionTooTired } from '../public/js/master-garden.js?v=cd6d7ab1';
 // A fresh pick's save waits for the server's receipt (GRANT_SAVE_DELAY_MS): the tests wait it out.
 const settle = () => new Promise((res) => setTimeout(res, 2700));

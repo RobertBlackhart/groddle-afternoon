@@ -41,7 +41,7 @@ import { hallSavedStorage, libraryRowClearX } from './group-hall-library.js?v=8d
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
 import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=3e4d53df';
 import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=abc74120';
-import { footOf } from './sprite-feet.js?v=190bdb28';
+import { footOf } from './sprite-feet.js?v=c1071faf';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
 import { isTrophyDecor } from './home-trophies.js?v=5b611604';
 
