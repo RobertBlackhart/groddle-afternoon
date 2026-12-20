@@ -135,8 +135,10 @@ describe('G1157: game.js', () => {
     assert.match(game, /groundFit: computerGroundFit\(\),/);
     const fn = game.slice(game.indexOf('function activeCameraWorldHeight('), game.indexOf('function clampWorldOverlayX('));
     assert.match(fn, /const line = phoneLine > 0 \? phoneLine : computerGroundBottom\(\);/);
-    assert.match(fn, /const floor = phoneLine > 0 \? deepest : deepestReachableFloorY\(\);/);
-    assert.match(game, /return \{ bottom, floorY: deepestReachableFloorY\(\), coverCss: cameraPackCoverCss/);
+    assert.match(fn, /const floor = phoneLine > 0 \? deepest : groundFitFloorY\(\);/);
+    assert.match(game, /return \{ bottom, floorY: groundFitFloorY\(\), coverCss: cameraPackCoverCss/);
+    // #1621: the house's groundFitFloorY, else the floor's own deepest reachable floor.
+    assert.match(game, /function groundFitFloorY\(\) \{\n  const own = deepestReachableFloorY\(\);\n  const house = Number\(bgLayer\?\.groundFitFloorY\);\n  return house > own \? house : own;/);
     assert.match(game, /function deepestReachableFloorY\(\) \{\n  return reachableFloorY\(streetPlatforms, GROUND_Y, WORLD_W\);/);
     // The pack row is measured on computers too.
     const cover = game.slice(game.indexOf('function syncCameraPackCover('), game.indexOf('function activeCameraWorldHeight('));
