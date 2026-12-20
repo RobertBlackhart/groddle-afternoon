@@ -15,7 +15,7 @@
 
 import { CONCH_QUEST } from '../conch.js?v=846ffad2';
 import { conchDropRule, conchOpenFor, cupOfWaterGone, greyPickup, groundPickupRule, sweepSetDownCups } from '../ground-rules.js?v=e7ee0aa6';
-import { groundKey, ownGroundState, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
+import { groundKey, ownGroundRows, ownGroundState, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 
 export const GROUND_RULES_FEATURE_ID = 'ground-rules';
 const CUP_CHECK_MS = 5000;
@@ -53,10 +53,24 @@ function atHome(engine) {
   return Boolean(home?.inHome && home?.owned);
 }
 
+/**
+ * #1623: the stack is this player's own: a row in their own save here (solo, or their locked decor
+ * online), a stack marked theirs at their own home (the attic's, one being set on a shelf), or a
+ * shared stack they dropped.
+ */
+function ownStack(target, engine) {
+  const id = target?.state?.id ?? target?.worldItemId;
+  if (!target?.state?.shared && id != null && ownGroundRows(engine).some((row) => row?.id === id)) return true;
+  if (target?.homeMark === 'decor') return true;
+  const me = Number(engine?.query?.('realtimeClient')?.me?.id) || 0;
+  return Boolean(target?.state?.shared) && me > 0 && Number(target.state.by?.id) === me;
+}
+
 function refusal(target, engine) {
   if (target?.classId !== 'dropped_item') return '';
   const c = target.state?.classTsid;
-  return groundPickupRule(c, { street: engine?.streetTsid, atHome: c === 'faded_heart' && atHome(engine), conchOpen: c === 'conch' ? conchOpen(engine) : true });
+  const conch = c === 'conch';
+  return groundPickupRule(c, { street: engine?.streetTsid, atHome: c === 'faded_heart' && atHome(engine), conchOpen: conch ? conchOpen(engine) : true, own: conch && ownStack(target, engine) });
 }
 
 export const groundRulesFeature = {

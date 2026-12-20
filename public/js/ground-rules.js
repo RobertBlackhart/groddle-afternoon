@@ -23,6 +23,10 @@
  * - Faded Heart (faded_heart.js 39-43 verbs.pickup: houses_is_at_home): picked up at your own home only.
  * - Conch (conch.js verbs.pickup 66-73 and verbs.drop 116-123): neither after The Last Pilgrimage of
  *   Esquibeth is done until the Conch has been blown (has_blown_conch); js/conch.js conchVerbsOpen.
+ *   Glitch's Drop and Give were shut too, so a conch on the ground then was always someone else's.
+ *   #1623: the remake let one down (Drop before v0.89.0, inside a dropped bag), and the pickup gate
+ *   then kept the owner from their own conch and from its Blow (in_pack only, conch.js 426-442). The
+ *   gate holds for someone else's conch; the player's own (`own`) always comes back up.
  * Where Glitch hid a verb ({state: null}) the remake greys it with a line saying why, as the Hog-tied
  * Piggy's and the Icons' Drop are (R64, #867).
  */
@@ -115,14 +119,14 @@ export function isGreetingStreet(tsid) {
 /**
  * Why a stack of `classTsid` on the ground can't come up into this player's pack, '' when it can.
  * ctx: { street (where it lies), atHome (the player stands at their own home), conchOpen
- * (conchVerbsOpen for this player) }.
+ * (conchVerbsOpen for this player), own (the stack is this player's own: #1623) }.
  */
-export function groundPickupRule(classTsid, { street = '', atHome = false, conchOpen = true } = {}) {
+export function groundPickupRule(classTsid, { street = '', atHome = false, conchOpen = true, own = false } = {}) {
   const c = String(classTsid || '');
   if (NOTES.has(c) && isGreetingStreet(street)) return GROUND_RULE_TEXT.note;
   if (c === CUP_OF_WATER_CLASS) return GROUND_RULE_TEXT.cup;
   if (c === FADED_HEART_CLASS && !atHome) return GROUND_RULE_TEXT.heart;
-  if (c === CONCH_CLASS && !conchOpen) return GROUND_RULE_TEXT.conchPickup;
+  if (c === CONCH_CLASS && !conchOpen && !own) return GROUND_RULE_TEXT.conchPickup;
   return '';
 }
 
