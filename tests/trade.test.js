@@ -30,7 +30,7 @@ import {
   untradeableReason,
 } from '../public/js/trade.js?v=fafab540';
 import { tradeFeature } from '../public/js/features/trade-feature.js?v=81ee01fa';
-import { FEATURES } from '../public/js/features/index.js?v=711a523f';
+import { FEATURES } from '../public/js/features/index.js?v=8b5cad6f';
 import { dropPage, fakeSlot, mouseDrop, touchDrop } from './drop-fake.js';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 import { GSJS } from '../tools/build-realtime-trade.mjs';
