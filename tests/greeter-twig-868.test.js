@@ -13,15 +13,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
-import '../public/js/features/index.js?v=518ba123';
+import '../public/js/features/index.js?v=c23c0343';
 import { findSellersFeature } from '../public/js/features/find-sellers-feature.js?v=15dc69c4';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=9552fa48';
-import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=0097a34c';
+import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=f95fab44';
 import { displayRefusal } from '../public/js/home-decor.js?v=b8540764';
 import { sdbSelling, sdbUntradeable, sdbVerbs } from '../public/js/home-storage.js?v=7e13b3c3';
 import { canBeTraded, tradeRefusal } from '../public/js/tradeable.js?v=66736859';
 import { UNTRADEABLE } from '../public/js/untradeable-data.js?v=f250228c';
-import { toppedUpText } from '../public/js/greeters.js?v=b9cb8379';
+import { toppedUpText } from '../public/js/greeters.js?v=4e79254e';
 
 const spike = join(import.meta.dirname, '..');
 const mp = { mode: 'multiplayer' };

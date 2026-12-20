@@ -12,8 +12,8 @@ import { join } from 'node:path';
 import { createRealtimeClient } from '../public/js/realtime-client.js?v=7b3854f4';
 import { createOwedBook, OWED_KEEP_MS, OWED_MAX } from '../public/js/owed-book.js?v=fbbefb52';
 import { tradeFeature } from '../public/js/features/trade-feature.js?v=30536dce';
-import { greetersFeature } from '../public/js/features/greeters-feature.js?v=0097a34c';
-import { TWIG } from '../public/js/greeters.js?v=b9cb8379';
+import { greetersFeature } from '../public/js/features/greeters-feature.js?v=f95fab44';
+import { TWIG } from '../public/js/greeters.js?v=4e79254e';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

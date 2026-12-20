@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 
 import { LINES } from '../public/js/newxp.js?v=c2020e96';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { FEATURES } from '../public/js/features/index.js?v=518ba123';
-import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=0097a34c';
+import { FEATURES } from '../public/js/features/index.js?v=c23c0343';
+import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=f95fab44';
 import {
   BADGE,
   GREETER_TEXT,
@@ -27,7 +27,7 @@ import {
   stateChange,
   topUpPlan,
   twigVerbs,
-} from '../public/js/greeters.js?v=b9cb8379';
+} from '../public/js/greeters.js?v=4e79254e';
 import { BAG_DEFS, bagAccepts } from '../public/js/pack-slots.js?v=d2caba15';
 import { CHANNELS, mayOpen, normalizeGroups } from '../public/js/groups.js?v=16e508df';
 import { greeterSummonVerb } from '../public/js/summon-mp.js?v=7f607935';
@@ -383,6 +383,9 @@ describe('the Greeter Badge (bag_greeter_badge.js)', () => {
     assert.equal(filled[0].rows.at(-1).add, false, 'the note is the carried note the feature gives');
     assert.equal(WELCOME_NOTE.title, 'Welcome to Glitch!');
     assert.match(WELCOME_NOTE.text, /^Hi!\n\nIt seems you had to step away/);
+    // #1655: no face to click in either interface; the Menu's Look is where you change your appearance.
+    assert.doesNotMatch(WELCOME_NOTE.text, /Glitchy face/);
+    assert.match(WELCOME_NOTE.text, /open the Menu to get lots of helpful links, including Look \(where you can change your appearance\)/);
     assert.deepEqual(topUp(engine, { now: at + 3600e3 }), { ok: false, why: 'today' });
     assert.equal(topUp(engine, { pick: () => 'musicblock_d_blue_03', now: at + 86400e3 }).ok, true, 'again the next day');
   });

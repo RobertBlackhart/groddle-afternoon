@@ -174,10 +174,14 @@ export const TOP_UP_NAMES = Object.freeze({
   note: ['Note', 'Notes'],
 });
 
-/** bag_greeter_badge.js 160-164: the note left for a new player who stepped away, word for word. */
+/**
+ * bag_greeter_badge.js 160-164: the note left for a new player who stepped away, word for word but for one
+ * sentence (#1655, The Catface 2026-12-20): Glitch's "click on your Glitchy face" pointed at the old
+ * client's top-left face, which neither interface has; the links and the wardrobe are under the Menu's Look (L).
+ */
 export const WELCOME_NOTE = Object.freeze({
   title: 'Welcome to Glitch!',
-  text: "Hi!\n\nIt seems you had to step away as you joined the game, so I thought I'd leave you a note and a few things that might help you on your journey through Ur :]\n\nGlobal Chat - where you can talk with other players and ask general questions.\n\nLive Help - where you can report bugs and problems to the Staff and guides.\n\nAND you can click on your Glitchy face to get lots of helpful links, including wardrobe and vanity (where you can change your appearance). Don't forget to try everything, explore, and experiment. You can't really do anything wrong in Glitch, so HAVE FUN!\n\nYour Greeter :-)\n\nP.S. Here are some goodies!",
+  text: "Hi!\n\nIt seems you had to step away as you joined the game, so I thought I'd leave you a note and a few things that might help you on your journey through Ur :]\n\nGlobal Chat - where you can talk with other players and ask general questions.\n\nLive Help - where you can report bugs and problems to the Staff and guides.\n\nAND you can open the Menu to get lots of helpful links, including Look (where you can change your appearance). Don't forget to try everything, explore, and experiment. You can't really do anything wrong in Glitch, so HAVE FUN!\n\nYour Greeter :-)\n\nP.S. Here are some goodies!",
 });
 
 const SEASONED_BEAN = /^bean_(?!plain$)[a-z_]+$/;
