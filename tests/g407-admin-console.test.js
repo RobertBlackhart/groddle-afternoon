@@ -499,7 +499,7 @@ describe('the chat log (Austin 2026-10-31: chat written down for spam and abuse 
     const src = readFileSync(serverPath('chatlog.go'), 'utf8');
     assert.match(src, /serviceHandlers\["chatlog"\] = adminChatlog/);
     assert.doesNotMatch(src, /r\.Handle\(/, 'no socket kinds');
-    assert.match(src, /chatlogDaysFlag = flag\.Int\("chatlog-days", 30,/);
+    assert.match(src, /chatlogDaysFlag = flag\.Int\("chatlog-days", 0,/);
     assert.match(src, /os\.O_APPEND\|os\.O_CREATE\|os\.O_WRONLY, 0o600/);
     assert.match(readFileSync(serverPath('hub.go'), 'utf8'), /h\.logChatLocked\("local", cl\.street, cl, text, "slow_down", nil\)/);
     const chans = readFileSync(serverPath('channels.go'), 'utf8');

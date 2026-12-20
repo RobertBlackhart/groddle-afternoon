@@ -123,25 +123,28 @@ try {
     $actions = static fn (): array => array_map(static fn (array $r): array => ['kind' => (string) $r['kind'], 'admin' => (int) $r['admin_user_id'], 'player' => (int) $r['player_user_id'], 'at' => (string) $r['at'], 'detail' => json_decode((string) $r['detail'], true)], $db->rows("SELECT * FROM {$a} ORDER BY id"));
 
     $out['before'] = $rows();
-    $out['first'] = ChatHistory::clearDeletedText($db, $now);
+    // Default (DELETED_KEEP_DAYS = 0): never clears deleted text automatically.
+    $out['defaultClear'] = ChatHistory::clearDeletedText($db, $now);
+    $out['defaultDue'] = ChatHistory::clearWhenDue($site, $db, $now);
+    $out['first'] = ChatHistory::clearDeletedText($db, $now, 30);
     $out['afterFirst'] = $rows();
     $out['actionsFirst'] = $actions();
-    $out['again'] = ChatHistory::clearDeletedText($db, $now);
-    $out['twoDaysLater'] = ChatHistory::clearDeletedText($db, $now + 2 * DAY);
+    $out['again'] = ChatHistory::clearDeletedText($db, $now, 30);
+    $out['twoDaysLater'] = ChatHistory::clearDeletedText($db, $now + 2 * DAY, 30);
     $out['afterTwoDays'] = $rows();
     $out['actionsTwoDays'] = $actions();
-    $out['early'] = ChatHistory::clearDeletedText($db, 5 * DAY);
+    $out['early'] = ChatHistory::clearDeletedText($db, 5 * DAY, 30);
 
-    // —— At most once an hour (the option), from the routes that call it ——
+    // —— At most once an hour (the option), when an explicit keep window is passed ——
     $line(601, 'help', 'deleted for the hourly check', 0, $now - 40 * DAY, ADMIN);
     $out['due'] = [
-        'first' => ChatHistory::clearWhenDue($site, $db, $now),
+        'first' => ChatHistory::clearWhenDue($site, $db, $now, 30),
         'next' => (int) ($db->storedOption(ChatHistory::CLEAR_OPTION) ?? 0),
     ];
     $line(602, 'help', 'deleted while it was not due', 0, $now - 40 * DAY, ADMIN);
-    $out['due']['tenMinutes'] = ChatHistory::clearWhenDue($site, $db, $now + 600_000);
+    $out['due']['tenMinutes'] = ChatHistory::clearWhenDue($site, $db, $now + 600_000, 30);
     $out['due']['text602Waiting'] = (string) $db->value("SELECT text FROM {$t} WHERE lid = 602");
-    $out['due']['anHourLater'] = ChatHistory::clearWhenDue($site, $db, $now + 3_601_000);
+    $out['due']['anHourLater'] = ChatHistory::clearWhenDue($site, $db, $now + 3_601_000, 30);
     $out['due']['text602'] = (string) $db->value("SELECT text FROM {$t} WHERE lid = 602");
 } catch (Throwable $e) {
     $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @' . $e->getFile() . ':' . $e->getLine();

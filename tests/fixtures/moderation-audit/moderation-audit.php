@@ -224,14 +224,14 @@ try {
         }
     }
 
-    // Place Safety Hold on Cy (12) and verify clearDeletedText preserves Cy's deleted chat text while clearing Bo's
+    // Place Safety Hold on Cy (12) and verify clearDeletedText preserves Cy's deleted chat text while clearing Bo's when called with an explicit retention window
     $db->execute(
         'INSERT INTO ' . $db->table(Moderation::HOLDS) . ' (login_id, user_id, reason, placed_by, placed_at, released_by, released_at) VALUES (?, ?, ?, ?, ?, NULL, NULL)',
         [12, 12, 'Urgent safety preservation', 1, $at($now)]
     );
     $holdActive = Moderation::activeHold($db, 12);
     $heldIds = Moderation::heldUserIds($db);
-    ChatHistory::clearDeletedText($db, $nowMs);
+    ChatHistory::clearDeletedText($db, $nowMs, 30);
     $cyDeletedText = (string) $db->value('SELECT text FROM ' . $db->table(ChatHistory::LINES) . ' WHERE lid = 5502');
     $boDeletedText = (string) $db->value('SELECT text FROM ' . $db->table(ChatHistory::LINES) . ' WHERE lid = 5503');
 

@@ -356,10 +356,10 @@ describe('the site: me says admin; the delete route stays administrators only (s
     assert.match(c, /private const ADMIN = 'manage_options';/);
   });
 
-  it('the 30-day clearing runs from ingest and the delete route, at most hourly; the table has its key', () => {
+  it('default retention keeps deleted chat text forever (DELETED_KEEP_DAYS = 0); the table keeps its key', () => {
     const c = readFileSync(sitePath('src/ChatHistory.php'), 'utf8');
     assert.equal(c.split('self::clearWhenDue($this->minn->site, $db, Community::ms());').length - 1, 2);
-    assert.match(c, /public const DELETED_KEEP_DAYS = 30;/);
+    assert.match(c, /public const DELETED_KEEP_DAYS = 0;/);
     assert.match(c, /public const CLEAR_EVERY = 3600;/);
     const t = JSON.parse(readFileSync(sitePath('minn.json'), 'utf8')).tables.groddle_chat_lines;
     assert.ok(t.includes('KEY deleted_ms (deleted_ms)'));
@@ -423,7 +423,9 @@ describe('on a throwaway database, with a fake clock', { skip: skipDb }, () => {
     assert.equal(r.mePolicy.public, true, 'me answers anyone (signed out is signedIn false)');
   });
 
-  it('G568: 30 days after a deletion its words go, and the replies hidden with it; 29 days on they stay', () => {
+  it('default retention (0) never clears deleted text automatically; explicit 30-day call clears 30+ day deletions', () => {
+    assert.deepEqual(r.defaultClear, { lines: 0, replies: 0, actions: 0 });
+    assert.equal(r.defaultDue, null);
     assert.deepEqual(r.first, { lines: 2, replies: 2, actions: 1 });
     const a = r.afterFirst;
     for (const lid of [101, 102, 103, 302]) assert.equal(text(a, lid), '', `${lid} cleared`);
