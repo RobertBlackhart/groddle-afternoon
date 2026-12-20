@@ -41,14 +41,14 @@ import {
   housingShowroomFeature,
 } from '../public/js/features/housing-showroom-feature.js?v=56c882ad';
 import { homesFeature, showroomEnterPlace, showroomResetRoom } from '../public/js/features/homes-feature.js?v=a1d63a61';
-import { FEATURES } from '../public/js/features/index.js?v=a26c9293';
+import { FEATURES } from '../public/js/features/index.js?v=aacde778';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { SNAPSHOTTERY } from '../public/js/snaps.js?v=a3731bb5';
 import { bootMapVisit, clearMapVisit, mapVisitParams } from '../public/js/map-visit.js?v=6bef8d89';
 import { createBrowserSaveStore } from '../public/js/save-store.js?v=32f85720';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=64753264';
 import { openTeleporterModal, openWorkbenchModal, closeModal } from '../public/js/features/tester-lab-feature.js?v=89f8e445';
-import { reportContext } from '../public/js/features/bug-report-feature.js?v=b29ae794';
+import { reportContext } from '../public/js/features/bug-report-feature.js?v=7037ec93';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=2b1db9f5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -1132,6 +1132,7 @@
       "assets/ui/dressing-room/rain_coat.webp": "d60737b0",
       "assets/ui/dressing-room/top_hat.webp": "246cf532",
       "assets/ui/menu/calendar.svg": "34e4f195",
+      "assets/ui/menu/ideas.svg": "5ad5958a",
       "compare/compare.json": "7a63b122",
       "encyclopedia/facts/achievements.json": "167a2b64",
       "encyclopedia/facts/animals.json": "50a85661",

@@ -21,7 +21,7 @@ import { PACK_BUFF_ITEMS, applyBuff, createBuffState, getBuffItemInfo, hasBuff }
 import { getBuffCatalog } from '../public/js/content-catalogs.js?v=a23a350e';
 import { GANDLEVERY_MUNCH, gandleveryPackUse } from '../public/js/buff-triggers.js?v=161df41b';
 import { getItemUseInfo } from '../public/js/inventory.js?v=2f6c65d7';
-import { FEATURES } from '../public/js/features/index.js?v=a26c9293';
+import { FEATURES } from '../public/js/features/index.js?v=aacde778';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { packRows } from './pack-rows-harness.js';
 

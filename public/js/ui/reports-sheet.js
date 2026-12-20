@@ -120,14 +120,14 @@
  * [data-react-add], [data-react-chip], [data-react-picker], [data-react-pick]; canvas data reportReact.
  */
 
-import { REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=fd754f25';
+import { IDEA_LIST_PATH, REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=d8032b22';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { parseReportReactionKey, reactorOf, reportReactionKey, reportReactions } from '../report-reactions.js?v=4aeb3c54';
-import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=3edf8b53';
+import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=218dabbb';
 import { focusBack } from './focus-return.js?v=da190597';
 import { appendLinkedText, bindChatLinks } from '../chat-links.js?v=bb3e768f';
-import { lightboxLink } from './picture-lightbox.js?v=1e22ed83';
-import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=a1313f94';
+import { lightboxLink } from './picture-lightbox.js?v=46293ccf';
+import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=385977f6';
 import { REPORT_MENU_TEXT, bindReportRowMenu, copyText, reportLink } from './report-row-menu.js?v=38098d3d';
 
 /**
@@ -301,7 +301,13 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   });
   labBanner.append(labWords, labGo);
   tabPanel.append(filter, list, empty, noMatch, tabEmpty, olderBtn);
-  listView.append(labBanner, tabs, tabPanel);
+  // The Idea List (Austin 2026-12-20): where the ideas from reports are listed, under the list and the new report's words.
+  const ideaLine = () => {
+    const line = e('p', { class: 'reports-idea-list', 'data-reports-idea-list': '' });
+    line.append(doc.createTextNode(T.ideaListBefore), e('a', { href: IDEA_LIST_PATH, target: '_blank', rel: 'noopener' }, T.ideaListLink), doc.createTextNode(T.ideaListAfter));
+    return line;
+  };
+  listView.append(labBanner, tabs, tabPanel, ideaLine());
   // A thread.
   const threadView = e('section', { class: 'reports-view reports-thread-view', 'data-reports-thread-view': '', hidden: true });
   const threadHead = e('div', { class: 'reports-thread-head' });
@@ -386,7 +392,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   const newActs = e('div', { class: 'reports-actions' });
   const sendBtn = e('button', { type: 'button', class: 'reports-btn', 'data-bug-report-send': '' }, T.send);
   newActs.append(sendBtn);
-  newView.append(newTitle, label, text, picRow, newTray, newPicRow, extRow, newActs);
+  newView.append(newTitle, label, ideaLine(), text, picRow, newTray, newPicRow, extRow, newActs);
   // Add pictures: the browser's file picker, several at once (any image; js/report-pictures.js reads each).
   const fileInput = e('input', { type: 'file', id: 'reports-file', class: 'reports-file', accept: REPORT_PICTURES.accept, multiple: true, tabindex: '-1', 'aria-hidden': 'true', 'data-reports-file': '' });
   body.append(listView, threadView, newView);

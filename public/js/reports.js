@@ -51,6 +51,10 @@ export const REPORT_TEXT = Object.freeze({
   tipUnread: (n) => (n === 1 ? 'Feedback, ideas and bugs (1 new reply)' : `Feedback, ideas and bugs (${n} new replies)`),
   sheet: 'Reports',
   newReport: 'Write to us',
+  // The Idea List (Austin 2026-12-20, Explainer dec-20-public-ideas): every idea from reports, on the website.
+  ideaListBefore: 'Ideas from reports go on the ',
+  ideaListLink: 'Idea List',
+  ideaListAfter: ', with where each one stands.',
   back: 'Back to your reports',
   title: 'We\'d love to hear from you!',
   label: 'Tell us anything: feedback, a suggestion, or a bug you found.',
@@ -234,6 +238,9 @@ export const STATUS_WORDS = Object.freeze({ open: 'Open', answered: 'Answered', 
  * Ticket 115 (a player, 2026-11-06): the list's tabs, All and then each status the site keeps
  * (src/TicketStore.php STATUSES), named as the chips name them.
  */
+/** The Idea List on the website (groddle-afternoon-site IdeaListPages), opened in a new tab from the Reports sheet. */
+export const IDEA_LIST_PATH = '/chat/idea-list/';
+
 export const REPORT_TABS = Object.freeze(['all', 'open', 'answered', 'working', 'closed']);
 
 /** A tab's name: All, or the status chip's words. */

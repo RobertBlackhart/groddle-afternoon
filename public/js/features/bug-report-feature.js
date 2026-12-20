@@ -83,9 +83,9 @@
  */
 
 import { bagTrailLine } from '../bag-trail.js?v=fe9c0e14';
-import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=fd754f25';
-import { mountReportsSheet } from '../ui/reports-sheet.js?v=da4da0ff';
-import { PICTURE_TEXT } from '../report-pictures.js?v=3edf8b53';
+import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=d8032b22';
+import { mountReportsSheet } from '../ui/reports-sheet.js?v=7c2400aa';
+import { PICTURE_TEXT } from '../report-pictures.js?v=218dabbb';
 import { canvasTransparent } from '../render-probe.js?v=b5d787b4';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
 import { imageFailureLine } from '../textures.js?v=25650351';
@@ -1112,6 +1112,10 @@ const STYLE = `
 [data-ui="modern"] #bug-report-panel .reports-checkbox:disabled { cursor: default; }
 [data-ui="modern"] #bug-report-panel .reports-checkbox:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 [data-ui="modern"] #bug-report-panel .reports-hint { margin: 0; color: var(--text-muted); font-size: var(--fs-s); line-height: var(--lh-body); }
+/* The Idea List line (Austin 2026-12-20): under the list and the new report's words; the phone's form has no room for it (the list keeps it). */
+[data-ui="modern"] #bug-report-panel .reports-idea-list { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--fs-s); line-height: var(--lh-body); }
+[data-ui="modern"] #bug-report-panel .reports-idea-list a { color: var(--accent); }
+:root.touch-phone[data-ui="modern"] #bug-report-panel .reports-new-view > .reports-idea-list { display: none; }
 /* #585: Browser extensions you use (optional), one line under the pictures. */
 [data-ui="modern"] #bug-report-panel .reports-ext-row { display: grid; gap: 2px; }
 [data-ui="modern"] #bug-report-panel .reports-new-view .reports-ext-row .reports-text { flex: none; min-height: 0; resize: none; }

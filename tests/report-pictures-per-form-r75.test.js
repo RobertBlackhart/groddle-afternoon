@@ -9,8 +9,8 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { PICTURE_TEXT as P } from '../public/js/report-pictures.js?v=3edf8b53';
-import { PICTURE_WAIT_TEXT as W, mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=da4da0ff';
+import { PICTURE_TEXT as P } from '../public/js/report-pictures.js?v=218dabbb';
+import { PICTURE_WAIT_TEXT as W, mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=7c2400aa';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const pic = (n) => ({ url: `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0, n]).toString('base64')}`, width: 762, height: 520 });
 

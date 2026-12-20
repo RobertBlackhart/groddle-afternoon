@@ -144,7 +144,7 @@ import { gardenGuanoFeature } from './garden-guano-feature.js?v=17ebe2b9'; FEATU
 import { worldDropFeature } from './world-drop-feature.js?v=9b45d8f6'; FEATURES.push(worldDropFeature);
 import { gardenNoticesFeature } from './garden-notices-feature.js?v=95893571'; FEATURES.push(gardenNoticesFeature);
 import { soloFeatsFeature } from './solo-feats-feature.js?v=755f9332'; FEATURES.push(soloFeatsFeature);
-import { slashCommandsFeature } from './slash-commands-feature.js?v=3ffcab49'; FEATURES.push(slashCommandsFeature);
+import { slashCommandsFeature } from './slash-commands-feature.js?v=5705c0d7'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=7cb1ad2a'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
 import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=ce4e3743'; FEATURES.push(narakaDrinksFeature);
@@ -185,7 +185,7 @@ import { gravesMpFeature } from './graves-mp-feature.js?v=51cc0f51'; FEATURES.pu
 import { doorKeysFeature } from './door-keys-feature.js?v=f098b77a'; FEATURES.push(doorKeysFeature);
 import { spiceStacksFeature } from './spice-stacks-feature.js?v=179acc64'; FEATURES.push(spiceStacksFeature);
 import { boardsMpFeature } from './boards-mp-feature.js?v=8d159145'; FEATURES.push(boardsMpFeature);
-import { bugReportFeature } from './bug-report-feature.js?v=b29ae794'; FEATURES.push(bugReportFeature);
+import { bugReportFeature } from './bug-report-feature.js?v=7037ec93'; FEATURES.push(bugReportFeature);
 import { playerVerbsMpFeature } from './player-verbs-mp-feature.js?v=453c6fa4'; FEATURES.push(playerVerbsMpFeature);
 import { snapsFeature } from './snaps-feature.js?v=d335dfea'; FEATURES.push(snapsFeature);
 import { homeStreetMpFeature } from './home-street-mp-feature.js?v=9cebcb3c'; FEATURES.push(homeStreetMpFeature);

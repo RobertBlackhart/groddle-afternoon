@@ -4078,6 +4078,7 @@
 :root[data-ui="classic"] #bug-report-panel .reports-checkbox { margin: 0; accent-color: var(--c-classic-link); }
 :root[data-ui="classic"] #bug-report-panel .reports-checkbox:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
 :root[data-ui="classic"] #bug-report-panel .reports-hint { margin: 0; color: var(--c-classic-offline); font-size: calc(var(--fs-classic-body) * var(--cu-n, 1)); }
+:root[data-ui="classic"] #bug-report-panel .reports-idea-list { margin: calc(6 * var(--cu)) 0 0; color: var(--c-classic-offline); font-size: calc(var(--fs-classic-body) * var(--cu-n, 1)); }
 /* #585: Browser extensions you use (optional), one line under the pictures. */
 :root[data-ui="classic"] #bug-report-panel .reports-ext-row { display: grid; gap: calc(2 * var(--cu)); }
 :root[data-ui="classic"] #bug-report-panel .reports-new-view .reports-ext-row .reports-text { flex: none; min-height: 0; resize: none; }

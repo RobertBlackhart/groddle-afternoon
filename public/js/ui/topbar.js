@@ -92,6 +92,8 @@ export const MENU_ROWS = Object.freeze({
   // A link, not a button: the site's /contribute/ page (GitHub Sponsors) in its own tab, last in
   // World (after rows with no place of their own, such as Interface, at 99).
   'support-btn': { group: 'world', rank: 100 },
+  // The Idea List on the website (Austin 2026-12-20), in its own tab, after Support the game.
+  'idea-list-btn': { group: 'world', rank: 101 },
   'buddies-btn': { group: 'social', rank: 0 },
   'groups-btn': { group: 'social', rank: 1 },
   'auctions-btn': { group: 'social', rank: 2 },
@@ -161,6 +163,7 @@ export const MODERN_MENU_ROWS = Object.freeze({
   'settings-btn': { section: 'm-foot', rank: 0 },
   'whats-new-btn': { section: 'm-foot', rank: 1 },
   'support-btn': { section: 'm-foot', rank: 2 },
+  'idea-list-btn': { section: 'm-foot', rank: 2.5 },
   'phone-page-btn': { section: 'm-foot', rank: 3 },
   'switch-character-btn': { section: 'm-foot', rank: 4 },
   'signout-btn': { section: 'm-foot', rank: 5 },

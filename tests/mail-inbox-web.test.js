@@ -45,7 +45,7 @@ describe('the Mailbox in the Community app (source)', { skip: skipWithoutSite },
     assert.match(pages, /if \(\$board === SupportPages::SLUG \|\| \$board === MailPages::SLUG\) \{\s*throw new RouteMiss\(\);/);
     const ext = src('src/Extension.php');
     assert.ok(ext.indexOf('new MailPages($minn)') > 0 && ext.indexOf('new MailPages($minn)') < ext.indexOf('new CommunityPages($minn)'), 'before the boards, so a letter is never a board');
-    assert.match(pages, /public const ASSET_KEY = 'community-30';/, 'community.js and community.css changed (the Mailbox after the groups page, community-29)');
+    assert.match(pages, /public const ASSET_KEY = 'community-31';/, 'community.js and community.css changed (the Idea List, community-31)');
   });
 
   it('keeps the rail count with the page, sends Receive once, and says why Delete is off', () => {
