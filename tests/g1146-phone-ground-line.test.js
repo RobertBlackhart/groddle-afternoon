@@ -122,7 +122,7 @@ describe('G1146: the phone camera stops at the ground line', () => {
     assert.match(game, /function phoneGroundLine\(\) \{\n  if \(!TOUCH_PHONE \|\| !modernUi\(\) \|\| PINNED_VIEW_H > 0\) return NaN;/);
     assert.match(game, /groundLine: phoneGroundLine\(\),/);
     const fn = game.slice(game.indexOf('function activeCameraWorldHeight('), game.indexOf('function clampWorldOverlayX('));
-    assert.match(fn, /const floor = phoneLine > 0 \? deepest : deepestReachableFloorY\(\);/);
+    assert.match(fn, /const floor = phoneLine > 0 \? deepest : groundFitFloorY\(\);/);
     assert.match(fn, /phoneGroundWorldHeight\(\{ worldHeight: world, groundLine: line, floorY: floor/);
   });
 });

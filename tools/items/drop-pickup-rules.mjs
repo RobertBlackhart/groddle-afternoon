@@ -123,7 +123,7 @@ export const RULES = Object.freeze([
   { kind: 'drop', classes: ['conch'], status: 'remake', note: 'verbs.drop: greyed after the Last Pilgrimage of Esquibeth until the Conch is blown',
     marks: [['public/js/features/ground-rules-feature.js', "return classTsid === 'conch' ? conchDropRule(classTsid, conchOpen(engine)) || null : null;"], ['public/js/features/index.js', 'FEATURES.push(groundRulesFeature);']] },
   { kind: 'pickup', classes: ['conch'], status: 'remake', note: 'verbs.pickup: greyed after the Last Pilgrimage of Esquibeth until the Conch is blown',
-    marks: [['public/js/ground-rules.js', 'if (c === CONCH_CLASS && !conchOpen) return GROUND_RULE_TEXT.conchPickup;'], ['public/js/features/index.js', 'FEATURES.push(groundRulesFeature);']] },
+    marks: [['public/js/ground-rules.js', 'if (c === CONCH_CLASS && !conchOpen && !own) return GROUND_RULE_TEXT.conchPickup;'], ['public/js/features/index.js', 'FEATURES.push(groundRulesFeature);']] },
   { kind: 'pickup', classes: NOTES, status: 'remake', note: 'note canPickup: none on a greeting location (Gentle Island, the Start streets)',
     marks: [['public/js/ground-rules.js', 'if (NOTES.has(c) && isGreetingStreet(street)) return GROUND_RULE_TEXT.note;'], ['public/js/features/index.js', 'FEATURES.push(groundRulesFeature);']] },
   { kind: 'pickup', classes: ['cup_of_water'], status: 'remake', note: 'verbs.pickup {state: null}: a cup set down is never picked back up',

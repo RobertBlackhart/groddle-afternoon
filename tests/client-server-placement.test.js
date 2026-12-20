@@ -24,13 +24,13 @@ import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsSho
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
 import { ecologyForStreet, estimatedAnimalRequests, gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, rockSpawnPlan, setStreetEcologyCatalog, shrinePlacementRequest, streetGardenBoxBeds, streetReservedSpots, treePlacementRequest } from '../public/js/street-ecology.js?v=eff71602';
 import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=1c0fe3f2';
-import { FEATURES } from '../public/js/features/index.js?v=fa580c49';
+import { FEATURES } from '../public/js/features/index.js?v=a26c9293';
 import { streetGardenBeds } from '../public/js/garden.js?v=f6b3fd55';
-import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { partySpaceForStreet } from '../public/js/party-spaces.js?v=53d849e2';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=2a084615';
 import { arrivalsFor, defaultArrival } from '../public/js/street-arrival.js?v=48834908';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
+import { sharedObjectsStreet } from '../tools/build-realtime-objects.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -237,7 +237,8 @@ describe('the page lays out each street where the realtime server checks reach',
   });
 
   it('every street: rocks, trees, nodes, Piggies, Chickens, Butterflies, garden beds and quoins', { skip: skipWithoutServer }, async () => {
-    const tsids = Object.keys(STREET_INDEX.streets).filter((t) => !isZoneTsid(t)).sort();
+    // #1615: the practice streets are each player's own online: the server holds no layout for them.
+    const tsids = Object.keys(STREET_INDEX.streets).filter(sharedObjectsStreet).sort();
     const drift = [];
     let checked = 0;
     for (const tsid of tsids) {
@@ -270,7 +271,8 @@ describe('the page lays out each street where the realtime server checks reach',
   // Glitch kept each thing on a street at one spot, the same for every player however they arrived.
   it('every street: a solo page lays it out as the server does, whichever way it comes in', { skip: skipWithoutServer }, async () => {
     const arrivals = JSON.parse(read('public/assets/content/street-arrivals.json'));
-    const tsids = Object.keys(STREET_INDEX.streets).filter((t) => !isZoneTsid(t)).sort();
+    // #1615: the practice streets are each player's own online: the server holds no layout for them.
+    const tsids = Object.keys(STREET_INDEX.streets).filter(sharedObjectsStreet).sort();
     const drift = [];
     let checked = 0;
     for (const tsid of tsids) {

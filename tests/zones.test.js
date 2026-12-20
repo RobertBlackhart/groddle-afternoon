@@ -129,7 +129,9 @@ describe('the published zones in this checkout (public/assets/zones)', () => {
   it('zone streets never reach the realtime server: the builders skip them and load streets as a multiplayer page', () => {
     for (const f of ['tools/build-realtime-objects.mjs', 'tools/build-realtime-quoins.mjs', 'tools/build-realtime-rook.mjs']) {
       const src = read(f);
-      assert.match(src, /Object\.keys\(index\.streets\)\.filter\(\(t\) => !isZoneTsid\(t\)\)/, f);
+      // #1615: the objects builder's filter also leaves out the practice streets (sharedObjectsStreet).
+      assert.match(src, /Object\.keys\(index\.streets\)\.filter\((?:\(t\) => !isZoneTsid\(t\)|sharedObjectsStreet)\)/, f);
+      if (f.endsWith('objects.mjs')) assert.match(src, /return !isZoneTsid\(tsid\) && !PRACTICE_STREET_TSIDS\.includes\(tsid\);/);
       assert.match(src, /setZoneStreetsShown\(false\);/, f);
     }
   });

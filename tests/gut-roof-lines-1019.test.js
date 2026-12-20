@@ -103,7 +103,9 @@ describe('#1019 the gut tubes\' one-way roof lines hold a head while gravity is 
     // (..518, ..520) went that way. The game lands on ..106 and ..108 from the grey beam's rise
     // (gut-sweep-1019.test.js), a rise the model does not flip back from (it drops an arrival to
     // the floor and flips back within 45 frames); no flip from a floor lands on any of the four.
-    const throughRock = { GA9U27HN7LD3FVE: ['plat_1351638699106', 'plat_1351638699108', 'plat_1351806395518', 'plat_1351806395520'] };
+    // #1611 (7cc9bc097): a ceiling end now closes where a wall carries on up past it, so the unpatched model no
+    // longer reaches those four through the rock either: holding the roof lines loses nothing anywhere.
+    const throughRock = {};
     for (const tsid of STREETS) {
       const lost = [...before.get(tsid).reached].filter((id) => !after.get(tsid).reached.has(id)).sort();
       assert.deepEqual(lost, throughRock[tsid] || [], tsid);

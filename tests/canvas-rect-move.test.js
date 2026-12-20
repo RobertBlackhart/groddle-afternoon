@@ -56,6 +56,6 @@ describe('neonfix: the canvas rect follows a canvas that moves without resizing'
 
   it('syncLocationViewHeight forgets the rect when it lays the stage out (--stage-gap, a dock\'s margin)', () => {
     const src = fnSource('syncLocationViewHeight');
-    assert.match(src, /pinStageCanvasSize\(\);\n(?:\s*\/\/.*\n)*\s*invalidateLayoutRects\(\);/);
+    assert.match(src, /pinStageCanvasSize\(\);\n(?:\s*arriveStageMargins\(stage\);\n)?(?:\s*\/\/.*\n)*\s*invalidateLayoutRects\(\);/);
   });
 });

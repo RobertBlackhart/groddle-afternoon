@@ -40,7 +40,7 @@ import {
 } from '../public/js/street-creatures.js?v=bbd8e35d';
 import { actMessage, createStreetCopy, guanoPiles, idKind, reconcile, takeObjs } from '../public/js/street-objects.js?v=b20eb7be';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=14fd403a';
-import { FEATURES } from '../public/js/features/index.js?v=fa580c49';
+import { FEATURES } from '../public/js/features/index.js?v=a26c9293';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=81c922ff';
 import { creatureRequests, setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=85f922cb';
@@ -664,7 +664,8 @@ describe('street animals: the server\'s layout', () => {
     }
     const total = (key) => Object.values(data.streets).reduce((n, s) => n + (s[key]?.length || 0), 0);
     // #1220: 1,612, 1,809 and 145 with the research table on uncaptured streets (1,547, 1,722 and 139 before).
-    assert.equal(total('chickens'), 1612);
+    // #1615: 1,611 chickens once Animal Kinship's practice street (its one Chicken) left the shared data.
+    assert.equal(total('chickens'), 1611);
     assert.equal(total('butterflies'), 1809);
     assert.equal(total('batterflies'), 145);
     assert.ok(creatureRequests);

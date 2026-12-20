@@ -12,7 +12,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { saleVerbs } from '../public/js/home-street-mp.js?v=45862c7f';
-import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=48f96d3c';
+import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=1d6c5085';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -81,8 +81,8 @@ describe('it joins the house and the furniture sales without a second hit box', 
   it('cabinets and boxes get the furniture sale verbs on their own target', () => {
     assert.match(street, /const storage = isStorageClass\(row\.classTsid\);/);
     assert.match(street, /const target = box \? addTarget\(/);
-    assert.match(street, /extraVerbs\(target\) \{\s+if \(!session\) return null;\s+if \(target\?\.classId === VISIT_DOOR_CLASS\) return session\.apartmentDoorVerbs\(\);\s+if \(target\?\.classId !== 'home_storage'\) return null;/);
-    assert.match(street, /runVerbOverride\(target, verbId\) \{[\s\S]*?if \(session && target\?\.classId === VISIT_DOOR_CLASS && verbId === GO_APARTMENT\) return session\.goApartment\(\) \? true : null;\s+if \(!session \|\| target\?\.classId !== 'home_storage' \|\| !String\(verbId\)\.startsWith\('furn_'\)\) return null;/);
+    assert.match(street, /extraVerbs\(target\) \{\s+if \(!session\) return null;\s+if \(target\?\.classId === VISIT_DOOR_CLASS\) return session\.apartmentDoorVerbs\(\);\s+(?:\/\/.*\n\s+)?if \(target\?\.classId !== 'home_storage'\) return session\.coveredSaleVerbs\(target\);\s+return session\.storageSaleVerbs\(target\.state\?\.uid\);/);
+    assert.match(street, /runVerbOverride\(target, verbId\) \{[\s\S]*?if \(session && target\?\.classId === VISIT_DOOR_CLASS && verbId === GO_APARTMENT\) return session\.goApartment\(\) \? true : null;\s+if \(!session \|\| !String\(verbId\)\.startsWith\('furn_'\)\) return null;\s+if \(target\?\.classId !== 'home_storage'\) return session\.coveredSaleRun\(target, verbId\) \? true : null;\s+return session\.storageSaleRun\(target\.state\?\.uid, verbId\) \? true : null;/);
     assert.match(street, /engine\.query\?\.\('homeStorageVisit', info, engine\);/);
   });
 
@@ -180,7 +180,7 @@ describe('names from neighbours-mp.js are imported wherever a feature calls them
 
 describe('#511 (G1027): the display box lists every item it takes', () => {
   it('no cap at 80: items late in the alphabet are offered', async () => {
-    const { depositChoices } = await import('../public/js/features/home-storage-feature.js?v=48f96d3c');
+    const { depositChoices } = await import('../public/js/features/home-storage-feature.js?v=1d6c5085');
     const { ITEM_CATALOG } = await import('../public/js/inventory.js?v=2f6c65d7');
     // 120 plain things in the pack (the catalog in node holds only the starter items).
     const added = [];
