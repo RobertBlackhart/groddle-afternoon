@@ -113,6 +113,7 @@ import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.
 import { CRAFTY_QUESTS, CRAFTY_QUEST_EVENTS, craftyQuestToOffer } from '../crafty-bot-quests.js?v=a19b0212';
 import { acceptOffer } from '../quest-offers.js?v=72599eda';
 import { parseQuestConversation } from '../quests.js?v=b2f7f20d';
+import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=ecb1a004';
 
 export const CRAFTYBOT_FEATURE_ID = 'craftybot';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -1429,6 +1430,9 @@ const CSS = `
 .cb-head{display:flex;align-items:center;gap:.55rem;padding:var(--sp-5) var(--sp-7) .55rem;min-height:52px;border-bottom:1px solid var(--border-grey);background:var(--surface-card)}
 .cb-head h2{margin:0;font-size:var(--fs-xl);flex:1 1 auto;color:var(--c-grey-35)}
 .cb-head img{width:36px;height:36px;object-fit:contain}
+.cb-head .cb-info{flex:none}
+.cb-head .cb-info[hidden]{display:none}
+.cb-head .cb-info img{width:18px;height:18px}
 .cb-back{border:0;background:var(--surface-parchment);color:var(--c-sand-44);width:28px;height:28px;border-radius:var(--radius-round);font-size:var(--fs-lg);font-weight:800;cursor:pointer;line-height:var(--lh-none)}
 .cb-where{margin:0;padding:var(--sp-2) var(--sp-7);font-size:var(--fs-sm);font-weight:700;color:var(--c-grey-35);background:var(--surface-card);border-bottom:1px solid var(--border-grey)}
 .cb-active{background:var(--c-cream-99b);border-bottom:1px solid var(--c-gold-87b);padding:var(--sp-3) var(--sp-5)}
@@ -1544,6 +1548,7 @@ function ensurePanel(engine) {
   panel.hidden = true;
   panel.innerHTML = `<div class="glitch-modal-card cb-card" role="dialog" aria-modal="true" aria-labelledby="cb-title">
     <div class="cb-head"><button type="button" class="cb-back" data-cb-back aria-label="Back" hidden>‹</button><span data-cb-icon></span><h2 id="cb-title" data-cb-title>Craftybot</h2>
+    <button type="button" class="item-info-btn item-info-btn-icon cb-info" data-cb-info data-item-info-open="" title="${ITEM_INFO_TEXT.infoTip}" aria-label="${ITEM_INFO_TEXT.infoButton}" hidden><img src="${ITEM_INFO_ART.info_icon}" alt="" width="18" height="18"></button>
     <button type="button" class="verb-menu-x" data-cb-close aria-label="Close">×</button></div>
     <p class="cb-where" data-cb-where hidden></p>
     <div class="cb-active" data-cb-active hidden></div>
@@ -1648,6 +1653,11 @@ function renderPanel(engine, force = false) {
   q('[data-cb-tail]').replaceChildren();
   q('[data-cb-back]').hidden = panelState.view === 'jobs';
   q('[data-cb-icon]').replaceChildren();
+  // #1653 (The Catface): a recipe's Info (its Get Info card: energy, uses, the Encyclopedia), as the Make window has;
+  // game.js opens it for any [data-item-info-open].
+  const info = q('[data-cb-info]');
+  info.hidden = panelState.view !== 'details' || Boolean(panelState.confirm) || !panelState.item;
+  info.dataset.itemInfoOpen = info.hidden ? '' : panelState.item;
   const activeBox = q('[data-cb-active]');
   activeBox.replaceChildren();
   activeBox.hidden = true;
