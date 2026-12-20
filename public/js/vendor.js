@@ -18,7 +18,7 @@ import { miningVendorOffers } from './mining.js?v=312c5dea';
 
 import { STORE_CATALOG, ITEM_BASE_COSTS, NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
-import { takesNoSlot } from './pack-slots.js?v=d2caba15';
+import { PACK_COPY, takesNoSlot } from './pack-slots.js?v=d2caba15';
 
 /** @typedef {{ classTsid: string, label: string, buyPrice: number, sellPrice: number, stock?: number }} VendorOffer */
 
@@ -485,4 +485,40 @@ export function vendorBuyMax(unit, currants, room = null) {
   const afford = unit > 0 ? Math.floor((Number(currants) || 0) / unit) : VENDOR_MAX_BUY;
   const fits = room == null ? VENDOR_MAX_BUY : Math.floor(Number(room) || 0);
   return Math.max(1, Math.min(afford, fits, VENDOR_MAX_BUY));
+}
+
+/**
+ * #1624: the Buy card's words for what holds its count short, said before Buy is pressed.
+ * Glitch's Buy pane greyed Buy with "You don't have enough currants!" when not one was affordable
+ * (StoreBuyUI.as 604-609) and left room to the server, which refused a full pack with "You can't buy
+ * that -- there's no more room in your inventory!" or sold only what fit (inc_stores.js 168-182).
+ * vendorBuyMax keeps the count to what fits, which with a full pack fell to "Buy: 1" with no reason;
+ * the card now says the same words, and how many fit when the pack holds fewer than you could
+ * otherwise buy (ours: the room line).
+ */
+export const VENDOR_LIMIT_COPY = Object.freeze({
+  afford: "You don't have enough currants!",
+  room: (n) => `Your inventory has room for only ${Number(n).toLocaleString('en-US')} more.`,
+});
+
+/**
+ * #1624: { kind: 'afford' | 'full' | 'room', text } for the Buy card, or null when nothing holds the
+ * count short. `room`: what fits now (packRoom plus any magic rock overflow), null when not known;
+ * `stockLeft`: a counted row's stock (its own line says when it is out); `fullText`: this class's full-pack
+ * words (bags-feature packFullMessage: a main-pack-only item says why), else PACK_COPY.buyNone.
+ * @param {number} unit
+ * @param {number} currants
+ * @param {number|null} room
+ * @param {{ stockLeft?: number|null, fullText?: string }} [opts]
+ */
+export function vendorBuyLimit(unit, currants, room = null, { stockLeft = null, fullText = '' } = {}) {
+  if (stockLeft != null && stockLeft <= 0) return null;
+  const afford = unit > 0 ? Math.floor((Number(currants) || 0) / unit) : VENDOR_MAX_BUY;
+  // The server asked about currants first (inc_stores.js 158-162), then room (168-173).
+  if (afford < 1) return { kind: 'afford', text: VENDOR_LIMIT_COPY.afford };
+  if (room == null) return null;
+  const fits = Math.max(0, Math.floor(Number(room) || 0));
+  if (fits === 0) return { kind: 'full', text: String(fullText || PACK_COPY.buyNone) };
+  const most = Math.min(afford, stockLeft == null ? Infinity : stockLeft, VENDOR_MAX_BUY);
+  return fits < most ? { kind: 'room', text: VENDOR_LIMIT_COPY.room(fits) } : null;
 }

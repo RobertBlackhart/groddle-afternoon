@@ -1070,6 +1070,7 @@ import {
   itemBaseCost,
   VENDOR_MAX_BUY,
   vendorBuyMax,
+  vendorBuyLimit,
 } from './js/vendor.js?v=dbf6f8c0';
 import {
   createAnimalState,
@@ -39474,6 +39475,13 @@ function renderVendorList() {
       : Math.max(1, quote.maxQty ?? have);
     vendorQty = Math.max(1, Math.min(vendorQty, maxQ));
     const rockHint = isBuy && fitRoom != null && rockRoom > 0;
+    // #1624: what holds the count short (a full pack, room for only N, too few currants), said before Buy.
+    const buyLimit = isBuy
+      ? vendorBuyLimit(unit, pc.currants, buyRoom, {
+        stockLeft: stock ? stock.left : null,
+        fullText: buyRoom === 0 ? features.query('packFullMessage', vendorSelected, 'buy', engine) : '',
+      })
+      : null;
     // #1027: the pack slots a buy of n fills (said on the Buy button when more than one).
     const buySlots = (n) => (isBuy ? Number(features.query('packSlotsFilled', vendorSelected, Math.min(n, maxQ), engine)) || 0 : 0);
     // G803: online, Find auctions for what the vendor sells (StoreBuyUI.as 166-187; features/auctions-feature.js).
@@ -39497,7 +39505,8 @@ function renderVendorList() {
             : vendorSellLine(quote)
         }</p>${slotFit ? `
         <p class="vendor-slot-fit">${slotFit}</p>` : ''}${rockHint ? `
-        <p class="vendor-slot-fit vendor-rock-hint"${vendorQty > fitRoom ? '' : ' hidden'}>${PACK_COPY.giftBoxToRockHint}</p>` : ''}
+        <p class="vendor-slot-fit vendor-rock-hint"${vendorQty > fitRoom ? '' : ' hidden'}>${PACK_COPY.giftBoxToRockHint}</p>` : ''}${buyLimit ? `
+        <p class="vendor-buy-limit" data-buy-limit="${buyLimit.kind}">${buyLimit.kind === 'room' ? escapeHtml(buyLimit.text) : `<b>${escapeHtml(buyLimit.text)}</b>`}</p>` : ''}
         <div class="qty-row"${maxQ > 1 ? '' : ' data-count-single'}>
           <button type="button" class="count-pop-dec" data-vq="-">−</button>
           <input type="text" class="count-pop-num" value="${vendorQty}" data-vq-val inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="How many" />
@@ -39799,6 +39808,8 @@ function openVendorTileMenu(tile, { at = null, keys = false } = {}) {
     most = vendorBuyMax(unit, pc.currants, buyRoom);
     // vendor.js vendorBuy's own refusal.
     if (unit > (pc.currants || 0)) reason = "Sorry, you can't afford that."; // inc_stores.js 161, as vendorBuy says it
+    // #1624: a full pack greys Buy 1 and Buy max with Buy's own refusal (inc_stores.js 170-173).
+    else if (buyRoom === 0) reason = features.query('packFullMessage', cls, 'buy', engine) || PACK_COPY.buyNone;
     if (features.query('vendorStock', cls, engine)?.left === 0) reason = RARE_STOCK_TEXT.allOut; // StoreBuyUI.as 595
   } else {
     vendorSellBag = '';
