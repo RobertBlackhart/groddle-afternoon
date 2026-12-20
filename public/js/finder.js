@@ -340,8 +340,9 @@ export function finderThingFromEvent(counter) {
   if (c === 'npc_firefly:catch' || c === 'npc_firefly:whistle' || c === 'firefly:catch') return 'npc_firefly';
   if (c === 'npc_salmon:catch' || c === 'salmon:catch') return 'npc_salmon';
   if (c === 'npc_sloth:knock' || c === 'npc_sloth:feed' || c === 'snail:pickup') return 'npc_sloth';
-  // Community Gardens
-  if (c.startsWith('garden_harvest:') || c.startsWith('herb_harvest:') || c === 'garden_plot:harvest') return 'community_garden';
+  // Gardens: crop beds and herb beds (#1629)
+  if (c.startsWith('herb_harvest:')) return 'herb_garden';
+  if (c.startsWith('garden_harvest:') || c === 'garden_plot:harvest') return 'community_garden';
   return null;
 }
 

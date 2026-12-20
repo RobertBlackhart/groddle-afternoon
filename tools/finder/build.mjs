@@ -66,8 +66,10 @@ const NATURAL_DEFS = [
   { id: 'npc_salmon', kind: 'Animals', name: 'Salmon', plural: 'Salmon', unit: 'salmon', units: 'salmon', verb: 'Catch it', words: 'animal salmon fish bubble', icon: firstIcon('assets/sprites/icons/salmon@3x.webp'), gives: [{ id: 'salmon', name: 'Salmon' }] },
   { id: 'npc_sloth', kind: 'Animals', name: 'Sloth', plural: 'Sloths', unit: 'sloth', units: 'sloths', verb: 'Knock for it', words: 'animal sloth snail snails', icon: firstIcon('assets/sprites/icons/snail@3x.webp'), gives: [{ id: 'snail', name: 'Snail' }] },
 
-  // Community Garden
-  { id: 'community_garden', kind: 'Gardens', name: 'Community Garden', plural: 'Community Gardens', unit: 'garden', units: 'gardens', verb: 'Plant & tend', words: 'garden community crops herbs plot', icon: firstIcon('assets/sprites/icons/garden_herb@3x.webp', 'assets/sprites/icons/earth@3x.webp'), gives: [] },
+  // Gardens (#1629): crop beds and the Firebog herb beds are found apart. The crop id stays
+  // community_garden so saved Finder marks still match it.
+  { id: 'community_garden', kind: 'Gardens', name: 'Crop Garden', plural: 'Crop Gardens', unit: 'garden', units: 'gardens', verb: 'Plant & tend', words: 'garden crop crops community plot vegetables seeds', icon: firstIcon('assets/sprites/icons/proto_crop_garden_medium@3x.webp', 'assets/sprites/icons/earth@3x.webp'), gives: [] },
+  { id: 'herb_garden', kind: 'Gardens', name: 'Herb Garden', plural: 'Herb Gardens', unit: 'garden', units: 'gardens', verb: 'Plant & tend', words: 'garden herb herbs community plot', icon: firstIcon('assets/sprites/icons/proto_herb_garden_medium@3x.webp', 'assets/sprites/icons/garden_herb@3x.webp', 'assets/sprites/icons/earth@3x.webp'), gives: [] },
 ];
 
 const GIANTS = [
@@ -110,6 +112,8 @@ for (const [tsid, meta] of Object.entries(streetIndex.streets || {})) {
   const bat = Number(entry.counts?.npc_batterfly || 0);
   if (bat > 0) addSpot('npc_batterfly', tsid, Math.min(bat, 4));
   if (pop.gardens > 0) addSpot('community_garden', tsid, pop.gardens);
+  // The Herb Gardens streets keep their beds in planter boxes (street-ecology gardenBoxes), not `gardens`.
+  if (pop.gardenBoxes > 0) addSpot('herb_garden', tsid, pop.gardenBoxes);
   if (pop.shrine && pop.giantId) addSpot(`shrine_${pop.giantId}`, tsid, 1);
 }
 
