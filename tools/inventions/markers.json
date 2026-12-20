@@ -129,7 +129,7 @@
     "stand-in: * The named stand-in Glitches (Amp, Bumbishfish, Lily Linguistic) are": "solo-stand-ins",
     "stand-in: * the stand-in themes loop one": "synth-stand-in-sounds",
     "stand-in: // G320: the stand-ins fill a chain only in solo; online, three real": "solo-stand-ins",
-    "stand-in: // Keep standing stand-ins current while input is blocked (dialogs freeze": "not-an-invention",
+    "stand-in: // Keep standing/seated stand-ins current while input is blocked (dialogs freeze": "not-an-invention",
     "stand-in: // Same theme (and, for a looped stand-in, the same track) already playing: leave": "synth-stand-in-sounds",
     "stand-in: // The default sheets failed to load: a blank stand-in, never": "not-an-invention",
     "stand-in: // The stand-in doing the work (dullite.js:124-133): a Grand Ol'": "solo-stand-ins",

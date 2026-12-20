@@ -78,12 +78,10 @@ const blinkLoop = (open, half, shut, hold) => [...Array(hold).fill(open), half, 
 const SIT_ANIMS = Object.freeze({
   sit_chair: blinkLoop(9001, 9002, 9003, 110),
   sit_sofa: blinkLoop(9004, 9005, 9006, 130),
-  // The armchair doze (Austin: "doze when idle is fine"): awake a while, the eyes grow heavy, a long
-  // nod off with the head dropped, then awake again. One loop of about 45 s.
-  sit_armchair: [
-    ...blinkLoop(9007, 9008, 9009, 120), ...blinkLoop(9007, 9008, 9009, 150), ...blinkLoop(9007, 9008, 9009, 90),
-    ...Array(20).fill(9008), ...Array(12).fill(9009), ...Array(900).fill(9010), ...Array(10).fill(9009), ...Array(8).fill(9008),
-  ],
+  // #1638 / #1649: armchair sitting stays awake while active; nodding off is its own pose
+  // (`doze_armchair`), played only while AFK and waking immediately on chat or input.
+  sit_armchair: blinkLoop(9007, 9008, 9009, 130),
+  doze_armchair: [9010],
   // Sitting on the ground (ours, Austin 2026-12-10): legs out in front, a blink now and then.
   sit_ground: blinkLoop(9011, 9012, 9013, 120),
   lie_bed: blinkLoop(9101, 9102, 9103, 140),
@@ -94,6 +92,11 @@ const SIT_ANIMS = Object.freeze({
 });
 /** The pose states a Glitch can hold (the anim word other players see, js/realtime-client.js). */
 export const POSE_STATES = Object.freeze(Object.keys(SIT_ANIMS).filter((n) => n !== 'nap_wake'));
+
+/** #1638 / #1649: active pose for a seat (an armchair nods off only while AFK). */
+export function seatedPoseFor(pose, { afk = false } = {}) {
+  return pose === 'sit_armchair' && afk ? 'doze_armchair' : pose;
+}
 
 /** Animation frame lists (AvatarAnimationDefinitions defs). */
 export const ANIMS = Object.freeze({

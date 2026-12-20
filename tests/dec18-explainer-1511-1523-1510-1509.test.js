@@ -42,9 +42,9 @@ import {
   slotColour,
 } from '../public/js/avatar-looks.js?v=22166034';
 import { lookMatrices } from '../public/js/avatar-rig.js?v=4bcbfc6e';
-import { normalizeAppearance } from '../public/js/character-builder.js?v=61bdf8e6';
+import { normalizeAppearance } from '../public/js/character-builder.js?v=aa0c460a';
 import { applyFaceLook, extractFaceLook } from '../public/js/clothing-sets.js?v=2a61132a';
-import { tileJob } from '../public/js/avatar-tiles.js?v=364c46bf';
+import { tileJob } from '../public/js/avatar-tiles.js?v=fcbfb08b';
 
 import {
   EVENT_HALL_TSID,

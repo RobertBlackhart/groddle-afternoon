@@ -31,7 +31,7 @@
 import { addItem, countItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=25650351';
 import { pixiSpeed } from '../sprite-sheets.js?v=921a2bfe';
-import { ensureHellItems, HELL_BARTENDER, HELL_SPRITES } from '../hell.js?v=72a86784';
+import { ensureHellItems, HELL_BARTENDER, HELL_SPRITES } from '../hell.js?v=b28994e0';
 import { questFlagsFeature } from './quest-flags-feature.js?v=17c6ef48';
 import {
   BARTENDER,
@@ -49,7 +49,7 @@ import {
   isHellBarTsid,
   pickBartenderLine,
   talkStateFor,
-} from '../hell-bar.js?v=11161b40';
+} from '../hell-bar.js?v=d938c20b';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c1071faf';
 
 export const HELL_BAR_FEATURE_ID = 'hell-bar';

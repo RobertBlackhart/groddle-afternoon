@@ -42,7 +42,7 @@
  * each on their own half, never drawn over each other: on a shorter bed the second has no room.
  */
 import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=b8540764';
-import { POSE_STATES } from './avatar-anims.js?v=ac225e19';
+import { POSE_STATES } from './avatar-anims.js?v=88190182';
 import { DECO_SEATS } from './deco-seats.js?v=f412a00c';
 
 /** The verbs each seat class offers, and the pose each takes. */

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GAME_DAY_MS } from '../public/js/game-day.js?v=81c922ff';
+import { GAME_DAY_MS } from '../public/js/game-day.js?v=dde59fc6';
 import {
   MUSICBLOCK_CATALOG,
   MUSICBLOCK_MONTH_MS,
@@ -31,12 +31,12 @@ import {
   START_STREET_MUSICBLOCKS,
   startStreetMusicblockDue,
   starterMusicblocks,
-} from '../public/js/musicblocks.js?v=f0b34185';
+} from '../public/js/musicblocks.js?v=ef9eaab8';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=fc6ed0dd';
 import { DROP_TABLES } from '../public/js/drop-tables-data.js?v=c696dc0a';
-import { SOIL_DROP_TABLES } from '../public/js/patches.js?v=1981cbb1';
-import { SPINNING_WHEEL_DROP_TABLE } from '../public/js/spinning-wheel.js?v=f60c3eea';
-import { ISLAND_MUSICBLOCKS } from '../public/js/newxp.js?v=f58dcf78';
+import { SOIL_DROP_TABLES } from '../public/js/patches.js?v=e124328c';
+import { SPINNING_WHEEL_DROP_TABLE } from '../public/js/spinning-wheel.js?v=bd33463b';
+import { ISLAND_MUSICBLOCKS } from '../public/js/newxp.js?v=c2020e96';
 import { AWARD_ITEM } from '../public/js/funpickle.js?v=95796317';
 import {
   ITEM_CATALOG,
@@ -44,7 +44,7 @@ import {
   countItem,
   createInventory,
 } from '../public/js/inventory.js?v=2f6c65d7';
-import { getVerbsFor } from '../public/content.js?v=76b3e843';
+import { getVerbsFor } from '../public/content.js?v=191225d1';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');
@@ -254,7 +254,7 @@ function fakeEngine({ streetTsid, inv, stacks = [] } = {}) {
 }
 
 async function freshFeature() {
-  const mod = await import('../public/js/features/musicblocks-feature.js?v=2d4eb567');
+  const mod = await import('../public/js/features/musicblocks-feature.js?v=d251f852');
   mod.musicblocksFeature._reset();
   return mod;
 }
@@ -491,7 +491,7 @@ describe('Musicblock game integration', () => {
 
 describe('Musicblock collection badges from any source', () => {
   it('emits in_inventory the first time a block reaches the pack', async () => {
-    const { musicblocksFeature, newlyOwnedMusicblocks } = await import('../public/js/features/musicblocks-feature.js?v=2d4eb567');
+    const { musicblocksFeature, newlyOwnedMusicblocks } = await import('../public/js/features/musicblocks-feature.js?v=d251f852');
     assert.deepEqual(newlyOwnedMusicblocks(new Set(['musicblock_d_blue_01']), {
       musicblock_d_blue_01: 2, musicblock_d_blue_02: 1, apple: 3, musicblock_trumpets: 1,
     }), ['musicblock_d_blue_02']);

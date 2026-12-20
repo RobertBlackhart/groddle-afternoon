@@ -13,8 +13,8 @@ import { noteRefs, staleNotes, codeIndex } from '../tools/catalog/note-refs.mjs'
 import { funpickleRegions } from '../tools/catalog/handouts.mjs';
 import { isAnimated, previewOf, previewFigure } from '../tools/catalog/anim-preview.mjs';
 import { loadCubimalWays, oddsWords } from '../tools/encyclopedia/cubimal-ways.mjs';
-import { RARE_STORE, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=39ef6048';
-import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=72c4a496';
+import { RARE_STORE, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=385f4cfb';
+import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=9c294d23';
 import * as FP from '../public/js/funpickle.js?v=95796317';
 import { CUBIMAL_SERIES } from '../public/js/cubimals.js?v=1c3846dd';
 

@@ -9,7 +9,7 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a23a350e';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=233fb0c6';
 import {
   SKILL_PACKAGES,
   skillPackageDetails,
@@ -44,7 +44,7 @@ import {
   craftRecipeBatch,
   craftUnitDurations,
   MACHINE_EXTRA_WAIT_MS,
-} from '../public/js/making.js?v=02a7a642';
+} from '../public/js/making.js?v=651dfac7';
 import { createInventory, countItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=bf96d2f1';
 

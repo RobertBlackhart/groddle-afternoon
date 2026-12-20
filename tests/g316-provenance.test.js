@@ -162,7 +162,7 @@ describe('Tiny Speck\'s 2012 Encyclopedia maps (2026-11-14)', () => {
 });
 
 describe('new art from published zones (level builder P6) and made decos', async () => {
-  const homeStylesData = await import('../public/js/home-styles-data.js?v=04ec2420');
+  const homeStylesData = await import('../public/js/home-styles-data.js?v=3059a358');
   it('every gz_ file is listed in tools/provenance/new-art.json or made-decos.json with its bytes, maker and a CC0 1.0 dedication', () => {
     const file = join(root, 'tools/provenance/new-art.json');
     const art = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).art : {};

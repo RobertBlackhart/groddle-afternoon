@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 import { QUOIN_TOUCH, quoinTouches } from '../public/js/quoins.js?v=34876cac';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
-import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=ebe6f50b';
+import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=b61c9a54';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

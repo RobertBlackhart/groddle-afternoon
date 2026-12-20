@@ -19,12 +19,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-import * as HM from '../public/js/home-machines.js?v=407cff88';
+import * as HM from '../public/js/home-machines.js?v=8b8adc2a';
 import { BACK_YARD_OPENING, createBackYardState, cultivate, nudgeCultivation, placementCheck } from '../public/js/home-cultivation.js?v=ba735da1';
 import { ASSEMBLY_SKILL } from '../public/js/machines.js?v=a0bc2a01';
 import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=48f75f72';
-import { BACK_YARD_GROUND_Y, homesFeature } from '../public/js/features/homes-feature.js?v=a1d63a61';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=949e59d4';
+import { BACK_YARD_GROUND_Y, homesFeature } from '../public/js/features/homes-feature.js?v=6e64e963';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

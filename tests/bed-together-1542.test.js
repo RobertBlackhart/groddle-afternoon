@@ -13,11 +13,11 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=355eda8e';
-import { PAIR_HEAD, SIT_LIE_TEXT, bedPair, pillowFor, sameSeatPiece, seatFor, seatLines, seatRun, seatedAvatarZ } from '../public/js/sit-lie.js?v=4889da11';
+import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=0a0b6bfc';
+import { PAIR_HEAD, SIT_LIE_TEXT, bedPair, pillowFor, sameSeatPiece, seatFor, seatLines, seatRun, seatedAvatarZ } from '../public/js/sit-lie.js?v=81ceb525';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 
-const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=6c7c9ea3');
+const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=24e22e95');
 
 function fakeEngine() {
   class Node { constructor() { this.children = []; this.destroyed = false; this.zIndex = 0; } addChild(c) { this.children.push(c); return c; } destroy() { this.destroyed = true; } }

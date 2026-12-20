@@ -9,9 +9,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { wheelSpawnPoint } from '../public/js/spinning-wheel.js?v=f60c3eea';
+import { wheelSpawnPoint } from '../public/js/spinning-wheel.js?v=bd33463b';
 import { platformsScreen, platformYAt, isStandable } from '../public/js/street-model.js?v=ddb8ecaf';
-import { streetBottomY } from '../public/js/avatar-step.js?v=ebe6f50b';
+import { streetBottomY } from '../public/js/avatar-step.js?v=b61c9a54';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = path.join(root, 'public/assets/streets');

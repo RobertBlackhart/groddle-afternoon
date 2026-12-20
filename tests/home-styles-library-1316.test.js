@@ -11,7 +11,7 @@ import {
   switchStreetStyle,
   switchYardStyle,
   yardStyleChoices,
-} from '../public/js/home-styles.js?v=c103372c';
+} from '../public/js/home-styles.js?v=7a8a172f';
 
 describe('Report #1316 (I485): owned home street and yard style library', () => {
   it('records starter and bought street styles and lets players switch back for 0 iMG', () => {

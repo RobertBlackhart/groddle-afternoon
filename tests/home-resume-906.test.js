@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-const { leftHomeSince, leaveSpot, newerSpot } = await import('../public/js/save-claim.js?v=6f416e71');
-const { createMultiplayerSaveStore, savedAtOf } = await import('../public/js/save-store.js?v=32f85720');
+const { leftHomeSince, leaveSpot, newerSpot } = await import('../public/js/save-claim.js?v=079df520');
+const { createMultiplayerSaveStore, savedAtOf } = await import('../public/js/save-store.js?v=3a87cb88');
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 

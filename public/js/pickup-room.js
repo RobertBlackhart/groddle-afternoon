@@ -22,7 +22,7 @@
  * does not go through packPickupVerb / packPickupRow (menu) and packPickupRefused (action).
  */
 
-import { PACK_COPY, isBagClass, roomFor } from './pack-slots.js?v=d2caba15';
+import { isBagClass, packFullMessage, roomFor } from './pack-slots.js?v=d2caba15';
 
 const whole = (n, min = 1) => Math.max(min, Math.floor(Number(n) || 0));
 
@@ -69,10 +69,43 @@ export function packPickupRoom(engine, take) {
   return room;
 }
 
-/** The menu's reason: '' when some of it fits, else Glitch's "Your inventory is full!" (takeable.js 48). */
+/** Which class (and trial pack) in `take` ran out of room, or null when the whole take fits. */
+function missingTake(engine, take) {
+  const t = takeSpec(take);
+  if (!t.cls) return null;
+  if (isBagClass(t.cls) && t.contents) {
+    const asked = engine?.query?.('packBagRoom', t.cls, t.contents, engine);
+    if (asked === false) return { cls: t.cls, inv: engine?.inv };
+    if (asked !== true && roomOf(engine, t.cls, 1) < 1) return { cls: t.cls, inv: engine?.inv };
+    return null;
+  }
+  const room = Math.min(t.count, roomOf(engine, t.cls, t.count));
+  if (room < 1) return { cls: t.cls, inv: engine?.inv };
+  if (!t.extra.length) return null;
+  let inv = { ...(engine?.inv || {}), [t.cls]: (Number(engine?.inv?.[t.cls]) || 0) + room };
+  for (const e of t.extra) {
+    if (roomOf(engine, e.cls, e.count, inv) < e.count) return { cls: e.cls, inv };
+    inv = { ...inv, [e.cls]: (Number(inv[e.cls]) || 0) + e.count };
+  }
+  return null;
+}
+
+/**
+ * Why `cls` did not fit: bags-feature packFullMessage (with its prefs) when present, else pack-slots
+ * packFullMessage (#1654: a no_bag item like npc_crafty_bot explains that it needs a main-pack slot
+ * when bags still have room, instead of the generic "Your inventory is full!" / "Your bag is full!").
+ */
+function fullMessageOf(engine, miss, kind) {
+  const on = miss.inv === engine?.inv ? engine : { inv: miss.inv };
+  const asked = engine?.query?.('packFullMessage', miss.cls, kind, on);
+  if (typeof asked === 'string' && asked) return asked;
+  return packFullMessage(miss.inv || {}, null, miss.cls, {}, kind);
+}
+
+/** The menu's reason: '' when some of it fits, else packFullMessage ('pickupDisabled'). */
 export function packPickupFull(engine, take) {
-  if (!takeSpec(take).cls) return '';
-  return packPickupRoom(engine, take) > 0 ? '' : PACK_COPY.pickupDisabled;
+  const miss = missingTake(engine, take);
+  return miss ? fullMessageOf(engine, miss, 'pickupDisabled') : '';
 }
 
 /**
@@ -92,14 +125,16 @@ export function packPickupVerb(engine, take, row) {
 
 /**
  * The pick up's own check, for a menu opened before the pack filled (or a drag onto the pack): true
- * when nothing of the stack fits, after saying so as takeable_pickup did (76-79): PACK_FULL, "Your
- * bag is full!" on screen and in the log. False when it may go ahead (packPickupRoom says how much).
+ * when nothing of the stack fits, after saying so with PACK_FULL and packFullMessage ('pickupFull')
+ * on screen and in the log. False when it may go ahead (packPickupRoom says how much).
  */
 export function packPickupRefused(engine, take) {
-  if (!takeSpec(take).cls || packPickupRoom(engine, take) > 0) return false;
+  const miss = missingTake(engine, take);
+  if (!miss) return false;
+  const msg = fullMessageOf(engine, miss, 'pickupFull');
   engine?.playSound?.('PACK_FULL', { volume: 0.6 });
-  engine?.toast?.(PACK_COPY.pickupFull, 2600);
-  engine?.pushActivity?.(PACK_COPY.pickupFull);
-  engine?.setData?.('packLast', PACK_COPY.pickupFull);
+  engine?.toast?.(msg, 2600);
+  engine?.pushActivity?.(msg);
+  engine?.setData?.('packLast', msg);
   return true;
 }

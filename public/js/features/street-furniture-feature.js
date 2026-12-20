@@ -39,14 +39,14 @@
  * neighbourChore, neighbourLetters, furnitureLast.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=905d03d4';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=50a385ac';
 import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=0ce6f177';
 import { nearestSurfaceY } from '../walk-surface.js?v=bbb3b64d';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=2a084615';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=bf96d2f1';
 import { noteArrivedWords } from '../copy-tags.js?v=65211884';
-import { getGameDayKey } from '../game-day.js?v=81c922ff';
+import { getGameDayKey } from '../game-day.js?v=dde59fc6';
 import { runStreetTransition } from '../screen-fx.js?v=17aa81f7';
 import { STREET_VISITS_SLOT, loadingCardDetails, recordStreetEntry, streetLoadingVisit } from '../exploration.js?v=7dd8c1ab';
 import {
@@ -135,8 +135,8 @@ import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteVie
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=d30ebd90';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=cfed8a12';
 import { textureFromUrl } from '../textures.js?v=25650351';
-import { butlerApi } from './butler-feature.js?v=2f161eb8';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=d4ea1d1c';
+import { butlerApi } from './butler-feature.js?v=0aeae15c';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=736ab545';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=8b7984f5';

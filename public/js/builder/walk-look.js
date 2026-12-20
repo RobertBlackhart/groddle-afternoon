@@ -17,7 +17,7 @@
  *   readWalkLook({ look, storage }) -> { from: 'online' | 'solo' | 'default', fields, patchHoodie }
  *   bakeWalkLook(PIXI, pick, { scale }) -> { from, textures: { base, jump, climb }, defs } | null (the default)
  */
-import { avatarBakeScaleFor, bakeLook, loadCatalog, prepareLook } from '../avatar-compositor.js?v=42d0981d';
+import { avatarBakeScaleFor, bakeLook, loadCatalog, prepareLook } from '../avatar-compositor.js?v=b281e391';
 import { lookKey, resolveLook } from '../avatar-looks.js?v=22166034';
 import { withPatchHoodie } from '../patch-hoodie.js?v=e7d132ae';
 
@@ -67,7 +67,7 @@ export async function readWalkLook({ look = null, storage = null } = {}) {
   if (!online || online.signedIn !== true) {
     try {
       if (storage) solo = storage.getItem?.(SOLO_LOOK_KEY) ?? null;
-      else solo = (await import('../save-store.js?v=32f85720')).createBrowserSaveStore().get('appearance') ?? null;
+      else solo = (await import('../save-store.js?v=3a87cb88')).createBrowserSaveStore().get('appearance') ?? null;
     } catch { solo = null; }
   }
   return pickWalkLook({ online, solo });

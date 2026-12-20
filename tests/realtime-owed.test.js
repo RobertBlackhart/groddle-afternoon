@@ -9,10 +9,10 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { createRealtimeClient } from '../public/js/realtime-client.js?v=46492a8c';
+import { createRealtimeClient } from '../public/js/realtime-client.js?v=7b3854f4';
 import { createOwedBook, OWED_KEEP_MS, OWED_MAX } from '../public/js/owed-book.js?v=fbbefb52';
-import { tradeFeature } from '../public/js/features/trade-feature.js?v=81ee01fa';
-import { greetersFeature } from '../public/js/features/greeters-feature.js?v=1c09c163';
+import { tradeFeature } from '../public/js/features/trade-feature.js?v=d0107efa';
+import { greetersFeature } from '../public/js/features/greeters-feature.js?v=e4f63b9e';
 import { TWIG } from '../public/js/greeters.js?v=b9cb8379';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
 

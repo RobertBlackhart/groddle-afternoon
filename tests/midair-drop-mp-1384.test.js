@@ -16,8 +16,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { MOVE_EVERY_MS, createRealtimeClient } from '../public/js/realtime-client.js?v=46492a8c';
-import { realtimeFeature } from '../public/js/features/realtime-feature.js?v=355eda8e';
+import { MOVE_EVERY_MS, createRealtimeClient } from '../public/js/realtime-client.js?v=7b3854f4';
+import { realtimeFeature } from '../public/js/features/realtime-feature.js?v=0a0b6bfc';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

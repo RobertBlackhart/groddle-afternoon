@@ -14,9 +14,9 @@ import {
   quoteAnimalKinship,
   resolveAnimalKinshipPackage,
 } from '../public/js/animal-kinship.js?v=a52ae3b9';
-import { createAnimalState } from '../public/js/animals.js?v=34bf2f63';
-import { getVerbsFor, runVerb } from '../public/content.js?v=76b3e843';
-import { applyKinshipDrop, capturePiggy, HERDKEEPING, husbandryPack, normalizeHusbandryPack, releaseHogtied } from '../public/js/animal-husbandry.js?v=d000f37d';
+import { createAnimalState } from '../public/js/animals.js?v=9780892d';
+import { getVerbsFor, runVerb } from '../public/content.js?v=191225d1';
+import { applyKinshipDrop, capturePiggy, HERDKEEPING, husbandryPack, normalizeHusbandryPack, releaseHogtied } from '../public/js/animal-husbandry.js?v=3de32705';
 
 const pc = (seed = {}) => ({ energy: 100, mood: 40, imagination: 0, xp: 0, ...seed });
 const AK = (n) => Array.from({ length: n }, (_, i) => `animalkinship_${i + 1}`);

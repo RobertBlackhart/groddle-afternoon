@@ -47,6 +47,14 @@
 
 const item = (s, scale, y, every, jitter = 0, offset = 0, extra = {}) => ({ s, scale, y, every, jitter, offset, ...extra });
 
+/** A snow-capped pine: tree_coniferous_1 (530x1294) with snowcap_heights_coniferous_1_al1 (460x1106) resting on its boughs, never jittered or flipped apart (#1650). */
+const snowPine = (scale, y, every, offset, extra = {}) => [
+  item('tree_coniferous_1', scale, y, every, 0, offset, { noFlip: true, ...extra }),
+  // The snowcap hangs from near the tree's top (hang: true skips layerGround so its raised base doesn't pull the snow plain up behind it);
+  // in homes-feature drawLandscape non-hanging items rise by FIELD_DEPTH - RECIPE_FIELD_DEPTH (96 px) while hanging items stay at item.y + lift.
+  item('snowcap_heights_coniferous_1_al1', scale, Math.round(y - 96 - 1294 * scale * 0.14 - 1106 * scale), every, 0, offset, { hang: true, noFlip: true, ...extra }),
+];
+
 /** Coral Caves: the pale crystal cluster (made for Groddle, B2) beside every second dark one, as header-1346981279 pairs them. */
 const CORAL_PALE_CRYSTALS = { s: 'gz_ai_cc_crystal_pale', dx: 34, every: 2, tint: 0xc8c0a0 };
 
@@ -930,9 +938,9 @@ export const RECIPES = {
         { f: 0.18, items: [item('snow_pinecluster_01a_al1', 0.5, 548, 700, 300, 100), item('rock_snowy_1a_al1', 0.6, 556, 900, 300, 400)] },
         {
           f: 0.45,
-          items: [item('snowcap_heights_coniferous_1_al1', 0.3, 592, 760, 260, 100), item('snow_drift_01b_al1', 0.5, 594, 900, 260, 500)],
+          items: [...snowPine(0.3, 592, 760, 100), item('snow_drift_01b_al1', 0.5, 594, 900, 260, 500)],
         },
-        { f: 0.75, items: [item('tree_coniferous_1', 0.26, 604, 1300, 300, 500), item('snow_bush_01a_al1', 0.5, 600, 800, 260, 200)] },
+        { f: 0.75, items: [...snowPine(0.26, 604, 1300, 500), item('snow_bush_01a_al1', 0.5, 600, 800, 260, 200)] },
       ],
       near: [
         { s: 'whitesnow_splotch_1a_g1', scale: 0.7, every: 300, jitter: 120, below: 14 },

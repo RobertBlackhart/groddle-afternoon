@@ -29,7 +29,7 @@
 
 import { createMinnAccountCore } from './minn-account-core.js?v=aa712f25';
 import { EMAIL_LINK_COPY, FORM_COPY, characterNameProblem, emailLinkFrom, emailLinkOutcome, mountAccountForms, resetLinkFrom, verifyLinkFrom } from './account-forms.js?v=683e1475';
-import { claimCharacter, newWriterId, takeHandoff } from './save-claim.js?v=6f416e71';
+import { claimCharacter, newWriterId, takeHandoff } from './save-claim.js?v=079df520';
 import { gateFor, quietSession, suspendedNow } from './online-session.js?v=6f1348c8';
 import { isLocalHost } from './qa-gate.js?v=f4e2cd82';
 import { applyBootPrefs } from './synced-prefs.js?v=c66647fb';

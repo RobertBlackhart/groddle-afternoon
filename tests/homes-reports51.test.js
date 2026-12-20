@@ -11,7 +11,7 @@ import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
 import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=a851e47d';
 import { filterSwatches, swatchFilters } from '../public/js/ui/home-builder.js?v=b9f4ec17';
 import { listTextures } from '../public/js/home-decor.js?v=b8540764';
-import { salePlacementKey } from '../public/js/home-street-mp.js?v=45862c7f';
+import { salePlacementKey } from '../public/js/home-street-mp.js?v=e6c419e3';
 import { beginHomeVisit, createHomeState, imagineHome } from '../public/js/homes.js?v=2b1db9f5';
 
 const root = join(import.meta.dirname, '..');

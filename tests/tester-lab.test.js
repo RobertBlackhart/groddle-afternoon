@@ -78,10 +78,10 @@ import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=6b81d39a'
 import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../public/js/home-house.js?v=62a06dcb';
 import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=2b1db9f5';
 import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=7e9eb358';
-import { codeAllowed } from '../public/js/code-mode.js?v=ce083bf2';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=f582e549';
-import { bootDataFrom } from '../public/js/online-boot.js?v=1488d043';
-import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=1e113c3b';
+import { codeAllowed } from '../public/js/code-mode.js?v=b40dc2ca';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=a41050e6';
+import { bootDataFrom } from '../public/js/online-boot.js?v=ff35f525';
+import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=eb963388';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { joinableStreet } from '../public/js/shared-street.js?v=52b196ba';
 

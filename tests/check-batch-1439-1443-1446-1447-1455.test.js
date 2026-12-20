@@ -81,7 +81,7 @@ const { vendorKinds } = await import('../public/js/vendor-finder.js?v=9981c325')
 const { PUBLIC_HUBS, unlistedStreet } = await import('../public/js/map-graph.js?v=ec916c30');
 const { PRIVATE_STREETS, isPrivateStreet } = await import('../public/js/private-streets.js?v=e0a38930');
 const { populationForStreet, setStreetEcologyCatalog } = await import('../public/js/street-ecology.js?v=eff71602');
-const { FINDER_TEXT } = await import('../public/js/finder.js?v=8fd537ff');
+const { FINDER_TEXT } = await import('../public/js/finder.js?v=b350cb22');
 
 const ORIGIN = { tsid: 'GLI2V0UN7RD1T2J', label: 'Groddle Meadow', hubName: 'Groddle Forest', x: 420, y: 710 };
 const DOON_JOB = '697';

@@ -17,8 +17,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GENTLE_ISLAND, GENTLE_ISLAND_TSIDS, exitBoxAction, islandHomeReturn, tutorialHoldLine } from '../public/js/newxp.js?v=f58dcf78';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=74d9d72f';
+import { GENTLE_ISLAND, GENTLE_ISLAND_TSIDS, exitBoxAction, islandHomeReturn, tutorialHoldLine } from '../public/js/newxp.js?v=c2020e96';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=374f5e28';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const BASEMENT = 'GDONEDVHC4030KF';

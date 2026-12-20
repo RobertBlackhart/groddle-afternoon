@@ -19,12 +19,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { platformsScreen, isStandable } from '../public/js/street-model.js?v=ddb8ecaf';
 import { avatarHitBox, boxesTouch } from '../public/js/reach.js?v=1cb48301';
-import { jumpApex } from '../public/js/avatar-step.js?v=ebe6f50b';
+import { jumpApex } from '../public/js/avatar-step.js?v=b61c9a54';
 import { DEFAULT_VERB_RANGE, verbRange } from '../public/js/walk-over.js?v=2e13eecb';
 import { ecologyForStreet, populationForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=eff71602';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=1c0fe3f2';
-import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=b1c538a9';
-import { ICE_REACH_MAX, STAND_TOUCH, iceNubbinReach, iceWallUnder } from '../public/js/ice-nubbin-walls.js?v=967e38ff';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=74578750';
+import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=61acba59';
+import { ICE_REACH_MAX, STAND_TOUCH, iceNubbinReach, iceWallUnder } from '../public/js/ice-nubbin-walls.js?v=9780fdb4';
 import { ICE_NUBBIN_SPOTS } from '../public/js/ice-nubbin-spots-data.js?v=0a86af3c';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 

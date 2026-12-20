@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { GIFT_BOX, GIFT_WRAPPED, boxStack, giftTag, stackBox } from '../public/js/gifts.js?v=7787f87b';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=30106126';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=57445a42';
 import { createDroppedItemState, placeWholeStack, takeDroppedRecord, parseDroppedItemState, serializeDroppedItemState } from '../public/js/world-items.js?v=65485fd7';
 import { wholeStack } from '../public/js/whole-stack.js?v=48366484';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
@@ -30,7 +30,7 @@ import { page } from './social-fake-dom.js';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
 import { DISPLAY_TEXT, displayRefusal } from '../public/js/home-decor.js?v=b8540764';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=9552fa48';
-import { packPickupFull, packPickupRoom } from '../public/js/pickup-room.js?v=905d03d4';
+import { packPickupFull, packPickupRoom } from '../public/js/pickup-room.js?v=50a385ac';
 
 // #1094: the gifts session needs a page (gifts-feature ensure), or its tick never runs and a check of
 // it tests nothing.
@@ -190,7 +190,7 @@ describe('#1412: dropped wrapped Gift Box pickup room and subtitle', () => {
 
     const fullEngine = bagsEngine({ bag_generic_gray: 16 });
     assert.equal(packPickupRoom(fullEngine, take), 0);
-    assert.equal(packPickupFull(fullEngine, take), 'Your inventory is full!');
+    assert.equal(packPickupFull(fullEngine, take), "Gift Boxes can't go inside bags. Free a slot in your main pack bar.");
   });
 
   it('game.js gates dropped-bag subtitle and pickupDroppedBag on isBagClass', () => {

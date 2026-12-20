@@ -325,9 +325,11 @@ export function atBackToTop(scene, x, y, onGround = true) {
   return Boolean(b && onGround && Math.abs(y - b.y) <= 4 && x <= b.x + b.reach);
 }
 
-/** Movement multipliers inside / outside a beam (slow, floaty fall in the light). */
+/** Movement multipliers inside / outside a beam (slow, floaty fall in the light; #1641 positive airDrag prevents runaway drift). */
 export function beamPhysics(inBeam) {
-  return inBeam ? { speed: 1.1, jump: 1, gravity: 0.1, vyMax: 0.22 } : { speed: 1.1, jump: 1, gravity: 0.8, vyMax: 0.85 };
+  return inBeam
+    ? { speed: 1.1, jump: 1, gravity: 0.1, vyMax: 0.22, airAccel: 1.2, airDrag: 1.2 }
+    : { speed: 1.1, jump: 1, gravity: 0.8, vyMax: 0.85 };
 }
 
 export const SCENES = Object.freeze({ constellation: CONSTELLATION, beam_me_down: BEAM_ME_DOWN });

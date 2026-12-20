@@ -57,7 +57,7 @@ import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
 import { createItemPicker } from '../ui/item-picker.js?v=332f48b8';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=c115244d';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=b8e4390c';
 import { noteDropWire } from '../ground-notes.js?v=cfed8a12';
 import {
   BOX_KEEP,
@@ -86,6 +86,7 @@ import {
   withGiftBox,
   wrapBox,
 } from '../gifts.js?v=7787f87b';
+import { saveStore, savedThrough } from '../save-store.js?v=3a87cb88';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
@@ -678,16 +679,51 @@ function createSession(engine, client) {
       }
       frame = { to: to.id, ref, item };
     }
-    if (!client.send('gift_give', frame)) return say("You're offline.", 'error');
-    // R76: an empty bag goes by its count; the one chosen is the one that leaves (bags-feature packBagLeaves).
-    if (bagSend?.emptyBag) engine.query?.('packBagLeaves', bagSend.bagKey, engine);
-    // The give leaves the pack when the server settles it: from the stack it was opened on.
-    if (p.kind === 'stack' && give.from?.cls === p.c) engine.query?.('packTakeFrom', p.c, frame.item.n, engine, { place: give.from, wait: 60000 });
-    else if (p.kind === 'stack' && giveCopy?.pick) markLeaving(engine, p.c, giveCopy.pick, frame.item.n, 60000);
-    sending.set(ref, { kind: p.kind, noteId: p.noteId || null, boxId: p.boxId || null, to, at: Date.now(), ...(bagSend || {}), ...(giveCopy ? { tool: giveCopy } : {}), ...(frame.note ? { words: { title: frame.note.title, body: frame.note.body } } : {}) });
-    give.waiting = true;
-    say('Giving…');
-    render();
+    const hasTrackedTool = (it) => Boolean(it && (it.r != null || TOOL_CONDITION_CATALOG[it.c]));
+    const needsSaveFlush = hasTrackedTool(frame.item)
+      || (Array.isArray(frame.bag) && frame.bag.some(hasTrackedTool))
+      || (Array.isArray(frame.box) && frame.box.some(hasTrackedTool));
+    const currentGive = give;
+    const commitSend = () => {
+      if (!client.send('gift_give', frame)) {
+        if (give === currentGive) {
+          give.waiting = false;
+          render();
+        }
+        return say("You're offline.", 'error');
+      }
+      // R76: an empty bag goes by its count; the one chosen is the one that leaves (bags-feature packBagLeaves).
+      if (bagSend?.emptyBag) engine.query?.('packBagLeaves', bagSend.bagKey, engine);
+      // The give leaves the pack when the server settles it: from the stack it was opened on.
+      if (p.kind === 'stack' && give?.from?.cls === p.c) engine.query?.('packTakeFrom', p.c, frame.item.n, engine, { place: give.from, wait: 60000 });
+      else if (p.kind === 'stack' && giveCopy?.pick) markLeaving(engine, p.c, giveCopy.pick, frame.item.n, 60000);
+      sending.set(ref, { kind: p.kind, noteId: p.noteId || null, boxId: p.boxId || null, to, at: Date.now(), ...(bagSend || {}), ...(giveCopy ? { tool: giveCopy } : {}), ...(frame.note ? { words: { title: frame.note.title, body: frame.note.body } } : {}) });
+      if (give === currentGive) {
+        give.waiting = true;
+        say('Giving…');
+        render();
+      }
+    };
+    const store = engine.saveStore || saveStore;
+    // W3: flush any pending tool repair / wear mutation to the site before sending gift_give,
+    // so LedgerGift::heldWear reads the up-to-date stored save (bounded so offline/errors never hang).
+    if (needsSaveFlush && typeof store?.flush === 'function') {
+      give.waiting = true;
+      say('Giving…');
+      render();
+      engine.save?.();
+      Promise.resolve(savedThrough(store, { limitMs: 5000 })).catch(() => false).then(() => {
+        if (give !== currentGive) return;
+        if (!others().some((o) => o.id === to.id)) {
+          give.waiting = false;
+          render();
+          return say(GIFT_TEXT.nobody, 'error');
+        }
+        commitSend();
+      });
+      return;
+    }
+    commitSend();
   }
 
   /** Takes one blank note out of the pack, keeping every written one (the pack drops the last note it carries). */

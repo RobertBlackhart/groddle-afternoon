@@ -23,10 +23,10 @@
  *   add &questdate=2027-02-01 while the schedule holds it back.
  * Canvas data: findingYourWay ("offer-open", "active:<done steps>/<steps>", "done", or "").
  */
-import { acceptOffer } from '../quest-offers.js?v=1384814e';
-import { parseQuestConversation } from '../quests.js?v=cd07a03d';
+import { acceptOffer } from '../quest-offers.js?v=72599eda';
+import { parseQuestConversation } from '../quests.js?v=b2f7f20d';
 import { qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
-import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=f58dcf78';
+import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=c2020e96';
 import {
   FINDING_YOUR_WAY_DEF,
   FINDING_YOUR_WAY_EVENTS,
@@ -39,7 +39,7 @@ import {
   findingYourWayToOffer,
   normalizeTrack,
   streetKey,
-} from '../finding-your-way-quest.js?v=22fa714d';
+} from '../finding-your-way-quest.js?v=abf29bfc';
 
 export const FINDING_YOUR_WAY_FEATURE_ID = 'finding-your-way';
 

@@ -12,12 +12,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { AVATAR_BAKE_2X_MAX, avatarBakeScaleFor } from '../public/js/avatar-compositor.js?v=42d0981d';
-import { frameRef } from '../public/js/avatar-anims.js?v=ac225e19';
-import { flierAt, flierPlan } from '../public/js/street-creatures.js?v=bbd8e35d';
+import { AVATAR_BAKE_2X_MAX, avatarBakeScaleFor } from '../public/js/avatar-compositor.js?v=b281e391';
+import { frameRef } from '../public/js/avatar-anims.js?v=88190182';
+import { flierAt, flierPlan } from '../public/js/street-creatures.js?v=3d74b436';
 import { barriersScreen, resolveGround, resolveGroundY } from '../public/js/street-model.js?v=ddb8ecaf';
 import { easeCameraAxis } from '../public/js/camera-feel.js?v=b4da5b89';
-import { bakeDoorGlowTexture, bakeSignArmGlowTexture, mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=18ac68cc';
+import { bakeDoorGlowTexture, bakeSignArmGlowTexture, mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=dd6240a5';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

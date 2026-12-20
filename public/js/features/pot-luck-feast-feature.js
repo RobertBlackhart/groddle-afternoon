@@ -31,8 +31,8 @@
 import { itemName } from '../item-names.js?v=76538c9e';
 import { addItem, countItem, ensureItem, itemIcon, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
 import { giveTrophy } from '../home-trophies.js?v=5b611604';
-import { getGameDayKey } from '../game-day.js?v=81c922ff';
-import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=02a7a642';
+import { getGameDayKey } from '../game-day.js?v=dde59fc6';
+import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=651dfac7';
 import { activeSeasons, parseSeasonDate, potLuckWindow, seasonYearKey } from '../seasons.js?v=1ed39023';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=bbb3b64d';

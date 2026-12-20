@@ -70,18 +70,18 @@ import {
   takeVisitorDelivery,
   teachButler,
   visitorsReport,
-} from '../public/js/butler.js?v=486956c4';
+} from '../public/js/butler.js?v=47f6d6f0';
 import { canOptIn, stoneVog, STONE_TEXT } from '../public/js/street-furniture.js?v=4f508ca6';
 import { NEIGHBOURS, neighbourById, normalizeNeighbourState, visitorLetter } from '../public/js/neighbours.js?v=13f35acd';
-import { butlerApi, butlerFeature } from '../public/js/features/butler-feature.js?v=2f161eb8';
+import { butlerApi, butlerFeature } from '../public/js/features/butler-feature.js?v=0aeae15c';
 // The URL clubhouse.js imports, so these share its Butler.
-import { butlerApi as clubButler, butlerFeature as clubButlerFeature } from '../public/js/features/butler-feature.js?v=2f161eb8';
-import { PART_1 as JOIN_CLUB, REMINISCE as JOIN_CLUB_REMINISCE, room as clubRoom } from '../public/js/quest-rooms/clubhouse.js?v=18986e52';
-import { BUTLER_FEET, ButlerPainter, clipRange, drawList } from '../public/js/butler-rig.js?v=3cbb4339';
+import { butlerApi as clubButler, butlerFeature as clubButlerFeature } from '../public/js/features/butler-feature.js?v=0aeae15c';
+import { PART_1 as JOIN_CLUB, REMINISCE as JOIN_CLUB_REMINISCE, room as clubRoom } from '../public/js/quest-rooms/clubhouse.js?v=b699de7c';
+import { BUTLER_FEET, ButlerPainter, clipRange, drawList } from '../public/js/butler-rig.js?v=5a3a9505';
 import { OFFER_OVERRIDES } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a23a350e';
-import { npcQuestOffers, pendingQuestOffers } from '../public/js/quest-offers.js?v=1384814e';
-import { createQuestState } from '../public/js/quests.js?v=cd07a03d';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=233fb0c6';
+import { npcQuestOffers, pendingQuestOffers } from '../public/js/quest-offers.js?v=72599eda';
+import { createQuestState } from '../public/js/quests.js?v=b2f7f20d';
 import { LONG_READ_MAX_MS, READ_MAX_MS, bubbleMs, longReadMs } from '../public/js/read-time.js?v=3151fb1a';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

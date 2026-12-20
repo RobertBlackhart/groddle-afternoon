@@ -23,8 +23,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as step from '../public/js/avatar-step.js?v=ebe6f50b';
-import { BEAM_ME_DOWN as S, beamAt, beamPhysics } from '../public/js/puzzle-scenes.js?v=5bb118a5';
+import * as step from '../public/js/avatar-step.js?v=b61c9a54';
+import { BEAM_ME_DOWN as S, beamAt, beamPhysics } from '../public/js/puzzle-scenes.js?v=b77161aa';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { NORMAL_BUFF, WALK_MAX, frameSteps, stepAvatar } = step;
@@ -87,17 +87,30 @@ describe('#987 Glitch air control', () => {
   });
 
   it('a 600 ms press follows Glitch\'s speed curve (vx_max x a percentage rising 0.22 a second)', () => {
+    const bp = beamPhysics(true);
     const r = beamFall(60, 600);
-    const vxMax = WALK_MAX * beamPhysics(true).speed * 60;
-    const want = glitchCurve(36, vxMax);
+    const vxMax = WALK_MAX * bp.speed * 60;
+    // #1641: Beam Me Down adds positive airDrag + tuned airAccel inside beams to stop runaway drift.
+    const want = glitchCurve(36, vxMax, { add: 0.22 * (bp.airAccel ?? 1), frictionAir: bp.airDrag > 0 ? bp.airDrag : -0.22 });
     for (const f of [6, 12, 18, 24, 30, 35]) {
       const got = r.trace[f];
-      assert.ok(Math.abs(got - want[f]) <= Math.max(1, want[f] * 0.02), `frame ${f + 1}: vx ${got.toFixed(1)} px/s, Glitch ${want[f].toFixed(1)}`);
+      assert.ok(Math.abs(got - want[f]) <= Math.max(1, want[f] * 0.02), `frame ${f + 1}: vx ${got.toFixed(1)} px/s, expected ${want[f].toFixed(1)}`);
     }
     assert.ok(r.trace[10] < vxMax * 0.4, 'not at full speed after 10 frames');
     assert.ok(Math.abs(r.trace[35] - vxMax) < 1e-6, 'at vx_max by 600 ms');
-    // A long press keeps its speed in the air after the key is let go (over friction_thresh).
+    // A long press keeps its speed immediately after release (over friction_thresh), then damps smoothly.
     assert.ok(r.vxAfterRelease > 80, `kept ${r.vxAfterRelease}`);
+    // Normal street air (no beam override) still matches Glitch's exact -0.22 friction_air curve.
+    const normalVxMax = WALK_MAX * 60;
+    const normalWant = glitchCurve(36, normalVxMax);
+    const normalBody = { x: 0, y: 0, vx: 0, vy: 0, onGround: false };
+    for (let f = 0; f < 36; f += 1) {
+      steer(normalBody, 1, NORMAL_BUFF, 1);
+      if ([6, 12, 18, 24, 30, 35].includes(f)) {
+        const got = normalBody.vx * 60;
+        assert.ok(Math.abs(got - normalWant[f]) <= Math.max(1, normalWant[f] * 0.02), `normal frame ${f + 1}: ${got.toFixed(1)} vs ${normalWant[f].toFixed(1)}`);
+      }
+    }
   });
 
   it('drifts the same at 60, 120 and 144 Hz (steering scales with the movement sub-step)', () => {

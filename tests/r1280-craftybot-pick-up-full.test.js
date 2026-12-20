@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 
 const { layoutPack, roomFor, PACK_COPY } = await import('../public/js/pack-slots.js?v=d2caba15');
 const { NO_BAG_CLASSES } = await import('../public/js/pack-slots-data.js?v=378c801d');
-const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=04b58b75');
+const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=32404c17');
 
 // 16 top-level slots, all bags with room.
 const fullOfBags = () => ({ bag_bigger_pink: 8, bag_bigger_blue: 7, bag_toolbox_red: 1, cherry: 5, pick: 1 });
@@ -41,13 +41,12 @@ describe('#1280 the Crafty Bot needs a top-level pack slot', () => {
     assert.equal(layoutPack({ ...inv, npc_crafty_bot: 1 }).rock.npc_crafty_bot, 1, 'added anyway, the rock holds it');
   });
 
-  it('pick up is greyed with "Your inventory is full!" when no top-level slot can take it', () => {
+  it('pick up is greyed with the main-pack-slot message when 16 bags fill the bar (#1654)', () => {
     for (const engine of [engineWith(fullOfBags()), engineWith(fullOfBags(), { query: false })]) {
       const pick = pickVerb(engine);
       assert.ok(pick, 'the bot on the floor offers pick up');
       assert.equal(pick.enabled, false);
-      assert.equal(pick.reason, PACK_COPY.pickupDisabled);
-      assert.equal(PACK_COPY.pickupDisabled, 'Your inventory is full!');
+      assert.equal(pick.reason, PACK_COPY.pickupMainPackFull("That can't go inside a bag"));
     }
   });
 
@@ -61,8 +60,8 @@ describe('#1280 the Crafty Bot needs a top-level pack slot', () => {
     const engine = engineWith(fullOfBags());
     craftybotFeature.runVerb({ classId: 'npc_crafty_bot' }, 'pickup', engine);
     assert.equal(engine.inv.npc_crafty_bot || 0, 0);
-    // R64: the pick up itself says takeable_pickup's line (76-79), as every feature's pick up does (js/pickup-room.js).
-    assert.deepEqual(engine.toasts, ['Your bag is full!']);
+    // R64 / #1654: the pick up refuses via js/pickup-room.js using packFullMessage (explaining main-pack slot when bags have room).
+    assert.deepEqual(engine.toasts, [PACK_COPY.pickupMainPackFull("That can't go inside a bag")]);
     assert.equal(pickVerb(engine)?.id, 'pickup', 'still on the floor');
   });
 });

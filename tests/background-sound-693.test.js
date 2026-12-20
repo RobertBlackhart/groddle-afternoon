@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createAudioResumer } from '../public/js/audio-resume.js?v=440d0096';
-import { createMusicVoice } from '../public/js/music-voice.js?v=6603b097';
+import { createMusicVoice } from '../public/js/music-voice.js?v=b8b3070e';
 import { BACKGROUND_SOUND_LABEL, backgroundSoundDefault, createBackgroundSound } from '../public/js/background-sound.js?v=d40d26b7';
 import { BACKGROUND_SOUND_KEY, loadBackgroundSound, saveBackgroundSound } from '../public/js/audio-pref.js?v=683f27c8';
 import { backgroundSoundToggle } from '../public/js/ui/topbar.js?v=5e7220e5';

@@ -28,7 +28,7 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
-import { leaveHandoff, leaveSpot, listenForClaims, newWriterId, newerSpot } from './save-claim.js?v=6f416e71';
+import { leaveHandoff, leaveSpot, listenForClaims, newWriterId, newerSpot } from './save-claim.js?v=079df520';
 import { CHARACTER_CHANGED_EVENT, characterHeaders, characterId, isCharacterChanged } from './character-guard.js?v=510034a7';
 import { buildRefuses, cleanBuild, pageBuild } from './save-build.js?v=588eae75';
 import { syncServerClock } from './server-clock.js?v=168162dd';
@@ -243,6 +243,7 @@ export function createSaveSync({
   onFinal = () => {},
   onReload = () => {},
   onLag = () => {},
+  onVersion = () => {},
   writeTimeoutMs = SAVE_WRITE_TIMEOUT_MS,
   slowAfterMs = SAVE_SLOW_AFTER_MS,
   stuckAfterMs = SAVE_STUCK_AFTER_MS,
@@ -420,12 +421,16 @@ export function createSaveSync({
     if (Number.isFinite(Number(srvNow)) && Number(srvNow) > 0) syncServerClock(Number(srvNow));
     if (res.ok && Number.isInteger(data?.version)) {
       // A superseded answer: a newer write of this page is in already; nothing else to do.
+      const prevVersion = current.version;
       if (!data.superseded || data.version > current.version) current.version = data.version;
       if (typeof data.updatedAt === 'string') current.confirmedAt = data.updatedAt;
       if (data.ledger?.corrected && typeof data.ledger.corrected === 'object') {
         try { onLedger(data.ledger); } catch { /* a listener's trouble is not the save's */ }
       }
       if (data.took === true && data.reload === true) reloading = true;
+      if (!reloading && current.version !== prevVersion) {
+        try { onVersion(current.version); } catch { /* a listener's trouble is not the save's */ }
+      }
       failures = 0;
       nonceRetried = false;
       lastError = null;
@@ -760,9 +765,17 @@ export function createMultiplayerSaveStore(opts = {}) {
   if (!boot || typeof boot !== 'object' || typeof boot.saveUrl !== 'string') return createRefusingMultiplayerStore();
   if (Number.isFinite(Number(boot.serverNow)) && Number(boot.serverNow) > 0) syncServerClock(Number(boot.serverNow));
   const entries = entriesOf(boot.entries);
-  // G1202: the spot this tab saved last, when the save holds an older one (js/save-claim.js newerSpot).
-  const tabSpot = newerSpot({ scope, player: boot.player?.id, location: entries.has('location') ? entries.get('location') : null });
+  const bootVersion = Number.isInteger(boot.version) && boot.version >= 0 ? boot.version : null;
+  // G1202 / #1633 (R97): the spot this tab saved last, when the save holds an older one at the
+  // same server revision (js/save-claim.js newerSpot). A newer server revision always wins.
+  const tabSpot = newerSpot({
+    scope,
+    player: boot.player?.id,
+    location: entries.has('location') ? entries.get('location') : null,
+    ...(bootVersion !== null ? { version: bootVersion } : {}),
+  });
   if (tabSpot) entries.set('location', tabSpot);
+  let spotLeft = Boolean(tabSpot);
   const writer = typeof boot.writer === 'string' && /^[A-Za-z0-9]{8,32}$/.test(boot.writer) ? boot.writer : newWriterId();
   // G737: every write names this page's build; the site keeps it with the save (SaveShape build).
   const build = cleanBuild('build' in opts ? opts.build : pageBuild(scope?.document));
@@ -803,6 +816,13 @@ export function createMultiplayerSaveStore(opts = {}) {
     onLag: (lag, detail) => announceSaveLag(scope, lag, detail),
     onLedger: (ledger) => announceLedger(scope, ledger),
     onFinal: (body) => leaveHandoff({ scope, player: boot.player?.id, body }),
+    // #1633 (R97): keep the tab spot stamped with this page's confirmed server revision so a
+    // spot moved while an earlier write was in flight is not mistaken for a pre-switch spot.
+    onVersion: (version) => {
+      if (spotLeft && entries.has('location')) {
+        leaveSpot({ scope, player: boot.player?.id, location: entries.get('location'), version });
+      }
+    },
     // G1329: the kept game plus what the site added since: load it, as "Load the other save" does.
     onReload: () => {
       if (typeof opts.reload === 'function') opts.reload();
@@ -849,8 +869,11 @@ export function createMultiplayerSaveStore(opts = {}) {
     set(name, value) {
       check(name);
       const text = String(value);
-      // G1202: every spot saved is left in the tab too, however the save fares.
-      if (name === 'location') leaveSpot({ scope, player: boot.player?.id, location: text });
+      // G1202 / #1633 (R97): every spot saved is left in the tab too, stamped with the server
+      // revision this page is on, however later writes fare (never during a takeover reload).
+      if (name === 'location' && !sync.reloading) {
+        if (leaveSpot({ scope, player: boot.player?.id, location: text, version: sync.version })) spotLeft = true;
+      }
       if (entries.get(name) === text) return;
       entries.set(name, text);
       sync.changed();

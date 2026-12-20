@@ -23,8 +23,8 @@ import {
   placeFurniture, standingSets, toggleForegroundFurniture,
 } from '../public/js/home-decor.js?v=b8540764';
 import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=c15fdb7d';
-import { NORMAL_BUFF, WALK_MAX, GROUND_SNAP, JUMP_SPEED, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=ebe6f50b';
-import { seatFor, seatVerbs } from '../public/js/sit-lie.js?v=4889da11';
+import { NORMAL_BUFF, WALK_MAX, GROUND_SNAP, JUMP_SPEED, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=b61c9a54';
+import { seatFor, seatVerbs } from '../public/js/sit-lie.js?v=81ceb525';
 import { bogAllPodBounds } from '../public/js/bog-apartment.js?v=6cf25bc1';
 
 const FLOOR = INTERIOR.floorY;

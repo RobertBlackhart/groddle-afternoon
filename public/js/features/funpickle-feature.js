@@ -34,7 +34,7 @@
  * funpicklePowers, funpickleAward, funpickleSneezes, funpickleOverlay.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=905d03d4';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=50a385ac';
 import { itemName } from '../item-names.js?v=76538c9e';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { ITEM_BASE_COSTS } from '../store-catalog.js?v=0f856000';
@@ -43,7 +43,7 @@ import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=921a2bfe';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=25650351';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=bbb3b64d';
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
-import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=f58dcf78';
+import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=c2020e96';
 import { OVERLAY_BASE, cellRect, loadOverlayManifest, overlayAlpha, overlayFrameAt, standPlacement, trackOverlay } from '../overlay-art.js?v=51da23e2';
 import {
   AWARD_ITEM,

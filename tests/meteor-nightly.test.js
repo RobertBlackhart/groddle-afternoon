@@ -22,7 +22,7 @@ import {
   nightlyMeteorAt,
 } from '../public/js/meteor-shower.js?v=c85b7a0f';
 import { meteorRun, meteorShowerFeature, resetMeteorRun, takeMeteorFrame } from '../public/js/features/meteor-shower-feature.js?v=2048f3f1';
-import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_HOUR_MS, GAME_MINUTE_MS, dametimeParts } from '../public/js/game-day.js?v=81c922ff';
+import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_HOUR_MS, GAME_MINUTE_MS, dametimeParts } from '../public/js/game-day.js?v=dde59fc6';
 import { skyLook } from '../public/js/sky-clock.js?v=f3bea57b';
 import { HAS_SERVER, serverPath, skipWithoutServer } from '../tools/repos.mjs?v=00000000';
 

@@ -41,9 +41,9 @@ import {
 } from '../public/js/machine-art.js?v=5949cdb4';
 import { MACHINE_IDS } from '../public/js/machines.js?v=a0bc2a01';
 import { MACHINE_EXTRA_WAIT_MS, machineTank, tankFuel } from '../public/js/machine-rooms.js?v=8da48e30';
-import { craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=02a7a642';
+import { craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=651dfac7';
 import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=0c5881c1';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=217da1f0';
 import { machineArtFeature } from '../public/js/features/machine-art-feature.js?v=e9e1fa9b';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -57,13 +57,26 @@ export function createMusicVoice({ url, el, node, gain, ctx, win = globalThis.wi
     /** Plays the element: only while the voice streams (never stopped, never handed over). */
     play() {
       if (voice.stopped || voice.looper) return false;
+      try { el.muted = false; } catch { /* */ }
+      const silenceIfStale = () => {
+        // #1645: if stop()/handOver()/release() ran while el.play() was in flight on Safari,
+        // re-pause and silence immediately so the stale promise never leaves two tracks playing.
+        if (voice.stopped || voice.looper) {
+          try { el.muted = true; } catch { /* */ }
+          try { el.pause(); } catch { /* */ }
+          if (gain?.gain) holdGain(gain.gain, 0, ctx);
+        }
+      };
       const started = el.play();
       // Autoplay refused before the first click or key: start on the next one.
-      started?.catch?.(() => {
+      started?.then?.(silenceIfStale, () => {
         if (voice.stopped || voice.looper) return;
         const retry = () => {
           clearRetries();
-          if (!voice.stopped && !voice.looper && el.paused) el.play()?.catch?.(() => {});
+          if (!voice.stopped && !voice.looper && el.paused) {
+            try { el.muted = false; } catch { /* */ }
+            el.play()?.then?.(silenceIfStale, () => {});
+          }
         };
         retries.push(retry);
         // A tap on an iPhone is a gesture when it ends (touchend), not when it starts.
@@ -99,8 +112,10 @@ export function createMusicVoice({ url, el, node, gain, ctx, win = globalThis.wi
       return el.currentTime || 0;
     },
     /**
-     * #1011: a track that played to its end, kept whole for a later round (js/music-next.js): the
-     * voice is done (stopped) but its element, source node and gain stay as they are, the gain at 0.
+     * #1011 / #1645: a track that played to its end, kept whole for a later round (js/music-next.js):
+     * the voice is done (stopped), pending listeners are aborted, its gain is held at 0, its source
+     * node is disconnected from the Web Audio graph, and the element is muted/paused so Safari can
+     * never resume or bleed it while pooled (streetMusicVoice reconnects node->gain on reuse).
      * Null for a voice already stopped or handed over (a short loop, never kept).
      */
     release() {
@@ -112,7 +127,12 @@ export function createMusicVoice({ url, el, node, gain, ctx, win = globalThis.wi
         stopTimer = null;
       }
       clearRetries();
+      try { el?._trackListeners?.abort?.(); } catch { /* */ }
+      try { el?._loopListener?.abort?.(); } catch { /* */ }
       if (gain?.gain) holdGain(gain.gain, 0, ctx);
+      try { node?.disconnect?.(); } catch { /* already */ }
+      try { el.muted = true; } catch { /* */ }
+      try { el.loop = false; } catch { /* */ }
       try { el.pause(); } catch { /* */ }
       try { voice.onTeardown?.(); } catch { /* */ }
       return { url, el, node, gain };
@@ -130,7 +150,11 @@ export function createMusicVoice({ url, el, node, gain, ctx, win = globalThis.wi
     },
   };
   function silence() {
+    try { el?._trackListeners?.abort?.(); } catch { /* */ }
+    try { el?._loopListener?.abort?.(); } catch { /* */ }
     try { node?.disconnect(); } catch { /* already */ }
+    try { el.muted = true; } catch { /* */ }
+    try { el.loop = false; } catch { /* */ }
     try { el.pause(); } catch { /* */ }
     el.removeAttribute?.('src');
     try { el.load?.(); } catch { /* */ }

@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createMusicNext, musicNextDue, nextTrackUrl, MUSIC_NEXT_LEAD_SEC } from '../public/js/music-next.js?v=5281ff08';
-import { createMusicVoice } from '../public/js/music-voice.js?v=6603b097';
+import { createMusicVoice } from '../public/js/music-voice.js?v=b8b3070e';
 
 const root = join(import.meta.dirname, '..');
 const LOAD_SEC = 3; // a phone's network for a library track's first seconds
@@ -122,7 +122,7 @@ describe('#1011: the next street track is ready when the one before ends', () =>
 });
 
 describe('#1011: a played element is kept whole (js/music-voice.js release)', () => {
-  it('stopped, paused, its src and connections kept, the gain at 0', () => {
+  it('stopped, paused, its src kept while its source node is disconnected and gain held at 0 (#1645)', () => {
     const log = [];
     const el = { src: 'a.mp3', pause() { log.push('pause'); }, removeAttribute() { log.push('src-dropped'); }, play() { return Promise.resolve(); } };
     const gain = { gain: { cancelScheduledValues() { log.push('cancel'); }, setValueAtTime(v) { log.push(`gain=${v}`); } }, disconnect() { log.push('gain.disconnect'); } };
@@ -131,8 +131,9 @@ describe('#1011: a played element is kept whole (js/music-voice.js release)', ()
     const item = voice.release();
     assert.deepEqual(item, { url: 'a.mp3', el, node, gain });
     assert.equal(voice.stopped, true);
-    assert.deepEqual(log, ['cancel', 'gain=0', 'pause']);
+    assert.deepEqual(log, ['cancel', 'gain=0', 'node.disconnect', 'pause']);
     assert.equal(el.src, 'a.mp3');
+    assert.equal(el.muted, true);
     assert.equal(voice.release(), null, 'once');
   });
 });

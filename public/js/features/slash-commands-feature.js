@@ -76,22 +76,22 @@
  *     slashLine (the last line shown).
  */
 
-import { BUTLER_STRINGS } from '../butler.js?v=486956c4';
-import { butlerApi } from './butler-feature.js?v=2f161eb8';
-import { hellFeature } from './hell-feature.js?v=fdff7d58';
-import { locationEventsApi } from './location-events-feature.js?v=ca35b300';
-import { towerApi } from './home-tower-feature.js?v=1acc686e';
+import { BUTLER_STRINGS } from '../butler.js?v=47f6d6f0';
+import { butlerApi } from './butler-feature.js?v=0aeae15c';
+import { hellFeature } from './hell-feature.js?v=e6979e59';
+import { locationEventsApi } from './location-events-feature.js?v=587dd9af';
+import { towerApi } from './home-tower-feature.js?v=54ca4c99';
 import { platformYAt, platformsScreen } from '../street-model.js?v=ddb8ecaf';
 import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=b111bacb';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
-import { codeAllowed } from '../code-mode.js?v=ce083bf2';
+import { codeAllowed } from '../code-mode.js?v=b40dc2ca';
 import { minnUrls } from '../minn-account.js?v=a3a00ab2';
-import { readVisitScene } from '../neighbours-mp.js?v=b1837edd';
-import { saveStore } from '../save-store.js?v=32f85720';
+import { readVisitScene } from '../neighbours-mp.js?v=8294d9d6';
+import { saveStore } from '../save-store.js?v=3a87cb88';
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=fe9bdb0b';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=7037ec93';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=5fc95483';
 import { createReportsApi } from '../reports.js?v=d8032b22';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';

@@ -37,7 +37,7 @@ import {
   treeNotices,
   treeScale,
   treeStage,
-} from '../public/js/glitchmas-tree.js?v=39a7d686';
+} from '../public/js/glitchmas-tree.js?v=4f3c9e7d';
 import {
   contributeItems,
   jobStatus,
@@ -46,7 +46,7 @@ import {
   phaseRequirements,
   settlePhase,
 } from '../public/js/street-jobs.js?v=3090cdcf';
-import { GAME_HOUR_MS } from '../public/js/game-day.js?v=81c922ff';
+import { GAME_HOUR_MS } from '../public/js/game-day.js?v=dde59fc6';
 
 /** A wall time in Pacific (Ur's calendar, America/Los_Angeles; December and January are PST, UTC-8). */
 const pst = (y, m, d, h = 0, min = 0) => Date.UTC(y, m - 1, d, h + 8, min);
@@ -274,8 +274,8 @@ describe('the lights and the notices', () => {
 
 describe('#1405 finished Glitchmas Tree hides project sign and Help with verb', () => {
   it('hides boardSprite/labelBox, unregisters board, falls back hooks.target to look, and removes Help with at stage >= 3 (and restores on QA reset < 3)', async () => {
-    const { projectApi } = await import('../public/js/features/street-jobs-feature.js?v=4a9e3248');
-    const { glitchmasTreeFeature } = await import('../public/js/features/glitchmas-tree-feature.js?v=8166c498');
+    const { projectApi } = await import('../public/js/features/street-jobs-feature.js?v=5c1af703');
+    const { glitchmasTreeFeature } = await import('../public/js/features/glitchmas-tree-feature.js?v=03902891');
     const saved = {};
     for (const k of ['catalog', 'register', 'unregister', 'status', 'percent', 'row', 'open', 'ready']) saved[k] = projectApi[k];
     const savedDoc = globalThis.document;

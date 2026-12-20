@@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 
-import { avatarGround } from '../public/js/avatar-step.js?v=ebe6f50b';
+import { avatarGround } from '../public/js/avatar-step.js?v=b61c9a54';
 import { isStandable, platformYAt } from '../public/js/street-model.js?v=ddb8ecaf';
 import { HALL, fillHallText } from '../public/js/bureaucratic-hall.js?v=db20729e';
 import { ALLEY } from '../public/js/quest-rooms/back-alley-set.js?v=c5b00ea6';

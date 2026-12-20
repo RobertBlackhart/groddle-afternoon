@@ -9,11 +9,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { SLOPE_STICK, holdCloseToFloor, stickToSlope } from '../public/js/slope-walk.js?v=719a3200';
+import { SLOPE_STICK, holdCloseToFloor, stickToSlope } from '../public/js/slope-walk.js?v=d98764cc';
 import { isStandable, platformYAt, platformsScreen, resolveGround } from '../public/js/street-model.js?v=ddb8ecaf';
-import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=ebe6f50b';
+import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=b61c9a54';
 import { convertLocationXml } from '../public/js/location-xml.js?v=32377f99';
-import { avatarAnimState } from '../public/js/avatar-anims.js?v=ac225e19';
+import { avatarAnimState } from '../public/js/avatar-anims.js?v=88190182';
 import { landingY } from '../public/js/walk-surface.js?v=bbb3b64d';
 
 const root = join(import.meta.dirname, '..');

@@ -20,7 +20,7 @@ import {
   recipeBlockedLine,
   recipeToolChosen,
   setRecipeCatalog,
-} from '../public/js/making.js?v=02a7a642';
+} from '../public/js/making.js?v=651dfac7';
 import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=bf96d2f1';
 
 const root = join(import.meta.dirname, '..');

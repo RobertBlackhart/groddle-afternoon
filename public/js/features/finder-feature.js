@@ -26,7 +26,7 @@ import {
   rankFinderStreets,
   recordFinderHarvest,
   searchFinder,
-} from '../finder.js?v=8fd537ff';
+} from '../finder.js?v=b350cb22';
 
 let catalog = null;
 let catalogPromise = null;

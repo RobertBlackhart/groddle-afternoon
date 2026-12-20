@@ -62,8 +62,15 @@ export function takeHandoff({ scope = globalThis, player } = {}) {
  * nothing, so the next page read the spot of the last write that landed, which could be minutes or
  * hours old. Glitch kept the player's location on the server as they moved, so a reload came back
  * where they stood. So every spot the page saves is also left in the tab (leaveSpot), and the next
- * page of this tab takes it over the save's when it is newer (newerSpot): another window or device
- * that played since saved a newer spot, and that one wins.
+ * page of this tab takes it over the save's when it is newer (newerSpot).
+ *
+ * #1633/#1635 (R97): device-clock savedAt alone cannot tell whether another device saved since —
+ * a stale tab on a second device (or a device with a fast clock) can leave a spot with a newer
+ * Date.now() after another device already wrote a newer server revision. So each tab spot also
+ * records the server save revision (`version`) the tab was on; whenever the server save loaded at
+ * boot has a strictly greater revision, the server's location always wins and the stale tab spot
+ * is cleared. At the same revision (this tab's own unload before its spot reached the server),
+ * G1202 still applies.
  */
 export const SPOT_KEY = 'groddle-tab-spot';
 
@@ -77,19 +84,29 @@ export function spotSavedAt(location) {
   }
 }
 
-/** Leaves the location entry just saved for the next page of this tab. */
-export function leaveSpot({ scope = globalThis, player, location }) {
+/** A non-negative integer save revision (server `version`), or null when absent/invalid. */
+function spotVersion(version, rev) {
+  const v = version !== undefined ? version : rev;
+  return Number.isInteger(v) && v >= 0 ? v : null;
+}
+
+/** Leaves the location entry just saved (and the save revision this tab is on) for the next page of this tab. */
+export function leaveSpot({ scope = globalThis, player, location, version, rev }) {
   if (player == null || typeof location !== 'string' || !spotSavedAt(location)) return false;
+  const v = spotVersion(version, rev);
   try {
-    scope.sessionStorage.setItem(SPOT_KEY, JSON.stringify({ player, location }));
+    scope.sessionStorage.setItem(SPOT_KEY, JSON.stringify({ player, location, ...(v !== null ? { version: v } : {}) }));
     return true;
   } catch {
     return false;
   }
 }
 
-/** The location this tab saved last for this player, when it is newer than `location` (the save's); else null. */
-export function newerSpot({ scope = globalThis, player, location = null } = {}) {
+/**
+ * The location this tab saved last for this player, when it is newer than `location` (the save's)
+ * and the server save has not advanced past the tab spot's revision; else null.
+ */
+export function newerSpot({ scope = globalThis, player, location = null, version, rev } = {}) {
   let raw = null;
   try {
     raw = scope.sessionStorage.getItem(SPOT_KEY);
@@ -99,6 +116,12 @@ export function newerSpot({ scope = globalThis, player, location = null } = {}) 
   try {
     const left = JSON.parse(raw || 'null');
     if (!left || player == null || String(left.player) !== String(player) || typeof left.location !== 'string') return null;
+    const leftVersion = spotVersion(left.version, left.rev);
+    const saveVersion = spotVersion(version, rev);
+    if (leftVersion !== null && saveVersion !== null && saveVersion > leftVersion) {
+      try { scope.sessionStorage.removeItem(SPOT_KEY); } catch { /* ignore */ }
+      return null;
+    }
     const at = spotSavedAt(left.location);
     return at && at > spotSavedAt(location) ? left.location : null;
   } catch {

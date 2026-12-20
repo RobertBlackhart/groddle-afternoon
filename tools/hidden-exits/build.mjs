@@ -22,7 +22,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isBuriedSignpost, isStandable, platformsScreen, signpostNear, streetWidth } from '../../public/js/street-model.js?v=ddb8ecaf';
 import { walkUpSignpostStreet } from '../../public/js/ladder-top-signposts.js?v=97916ab9';
-import { STREET_END_FEET } from '../../public/js/avatar-step.js?v=ebe6f50b';
+import { STREET_END_FEET } from '../../public/js/avatar-step.js?v=b61c9a54';
 
 const root = join(import.meta.dirname, '..', '..');
 const xmlRoot = join(root, '..', 'streets', 'mnt', 'stos', 'location_data');

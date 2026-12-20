@@ -46,10 +46,10 @@ globalThis.document = { createElement: () => stub() };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
-const scenes = await import('../public/js/puzzle-scenes.js?v=5bb118a5');
+const scenes = await import('../public/js/puzzle-scenes.js?v=b77161aa');
 const { BEAM_ME_DOWN, beamAt, beamQuoins } = scenes;
-const { puzzleScenesFeature } = await import('../public/js/features/puzzle-scenes-feature.js?v=1de38163');
-const { getVerbsFor } = await import('../public/content.js?v=76b3e843');
+const { puzzleScenesFeature } = await import('../public/js/features/puzzle-scenes-feature.js?v=2f321cb8');
+const { getVerbsFor } = await import('../public/content.js?v=191225d1');
 const { GLITCH_ONE_CLICK_DOORS, oneClickChoice } = await import('../public/js/world-context-menu.js?v=6a9160cd');
 
 function makeEngine() {

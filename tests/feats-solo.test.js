@@ -41,12 +41,12 @@ import {
   reopenDueFeats,
   reopenText,
   reopensAt,
-} from '../public/js/solo-feats.js?v=bc17f336';
-import { DAY_NAMES, GAME_DAY_MS } from '../public/js/game-day.js?v=81c922ff';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=755f9332';
-import { FEATURES } from '../public/js/features/index.js?v=a6f96247';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=f582e549';
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=b1c538a9';
+} from '../public/js/solo-feats.js?v=58091772';
+import { DAY_NAMES, GAME_DAY_MS } from '../public/js/game-day.js?v=dde59fc6';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=91839f49';
+import { FEATURES } from '../public/js/features/index.js?v=0ac66482';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=a41050e6';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=61acba59';
 
 const ROOT = join(import.meta.dirname, '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');

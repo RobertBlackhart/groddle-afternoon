@@ -60,12 +60,12 @@
 
 import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=5c0cf06e';
 import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=46492a8c';
-import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=ac225e19';
-import { redrawFrame } from '../avatar-pack.js?v=c6c364de';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=7b3854f4';
+import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=88190182';
+import { redrawFrame } from '../avatar-pack.js?v=71c595b7';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
 import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBooted } from '../admin-console-mp.js?v=3d00e239';
-import { savedThrough, saveStore } from '../save-store.js?v=32f85720';
+import { savedThrough, saveStore } from '../save-store.js?v=3a87cb88';
 import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=2b1db9f5';
@@ -81,7 +81,7 @@ import { NAMEPLATE_STYLE } from '../world-text.js?v=965e337a';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
-import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=e921e624';
+import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=6b5266f2';
 import { remotePatchHoodie } from '../patch-hoodie.js?v=e7d132ae';
 
 /** The street the server knows you on (js/shared-street.js, R31); kept here for its callers. */

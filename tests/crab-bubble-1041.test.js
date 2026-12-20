@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
-import { inCrabTalkReach, inCrabHitBox, CRAB_HITBOX } from '../public/js/crabs.js?v=343aba7c';
+import { inCrabTalkReach, inCrabHitBox, CRAB_HITBOX } from '../public/js/crabs.js?v=26e2676c';
 import { isZoneDialog } from '../public/js/notify-view.js?v=f6cd2929';
 import { readFileSync } from 'node:fs';
 

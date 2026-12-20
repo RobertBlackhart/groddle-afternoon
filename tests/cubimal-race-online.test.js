@@ -17,7 +17,7 @@ import { addItem, countItem, createInventory } from '../public/js/inventory.js?v
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
 import { cubimalRaceServerData, ensureCubimalItems } from '../public/js/cubimals.js?v=1c3846dd';
 import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=5ceeae5b';
-import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=3093439c';
+import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=e2848935';
 
 const { cubimalRaceFeature: boRaceFeature } = await import('../public/js/features/cubimal-race-feature.js?fresh=cubimal-race-bo');
 

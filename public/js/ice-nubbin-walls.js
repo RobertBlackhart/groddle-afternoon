@@ -34,7 +34,7 @@
  */
 import { isStandable, platformsScreen, worldToScreen } from './street-model.js?v=ddb8ecaf';
 import { AVATAR_HIT_BOX } from './reach.js?v=1cb48301';
-import { jumpApex } from './avatar-step.js?v=ebe6f50b';
+import { jumpApex } from './avatar-step.js?v=b61c9a54';
 import { decoCovers } from './barnacle-walls.js?v=53b692e7';
 
 /** The icy wall art the measured nubbins sit on (sprite stems), tier 1. */

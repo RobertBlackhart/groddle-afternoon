@@ -17,7 +17,7 @@ import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { withBetterLearning } from './better-learning.js?v=044ff9ff';
 import { withNudgery } from './nudgery.js?v=721329e6';
 import { withOursQuests } from './vine-radio.js?v=73986513';
-import { withReplayQuest } from './newxp-replay.js?v=2eadcbe6';
+import { withReplayQuest } from './newxp-replay.js?v=792abcd0';
 import { withRefrigeratorQuest } from './refrigerator.js?v=ded2cfc6';
 // Ours (Austin 2026-12-19, Explainer dec-19-crafty-bot-polish call 3): the Crafty Bot's two quests.
 import { withCraftyBotQuests } from './crafty-bot-quests.js?v=a19b0212';
@@ -26,7 +26,7 @@ import { withCraftyBotQuests } from './crafty-bot-quests.js?v=a19b0212';
 import { withMakeItYoursQuest } from './make-it-yours-quest.js?v=1f8151d1';
 import { withHallTourQuest } from './hall-tour-quest.js?v=fadfafae';
 // Ours (Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 1): the Magic Rock's Finding Your Way.
-import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=22fa714d';
+import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=abf29bfc';
 
 const CACHE = {
   quests: null,

@@ -58,7 +58,7 @@
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { frameTexture, textureFromUrl } from '../textures.js?v=25650351';
 import { PINTURA_PROSA_FILES } from './pintura-prosa-art.js?v=b66e584b';
-import { butlerApi } from '../features/butler-feature.js?v=2f161eb8';
+import { butlerApi } from '../features/butler-feature.js?v=0aeae15c';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c1071faf';
 
 // source: questInstanceLocation(..., 5*60) -> instances_schedule_exit_prompt (a prompt, not a clock).
@@ -77,6 +77,7 @@ export const INTRO_LINES = Object.freeze([
   'In this case, only the observant may enter.',
 ]);
 export const WRONG_LINE = 'The door stays shut. Only the observant may enter.';
+export const DOOR_LOCKED_LINE = 'Open the clubhouse door first.';
 export const PART_1 = 'join_club';
 export const REMINISCE = 'join_club_reminisce';
 const ART = 'assets/sprites/quest-rooms/clubhouse/';
@@ -183,15 +184,40 @@ export const CLUBHOUSE = Object.freeze({
   roofUp: 236,
 });
 
+/**
+ * #1644: underside ceiling under the clubhouse interior (from the shut door column to the right
+ * edge of the room, flush with the bottom of drawDeck's 16 px slab) so a triple jump from FLOOR
+ * cannot pass up through deck_club or around its right end into the closed clubhouse. Solid from
+ * below only (`pcPerm: 1`), leaving deck_club above it and ladder l3 on the outer porch untouched.
+ */
+export const CLUB_UNDERSIDE_Y = DECKS.club.y + 16;
+/**
+ * #1644: vertical door barrier bottom (120 px under the club deck, 50 px over a walking head on
+ * FLOOR at y = 1400) so neither a porch jump nor a mid-air arc from below the porch can cross
+ * CLUBHOUSE.door.x1 before the puzzle is solved. Opened (`pc_perm: 0`) by setDoor(ctx, true).
+ */
+export const CLUB_DOOR_BARRIER_BOT = DECKS.club.y + 120;
+
 export function clubPlatforms(kit) {
   const out = [kit.plat(0, FLOOR, CLUB_W, FLOOR, 'invisible', { id: 'club_floor' })];
   for (const [id, d] of Object.entries(DECKS)) out.push(kit.plat(d.x1, d.y, d.x2, d.y, 'wood', { id: `deck_${id}` }));
   for (const b of BRIDGES) out.push(kit.plat(b.from[0], b.from[1], b.to[0], b.to[1], 'invisible', { id: b.id }));
+  out.push(kit.plat(CLUBHOUSE.door.x1, CLUB_UNDERSIDE_Y, CLUB_W, CLUB_UNDERSIDE_Y, 'invisible', { id: 'club_underside', pcPerm: 1, pc_perm: 1 }));
   return out;
 }
 
 export function clubWalls(kit) {
   return LADDERS.map((l) => ({ ...kit.ladder(l.x, l.yTop - 6, l.yBot), id: l.id }));
+}
+
+export function clubBarriers(open = false) {
+  return [{
+    id: 'club_door_wall',
+    x: CLUBHOUSE.door.x1,
+    y: 0,
+    h: CLUB_DOOR_BARRIER_BOT,
+    pc_perm: open ? 0 : null,
+  }];
 }
 
 /** Where things the player must see or click sit, in px above their floor. */
@@ -656,6 +682,8 @@ function buildClub(ctx) {
   // ENTER plaque.
   world.addChild(kit.label(PIXI, 'ENTER', CLUBHOUSE.enterX, cy - 128, { size: 15, fill: 0xf1e2c4, stroke: { color: 0x4a321c, width: 5 } }));
 
+  const barriers = clubBarriers(Boolean(ctx.data?.solved));
+  if (ctx.data) ctx.data.barriers = barriers;
   return {
     label: 'The Society of Keen-Eyed Noticers',
     width: CLUB_W,
@@ -663,6 +691,7 @@ function buildClub(ctx) {
     background: root,
     platforms: clubPlatforms(kit),
     walls: clubWalls(kit),
+    barriers,
     spawn: { ...SPAWN },
   };
 }
@@ -994,6 +1023,10 @@ export function shutDoorColumn(y) {
 }
 
 function setDoor(ctx, open) {
+  for (const list of [ctx.engine?.street?.barriers, ctx.data?.barriers]) {
+    if (!Array.isArray(list)) continue;
+    for (const b of list) if (b?.id === 'club_door_wall') b.pc_perm = open ? 0 : null;
+  }
   const door = ctx.data.door;
   if (!door || door.destroyed) return;
   door.scale.x = open ? 0.28 : 1;
@@ -1053,7 +1086,7 @@ function solvePuzzle(ctx) {
 }
 
 async function jumpIn(ctx) {
-  if (ctx.data.jumping) return;
+  if (!ctx.data.solved || ctx.data.jumping) return;
   ctx.data.jumping = true;
   ctx.sound('TELEPORT_AWAY', { volume: 0.5 });
   await ctx.gotoStage('pintura');
@@ -1106,6 +1139,10 @@ function enterProsa(ctx) {
 
 async function exitPainting(ctx) {
   if (ctx.data.phase === 'done') return;
+  if (!ctx.data.solved) {
+    ctx.toast(DOOR_LOCKED_LINE, 1800);
+    return;
+  }
   if (!ctx.near(SIGNPOST.x, SIGNPOST.y, SIGNPOST_REACH)) {
     ctx.toast('Walk up to the signpost first.', 1800);
     return;
@@ -1154,6 +1191,26 @@ function takeRoomQuoins(ctx) {
 
 /** The Butler's turn-in while its award is up (one at a time). */
 let butlerTurnIn = null;
+
+/**
+ * #1644: recover saves stuck after bypassing the shut clubhouse door before this fix (triple-jumping
+ * through deck_club into the painting and exiting Pintura Prosa via its signpost without setting
+ * `solved_puzzle`). A player can only hold `instance_exit_via_signpost` on these quests if they
+ * already traversed the clubhouse painting and exited Pintura Prosa, so crediting `solved_puzzle`
+ * unsticks both `join_club` and `join_club_reminisce`.
+ */
+export function recoverClubhouseSave(w) {
+  let recovered = false;
+  for (const id of [PART_1, REMINISCE]) {
+    if (!w.questActive(id)) continue;
+    if (w.questProgress(id, 'instance_exit_via_signpost') && !w.questProgress(id, 'solved_puzzle')) {
+      w.progressQuest(id, 'solved_puzzle');
+      recovered = true;
+    }
+  }
+  if (recovered) w.save?.();
+  return recovered;
+}
 
 export const room = {
   id: 'clubhouse',
@@ -1233,6 +1290,9 @@ export const room = {
       return [{ id: 'press', label: 'Press', enabled: true, durationMs: 0, tooltip: enter ? 'Ask to be let in' : 'Change the picture' }];
     }
     if (target === ctx.data.picture) {
+      if (!ctx.data.solved) {
+        return [{ id: 'jump_in', label: 'Jump in', enabled: false, durationMs: 0, tooltip: 'Looks inviting', reason: DOOR_LOCKED_LINE }];
+      }
       const close = ctx.near(CLUBHOUSE.fireplaceX, DECKS.club.y, PICTURE_REACH);
       return [{ id: 'jump_in', label: 'Jump in', enabled: close, durationMs: 0, tooltip: 'Looks inviting', reason: close ? '' : 'Try getting closer.' }];
     }
@@ -1246,7 +1306,8 @@ export const room = {
       return true;
     }
     if (target === ctx.data.picture && verbId === 'jump_in') {
-      if (ctx.near(CLUBHOUSE.fireplaceX, DECKS.club.y, PICTURE_REACH)) jumpIn(ctx);
+      if (!ctx.data.solved) ctx.toast(DOOR_LOCKED_LINE, 1800);
+      else if (ctx.near(CLUBHOUSE.fireplaceX, DECKS.club.y, PICTURE_REACH)) jumpIn(ctx);
       else ctx.toast('Try getting closer.', 1600);
       return true;
     }
@@ -1277,14 +1338,32 @@ export const room = {
   world: {
     /** bag_butler.js doQuests: back from the painting, the Butler hears about it when you come near. */
     onTick(w) {
-      if (butlerTurnIn || !w.questActive(PART_1)) return;
-      if (!w.questProgress(PART_1, 'instance_exit_via_signpost') || w.questProgress(PART_1, 'talk_to_butler')) return;
+      recoverClubhouseSave(w);
+      if (butlerTurnIn) return;
+      if (w.questActive(REMINISCE)
+        && w.questProgress(REMINISCE, 'solved_puzzle')
+        && w.questProgress(REMINISCE, 'instance_exit_via_signpost')
+        && !w.engine?.busy?.({ ignoreHome: true })) {
+        butlerTurnIn = Promise.resolve(w.turnInQuest(REMINISCE))
+          .finally(() => { butlerTurnIn = null; });
+        return;
+      }
+      if (!w.questActive(PART_1)) return;
+      if (!w.questProgress(PART_1, 'instance_exit_via_signpost')) return;
+      if (w.questProgress(PART_1, 'talk_to_butler')) {
+        if (w.questProgress(PART_1, 'solved_puzzle') && !w.engine?.busy?.({ ignoreHome: true })) {
+          const heard = butlerApi.owned() && butlerApi.questReady(w.engine) ? butlerApi.hearQuest(w.engine, PART_1) : null;
+          butlerTurnIn = Promise.resolve(w.turnInQuest(PART_1, heard ? { payload: { iconUrl: heard.portrait } } : {}))
+            .finally(() => { butlerTurnIn = null; });
+        }
+        return;
+      }
       const owned = butlerApi.owned();
-      if (owned && !butlerApi.questReady(w.engine)) return;
+      if (owned ? !butlerApi.questReady(w.engine) : w.engine?.busy?.({ ignoreHome: true })) return;
       const heard = owned ? butlerApi.hearQuest(w.engine, PART_1) : null;
       w.progressQuest(PART_1, 'talk_to_butler');
-      w.engine.setData('clubButler', heard ? 'heard' : 'no-butler');
-      butlerTurnIn = w.turnInQuest(PART_1, heard ? { payload: { iconUrl: heard.portrait } } : {})
+      w.engine?.setData?.('clubButler', heard ? 'heard' : 'no-butler');
+      butlerTurnIn = Promise.resolve(w.turnInQuest(PART_1, heard ? { payload: { iconUrl: heard.portrait } } : {}))
         .finally(() => { butlerTurnIn = null; });
     },
   },

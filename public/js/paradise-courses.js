@@ -798,14 +798,14 @@ function stepOnce(course, body, input, h, events) {
   // Horizontal.
   if (movement === 'glide' && !body.onGround) {
     const target = right ? p.fastVx : left ? p.slowVx : p.windVx;
-    body.vx += (target - body.vx) * Math.min(1, p.windResponse * h);
+    body.vx += (target - body.vx) * (1 - Math.pow(1 - Math.min(1, p.windResponse), h));
   } else {
     // (Gliders standing on a cloud are sheltered from the wind.)
     const accel = body.onGround ? p.groundAccel : p.airAccel;
     if (dir) body.vx = clampNumber(body.vx + dir * accel * h, -p.maxVx, p.maxVx);
     else if (body.onGround) body.vx *= Math.pow(p.coast, h);
     else body.vx *= Math.pow(movement === 'platform' ? 0.995 : 0.96, h);
-    if (Math.abs(body.vx) < 0.03) body.vx = 0;
+    if (!dir && Math.abs(body.vx) < 0.03) body.vx = 0;
   }
 
   // Vertical.
@@ -844,7 +844,7 @@ function stepOnce(course, body, input, h, events) {
     }
     const cap = rising ? p.floatVy : input.down ? p.diveVy : p.terminalVy;
     if (body.vy < cap) body.vy = Math.min(cap, body.vy + p.gravity * h);
-    else body.vy += (cap - body.vy) * Math.min(1, 0.14 * h);
+    else body.vy += (cap - body.vy) * (1 - Math.pow(1 - 0.14, h));
   } else if (movement === 'updraft') {
     if (input.jumpPressed && body.onGround) {
       body.vy = p.liftOffVy;
@@ -853,7 +853,7 @@ function stepOnce(course, body, input, h, events) {
     }
     if (!body.onGround) {
       const target = rising ? -p.boostRise : input.down ? p.sink : -p.rise;
-      body.vy += (target - body.vy) * Math.min(1, p.response * h);
+      body.vy += (target - body.vy) * (1 - Math.pow(1 - Math.min(1, p.response), h));
     }
   }
 

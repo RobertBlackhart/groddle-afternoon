@@ -97,7 +97,7 @@
  * Each row's place names its room ("mr:meadow", "mr:besara", "mr:forest").
  */
 
-import { packPickupRow } from './pickup-room.js?v=905d03d4';
+import { packPickupRow } from './pickup-room.js?v=50a385ac';
 import { itemName as nameOfItem } from './item-names.js?v=76538c9e';
 import {
   COLLECT_TOOLTIPS,

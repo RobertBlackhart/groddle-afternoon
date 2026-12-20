@@ -44,6 +44,7 @@ const ADA = 7;
 const BO = 9;
 const CY = 11;
 const DI = 13;
+const ED = 15;
 
 function connect(string $host, string $user, string $pass, ?string $db = null): mysqli
 {
@@ -69,15 +70,17 @@ try {
     $site = new Site($db);
     $site->setOption('home', 'https://groddle.test');
     $stamp = gmdate('Y-m-d H:i:s');
-    // Ada: a Pick at 3 points and a new one, a Hoe at 7 (an older save's one value). Cy: a Bigger Bag
-    // with two Picks (4 and 90 points left) and cherries. Bo and Di hold nothing.
+    // Ada: a single Pick at 3 points and a Hoe at 7 (an older save's one value). Cy: a Bigger Bag with
+    // two Picks (4 and 90 points left) and cherries. Ed: a broken Hoe (0) alongside a freshly repaired
+    // Hoe (50) and a broken Pick (0) alongside a new Pick (100) (W3 regression check). Bo and Di hold nothing.
     $saves = [
-        ADA => ['inventory' => ['pick' => 2, 'hoe' => 1], 'systems' => ['tools' => ['condition' => ['pick' => ['copies' => [3, null], 'uses' => 0, 'repairs' => 0], 'hoe' => ['remaining' => 7, 'broken' => false]]]]],
+        ADA => ['inventory' => ['pick' => 1, 'hoe' => 1], 'systems' => ['tools' => ['condition' => ['pick' => ['copies' => [3], 'uses' => 0, 'repairs' => 0], 'hoe' => ['remaining' => 7, 'broken' => false]]]]],
         BO => ['inventory' => ['cherry' => 1]],
         CY => ['inventory' => ['bag_bigger_green' => 1, 'pick' => 2, 'cherry' => 5], 'systems' => ['tools' => ['condition' => ['pick' => ['copies' => [4, 90], 'uses' => 0, 'repairs' => 0]]]]],
         DI => ['inventory' => ['cherry' => 1]],
+        ED => ['inventory' => ['hoe' => 2, 'pick' => 2], 'systems' => ['tools' => ['condition' => ['hoe' => ['copies' => [0, 50], 'uses' => 0, 'repairs' => 1], 'pick' => ['copies' => [0, 100], 'uses' => 0, 'repairs' => 0]]]]],
     ];
-    foreach ([ADA => 'Ada', BO => 'Bo', CY => 'Cy', DI => 'Di'] as $id => $n) {
+    foreach ([ADA => 'Ada', BO => 'Bo', CY => 'Cy', DI => 'Di', ED => 'Ed'] as $id => $n) {
         $db->execute('INSERT INTO ' . $db->table('users') . ' (ID, user_login, display_name, user_registered) VALUES (?, ?, ?, ?)', [$id, "player-{$id}", $n, $stamp]);
         $db->execute('INSERT INTO ' . $db->table('groddle_players') . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [$id, $n, strtolower($n), $stamp]);
         $state = $saves[$id] + ['player' => ['currants' => 100, 'level' => 10]];
@@ -130,6 +133,17 @@ try {
         ['c' => 'bag_bigger_green', 'n' => 1], ['c' => 'pick', 'n' => 1, 'r' => 100], ['c' => 'cherry', 'n' => 5], ['c' => 'pick', 'n' => 1],
     ], 'currants' => 0]]);
     $out['bagRow'] = $stored($op);
+
+    // —— W3: freshly repaired Hoe (50) given while carrying a broken Hoe (0) ——
+    $op = 'gift-' . bin2hex(random_bytes(8));
+    $out['repaired'] = $give(['op' => $op, 'from' => ED, 'to' => BO, 'gave' => ['items' => [['c' => 'hoe', 'n' => 1, 'r' => 50]], 'currants' => 0], 'box' => false]);
+    $out['repairedRow'] = $stored($op);
+    $out['repairedApplied'] = $applied(BO, $op, ['hoe' => 1]);
+
+    // —— Honest give of broken Pick (0) while also carrying a new Pick (100) ——
+    $op = 'gift-' . bin2hex(random_bytes(8));
+    $out['wornHonest'] = $give(['op' => $op, 'from' => ED, 'to' => ADA, 'gave' => ['items' => [['c' => 'pick', 'n' => 1, 'r' => 0]], 'currants' => 0], 'box' => false]);
+    $out['wornHonestRow'] = $stored($op);
 } catch (Throwable $e) {
     $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();
 } finally {

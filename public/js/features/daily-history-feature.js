@@ -31,7 +31,7 @@ import {
   resetDailyHistory,
   sampleDelta,
 } from '../daily-history.js?v=cee053ed';
-import { getGameDayKey, getLastNewDayKey } from '../game-day.js?v=81c922ff';
+import { getGameDayKey, getLastNewDayKey } from '../game-day.js?v=dde59fc6';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 
 export const DAILY_HISTORY_FEATURE_ID = 'daily-history';

@@ -17,7 +17,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 
-import { SPICE_RESPAWN_MS, SPICE_STACKS } from '../public/js/spice-stacks.js?v=b02035d1';
+import { SPICE_RESPAWN_MS, SPICE_STACKS } from '../public/js/spice-stacks.js?v=a7b656d1';
 
 const outPath = serverPath('data', 'spice-stacks.json');
 

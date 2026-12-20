@@ -16,9 +16,9 @@ import { HIRES_DECOS } from '../public/js/deco-hires-list.js?v=97f5a0ae';
 import { NEW_DECOS_HIRES } from '../public/js/deco-new-list.js?v=1647d194';
 import { FAR_SHARP_BUDGET_BYTES, FAR_SLACKS, SHARP_SLACK, SVG_MAX_PIXELS, SVG_MAX_SIDE, admitSharp, isSharpDeco, sharpDeco } from '../public/js/deco-hires.js?v=557e507f';
 import { resolutionOfUrl } from '../public/js/textures.js?v=25650351';
-import { landscapeArt } from '../public/js/features/homes-feature.js?v=a1d63a61';
-import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=c103372c';
-import { layoutArtPath } from '../public/js/home-layout.js?v=9f913253';
+import { landscapeArt } from '../public/js/features/homes-feature.js?v=6e64e963';
+import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=7a8a172f';
+import { layoutArtPath } from '../public/js/home-layout.js?v=20e4a60a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const decoDir = join(root, 'public/assets/decos/groddle');
