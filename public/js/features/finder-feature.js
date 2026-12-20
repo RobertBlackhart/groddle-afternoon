@@ -9,6 +9,7 @@
  * - Modern, Classic (:root[data-ui="classic"]), and phone bottom-sheet layouts
  */
 
+import { markOff } from '../ui/why-off.js?v=98613a13';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { offMapStreet } from '../map-graph.js?v=a3552f04';
 import { MAP_PLACES_URL } from '../map-places.js?v=aceb338a';
@@ -857,8 +858,9 @@ function renderFindUi(engine) {
         tBtn.type = 'button';
         tBtn.className = 'rf-btn';
         tBtn.textContent = tele.ok && tele.energyCost ? `${FINDER_TEXT.teleportHere} · ${tele.energyCost} energy` : FINDER_TEXT.teleportHere;
-        tBtn.disabled = !tele.ok;
-        if (tele.ok && tele.tooltip) tBtn.title = tele.tooltip;
+        // R60 (why-off): a teleport that can't go says why on the button itself, not only in a hover tooltip.
+        if (!tele.ok) markOff(tBtn, tele.error || tele.tooltip || 'You cannot teleport from here.');
+        else if (tele.tooltip) tBtn.title = tele.tooltip;
         tBtn.onclick = () => {
           // Finding Your Way (ours): only a teleport that launched.
           if (engine.query?.('mapTeleport', 'go', mapStreetOf(row), engine) === true) engine.query?.('findingYourWayDid', 'teleport', { thingId: th.id, tsid: row.tsid }, engine);
