@@ -14,14 +14,14 @@
  *   - a background with a landscape under open sky (the home street, a house's back yard, a neighbour's street)
  *     also puts `skyOrbLayer` on the root, for the sun and moon (features/sky-orb-feature.js), with `streetW` its
  *     width, `horizonY` the world y where its field meets the hills (the arc spans the sky above it, not the ground
- *     under it) and `far` its farthest painted layer ({ f }: its parallax, farOrbLayer), which the body rides as a
- *     street's sky layer (sky-orb.js orbInSky), so it does not follow you along the street; from the back yard's
+ *     under it) and `far` from farOrbLayer ({ f }: its farthest layer's parallax; `orb`: the drift its sun and moon
+ *     take, just slower than its first tree row, #1627), so the moon stays behind its trees and does not follow you; from the back yard's
  *     room too, behind the house (its zIndex 0 over the layer's orbZ), as the yard's sky is. An apartment's balcony and a treehouse's ledge and yard
  *     are drawn without parallax (no far layer to ride), so they offer none.
  * game.js applySkyClock does the rest (the look once a game minute, the world tint, meteors).
  */
 import { starField } from './sky-clock.js?v=f3bea57b';
-import { ORB_SKY_H } from './sky-orb.js?v=884b61b0';
+import { ORB_SKY_H, homeOrbDepth } from './sky-orb.js?v=884b61b0';
 
 /** Static offset (world px) above a home landscape's fieldTop (`horizonY`) where the distant hills' horizon sits. */
 export const HOME_HORIZON_LIFT = 140;
@@ -38,12 +38,13 @@ export function homeSkyHorizon(horizonY) {
 }
 
 /**
- * PURE: a home landscape's farthest painted layer for the sun and moon to ride ({ f }: the smallest parallax among its
- * `layers`, each `{ f }`), or null with none (the body then keeps to the view).
+ * PURE: a home landscape's farthest painted layer ({ f }: the smallest parallax among its `layers`, each `{ f }`, kept
+ * for `?skyorbdepth=layer`) and the drift its sun and moon take (`orb`: sky-orb.js homeOrbDepth, just slower than its
+ * first tree row, #1627), or null with none (the body then keeps to the view).
  */
 export function farOrbLayer(layers) {
   const fs = (layers || []).map((l) => Number(l?.f)).filter((f) => Number.isFinite(f) && f >= 0 && f < 1);
-  return fs.length ? { f: Math.min(...fs) } : null;
+  return fs.length ? { f: Math.min(...fs), orb: homeOrbDepth(layers) } : null;
 }
 
 /** The star field's least size: drawn again wider for a wider view. */
@@ -111,6 +112,8 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
         horizonY: skyHorizon,
         skyBandH,
         streetW,
+        // #1627: the landscape's own drift (farOrbLayer `orb`), read by sky-orb-feature.js (sceneOrbDepth).
+        orbDepth: far?.orb || 0,
       });
       parent.addChild(orbs);
     }

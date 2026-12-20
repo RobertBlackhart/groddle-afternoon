@@ -27,9 +27,10 @@
  *   static horizon on home streets, back yards, and neighbour streets), rising by a fixed sky band (`ORB_SKY_H`)
  *   into the open sky above the mountains/water and setting behind them, never below them. Never clamped against
  *   the viewport top (`camY`), so jumping moves the sun/moon by 0 px in world space.
- * - Horizontal: one consistent gentle celestial drift (`ORB_DEPTH = 0.28`) across both public streets and home
- *   yards, strictly slower than the farthest public-street hills so it drifts smoothly without sticking to your
- *   head (old home `f = 0.08`) or vanishing after two screens (old public-street `layer` `f = 0.65-1.0`).
+ * - Horizontal: a gentle celestial drift (`ORB_DEPTH = 0.28`) on public streets, strictly slower than their farthest
+ *   hills so it drifts smoothly without sticking to your head (old home `f = 0.08`) or vanishing after two screens
+ *   (old public-street `layer` `f = 0.65-1.0`); a home landscape's own, just slower than its first tree row (#1627,
+ *   homeOrbDepth: about 0.155 in Sunset Strip), so the moon stays behind its trees.
  *
  * The home street and a house's back yard (homes-feature.js drawLandscape, its clockSkyView: Austin 2026-12-13, "back
  * yards get the sun and moon too") and a neighbour's street from the Visiting Stone have it too, using the same
@@ -133,12 +134,62 @@ export function skyOrbOptions(get, { setting = true, qa = true } = {}) {
 }
 
 /**
- * Unified gentle celestial horizontal drift (#1265 / #1402): how much of the camera's horizontal travel the sun or
- * moon drifts against, consistently across both public streets and home yards. Strictly slower than public streets'
+ * Gentle celestial horizontal drift (#1265 / #1402): how much of the camera's horizontal travel the sun or
+ * moon drifts against on public streets (home landscapes set their own since #1627: homeOrbDepth). Strictly slower than public streets'
  * farthest hills (0.45-1.0) so mountains pass in front of the orb, and fast enough to feel grounded in the world
  * without sticking to the player's head (old home f = 0.08) or vanishing after two screens.
  */
 export const ORB_DEPTH = 0.28;
+
+/**
+ * #1627 (Austin 2026-12-20, call 196 A): a home landscape (the home street, a back yard, a neighbour's street) sets its
+ * own drift from its layers' parallax `f`, just slower than its first tree row, so the moon stays behind the trees
+ * (at 0.28 it kept pace with Sunset Strip's first conifers, 0.25, and looked close). `HOME_ORB_ROW_F`: the first
+ * layer at least this fast, after the farthest, is the first row in front of the far scenery (Sunset Strip's
+ * conifers 0.25, Birch Grove's pine cluster 0.14; a slower one is more distant hills, cliffs or clouds).
+ * `HOME_ORB_BETWEEN`: how far from the farthest layer toward that row the orb sits (Sunset Strip 0.06 to 0.25:
+ * 0.155). `HOME_ORB_MIN_DEPTH`: never slower than this, so it does not follow you about again (the #1402 report
+ * came from riding the farthest layer, 0.06 to 0.08). `HOME_ORB_ROW_GAP`: always at least this much slower than the row.
+ */
+export const HOME_ORB_ROW_F = 0.14;
+export const HOME_ORB_BETWEEN = 0.5;
+export const HOME_ORB_MIN_DEPTH = 0.12;
+export const HOME_ORB_ROW_GAP = 0.02;
+
+/**
+ * PURE (#1627): a home landscape's sun and moon drift from its `layers` (each `{ f, items, band }`, as in
+ * home-styles-data.js looks): between its farthest layer and its first tree row (HOME_ORB_* above), never slower than
+ * the farthest layer. A colour band alone and a layer that only paints a sun or moon are not scenery. With no row in
+ * front of the far scenery, `ORB_DEPTH`.
+ */
+export function homeOrbDepth(layers) {
+  const fs = [];
+  for (const layer of layers || []) {
+    const f = Number(layer?.f);
+    if (!Number.isFinite(f) || f < 0 || f >= 1) continue;
+    const items = Array.isArray(layer.items) ? layer.items : [];
+    if (!items.length && layer.band) continue;
+    if (items.length && items.every((it) => OWN_ORB_SET.has(String(it?.s ?? '').replace(/\.svg$/, '')))) continue;
+    fs.push(f);
+  }
+  fs.sort((a, b) => a - b);
+  const far = fs[0];
+  const row = fs.find((f, i) => i > 0 && f >= HOME_ORB_ROW_F);
+  if (far === undefined || row === undefined) return ORB_DEPTH;
+  const between = far + (row - far) * HOME_ORB_BETWEEN;
+  const d = Math.max(far, Math.min(Math.max(between, HOME_ORB_MIN_DEPTH), row - HOME_ORB_ROW_GAP));
+  return Math.round(d * 1000) / 1000;
+}
+
+/**
+ * PURE (#1627): the drift the sky orb layer uses: a QA `?skyorbdepth=` other than the default wins; otherwise the
+ * scene's own (`orbDepth` on a home landscape's orb layer, homeOrbDepth), else `ORB_DEPTH` (public streets).
+ */
+export function sceneOrbDepth(option, sceneDepth) {
+  if (option !== undefined && option !== null && option !== ORB_DEPTH) return option;
+  const d = Number(sceneDepth);
+  return Number.isFinite(d) && d > 0 && d < 1 ? d : ORB_DEPTH;
+}
 
 /**
  * The height of the fixed sky band used to scale the orb's arc lift above the static horizon (`horizonY`), in layer
@@ -298,8 +349,8 @@ export function skyOrbsAt(hour) {
  * `horizonY` behind distant mountains/water. Never clamped relative to `vpH` or `camY`, so jumping produces
  * 0 px of vertical world-space bob. Without `horizonY`, falls back to `layerH` bottom or `vpH`.
  *
- * Horizontal (#1265, #1402): uses one consistent gentle celestial drift (`ORB_DEPTH = 0.28` by default) centered
- * at mid-street so walking shifts the orb smoothly against the camera across both public streets and home yards.
+ * Horizontal (#1265, #1402, #1627): drifts by `depth` of the camera's travel (`ORB_DEPTH = 0.28` by default, a home
+ * landscape's homeOrbDepth there) centered at mid-street so walking shifts the orb smoothly against the camera.
  * QA `?skyorbdepth=layer` still rides the farthest layer (`layerX + at.x * layerW`); `?skyorbdepth=auto` caps drift
  * across long narrow streets. `out`, when given, is filled and returned (zero per-frame allocations).
  */

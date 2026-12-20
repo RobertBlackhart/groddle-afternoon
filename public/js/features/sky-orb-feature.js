@@ -33,6 +33,7 @@ import {
   moonPhaseForDay,
   orbArtFor,
   orbInSky,
+  sceneOrbDepth,
   skyOrbOptions,
   skyOrbReason,
   skyOrbsAt,
@@ -315,7 +316,8 @@ function readLayer(layer) {
   k.vpH = h;
   k.camX = layer.camX || 0;
   k.streetW = layer.streetW || 0;
-  k.depth = run.options?.depth ?? ORB_DEPTH;
+  // #1627: a home landscape's own drift (its layer's orbDepth), unless a QA ?skyorbdepth= asks for another.
+  k.depth = sceneOrbDepth(run.options?.depth, layer.orbDepth);
   return true;
 }
 

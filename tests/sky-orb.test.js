@@ -21,6 +21,7 @@ import {
   orbInSky,
   ORB_DEPTH,
   ORB_SPAN,
+  sceneOrbDepth,
   orbDepthFor,
   skyOrbDepth,
   orbProgress,
@@ -442,7 +443,7 @@ describe('sky orb: its place follows the clock', () => {
     assert.ok(highView.y < ORB_TOP * 900, 'unclamped so camY cannot drag it vertically');
   });
 
-  it('default horizontal drift is one consistent gentle celestial pace (ORB_DEPTH = 0.28) across streets and home yards (#1265, #1402)', () => {
+  it('default horizontal drift is one gentle celestial pace (ORB_DEPTH = 0.28) on public streets; home landscapes set their own since #1627 (#1265, #1402)', () => {
     const street = { w: 6000 };
     const vp = { w: 400, h: 700 };
     const opts = (camX) => ({ vpW: vp.w, vpH: vp.h, camX, streetW: street.w, depth: ORB_DEPTH });
@@ -510,20 +511,23 @@ describe('sky orb: its place follows the clock', () => {
     assert.ok(up.y > 0 && up.y < tallSky.h, `${up.y}`);
   });
 
-  it('a home street uses the same gentle celestial drift (0.28) and zero jump-bobbing (#1265, #1402)', () => {
-    assert.deepEqual(farOrbLayer([{ f: 0.2 }, { f: 0.03 }, { f: 0.5 }]), { f: 0.03 });
+  it('a home street drifts at its landscape\'s own pace (#1627: just slower than its first tree row) with zero jump-bobbing (#1265, #1402)', () => {
+    // #1627 (call 196 A): farOrbLayer also carries the drift (`orb`, sky-orb.js homeOrbDepth); 0.28 was the pace here before.
+    assert.deepEqual(farOrbLayer([{ f: 0.2 }, { f: 0.03 }, { f: 0.5 }]), { f: 0.03, orb: 0.12 });
     assert.equal(farOrbLayer([]), null);
-    const view = clockSkyView(fakePixi(), new (fakePixi().Container)(), { streetW: 3000, horizonY: 740, far: { f: 0.08 } });
+    const far = { f: 0.08, orb: 0.14 };
+    const view = clockSkyView(fakePixi(), new (fakePixi().Container)(), { streetW: 3000, horizonY: 740, far });
     const layer = view.skyOrbLayer();
+    assert.equal(layer.orbDepth, 0.14);
     const at = sun(13);
     const read = (camX, camY, vpH = 741) => {
       view.place(camX, camY, 1352, 802, vpH);
-      const p = orbInSky(at, { layerX: layer.layerX, layerY: layer.layerY, layerW: layer.layerW, layerH: layer.layerH, horizonY: layer.horizonY, skyBandH: layer.skyBandH, vpW: layer.viewW, vpH: layer.viewH, camX: layer.camX, streetW: layer.streetW });
+      const p = orbInSky(at, { layerX: layer.layerX, layerY: layer.layerY, layerW: layer.layerW, layerH: layer.layerH, horizonY: layer.horizonY, skyBandH: layer.skyBandH, vpW: layer.viewW, vpH: layer.viewH, camX: layer.camX, streetW: layer.streetW, depth: sceneOrbDepth(ORB_DEPTH, layer.orbDepth) });
       return { x: p.x, y: p.y, worldY: layer.y + p.y };
     };
     const p0 = read(0, 231);
     const p1 = read(1000, 231);
-    assert.ok(Math.abs((p0.x - p1.x) - 1000 * ORB_DEPTH) < 1e-9, `walk 1000 moved it ${p0.x - p1.x}`);
+    assert.ok(Math.abs((p0.x - p1.x) - 1000 * far.orb) < 1e-9, `walk 1000 moved it ${p0.x - p1.x}`);
     // Jumping (-150 px camY) changes world Y by 0 px!
     const jump = read(0, 231 - 150);
     assert.ok(Math.abs(jump.worldY - p0.worldY) < 1e-9, 'home street jump (-150 px camY) changes orb world Y by 0 px');
@@ -536,7 +540,7 @@ describe('sky orb: its place follows the clock', () => {
     assert.match(neighbour, /far: farOrbLayer\(style\.layers\),/);
   });
 
-  it('a back yard uses the same gentle celestial drift (0.28) and zero jump-bobbing; a yard with its own moon keeps it (#1265, #1402)', () => {
+  it('a back yard drifts at its landscape\'s own pace (#1627) with zero jump-bobbing; a yard with its own moon keeps it (#1265, #1402)', () => {
     // Every yard style (houses_style_set inside the house): where ours shows, and why not where it does not.
     const hex6 = (n) => n.toString(16).padStart(6, '0');
     const outcome = {};
@@ -554,13 +558,14 @@ describe('sky orb: its place follows the clock', () => {
       const at = sun(13);
       const seen = (camX, camY = 200) => {
         view.place(camX, camY, 1352, 802, 741);
-        const p = orbInSky(at, { layerX: layer.layerX, layerY: layer.layerY, layerW: layer.layerW, layerH: layer.layerH, horizonY: layer.horizonY, skyBandH: layer.skyBandH, vpW: layer.viewW, vpH: layer.viewH, camX: layer.camX, streetW: layer.streetW });
+        const p = orbInSky(at, { layerX: layer.layerX, layerY: layer.layerY, layerW: layer.layerW, layerH: layer.layerH, horizonY: layer.horizonY, skyBandH: layer.skyBandH, vpW: layer.viewW, vpH: layer.viewH, camX: layer.camX, streetW: layer.streetW, depth: sceneOrbDepth(ORB_DEPTH, layer.orbDepth) });
         return { x: p.x, worldY: layer.y + p.y };
       };
       const a = seen(0, 200);
       const b = seen(600, 200);
       const moved = a.x - b.x;
-      assert.ok(Math.abs(moved - 600 * ORB_DEPTH) < 1e-9, `${row.key}: a 600 px walk moved it ${moved}`);
+      assert.ok(Math.abs(moved - 600 * far.orb) < 1e-9, `${row.key}: a 600 px walk moved it ${moved}`);
+      assert.ok(far.orb < ORB_DEPTH, `${row.key}: #1627 behind its trees, slower than the street pace (${far.orb})`);
       const jumped = seen(0, 50);
       assert.ok(Math.abs(jumped.worldY - a.worldY) < 1e-9, `${row.key}: jumping (-150 px camY) changes world Y by 0 px`);
     }
