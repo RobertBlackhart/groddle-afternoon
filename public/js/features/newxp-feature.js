@@ -120,6 +120,7 @@ import {
   exitBoxAction,
   islandHomeReturn,
   islandWayBack,
+  ISLAND_LEFT_RETURN,
   nextStage,
   normalizeNewxpSave,
   pickNewxpExit,
@@ -150,7 +151,7 @@ import {
   tutorialHold as tutorialHoldRule,
   tutorialHoldLine,
   tutorialPlace,
-} from '../newxp.js?v=35ea24b7';
+} from '../newxp.js?v=f58dcf78';
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=f5b98430';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
@@ -159,8 +160,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=ff2ae4b9';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=d7daccc7';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
-import { assignQuest, completeQuest } from '../quests.js?v=f7f70aa3';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=745208de';
+import { assignQuest, completeQuest } from '../quests.js?v=cd07a03d';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=1384814e';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -171,15 +172,15 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=2f135dad';
-import { getQuestCatalog } from '../content-catalogs.js?v=ad2d1f99';
+} from '../newxp-replay.js?v=2eadcbe6';
+import { getQuestCatalog } from '../content-catalogs.js?v=a23a350e';
 import { locationEventsApi } from './location-events-feature.js?v=ca35b300';
 import * as kit from '../quest-rooms/kit.js?v=62f6cf70';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=25650351';
 import { upgradeSource } from '../sprite-hires.js?v=6356524a';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=51da23e2';
-import { HOME_MACHINE } from '../home-ticket.js?v=e909d1b8';
+import { HOME_MACHINE } from '../home-ticket.js?v=40c66572';
 import { createAnimalState } from '../animals.js?v=34bf2f63';
 import {
   AK_ANIMALS,
@@ -218,7 +219,7 @@ const CARD_ART = 'assets/imagination/cards/';
 /** A first skill's picture: its overlay from glitch-overlays, one frame at 2x (tools/overlays). */
 export const skillPictureUrl = (skill) => `assets/sprites/overlays/newxpchooseskill_${skill.art}_overlay@2x.webp`;
 const HOME_STREET_TSID = 'RH_HOME_EXT';
-const DEFAULT_START = 'GLI2V0UN7RD1T2J'; // Hechey Track (index default)
+const DEFAULT_START = ISLAND_LEFT_RETURN; // Hechey Track (index default)
 
 // homestreet_ticket is registered by js/home-ticket.js (homestreet_ticket.js text, G208).
 // G318: items/greeter_twig.js 8 and items/bag_generic.js 8, as Tiny Speck wrote them; the twig's tags are
@@ -4115,6 +4116,9 @@ async function skipTutorial(engine) {
   teardown(engine);
   if (inScene || GENTLE_ISLAND_TSIDS.includes(engine.streetTsid)) {
     await engine.enter(DEFAULT_START, { quiet: true, bypassFeatureGates: true });
+  } else if (engine.homeOwned?.()) {
+    // Skipped at home: the home street's signpost arm and targets read the way back again (no longer the island).
+    await engine.refreshHomeScene?.();
   }
   engine.toast('Welcome to Ur. The tutorial is skipped.', 3000);
 }

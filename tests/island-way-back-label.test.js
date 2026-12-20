@@ -9,9 +9,9 @@
 import { describe, it, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { GENTLE_ISLAND, ISLAND_WAY, LINES, islandWayBack } from '../public/js/newxp.js?v=35ea24b7';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=375b855e';
-import { WAY_OUT_ISLAND, wayOutTarget } from '../public/js/features/homes-feature.js?v=13078659';
+import { GENTLE_ISLAND, ISLAND_LEFT_RETURN, ISLAND_WAY, LINES, islandHomeReturn, islandWayBack } from '../public/js/newxp.js?v=f58dcf78';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=74d9d72f';
+import { WAY_OUT_ISLAND, wayOutTarget } from '../public/js/features/homes-feature.js?v=11591a22';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const ISLAND = { status: 'active', stage: 'island', island: 'go_home' };
@@ -66,6 +66,21 @@ describe('Return to Gentle Island', () => {
     assert.match(feat, /b\.toggle\('nx-island-world', !live && islandHeld\(\)\);/);
     assert.match(feat, /const islandHeld = \(\) => active\(\) && save\.stage === 'island' && save\.island !== 'exited';/);
     assert.match(feat, /classList\.remove\('nx-hide-map', 'nx-hide-currants', 'nx-island-map', 'nx-island-world'\)/, 'cleared when the tutorial ends');
+  });
+
+  it('once the island stage is over (skipped at home, or exited), home leads to Hechey Track, never the island', () => {
+    const back = { tsid: GENTLE_ISLAND.surveyors_stroll };
+    assert.equal(ISLAND_LEFT_RETURN, 'GLI2V0UN7RD1T2J');
+    for (const save of [{ status: 'skipped' }, { status: 'done', stage: 'done', island: 'exited' }, { status: 'off' }, { status: 'active', stage: 'island', island: 'exited' }]) {
+      assert.deepEqual(islandHomeReturn(save, back), { tsid: ISLAND_LEFT_RETURN }, JSON.stringify(save));
+      assert.equal(islandHomeReturn(save, { tsid: 'GA5101HF7F429V' }), null, 'a street in Ur stays the way back');
+      assert.equal(islandWayBack(save, ISLAND_LEFT_RETURN), null, 'and the button says Return to Ur');
+    }
+    // Still on the island stage: back where you left it on the island, else Progress Way.
+    assert.equal(islandHomeReturn(ISLAND, back), null);
+    assert.deepEqual(islandHomeReturn(ISLAND, { tsid: 'GA5101HF7F429V' }), { tsid: GENTLE_ISLAND.progress_way });
+    const feat = readFileSync(new URL('../public/js/features/newxp-feature.js', import.meta.url), 'utf8');
+    assert.match(feat, /\} else if \(engine\.homeOwned\?\.\(\)\) \{\n[^\n]*\n\s+await engine\.refreshHomeScene\?\.\(\);/, 'skipping at home redraws the signpost');
   });
 
   it('the rock points at the same button, and no line has a dash', () => {

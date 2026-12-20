@@ -82,6 +82,8 @@ export const GENTLE_ISLAND = Object.freeze({
   ethereal_endeavour: 'GA9EKMN138D3QK2',
 });
 export const GENTLE_ISLAND_TSIDS = Object.freeze(Object.values(GENTLE_ISLAND));
+/** Hechey Track, the index default: where Skip tutorial sets you down, and home's way back once the island is over. */
+export const ISLAND_LEFT_RETURN = 'GLI2V0UN7RD1T2J';
 // source: inc_skillquest.js newbie_island arrival (-2302, -77), bounds l -2500 t -1200. Its y sits
 // under the walkway there (plat_1351278694426, -164 at that x), so the avatar fell to the path below
 // the street (#770): y is the walkway's line at x 198 (screen 1036).
@@ -719,8 +721,12 @@ export function exitBoxAction(save) {
  * Progress Way, which newbie_island.js 325 maps to Progress Way). null: the home's usual way back.
  */
 export function islandHomeReturn(save, back) {
-  if (save?.status !== 'active' || save?.stage !== 'island' || save?.island === 'exited') return null;
-  if (back?.tsid && GENTLE_ISLAND_TSIDS.includes(back.tsid)) return null;
+  const fromIsland = Boolean(back?.tsid && GENTLE_ISLAND_TSIDS.includes(back.tsid));
+  // Release review v0.117.0: the island is each player's own copy for the tutorial only. Once its island stage
+  // is over (Skip tutorial at home, or the Exit), home's way back never leads onto it: it goes where Skip
+  // tutorial sets you down (newxp-feature DEFAULT_START), not to Surveyor's Stroll as "Return to Ur".
+  if (save?.status !== 'active' || save?.stage !== 'island' || save?.island === 'exited') return fromIsland ? { tsid: ISLAND_LEFT_RETURN } : null;
+  if (fromIsland) return null;
   return { tsid: GENTLE_ISLAND.progress_way };
 }
 
