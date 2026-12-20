@@ -757,7 +757,7 @@
   --surface-lilac: var(--c-mauve-95);      /* windows and quest cards */
   --surface-navy: var(--c-navy-20);       /* Flash-style dark boxes */
   --surface-dark: var(--c-sand-25);       /* dark cards and toasts */
-  --surface-bag-full: var(--c-grey-76);   /* G1214: a full bag's slot in the Modern pack row: 3:1 to the accent bar, 2:1 to the row */
+  --surface-bag-full: var(--c-sand-90);   /* G1214, #1618: a full bag's slot in the Modern pack row: a light warm tint, 1.2:1 to the row, the accent bar 4.9:1 on it */
   --card: var(--surface-card);
   /* The HUD mock's names (Warm paper) */
   --surface: var(--surface-card);
@@ -1104,8 +1104,14 @@
   --minimap-other-ring: #000000;
   --minimap-item: #f8992a;
   --minimap-dot-text: #ffffff;
-  --minimap-fog-wash: rgba(0, 0, 0, 0.7);
-  --minimap-fog-text: #ffffff;
+  /* #1612: a fog street's card (Glitch's 70% black box and white words, swapped for a calm mist and a
+     crossed-out map; js/ui/street-minimap.js NO_MAP_ICON). */
+  --minimap-fog-top: var(--c-slate-87);
+  --minimap-fog-bottom: var(--c-slate-74);
+  --minimap-fog-mist: rgba(255, 255, 255, 0.45);
+  --minimap-fog-paper: var(--c-cream-97b);
+  --minimap-fog-ink: var(--c-slate-46);
+  --minimap-fog-slash: var(--c-red-46);
   --minimap-sign-halo: #ffffff;
   --minimap-sign-hover: #53e5ff;
   --minimap-lines-bg: #c9dce4;
@@ -3332,8 +3338,9 @@ button.play-context-head:focus-visible {
 /* G656: full, in the accent, so 16 of 16 never looks like 15 of 16. */
 .pack-bag-opener.is-full::before { background: var(--accent); }
 /* G1193: and a backdrop behind the full bag and its bar, so it shows across the row (Modern only:
-   Classic prints the count). Open or not; the open bag's gold ring still shows on it. G1214 (#637): a
-   mid grey (--surface-bag-full), not the first navy, which pulled the eye from everything else in the row. */
+   Classic prints the count). Open or not; the open bag's gold ring still shows on it. G1214 (#637): not
+   the first navy, which pulled the eye from everything else in the row; #1618: nor the mid grey after it
+   (a row of 15 full bags read as a grey wall), a light warm tint (--surface-bag-full) with the accent bar. */
 [data-ui="modern"] .pack-slots .pack-slot.pack-bag.is-bag-full { background: var(--surface-bag-full); }
 [data-ui="modern"] .pack-slots .pack-slot.pack-bag.is-bag-full:hover { background: color-mix(in srgb, var(--surface-bag-full) 82%, var(--surface-parchment)); }
 /* #524: the open bag is marked in the row: a gold ring and glow (the route signpost's glow colour,
@@ -16267,11 +16274,24 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 /* The whole map takes a click to walk there (map_sp.useHandCursor). */
 .street-minimap .smm-window { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; cursor: pointer; }
 .street-minimap .smm-pic { position: absolute; left: 0; top: var(--mm-scroll, 0px); display: block; width: 100%; height: var(--mm-map-h, 100%); }
-.street-minimap .smm-fogwash { position: absolute; inset: 0; background: var(--minimap-fog-wash); }
+/* #1612: a fog street: no picture, a calm mist with a crossed-out map in the middle (the signposts and
+   dots stay on top). The words are the window's tooltip, and kept in the card for screen readers. */
+.street-minimap .smm-fogwash {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background:
+    radial-gradient(ellipse 60% 22% at 22% 78%, var(--minimap-fog-mist), transparent 70%),
+    radial-gradient(ellipse 55% 20% at 80% 24%, var(--minimap-fog-mist), transparent 70%),
+    linear-gradient(180deg, var(--minimap-fog-top), var(--minimap-fog-bottom));
+}
+.street-minimap .smm-nomap { display: block; width: calc(44px * var(--mm-u)); aspect-ratio: 48 / 40; color: var(--minimap-fog-ink); }
+.street-minimap .smm-nomap path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.street-minimap .smm-nomap .smm-nomap-paper { fill: var(--minimap-fog-paper); stroke-width: 2.4; }
+.street-minimap .smm-nomap .smm-nomap-folds { stroke-width: 1.6; opacity: 0.6; }
+.street-minimap .smm-nomap .smm-nomap-gap { stroke: var(--minimap-fog-paper); stroke-width: 7; }
+.street-minimap .smm-nomap .smm-nomap-slash { stroke: var(--minimap-fog-slash); stroke-width: 3; }
 .street-minimap .smm-fog {
-  position: absolute; left: 0; right: 0; top: calc(1px * var(--mm-u)); margin: 0;
-  color: var(--minimap-fog-text); font-size: var(--fs-2xs); font-weight: var(--fw-bold); line-height: var(--lh-tight);
-  text-align: center; pointer-events: none;
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none;
 }
 /* Marks may stand 20 map px past the left, right and top edges (MAP_CONTAINER_BLEED), never below. */
 .street-minimap .smm-marks {

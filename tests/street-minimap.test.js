@@ -257,13 +257,14 @@ describe('street map: no_map and fog_map', () => {
     assert.match(read('build-street-layers.mjs'), /topBool\('no_map'\)[\s\S]{0,200}topBool\('fog_map'\)/);
   });
 
-  it('no_map hides the map; fog_map keeps it with the wash and the words', () => {
+  it('no_map hides the map; fog_map keeps it with the misty card and the words (as its tooltip, #1612)', () => {
     assert.equal(minimapVisibility({ street: { noMap: true } }), 'no-map');
     assert.equal(minimapVisibility({ street: { fogMap: true } }), 'shown');
     assert.equal(NO_MAP_TEXT, "No map: You're on your own");
     const mod = read('public/js/ui/street-minimap.js');
     assert.match(mod, /const fogged = Boolean\(street\.fogMap\);\s+fog\.hidden = !fogged;\s+wash\.hidden = !fogged;/);
-    assert.match(resolveTokens(read('public/style.css')), /\.smm-fogwash \{ position: absolute; inset: 0; background: rgba\(0, 0, 0, 0\.7\); \}/);
+    // #1612 (call 183): Glitch's 70% black box became a calm mist with a crossed-out map (tests/minimap-fog-1612.test.js).
+    assert.match(resolveTokens(read('public/style.css')), /\.smm-fogwash \{\s+position: absolute; inset: 0; display: grid; place-items: center;/);
   });
 
   it('hides while you move, in full-screen moments, the Imagination menu, decorate, Camera Mode, the tutorial and scenes', () => {
