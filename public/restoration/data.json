@@ -2871,9 +2871,14 @@
   "deployed": "2026-12-19"
  },
  "git": {
-  "commits": 7289,
+  "commits": 7292,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-20",
+    "kind": "improve",
+    "text": "The stage margins read the screen through the render probe"
+   },
    {
     "date": "2026-12-20",
     "kind": "fix",
@@ -2988,11 +2993,6 @@
     "date": "2026-12-19",
     "kind": "fix",
     "text": "The greenhouse ceiling shows its glass and sky in apartments"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "Upgraded furniture is listed once in the Enter chooser"
    }
   ]
  },
