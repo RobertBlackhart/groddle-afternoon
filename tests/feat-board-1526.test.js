@@ -93,6 +93,9 @@ describe('in Chrome: Show all in the Feat panel', { skip: !chromium && 'no playw
         meValue: me?.value,
         meVisible: me ? me.offsetTop >= box.scrollTop && me.offsetTop <= box.scrollTop + box.clientHeight : false,
         reach: [...document.querySelectorAll('[data-world-feat-reach] li')].map((l) => l.textContent),
+        // #1647: the rank is drawn inside the row (an outside marker was clipped by the scroll box in Safari).
+        listStyle: getComputedStyle(box.querySelector('ol')).listStyleType,
+        rank: getComputedStyle(me, '::before').content,
       };
     });
     assert.equal(got.rows, 60);
@@ -101,6 +104,8 @@ describe('in Chrome: Show all in the Feat panel', { skip: !chromium && 'no playw
     assert.match(got.me, /^You: /);
     assert.ok(got.meVisible, 'your row is in view');
     assert.equal(got.reach.length, 3, `${got.reach}`);
+    assert.equal(got.listStyle, 'none', 'no outside marker to clip');
+    assert.notEqual(got.rank, 'none', 'the rank is the row\'s own ::before');
     await tab.waitForTimeout(2000);
     assert.equal(await tab.evaluate((f) => document.querySelector(f).open, fold), true, 'still open after the panel redraws');
     // Yesterday's Feat has its own.

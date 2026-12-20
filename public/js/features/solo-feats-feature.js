@@ -491,8 +491,11 @@ const STYLE = `
 .world-feat details > summary:hover { color: var(--c-umber-37); }
 .world-feat .feat-board-reach { margin: var(--sp-2) 0 0; padding: 0; list-style: none; }
 .world-feat .feat-board-scroll { position: relative; max-height: 260px; overflow-y: auto; margin: var(--sp-2) 0 0; border-top: 1px solid color-mix(in srgb, var(--c-umber-37) 18%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--c-umber-37) 18%, transparent); }
-.world-feat .feat-board-scroll ol { margin: 0; }
-.world-feat .feat-board-scroll li.band { list-style: none; margin: var(--sp-2) 0 0 calc(-1 * var(--sp-10)); font-size: var(--fs-2xs); color: var(--c-umber-51); font-weight: 700; }
+/* #1647: the rank is drawn inside the row, not as an outside marker: Safari draws markers wider, and the scroll
+   box (overflow) clipped the first digit of 2 and 3 digit ranks. */
+.world-feat .feat-board-scroll ol { margin: 0; padding-left: 0; list-style: none; }
+.world-feat .feat-board-scroll li:not(.band)::before { content: attr(value) "."; display: inline-block; min-width: 2.6em; margin-right: var(--sp-2); text-align: right; }
+.world-feat .feat-board-scroll li.band { list-style: none; margin: var(--sp-2) 0 0; font-size: var(--fs-2xs); color: var(--c-umber-51); font-weight: 700; }
 .world-feat .feat-board-scroll li.me { background: color-mix(in srgb, var(--c-lime-68) 30%, transparent); border-radius: var(--radius-xs); }
 `;
 
