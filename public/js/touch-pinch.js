@@ -17,8 +17,13 @@
  * - The canvas takes every touch itself (touch-action: none), so the page never zooms or pans
  *   (style.css TOUCH PANELS keeps that for the rest of the page). The stick and Jump are their own
  *   elements with their own touches (js/touch-controls.js): a pinch on the street never reaches them.
+ * - PAGE ZOOM TRAP (#1610): while iOS has the page itself zoomed (js/page-zoom-guard.js), the canvas
+ *   lets the browser pinch and pan (touch-action manipulation), iOS's gesture events go through and a
+ *   second finger starts no world zoom, so the player can pinch the page back out. A one-finger tap
+ *   still acts. Back at scale 1 the canvas takes every touch again.
  * Computers and tablets never install it.
  */
+import { guardPageZoom } from './page-zoom-guard.js';
 
 /** A finger that strays this far (CSS px) from where it landed is a drag, not a tap. */
 export const TAP_SLOP_PX = 12;
@@ -55,6 +60,7 @@ export function isWorldTap({ dx = 0, dy = 0, pinched = false, cancelled = false 
 export function installPinchZoom({ canvas, tap, getLevel, setLevel, span = () => 1, begin = () => {}, end = () => {}, setData = () => {}, win = globalThis.window } = {}) {
   if (!canvas) return null;
   canvas.style.touchAction = 'none';
+  const pageZoom = guardPageZoom(canvas, { win });
   const fingers = new Map();
   let press = null;
   let pinch = null;
@@ -83,7 +89,8 @@ export function installPinchZoom({ canvas, tap, getLevel, setLevel, span = () =>
     }
     // A second finger: a pinch, never a tap.
     if (press) press.pinched = true;
-    if (fingers.size === 2) {
+    // #1610: the page is zoomed: the pinch is the browser's (back out), not the world's.
+    if (fingers.size === 2 && !pageZoom.zoomed()) {
       pinch = { dist: spread(), level: Number(getLevel()) || 0, moved: false };
       setData('pinch', 'on');
     }
@@ -127,8 +134,11 @@ export function installPinchZoom({ canvas, tap, getLevel, setLevel, span = () =>
       setData('pinch', '');
     }
   };
-  // iOS: its own pinch gesture never zooms the page over the street.
-  const noGesture = (e) => e.preventDefault();
+  // iOS: its own pinch gesture never zooms the page over the street, unless the page is zoomed
+  // already (#1610): then it is the only way back out.
+  const noGesture = (e) => {
+    if (!pageZoom.zoomed()) e.preventDefault();
+  };
   canvas.addEventListener('pointerdown', onDown, true);
   canvas.addEventListener('pointermove', onMove);
   for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, onEnd);
@@ -146,6 +156,7 @@ export function installPinchZoom({ canvas, tap, getLevel, setLevel, span = () =>
       for (const type of ['pointerup', 'pointercancel']) canvas.removeEventListener(type, onEnd);
       canvas.removeEventListener('gesturestart', noGesture);
       canvas.removeEventListener('gesturechange', noGesture);
+      pageZoom.destroy();
     },
   };
 }

@@ -22,8 +22,13 @@
  *   MAP_ZOOM_MAX times the filled view. Every function below takes `aspect` last; without it (or for a
  *   box of the frame's shape or wider) the view is the frame's shape, as before.
  *
+ * - PAGE ZOOM TRAP (#1610): while iOS has the page itself zoomed (js/page-zoom-guard.js), the canvas
+ *   lets the browser pinch and pan, Safari's gesture events go through and a finger neither pans nor
+ *   pinches the map, so the player can pinch the page back out; a tap still clicks.
+ *
  * The pure math first (tests/map-zoom.test.js), then the controller (DOM).
  */
+import { guardPageZoom } from './page-zoom-guard.js';
 
 /** The closest the Map zooms, times the fit view. */
 export const MAP_ZOOM_MAX = 3;
@@ -255,6 +260,8 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
   const pointers = new Map();
   let press = null;
   let gesture = null;
+  // #1610: while the page is zoomed, touches and Safari's pinch are the browser's (back out).
+  const pageZoom = guardPageZoom(canvas, { win: doc?.defaultView || globalThis.window });
 
   const rect = () => svg?.getBoundingClientRect?.() || { left: 0, top: 0, width: 1, height: 1 };
   const fracAt = (clientX, clientY) => {
@@ -403,7 +410,7 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
     apply(zoomMapAt(frame, cur, cur.zoom * wheelZoomFactor(e), p.px, p.py, maxZoom(), aspect()));
   }, { passive: false });
   canvas.addEventListener('gesturestart', (e) => {
-    if (!frame) return;
+    if (!frame || pageZoom.zoomed()) return;
     e.preventDefault();
     stop();
     auto = false;
@@ -418,6 +425,7 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
     apply(zoomMapAt(frame, view || fitMapView(frame), safariPinch.zoom * (Number(e.scale) || 1), p.px, p.py, maxZoom(), aspect()));
   });
   canvas.addEventListener('gestureend', (e) => {
+    if (!safariPinch) return;
     e.preventDefault();
     safariPinch = null;
   });
@@ -443,6 +451,7 @@ export function createMapZoom(canvas, { onChange = null, doc = globalThis.docume
 
   canvas.addEventListener('pointerdown', (e) => {
     if (!frame || e.button > 0 || e.target?.closest?.('.map-zoom-ctl')) return;
+    if (e.pointerType === 'touch' && pageZoom.zoomed()) return;
     suppressClick = false;
     stop();
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType || 'mouse' });
