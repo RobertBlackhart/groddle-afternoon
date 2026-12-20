@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=191225d1';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=76538c9e';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=c23c0343';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=0f32a881';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ff8c9fcf';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1016,10 +1016,10 @@ import { hellBuffDesc } from './js/hell.js?v=b28994e0';
 import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=1e962d05';
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=79e10294';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
-import { createNpcGlitchKit } from './js/npc-glitch.js?v=ebe91894';
-import { avatarBakeScaleFor, bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook, repaintSheet } from './js/avatar-compositor.js?v=b281e391';
+import { createNpcGlitchKit } from './js/npc-glitch.js?v=d8326b9a';
+import { avatarBakeScaleFor, bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook, repaintSheet } from './js/avatar-compositor.js?v=b7c524ae';
 import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=71c595b7';
-import { STREAKED_HAIR_PALETTE, catalogItem, colourwaySwatches, hairSwatchBackground, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=22166034';
+import { HAIR_AGE_ROWS, catalogItem, colourwaySwatches, hairSwatchBackground, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=2ae72362';
 import { ownPatchHoodie, patchHoodieLook } from './js/patch-hoodie.js?v=e7d132ae';
 import { TESTER_LAB_LABEL, isTesterLabTsid, normalizeTesterLabState, testerLabAllowed, testerLabPlaceSubtitle } from './js/tester-lab.js?v=64753264';
 import {
@@ -1030,9 +1030,9 @@ import {
   APPEARANCE_PRESETS,
   PRESET_GROUPS,
   appearanceCacheKey,
-} from './js/character-builder.js?v=aa0c460a';
-import { clearPresetActive, leavingDialogOpen, renderEmoteTests, renderFaceDims, renderPresetGroups, renderStarterPicker, showLeavingDialog } from './js/avatar-builder-ui.js?v=fabfe840';
-import { NONE_TYPES, TILE_CACHE_MAX, TILE_CACHE_MAX_LITE, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=fcbfb08b';
+} from './js/character-builder.js?v=033cb128';
+import { clearPresetActive, leavingDialogOpen, renderEmoteTests, renderFaceDims, renderPresetGroups, renderStarterPicker, showLeavingDialog } from './js/avatar-builder-ui.js?v=646ecdc8';
+import { NONE_TYPES, TILE_CACHE_MAX, TILE_CACHE_MAX_LITE, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=d276c887';
 import {
   loadAmbientMusicConfig,
   resolveAmbientTheme,
@@ -1349,7 +1349,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=1aad4cba';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=dfcf2201';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -16116,19 +16116,27 @@ function renderVectorPane(box) {
     box.appendChild(row);
     if (tab === 'hair') {
       box.appendChild(sectionTitle('Greying & silver-streaked'));
+      // #1637: one row per hair, from a touch of grey to silver (HAIR_AGE_ROWS), rows side by side as space allows.
       const streaked = document.createElement('div');
-      streaked.className = 'avatar-palette avatar-palette-streaked';
-      for (const p of STREAKED_HAIR_PALETTE) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'avatar-swatch avatar-swatch-small';
-        btn.style.background = hairSwatchBackground(p);
-        btn.title = p.label;
-        btn.dataset.hairColorId = String(p.id);
-        btn.setAttribute('aria-label', `${p.label} hair colour`);
-        if (p.id === currentId) btn.classList.add('active');
-        btn.addEventListener('click', () => setVectorFields((v) => { v.hairColor = p.id; delete v.hairTint; }));
-        streaked.appendChild(btn);
+      streaked.className = 'avatar-palette-streaked avatar-hair-ages';
+      for (const ages of HAIR_AGE_ROWS) {
+        const line = document.createElement('div');
+        line.className = 'avatar-hair-age';
+        line.setAttribute('role', 'group');
+        line.setAttribute('aria-label', ages[ages.length - 1].label);
+        streaked.appendChild(line);
+        for (const p of ages) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'avatar-swatch avatar-swatch-small';
+          btn.style.background = hairSwatchBackground(p);
+          btn.title = p.label;
+          btn.dataset.hairColorId = String(p.id);
+          btn.setAttribute('aria-label', `${p.label} hair colour`);
+          if (p.id === currentId) btn.classList.add('active');
+          btn.addEventListener('click', () => setVectorFields((v) => { v.hairColor = p.id; delete v.hairTint; }));
+          line.appendChild(btn);
+        }
       }
       box.appendChild(streaked);
     }

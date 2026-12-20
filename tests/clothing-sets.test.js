@@ -22,10 +22,10 @@ import {
   renameClothingSet,
   sanitizeOutfitName,
   saveClothingSet,
-} from '../public/js/clothing-sets.js?v=2a61132a';
-import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=545643fb';
+} from '../public/js/clothing-sets.js?v=346017b7';
+import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=36a6d24e';
 import { SLASH_TEXT, slashPlan } from '../public/js/slash-commands.js?v=b111bacb';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=7c1d8a13';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=58a54822';
 
 const FACE_A = {
   outfit: {

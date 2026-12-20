@@ -30,6 +30,7 @@ import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
 import { itemInfoCard } from '../public/js/item-info.js?v=ecb1a004';
 
 import {
+  HAIR_AGE_ROWS,
   STREAKED_HAIR_PALETTE,
   colourDistance,
   expandCatalog,
@@ -40,11 +41,11 @@ import {
   randomVectorFields,
   resolveLook,
   slotColour,
-} from '../public/js/avatar-looks.js?v=22166034';
+} from '../public/js/avatar-looks.js?v=2ae72362';
 import { lookMatrices } from '../public/js/avatar-rig.js?v=4bcbfc6e';
-import { normalizeAppearance } from '../public/js/character-builder.js?v=aa0c460a';
-import { applyFaceLook, extractFaceLook } from '../public/js/clothing-sets.js?v=2a61132a';
-import { tileJob } from '../public/js/avatar-tiles.js?v=fcbfb08b';
+import { normalizeAppearance } from '../public/js/character-builder.js?v=033cb128';
+import { applyFaceLook, extractFaceLook } from '../public/js/clothing-sets.js?v=346017b7';
+import { tileJob } from '../public/js/avatar-tiles.js?v=d276c887';
 
 import {
   EVENT_HALL_TSID,
@@ -285,9 +286,43 @@ describe('#1510 Greying, Silver-Streaked & Cinnamon Sugar Hair Colors (Option A)
 
   it('wires the curated dual-tone row into game.js Hair colour picker', () => {
     const src = read('public/game.js');
-    assert.match(src, /STREAKED_HAIR_PALETTE/);
+    assert.match(src, /HAIR_AGE_ROWS/, '#1637: the rows, each ending on its STREAKED_HAIR_PALETTE swatch');
     assert.match(src, /Greying & silver-streaked/);
     assert.match(src, /hairSwatchBackground/);
+  });
+});
+
+describe('#1637 greying hair runs from a touch of grey to silver', () => {
+  const catalog = expandCatalog(JSON.parse(read('public/assets/avatar/catalog.json')));
+  const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const rgb = (h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+
+  it('gives each of the eight swatches two earlier steps on new ids, so saved looks keep theirs', () => {
+    assert.equal(HAIR_AGE_ROWS.length, STREAKED_HAIR_PALETTE.length);
+    const gsjsIds = new Set(catalog.palettes.hair.map((p) => p.id));
+    const ids = new Set();
+    HAIR_AGE_ROWS.forEach((row, i) => {
+      assert.equal(row.length, 3);
+      assert.equal(row[2], STREAKED_HAIR_PALETTE[i], 'the silver end is the swatch players may already wear');
+      for (const p of row) {
+        assert.ok(!ids.has(p.id) && !gsjsIds.has(p.id) && p.id >= 1000, `${p.label}: ${p.id}`);
+        ids.add(p.id);
+        assert.doesNotMatch(p.label, DASH);
+        assert.equal(hairPaletteEntry(catalog, p.id), p);
+        assert.deepEqual(p.colors.color_1, row[2].colors.color_1, 'the same hair underneath');
+      }
+      assert.deepEqual(STREAKED_HAIR_PALETTE.slice(0, 8).map((p) => p.id), [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008]);
+      // Greyer step by step: the highlight lightens toward the silver.
+      const l = row.map((p) => lum(rgb(p.colors.color_10.tintColor)));
+      assert.ok(l[0] < l[1] && l[1] < l[2], `${row[2].label}: ${l.map((x) => x.toFixed(0))}`);
+    });
+  });
+
+  it('resolves an earlier step on the rig like any hair colour', () => {
+    const touch = HAIR_AGE_ROWS[4][0];
+    const look = resolveLook({ outfit: { hair: 'Buzzcut' }, hairColor: touch.id }, catalog);
+    assert.deepEqual(look.colors.hair.color_10, touch.colors.color_10);
+    assert.equal(normalizeVectorFields({ outfit: { hair: 'Buzzcut' }, hairColor: touch.id }, catalog).hairColor, touch.id);
   });
 });
 

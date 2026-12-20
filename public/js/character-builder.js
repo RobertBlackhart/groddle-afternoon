@@ -12,8 +12,8 @@
  * (reference only). Saves that used them move to the nearest vector look
  * (migrateAppearance).
  */
-import { normalizeVectorFields, vectorFieldsFromColors } from './avatar-looks.js?v=22166034';
-import { installReimaginedTags } from './avatar-reimagined.js?v=f19200c2';
+import { normalizeVectorFields, vectorFieldsFromColors } from './avatar-looks.js?v=2ae72362';
+import { installReimaginedTags } from './avatar-reimagined.js?v=5e3e9c8c';
 import { starterRowFields } from './avatar-starter.js?v=2ba02b11';
 import { saveStore } from './save-store.js?v=3a87cb88';
 

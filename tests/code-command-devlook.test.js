@@ -21,7 +21,7 @@ import { CODE_ART, CODE_FX, CODE_SEAT_ID, codeAllowed, codeFxAt, codeFxStep, cod
 import { GROUND_POSE, SIT_LIE_TEXT } from '../public/js/sit-lie.js?v=81ceb525';
 import { codeModeFeature, _resetCodeMode, _setCodeArt } from '../public/js/features/code-mode-feature.js?v=9dd1dc39';
 import { seatsFeature } from '../public/js/features/seats-feature.js?v=24e22e95';
-import { slashContext } from '../public/js/features/slash-commands-feature.js?v=7c1d8a13';
+import { slashContext } from '../public/js/features/slash-commands-feature.js?v=58a54822';
 import { ADMIN_ONLY, guideCommands } from '../tools/encyclopedia/commands.mjs';
 
 const root = join(import.meta.dirname, '..');

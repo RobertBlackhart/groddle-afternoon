@@ -4358,6 +4358,10 @@ button.play-context-head:focus-visible {
   margin-top: var(--sp-3);
 }
 .avatar-swatch-small { border-radius: var(--radius-sm); border-width: 1px; }
+/* #1637: the greying hair, one group per hair from a touch of grey to silver, groups side by side as room allows. */
+.avatar-hair-ages { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-6); margin-top: var(--sp-3); }
+.avatar-hair-age { display: grid; grid-template-columns: repeat(3, 22px); gap: var(--sp-2); }
+.avatar-hair-age .avatar-swatch { aspect-ratio: 1; }
 /* #1582: the worn article's colours, one row under the arrows that is always there (game.js
    renderStyleChips): "Only one colour" holds its place, so nothing jumps from style to style. */
 .avatar-colourways {

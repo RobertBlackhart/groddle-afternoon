@@ -146,12 +146,63 @@ export const STREAKED_HAIR_PALETTE = Object.freeze([
   }),
 ]);
 
+/**
+ * #1637 (flask 2026-12-20): the eight swatches above are all at the silver end ("TOO MUCH grey ... not enough
+ * base color"). Each gets two earlier steps, its own hair with a touch of grey and then streaked, so a row runs
+ * from "ten years ago" to "ten years from now". The highlight channel (color_10) blends from the hair's own
+ * lighter shade, as GSJS hair palettes have it (catalog.json: color_10 a little lighter than color_1, brightness
+ * about 17, contrast about 50), toward the swatch's silver. New ids (1009 on): saves that chose 1001 to 1008 keep
+ * their look.
+ */
+export const HAIR_AGE_STEPS = Object.freeze([0.3, 0.6]);
+const NATURAL_HIGHLIGHT = Object.freeze({ lighten: 0.18, brightness: 17, saturation: -6, contrast: 50 });
+
+function hexMix(a, b, t) {
+  const ch = (h, i) => parseInt(h.slice(i, i + 2), 16);
+  return [0, 2, 4].map((i) => Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * t).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+function ageStep(full, t, id) {
+  const base = full.colors.color_1.tintColor;
+  const natural = hexMix(base, 'FFFFFF', NATURAL_HIGHLIGHT.lighten);
+  const silver = full.colors.color_10;
+  const lerp = (from, to) => String(Math.round(from + (Number(to) - from) * t));
+  const tint = hexMix(natural, silver.tintColor, t);
+  return Object.freeze({
+    id,
+    label: `${full.label}, ${t < 0.5 ? 'a touch of grey' : 'streaked'}`,
+    family: full.id,
+    step: t,
+    color: full.color,
+    highlight: tint.toLowerCase(),
+    colors: Object.freeze({
+      color_1: full.colors.color_1,
+      color_10: Object.freeze({
+        tintColor: tint,
+        brightness: lerp(NATURAL_HIGHLIGHT.brightness, silver.brightness),
+        saturation: lerp(NATURAL_HIGHLIGHT.saturation, silver.saturation),
+        contrast: lerp(NATURAL_HIGHLIGHT.contrast, silver.contrast),
+        tintAmount: '100',
+        alpha: '100',
+      }),
+    }),
+  });
+}
+
+/** #1637: every greying swatch, the earlier steps first: [touch, streaked, silver] for each of the eight. */
+export const HAIR_AGE_ROWS = Object.freeze(STREAKED_HAIR_PALETTE.map((full, i) => Object.freeze([
+  ...HAIR_AGE_STEPS.map((t, k) => ageStep(full, t, 1009 + i * HAIR_AGE_STEPS.length + k)),
+  full,
+])));
+const HAIR_AGE_EARLIER = HAIR_AGE_ROWS.flatMap((row) => row.slice(0, -1));
+
 /** Look up a hair palette entry by numeric id (GSJS catalog first, then curated dual-tone swatches). */
 export function hairPaletteEntry(catalog, id) {
   const n = Math.trunc(Number(id));
   if (!Number.isFinite(n) || n <= 0) return null;
   return catalog?.palettes?.hair?.find((p) => p.id === n)
     || STREAKED_HAIR_PALETTE.find((p) => p.id === n)
+    || HAIR_AGE_EARLIER.find((p) => p.id === n)
     || null;
 }
 

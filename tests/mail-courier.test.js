@@ -373,7 +373,7 @@ describe('mail courier feature', () => {
   it('calls the frog with the source prompt once a letter is due, and waits in an instance', async () => {
     mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
     try {
-      const { mailCourierFeature } = await import('../public/js/features/mail-courier-feature.js?v=023a1a80');
+      const { mailCourierFeature } = await import('../public/js/features/mail-courier-feature.js?v=3feb8228');
       const st = createMailboxState();
       const prompts = [];
       let instance = false;
