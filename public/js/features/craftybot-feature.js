@@ -552,6 +552,19 @@ function makeWorld(engine) {
       }
       return n;
     },
+    /*
+     * #1628 (ours): what the pack holds while the bot stands in the house, for the waiting line only
+     * (jobWaiting: "set yours down here"). The bot never takes from it there, as Glitch's never did.
+     */
+    packCount(cls, { toolWear, full } = {}) {
+      if (!inLocation) return 0;
+      let n = 0;
+      for (const c of String(cls).split('|')) {
+        if (full > 0) n += fullCopies(engine, null, c, full);
+        else if (usable(c, toolWear)) n += packHave(engine, c);
+      }
+      return n;
+    },
     find(cls, { toolWear, full } = {}) {
       for (const c of String(cls).split('|')) {
         if (!inLocation) {

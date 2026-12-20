@@ -123,6 +123,10 @@ export const CRAFTYBOT_COPY = Object.freeze({
   waitTool: (what, place) => `Waiting: needs ${what} in your ${place}`,
   waitMachinePack: (what) => `Waiting: set me down in your house to use ${what}`,
   waitIngredient: (n, name, place) => `Waiting: needs ${fuelNum(n)} more ${name} in your ${place}`,
+  // #1628 (ours): set down, Glitch's bot never looked in the pack (getIngredientSource: the location, else
+  // the container it rides in); a player saw the tool in a bag and the line did not say where to put it.
+  waitToolInPack: (what) => `Waiting: needs ${what} in your house. I can't reach into your pack, so set yours down here or put it in a cabinet.`,
+  waitIngredientInPack: (n, name) => `Waiting: needs ${fuelNum(n)} more ${name} in your house. I can't reach into your pack, so set them down here or put them in a cabinet.`,
   waitPaused: 'Paused',
   // Ours (call 5, #730): the footer says what a Plain Crystal does (Glitch: only the crystals' tooltip).
   // queueSizeMax: 5 doubled per crystal, so the first crystal makes room for 10.
@@ -2020,6 +2024,8 @@ export function leftOverText(left, where, labelFor = (cls) => cls) {
  * with noMachinesInPack), and a plan that can make none (craft_complete count 0) for a missing tool, a
  * worn-out tool (`world` given: one is there but has too little wear left), a missing full jar (#954), a
  * missing machine, or a missing ingredient. Tools and machines come first: they are what #964 could not see.
+ * #1628: set down in the house, a tool or ingredient the pack holds says to set it down here (the world's
+ * optional packCount(cls, { toolWear, full }); the bot still reads one source, as Glitch's did).
  */
 export function jobWaiting(bot, qi, labelFor = (cls) => cls, world = null) {
   const row = bot.queue[qi];
@@ -2036,6 +2042,8 @@ export function jobWaiting(bot, qi, labelFor = (cls) => cls, world = null) {
     if (!adj) return missingText(cls, 1, (c, n) => metaOf(labelFor, c, n));
     return `${/^[aeiou]/i.test(adj) ? 'an' : 'a'} ${adj} ${m.single}`;
   };
+  // #1628 (ours): set down, does the pack (which the bot never reads there) hold what the job waits for?
+  const inPack = (cls, opts) => place === 'house' && typeof world?.packCount === 'function' && world.packCount(cls, opts) > 0;
   if (place === 'pack') {
     const machine = seq.find((st) => st.type === 'fetch_machine' || st.type === 'use_machine');
     if (machine) return CRAFTYBOT_COPY.waitMachinePack(an(machine.data.machine || machine.data.class_id));
@@ -2057,11 +2065,14 @@ export function jobWaiting(bot, qi, labelFor = (cls) => cls, world = null) {
     const cls = alts.join('|');
     const worn = st.type === 'fetch_tool' && st.data.tool_wear > 0 && world
       && cls.split('|').some((t) => world.count(t) > 0);
-    return CRAFTYBOT_COPY.waitTool(worn ? an(cls, 'working') : an(cls), place);
+    const what = worn ? an(cls, 'working') : an(cls);
+    if (st.type === 'fetch_tool' && inPack(cls, { toolWear: st.data.tool_wear, full: st.data.full })) return CRAFTYBOT_COPY.waitToolInPack(what);
+    return CRAFTYBOT_COPY.waitTool(what, place);
   }
   for (const [cls, n] of Object.entries(row.missing_ingredients || {})) {
     if (!(n > 0)) continue;
     const m = metaOf(labelFor, cls, n);
+    if (inPack(cls)) return CRAFTYBOT_COPY.waitIngredientInPack(n, n === 1 ? m.single : m.plural);
     return CRAFTYBOT_COPY.waitIngredient(n, n === 1 ? m.single : m.plural, place);
   }
   return '';
