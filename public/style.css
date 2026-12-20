@@ -12527,7 +12527,8 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 [data-ui="modern"] .top-bar .more-menu { position: static; display: contents; }
 [data-ui="modern"] .top-bar .more-btn::after { content: none; }
 /* #1606: Classic's dot (above) is a flow item; in Modern's grid button it pushed the icon aside, so Modern draws its own pips. */
-[data-ui="modern"] .top-bar .more-menu:has(.mail-unread-badge:not([hidden]), .pj-dot:not([hidden])) .more-btn::after { content: none; }
+[data-ui="modern"] .top-bar .more-menu:has(.mail-unread-badge:not([hidden])) .more-btn::after,
+[data-ui="modern"] .top-bar .more-menu:has(.pj-dot:not([hidden])) .more-btn::after { content: none; }
 
 /* Popovers: the Menu, Sound, the player card and "Something to eat", under the bar. */
 [data-ui="modern"] .top-bar .more-list,
