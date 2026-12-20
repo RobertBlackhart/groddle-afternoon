@@ -222,11 +222,12 @@ const HANDOUTS = [
   },
   {
     // #1060: Señor Funpickle's street find (js/funpickle.js shouldPlaceFind, features/funpickle-feature.js):
-    // the regions its streets lie in, never the streets, which are the same for everyone.
+    // the regions its streets lie in, never the streets, which are the same for everyone. #1643 (Osprey): found
+    // is each player's own (state.found in your save), so it says once for you, not once for everyone.
     items: ['special_item_that_only_beta_testers_get'],
     site: 'js/funpickle.js',
     mark: 'return isFindStreet(tsid);',
-    text: (h) => `A hidden street find: from level ${h.m.funpickle.FIND_MIN_LEVEL} it lies on the ground on about 1 in ${h.m.funpickle.FIND_ODDS} public streets, the same streets for everyone, and once picked up it never turns up again. Those streets are in ${andWords(funpickleRegions(h.m.funpickle))}.`,
+    text: (h) => `A hidden street find: from level ${h.m.funpickle.FIND_MIN_LEVEL} it lies on the ground on about 1 in ${h.m.funpickle.FIND_ODDS} public streets, the same streets for everyone. Each player finds it once: after you pick it up, it never turns up for you again, though others can still find theirs. Those streets are in ${andWords(funpickleRegions(h.m.funpickle))}.`,
   },
   {
     items: ['crabato_juice'],

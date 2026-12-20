@@ -1151,7 +1151,7 @@
       "encyclopedia/facts/wardrobe.json": "fdb95dcd",
       "encyclopedia/facts/wardrobe.rows.json": "66d8f616",
       "encyclopedia/items/data.json": "8f8e51a2",
-      "encyclopedia/items/facts.json": "602c172d",
+      "encyclopedia/items/facts.json": "180f679f",
       "encyclopedia/items/planner.json": "33995390",
       "encyclopedia/map/streets.json": "bae7fe40",
       "encyclopedia/search.json": "e172b975",
