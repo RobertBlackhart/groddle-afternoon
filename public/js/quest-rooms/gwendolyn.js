@@ -1612,9 +1612,11 @@ async function gwendolynTalk(ctx, epoch) {
   try {
     for (const id of [PART3, PART3_REPEAT]) {
       if (!ctx.quest(id).active()) continue;
-      await ctx.quest(id).turnIn();
-      // The chain is done: a paid repeat's Inner Mind puts a Gurly Drink out again.
+      // The chain is done: a paid repeat's Inner Mind puts a Gurly Drink out again. Cleared before the
+      // turn-in, which saves the completion and then waits on the award card: a reload there must not
+      // keep the drink marked taken for good (release red-team 2026-12-19).
       delete ctx.memory(DRINK_KEY).taken;
+      await ctx.quest(id).turnIn();
       ctx.engine?.save?.();
       if (!live(ctx, epoch)) return;
       d.gwenDone = true;

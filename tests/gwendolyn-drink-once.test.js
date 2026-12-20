@@ -36,7 +36,7 @@ globalThis.Image ??= class { set src(_) {} };
 globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: () => ({ getContext: () => ({}) }), querySelector: () => null };
 
 const kit = await import('../public/js/quest-rooms/kit.js?v=2db2ce0d');
-const { DRINK_KEY, PART3, PART3_REPEAT, room } = await import('../public/js/quest-rooms/gwendolyn.js?v=bc99e4bc');
+const { DRINK_KEY, PART3, PART3_REPEAT, room } = await import('../public/js/quest-rooms/gwendolyn.js?v=c8eebef7');
 
 /** The room's ctx on the Inner Mind; `memory` is the room's save rows, kept between runs. */
 function makeCtx(memory, { room: space = Infinity, active = [PART3] } = {}) {
@@ -147,6 +147,22 @@ describe("Gwendolyn's Inner Mind puts its Gurly Drink out once a chain", () => {
     const again = makeCtx(memory);
     room.runVerb(again, enterInner(again), 'pick_up');
     assert.equal(again.engine.inv.gurly_drink, 1);
+  });
+
+  it('a reload while the award card is up still leaves a drink for the paid repeat', async () => {
+    // Release red-team 2026-12-19: turnIn saves the completion, then waits on the award card; a reload
+    // there never returns from it, so the taken mark must already be cleared.
+    const memory = {};
+    const first = makeCtx(memory);
+    room.runVerb(first, enterInner(first), 'pick_up');
+    first.quest = (id) => ({ active: () => id === PART3, turnIn: () => new Promise(() => {}) });
+    const gwen = { target: { classId: 'npc_gwendolyn' }, sheets: { talk: { frames: [1] }, idle: { frames: [1] } }, spr: new Sprite() };
+    first.data.gwen = gwen;
+    first.stage = 'chamber';
+    room.runVerb(first, gwen.target, 'talk_to');
+    await new Promise((r) => setImmediate(r));
+    assert.notEqual(memory[DRINK_KEY]?.taken, true);
+    assert.ok(enterInner(makeCtx(memory, { active: [PART3_REPEAT] })), 'the repeat finds a drink');
   });
 
   it("Gwendolyn's turn-in puts it back for a paid repeat", async () => {
