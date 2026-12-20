@@ -261,7 +261,6 @@ export function topUpCompletists({ state, catalog, indexStreets = {}, unlock = n
     });
     if (!hubConds.length) continue;
     let changed = false;
-    let raised = false;
     for (const c of hubConds) {
       const value = Math.min(Number(c.num) || 0, implied(hubOf(c)));
       const prog = state.progress?.[id]?.progress || {};
@@ -270,10 +269,12 @@ export function topUpCompletists({ state, catalog, indexStreets = {}, unlock = n
       if (!state.progress[id]) state.progress[id] = { progress: {} };
       state.progress[id].progress[c.name] = value;
       changed = true;
-      if (value > cur) raised = true;
     }
-    if (!changed) continue;
-    const done = raised && conds.every((c) => (state.progress[id].progress[c.name] || 0) >= c.num);
+    // #1611: a count that came down to what the save already has (Muufo's 35 back to Glitch's 32)
+    // finishes the badge on load too, raised or not.
+    const prog = state.progress?.[id]?.progress || {};
+    const done = conds.every((c) => (prog[c.name] || 0) >= c.num);
+    if (!changed && !done) continue;
     if (done && typeof unlock === 'function') {
       const r = unlock(id);
       out.push({ classTsid: id, unlocked: true, rewards: r?.rewards, def });

@@ -35,9 +35,12 @@ const topUp = (state) => topUpCompletists({ state, catalog: getAchievementCatalo
 
 const RAISED = {
   aranna_completist: ['101', 26, 28], besara_completist: ['98', 32, 34], bortola_completist: ['75', 35, 37],
-  groddle_forest_completist: ['56', 41, 42], groddle_meadows_completist: ['58', 40, 43], muufo_completist: ['97', 32, 35],
-  rasana_completist: ['109', 37, 38], tamila_completist: ['92', 31, 33], uralia_completist: ['51', 4, 6],
+  groddle_forest_completist: ['56', 41, 42], groddle_meadows_completist: ['58', 40, 43],
+  rasana_completist: ['109', 37, 38],
 };
+// #1611 (call 185, Austin 2026-12-20): a hub with a hidden floor keeps Glitch's own count
+// (tests/muufo-completist-32-1611.test.js), so nobody needs the secret floor.
+const HIDDEN_FLOOR_HUBS = new Set(['51', '92', '97']);
 
 describe('#441 hub Completists: every street', () => {
   it('every hub Completist asks for exactly the streets the remake counts in its hub', () => {
@@ -49,6 +52,7 @@ describe('#441 hub Completists: every street', () => {
       const hub = c.name.slice('number_'.length);
       const streets = availableHubStreets(hub, index);
       if (hub === '40') { assert.equal(c.num, 7, 'Naraka: js/hell.js counts its seven streets (the Hell Bar is a room off its map)'); continue; }
+      if (HIDDEN_FLOOR_HUBS.has(hub)) { assert.ok(c.num < streets.length, `${id}: Glitch's count, the hidden floor not needed`); continue; }
       assert.equal(c.num, streets.length, `${id}: asks ${c.num}, hub ${hub} has ${streets.length}`);
       n++;
     }
@@ -91,10 +95,10 @@ describe('#441 hub Completists: every street', () => {
     assert.deepEqual(visit.map((v) => v.counter), ['locations_visited:GHV2CQPL1E32QM8', 'hubs_visited:75'], 'still a location visited');
   });
 
-  it('Uralia\'s badge text follows its count: six streets, not four (Austin 2026-11-17)', () => {
+  it('Uralia\'s badge text follows its count: four streets again, Glitch\'s (#1611)', () => {
     const text = getAchievementCatalog().uralia_completist.statusText;
-    assert.match(text, /roamed six streets/);
-    assert.doesNotMatch(text, /four streets/);
+    assert.match(text, /roamed four streets/);
+    assert.equal(getAchievementCatalog().uralia_completist.conditions[0].num, 4);
     assert.equal(availableHubStreets('51', index).length, 6);
   });
 

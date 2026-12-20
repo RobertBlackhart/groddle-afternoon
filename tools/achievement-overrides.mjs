@@ -64,19 +64,13 @@ export const ACHIEVEMENT_CONDITION_OVERRIDES = Object.freeze({
     'GCR101Q98A12EHH Meadow Community Machine Room', 'GCR177QO65T1EON Gregarious Grange Subway Station',
     'GCRHDVFAKNL1TKD GCR16B8SMQL16C3 GCR1G5N9T1M14FB Stacked Meadow 01/02/05, GCR1IH8KM7T1HGH Meadow Start, GLI32FCEUTD1984 main street for hub 58 (dev)',
     'GCR10281EUK11H0 Old Gregarious Towers (not archived)']),
-  muufo_completist: everyStreet('599', '97', 32, 35, [
-    'GHVHDUF7PVC2D3E GHVC6LAT70D23MG GHVDQMOA80D245R Muufo Start (greeting)',
-    'GDOMH1GUD5D2IQ4 Old Hakusan Heaps Towers, GDORGE5P8ME2SJB Panko Press Towers (not archived)', 'GA9TBK6SGR726VM main street for hub 97 (dev)']),
   rasana_completist: everyStreet('655', '109', 37, 38, [
     'GUV47PRP8DF2CG6 ZZ Kumbham Bham obs, GUV3BKB1DOE2BJ2 main street for hub 109 (dev)']),
-  tamila_completist: everyStreet('605', '92', 31, 33, [
-    'GA9PJHDPE5D262P Jeban Journey Towers, GIF3H0KG2H72DIB Goorsh Gam Towers (not archived)', 'GIF1OI3OQQ523OK main street for hub 92 (dev)']),
-  // achievements/uralia_completist.js's status text says four streets (its line 5); the hub's list grew
-  // after it, so the text follows the count (Austin 2026-11-17).
-  uralia_completist: Object.freeze({
-    ...everyStreet('493', '51', 4, 6, ['GHV1U3M48M22D54 Eastern Approach Subway Station']),
-    text: Object.freeze({ statusText: Object.freeze([Object.freeze(['four streets', 'six streets'])]) }),
-  }),
+  // #1611 (call 185, Austin 2026-12-20: nobody misses a badge for a secret). Muufo, Tamila and Uralia
+  // keep Tiny Speck's own counts (achievements/muufo_completist.js:17-22 32, tamila_completist.js 31,
+  // uralia_completist.js 4, and its "four streets"), not #441's every street: each hub holds a hidden
+  // floor (js/hidden-floors.js HIDDEN_FLOOR_TSIDS), which every street would require. The counter counts
+  // any street of the hub's map, the floor included (location.js:2756-2774), so any 32 of Muufo's 35 do.
 
   // #154 (Austin 2026-11-09: make it earnable, Eleven Giants' rule). Tiny Speck's
   // achievements/brillah_completist.js:17 ships `var conditions = {};`, so nothing
