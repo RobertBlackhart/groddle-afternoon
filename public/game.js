@@ -960,7 +960,7 @@ import {
   fruitCapacityAt,
 } from './js/trants.js?v=cf0fe1a3';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=2a61a6a2';
-import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=58add684';
+import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, PATCH_WORKING_HINT, PATCH_WORKING_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=58add684';
 import {
   cardTip,
   runStreetTransition,
@@ -8754,6 +8754,13 @@ function drawQuestLogCard(p) {
     const hint = document.createElement('div');
     hint.className = 'q-req q-hint';
     hint.textContent = SEEKER_SHINY_HINT;
+    card.appendChild(hint);
+  }
+  // #1617: Patch Working keeps Tiny Speck's words; our hint says tend with a Hoe, not dig.
+  if (p.active && p.def.classTsid === PATCH_WORKING_QUEST) {
+    const hint = document.createElement('div');
+    hint.className = 'q-req q-hint';
+    hint.textContent = PATCH_WORKING_HINT;
     card.appendChild(hint);
   }
   if (p.active && p.def.classTsid === PHANTOM_QUEST_ID) {

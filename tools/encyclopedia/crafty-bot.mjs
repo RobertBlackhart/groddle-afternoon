@@ -88,7 +88,7 @@ export function craftyBotGuide() {
       ] },
       { h: 'Its quests', list: [
         `Once you own one, the bot offers ${CRAFTY_QUESTS[CRAFTY_QUEST_ONE].title}: set it down in your house, give it a job it can start, and Collect what it makes.`,
-        `After that comes ${CRAFTY_QUESTS[CRAFTY_QUEST_TWO].title}: have it make something while it rides in your pack, and have it crush a rock into elements.`,
+        `After that comes ${CRAFTY_QUESTS[CRAFTY_QUEST_TWO].title}: have it make something while it rides in your pack, and give it a job that needs elements, like Humbabol, so it crushes a rock.`,
         'Each pays iMG, mood, energy and a little of Alph\'s favor, once.',
       ] },
     ],

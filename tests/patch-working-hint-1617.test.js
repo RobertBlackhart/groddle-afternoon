@@ -67,7 +67,7 @@ describe('#1617 Patch Working hint', () => {
     assert.ok(!eventCounters('soil_dug:earth').some((c) => c.counter === 'patch_music_block'));
   });
 
-  it('the quest card draws the hint while the quest is active (game.js drawQuestLogCard)', { todo: 'game.js wiring is the lead\'s; drop this todo once applied' }, () => {
+  it('the quest card draws the hint while the quest is active (game.js drawQuestLogCard)', () => {
     const card = read('public/game.js');
     const start = card.indexOf('\nfunction drawQuestLogCard(');
     const fn = card.slice(start, card.indexOf('\n}\n', start));
