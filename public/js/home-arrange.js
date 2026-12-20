@@ -22,11 +22,11 @@
  * keys (inventions entry nudgery-2-fine-touch).
  */
 
-import { FLOOR_DEPTH_BANDS, INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom, standingSets } from './home-decor.js?v=b8540764';
-import { balconySpotAt, cultivationDef, footprint, isBalcony, placementCheck } from './home-cultivation.js?v=ba735da1';
+import { FLOOR_DEPTH_BANDS, INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom, standingSets } from './home-decor.js?v=fe0ddbd8';
+import { balconySpotAt, cultivationDef, footprint, isBalcony, placementCheck } from './home-cultivation.js?v=703130dd';
 import { isYardPiece } from './home-campfire.js?v=b862b70d';
 import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=721329e6';
-import { hallClearPiece } from './group-hall-social.js?v=53637923';
+import { hallClearPiece } from './group-hall-social.js?v=f096057e';
 
 /** How many moves undo remembers. */
 export const ARRANGE_HISTORY_LIMIT = 20;

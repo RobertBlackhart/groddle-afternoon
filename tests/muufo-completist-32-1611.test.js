@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   createAchievementState, applyAchievementProgress, unlockAchievement, achievementConditionParts, achievementPartsNote,
-} from '../public/js/achievements.js?v=69741da9';
+} from '../public/js/achievements.js?v=8d172e0d';
 import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=233fb0c6';
 import { applyStreetVisit, availableHubStreets, topUpCompletists } from '../public/js/exploration.js?v=7dd8c1ab';
 import { HIDDEN_FLOOR_TSIDS } from '../public/js/hidden-floors.js?v=b1c7b6cb';

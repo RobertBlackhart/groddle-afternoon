@@ -57,11 +57,11 @@
 import { itemName as nameOfItem } from '../item-names.js?v=76538c9e';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=2f6c65d7';
-import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=bf96d2f1';
-import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=651dfac7';
-import { listDroppedStacks } from '../world-items.js?v=65485fd7';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=6e64e963';
-import { cabinetTake, isCabinetClass } from '../home-storage.js?v=7e13b3c3';
+import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=a5835ceb';
+import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=34354cad';
+import { listDroppedStacks } from '../world-items.js?v=718a83e0';
+import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=0f8944cc';
+import { cabinetTake, isCabinetClass } from '../home-storage.js?v=1296db0c';
 import {
   CRAFTYBOT,
   CRAFTYBOT_BOX,
@@ -111,9 +111,11 @@ import { markOff } from '../ui/why-off.js?v=98613a13';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c1071faf';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { CRAFTY_QUESTS, CRAFTY_QUEST_EVENTS, craftyQuestToOffer } from '../crafty-bot-quests.js?v=a19b0212';
-import { acceptOffer } from '../quest-offers.js?v=72599eda';
-import { parseQuestConversation } from '../quests.js?v=b2f7f20d';
+import { acceptOffer } from '../quest-offers.js?v=db7fa6e8';
+import { parseQuestConversation } from '../quests.js?v=6f1225f2';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=ecb1a004';
+import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
+import { saveStore, savedThrough } from '../save-store.js?v=3a87cb88';
 
 export const CRAFTYBOT_FEATURE_ID = 'craftybot';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -175,6 +177,120 @@ let frameCache = new Map();
 /** G1316: shared stacks the server refused the bot, by id: left alone until then (Date.now()). */
 const sharedSkip = new Map();
 const SHARED_SKIP_MS = 10000;
+/** I572 (G1338): online whole-house storage snapshot from the site (other house floors + selling SDBs). */
+const REMOTE_SYNC_MS = 10000;
+let remoteHouse = { loaded: false, loading: false, loadedAt: 0, floors: 0, items: [], lastFloor: -1 };
+let remoteNonce = '';
+const remoteTaking = new Set();
+
+function resetRemoteHouse() {
+  remoteHouse = { loaded: false, loading: false, loadedAt: 0, floors: 0, items: [], lastFloor: -1 };
+  remoteNonce = '';
+  remoteTaking.clear();
+  sharedSkip.clear();
+}
+
+function newCraftyOp() {
+  const bytes = new Uint8Array(8);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') crypto.getRandomValues(bytes);
+  else for (let i = 0; i < 8; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+  return `cb-${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`;
+}
+
+async function craftySiteCall(path, { method = 'GET', body } = {}) {
+  if (typeof document === 'undefined' || !document.baseURI) return { ok: false, status: 0, data: null };
+  const boot = globalThis.GRODDLE_MP_BOOT || {};
+  if (!remoteNonce && /^[0-9a-f]{10}$/.test(String(boot.nonce || ''))) remoteNonce = String(boot.nonce);
+  const api = new URL('wp-json/groddle/v1/', document.baseURI).href;
+  const nonceUrl = boot.nonceUrl || new URL('wp-admin/admin-ajax.php?action=rest-nonce', document.baseURI).href;
+  const character = characterOf(globalThis);
+  const refresh = async () => {
+    try {
+      const r = await fetchRetry(nonceUrl, { credentials: 'same-origin', cache: 'no-store' });
+      const text = String(await r.text()).trim();
+      if (r.ok && /^[0-9a-f]{10}$/.test(text)) {
+        remoteNonce = text;
+        return true;
+      }
+    } catch { /* ignore */ }
+    return false;
+  };
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const headers = { ...characterHeaders(character) };
+    if (remoteNonce) headers['X-WP-Nonce'] = remoteNonce;
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    let res;
+    try {
+      res = await fetchRetry(api + path, {
+        method,
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    } catch {
+      return { ok: false, status: 0, data: null };
+    }
+    const fresh = res.headers?.get?.('X-WP-Nonce');
+    if (fresh) remoteNonce = fresh;
+    let data = null;
+    try { data = await res.json(); } catch { /* not JSON */ }
+    if (res.status === 403 && data?.code === 'rest_cookie_invalid_nonce' && attempt === 0 && (await refresh())) continue;
+    if (character && isCharacterChanged(res.status, data)) announceCharacterChanged(globalThis, { character, path });
+    return { ok: Boolean(res.ok), status: res.status || 0, data };
+  }
+  return { ok: false, status: 0, data: null };
+}
+
+/**
+ * I572 (G1338): fetch the owner's authoritative whole-house storage (every house floor's shared drops,
+ * cabinets and SDBs) from the site while online. Falls back cleanly to local storage when offline/solo.
+ */
+async function syncHouseStorage(engine, { force = false } = {}) {
+  if (engine?.mode !== 'multiplayer' || typeof document === 'undefined') return false;
+  if (remoteHouse.loading) return false;
+  const nowMs = Date.now();
+  if (!force && remoteHouse.loaded && nowMs - remoteHouse.loadedAt < REMOTE_SYNC_MS) return true;
+  remoteHouse.loading = true;
+  try {
+    const res = await craftySiteCall('homes/crafty/storage');
+    if (!res.ok || !Array.isArray(res.data?.items) || !Number.isInteger(res.data?.floors)) return false;
+    remoteHouse.items = res.data.items
+      .filter((it) => it && typeof it.id === 'string' && typeof it.cls === 'string' && Number(it.count) > 0)
+      .map((it) => ({
+        kind: String(it.kind || ''),
+        id: String(it.id),
+        floor: Math.max(0, Math.min(2, Math.floor(Number(it.floor) || 0))),
+        ...(it.street ? { street: String(it.street) } : {}),
+        ...(Number.isInteger(it.pid) ? { pid: it.pid } : {}),
+        ...(Number.isInteger(it.slot) ? { slot: it.slot } : {}),
+        ...(Number.isInteger(it.bagIndex) ? { bagIndex: it.bagIndex } : {}),
+        cls: String(it.cls),
+        count: Math.floor(Number(it.count)),
+        x: Number.isFinite(Number(it.x)) ? Number(it.x) : 0,
+        ...(it.wear !== undefined ? { wear: it.wear == null ? null : Number(it.wear) } : {}),
+        ...(Array.isArray(it.points) ? { points: it.points.map((p) => (p == null ? null : Number(p))) } : {}),
+        ...(it.sdb === true ? { sdb: true } : {}),
+        ...(it.selling === true ? { selling: true } : {}),
+      }));
+    remoteHouse.floors = Math.max(0, Math.min(3, res.data.floors));
+    remoteHouse.loaded = true;
+    remoteHouse.loadedAt = Date.now();
+    if (bot.owned && specsReady) {
+      checkSource(engine);
+      if (panel && !panel.hidden) {
+        const world = makeWorld(engine);
+        rebuildAll(bot, world);
+        world.flush();
+        renderPanel(engine, true);
+      }
+      publish(engine);
+    }
+    return true;
+  } finally {
+    remoteHouse.loading = false;
+  }
+}
 
 /* ------------------------------------------------------------------ */
 /* Items                                                               */
@@ -301,20 +417,95 @@ function locationRows(engine, where) {
   }
   const rows = [];
   const here = floorX0(botFloor());
-  for (let floor = 0; floor < houseFloorCount(); floor += 1) {
+  const useRemote = engine?.mode === 'multiplayer' && remoteHouse.loaded;
+  const curFloor = currentRoom(engine) === 'interior' ? currentFloor(engine) : -1;
+  const totalFloors = Math.max(houseFloorCount(), useRemote ? remoteHouse.floors : 0);
+  const nowMs = Date.now();
+  const isSkipped = (id) => {
+    const until = sharedSkip.get(id);
+    if (until && until > nowMs) return true;
+    if (until) sharedSkip.delete(id);
+    return false;
+  };
+  for (let floor = 0; floor < totalFloors; floor += 1) {
     const tsid = floorTsid(floor);
     // G226: furniture sits in room x; the bot and the dropped stacks in world x.
     const x0 = floorX0(floor);
     for (const st of listDroppedStacks(ownGroundState(engine), tsid)) groundRows(rows, st, tsid, st.x - x0 + here);
-    rows.push(...sharedRows(engine, tsid, x0, here));
+    const liveShared = sharedRows(engine, tsid, x0, here);
+    rows.push(...liveShared);
+    // I572 (G1338): online shared floor stacks on OTHER floors of the owner's house (or when away).
+    if (useRemote && floor !== curFloor) {
+      const liveIds = new Set(liveShared.map((r) => r.id));
+      for (const it of remoteHouse.items) {
+        if (it.kind !== 'drop' || it.floor !== floor || !(it.count > 0) || liveIds.has(it.id) || isSkipped(it.id)) continue;
+        rows.push({
+          id: it.id,
+          cls: it.cls,
+          count: it.count,
+          x: it.x + here,
+          sdb: false,
+          tsid,
+          shared: true,
+          wear: it.wear ?? null,
+          remoteHouse: true,
+          remoteKind: 'drop',
+          floor,
+        });
+      }
+    }
     // #1143: assembled home machines standing on this floor (or in the back yard on floor 0).
     const place = floor > 0 ? `house:${floor}` : 'house';
     for (const m of engine.query?.('craftybotHomeMachines', place) || []) {
       rows.push({ id: m.id, cls: m.cls, count: 1, x: here + m.rx, sdb: false, machine: true });
     }
     const tag = floorTag(floor);
+    // I572 (G1338): online, cabinets and SDBs on OTHER house floors come from the server-reconciled
+    // whole-house storage snapshot and deduct atomically via POST /homes/crafty/take.
+    if (useRemote && floor !== curFloor) {
+      for (const it of remoteHouse.items) {
+        if (it.floor !== floor || it.kind === 'drop' || !(it.count > 0) || isSkipped(it.id)) continue;
+        rows.push({
+          id: it.id,
+          cls: it.cls,
+          count: it.count,
+          x: here + it.x,
+          sdb: it.kind === 'sdb',
+          points: it.points || null,
+          remoteHouse: true,
+          remoteKind: it.kind,
+          floor,
+          pid: it.pid,
+          ...(it.slot != null ? { slot: it.slot } : {}),
+          ...(it.bagIndex != null ? { bagIndex: it.bagIndex } : {}),
+          ...(it.selling === true ? { selling: true } : {}),
+        });
+      }
+      continue;
+    }
     for (const p of floorDecorOf(floor)?.placed || []) {
       if (p.classTsid === 'bag_furniture_sdb' && p.display?.count > 0) {
+        const remoteSdb = useRemote
+          ? remoteHouse.items.find((it) => it.kind === 'sdb' && it.floor === floor && it.pid === p.id)
+          : null;
+        if (remoteSdb && (remoteSdb.selling || remoteSdb.count < p.display.count)) {
+          if (remoteSdb.count > 0 && !isSkipped(remoteSdb.id)) {
+            rows.push({
+              id: remoteSdb.id,
+              cls: remoteSdb.cls,
+              count: remoteSdb.count,
+              x: here + p.x,
+              sdb: true,
+              points: remoteSdb.points || p.display.points || null,
+              remoteHouse: true,
+              remoteKind: 'sdb',
+              floor,
+              pid: p.id,
+              selling: remoteSdb.selling === true,
+            });
+          }
+          continue;
+        }
         rows.push({ id: `sdb:${p.id}${tag}`, cls: p.display.classTsid, count: p.display.count, x: here + p.x, sdb: true });
       } else if (isCabinetClass(p.classTsid) && Array.isArray(p.contents)) {
         // Ticket 85: count_items_including_bags and find_items_including_bags look inside
@@ -417,7 +608,7 @@ function sdbRow(id) {
  * points_remaining >= tool_wear), each by its own points (#964: a floor tool carries its own wear).
  */
 function cabinetToolCount(row, wear) {
-  if (!(row.id.startsWith('cab:') || row.ground || row.bag) || !isToolClass(row.cls)) return row.count;
+  if (!(row.id.startsWith('cab:') || row.id.startsWith('cabbag:') || row.ground || row.bag || (row.remoteHouse && row.remoteKind !== 'drop')) || !isToolClass(row.cls)) return row.count;
   // A tool with no wear of its own (a Fruit Changing Machine) is always whole.
   if (!getToolCondition(null, row.cls).tracked) return row.count;
   const cap = getToolCondition(null, row.cls).capacity;
@@ -450,7 +641,7 @@ function fullCopies(engine, row, cls, full) {
     const have = countItem(engine.inv, cls);
     return Math.min(have, toolCopies(engine.toolState, cls).filter((c) => c.remaining >= full).length);
   }
-  if (!(row.ground || row.bag || String(row.id).startsWith('cab:'))) return 0;
+  if (!(row.ground || row.bag || String(row.id).startsWith('cab:') || (row.remoteHouse && (row.remoteKind === 'cab' || row.remoteKind === 'cabbag')))) return 0;
   let n = 0;
   for (let i = 0; i < row.count; i += 1) {
     const left = Array.isArray(row.points) && row.points[i] != null ? Number(row.points[i]) : fresh;
@@ -562,7 +753,7 @@ function makeWorld(engine) {
     if (over > 0) pending[cls] = (pending[cls] || 0) + over;
     else engine.refreshPack?.();
   };
-  const rowCount = (r, toolWear) => (r.machine ? r.count : r.id.startsWith('cab:') || r.ground || r.bag ? cabinetToolCount(r, toolWear) : r.shared && r.wear != null && isToolClass(r.cls) ? sharedToolCount(r, toolWear) : usable(r.cls, toolWear) ? r.count : 0);
+  const rowCount = (r, toolWear) => (r.machine ? r.count : (r.id.startsWith('cab:') || r.id.startsWith('cabbag:') || r.ground || r.bag || (r.remoteHouse && r.remoteKind !== 'drop')) ? cabinetToolCount(r, toolWear) : r.shared && r.wear != null && isToolClass(r.cls) ? sharedToolCount(r, toolWear) : usable(r.cls, toolWear) ? r.count : 0);
   const world = {
     inLocation,
     // #1628: where the job panel's lines say it looks ('house or pack', or 'pack' carried outside the house).
@@ -600,6 +791,8 @@ function makeWorld(engine) {
       const asked = rows().find((r) => r.id === id);
       if (asked?.machine || String(id).startsWith('hm:')) return 0;
       if (asked && !String(cls).split('|').includes(asked.cls)) return 0;
+      // I572 (G1338): online other-room / selling-SDB storage deducts atomically via the site endpoint (-1: bot waits).
+      if (asked?.remoteHouse) return takeRemoteHouse(engine, asked, cls, n);
       // #979: out of a bag on the floor or in a cabinet, the bag staying where it is.
       if (asked?.bag) {
         const k = bagTake(engine, asked.bag, asked.cls, n);
@@ -646,6 +839,8 @@ function makeWorld(engine) {
     wear(cls, n, tsid) {
       const id = String(tsid || '');
       const fromPack = packId(id, cls);
+      const remoteRow = !fromPack ? rows().find((r) => r.id === id && r.remoteHouse) : null;
+      if (remoteRow && isToolClass(cls)) return wearRemoteHouse(engine, remoteRow, cls, n);
       const at = !fromPack && id.startsWith('cab:') ? cabinetSlot(id) : null;
       // #979: a tool in a bag keeps its own wear there too (the bag on the floor or in a cabinet).
       const bagRow = !at && !fromPack && /^(?:bag|cabbag):/.test(id) ? rows().find((r) => r.id === id && r.bag) : null;
@@ -727,7 +922,15 @@ function makeWorld(engine) {
       all.sort((a, b) => Number(b.id === id) - Number(a.id === id));
       for (const r of all) {
         if (left <= 0) break;
-        if (String(r.id).startsWith('cab:')) {
+        if (r.remoteHouse && (r.remoteKind === 'cab' || r.remoteKind === 'cabbag')) {
+          const beforeLeft = left;
+          const item = remoteHouse.items.find((it) => it.id === r.id);
+          if (!item) continue;
+          item.points = Array.isArray(item.points) ? item.points : [];
+          emptyPoints(item.points, item.count);
+          const emptied = beforeLeft - left;
+          if (emptied > 0) emptyRemoteHouse(engine, r, cls, full, emptied);
+        } else if (String(r.id).startsWith('cab:')) {
           const at = cabinetSlot(r.id);
           if (!at) continue;
           at.slot.points = Array.isArray(at.slot.points) ? at.slot.points : [];
@@ -857,6 +1060,187 @@ function takeShared(engine, row, cls, n) {
   const asked = engine.query?.('craftybotSharedTake', row.id, n, answer, engine) === true;
   if (!asked) Promise.resolve().then(() => answer(null));
   return -1;
+}
+
+/**
+ * I572 (G1338): mirror a server-settled remote storage deduction onto local homesFeature decor if present,
+ * so the client's next save never writes back the old count over the server's deduction.
+ */
+function mirrorLocalStoredTake(row, taken) {
+  if (!taken || row.remoteKind === 'drop') return;
+  const piece = floorDecorOf(row.floor)?.placed?.find((p) => String(p.id) === String(row.pid));
+  if (!piece) return;
+  if (row.remoteKind === 'sdb' && piece.display?.classTsid === row.cls) {
+    piece.display.count = Math.max(0, (Number(piece.display.count) || 0) - taken);
+    if (Array.isArray(piece.display.points)) piece.display.points = piece.display.points.slice(0, piece.display.count);
+    if (Array.isArray(piece.display.tags)) {
+      piece.display.tags = piece.display.tags.slice(0, piece.display.count);
+      if (!piece.display.tags.some((t) => t != null)) delete piece.display.tags;
+    }
+    if (piece.display.count <= 0) delete piece.display;
+  } else if (row.remoteKind === 'cab' && Array.isArray(piece.contents)) {
+    const slot = piece.contents[row.slot];
+    if (slot?.classTsid === row.cls) cabinetTake(piece.contents, row.cls, taken, { slot: row.slot });
+  } else if (row.remoteKind === 'cabbag' && Array.isArray(piece.contents)) {
+    const slot = piece.contents[row.slot];
+    const held = slot?.contents?.[row.bagIndex];
+    if (held?.classTsid === row.cls) {
+      held.count = Math.max(0, (Number(held.count) || 0) - taken);
+      if (Array.isArray(held.points)) held.points = held.points.slice(0, held.count);
+      if (held.count <= 0) slot.contents.splice(row.bagIndex, 1);
+      if (!slot.contents.length) delete slot.contents;
+    }
+  }
+}
+
+/**
+ * I572 (G1338): atomic server take from another room of the owner's house (or a selling SDB).
+ * Always returns -1 so craftybot.js waits for fetchAnswered(); prevents concurrent dupes via
+ * server FOR UPDATE locks + idempotency op key + expectedCount check.
+ */
+function takeRemoteHouse(engine, row, cls, n) {
+  if (remoteTaking.has(row.id)) return -1;
+  remoteTaking.add(row.id);
+  const op = newCraftyOp();
+  const payload = {
+    op,
+    kind: row.remoteKind,
+    id: row.id,
+    cls: row.cls,
+    n,
+    floor: row.floor,
+    expectedCount: row.count,
+    ...(row.pid != null ? { pid: row.pid } : {}),
+    ...(row.slot != null ? { slot: row.slot } : {}),
+    ...(row.bagIndex != null ? { bagIndex: row.bagIndex } : {}),
+  };
+  (async () => {
+    try {
+      // Flush pending save writes first so the server sees recently placed items in other rooms.
+      if (row.remoteKind !== 'drop' && typeof saveStore?.flush === 'function' && saveStore.state === 'pending') {
+        await savedThrough(saveStore);
+      }
+      const res = await craftySiteCall('homes/crafty/take', { method: 'POST', body: payload });
+      const data = res.data || {};
+      if (res.ok && data.status === 'settled' && Number(data.taken) > 0) {
+        const taken = Math.floor(Number(data.taken));
+        if (row.remoteKind === 'drop' && typeof data.op === 'string' && data.op) {
+          engine.query?.('ledgerReceipt', data.op, engine);
+        }
+        const idx = remoteHouse.items.findIndex((it) => it.id === row.id);
+        if (idx >= 0) {
+          const remaining = Number.isInteger(data.remaining) ? data.remaining : Math.max(0, remoteHouse.items[idx].count - taken);
+          if (remaining > 0) remoteHouse.items[idx].count = remaining;
+          else remoteHouse.items.splice(idx, 1);
+        }
+        mirrorLocalStoredTake(row, taken);
+        const world = makeWorld(engine);
+        const held = fetchAnswered(bot, world, row.id, taken);
+        // If the bot stopped waiting (job removed mid-flight), keep the taken items in the pack: never lost.
+        if (!held) {
+          addItem(engine.inv, row.cls, taken);
+          engine.refreshPack?.();
+        }
+        world.flush();
+        engine.save?.();
+        if (view?.room === 'interior') engine.refreshHomeScene?.();
+        renderPanel(engine);
+        publish(engine);
+        return;
+      }
+      // Refused (stale, gone, for_sale, etc.) or offline: reconcile cache and let bot pick another stack.
+      const idx = remoteHouse.items.findIndex((it) => it.id === row.id);
+      if (data.why === 'stale' && Number.isInteger(data.available)) {
+        if (idx >= 0) {
+          if (data.available > 0) remoteHouse.items[idx].count = data.available;
+          else remoteHouse.items.splice(idx, 1);
+        }
+        sharedSkip.set(row.id, Date.now() + 1500);
+        syncHouseStorage(engine, { force: true });
+      } else if (data.why === 'gone' || data.why === 'for_sale') {
+        if (idx >= 0) remoteHouse.items.splice(idx, 1);
+        sharedSkip.set(row.id, Date.now() + SHARED_SKIP_MS);
+      } else {
+        sharedSkip.set(row.id, Date.now() + SHARED_SKIP_MS);
+      }
+      const world = makeWorld(engine);
+      fetchAnswered(bot, world, row.id, 0);
+      world.flush();
+      renderPanel(engine);
+      publish(engine);
+    } finally {
+      remoteTaking.delete(row.id);
+    }
+  })();
+  return -1;
+}
+
+/** I572 (G1338): wear a tool on another floor of the owner's house online (optimistic + atomic server call). */
+function wearRemoteHouse(engine, row, cls, n) {
+  const def = getToolCondition(null, cls);
+  if (!def.tracked) return { broke: false };
+  const cap = def.capacity;
+  const item = remoteHouse.items.find((it) => it.id === row.id);
+  let broke = false;
+  if (row.remoteKind === 'drop') {
+    const from = Math.min(cap, item?.wear == null ? cap : Number(item.wear));
+    if (from <= 0) return { broke: false };
+    broke = from <= n;
+    if (item) item.wear = Math.max(0, from - n);
+  } else if (item) {
+    const pts = Array.isArray(item.points) ? item.points : [];
+    while (pts.length < item.count) pts.push(cap);
+    for (let k = 0; k < pts.length; k += 1) if (pts[k] == null) pts[k] = cap;
+    item.points = pts;
+    let i = pts.findIndex((p) => p >= Math.max(1, n));
+    if (i < 0) i = pts.findIndex((p) => p > 0);
+    if (i < 0) return { broke: false };
+    broke = pts[i] <= n;
+    pts[i] = broke ? 0 : pts[i] - n;
+    // Mirror onto local floorDecor if present so next save matches.
+    const piece = floorDecorOf(row.floor)?.placed?.find((p) => String(p.id) === String(row.pid));
+    const localSlot = row.remoteKind === 'cabbag' ? piece?.contents?.[row.slot]?.contents?.[row.bagIndex] : piece?.contents?.[row.slot];
+    if (localSlot?.classTsid === cls) localSlot.points = [...pts];
+  }
+  const body = {
+    kind: row.remoteKind,
+    id: row.id,
+    cls,
+    wear: Math.max(1, Math.floor(Number(n) || 1)),
+    floor: row.floor,
+    ...(row.pid != null ? { pid: row.pid } : {}),
+    ...(row.slot != null ? { slot: row.slot } : {}),
+    ...(row.bagIndex != null ? { bagIndex: row.bagIndex } : {}),
+  };
+  craftySiteCall('homes/crafty/wear', { method: 'POST', body }).then((res) => {
+    if (!item || !res.ok || res.data?.status !== 'settled') return;
+    if (row.remoteKind === 'drop' && res.data.r != null) item.wear = Number(res.data.r);
+    else if (Array.isArray(res.data.points)) item.points = res.data.points.map((p) => (p == null ? null : Number(p)));
+  });
+  return { broke };
+}
+
+/** I572 (G1338): empty full jar(s) in a cabinet on another floor online. */
+function emptyRemoteHouse(engine, row, cls, full, n) {
+  const piece = floorDecorOf(row.floor)?.placed?.find((p) => String(p.id) === String(row.pid));
+  const localSlot = row.remoteKind === 'cabbag' ? piece?.contents?.[row.slot]?.contents?.[row.bagIndex] : piece?.contents?.[row.slot];
+  const item = remoteHouse.items.find((it) => it.id === row.id);
+  if (localSlot?.classTsid === cls && Array.isArray(item?.points)) localSlot.points = [...item.points];
+  craftySiteCall('homes/crafty/wear', {
+    method: 'POST',
+    body: {
+      kind: row.remoteKind,
+      id: row.id,
+      cls,
+      empty: true,
+      full,
+      n,
+      floor: row.floor,
+      pid: row.pid,
+      slot: row.slot,
+      ...(row.bagIndex != null ? { bagIndex: row.bagIndex } : {}),
+    },
+  });
 }
 
 /**
@@ -1580,6 +1964,8 @@ function click(engine, ok = true) {
 
 function openPanel(engine) {
   if (!ensurePanel(engine)) return;
+  // I572 (G1338): refresh whole-house storage online when opening Crafty Bot.
+  if (engine.mode === 'multiplayer') syncHouseStorage(engine, { force: true });
   // craftybot verb handler: craftSequenceRebuildAll on the next update.
   act(engine, (world) => rebuildAll(bot, world));
   panelState = { view: 'jobs', tool: null, item: null, qty: 1, editing: false, confirm: null, search: '', scrollTop: 0 };
@@ -2555,6 +2941,7 @@ export const craftybotFeature = {
     // The pack copy is the bot itself.
     realLast = 0;
     lastSig = null;
+    resetRemoteHouse();
   },
 
   onStreetClear() {
@@ -2592,6 +2979,12 @@ export const craftybotFeature = {
     }
     if (pendingOpenAt && performance.now() >= pendingOpenAt) finishOpen(engine);
     if (bot.owned && specsReady) {
+      if (engine.mode === 'multiplayer' && (bot.where === 'interior' || room === 'interior')) {
+        const cf = room === 'interior' ? currentFloor(engine) : -1;
+        const floorChanged = cf !== remoteHouse.lastFloor;
+        remoteHouse.lastFloor = cf;
+        syncHouseStorage(engine, { force: floorChanged });
+      }
       const clock = now(engine);
       if (performance.now() - lastSigAt > 1000) {
         lastSigAt = performance.now();
@@ -2682,5 +3075,14 @@ export const craftybotFeature = {
   },
   _menu(engine) {
     return menuRecipes(engine);
+  },
+  _syncHouseStorage(engine, opts) {
+    return syncHouseStorage(engine, opts);
+  },
+  _remoteHouse() {
+    return remoteHouse;
+  },
+  _resetRemoteHouse() {
+    resetRemoteHouse();
   },
 };

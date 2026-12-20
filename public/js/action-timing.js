@@ -3,7 +3,7 @@
  * Pure state helpers keep timing deterministic for tests and the Pixi ticker.
  */
 
-import { MINING_COSTS } from './mining.js?v=312c5dea';
+import { MINING_COSTS } from './mining.js?v=66e20bd9';
 
 const INSTANT_VERBS = new Set(['browse', 'talk_to', 'inspect', 'open', 'buy', 'sell']);
 

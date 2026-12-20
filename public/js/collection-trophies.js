@@ -80,3 +80,206 @@ export function planCollectionTrophies(given, unlocked, countOf) {
   }
   return out;
 }
+
+/**
+ * Gentle bad-luck protection for random collection piece drops (I591, Austin Option A):
+ * multiplies each piece's base rarity weight by how many copies the player already owns/collected.
+ * 0 owned: 1.00 (baseline), 1 owned: 0.65 (spares still drop for trading),
+ * 2 owned: 0.30 (fewer 3rd copies), 3+ owned: 0.15 (rare 4th+ copies while others are missing).
+ * When all pieces in a pool have equal counts (including all 0 or all 3+), relative weights are
+ * unchanged (exact Glitch distribution).
+ */
+export const COLLECTION_DUPLICATE_WEIGHTS = Object.freeze([1.0, 0.65, 0.30, 0.15]);
+
+/** Duplicate-damping multiplier for a collection piece with `ownedCount` copies already owned/collected. */
+export function collectionDuplicateFactor(ownedCount) {
+  const n = Math.max(0, Math.floor(Number(ownedCount) || 0));
+  if (n >= COLLECTION_DUPLICATE_WEIGHTS.length) {
+    return COLLECTION_DUPLICATE_WEIGHTS[COLLECTION_DUPLICATE_WEIGHTS.length - 1];
+  }
+  return COLLECTION_DUPLICATE_WEIGHTS[n];
+}
+
+const GEM_DROP_CLASSES = new Set(['gem_amber', 'gem_sapphire', 'gem_ruby', 'gem_moonstone', 'gem_diamond']);
+const EGGHUNT_EGG_RE = /^egghunt_egg_[1-5]$/;
+const SERIES_MUSICBLOCK_RE = /^musicblock_(?:d_(?:green|red|blue)|b_brown|x_shiny)_0[1-5]$/;
+const CUBIMAL_RE = /^npc_cubimal_[a-z0-9_]+$/;
+const ARTIFACT_PIECE_RE = /^artifact_(?!necklace_)[a-z0-9_]+_piece\d+$/;
+const STREET_CREATOR_PIECE_RE = /^trophy_street_creator_(?:dirt|earth|rock|wood)_piece[1-5]$/;
+const EMBLEM_RE = /^emblem_[a-z]+$/;
+
+/**
+ * Collection drop group for a classTsid, or null for non-collection / excluded items
+ * (such as musicblock_sb_secret_01, musicblock_goodnight_groddle, or necklace beads that need 17-23 copies).
+ * Re-weighting only happens among pieces in the same group so total drop rates and economy never shift.
+ */
+export function collectionDropGroup(classTsid) {
+  const s = String(classTsid || '');
+  if (!s) return null;
+  if (GEM_DROP_CLASSES.has(s)) return 'gem';
+  if (EGGHUNT_EGG_RE.test(s)) return 'egghunt_egg';
+  if (SERIES_MUSICBLOCK_RE.test(s)) return 'musicblock';
+  if (CUBIMAL_RE.test(s)) return 'cubimal';
+  if (ARTIFACT_PIECE_RE.test(s)) return 'artifact_piece';
+  if (STREET_CREATOR_PIECE_RE.test(s)) return 'trophy_street_creator';
+  if (EMBLEM_RE.test(s)) return 'emblem';
+  return null;
+}
+
+const MUSICBLOCK_SERIES_BADGE = Object.freeze({
+  b_brown: 'collection_musicblocks_bb',
+  d_blue: 'collection_musicblocks_db',
+  d_green: 'collection_musicblocks_dg',
+  d_red: 'collection_musicblocks_dr',
+  x_shiny: 'collection_musicblocks_xs',
+});
+
+/** The collection_musicblocks_* badge for one of the 25 series Musicblocks, or null. */
+export function musicblockCollectionBadge(classTsid) {
+  const m = String(classTsid || '').match(/^musicblock_(b_brown|d_blue|d_green|d_red|x_shiny)_0[1-5]$/);
+  return m ? MUSICBLOCK_SERIES_BADGE[m[1]] : null;
+}
+
+function candidateKey(cand) {
+  if (typeof cand === 'string') return cand;
+  return cand?.cls ?? cand?.classTsid ?? cand?.item ?? cand?.id ?? '';
+}
+
+function candidateBaseWeight(cand) {
+  if (typeof cand === 'string') return 1;
+  const w = cand?.weight == null ? 1 : Number(cand.weight);
+  return Number.isFinite(w) && w > 0 ? w : 0;
+}
+
+/**
+ * Effective weights (`baseWeight * collectionDuplicateFactor(owned)`) for each candidate.
+ * Accepts classTsid strings (implicit base weight 1) or objects `{ cls|classTsid|item|id, weight }`.
+ */
+export function collectionPieceWeights(candidates, ownedCountFn = null) {
+  if (!Array.isArray(candidates) || !candidates.length) return [];
+  const countFn = typeof ownedCountFn === 'function' ? ownedCountFn : null;
+  return candidates.map((cand) => {
+    const base = candidateBaseWeight(cand);
+    if (base <= 0) return 0;
+    const key = candidateKey(cand);
+    const owned = countFn && key ? countFn(key, cand) : 0;
+    return base * collectionDuplicateFactor(owned);
+  });
+}
+
+/**
+ * Pick one collection piece from `candidates` using gentle duplicate bad-luck protection (I591).
+ * Multiplies each candidate's base rarity weight by `collectionDuplicateFactor(ownedCountFn(cls))`.
+ * Returns the chosen candidate (string if string input, object if object input), or null if empty.
+ */
+export function pickWeightedCollectionPiece(candidates, ownedCountFn = null, rng = Math.random) {
+  if (!Array.isArray(candidates) || !candidates.length) return null;
+  const weights = collectionPieceWeights(candidates, ownedCountFn);
+  let total = 0;
+  let lastPositive = -1;
+  for (let i = 0; i < weights.length; i += 1) {
+    if (weights[i] > 0) {
+      total += weights[i];
+      lastPositive = i;
+    }
+  }
+  const raw = Number(typeof rng === 'function' ? rng() : rng);
+  const roll = Math.max(0, Math.min(1, Number.isFinite(raw) ? raw : 0));
+  if (total <= 0) {
+    const idx = Math.min(candidates.length - 1, Math.floor(Math.min(0.999999999, roll) * candidates.length));
+    return candidates[idx];
+  }
+  const target = roll * total;
+  let acc = 0;
+  for (let i = 0; i < candidates.length; i += 1) {
+    const w = weights[i];
+    if (w <= 0) continue;
+    acc += w;
+    if (target < acc) return candidates[i];
+  }
+  return candidates[lastPositive >= 0 ? lastPositive : candidates.length - 1];
+}
+
+/**
+ * Pick one row from a drop table while keeping every non-collection row's probability and every
+ * collection group's total probability identical to the source table.
+ * Each row is `{ weight, cls?, group?, ... }`. Any group with 2+ distinct pieces is re-weighted
+ * internally via `collectionPieceWeights` and rescaled back to its exact base total weight.
+ * Consumes a single `rng()` draw.
+ */
+export function pickWeightedDropRow(rows, ownedCountFn = null, rng = Math.random) {
+  if (!Array.isArray(rows) || !rows.length) return null;
+  const countFn = typeof ownedCountFn === 'function' ? ownedCountFn : null;
+  const groups = new Map();
+  if (countFn) {
+    for (let i = 0; i < rows.length; i += 1) {
+      const row = rows[i];
+      const base = candidateBaseWeight(row);
+      const grp = row.group ?? (row.cls ? collectionDropGroup(row.cls) : null);
+      if (base <= 0 || !grp || !row.cls) continue;
+      let list = groups.get(grp);
+      if (!list) {
+        list = [];
+        groups.set(grp, list);
+      }
+      list.push(i);
+    }
+  }
+
+  const effective = rows.map(candidateBaseWeight);
+  for (const indices of groups.values()) {
+    const distinct = new Set(indices.map((i) => rows[i].cls));
+    if (distinct.size < 2) continue;
+    const baseTotal = indices.reduce((sum, i) => sum + effective[i], 0);
+    const damped = collectionPieceWeights(indices.map((i) => rows[i]), countFn);
+    const dampedTotal = damped.reduce((sum, w) => sum + w, 0);
+    if (baseTotal > 0 && dampedTotal > 0) {
+      const scale = baseTotal / dampedTotal;
+      for (let k = 0; k < indices.length; k += 1) effective[indices[k]] = damped[k] * scale;
+    }
+  }
+
+  let total = 0;
+  let lastPositive = -1;
+  for (let i = 0; i < effective.length; i += 1) {
+    if (effective[i] > 0) {
+      total += effective[i];
+      lastPositive = i;
+    }
+  }
+  if (total <= 0) return rows[rows.length - 1];
+  const raw = Number(typeof rng === 'function' ? rng() : rng);
+  const roll = Math.max(0, Math.min(1, Number.isFinite(raw) ? raw : 0));
+  const target = roll * total;
+  let acc = 0;
+  for (let i = 0; i < rows.length; i += 1) {
+    const w = effective[i];
+    if (w <= 0) continue;
+    acc += w;
+    if (target < acc) return rows[i];
+  }
+  return rows[lastPositive >= 0 ? lastPositive : rows.length - 1];
+}
+
+/** Build an ownedCount(cls) callback combining pack, home storage, counted history, and optional bonus. */
+export function makeCollectionOwnedCounter({ inv = null, held = null, collected = null, bonus = null } = {}) {
+  return (cls) => {
+    const inPack = Math.max(0, Math.floor(Number(inv?.[cls]) || 0));
+    const inHome = Math.max(0, Math.floor(Number(held?.[cls]) || 0));
+    const seen = typeof collected === 'function' ? Math.max(0, Math.floor(Number(collected(cls)) || 0)) : 0;
+    const extra = typeof bonus === 'function' ? Math.max(0, Math.floor(Number(bonus(cls)) || 0)) : 0;
+    return Math.max(inPack + inHome, seen) + extra;
+  };
+}
+
+/** Build an ownedCount(cls) callback from a live engine (pack + homeItemsHeld + counted badges). */
+export function engineCollectionOwnedCounter(engine, { collected = null, bonus = null } = {}) {
+  if (!engine) return null;
+  const held = engine.query?.('homeItemsHeld') || null;
+  const seenFn = (cls) => {
+    const fromEngine = typeof engine.collectionPieceCounted === 'function' && engine.collectionPieceCounted(cls) ? 1 : 0;
+    const fromOpt = typeof collected === 'function' ? Math.max(0, Math.floor(Number(collected(cls)) || 0)) : 0;
+    return Math.max(fromEngine, fromOpt);
+  };
+  return makeCollectionOwnedCounter({ inv: engine.inv || null, held, collected: seenFn, bonus });
+}

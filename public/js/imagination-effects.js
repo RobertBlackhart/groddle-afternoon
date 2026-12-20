@@ -5,6 +5,8 @@
  * owned upgrade ids (pc.imaginationUpgrades).
  */
 
+import { pickWeightedCollectionPiece } from './collection-trophies.js?v=a67c4657';
+
 const asSet = (list) => (list instanceof Set ? list : new Set(Array.isArray(list) ? list : []));
 
 function bestTier(owned, prefix, values) {
@@ -105,7 +107,19 @@ export const GEM_ITEMS = Object.freeze({
   gem_diamond: { label: 'Walloping Big Diamond', namePlural: 'Walloping Big Diamonds', baseCost: 2000, stackMax: 3, desc: "Yep, that's a walloping big diamond." },
 });
 
-export function rollGemSmall(rng = Math.random) {
+const GEM_SMALL_CANDIDATES = Object.freeze((() => {
+  let prev = -1;
+  return GEM_SMALL_DROPS.map(([threshold, cls]) => {
+    const weight = threshold - prev;
+    prev = threshold;
+    return Object.freeze({ cls, weight });
+  });
+})());
+
+export function rollGemSmall(rng = Math.random, ownedCountFn = null) {
+  if (typeof ownedCountFn === 'function') {
+    return pickWeightedCollectionPiece(GEM_SMALL_CANDIDATES, ownedCountFn, rng)?.cls || GEM_SMALL_DROPS.at(-1)[1];
+  }
   const roll = Math.floor(rng() * 101);
   for (const [threshold, classTsid] of GEM_SMALL_DROPS) if (roll <= threshold) return classTsid;
   return GEM_SMALL_DROPS.at(-1)[1];

@@ -16,7 +16,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=5c1af703';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=1c84ec47';
 import {
   findWork,
   jobRewardsText,
@@ -34,9 +34,9 @@ import {
   workCheck,
   contributeItems,
   noWorkingToolMsg,
-} from '../public/js/street-jobs.js?v=3090cdcf';
-import { createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
-import { floorJobClass } from '../public/js/home-floors.js?v=9483899b';
+} from '../public/js/street-jobs.js?v=a66399f8';
+import { createToolConditionState } from '../public/js/tools.js?v=a5835ceb';
+import { floorJobClass } from '../public/js/home-floors.js?v=e8bf9a1b';
 import { soloTerms } from '../public/js/street-jobs-solo.js?v=eac4df33';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

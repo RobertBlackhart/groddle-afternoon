@@ -17,7 +17,7 @@ import {
 import {
   quoteTrantCare,
   performTrantCare,
-} from './js/trant-care.js?v=885c8c50';
+} from './js/trant-care.js?v=27560991';
 import {
   listPlantableSeeds,
   plantSeedChoices,
@@ -40,9 +40,9 @@ import {
   GARDEN_FERTILIZE_MS,
   fertilizeCheck,
   fertilizePlot,
-} from './js/garden.js?v=f6b3fd55';
-import { firstWorkingTool, HOE_TOOLS, WATERING_CAN_TOOLS } from './js/tools.js?v=bf96d2f1';
-import { miningGemHint } from './js/gem-hints.js?v=8de32660';
+} from './js/garden.js?v=40904e3f';
+import { firstWorkingTool, HOE_TOOLS, WATERING_CAN_TOOLS } from './js/tools.js?v=a5835ceb';
+import { miningGemHint } from './js/gem-hints.js?v=01a8d317';
 import {
   ROCK_CATALOG,
   MINING_COSTS,
@@ -55,20 +55,20 @@ import {
   noPickLine,
   rockStatusLabel,
   ensureMiningItems,
-} from './js/mining.js?v=312c5dea';
+} from './js/mining.js?v=66e20bd9';
 import { takeToolChoice } from './js/tool-choice.js?v=e0dcb60e';
 import {
   ANIMAL_CLASS_IDS,
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=9780892d';
+} from './js/animals.js?v=ceb168a6';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
   performAnimalKinship,
   highestAnimalKinshipRank,
-} from './js/animal-kinship.js?v=a52ae3b9';
+} from './js/animal-kinship.js?v=77b83fad';
 import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=ef9eaab8';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {
@@ -76,8 +76,8 @@ import {
   quoteWoodTreeHarvest,
   harvestWoodTree,
   woodTreeStatusLabel,
-} from './js/woodcutting.js?v=a644d1c2';
-import { findWorkingRookTool } from './js/rook-woods.js?v=51137c9a';
+} from './js/woodcutting.js?v=5f7fe482';
+import { findWorkingRookTool } from './js/rook-woods.js?v=6ca636e2';
 import {
   HERDKEEPING,
   INCUBATION,
@@ -87,7 +87,7 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=3de32705';
+} from './js/animal-husbandry.js?v=b450e514';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=00eec4db';

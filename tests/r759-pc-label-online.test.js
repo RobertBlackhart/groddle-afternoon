@@ -19,11 +19,11 @@ import { SOLO_PC_LABEL, currentPcLabel, pcLabel, setPcLabelSource } from '../pub
 import { BUTLER_INTRO } from '../public/js/butler.js?v=47f6d6f0';
 import { butlerHiResponse } from '../public/js/hi-signs.js?v=dcc2fcc1';
 import { JUJU_TEXT, jujuLine } from '../public/js/juju-bandits.js?v=c350ebba';
-import { FOX_RANGER_TEXT, fillName } from '../public/js/foxes.js?v=f9013a94';
+import { FOX_RANGER_TEXT, fillName } from '../public/js/foxes.js?v=b3321af9';
 import { RUBE_TEXT } from '../public/js/rube.js?v=a09bd964';
 import { imgBubbleText } from '../public/js/magic-rock-home.js?v=11f070be';
 import { rockTicketBeats } from '../public/js/home-ticket.js?v=7595b703';
-import { cleanQuestMarkup } from '../public/js/quests.js?v=b2f7f20d';
+import { cleanQuestMarkup } from '../public/js/quests.js?v=6f1225f2';
 import { questTextPlain } from '../public/js/quest-text.js?v=92213536';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

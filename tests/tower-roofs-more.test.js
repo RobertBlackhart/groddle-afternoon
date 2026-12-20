@@ -8,8 +8,8 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { TOWER_FLAT_TOPS, TOWER_PART_CHOICES, composeTower, towerBounds, towerRoofLines } from '../public/js/home-tower.js?v=811f4de9';
-import { towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=1933ef24';
+import { TOWER_FLAT_TOPS, TOWER_PART_CHOICES, composeTower, towerBounds, towerRoofLines } from '../public/js/home-tower.js?v=33f368d9';
+import { towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=c87497b4';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=b61c9a54';
 
 const G = 870;

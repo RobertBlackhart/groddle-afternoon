@@ -11,7 +11,7 @@ import { join } from 'node:path';
 const spike = join(import.meta.dirname, '..');
 const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=233fb0c6');
 await loadContentCatalogsFromDir(join(spike, 'public/assets/content'));
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=6e64e963');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=0f8944cc');
 
 it('#1264: a click on the street rock with iMG waiting hands it over; the next click offers Build a Tower', () => {
   homesFeature.restore({ decor: {}, cult: {}, magicRock: { cultivate: 'cultivate_complete', changestyle: 'howto_shown', expand: 'howto_shown' } });

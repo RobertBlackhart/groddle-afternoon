@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GIANTS, createShrineState, favorPanelRows, giantSymbolUrl } from '../public/js/shrines.js?v=23072396';
+import { GIANTS, createShrineState, favorPanelRows, giantSymbolUrl } from '../public/js/shrines.js?v=2b0f25ae';
 import { CARVING, SHAPE_IDS, carvingSvg } from '../tools/giant-symbols/build.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

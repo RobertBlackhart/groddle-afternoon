@@ -42,8 +42,9 @@
 
 import { itemName } from '../item-names.js?v=76538c9e';
 import { addItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=2f6c65d7';
-import { DROP_ITEMS, rollDropTable } from '../drop-tables.js?v=aeff31dc';
-import { canUseTool, useToolCondition, TOOL_CONDITION_CATALOG } from '../tools.js?v=bf96d2f1';
+import { DROP_ITEMS, rollDropTable } from '../drop-tables.js?v=174f3013';
+import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
+import { canUseTool, useToolCondition, TOOL_CONDITION_CATALOG } from '../tools.js?v=a5835ceb';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=9b15e8ed';
 import {
   ALL_ARTIFACT_CLASSES,
@@ -297,7 +298,21 @@ function startCrack(engine, rock, tool) {
 export function finishCrack(engine, rock, opts = {}) {
   const r = opts.rng || rng;
   if (!removeItem(engine.inv, rock, 1)) return null;
-  const out = rollCrack(rock, { rng: r, rollTable: (id, g) => rollDropTable(id, g), meta: metaFor });
+  const rolledInCrack = {};
+  const baseOwned = engineCollectionOwnedCounter(engine, {
+    collected: (cls) => state.made[cls] || 0,
+    bonus: (cls) => rolledInCrack[cls] || 0,
+  });
+  const ownedCount = typeof opts.ownedCount === 'function' ? opts.ownedCount : baseOwned;
+  const out = rollCrack(rock, {
+    rng: r,
+    rollTable: (id, g) => {
+      const res = rollDropTable(id, g, undefined, 0, ownedCount ? { ownedCount } : null);
+      for (const it of res.items) rolledInCrack[it.classTsid] = (rolledInCrack[it.classTsid] || 0) + (it.qty || 1);
+      return res;
+    },
+    meta: metaFor,
+  });
   for (const [id, n] of out.items) {
     const meta = metaFor(id);
     if (meta && !ITEM_CATALOG[id]) ensureItem(id, { label: meta.label, namePlural: meta.plural, desc: meta.desc || undefined, baseCost: meta.baseCost });

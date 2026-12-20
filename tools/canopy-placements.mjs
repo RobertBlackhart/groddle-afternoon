@@ -31,7 +31,7 @@ import {
   streetReservedSpots,
 } from '../public/js/street-ecology.js?v=eff71602';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
-import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=3090cdcf';
+import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=a66399f8';
 import { creatureRequests, setCreatureEcology } from './build-realtime-objects.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

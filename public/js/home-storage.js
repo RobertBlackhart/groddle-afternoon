@@ -53,7 +53,7 @@
 
 import { priceText } from './price.js?v=35cd2331';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=65211884';
-import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=a9dad3a0';
+import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=f5aeac10';
 import { canBeTraded } from './tradeable.js?v=66736859';
 import { ITEM_CATALOG } from './inventory.js?v=2f6c65d7';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
@@ -972,7 +972,10 @@ export function applyOwnerOp(decor, op, { max = () => Infinity } = {}) {
     if (row && isSdbClass(row.classTsid) && row.display?.classTsid === cls) {
       const k = Math.min(row.display.count, left);
       if (sold) {
-        const out = takeSoldCopies(row.display, sold, k);
+        // I595: pass the full sold count `left`, not `min(display.count, left)`, so if the owner
+        // took an earlier sold copy back to the pack meanwhile, later sold copies still in the box
+        // are found and removed instead of being sliced off and duplicated (parity with LedgerBoxes::catchUp).
+        const out = takeSoldCopies(row.display, sold, left);
         left -= out.taken;
         sdbCheckEmpty(row);
         // Sold copies the box no longer holds were taken back meanwhile: those leave the pack (takeTags).

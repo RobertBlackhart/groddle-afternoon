@@ -22,8 +22,8 @@ import {
 import { QUEST_SCHEDULE, questOpensAt } from '../public/js/quest-schedule.js?v=8fa28f65';
 // The hashed URLs the quest modules share their catalog through (as tests/crafty-bot-polish-dec19.test.js).
 import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=233fb0c6';
-import { createQuestState } from '../public/js/quests.js?v=b2f7f20d';
-import { acceptOffer, classifyQuests, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=72599eda';
+import { createQuestState } from '../public/js/quests.js?v=6f1225f2';
+import { acceptOffer, classifyQuests, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=db7fa6e8';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

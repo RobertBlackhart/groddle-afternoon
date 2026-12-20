@@ -174,18 +174,18 @@ import {
   treeReady,
   treeSkill,
   waitingIds,
-} from '../street-objects.js?v=43a718ab';
+} from '../street-objects.js?v=8b4b936a';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
-import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=312c5dea';
+import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=66e20bd9';
 import { countItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
-import { quoteWoodTreeHarvest } from '../woodcutting.js?v=a644d1c2';
-import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=885c8c50';
-import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=9780892d';
-import { highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=a52ae3b9';
+import { quoteWoodTreeHarvest } from '../woodcutting.js?v=5f7fe482';
+import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=27560991';
+import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=ceb168a6';
+import { highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=77b83fad';
 import { CREW_NODES } from '../help-dig.js?v=7a854b00';
 import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=eff71602';
-import { INCUBATION, PIGGY_FEED, incubationLostNotice, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=3de32705';
+import { INCUBATION, PIGGY_FEED, incubationLostNotice, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=b450e514';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import {
   applyCreatureState,
@@ -212,7 +212,7 @@ import {
   dragonWalkAt,
   kittyWalkAt,
   walkerSpan,
-} from '../street-creatures.js?v=3d74b436';
+} from '../street-creatures.js?v=b3a1dc92';
 
 export const STREET_OBJECTS_FEATURE_ID = 'street-objects';
 const RECONCILE_MS = 250;

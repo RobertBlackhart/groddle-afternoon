@@ -11,7 +11,7 @@
  */
 
 import { getQuestCatalog } from './content-catalogs.js?v=233fb0c6';
-import { questRewardModifier } from './imagination-effects.js?v=0731ad34';
+import { questRewardModifier } from './imagination-effects.js?v=97efb054';
 import { gainMetabolic } from './metabolics.js?v=48f784bf';
 import { giantDisplayName } from './giant-names.js?v=0e295891';
 import { decodeEntities } from './html-text.js?v=6bbf4d1f';

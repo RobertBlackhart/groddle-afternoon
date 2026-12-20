@@ -27,9 +27,9 @@
  *     mgPlots, mgAutoplay, mgDrop.
  */
 
-import { TOOL_CONDITION_CATALOG, migrateClassValue } from '../tools.js?v=bf96d2f1';
+import { TOOL_CONDITION_CATALOG, migrateClassValue } from '../tools.js?v=a5835ceb';
 import { ITEM_CATALOG, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
-import { SEED_CATALOG, listPlantableSeeds } from '../garden.js?v=f6b3fd55';
+import { SEED_CATALOG, listPlantableSeeds } from '../garden.js?v=40904e3f';
 import {
   GARDEN_POTIONS,
   MASTER_GARDENER,
@@ -43,13 +43,14 @@ import {
   potionTendGarden,
   potionUsesLeft,
   usePotion,
-} from '../master-garden.js?v=cd6d7ab1';
-import { rollDropTable } from '../drop-tables.js?v=aeff31dc';
-import { payDrop } from './drops-feature.js?v=80e72889';
+} from '../master-garden.js?v=981d7ff4';
+import { rollDropTable } from '../drop-tables.js?v=174f3013';
+import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
+import { payDrop } from './drops-feature.js?v=77eb7792';
 import { textureFromUrl } from '../textures.js?v=25650351';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=9732e0f8';
-import { copyFromLedger, keepsCopies, verbCopy } from '../copy-charges.js?v=11d4b68d';
-import { gardenGrowModifier } from '../imagination-effects.js?v=0731ad34';
+import { copyFromLedger, keepsCopies, verbCopy } from '../copy-charges.js?v=6cc2bc00';
+import { gardenGrowModifier } from '../imagination-effects.js?v=97efb054';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 
 export const MASTER_GARDEN_FEATURE_ID = 'master-garden';
@@ -264,7 +265,10 @@ function applyPour(engine, { potionClass, seedId, target, copy }, { use = null }
   }
   if (res.drop) {
     engine.setData?.('mgDrop', `${res.drop.table}@${Math.round(res.drop.chance * 100)}%:${res.drop.hit ? 'hit' : 'miss'}`);
-    if (res.drop.hit) payDrop(engine, rollDropTable(res.drop.table), { source: 'master_gardener' });
+    if (res.drop.hit) {
+      const ownedCount = engineCollectionOwnedCounter(engine);
+      payDrop(engine, rollDropTable(res.drop.table, Math.random, undefined, 0, ownedCount ? { ownedCount } : null), { source: 'master_gardener' });
+    }
   }
   engine.refreshPack?.();
   engine.save?.();

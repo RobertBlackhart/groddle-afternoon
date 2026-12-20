@@ -18,7 +18,7 @@ import {
 } from './skill-tree.js?v=bff125d2';
 import { formatStudyTime, listStudyQueue } from './skills.js?v=a7d4a2e0';
 import { getSkillCatalog } from './content-catalogs.js?v=233fb0c6';
-import { learningTimeModifier } from './imagination-effects.js?v=0731ad34';
+import { learningTimeModifier } from './imagination-effects.js?v=97efb054';
 import { BRAIN_CAPACITY_LIMIT } from './imagination.js?v=d7daccc7';
 import { cardBadgeLine } from './upgrade-badge-locks.js?v=9c19f93a';
 import { markOff } from './ui/why-off.js?v=98613a13';

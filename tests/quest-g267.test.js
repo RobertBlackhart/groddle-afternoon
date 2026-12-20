@@ -22,7 +22,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=233fb0c6';
-import { applyQuestProgress, createQuestState } from '../public/js/quests.js?v=b2f7f20d';
+import { applyQuestProgress, createQuestState } from '../public/js/quests.js?v=6f1225f2';
 import {
   BOOT_STARTER_LEFTOVERS,
   acceptOffer,
@@ -30,7 +30,7 @@ import {
   ensureQuestOfferState,
   routeQuestEvent,
   routesCounter,
-} from '../public/js/quest-offers.js?v=72599eda';
+} from '../public/js/quest-offers.js?v=db7fa6e8';
 import { racesFeature } from '../public/js/features/races-feature.js?v=86399ca0';
 import { raceSceneTsid } from '../public/js/races.js?v=ab22a079';
 import { HOG_HAUL_STREET_ID } from '../public/js/hog-haul.js?v=50d2e072';

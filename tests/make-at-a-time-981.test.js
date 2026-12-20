@@ -9,7 +9,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { recipeTaskLimit } from '../public/js/making.js?v=651dfac7';
+import { recipeTaskLimit } from '../public/js/making.js?v=34354cad';
 import { makeAtATimeLine, makeCountAtLimit, makeHowManyLine } from '../public/js/make-ingredients.js?v=2d411a99';
 
 const recipes = JSON.parse(readFileSync(new URL('../public/assets/content/recipes.json', import.meta.url), 'utf8'));

@@ -10,12 +10,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getVerbsFor, runVerb } from '../public/content.js?v=191225d1';
+import { getVerbsFor, runVerb } from '../public/content.js?v=4b9d84dd';
 import { createInventory } from '../public/js/inventory.js?v=2f6c65d7';
-import { createMineRock, miningProfile } from '../public/js/mining.js?v=312c5dea';
-import { createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
-import { GEM_ITEMS, GEM_SMALL_DROPS } from '../public/js/imagination-effects.js?v=0731ad34';
-import { GEM_CARD_NAME, GEM_HINTS, isGem, miningGemHint } from '../public/js/gem-hints.js?v=8de32660';
+import { createMineRock, miningProfile } from '../public/js/mining.js?v=66e20bd9';
+import { createToolConditionState } from '../public/js/tools.js?v=a5835ceb';
+import { GEM_ITEMS, GEM_SMALL_DROPS } from '../public/js/imagination-effects.js?v=97efb054';
+import { GEM_CARD_NAME, GEM_HINTS, isGem, miningGemHint } from '../public/js/gem-hints.js?v=01a8d317';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 
 const root = join(import.meta.dirname, '..');

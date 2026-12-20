@@ -36,7 +36,7 @@
 
 import { itemName } from './item-names.js?v=76538c9e';
 import { ITEM_CATALOG, ensureItem, getItemUseInfo } from './inventory.js?v=2f6c65d7';
-import { DROP_TABLES, applyDropResult, rollDropTable } from './drop-tables.js?v=aeff31dc';
+import { DROP_TABLES, applyDropResult, rollDropTable } from './drop-tables.js?v=174f3013';
 import { gainMetabolic, loseEnergy, loseMood } from './metabolics.js?v=48f784bf';
 import {
   OBJECT_NAME_DROP,
@@ -1531,11 +1531,12 @@ export function akDropItems() {
  * package's drop table (shared runDropTable). Mutates pc/inv; returns
  * { table, items, currants, musicblock, lines } or null.
  */
-export function applyKinshipDrop(profile, { pc, inv, rng = Math.random, rubeweed = false } = {}) {
+export function applyKinshipDrop(profile, { pc, inv, rng = Math.random, rubeweed = false, ownedCount = null } = {}) {
   if (!profile?.dropClassId || !(profile.dropChance > 0)) return null;
   const chance = Math.min(100, profile.dropChance * (rubeweed ? 1.25 : 1));
   if (!(rng() < chance / 100)) return null;
-  const result = rollDropTable(profile.dropClassId, rng);
+  const countFn = typeof ownedCount === 'function' ? ownedCount : (inv ? (cls) => Number(inv[cls]) || 0 : null);
+  const result = rollDropTable(profile.dropClassId, rng, undefined, 0, countFn ? { ownedCount: countFn } : null);
   const { lines, landed } = applyDropResult(result, { inv, pc });
   const items = {};
   for (const it of landed.items) items[it.classTsid] = (items[it.classTsid] || 0) + it.qty;

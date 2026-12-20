@@ -15,9 +15,9 @@ import { fadeGain } from '../public/js/audio-buses.js?v=cc39ab34';
 import { HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=2b1db9f5';
 import { SAME_AS_STREET } from '../public/js/house-radio.js?v=4c6863fa';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=7b78d503';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=50d230cf';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=217da1f0';
-import { RECIPE_CATALOG, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=651dfac7';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=9540d452';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=7f762cde';
+import { RECIPE_CATALOG, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=34354cad';
 import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
 
 const root = join(import.meta.dirname, '..');

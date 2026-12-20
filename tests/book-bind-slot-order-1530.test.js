@@ -11,10 +11,10 @@ import { describe, it } from 'node:test';
 import { BOOK_CLASS, bindBook } from '../public/js/books.js?v=24abb98e';
 import { addItem, countItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { unitPlaces } from '../public/js/pack-slots.js?v=d2caba15';
-import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=bf96d2f1';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=9552fa48';
-import { giveBook, hallBooksFeature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=84a57fd5';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature, takeCarriedNote } from '../public/js/features/street-furniture-feature.js?v=9b5bebbf';
+import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=a5835ceb';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=6643ae83';
+import { giveBook, hallBooksFeature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=3f029a96';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature, takeCarriedNote } from '../public/js/features/street-furniture-feature.js?v=f8a783e7';
 import { fakePixi } from './fake-scene.js';
 
 globalThis.PIXI = fakePixi;

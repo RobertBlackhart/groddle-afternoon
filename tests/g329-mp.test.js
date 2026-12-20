@@ -10,14 +10,14 @@ import { before, describe, it } from 'node:test';
 import { join } from 'node:path';
 
 import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=233fb0c6';
-import { createQuestState } from '../public/js/quests.js?v=b2f7f20d';
+import { createQuestState } from '../public/js/quests.js?v=6f1225f2';
 import {
   acceptOffer,
   classifyQuests,
   ensureQuestOfferState,
   pendingQuestOffers,
   routeQuestEvent,
-} from '../public/js/quest-offers.js?v=72599eda';
+} from '../public/js/quest-offers.js?v=db7fa6e8';
 import {
   MP_FACTS,
   MP_RACE_QUESTS,
@@ -30,8 +30,8 @@ import {
   offerableMultiplayerQuest,
   tradeHoochCount,
 } from '../public/js/quests-mp.js?v=e697cec3';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=131ed2e7';
-import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=ed722e81';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=6362b10a';
+import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=6f7d11c5';
 import { economyCredits } from '../tools/build-economy.mjs';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';
 

@@ -65,6 +65,7 @@ import { loseEnergy } from './metabolics.js?v=48f784bf';
 import { soloSkill } from './street-jobs-solo.js?v=eac4df33';
 import { htmlToText } from './html-text.js?v=6bbf4d1f';
 import { fewestClosures, streetGraph } from './street-graph.js?v=ff2ae4b9';
+import { collectionDropGroup, pickWeightedCollectionPiece, pickWeightedDropRow } from './collection-trophies.js?v=a67c4657';
 /** items/include/jobs.js startJobWork unit_duration. */
 export const WORK_UNIT_MS = 1500;
 /** locations/inc_jobs.js jobs_get_available: 30 * 60 seconds. */
@@ -864,9 +865,33 @@ export function chooseOption(state, catalog, jobId, optionId) {
 /* Completing                                                           */
 /* ------------------------------------------------------------------ */
 
-/** Roll one recovered drop table ([[cumulative%, rows]]). */
-export function rollDropTable(table, rng = Math.random) {
+/**
+ * Roll one recovered drop table ([[cumulative%, rows]]).
+ * When `opts.ownedCount` is provided, collection-piece groups (Street Creator Trophy pieces,
+ * Giant Emblems) apply gentle duplicate bad-luck protection (I591) while preserving exact
+ * group totals and non-collection drop probabilities.
+ */
+export function rollDropTable(table, rng = Math.random, opts = null) {
   const drops = table?.drops || [];
+  const ownedCount = typeof opts?.ownedCount === 'function' ? opts.ownedCount : null;
+  if (ownedCount && drops.length) {
+    let prev = 0;
+    const weighted = drops.map(([chance, rows]) => {
+      const weight = Math.max(0, chance - prev);
+      prev = chance;
+      const single = rows.length === 1 && rows[0]?.class_id && (rows[0].count || 1) === 1 ? rows[0] : null;
+      const group = single ? collectionDropGroup(single.class_id) : null;
+      return { rows, weight, cls: group ? single.class_id : null, group };
+    });
+    const pureGroup = weighted.length > 1 && weighted[0].group && weighted.every((r) => r.group === weighted[0].group && r.cls);
+    const picked = pureGroup
+      ? pickWeightedCollectionPiece(weighted, ownedCount, rng)
+      : pickWeightedDropRow(weighted, ownedCount, rng);
+    const rows = picked?.rows || [];
+    if (!rows.length) return null;
+    const row = rows.length === 1 ? rows[0] : rows[Math.floor(rng() * rows.length) % rows.length];
+    return row ? { ...row } : null;
+  }
   const roll = Math.floor(rng() * 100) + 1;
   for (const [chance, rows] of drops) {
     if (roll <= chance) {
@@ -882,7 +907,7 @@ export function rollDropTable(table, rng = Math.random) {
  * rewards, the next phase's delay, and the job's completion. Mutates state.
  * Returns everything the feature must pay out and announce.
  */
-export function settlePhase(state, catalog, jobId, now = Date.now(), rng = Math.random) {
+export function settlePhase(state, catalog, jobId, now = Date.now(), rng = Math.random, opts = null) {
   if (!phaseIsComplete(state, catalog, jobId)) return { ok: false, msg: 'This phase still needs work.' };
   const job = jobDef(catalog, jobId);
   const row = rowFor(state, jobId);
@@ -912,7 +937,7 @@ export function settlePhase(state, catalog, jobId, now = Date.now(), rng = Math.
   const performance = { xp: scalePerformance(perf.xp, ps), mood: scalePerformance(perf.mood, ps), energy: scalePerformance(perf.energy, ps), items: [], currants: 0, favor: [] };
   for (const tableId of perf.dropTables || []) {
     if (ps < 1 && rng() >= ps) continue;
-    const drop = rollDropTable(catalog.drops?.[tableId], rng);
+    const drop = rollDropTable(catalog.drops?.[tableId], rng, opts);
     if (!drop) continue;
     if (drop.class_id) performance.items.push({ classTsid: drop.class_id, count: drop.count || 1 });
     else if (drop.currants) performance.currants += drop.currants;

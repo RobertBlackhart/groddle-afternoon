@@ -39,14 +39,14 @@ import {
   plainText,
   TROPHY_PIECES,
   planStreetTrophies,
-} from '../public/js/street-jobs.js?v=3090cdcf';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=5c1af703';
-import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=69741da9';
-import { applyRewards } from '../public/js/quests.js?v=b2f7f20d';
+} from '../public/js/street-jobs.js?v=a66399f8';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=1c84ec47';
+import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=8d172e0d';
+import { applyRewards } from '../public/js/quests.js?v=6f1225f2';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=233fb0c6';
 import { addItem, countItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { ALLOWED_SHORTFALLS, gatedShortfalls, obtainableItems } from '../tools/job-obtainable.mjs';
-import { TROPHY_WHERE_TEXT } from '../public/js/home-trophies.js?v=5b611604';
+import { TROPHY_WHERE_TEXT } from '../public/js/home-trophies.js?v=fb89af9a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const catalog = JSON.parse(readFileSync(join(root, 'assets/content/street-jobs.json'), 'utf8'));

@@ -15,7 +15,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MAKING_TOOL_SKILLS } from '../../public/js/making.js?v=651dfac7';
+import { MAKING_TOOL_SKILLS } from '../../public/js/making.js?v=34354cad';
 import { withRemakeQuests } from './unshipped-quests.mjs';
 import { loadCosts } from '../catalog/costs.mjs';
 import { esc, fmt, pathOf } from './parts.mjs';
@@ -109,7 +109,7 @@ export function allPage(rows, d, P, p) {
       <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">Tools and recipes</a> · A to Z</p>
       <h1>Every recipe, A to Z</h1>
       <p class="lead">All ${fmt(rows.length)} recipes by what they make: what goes in, the tool, the skill it needs, the energy and the time. Not sure which tool makes something? Look it up here.</p>
-      <p class="cat-score ency-more"><a href="../planner/">What do I need?</a> plans any of them, down to what to buy and where.</p>
+      <p class="cat-score ency-more"><a href="../planner/">What do I need?</a> plans any of them, down to what to buy and where. Picking a meal for your energy tank? See <a href="../../foods/">Foods by energy</a>.</p>
     </div>
   </header>
 

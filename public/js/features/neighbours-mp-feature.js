@@ -117,15 +117,15 @@ import { waitForSceneTextures } from '../start-backdrop.js?v=e69844d6';
 import { isFailed, isLoaded, whenLoaded } from '../textures.js?v=25650351';
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=2f6c65d7';
-import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=6c955a2b';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=ba735da1';
-import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=f6b3fd55';
+import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=465b9a41';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=703130dd';
+import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=40904e3f';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=7f7a686a';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=47f6d6f0';
-import { butlerApi } from './butler-feature.js?v=5c037905';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=54ca4c99';
-import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=1933ef24';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=6e64e963';
+import { butlerApi } from './butler-feature.js?v=276c6d49';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=3190b940';
+import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=c87497b4';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=0f8944cc';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=5341105a';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=4c6863fa';
@@ -206,12 +206,12 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=8294d9d6';
+} from '../neighbours-mp.js?v=24ad5aa0';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=dd066099';
-import { takeDragged } from '../drag-stack.js?v=753ef66f';
-import { worldPoint } from './world-drop-feature.js?v=14f244b9';
-import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=811f4de9';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=f4e1b75f';
+import { takeDragged } from '../drag-stack.js?v=8bc59f5b';
+import { worldPoint } from './world-drop-feature.js?v=dfcea2e9';
+import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=33f368d9';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
@@ -672,6 +672,8 @@ function createSession(engine, client) {
       else if (room === 'apartment') engine.query?.('homeStorageVisit', { owner: visit.owner, name: visit.name, room, floor: 0, key: visit.aptKey === true, spots }, engine);
       // A treehouse's cabinets open to the house's key-holders (the site's keyPlace "house", home_boxes.go TREE_<id>).
       else if (room === 'treehouse') engine.query?.('homeStorageVisit', { owner: visit.owner, name: visit.name, room, floor: 0, key: visit.key === true, spots }, engine);
+      // I422 (locations/tower.js is_home): a built Tower floor's furniture for sale shows its price tags and Buy verb to visitors.
+      if (room === 'tower') engine.query?.('homeStreetVisit', { owner: visit.owner, name: visit.name, room, floor: visit.floor, construction: visit.construction, key: visit.key, view: visit.view, built, spots }, engine);
       // G1245: the owner's Vine Radio (features/vine-radio-feature.js draws it, its notes and label; null when none stands here).
       // #782: and the House Radio standing on this floor (its furniture box), if it stands here.
       const housePiece = room === 'interior' || room === 'apartment' || room === 'treehouse' ? (spots?.pieces || []).find((p) => p.item?.classTsid === HOUSE_RADIO_CLASS) || null : null;

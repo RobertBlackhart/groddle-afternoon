@@ -16,10 +16,10 @@ import {
   plantPlot,
   plantSeedChoices,
   seedDropCheck,
-} from '../public/js/garden.js?v=f6b3fd55';
-import { getVerbsFor, runVerb } from '../public/content.js?v=191225d1';
-import { plotDragClass, seedOver } from '../public/js/features/garden-guano-feature.js?v=17ebe2b9';
-import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=e31bf915';
+} from '../public/js/garden.js?v=40904e3f';
+import { getVerbsFor, runVerb } from '../public/content.js?v=4b9d84dd';
+import { plotDragClass, seedOver } from '../public/js/features/garden-guano-feature.js?v=94700409';
+import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=b8344b11';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const COMMUNITY = 'GCR101NQ4BU1SKS';

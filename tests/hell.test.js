@@ -71,7 +71,7 @@ import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=2
 import {
   applyAchievementProgress,
   createAchievementState,
-} from '../public/js/achievements.js?v=69741da9';
+} from '../public/js/achievements.js?v=8d172e0d';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

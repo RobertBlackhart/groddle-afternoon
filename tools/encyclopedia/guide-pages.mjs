@@ -103,7 +103,7 @@ export function guidePages(ctx) {
     </nav>
   </main>
 `;
-    out.push([g.slug, { title: `${g.question} · Groddle Encyclopedia`, description: guidePlain(g.answer, ctx), body, ...(g.css ? { css: g.css } : {}) }]);
+    out.push([g.slug, { title: `${g.question} · Groddle Encyclopedia`, description: guidePlain(g.answer, ctx), body, ...(g.css ? { css: g.css } : {}), ...(g.module ? { module: g.module } : {}) }]);
   });
   return out;
 }

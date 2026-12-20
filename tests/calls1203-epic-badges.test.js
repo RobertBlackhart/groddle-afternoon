@@ -16,7 +16,7 @@ import {
   achievementPartsNote,
   browseAchievementLog,
   createAchievementState,
-} from '../public/js/achievements.js?v=69741da9';
+} from '../public/js/achievements.js?v=8d172e0d';
 import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=233fb0c6';
 
 const root = join(import.meta.dirname, '..');

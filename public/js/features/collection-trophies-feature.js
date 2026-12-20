@@ -10,8 +10,8 @@
  */
 import { addItem, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { getAchievementCatalog } from '../content-catalogs.js?v=233fb0c6';
-import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=5b611604';
-import { COLLECTION_TROPHIES, COUNTED_ON_ARRIVAL, HELD_AT_ONCE, collectionClasses, heldChanges, planCollectionTrophies } from '../collection-trophies.js?v=e45565a7';
+import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=fb89af9a';
+import { COLLECTION_TROPHIES, COUNTED_ON_ARRIVAL, HELD_AT_ONCE, collectionClasses, heldChanges, planCollectionTrophies } from '../collection-trophies.js?v=a67c4657';
 
 const CHECK_MS = 1000;
 let given = [];

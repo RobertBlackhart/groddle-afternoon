@@ -19,7 +19,7 @@ import {
   openCubimalPackage,
   selectCubimal,
   setCubimalFree,
-} from '../public/js/cubimals.js?v=1c3846dd';
+} from '../public/js/cubimals.js?v=fb189b0d';
 import {
   ITEM_CATALOG,
   addItem,
@@ -31,7 +31,7 @@ import {
   applyAchievementProgress,
   createAchievementState,
   getAchievementProgress,
-} from '../public/js/achievements.js?v=69741da9';
+} from '../public/js/achievements.js?v=8d172e0d';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=233fb0c6';
 
 const here = dirname(fileURLToPath(import.meta.url));

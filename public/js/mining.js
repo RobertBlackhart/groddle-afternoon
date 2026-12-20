@@ -21,13 +21,13 @@ import {
   itemIcon,
   ITEM_CATALOG,
 } from './inventory.js?v=2f6c65d7';
-import { GRINDER_TOOLS, canUseTool, firstWorkingTool, useToolCondition } from './tools.js?v=bf96d2f1';
+import { GRINDER_TOOLS, canUseTool, firstWorkingTool, useToolCondition } from './tools.js?v=a5835ceb';
 import { SKILL_PACKAGES, skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import { pace, rockRespawnMs } from './pace.js?v=c07dfbd8';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
-import { dropItemName } from './drop-tables.js?v=aeff31dc';
-import { GEM_ITEMS, MEGA_ROCK_CHUNKS, megaRockChance, miningExpertBonus, rollGemSmall, smeltingOverrides } from './imagination-effects.js?v=0731ad34';
+import { dropItemName } from './drop-tables.js?v=174f3013';
+import { GEM_ITEMS, MEGA_ROCK_CHUNKS, megaRockChance, miningExpertBonus, rollGemSmall, smeltingOverrides } from './imagination-effects.js?v=97efb054';
 
 /**
  * @typedef {{
@@ -504,7 +504,8 @@ export function mineRock(rock, inv, pc, opts = {}) {
   // inc_skill_packages.js 541: is_chance(drop_chance / 100) || buffs_has('max_luck'): Max Luck always finds one (#651).
   if (profile.dropClassId === 'gem_small' && profile.dropChance > 0 && (maxLuckOn(opts) || rng() * 100 < gemChance)) {
     pc.miningDropScale = { ...(pc.miningDropScale || {}), [pick]: dropScale * 0.8 };
-    gem = rollGemSmall(rng);
+    const gemOwned = typeof opts.ownedCount === 'function' ? opts.ownedCount : (cls) => countItem(inv, cls);
+    gem = rollGemSmall(rng, gemOwned);
     if (!ITEM_CATALOG[gem]) ensureItem(gem, GEM_ITEMS[gem]);
     addItem(inv, gem, 1);
     // inc_skill_packages.js 38 and 123: runDropTable's own line, sendOnlineActivity("You got 1 Showy Sapphire!"),

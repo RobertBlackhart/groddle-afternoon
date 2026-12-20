@@ -21,13 +21,13 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { createHomeDecorState, furnitureSize, listPlaceable, snapPlacement } from '../public/js/home-decor.js?v=b8540764';
-import { casePut, caseTake, grantFurnishings, privateTrophies } from '../public/js/old-house-storage.js?v=a9dad3a0';
+import { createHomeDecorState, furnitureSize, listPlaceable, snapPlacement } from '../public/js/home-decor.js?v=fe0ddbd8';
+import { casePut, caseTake, grantFurnishings, privateTrophies } from '../public/js/old-house-storage.js?v=f5aeac10';
 import { apartmentDecorSeed } from '../public/js/apartment.js?v=35d79a6a';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=6e64e963';
-import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=90fc6fb6';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=0f8944cc';
+import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=266bc6b8';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=233fb0c6';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=69741da9';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=8d172e0d';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -181,7 +181,7 @@ describe('the guards count a trophy on show in a case (no second one)', () => {
   });
 
   it('one function answers "which trophies do I own, and where" (R5)', async () => {
-    const { trophyHoldings } = await import('../public/js/home-trophies.js?v=5b611604');
+    const { trophyHoldings } = await import('../public/js/home-trophies.js?v=fb89af9a');
     const h = trophyHoldings({
       storage: { trophy_gem: 1, furniture_chair: 2 },
       inv: { trophy_gem: 1, apple: 4 },

@@ -49,19 +49,19 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=2f6c65d7';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=b8540764';
-import { copyNote } from '../copy-picks.js?v=6c955a2b';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=0f514a9b';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=fe0ddbd8';
+import { copyNote } from '../copy-picks.js?v=465b9a41';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=ee937357';
 import { pieceLabel } from '../furniture-upgrades.js?v=abc74120';
 import { animateStyleImg } from '../furniture-anim-img.js?v=56c314c2';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=25650351';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=d2caba15';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=378c801d';
-import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=bf96d2f1';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=753ef66f';
+import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=a5835ceb';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=8bc59f5b';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=3d5b8aa9';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=8294d9d6';
-import { homesFeature } from './homes-feature.js?v=6e64e963';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=24ad5aa0';
+import { homesFeature } from './homes-feature.js?v=0f8944cc';
 import { saveStore, savedThrough } from '../save-store.js?v=3a87cb88';
 import {
   SDB_PRICE_MAX,
@@ -99,7 +99,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=7e13b3c3';
+} from '../home-storage.js?v=1296db0c';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -111,7 +111,7 @@ import {
   isTrophyCaseClass,
   normalizeCaseTrophies,
   privateTrophies,
-} from '../old-house-storage.js?v=a9dad3a0';
+} from '../old-house-storage.js?v=f5aeac10';
 import {
   closeStorageWindow,
   openCabinetWindow,
@@ -129,8 +129,9 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=c1071faf';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
-import { GIFT_WRAPPED } from '../gifts.js?v=7787f87b';
+import { GIFT_WRAPPED } from '../gifts.js?v=d3d87fe5';
 import { copyIcon } from '../books.js?v=24abb98e';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=baeffa59';
 
 export const HOME_STORAGE_ID = 'home-storage';
 export const CLASS_STORAGE = 'home_storage';
@@ -168,7 +169,7 @@ function pluralOf(cls) {
   return ITEM_CATALOG[cls]?.label || !furnitureDef(cls)?.label ? itemName(cls, 2) : `${labelOf(cls)}s`;
 }
 function iconOf(cls) {
-  return ITEM_CATALOG[cls]?.icon || itemIcon(cls);
+  return RARE_ICONS[cls] || ITEM_CATALOG[cls]?.icon || itemIcon(cls);
 }
 const stackmax = (cls) => stackMaxOf(cls, ITEM_CATALOG);
 
@@ -353,9 +354,15 @@ function boxHover(engine, row, owner, name) {
 function hoverWords(engine, row, owner, cls, shown) {
   if (!displayKeepsWords(cls) || !TOOL_CONDITION_CATALOG[cls]) return [];
   const b = owner ? null : visitBox(row.id);
-  const tags = b && Array.isArray(b.tags) ? b.tags.slice(0, Math.max(0, Number(b.stock) || 0)) : displayTags(row.display) || [];
+  // I595: for a visitor's selling box, trust only the site's for-sale tags (never fall back to row.display.tags,
+  // which could leak kept-back or already-sold copies when the for-sale copies are unnamed); for an owner's
+  // selling box with Keep back (#1528), slice to the for-sale prefix so hover names match the for-sale count.
+  const limit = owner && shown?.selling && shown.keep > 0 ? Math.max(0, shown.stock - shown.keep) : null;
+  const tags = b
+    ? (Array.isArray(b.tags) ? b.tags.slice(0, Math.max(0, Number(b.stock) || 0)) : [])
+    : (limit == null ? displayTags(row.display) || [] : (displayTags(row.display) || []).slice(0, limit));
   if (!tags.some((t) => t != null)) return [];
-  const points = b && Array.isArray(b.points) ? b.points : row.display?.points || [];
+  const points = b ? (Array.isArray(b.points) ? b.points : []) : row.display?.points || [];
   return tags.map((t, i) => (t == null ? '' : copyNote(cls, points[i] ?? null, t))).filter(Boolean);
 }
 
@@ -1390,7 +1397,7 @@ function bought(engine, msg) {
     setVisitCount(engine, local, Math.max(0, Number(msg.stock) || 0));
     if (win?.kind === 'store' && win.uid === local) {
       if (b && b.stock > 0) win.handle.update({ count: b.stock, ...storeCopies(cls, b) });
-      else win.handle.update({ count: 0, copies: [], points: [] });
+      else win.handle.update({ count: 0, copies: [], points: [], keys: [] });
     }
     redraw(engine, true);
   }
@@ -1448,7 +1455,7 @@ async function refreshVisit(engine) {
     if (win?.kind === 'store' && win.owner === owner) {
       const b = visitBox(win.uid);
       const was = win.handle.item();
-      if (!b) win.handle.update({ count: 0, copies: [], points: [] }, T.noLongerSelling, true);
+      if (!b) win.handle.update({ count: 0, copies: [], points: [], keys: [] }, T.noLongerSelling, true);
       else if (Number(b.price) !== was.cost) {
         win.handle.update({ cost: Number(b.price), count: Number(b.stock), ...storeCopies(win.cls, b) });
         engine.prompt?.({ title: T.priceChangedTitle, text: T.priceChanged(was.cost, Number(b.price)), choices: [{ label: T.thanks, value: true }] });
@@ -1480,8 +1487,9 @@ function wire(engine) {
     const b = visitBox(local);
     if (b) b.stock = Math.max(0, Number(msg.stock) || 0);
     setVisitCount(engine, local, Math.max(0, Number(msg.stock) || 0));
-    // #922: someone else bought from a box of tools: which ones are left comes from the site.
-    if (Array.isArray(b?.points)) {
+    // #922 / #1055 / I595: someone else bought from a box of tools or tagged copies (Cubimals, notes, ...):
+    // refresh from the site so remaining names, wear and purchase keys stay current.
+    if (Array.isArray(b?.points) || Array.isArray(b?.tags) || Array.isArray(b?.keys)) {
       refreshVisit(engine);
       return;
     }
@@ -1678,6 +1686,7 @@ export const homeStorageFeature = {
 
   init(engine) {
     engineRef = engine;
+    ensureRareItems();
     qa(engine);
   },
 

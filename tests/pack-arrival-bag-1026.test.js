@@ -20,9 +20,9 @@ import { fileURLToPath } from 'node:url';
 import { ITEM_CATALOG, addItem, ensureItem, isToolItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { PACK_CAPACITY, layoutPack, normalizePrefs } from '../public/js/pack-slots.js?v=d2caba15';
 import { ARRIVAL_NAME_MS, BAG_LIT_MS, arrivalNote, bagArrivals, noteArrivalLine } from '../public/js/pack-arrivals.js?v=1b996635';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=9552fa48';
-import { DROP_TEXT } from '../public/js/drops-mp.js?v=db81e0b6';
-import { completeLine } from '../public/js/trade.js?v=fafab540';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=6643ae83';
+import { DROP_TEXT } from '../public/js/drops-mp.js?v=b6bdabae';
+import { completeLine } from '../public/js/trade.js?v=60f4b308';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

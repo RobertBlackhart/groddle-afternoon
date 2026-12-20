@@ -15,11 +15,11 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
-import { HALL_GOALS_TEXT, REQUEST_BY_ID, REQUEST_POOL, gameWeek, giveRange, goalsFrom, requestCap, requestCapLine, requestTarget } from '../public/js/hall-goals.js?v=7a90a841';
+import { HALL_GOALS_TEXT, REQUEST_BY_ID, REQUEST_POOL, gameWeek, giveRange, goalsFrom, requestCap, requestCapLine, requestCapMax, requestTarget } from '../public/js/hall-goals.js?v=616362e3';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { addItem, countItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=fbb7e588';
-import { setHallDemo } from '../public/js/hall-demo.js?v=d182697a';
+import { hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=7225f5df';
+import { setHallDemo } from '../public/js/hall-demo.js?v=e94ba53e';
 import { fakePixi } from './fake-scene.js';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
@@ -98,17 +98,17 @@ function engineFor() {
 const lifts = () => Date.now() + 9 * HOUR;
 const answer = (req) => ({ t: 'hall_goals', on: true, group: 12, job: '692', week: gameWeek(Date.now()), active: 2, fulfilled: 0, req: { giant: 'alph', total: 0, mine: 0, done: 0, by: [], ...req }, seed: null, garden: false, canPlant: false, plantedWeek: false });
 
-describe('#1548 the amounts are doubled', () => {
-  it('every request in the pool asks twice what it did', () => {
+describe('#1548 / I555 the amounts are scaled (2.5x original)', () => {
+  it('every request in the pool scales cleanly (1.25x over #1548, 2.5x original)', () => {
     assert.equal(REQUEST_POOL.length, Object.keys(BEFORE).length);
-    for (const r of REQUEST_POOL) assert.equal(r.per, BEFORE[r.id] * 2, r.id);
-    assert.equal(requestTarget(REQUEST_BY_ID.friendly_beer, 1), 16);
-    assert.equal(requestTarget(REQUEST_BY_ID.friendly_beer, 12), 96);
+    for (const r of REQUEST_POOL) assert.equal(r.per, Math.round(BEFORE[r.id] * 2.5), r.id);
+    assert.equal(requestTarget(REQUEST_BY_ID.friendly_beer, 1), 20);
+    assert.equal(requestTarget(REQUEST_BY_ID.friendly_beer, 12), 120);
   });
 
-  it("the realtime server's table carries the doubled amounts", { skip: !HAS_SERVER && 'no server checkout' }, () => {
+  it("the realtime server's table carries the scaled amounts", { skip: !HAS_SERVER && 'no server checkout' }, () => {
     const t = JSON.parse(readFileSync(serverPath('data/hall-goals.json'), 'utf8'));
-    for (const d of t.pool) assert.equal(d.per, BEFORE[d.id] * 2, d.id);
+    for (const d of t.pool) assert.equal(d.per, Math.round(BEFORE[d.id] * 2.5), d.id);
   });
 });
 
@@ -196,7 +196,7 @@ describe('#1548 the cap in the request window', () => {
     assert.equal(feature._state().queue.get(12), 1);
   });
 
-  it('the demo serves the cap (&hallcap=on|full) for QA', async () => {
+  it('the demo serves the adaptive cap (&hallcap=on|full) for QA', async () => {
     setHallFeatures(true);
     setHallDemo('?halldemo=garden');
     for (const [cap, full] of [['on', false], ['full', true]]) {
@@ -206,7 +206,7 @@ describe('#1548 the cap in the request window', () => {
       c.send('hall_goals_sync', { group: 1 });
       await wait(150);
       const r = goalsFrom(got).req;
-      assert.equal(r.cap, Math.ceil(r.target / 4), cap);
+      assert.equal(r.cap, requestCapMax(r.target, 4), cap);
       assert.equal(r.capLeft === 0, full, cap);
       assert.ok(requestCap(r), cap);
     }

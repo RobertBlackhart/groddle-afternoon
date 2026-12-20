@@ -9,6 +9,7 @@
 import { itemName } from './item-names.js?v=76538c9e';
 import { addItem, ensureItem, removeItem } from './inventory.js?v=2f6c65d7';
 import { musicblockItemMeta } from './musicblocks.js?v=ef9eaab8';
+import { collectionDropGroup, pickWeightedDropRow } from './collection-trophies.js?v=a67c4657';
 
 export const GAMESHOW_TICKET_ID = 'gameshow_ticket';
 export const SPINNING_WHEEL_APPEAR_MS = 1_200;
@@ -161,8 +162,22 @@ export function gameshowTicketChance(baseCost) {
   return 0.15;
 }
 
-export function selectSpinningWheelReward(rewardRoll, snoConeRoll = rewardRoll) {
-  const selected = pickByRoll(SPINNING_WHEEL_DROP_TABLE, rewardRoll);
+const SPINNING_WHEEL_WEIGHTED_ROWS = Object.freeze((() => {
+  let prev = 0;
+  return SPINNING_WHEEL_DROP_TABLE.map((row) => {
+    const weight = row.cutoff - prev;
+    prev = row.cutoff;
+    const isSingle = row.kind === 'item' && (row.amount || 1) === 1;
+    const group = isSingle ? collectionDropGroup(row.classTsid) : null;
+    return Object.freeze({ row, weight, cls: group ? row.classTsid : null, group });
+  });
+})());
+
+export function selectSpinningWheelReward(rewardRoll, snoConeRoll = rewardRoll, opts = null) {
+  const ownedCount = typeof opts?.ownedCount === 'function' ? opts.ownedCount : null;
+  const selected = ownedCount
+    ? (pickWeightedDropRow(SPINNING_WHEEL_WEIGHTED_ROWS, ownedCount, () => normalizedRoll(rewardRoll))?.row || SPINNING_WHEEL_DROP_TABLE.at(-1))
+    : pickByRoll(SPINNING_WHEEL_DROP_TABLE, rewardRoll);
   if (selected.kind === 'drop_table') {
     const snoCone = pickByRoll(SNO_CONE_DROP_TABLE, snoConeRoll);
     const def = ITEM_DEFS[snoCone.classTsid];
@@ -277,13 +292,14 @@ export function startSpinningWheel(
     snoConeRoll = Math.random(),
     colorRoll = Math.random(),
     responseRoll = Math.random(),
+    ownedCount = null,
     now = Date.now(),
   } = {}
 ) {
   const gate = canSpinWheel(state, ownerId, now);
   if (!gate.ok) return gate;
   const colors = ['green', 'white', 'red'];
-  const reward = selectSpinningWheelReward(rewardRoll, snoConeRoll);
+  const reward = selectSpinningWheelReward(rewardRoll, snoConeRoll, ownedCount ? { ownedCount } : null);
   const tier = wheelPrizeTier(reward);
   state.spun = true;
   state.spinStartedAt = now;

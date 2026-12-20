@@ -19,8 +19,8 @@ import {
   CAMERA_OFFER, FORGET_RECHARGE_SEC, RECHARGE_BUFF, SNAP_COPY, SNAPSHOTTERY, TRAVEL,
   canSnap, cleanCaption, isSnapStreet, isSnapUrl, snapAuthor, snapPlace, snapStreet, takePictureState, withCamera,
 } from '../public/js/snaps.js?v=a3731bb5';
-import { snapsFeature } from '../public/js/features/snaps-feature.js?v=9464c1c9';
-import { FEATURES } from '../public/js/features/index.js?v=17c678e1';
+import { snapsFeature } from '../public/js/features/snaps-feature.js?v=2cc7072d';
+import { FEATURES } from '../public/js/features/index.js?v=9356f53f';
 import { HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

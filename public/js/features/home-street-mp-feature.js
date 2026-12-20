@@ -61,26 +61,26 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=2f6c65d7';
-import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=651dfac7';
-import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=b8540764';
-import { isStorageClass, storageHasContents } from '../home-storage.js?v=7e13b3c3';
+import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=34354cad';
+import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=fe0ddbd8';
+import { isStorageClass, storageHasContents } from '../home-storage.js?v=1296db0c';
 import { pieceLabel } from '../furniture-upgrades.js?v=abc74120';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=ba735da1';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=703130dd';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=25650351';
-import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=9f326218';
-import { addQuarterArm } from './quarter-feature.js?v=13aa960b';
+import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=9cd7ec0e';
+import { addQuarterArm } from './quarter-feature.js?v=aadcf85d';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=5a352176';
 import { towerMark } from '../apartment-tower-look.js?v=c322be53';
 import { openNotePicker, openNoteView } from '../note-view.js?v=8664c2e1';
-import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=8294d9d6';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=6e64e963';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=54ca4c99';
-import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=811f4de9';
-import { projectApi } from './street-jobs-feature.js?v=5c1af703';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=9b5bebbf';
+import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=24ad5aa0';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=0f8944cc';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=3190b940';
+import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=33f368d9';
+import { projectApi } from './street-jobs-feature.js?v=1c84ec47';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=f8a783e7';
 import { saveStore, savedThrough } from '../save-store.js?v=3a87cb88';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -109,7 +109,9 @@ import {
   RESTORE_RETRY_MS,
   parsePrice,
   philanthropicReward,
+  salePlaceOf,
   salePlacementKey,
+  saleSiteUid,
   poleConfig,
   poleLayout,
   poleVerbs,
@@ -119,7 +121,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=e6c419e3';
+} from '../home-street-mp.js?v=8babeb27';
 import { standOnFeet } from '../sprite-feet.js?v=c1071faf';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=c0ad0a82';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -352,7 +354,7 @@ function createSession(engine, client) {
 
   // —— Where am I ——
 
-  /** 'visit' (someone's home), 'street' / 'house' (my own home street, my house's ground floor), or ''. */
+  /** 'visit' (someone's home), 'street' / 'house' / 'tower' (my own home street, my house's ground floor, a built Tower floor), or ''. */
   function where() {
     // #851: an apartment (js/apartment.js), yours or a friend's, is a place of its own (Glitch's apt01,
     // template LCR13BOJ0PK1E46): none of the house's poles, sale hit boxes or piles are in it.
@@ -369,7 +371,27 @@ function createSession(engine, client) {
     // 'house'), never "an interior that is not a Tower floor, an upper floor or the apartment": the
     // treehouse slipped through that list, and so would any home added after it.
     if (scene.room === 'interior' && scene.place === 'house') return 'house';
+    // I422 (locations/tower.js is_home): a built floor of your own Tower has furniture sales and piles too.
+    if (scene.room === 'interior' && !scene.construction && Number.isInteger(scene.tower) && scene.tower >= 0) return 'tower';
     return '';
+  }
+
+  function ownTowerFloor() {
+    const sc = homesFeature._state?.()?.scene;
+    return sc?.room === 'interior' && !sc.construction && Number.isInteger(sc.tower) && sc.tower >= 0 ? sc.tower : null;
+  }
+
+  function ownSaleRoom() {
+    const w = where();
+    const st = homesFeature._state?.();
+    if (!st) return null;
+    if (w === 'house') return st.houseDecor ? { decor: st.houseDecor, roomX: ownGeometry().house.roomX, tower: null } : null;
+    if (w === 'tower') {
+      const floor = ownTowerFloor();
+      const d = floor != null ? st.towerDecor?.[floor] || null : null;
+      return d ? { decor: d, roomX: 0, tower: floor } : null;
+    }
+    return null;
   }
 
   function ownGeometry() {
@@ -383,7 +405,7 @@ function createSession(engine, client) {
   function currentPoles() {
     const w = where();
     if (w === 'street' || w === 'house') return slice.poles.filter((p) => p.room === w);
-    if (w === 'visit') return visit?.floor ? [] : (visit?.data?.poles || []).map(normalizePole).filter((p) => p && p.room === (visit.room === 'interior' ? 'house' : 'street'));
+    if (w === 'visit') return visit?.room === 'tower' || visit?.floor ? [] : (visit?.data?.poles || []).map(normalizePole).filter((p) => p && p.room === (visit.room === 'interior' ? 'house' : 'street'));
     return [];
   }
 
@@ -589,21 +611,24 @@ function createSession(engine, client) {
   }
 
   /** A piece's hit box and tag; rows are { uid, classTsid, x, y } in world x. */
-  function drawSales(rows, listed, { owner }) {
+  function drawSales(rows, listed, { owner, tower = null }) {
     for (const e of drawn.sales.values()) drop(e);
     drawn.sales = new Map();
     const { PIXI } = engine;
     if (!PIXI) return;
     for (const row of rows) {
       const def = furnitureDef(row.classTsid);
-      const listing = listed.get(row.uid) || null;
-      if (!def || (!owner && !listing) || (owner && !canSellClass(row.classTsid))) continue;
+      const siteUid = saleSiteUid(row.uid, tower);
+      const listing = siteUid > 0 ? listed.get(siteUid) || null : null;
+      if (!def || siteUid <= 0 || (!owner && !listing) || (owner && !canSellClass(row.classTsid))) continue;
       // G358: an upgraded piece's own size and name.
       const { w, h } = furnitureSize(row.classTsid, row.upgradeId);
       const ceiling = def.slot === 'ceiling';
       // Ticket 51: cabinets and boxes have the storage feature's own target (open, deposit, purchase...);
       // their sale verbs join it (extraVerbs below), so no second hit box lies over them.
-      const storage = isStorageClass(row.classTsid);
+      // I422: on a visited Tower floor, home-storage-feature only creates targets for SDBs (not cabinets/cases),
+      // so a non-SDB storage piece for sale on a Tower floor gets a sale hit box for visitors (coverSales yields if one appears).
+      const storage = isStorageClass(row.classTsid) && (owner || tower == null || row.classTsid === 'bag_furniture_sdb');
       let box = null;
       if (!storage) {
         // The piece's own art in the room (a visit's piece box, or my room's furniture view), so the pick
@@ -625,7 +650,7 @@ function createSession(engine, client) {
       // chooserIcon (#341, G763): the box is an invisible hit box; the Act/Enter chooser shows the piece's art.
       const chooserIcon = pieceArt(row.classTsid, row.upgradeId)?.path || itemIcon(row.classTsid);
       const target = box ? addTarget({ classId: CLASS_SALE, label, subtitle, sprite: box, chooserIcon, state: { uid: row.uid, owner } }) : null;
-      drawn.sales.set(row.uid, { target, box, tag, uid: row.uid, classTsid: row.classTsid, label, listing, x: row.x, row: row.source || null });
+      drawn.sales.set(row.uid, { target, box, tag, uid: row.uid, siteUid, tower, classTsid: row.classTsid, label, listing, x: row.x, row: row.source || null });
     }
     coverSales();
   }
@@ -664,9 +689,12 @@ function createSession(engine, client) {
   function drawPiles() {
     for (const e of drawn.piles.values()) drop(e);
     drawn.piles = new Map();
-    if (where() !== 'house' || !engine.PIXI) return;
-    const geo = ownGeometry();
+    const w = where();
+    if ((w !== 'house' && w !== 'tower') || !engine.PIXI) return;
+    const tower = w === 'tower' ? ownTowerFloor() : null;
+    const roomX = w === 'house' ? ownGeometry().house.roomX : 0;
     for (const pile of own.piles) {
+      if (salePlaceOf(pile.uid).tower !== tower) continue;
       const { PIXI } = engine;
       const box = new PIXI.Container();
       const spr = new PIXI.Sprite(textureFromUrl(PILE_ART));
@@ -676,7 +704,7 @@ function createSession(engine, client) {
       box.addChild(spr, hitBox(PIXI, -20, -42, 40, 44));
       box._worldHitW = 40;
       box._worldHitH = 44;
-      box.x = Math.round(geo.house.roomX + pile.x);
+      box.x = Math.round(roomX + pile.x);
       box.y = FLOOR_Y + 2;
       box.zIndex = 16;
       engine.entityLayer.addChild(box);
@@ -702,7 +730,7 @@ function createSession(engine, client) {
       if (own.neighbors) drawSignpost(signpostX(layout), STREET_GROUND_Y, own.neighbors, { owner: true, held: own.quarter, ownerName: myName() });
     }
     drawPoles();
-    if (w === 'house') {
+    if (w === 'house' || w === 'tower') {
       drawOwnSales();
       drawPiles();
     }
@@ -716,12 +744,10 @@ function createSession(engine, client) {
   }
 
   function drawOwnSales() {
-    const st = homesFeature._state?.();
-    const decor = st?.houseDecor;
-    if (!decor) return;
-    const geo = ownGeometry();
-    salesKey = salePlacementKey(decor.placed, geo.house.roomX);
-    drawSales(decor.placed.map((p) => ({ uid: p.id, classTsid: p.classTsid, upgradeId: p.upgradeId, x: geo.house.roomX + p.x, y: p.y, source: p })), own.listed, { owner: true });
+    const room = ownSaleRoom();
+    if (!room) return;
+    salesKey = salePlacementKey(room.decor.placed, room.roomX);
+    drawSales(room.decor.placed.map((p) => ({ uid: p.id, classTsid: p.classTsid, upgradeId: p.upgradeId, x: room.roomX + p.x, y: p.y, source: p })), own.listed, { owner: true, tower: room.tower });
   }
 
   // —— My own home: the site's word ——
@@ -750,7 +776,8 @@ function createSession(engine, client) {
     } finally {
       own.loading = false;
     }
-    if (where() === 'street' || where() === 'house') drawOwn();
+    const w = where();
+    if (w === 'street' || w === 'house' || w === 'tower') drawOwn();
   }
 
   /**
@@ -908,7 +935,7 @@ function createSession(engine, client) {
     return true;
   }
 
-  /** furn_sold, or a sale I missed: the piece leaves my house (once: the trade slice remembers op-o). */
+  /** furn_sold, or a sale I missed: the piece leaves my house or Tower floor (once: the trade slice remembers op-o). */
   function applySales() {
     const st = homesFeature._state?.();
     const decor = st?.houseDecor;
@@ -921,10 +948,12 @@ function createSession(engine, client) {
       changed = true;
       // false: a load applied it already (the site's catch-up took the piece out).
       if (receipt === false || receipt == null) continue;
-      const i = decor.placed.findIndex((p) => p.id === pile.uid && p.classTsid === pile.class);
+      const place = salePlaceOf(pile.uid);
+      const room = place.tower != null ? st?.towerDecor?.[place.tower] || null : decor;
+      const i = room?.placed ? room.placed.findIndex((p) => p.id === place.id && p.classTsid === pile.class) : -1;
       if (i >= 0) {
-        decor.placed.splice(i, 1);
-        for (const p of decor.placed) if (p.on === pile.uid) p.on = null;
+        room.placed.splice(i, 1);
+        for (const p of room.placed) if (p.on === place.id) p.on = null;
       } else if (decor.storage[pile.class] > 0) {
         decor.storage[pile.class] -= 1;
         if (decor.storage[pile.class] <= 0) delete decor.storage[pile.class];
@@ -936,18 +965,20 @@ function createSession(engine, client) {
     }
     if (changed) {
       engine.save?.();
-      if (where() === 'house') engine.refreshHomeScene?.();
+      const w = where();
+      if (w === 'house' || w === 'tower') engine.refreshHomeScene?.();
     }
   }
 
   // —— Visiting ——
 
   async function onVisit(info) {
-    // Ticket 51: the storage feature draws the visited house's cabinets and boxes.
-    engine.query?.('homeStorageVisit', info, engine);
+    // Ticket 51: the storage feature draws the visited house's cabinets and boxes (a Tower floor called it directly).
+    if (info.room !== 'tower') engine.query?.('homeStorageVisit', info, engine);
     // R5 (G1313): an upper floor of the house (floor 1 or 2) is the house too, its x its own; its Note
     // Poles, sales and restorations are the ground floor's and the yard's, so none show up there.
-    visit = { owner: info.owner, name: info.name, room: info.room, floor: info.room === 'interior' ? Number(info.floor) || 0 : 0, key: info.key === true, view: info.view, data: null, listed: new Map(),
+    // I422: a built Tower floor (room === 'tower', !construction) shows its furniture for sale.
+    visit = { owner: info.owner, name: info.name, room: info.room, floor: info.room === 'interior' || info.room === 'tower' ? Number(info.floor) || 0 : 0, construction: info.room === 'tower' && info.construction === true, key: info.key === true, view: info.view, data: null, listed: new Map(),
       pieces: info.spots?.pieces || [], roomX: Number(info.spots?.roomX) || 0, houseX: 0, door: info.room === 'street' ? info.spots?.door || null : null };
     const v = visitorHomeState(info.view);
     visit.houseX = homeStreetLayout(v.cult).houseX;
@@ -956,6 +987,8 @@ function createSession(engine, client) {
     clearDrawn();
     drawn.where = 'visit';
     const owner = visit.owner;
+    const room = visit.room;
+    const floor = visit.floor;
     let data;
     try {
       data = await site.street(owner);
@@ -963,14 +996,21 @@ function createSession(engine, client) {
       console.warn('[home-street]', err?.message || err);
       return;
     }
-    if (!visit || visit.owner !== owner || where() !== 'visit') return;
+    if (!visit || visit.owner !== owner || visit.room !== room || visit.floor !== floor || where() !== 'visit') return;
     visit.data = data;
     visit.listed = normalizeListings(data?.sales);
     drawVisit();
   }
 
   function drawVisit() {
-    if (!visit?.data || where() !== 'visit' || visit.floor > 0) return;
+    if (!visit?.data || where() !== 'visit') return;
+    if (visit.room === 'tower') {
+      if (visit.construction) return;
+      drawSales(visit.pieces.map(({ item, box }) => ({ uid: Number(item.id), classTsid: item.classTsid, upgradeId: item.upgradeId, x: visit.roomX + Number(item.x), y: Number(item.y), box })), visit.listed, { owner: false, tower: visit.floor });
+      publish();
+      return;
+    }
+    if (visit.floor > 0) return;
     for (const e of drawn.protos.values()) drop(e);
     drawn.protos = new Map();
     if (visit.room === 'street') {
@@ -980,7 +1020,7 @@ function createSession(engine, client) {
     }
     drawPoles();
     if (visit.room === 'interior') {
-      drawSales(visit.pieces.map(({ item, box }) => ({ uid: Number(item.id), classTsid: item.classTsid, upgradeId: item.upgradeId, x: visit.roomX + Number(item.x), y: Number(item.y), box })), visit.listed, { owner: false });
+      drawSales(visit.pieces.map(({ item, box }) => ({ uid: Number(item.id), classTsid: item.classTsid, upgradeId: item.upgradeId, x: visit.roomX + Number(item.x), y: Number(item.y), box })), visit.listed, { owner: false, tower: null });
     }
     drawVisitProtos();
     publish();
@@ -1118,10 +1158,13 @@ function createSession(engine, client) {
     if (target.classId === CLASS_SALE) {
       const e = drawn.sales.get(target.state?.uid);
       if (!e) return [];
+      const ownRoom = w === 'house' || w === 'tower';
       // G369: the piece's own menu has its style too, for its owner (home-feature pieceStyleVerb).
       const style = w === 'house' ? homesFeature.pieceStyleVerb?.(e.uid, engine) : null;
-      const verbs = saleVerbs({ owner: w === 'house', listing: e.listing, full: storageHasContents(e.row) });
-      return style ? [...verbs, style] : verbs;
+      const towerStyle = !style && w === 'tower' ? homesFeature.pieceStyleVerb?.(e.uid, engine) : null;
+      const verbs = saleVerbs({ owner: ownRoom, listing: e.listing, full: storageHasContents(e.row) });
+      const extra = style || towerStyle;
+      return extra ? [...verbs, extra] : verbs;
     }
     if (target.classId === CLASS_PILE) return [{ id: 'pile_collect', label: T.collectVerb, tooltip: T.collectTip, enabled: true, reason: '', primary: true }];
     if (target.classId === CLASS_PROTO) return [{ id: 'restore', label: T.restoreVerb, tooltip: T.restoreTip, enabled: true, reason: '', primary: true }];
@@ -1454,9 +1497,10 @@ function createSession(engine, client) {
     if (busy) return false;
     busy = true;
     try {
-      // The site checks the stored house: what is placed now must be saved first.
+      // The site checks the stored house or Tower floor: what is placed now must be saved first.
       await flush(engine);
-      const answer = price > 0 ? await site.price(e.uid, price) : await site.dontSell(e.uid);
+      const siteUid = e.siteUid || e.uid;
+      const answer = price > 0 ? await site.price(siteUid, price) : await site.dontSell(siteUid);
       own.listed = normalizeListings(answer?.listed);
       own.piles = normalizePiles(answer?.piles);
       notice(price > 0 ? T.forSale(e.label, price) : T.stopped(e.label), 3000);
@@ -1467,7 +1511,8 @@ function createSession(engine, client) {
       return false;
     } finally {
       busy = false;
-      if (where() === 'house') drawOwnSales();
+      const w = where();
+      if (w === 'house' || w === 'tower') drawOwnSales();
       publish();
     }
   }
@@ -1506,15 +1551,21 @@ function createSession(engine, client) {
     engine.save?.();
   }
 
-  /** furn_gone / my own purchase: the piece leaves this copy of the house. */
-  function gone(uid) {
-    const e = drawn.sales.get(uid);
+  /** furn_gone / my own purchase: the piece leaves this copy of the house or Tower floor. */
+  function gone(siteUid) {
+    visit?.listed.delete(siteUid);
+    const place = salePlaceOf(siteUid);
+    const here = visit?.room === 'tower' ? place.tower === visit.floor : visit?.room === 'interior' && !visit.floor && place.tower === null;
+    if (!here || place.id <= 0) {
+      publish();
+      return;
+    }
+    const e = drawn.sales.get(place.id);
     if (e) {
       drop(e);
-      drawn.sales.delete(uid);
+      drawn.sales.delete(place.id);
     }
-    visit?.listed.delete(uid);
-    for (const p of visit?.pieces || []) if (Number(p.item.id) === uid && p.box && !p.box.destroyed) p.box.visible = false;
+    for (const p of visit?.pieces || []) if (Number(p.item.id) === place.id && p.box && !p.box.destroyed) p.box.visible = false;
     publish();
   }
 
@@ -1616,7 +1667,8 @@ function createSession(engine, client) {
   });
 
   savedSlice = null;
-  if (where() === 'street' || where() === 'house') loadOwn({ force: true });
+  const initWhere = where();
+  if (initWhere === 'street' || initWhere === 'house' || initWhere === 'tower') loadOwn({ force: true });
 
   return {
     client,
@@ -1631,7 +1683,8 @@ function createSession(engine, client) {
     storageSaleVerbs(uid) {
       const e = drawn.sales.get(Number(uid));
       if (!e) return [];
-      return saleVerbs({ owner: where() === 'house', listing: e.listing, full: storageHasContents(e.row) });
+      const w = where();
+      return saleVerbs({ owner: w === 'house' || w === 'tower', listing: e.listing, full: storageHasContents(e.row) });
     },
     storageSaleRun(uid, verbId) {
       if (!drawn.sales.has(Number(uid))) return false;
@@ -1642,7 +1695,8 @@ function createSession(engine, client) {
     coveredSaleVerbs(target) {
       const e = coveredSale(target);
       if (!e) return null;
-      return saleVerbs({ owner: where() === 'house', listing: e.listing, full: storageHasContents(e.row) });
+      const w = where();
+      return saleVerbs({ owner: w === 'house' || w === 'tower', listing: e.listing, full: storageHasContents(e.row) });
     },
     coveredSaleRun(target, verbId) {
       const e = coveredSale(target);
@@ -1704,16 +1758,23 @@ function createSession(engine, client) {
     },
     saleLock(decor, id) {
       const st = homesFeature._state?.();
-      if (!st || decor !== st.houseDecor) return null;
-      return own.listed.has(Number(id)) ? T.stopFirst : null;
+      if (!st || !decor) return null;
+      let tower = null;
+      if (decor !== st.houseDecor) {
+        const idx = Array.isArray(st.towerDecor) ? st.towerDecor.indexOf(decor) : -1;
+        if (idx < 0) return null;
+        tower = idx;
+      }
+      const siteUid = saleSiteUid(id, tower);
+      return siteUid > 0 && own.listed.has(siteUid) ? T.stopFirst : null;
     },
     openSignpost: () => openSignpost(),
     tick(now) {
       coverSales();
       const w = where();
       const st = homesFeature._state?.();
-      const key = w === 'visit' ? '' : `${w}:${engine.streetTsid}`;
-      if ((w === 'street' || w === 'house') && (st?.scene !== drawnScene || key !== lastSceneKey)) {
+      const key = w === 'visit' ? '' : `${w}:${w === 'tower' ? ownTowerFloor() : ''}:${engine.streetTsid}`;
+      if ((w === 'street' || w === 'house' || w === 'tower') && (st?.scene !== drawnScene || key !== lastSceneKey)) {
         lastSceneKey = key;
         drawnScene = st?.scene || null;
         drawOwn();
@@ -1724,8 +1785,9 @@ function createSession(engine, client) {
       if (w === 'street' || w === 'house') ensureRestoreTokens(now);
       syncEditHover();
 
-      // Ticket 55: a piece moved (or restyled) in the house takes its price tag and hit box along.
-      if (w === 'house' && st?.houseDecor && salePlacementKey(st.houseDecor.placed, ownGeometry().house.roomX) !== salesKey) drawOwnSales();
+      // Ticket 55: a piece moved (or restyled) in the house or Tower takes its price tag and hit box along.
+      const saleRoom = ownSaleRoom();
+      if (saleRoom && salePlacementKey(saleRoom.decor.placed, saleRoom.roomX) !== salesKey) drawOwnSales();
       if (now - tickAt < 250) return;
       tickAt = now;
       // pile_of_currants.js onPlayerCollision: the pile speaks up to its owner.
@@ -1777,9 +1839,10 @@ function createSession(engine, client) {
       const st = homesFeature._state?.();
       return { home: engine.homeContext?.(), scene: st?.scene ? { room: st.scene.room, tower: st.scene.tower ?? null, floor: st.scene.houseFloor ?? null } : null, me: me() };
     },
-    /** QA: whether a piece of my house is held by its sale (homes-feature's pickup asks the same). */
+    /** QA: whether a piece of my house or current Tower floor is held by its sale (homes-feature's pickup asks the same). */
     locked(uid) {
-      return this.saleLock(homesFeature._state?.()?.houseDecor, uid);
+      const room = ownSaleRoom();
+      return this.saleLock(room?.decor || homesFeature._state?.()?.houseDecor, uid);
     },
     setPrice: (uid, price) => {
       const e = drawn.sales.get(Number(uid));

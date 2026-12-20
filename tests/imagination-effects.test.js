@@ -16,19 +16,19 @@ import {
   scaledToolWear,
   skillTimeFactor,
   toolWearMultiplier,
-} from '../public/js/imagination-effects.js?v=0731ad34';
+} from '../public/js/imagination-effects.js?v=97efb054';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=d7daccc7';
 import { REMAKE_STATUS_RULES, isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
-import { applyRewards } from '../public/js/quests.js?v=b2f7f20d';
+import { applyRewards } from '../public/js/quests.js?v=6f1225f2';
 import { createInventory, countItem, ensureItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { createMineRock, miningProfile, mineRock, smeltMetalRocks } from '../public/js/mining.js?v=312c5dea';
-import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=651dfac7';
-import { createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=bf96d2f1';
-import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=a644d1c2';
-import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=a52ae3b9';
-import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=f6b3fd55';
-import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=a25f2970';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=a41050e6';
+import { createMineRock, miningProfile, mineRock, smeltMetalRocks } from '../public/js/mining.js?v=66e20bd9';
+import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=34354cad';
+import { createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=a5835ceb';
+import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=5f7fe482';
+import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=77b83fad';
+import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=40904e3f';
+import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=4a67d279';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=da4fe101';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=233fb0c6';
 import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=a7d4a2e0';
 

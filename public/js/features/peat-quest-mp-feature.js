@@ -17,8 +17,8 @@
  * QA: canvas data peatQuest (the last step: asked, started, refused, emptied, not_emptied).
  */
 
-import { ensureQuestOfferState } from '../quest-offers.js?v=72599eda';
-import { nodeId } from '../street-objects.js?v=43a718ab';
+import { ensureQuestOfferState } from '../quest-offers.js?v=db7fa6e8';
+import { nodeId } from '../street-objects.js?v=8b4b936a';
 import { PEAT_ANSWER_GRACE_MS, PEAT_EVENT, PEAT_QUEST, PEAT_TEXT, fullBogNear, peatHelperRow, peatHelperRun } from '../peat-quest.js?v=654cdb1b';
 import { getBuffCatalog } from '../content-catalogs.js?v=233fb0c6';
 import { BUFF_ICONS } from '../buff-triggers.js?v=161df41b';

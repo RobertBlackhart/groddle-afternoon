@@ -15,6 +15,7 @@ import {
 } from './inventory.js?v=2f6c65d7';
 import { filterText } from './word-filter.js?v=9a7a7ebb';
 import { cleanObjectName, sanitizeObjectName } from './object-names.js?v=7bf96d88';
+import { pickWeightedCollectionPiece } from './collection-trophies.js?v=a67c4657';
 
 export const CUBIMAL_PACKAGE_IDS = Object.freeze({
   1: 'cubimal_package',
@@ -166,10 +167,34 @@ export function cubimalCollectionProgress(inv, series, found = null) {
   };
 }
 
-/** Select with the source cumulative percentage table. */
-export function selectCubimal(packageClassTsid, roll = Math.random()) {
+const CUBIMAL_WEIGHTED_SERIES = Object.freeze(
+  Object.fromEntries(
+    Object.entries(CUBIMAL_SERIES).map(([series, rows]) => {
+      let prev = 0;
+      const weighted = Object.freeze(
+        rows.map((row) => {
+          const weight = row.cutoff - prev;
+          prev = row.cutoff;
+          return Object.freeze({ cls: row.classTsid, weight, row });
+        })
+      );
+      return [series, weighted];
+    })
+  )
+);
+
+/**
+ * Select with the source cumulative percentage table.
+ * When `ownedCountFn` is provided, applies gentle duplicate bad-luck protection (I591)
+ * while preserving rarity ordering (base percentage delta * duplicate factor).
+ */
+export function selectCubimal(packageClassTsid, roll = Math.random(), ownedCountFn = null) {
   const pack = cubimalPackageInfo(packageClassTsid);
   if (!pack) return null;
+  if (typeof ownedCountFn === 'function') {
+    const weighted = CUBIMAL_WEIGHTED_SERIES[pack.series];
+    return pickWeightedCollectionPiece(weighted, ownedCountFn, () => roll)?.row || CUBIMAL_SERIES[pack.series].at(-1);
+  }
   const raw = Number(roll);
   const point = Math.max(0, Math.min(1, Number.isFinite(raw) ? raw : 0)) * 100;
   const rows = CUBIMAL_SERIES[pack.series];
@@ -177,13 +202,14 @@ export function selectCubimal(packageClassTsid, roll = Math.random()) {
 }
 
 /** Replace one box atomically with exactly one source-selected Cubimal. */
-export function openCubimalPackage(inv, packageClassTsid, roll = Math.random()) {
+export function openCubimalPackage(inv, packageClassTsid, roll = Math.random(), opts = null) {
   const pack = cubimalPackageInfo(packageClassTsid);
   if (!pack) return { ok: false, reason: 'not_package' };
   if (countItem(inv, packageClassTsid) < 1) {
     return { ok: false, reason: 'missing', message: 'That Cubimal box is no longer in your pack.' };
   }
-  const prize = selectCubimal(packageClassTsid, roll);
+  const ownedCount = typeof opts?.ownedCount === 'function' ? opts.ownedCount : null;
+  const prize = selectCubimal(packageClassTsid, roll, ownedCount);
   if (!prize) return { ok: false, reason: 'empty_table' };
   if (!removeItem(inv, packageClassTsid, 1)) {
     return { ok: false, reason: 'missing', message: 'That Cubimal box is no longer in your pack.' };

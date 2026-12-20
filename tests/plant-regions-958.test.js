@@ -6,11 +6,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=233fb0c6';
-import { createQuestState } from '../public/js/quests.js?v=b2f7f20d';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=72599eda';
+import { createQuestState } from '../public/js/quests.js?v=6f1225f2';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=db7fa6e8';
 import {
   BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, CAN_PLANT_MAPPINGS, beanRegionsDoneLine, createPlot, performPlotVerb,
-} from '../public/js/patches.js?v=e124328c';
+} from '../public/js/patches.js?v=962d7e2c';
 import { FIREBOG_HUBS, IX_HUBS, URALIA_HUBS } from '../public/js/street-spirits.js?v=ff8c9fcf';
 
 const pub = (p) => fileURLToPath(new URL(`../public/${p}`, import.meta.url));

@@ -43,7 +43,8 @@ describe('encyclopedia', () => {
       // how/ is the "How do I…" guides (#668, tools/encyclopedia/guides.mjs, tests/encyclopedia-how-668.test.js);
       // map/ is the World map and each region's map (I400, tools/encyclopedia/map.mjs, tests/encyclopedia-world-map-i400.test.js);
       // furniture/ is one page, every piece of furniture and its styles (I431, tools/encyclopedia/furniture.mjs, tests/encyclopedia-furniture-i431.test.js).
-      assert.ok(BUILT_SECTIONS.includes(name) || ['items', 'subway', 'facts', 'how', 'map', 'furniture'].includes(name), `stray section ${name}`);
+      // foods/ is one page, every food and energy drink ordered by energy (I607, tools/encyclopedia/foods.mjs, tests/encyclopedia-tower-food-i559-i607.test.js).
+      assert.ok(BUILT_SECTIONS.includes(name) || ['items', 'subway', 'facts', 'how', 'map', 'furniture', 'foods'].includes(name), `stray section ${name}`);
     }
   });
 

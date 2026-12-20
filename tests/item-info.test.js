@@ -13,12 +13,12 @@ import { fileURLToPath } from 'node:url';
 import { formatInfoTime, guardHolds, itemInfoCard, trophyInfoCard, useHtml } from '../public/js/item-info.js?v=ecb1a004';
 import { slotFitHtml } from '../public/js/pack-slots.js?v=d2caba15';
 import { ITEM_CATALOG, getItemUseInfo } from '../public/js/inventory.js?v=2f6c65d7';
-import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=bf96d2f1';
-import { SEED_CATALOG } from '../public/js/garden.js?v=f6b3fd55';
-import { itemBaseCost } from '../public/js/vendor.js?v=a25f2970';
-import { COLLECTION_TROPHIES } from '../public/js/collection-trophies.js?v=e45565a7';
-import { badgeOfTrophy } from '../public/js/home-trophies.js?v=5b611604';
-import { trophyInfoFeature, CLASS_TROPHY } from '../public/js/features/trophy-info-feature.js?v=f5495187';
+import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=a5835ceb';
+import { SEED_CATALOG } from '../public/js/garden.js?v=40904e3f';
+import { itemBaseCost } from '../public/js/vendor.js?v=4a67d279';
+import { COLLECTION_TROPHIES } from '../public/js/collection-trophies.js?v=a67c4657';
+import { badgeOfTrophy } from '../public/js/home-trophies.js?v=fb89af9a';
+import { trophyInfoFeature, CLASS_TROPHY } from '../public/js/features/trophy-info-feature.js?v=3c7f7334';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

@@ -22,7 +22,7 @@ import {
   topUpMetabolic,
 } from '../public/js/metabolics.js?v=48f784bf';
 import { metabolicGate, normalizeHellState } from '../public/js/hell.js?v=b28994e0';
-import { applyDropResult } from '../public/js/drop-tables.js?v=aeff31dc';
+import { applyDropResult } from '../public/js/drop-tables.js?v=174f3013';
 import { performEmotionalBearAction, normalizeEmotionalBearState } from '../public/js/emotional-bear.js?v=982d25a0';
 import { createInventory, useItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=233fb0c6';

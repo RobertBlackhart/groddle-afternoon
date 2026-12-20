@@ -63,7 +63,7 @@ import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inv
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=b8570511';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=921a2bfe';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=bbb3b64d';
-import { donationValueFor } from '../shrines.js?v=23072396';
+import { donationValueFor } from '../shrines.js?v=2b0f25ae';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import {
@@ -106,7 +106,7 @@ import {
   strikeDamageFor,
   useBalmPoint,
 } from '../rook-attack.js?v=7cc71548';
-import { shrinePrimeBonus } from '../imagination-effects.js?v=0731ad34';
+import { shrinePrimeBonus } from '../imagination-effects.js?v=97efb054';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { displayTopOf, easeOutBack, itemstackOverlayPoint, playSheetOverlay, primeOverlayFrames } from '../overlay-art.js?v=51da23e2';
@@ -130,8 +130,8 @@ import {
   syncObjs,
 } from '../rook-mp.js?v=a03f220d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=11d4b68d';
-import { migrateClassValue } from '../tools.js?v=bf96d2f1';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=6cc2bc00';
+import { migrateClassValue } from '../tools.js?v=a5835ceb';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=9732e0f8';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';

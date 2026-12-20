@@ -1626,8 +1626,8 @@
   "public/js/hall-goals.js": {
     "invented: * goal and no shared seed (inventions: hall-giants-request, hall-mystery-seed). The": "hall-giants-request",
     "ours: * The pool (ours): 19 requests, one or two per Giant, in that": "hall-giants-request",
+    "ours: * first 12 hours (ours, as street projects cap a phase: hall_goals.go": "hall-giants-request",
     "ours: * the floor; the feature finds the walk line). Ours: the board beside the charter wall, the seed": "hall-giants-request",
-    "ours: * week's first 12 hours (ours, as street projects cap a phase: hall_goals.go": "hall-giants-request",
     "ours: things a group does together at its hall. Ours, all of it: Glitch's groups had no": "hall-giants-request"
   },
   "public/js/hall-shrine-demo.js": {

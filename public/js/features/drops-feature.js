@@ -36,7 +36,8 @@
 
 import { priceText } from '../price.js?v=35cd2331';
 import { addItem, ensureItem, ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
-import { emblemCostFor } from '../shrines.js?v=23072396';
+import { emblemCostFor } from '../shrines.js?v=2b0f25ae';
+import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
 import {
   DROP_ITEMS,
   DROP_TABLES,
@@ -47,7 +48,7 @@ import {
   rollDropTable,
   rollPackageDrop,
   tableItemOdds,
-} from '../drop-tables.js?v=aeff31dc';
+} from '../drop-tables.js?v=174f3013';
 
 export const DROPS_FEATURE_ID = 'drops';
 const BATCH_GAP_MS = 4000;
@@ -85,6 +86,7 @@ function ctxFor(engine) {
     upgrades: engine.pc?.imaginationUpgrades || [],
     rubeweed: buffs.includes('rubeweed'),
     maxLuck: buffs.includes('max_luck'),
+    ownedCount: engineCollectionOwnedCounter(engine),
     rng,
   };
 }

@@ -23,10 +23,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
-import { createHomeDecorState, INTERIOR, placeFurniture, settleStacks, stackSurfaceAt, STALE_REST_GIVE, surfaceHeight } from '../public/js/home-decor.js?v=b8540764';
-import { normalizeDroppedItemState } from '../public/js/world-items.js?v=65485fd7';
+import { createHomeDecorState, INTERIOR, placeFurniture, settleStacks, stackSurfaceAt, STALE_REST_GIVE, surfaceHeight } from '../public/js/home-decor.js?v=fe0ddbd8';
+import { normalizeDroppedItemState } from '../public/js/world-items.js?v=718a83e0';
 import { isStandable } from '../public/js/street-model.js?v=ddb8ecaf';
-import { BUILDER_TEXT } from '../public/js/ui/home-builder.js?v=b9f4ec17';
+import { BUILDER_TEXT } from '../public/js/ui/home-builder.js?v=e42e6043';
 import { hasMagick, itemBottoms } from '../tools/furniture-upgrades/tops.mjs';
 import { basePlats, surfaceTop } from '../tools/furniture-upgrades/build.mjs';
 

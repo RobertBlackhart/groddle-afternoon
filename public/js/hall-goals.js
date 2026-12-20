@@ -30,7 +30,7 @@
 import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_YEAR_MS } from './game-day.js?v=dde59fc6';
 import { GIANT_NAMES } from './giant-names.js?v=0e295891';
 import { hallFeatures } from './group-hall-lot.js?v=69600f67';
-import { capLiftWaitText } from './street-jobs-mp.js?v=f12bcdc6';
+import { capLiftWaitText } from './street-jobs-mp.js?v=fcfbe28f';
 
 /* ------------------------------------------------------------------ */
 /* The switch                                                          */
@@ -118,29 +118,31 @@ const items = (...rows) => Object.freeze(rows.map(([c, n]) => Object.freeze({ c,
  * active member's share (requestTarget scales it), `give` a class to bring (the ledger takes it) or
  * `act` a verb from REQUEST_ACTS. Rewards to every contributor: `favor` with the request's Giant,
  * `mood`, and `items` by mail (upgrade materials, or the Giant's own sort of thing). No money anywhere.
- * #1548 (Austin 2026-12-18): every `per` doubled, with each member's share capped at 25% for the
- * week's first 12 hours (ours, as street projects cap a phase: hall_goals.go reqCap).
+ * #1548 (Austin 2026-12-18): every `per` doubled, with each member's share capped for the week's
+ * first 12 hours (ours, as street projects cap a phase: hall_goals.go reqCap).
+ * I555 (Austin Option A, 2026-12-20): every `per` scaled 1.25x further (2.5x original, e.g. 120
+ * Beers at 12 active members) and the per-member share cap adapts to active group size.
  */
 export const REQUEST_POOL = Object.freeze([
-  { id: 'alph_make', giant: 'alph', act: 'make', per: 12, items: items(['plank', 6]) },
-  { id: 'alph_planks', giant: 'alph', give: give('plank', 'Plank', 'Planks'), per: 20, items: items(['board', 2]) },
-  { id: 'cosma_bubbles', giant: 'cosma', give: give('plain_bubble', 'Plain Bubble', 'Plain Bubbles'), per: 30, items: items(['plank', 4], ['board', 1]) },
-  { id: 'cosma_butterflies', giant: 'cosma', act: 'milk_butterflies', per: 10, items: items(['milk_butterfly', 4]) },
-  { id: 'friendly_beer', giant: 'friendly', give: give('beer', 'Beer', 'Beers'), per: 8, items: items(['board', 2]) },
-  { id: 'grendaline_water', giant: 'grendaline', act: 'water_trees', per: 20, items: items(['plank', 6]) },
-  { id: 'humbaba_piggies', giant: 'humbaba', act: 'pet_piggies', per: 12, items: items(['meat', 4]) },
-  { id: 'humbaba_meat', giant: 'humbaba', give: give('meat', 'Meat', 'Meats'), per: 12, items: items(['board', 2]) },
-  { id: 'lem_paper', giant: 'lem', give: give('paper', 'Sheet of Paper', 'Sheets of Paper'), per: 20, items: items(['plank', 4], ['board', 1]) },
-  { id: 'mab_harvest', giant: 'mab', act: 'harvest', per: 24, items: items(['grain', 10]) },
-  { id: 'mab_grain', giant: 'mab', give: give('grain', 'Grain', 'Grains'), per: 30, items: items(['plank', 6]) },
-  { id: 'pot_eggs', giant: 'pot', give: give('egg_plain', 'Egg', 'Eggs'), per: 12, items: items(['board', 2]) },
-  { id: 'pot_cheese', giant: 'pot', give: give('cheese', 'Cheese', 'Cheeses'), per: 6, items: items(['plank', 4], ['board', 1]) },
-  { id: 'spriggan_pet', giant: 'spriggan', act: 'pet_trees', per: 20, items: items(['plank', 6]) },
-  { id: 'spriggan_cherries', giant: 'spriggan', give: give('cherry', 'Cherry', 'Cherries'), per: 40, items: items(['board', 2]) },
-  { id: 'tii_shrines', giant: 'tii', act: 'donate', per: 6, items: items(['pinch_of_salt', 6]) },
-  { id: 'tii_salt', giant: 'tii', give: give('pinch_of_salt', 'Pinch of Salt', 'Pinches of Salt'), per: 16, items: items(['plank', 6]) },
-  { id: 'zille_mine', giant: 'zille', act: 'mine', per: 80, items: items(['grade_aa_earth_block', 1]) },
-  { id: 'zille_dig', giant: 'zille', act: 'dig', per: 30, items: items(['plank', 4], ['board', 1]) },
+  { id: 'alph_make', giant: 'alph', act: 'make', per: 15, items: items(['plank', 6]) },
+  { id: 'alph_planks', giant: 'alph', give: give('plank', 'Plank', 'Planks'), per: 25, items: items(['board', 2]) },
+  { id: 'cosma_bubbles', giant: 'cosma', give: give('plain_bubble', 'Plain Bubble', 'Plain Bubbles'), per: 38, items: items(['plank', 4], ['board', 1]) },
+  { id: 'cosma_butterflies', giant: 'cosma', act: 'milk_butterflies', per: 13, items: items(['milk_butterfly', 4]) },
+  { id: 'friendly_beer', giant: 'friendly', give: give('beer', 'Beer', 'Beers'), per: 10, items: items(['board', 2]) },
+  { id: 'grendaline_water', giant: 'grendaline', act: 'water_trees', per: 25, items: items(['plank', 6]) },
+  { id: 'humbaba_piggies', giant: 'humbaba', act: 'pet_piggies', per: 15, items: items(['meat', 4]) },
+  { id: 'humbaba_meat', giant: 'humbaba', give: give('meat', 'Meat', 'Meats'), per: 15, items: items(['board', 2]) },
+  { id: 'lem_paper', giant: 'lem', give: give('paper', 'Sheet of Paper', 'Sheets of Paper'), per: 25, items: items(['plank', 4], ['board', 1]) },
+  { id: 'mab_harvest', giant: 'mab', act: 'harvest', per: 30, items: items(['grain', 10]) },
+  { id: 'mab_grain', giant: 'mab', give: give('grain', 'Grain', 'Grains'), per: 38, items: items(['plank', 6]) },
+  { id: 'pot_eggs', giant: 'pot', give: give('egg_plain', 'Egg', 'Eggs'), per: 15, items: items(['board', 2]) },
+  { id: 'pot_cheese', giant: 'pot', give: give('cheese', 'Cheese', 'Cheeses'), per: 8, items: items(['plank', 4], ['board', 1]) },
+  { id: 'spriggan_pet', giant: 'spriggan', act: 'pet_trees', per: 25, items: items(['plank', 6]) },
+  { id: 'spriggan_cherries', giant: 'spriggan', give: give('cherry', 'Cherry', 'Cherries'), per: 50, items: items(['board', 2]) },
+  { id: 'tii_shrines', giant: 'tii', act: 'donate', per: 8, items: items(['pinch_of_salt', 6]) },
+  { id: 'tii_salt', giant: 'tii', give: give('pinch_of_salt', 'Pinch of Salt', 'Pinches of Salt'), per: 20, items: items(['plank', 6]) },
+  { id: 'zille_mine', giant: 'zille', act: 'mine', per: 100, items: items(['grade_aa_earth_block', 1]) },
+  { id: 'zille_dig', giant: 'zille', act: 'dig', per: 38, items: items(['plank', 4], ['board', 1]) },
 ].map((r) => Object.freeze({ favor: 25, mood: 30, ...r })));
 
 export const REQUEST_BY_ID = Object.freeze(Object.fromEntries(REQUEST_POOL.map((r) => [r.id, r])));
@@ -158,7 +160,30 @@ export function requestTarget(def, active = 1) {
 }
 
 /**
- * #1548: a member's share of the week's request while the cap holds ({ cap, left, used, liftsAt }),
+ * I555 (Austin Option A): adaptive per-member share cap percentage by active group member count.
+ * Solo halls (<= 1) are uncapped (0) so they never wait 12 hours; small groups get wider shares
+ * so they can finish without stalling; 8+ active groups cap at 25% (matches hall_goals.go).
+ */
+export function requestCapPercent(active = 1) {
+  const m = Math.floor(Number(active) || 0);
+  if (m <= 1) return 0;
+  if (m === 2) return 65;
+  if (m === 3) return 50;
+  if (m === 4) return 40;
+  if (m <= 7) return 30;
+  return 25;
+}
+
+/** Adaptive per-member share cap for `target` and `active` members (0 when uncapped or target < 4). */
+export function requestCapMax(target, active = 1) {
+  const t = Math.floor(Number(target) || 0);
+  const pct = requestCapPercent(active);
+  if (t < 4 || pct <= 0 || pct >= 100) return 0;
+  return Math.min(t, Math.max(1, Math.ceil((t * pct) / 100)));
+}
+
+/**
+ * #1548 / I555: a member's share of the week's request while the cap holds ({ cap, left, used, liftsAt }),
  * or null (no cap, or it has lifted: the server's hall_goals.go reqCap says which in its answer).
  */
 export function requestCap(req, now = Date.now()) {

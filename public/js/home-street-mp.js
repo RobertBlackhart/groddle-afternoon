@@ -21,7 +21,7 @@
 
 import { packPickupRow } from './pickup-room.js?v=50a385ac';
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=8294d9d6';
+import { possessive } from './neighbours-mp.js?v=24ad5aa0';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 
 export const HOME_STREET_MP_ID = 'home-street-mp';
@@ -50,6 +50,9 @@ export const POLES_MAX = 24;
 export const PRICE_MAX = 999999;
 /** canSell 400-405. */
 export const UNSELLABLE = Object.freeze(['furniture_chassis', 'furniture_tower_chassis', 'furniture_door']);
+/** I422 (locations/tower.js is_home): a Tower piece's sale uid is TOWER_SALE_UID_BASE * (floor + 1) + id (matches LedgerFurniture / LedgerBoxes). */
+export const TOWER_SALE_UID_BASE = 1000000;
+export const TOWER_SALE_FLOORS = 9;
 
 /** items/catalog_recipes.js recipes["303"] (6339-6360), in recipes.json's shape. */
 export const NOTE_POLE_RECIPE = Object.freeze({
@@ -323,6 +326,30 @@ export function poleLayout(cfg, hasNote, art) {
 export function canSellClass(cls) {
   // #782: never the House Radio (a hard rule, js/house-radio.js).
   return typeof cls === 'string' && /^(furniture_|bag_furniture_)/.test(cls) && !UNSELLABLE.includes(cls) && !houseRadioRefusal(cls);
+}
+
+/**
+ * The site uid for a placed furniture piece: the local id on the house's ground floor,
+ * or TOWER_SALE_UID_BASE * (tower + 1) + id on Tower floor `tower` (0..8); 0 if invalid.
+ */
+export function saleSiteUid(id, tower = null) {
+  const n = whole(id);
+  if (n <= 0 || n >= TOWER_SALE_UID_BASE) return 0;
+  if (tower == null) return n;
+  const f = whole(tower, -1);
+  if (f < 0 || f >= TOWER_SALE_FLOORS) return 0;
+  return TOWER_SALE_UID_BASE * (f + 1) + n;
+}
+
+/** Where a furniture sale uid stands: { tower: floor (0..8) or null, id: local piece id } (id 0 if invalid). */
+export function salePlaceOf(uid) {
+  const n = whole(uid);
+  if (n <= 0) return { tower: null, id: 0 };
+  if (n < TOWER_SALE_UID_BASE) return { tower: null, id: n };
+  const f = Math.floor(n / TOWER_SALE_UID_BASE) - 1;
+  const id = n % TOWER_SALE_UID_BASE;
+  if (f < 0 || f >= TOWER_SALE_FLOORS || id <= 0) return { tower: null, id: 0 };
+  return { tower: f, id };
 }
 
 /**

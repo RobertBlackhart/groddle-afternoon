@@ -44,3 +44,193 @@
 }
 /* A line's hidden comma (.ency-sep, for readers) and the space after it take no room at its start. */
 .cost-sub > .ency-sep:first-child, .cost-sum > .ency-sep:first-child, .cost-plans > .ency-sep:first-child, .cost-line > .ency-sep:first-child { margin-right: calc(-1px - 0.27em); }
+
+/* I559: Interactive Tower floor-range cost calculator (tools/encyclopedia/cost-guides.mjs, tower-calc.js). */
+.tower-calc {
+  margin: 14px 0 6px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.tower-calc-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 16px;
+  margin: 0 0 12px;
+}
+.tower-calc-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  flex: 1 1 13em;
+}
+.tower-calc-form select {
+  font: inherit;
+  font-size: 16px;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 7px 10px;
+  min-height: 40px;
+  box-sizing: border-box;
+  width: 100%;
+}
+.tower-calc-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.tower-calc-preset {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 4%, var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  min-height: 32px;
+  cursor: pointer;
+}
+.tower-calc-preset:hover {
+  border-color: var(--moss);
+  background: color-mix(in srgb, var(--moss) 12%, var(--surface));
+}
+.tower-calc-preset.is-active,
+.tower-calc-preset[aria-pressed="true"] {
+  border-color: var(--moss);
+  background: color-mix(in srgb, var(--moss) 18%, var(--surface));
+}
+.tower-calc-preset:focus-visible,
+.tower-calc-plan:focus-visible,
+.tower-calc-form select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.tower-calc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.tower-calc-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--fg);
+}
+.tower-calc-meta {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.tower-calc-meta strong { color: var(--fg); }
+.tower-calc-plan {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fg);
+  text-decoration: none;
+  background: color-mix(in srgb, var(--moss) 14%, var(--surface));
+  border: 1px solid var(--moss);
+  border-radius: 999px;
+  padding: 7px 14px;
+  min-height: 36px;
+  box-sizing: border-box;
+}
+.tower-calc-plan::after { content: " \2192"; }
+.tower-calc-plan:hover { background: color-mix(in srgb, var(--moss) 28%, var(--surface)); }
+.tower-calc-note {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.tower-calc-note strong { color: var(--fg); }
+.tower-calc-grid {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}
+.tower-calc-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: color-mix(in srgb, var(--fg) 3%, var(--surface));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.tower-calc-ic {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex: none;
+}
+.tower-calc-info {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.tower-calc-n {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+a.tower-calc-n { color: var(--moss); }
+.tower-calc-name {
+  font-weight: 700;
+  color: var(--fg);
+  text-decoration: none;
+}
+.tower-calc-name:hover { color: var(--moss); text-decoration: underline; }
+.tower-calc-work {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+.tower-calc-work-label {
+  font-weight: 700;
+  color: var(--muted);
+}
+.tower-calc-chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--fg) 3%, var(--surface));
+  font-weight: 700;
+  font-size: 13px;
+}
+.tower-calc-chip a { color: var(--moss); font-weight: 700; }
+.tower-calc-noscript {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.cost-tower tbody tr.cost-in-range > * {
+  background: color-mix(in srgb, var(--moss) 11%, transparent);
+}
+.cost-tower tbody tr.cost-in-range > th[scope="row"] {
+  background: color-mix(in srgb, var(--moss) 11%, var(--surface));
+}
+@media (max-width: 560px) {
+  .tower-calc { padding: 12px 12px; }
+  .tower-calc-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+}

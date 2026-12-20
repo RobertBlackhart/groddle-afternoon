@@ -21,9 +21,9 @@ import {
   rollBonusTool,
   rollSlothBonusSnails,
   taskLimitMultiplier,
-} from '../public/js/imagination-effects.js?v=0731ad34';
+} from '../public/js/imagination-effects.js?v=97efb054';
 import { createInventory, countItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=bf96d2f1';
+import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=a5835ceb';
 import {
   DEFAULT_TASK_LIMIT,
   RECIPE_CATALOG,
@@ -32,7 +32,7 @@ import {
   loadRecipeCatalogFromFile,
   makingSkillAdjustments,
   recipeTaskLimit,
-} from '../public/js/making.js?v=651dfac7';
+} from '../public/js/making.js?v=34354cad';
 import {
   assemblyCheck,
   assemblyEnergy,
@@ -43,7 +43,7 @@ import {
   finishMachineWork,
   startAssembly,
   startDisassembly,
-} from '../public/js/machines.js?v=a0bc2a01';
+} from '../public/js/machines.js?v=6b591562';
 import {
   finishMeditation,
   levitationMinEnergy,
@@ -51,15 +51,15 @@ import {
   sessionPackage,
   startLevitation,
   startMeditation,
-} from '../public/js/meditation.js?v=5e214572';
+} from '../public/js/meditation.js?v=424ebee6';
 import { skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
 import { strikeDamageFor } from '../public/js/rook-attack.js?v=7cc71548';
-import { createMineRock, mineRock, tickMineRock } from '../public/js/mining.js?v=312c5dea';
+import { createMineRock, mineRock, tickMineRock } from '../public/js/mining.js?v=66e20bd9';
 import { ROCK_RESPAWN_MS } from '../public/js/pace.js?v=c07dfbd8';
 import { runTransform, shuckDetails } from '../public/js/item-transforms.js?v=c397da01';
-import { brushFox, createFox, foxFiberRange } from '../public/js/foxes.js?v=f9013a94';
+import { brushFox, createFox, foxFiberRange } from '../public/js/foxes.js?v=b3321af9';
 import { soundForMakingTool } from '../public/js/sound-moments.js?v=b83975f8';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=241b2fc6';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=8a406d0b';
 
 const SPIKE = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const seq = (...values) => {

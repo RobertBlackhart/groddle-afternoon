@@ -53,7 +53,7 @@
  */
 
 import { MOVING_BOX, OLD_CABINETS, OLD_SDB, OLD_TROPHY_CASES, PRIVATE_TROPHY_GRID } from './old-house-storage-data.js?v=fa3e6097';
-import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=5b611604';
+import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=fb89af9a';
 import { FURNITURE_CATALOG } from './homes-catalog.js?v=4c14cf75';
 import { wholeStack } from './whole-stack.js?v=48366484';
 import { MADE_CASE, MADE_CASE_ITEM, caseBaseLook } from './trophy-case-styles.js?v=e411193a';

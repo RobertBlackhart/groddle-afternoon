@@ -75,9 +75,10 @@ import {
   ensureItem,
   ITEM_CATALOG,
 } from './inventory.js?v=2f6c65d7';
-import { TOOL_CONDITION_CATALOG, canUseTool, toolCopyInUse, useToolCondition } from './tools.js?v=bf96d2f1';
+import { TOOL_CONDITION_CATALOG, canUseTool, toolCopyInUse, useToolCondition } from './tools.js?v=a5835ceb';
 import { getGameDayKey } from './game-day.js?v=dde59fc6';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
+import { collectionDropGroup, pickWeightedDropRow } from './collection-trophies.js?v=a67c4657';
 import { gainMetabolic, loseEnergy, loseMood } from './metabolics.js?v=48f784bf';
 import { superHarvestWords } from './words.js?v=274023af';
 
@@ -1015,9 +1016,22 @@ export function resolveResourceSkillPackage(name, skills = [], upgrades = [], { 
   return out;
 }
 
-function rollDropTable(tableId, rng = Math.random) {
+function rollDropTable(tableId, rng = Math.random, ownedCountFn = null) {
   const table = RESOURCE_DROP_TABLES[tableId];
   if (!table) return [];
+  if (typeof ownedCountFn === 'function') {
+    let prev = -1;
+    const rows = table.map(([threshold, items]) => {
+      const cap = Math.min(100, threshold);
+      const weight = Math.max(0, cap - prev);
+      prev = cap;
+      const single = items.length === 1 && items[0].classTsid && (items[0].qty || 1) === 1 ? items[0] : null;
+      const group = single ? collectionDropGroup(single.classTsid) : null;
+      return { items, weight, cls: group ? single.classTsid : null, group };
+    });
+    const picked = pickWeightedDropRow(rows, ownedCountFn, rng);
+    return (picked?.items || []).map((it) => ({ ...it }));
+  }
   const roll = randInt(0, 100, rng);
   for (const [threshold, items] of table) {
     if (roll <= threshold) return items.map((it) => ({ ...it }));
@@ -1657,7 +1671,8 @@ export function harvestResourceNode(node, inv, pc, ctx = {}) {
         // "Find three Glitchian Remnants" (quest-offers.js routes dust_trap:organelle there).
         achievementCounters.push({ counter: 'dust_trap:organelle', amount: 1 });
       } else {
-        outputs.push(...rollDropTable('dust_trap', rng));
+        const dropOwned = typeof ctx.ownedCount === 'function' ? ctx.ownedCount : (cls) => countItem(inv, cls);
+        outputs.push(...rollDropTable('dust_trap', rng, dropOwned));
         if (rng() < DUST_TRAP_RARE_KEY_CHANCE) outputs.push(...rollDropTable('dust_trap_rare_keys', rng));
       }
       plan = { resetMs: dustTrapResetMs(def, node, now) };

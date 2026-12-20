@@ -18,7 +18,7 @@ import {
   resourceNodeStatusLabel,
   swimmingSalmonCount,
   tickResourceNode,
-} from '../public/js/resource-nodes.js?v=61acba59';
+} from '../public/js/resource-nodes.js?v=0fde713e';
 import { SOLO_FEATS, eventIncrements } from '../public/js/solo-feats.js?v=58091772';
 
 const ROOT = join(import.meta.dirname, '..');

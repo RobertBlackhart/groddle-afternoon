@@ -34,12 +34,13 @@
  */
 
 import { createTrantState, fruitCapacityAt, resetTrantDay } from './trants.js?v=cf0fe1a3';
-import { WOOD_TREE_MATURITY_MAP, adoptPlotWoodCounts, ensureWoodTreeState, resetWoodTreeDay } from './woodcutting.js?v=a644d1c2';
-import { canUseTool, useToolCondition } from './tools.js?v=bf96d2f1';
+import { WOOD_TREE_MATURITY_MAP, adoptPlotWoodCounts, ensureWoodTreeState, resetWoodTreeDay } from './woodcutting.js?v=5f7fe482';
+import { canUseTool, useToolCondition } from './tools.js?v=a5835ceb';
 import { musicblockItemMeta } from './musicblocks.js?v=ef9eaab8';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { loseEnergy, shiftMetabolic } from './metabolics.js?v=48f784bf';
 import { getGameDayStartMs } from './game-day.js?v=dde59fc6';
+import { collectionDropGroup, pickWeightedDropRow } from './collection-trophies.js?v=a67c4657';
 
 export const PATCH_SOURCE = 'tinyspeck/glitch-GameServerJS CC0';
 export const SOIL_SPRITE_ROOT = 'assets/sprites/soil';
@@ -364,20 +365,36 @@ export function resolveTendPackage(skills = [], upgrades = [], { aggressiveOff =
 }
 
 /** Roll a catalog drop table (nested tables resolve recursively). */
-export function rollSoilDropTable(tableId, rng = Math.random, depth = 0) {
+export function rollSoilDropTable(tableId, rng = Math.random, depth = 0, ownedCountFn = null) {
   const table = SOIL_DROP_TABLES[tableId];
   if (!table || depth > 3) return [];
-  const roll = randInt(0, 100, rng);
-  for (const [threshold, entries] of table) {
-    if (roll > threshold) continue;
-    const out = [];
-    for (const entry of entries) {
-      if (entry.table) out.push(...rollSoilDropTable(entry.table, rng, depth + 1));
-      else out.push({ ...entry });
+  let pickedEntries = null;
+  if (typeof ownedCountFn === 'function') {
+    let prev = -1;
+    const rows = table.map(([threshold, entries]) => {
+      const cap = Math.min(100, threshold);
+      const weight = Math.max(0, cap - prev);
+      prev = cap;
+      const single = entries.length === 1 && entries[0].classTsid && (entries[0].qty || 1) === 1 ? entries[0] : null;
+      const group = single ? collectionDropGroup(single.classTsid) : null;
+      return { entries, weight, cls: group ? single.classTsid : null, group };
+    });
+    pickedEntries = pickWeightedDropRow(rows, ownedCountFn, rng)?.entries || null;
+  } else {
+    const roll = randInt(0, 100, rng);
+    for (const [threshold, entries] of table) {
+      if (roll > threshold) continue;
+      pickedEntries = entries;
+      break;
     }
-    return out;
   }
-  return [];
+  if (!pickedEntries) return [];
+  const out = [];
+  for (const entry of pickedEntries) {
+    if (entry.table) out.push(...rollSoilDropTable(entry.table, rng, depth + 1, ownedCountFn));
+    else out.push({ ...entry });
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -1015,7 +1032,8 @@ export function performPlotVerb(plot, verbId, ctx = {}) {
     let drops = [];
     if (pkg.drop_class_id) {
       const chance = Math.min(100, pkg.drop_chance * (list(buffs).includes('rubeweed') ? 1.25 : 1));
-      if (maxLuck || rng() < chance / 100) drops = rollSoilDropTable(pkg.drop_class_id, rng);
+      const dropOwned = typeof ctx.ownedCount === 'function' ? ctx.ownedCount : (cls) => count(inv, cls);
+      if (maxLuck || rng() < chance / 100) drops = rollSoilDropTable(pkg.drop_class_id, rng, 0, dropOwned);
     }
     const { items, currants } = splitDrops(drops);
     costs.currants = currants;
@@ -1053,7 +1071,8 @@ export function performPlotVerb(plot, verbId, ctx = {}) {
     let drops = [];
     if (pkg.drop_class_id) {
       const chance = Math.min(100, pkg.drop_chance * (list(buffs).includes('rubeweed') ? 1.25 : 1));
-      if (maxLuck || rng() < chance / 100) drops = rollSoilDropTable(pkg.drop_class_id, rng);
+      const dropOwned = typeof ctx.ownedCount === 'function' ? ctx.ownedCount : (cls) => count(inv, cls);
+      if (maxLuck || rng() < chance / 100) drops = rollSoilDropTable(pkg.drop_class_id, rng, 0, dropOwned);
     }
     const { items } = splitDrops(drops);
     const outputs = items.length ? items : [{ classTsid: 'earth', qty: pkg.bonus_amount }];

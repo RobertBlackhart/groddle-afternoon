@@ -19,6 +19,7 @@ import { skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { gainMetabolic } from './metabolics.js?v=48f784bf';
 import { giantDisplayName } from './giant-names.js?v=0e295891';
+import { collectionDropGroup, pickWeightedCollectionPiece, pickWeightedDropRow } from './collection-trophies.js?v=a67c4657';
 
 export { DROP_ITEMS, DROP_TABLES };
 
@@ -37,27 +38,83 @@ export function isEmptyDrop(result) {
   return !result || (!result.items.length && !result.currants && !result.favor.length && !result.mood && !result.energy && !result.xp);
 }
 
+const ARTIFACT_SUBTABLE_TO_ARTIFACT = Object.freeze({
+  artifact_pieces_butterlfy_hair_clip: 'artifact_butterfly_hair_clip',
+});
+
+function artifactClassForSubtable(tableId) {
+  if (ARTIFACT_SUBTABLE_TO_ARTIFACT[tableId]) return ARTIFACT_SUBTABLE_TO_ARTIFACT[tableId];
+  return tableId?.startsWith('artifact_pieces_') ? `artifact_${tableId.slice('artifact_pieces_'.length)}` : null;
+}
+
+function weightedTableRows(tableId, table) {
+  let prev = -1;
+  const out = [];
+  for (const [threshold, entries] of table.rows) {
+    const cap = Math.min(100, threshold);
+    const weight = Math.max(0, cap - prev);
+    prev = cap;
+    let cls = null;
+    let group = null;
+    if (entries.length === 1) {
+      const e = entries[0];
+      if (e.item && (e.count || 1) === 1) {
+        group = collectionDropGroup(e.item);
+        if (group) cls = e.item;
+        else if (tableId === 'artifacts') {
+          cls = e.item;
+          group = 'artifact_set';
+        }
+      } else if (tableId === 'artifact_pieces' && e.table) {
+        cls = artifactClassForSubtable(e.table);
+        if (cls) group = 'artifact_set';
+      }
+    }
+    out.push({ threshold, entries, weight, cls, group });
+  }
+  return out;
+}
+
 /**
  * runDropTable: one roll on a table, nested tables rolled in turn.
  * Mutates and returns `out` (a createDropResult()).
+ * When `opts.ownedCount` is provided, collection-piece groups within the table use gentle
+ * duplicate bad-luck protection (js/collection-trophies.js I591) while preserving exact total
+ * drop rates for every group and every non-collection row.
  */
-export function rollDropTable(tableId, rng = Math.random, out = createDropResult(tableId), depth = 0) {
+export function rollDropTable(tableId, rng = Math.random, out = createDropResult(tableId), depth = 0, opts = null) {
   const table = DROP_TABLES[tableId];
   if (!table || depth > MAX_DEPTH) return out;
-  const chance = randInt(0, 100, rng);
-  out.rolls.push({ table: tableId, roll: chance });
-  for (const [threshold, entries] of table.rows) {
-    if (chance > threshold) continue;
-    for (const e of entries) {
-      if (e.item) out.items.push({ classTsid: e.item, qty: e.count || 1, table: tableId });
-      else if (e.currants) out.currants += e.currants;
-      else if (e.favor) out.favor.push({ giant: e.favor.giant, points: e.favor.points });
-      else if (e.mood) out.mood += e.mood;
-      else if (e.energy) out.energy += e.energy;
-      else if (e.xp) out.xp += e.xp;
-      else if (e.table) rollDropTable(e.table, rng, out, depth + 1);
+  const ownedCount = typeof opts?.ownedCount === 'function' ? opts.ownedCount : null;
+  let pickedEntries = null;
+  if (ownedCount) {
+    const rows = weightedTableRows(tableId, table);
+    const pureGroup = rows.length > 1 && rows[0].group && rows.every((r) => r.group === rows[0].group && r.cls);
+    const picked = pureGroup
+      ? pickWeightedCollectionPiece(rows, ownedCount, rng)
+      : pickWeightedDropRow(rows, ownedCount, rng);
+    if (picked) {
+      out.rolls.push({ table: tableId, roll: picked.threshold });
+      pickedEntries = picked.entries;
     }
-    return out;
+  } else {
+    const chance = randInt(0, 100, rng);
+    out.rolls.push({ table: tableId, roll: chance });
+    for (const [threshold, entries] of table.rows) {
+      if (chance > threshold) continue;
+      pickedEntries = entries;
+      break;
+    }
+  }
+  if (!pickedEntries) return out;
+  for (const e of pickedEntries) {
+    if (e.item) out.items.push({ classTsid: e.item, qty: e.count || 1, table: tableId });
+    else if (e.currants) out.currants += e.currants;
+    else if (e.favor) out.favor.push({ giant: e.favor.giant, points: e.favor.points });
+    else if (e.mood) out.mood += e.mood;
+    else if (e.energy) out.energy += e.energy;
+    else if (e.xp) out.xp += e.xp;
+    else if (e.table) rollDropTable(e.table, rng, out, depth + 1, opts);
   }
   return out;
 }
@@ -85,12 +142,13 @@ export function rollPackageDrop(packageId, ctx = {}) {
   const odds = packageDropChance(packageId, ctx.learned, ctx.upgrades, ctx);
   if (!odds) return { hit: false, packageId, tableId: null, chance: 0, result: null };
   const hit = ctx.maxLuck === true || rng() < odds.chance / 100;
+  const dropOpts = typeof ctx.ownedCount === 'function' ? { ownedCount: ctx.ownedCount } : null;
   return {
     hit,
     packageId,
     tableId: odds.tableId,
     chance: odds.chance,
-    result: hit ? rollDropTable(odds.tableId, rng) : null,
+    result: hit ? rollDropTable(odds.tableId, rng, createDropResult(odds.tableId), 0, dropOpts) : null,
   };
 }
 

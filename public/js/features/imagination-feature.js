@@ -58,7 +58,7 @@ import {
   togglePinCard,
   upgradeDisplayName,
 } from '../imagination.js?v=d7daccc7';
-import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js?v=0731ad34';
+import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js?v=97efb054';
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
 import { rescaleStudiesForLearningModifier } from '../skills.js?v=a7d4a2e0';
 import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination-remake.js?v=99997003';

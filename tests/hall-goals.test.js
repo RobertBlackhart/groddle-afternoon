@@ -49,14 +49,14 @@ import {
   seedShare,
   setHallGoals,
   stageTended,
-} from '../public/js/hall-goals.js?v=7a90a841';
+} from '../public/js/hall-goals.js?v=616362e3';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=dde59fc6';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { ITEM_CATALOG, addItem, countItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { goalPlaces, hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=fbb7e588';
-import { setHallDemo } from '../public/js/hall-demo.js?v=d182697a';
-import { FEATURES } from '../public/js/features/index.js?v=17c678e1';
+import { goalPlaces, hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=7225f5df';
+import { setHallDemo } from '../public/js/hall-demo.js?v=e94ba53e';
+import { FEATURES } from '../public/js/features/index.js?v=9356f53f';
 import { fakePixi } from './fake-scene.js';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { hallGoalsJson } from '../tools/build-realtime-hall-goals.mjs';
@@ -115,10 +115,10 @@ describe('hall goals: the rules (js/hall-goals.js)', () => {
 
   it('scales with the active members (2 to 12) and picks the chosen Giant when there is one', () => {
     const r = REQUEST_BY_ID.zille_mine;
-    // #1548: doubled (40 a member was 80, 200, 480).
-    assert.equal(requestTarget(r, 1), 160);
-    assert.equal(requestTarget(r, 5), 400);
-    assert.equal(requestTarget(r, 40), 960);
+    // #1548 (2x) + I555 (1.25x further = 2.5x original: 100 a member -> 200, 500, 1200).
+    assert.equal(requestTarget(r, 1), 200);
+    assert.equal(requestTarget(r, 5), 500);
+    assert.equal(requestTarget(r, 40), 1200);
     assert.deepEqual([pickRequest(12, 5).giant, pickRequest(12, 5).def.id], ['humbaba', 'humbaba_meat']);
     assert.equal(pickRequest(12, 5, 'zille').def.id, 'zille_dig');
     assert.equal(goalHash('giant:12:5'), 3268307486);

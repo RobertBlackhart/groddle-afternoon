@@ -13,10 +13,10 @@ import { noteRefs, staleNotes, codeIndex } from '../tools/catalog/note-refs.mjs'
 import { funpickleRegions } from '../tools/catalog/handouts.mjs';
 import { isAnimated, previewOf, previewFigure } from '../tools/catalog/anim-preview.mjs';
 import { loadCubimalWays, oddsWords } from '../tools/encyclopedia/cubimal-ways.mjs';
-import { RARE_STORE, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=385f4cfb';
+import { RARE_STORE, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=baeffa59';
 import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=9c294d23';
 import * as FP from '../public/js/funpickle.js?v=95796317';
-import { CUBIMAL_SERIES } from '../public/js/cubimals.js?v=1c3846dd';
+import { CUBIMAL_SERIES } from '../public/js/cubimals.js?v=fb189b0d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

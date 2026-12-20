@@ -22,16 +22,16 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOB, TOWER_JOBS, TOWER_MIN_LEVEL, floorJobFor, projectRequirements } from '../../public/js/home-tower.js?v=811f4de9';
+import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOB, TOWER_JOBS, TOWER_MIN_LEVEL, floorJobFor, projectRequirements } from '../../public/js/home-tower.js?v=33f368d9';
 import { HOME_LIMITS, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=4c14cf75';
-import { floorBuildCost, wallExpandItems } from '../../public/js/home-floors.js?v=9483899b';
-import { BACK_YARD, quoteYardExpansion } from '../../public/js/home-cultivation.js?v=ba735da1';
+import { floorBuildCost, wallExpandItems } from '../../public/js/home-floors.js?v=e8bf9a1b';
+import { BACK_YARD, quoteYardExpansion } from '../../public/js/home-cultivation.js?v=703130dd';
 import { QUARTERS, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=5a352176';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=8bf363ee';
 import { TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=75e83d82';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_LIBRARY, HALL_UPGRADES } from '../../public/js/group-hall-upgrades.js?v=39c307d6';
-import { soloNeed } from '../../public/js/street-jobs.js?v=3090cdcf';
+import { soloNeed } from '../../public/js/street-jobs.js?v=a66399f8';
 import { styleSwitchCost } from '../../public/js/home-styles.js?v=7a8a172f';
 import { planHref, PLANNER_PATH } from './recipes-all.mjs';
 import { esc, fmt, sep } from './parts.mjs';
@@ -183,6 +183,98 @@ const table = (cls, head, rows, foot = '') => `<div class="note-table-wrap cost-
           </tbody>${foot ? `\n          <tfoot>${foot}</tfoot>` : ''}
         </table></div>`;
 
+/**
+ * I559: Interactive Tower floor-range cost calculator above the floor-by-floor table.
+ * Renders the default whole-Tower totals statically (so it works before/without JS) and
+ * embeds the authoritative TOWER_JOBS step table for public/encyclopedia/tower-calc.js.
+ */
+function towerCalculator(ctx) {
+  const K = kit(ctx);
+  const steps = towerSteps();
+  const mats = [...new Set(steps.flatMap((s) => Object.keys(s.items)))];
+  mats.sort((a, b) => Number(K.made.has(b)) - Number(K.made.has(a)));
+  const allIds = [...new Set([...mats, ...steps.flatMap((s) => Object.keys(s.work))])];
+  const meta = Object.fromEntries(allIds.map((id) => [id, {
+    name: K.name(id, 1),
+    plural: K.name(id, 2),
+    made: K.made.has(id),
+    icon: K.it(id)?.icon?.src || '',
+  }]));
+  const totalItems = {};
+  const totalWork = {};
+  let totalEnergy = 0;
+  for (const s of steps) {
+    for (const [id, n] of Object.entries(s.items)) add(totalItems, id, n);
+    for (const [id, n] of Object.entries(s.work)) add(totalWork, id, n);
+    totalEnergy += s.energy;
+  }
+  const top = TOWER_CONFIG.MAX_FLOORS;
+  const start = TOWER_CONFIG.START_FLOORS;
+  const fromOpts = [
+    `<option value="0" selected>No Tower yet (start from scratch)</option>`,
+    ...Array.from({ length: top - start }, (_, i) => {
+      const f = start + i;
+      return `<option value="${f}">${f === start ? `${f} floors (Tower built)` : `${f} floors`}</option>`;
+    }),
+  ].join('');
+  const toOpts = Array.from({ length: top - start + 1 }, (_, i) => {
+    const f = start + i;
+    const label = f === start ? `Floor ${f} (just the Tower)` : f === top ? `Floor ${f} (tallest)` : `Floor ${f}`;
+    return `<option value="${f}"${f === top ? ' selected' : ''}>${label}</option>`;
+  }).join('');
+  const matCards = mats.map((id) => {
+    const n = totalItems[id] || 0;
+    const tag = K.made.has(id) ? 'crafted' : 'bought or gathered';
+    const pic = K.it(id)?.icon ? ctx.P.img(K.it(id).icon, 'tower-calc-ic', 28) : '';
+    const countHtml = K.made.has(id)
+      ? K.num(id, n, 'cost-plan tower-calc-n')
+      : `<span class="tower-calc-n">${fmt(n)}</span>`;
+    return `<li class="tower-calc-card">${pic}<span class="tower-calc-info">${countHtml} <a class="tower-calc-name" href="${ctx.p}encyclopedia/items/${esc(id)}/">${esc(K.name(id, n))}</a><span class="cost-sub">${sep(',')} ${tag}</span></span></li>`;
+  }).join('');
+  const workChips = Object.entries(totalWork)
+    .filter(([, n]) => n > 0)
+    .map(([id, n]) => `<span class="tower-calc-chip">${fmt(n)} ${K.itemLink(id, 1)}</span>`)
+    .join(' ');
+  const planList = mats.filter((id) => totalItems[id] > 0 && K.made.has(id)).map((id) => ({ id, n: totalItems[id] }));
+  const planAllHref = `${ctx.p}${PLANNER_PATH}${planHref(planList)}`;
+  const payload = JSON.stringify({
+    base: ctx.p,
+    plannerPath: PLANNER_PATH,
+    startFloors: start,
+    maxFloors: top,
+    minLevel: TOWER_MIN_LEVEL,
+    planImg: TOWER_IMG_COST,
+    matOrder: mats,
+    meta,
+    steps,
+  }).replace(/<\//g, '<\\/');
+  return `<div class="tower-calc" id="calculator" data-tower-calc>
+        <form class="tower-calc-form" data-tower-calc-form>
+          <label>I currently have<select name="from">${fromOpts}</select></label>
+          <label>Build up to<select name="to">${toOpts}</select></label>
+        </form>
+        <div class="tower-calc-presets" role="group" aria-label="Quick floor ranges">
+          <button type="button" class="tower-calc-preset is-active" data-preset-from="0" data-preset-to="${top}" aria-pressed="true">Whole Tower (1 to ${top})</button>
+          <button type="button" class="tower-calc-preset" data-preset-from="0" data-preset-to="${start}" aria-pressed="false">Just the Tower (1 to ${start})</button>
+          <button type="button" class="tower-calc-preset" data-preset-from="${start}" data-preset-to="${top}" aria-pressed="false">All extra floors (${start + 1} to ${top})</button>
+        </div>
+        <div class="tower-calc-out" data-tower-calc-out aria-live="polite">
+          <div class="tower-calc-head">
+            <div>
+              <h3 class="tower-calc-title">The Tower through Floor ${top} (floors 1 to ${top})</h3>
+              <p class="tower-calc-meta">${fmt(steps.length)} projects · <strong>${fmt(totalEnergy)} energy</strong> for tool work</p>
+            </div>
+            <a class="tower-calc-plan" href="${planAllHref}">Plan crafted materials in What do I need?</a>
+          </div>
+          <p class="tower-calc-note">Plus the Tower plan itself: <strong>${fmt(TOWER_IMG_COST)} iMG</strong> (requires level ${fmt(TOWER_MIN_LEVEL)}).</p>
+          <ul class="tower-calc-grid">${matCards}</ul>
+          <div class="tower-calc-work"><span class="tower-calc-work-label">Tool work${sep(':')}</span> ${workChips}</div>
+        </div>
+        <noscript><p class="tower-calc-noscript">Interactive floor-range calculation needs JavaScript. Every floor and its running total from the start are in the table below.</p></noscript>
+        <script type="application/json" id="tower-calc-data">${payload}</script>
+      </div>`;
+}
+
 /** The Tower: one row per project, a column per material (made ones first), the work and the energy. */
 function towerTable(ctx) {
   const K = kit(ctx);
@@ -301,14 +393,16 @@ export function towerCostsGuide() {
     short: 'Tower costs',
     answer: 'Every Tower project in one table: what the Tower and each floor after it ask for, how much it comes to so far, and the energy the work takes. A number you can make opens the planner for that many.',
     icon: 'item:furniture_tower_chassis',
-    words: 'tower towers tower cost costs tower floor floors price how much materials wall segments urth blocks girders beams metal bars string snails permit total',
-    queries: ['tower costs', 'tower floor cost', 'tower materials'],
+    words: 'tower towers tower cost costs tower floor floors price how much materials urth blocks girders beams metal bars string snails permit total calculator build',
+    queries: ['tower costs', 'tower floor cost', 'tower materials', 'tower cost calculator', 'tower calculator'],
     css: CSS,
+    module: 'encyclopedia/tower-calc.js',
     need: [
       `For the plan: level ${TOWER_MIN_LEVEL} and ${n0(TOWER_IMG_COST)} iMG, in Cultivate mode on your home street: see [[how:get-a-home]]`,
       'For every floor after the second: the Tower\'s [[item:tower_expander|Workbench]]',
     ],
     parts: [
+      { h: 'Tower cost calculator', p: ['Pick the floors you already have and the floor you want to reach. The calculator adds up every material, tool go and energy for that stretch, highlights those rows in the table below, and opens What do I need? with your exact list.'], table: { html: towerCalculator, uses: [] } },
       { h: 'Every project', p: ['Each row is one project, in the order you build them. The small number under each is the total from the start of the Tower to the end of that row. A linked number opens What do I need? for that many, with every step down to what you buy and where.'], table: { html: towerTable, uses: [`[[feats:${TOWER_JOB}]]`, ...[...new Set(steps.flatMap((s) => [...Object.keys(s.items), ...Object.keys(s.work)]))].map((id) => `[[item:${id}]]`)] } },
       { h: 'Good to know', list: [
         `The Tower's own project builds its first ${TOWER_CONFIG.START_FLOORS === 2 ? 'two' : TOWER_CONFIG.START_FLOORS} floors. Each floor after that is a project of its own, offered by the [[item:${TOWER_EXPANDER}|Workbench]] once the floor below it is done, up to floor ${TOWER_CONFIG.MAX_FLOORS}.`,

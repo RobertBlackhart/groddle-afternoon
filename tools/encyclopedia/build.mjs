@@ -57,6 +57,7 @@ import { counterNamesThing } from './quest-counters.mjs';
 import { cubimalWayLines, loadCubimalWays } from './cubimal-ways.mjs';
 import { ALL_PATH, PLANNER_PATH, allPage, planHref, plannerPage, recipeRows, recipeSearch } from './recipes-all.mjs';
 import { FURNITURE_PATH, FURNITURE_TEXT, cardCount, furniturePage, furniturePieces, furnitureSearch } from './furniture.mjs';
+import { FOODS_PATH, FOODS_TEXT, foodRows, foodsPage, foodsSearch } from './foods.mjs';
 import { herdLinesHtml } from './herd-lines.mjs';
 import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=e15439f5';
 
@@ -168,7 +169,7 @@ const shell = ({ p, title, description, body, script, css, module, hook }) => `<
   <link rel="stylesheet" href="${p}${sharedLink('restoration/restoration.css', root)}" />
   <link rel="stylesheet" href="${p}${sharedLink('changelog/changelog.css', root)}" />
   <link rel="stylesheet" href="${p}${sharedLink('site/site-nav.css', root)}" />
-${script || hook ? mapTags(p) : ''}  <script src="${p}${sharedLink('site/theme.js', root)}"></script>
+${script || module || hook ? mapTags(p) : ''}  <script src="${p}${sharedLink('site/theme.js', root)}"></script>
   <link rel="stylesheet" href="${p}${sharedLink('encyclopedia/items/catalog.css', root)}" />
 ${css ? `  <link rel="stylesheet" href="${p}${cssLink(css)}" />\n` : ''}  <link rel="icon" href="${p}favicon.svg?v=arch" type="image/svg+xml" />
   <link rel="icon" href="${p}favicon.ico?v=arch" sizes="32x32" />
@@ -354,6 +355,14 @@ export async function buildEncyclopedia(data = null) {
     put(`${FURNITURE_PATH.replace(/^encyclopedia/, OUT)}index.html`, shell({ p, title: `${FURNITURE_TEXT.title} · Groddle Encyclopedia`, description: `${FURNITURE_TEXT.blurb} ${furniture.length} pieces of the Groddle Afternoon remake.`, body: furniturePage(furniture, { P: makeParts(p, info, d.nameOf), p, d, info, entrySearch }), script: true, css: `encyclopedia/sections.css?v=${moduleKeyOf('encyclopedia/sections.css', root)}` }));
   }
 
+  // I607: every food and energy drink ordered by energy restored (foods.mjs).
+  const foods = await foodRows(d, info);
+  const foodsIcon = info('item:potians_feast')?.icon || info('item:lemburger')?.icon || info('item:apple')?.icon || null;
+  {
+    const p = '../../';
+    put(`${FOODS_PATH.replace(/^encyclopedia/, OUT)}index.html`, shell({ p, title: `${FOODS_TEXT.title} · Groddle Encyclopedia`, description: `${FOODS_TEXT.blurb} ${foods.length} foods and energy drinks in the Groddle Afternoon remake.`, body: foodsPage(foods, { P: makeParts(p, info, d.nameOf), p, d, info, entrySearch }), css: 'encyclopedia/foods.css', module: 'encyclopedia/foods.js' }));
+  }
+
   // G917 (#445): the Subway System map (subway.mjs), drawn here as the game draws it.
   const subway = await subwayPage({ d, P: makeParts('../../', info, d.nameOf), p: '../../', info });
   put(`${OUT}/subway/index.html`, shell({ p: '../../', title: subway.title, description: subway.description, body: subway.body, css: 'encyclopedia/streets.css' }));
@@ -416,6 +425,8 @@ export async function buildEncyclopedia(data = null) {
     ...recipeSearch(recipeList, d),
     // I431: the furniture styles page, found by its words and every piece's name (furniture.mjs).
     furnitureSearch(furnitureIcon),
+    // I607: foods ordered by energy (foods.mjs).
+    foodsSearch(foodsIcon),
     { s: 'lists', id: 'all', n: 'Streets with…', g: 'lists of streets features where to find', st: 'source', ic: '', h: LISTS_PATH, c: lists.length },
     // I400: the World map, found by its own words.
     { s: 'lists', id: 'map', n: MAP_TEXT.title, g: 'map of the world regions streets where is', st: 'source', ic: '', h: MAP_PATH, c: worldMap.count },
@@ -437,7 +448,7 @@ export async function buildEncyclopedia(data = null) {
   const sectionKeys = [{ key: 'how', label: HOW_TITLE }, { key: 'items', label: 'Items' }, ...SECTIONS.map(({ key, label }) => ({ key, label }))];
   sectionKeys.splice(sectionKeys.findIndex((s) => s.key === 'streets') + 1, 0, { key: 'lists', label: 'Lists of streets' }, { key: 'lost', label: LOST_TEXT.title });
   sectionKeys.splice(sectionKeys.findIndex((s) => s.key === 'recipes') + 1, 0, { key: 'recipe', label: 'Recipes' });
-  sectionKeys.splice(sectionKeys.findIndex((s) => s.key === 'items') + 1, 0, { key: 'furniture', label: FURNITURE_TEXT.title });
+  sectionKeys.splice(sectionKeys.findIndex((s) => s.key === 'items') + 1, 0, { key: 'furniture', label: FURNITURE_TEXT.title }, { key: 'foods', label: FOODS_TEXT.title });
   const factFiles = Object.fromEntries(['items', ...factsOf.keys()].map((k) => [k, factsPath(k)]));
   // A folded variant's class opens the page it shares (data.mjs foldsOf, #505; js/encyclopedia-links.js).
   const folded = Object.fromEntries([
@@ -455,7 +466,7 @@ export async function buildEncyclopedia(data = null) {
   for (const k of LAZY_ROWS) put(`${OUT}/${rowsPath(k)}`, rowsFile(search.filter((e) => e.s === k)));
   const eager = search.filter((e) => !LAZY_ROWS.includes(e.s));
   put(`${OUT}/search.json`, `${JSON.stringify({ sections: sectionKeys, statuses: Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [k, v.label])), inRemake: Object.keys(STATUS).filter(inRemake), facts: factFiles, rows: rowFiles, crops, entries: eager, folded }).replace(/\{"s":/g, '\n{"s":')}\n`);
-  put(`${OUT}/index.html`, homePage(bySection, items, info, d.nameOf, subway.count, worldMap.count, { count: cardCount(furniture), icon: furnitureIcon }));
+  put(`${OUT}/index.html`, homePage(bySection, items, info, d.nameOf, subway.count, worldMap.count, { count: cardCount(furniture), icon: furnitureIcon }, { count: foods.length, icon: foodsIcon }));
 
   const keys = committedMap();
   for (const path of Object.keys(files)) if (path.endsWith('.html')) files[path] = keyAssetUrls(files[path], path, keys);
@@ -1200,7 +1211,7 @@ function sectionIndex(sec, list, info, nameOf) {
       <h1>${esc(sec.label)}</h1>
       <p class="lead">${esc(sec.blurb)}</p>
       <p class="cat-score"><strong>${fmt(inCount)}</strong> of ${fmt(list.length)}${sec.noun ? ` ${esc(sec.noun)}` : ''} are in the remake.${sec.scoreMore ? ` ${sec.scoreMore(list)}` : ''}</p>
-${byStatus ? `      ${byStatus.chips}\n` : ''}${sec.key === 'recipes' ? '      <p class="cat-score ency-more">Looking for one thing? <a href="all/">Every recipe, A to Z by what it makes</a> · <a href="planner/">What do I need? The recipe planner</a></p>\n' : ''}    </div>
+${byStatus ? `      ${byStatus.chips}\n` : ''}${sec.key === 'recipes' ? '      <p class="cat-score ency-more">Looking for one thing? <a href="all/">Every recipe, A to Z by what it makes</a> · <a href="planner/">What do I need? The recipe planner</a> · <a href="../foods/">Foods by energy</a></p>\n' : ''}    </div>
   </header>
 
   <main class="band cat-main">
@@ -1227,7 +1238,7 @@ ${here ? statusSelect(list, inCount) : ''}        </div>\n` : ''}
   return shell({ p, title: `${sec.label} · Groddle Encyclopedia`, description: `${sec.blurb} ${inCount} of ${list.length}${sec.noun ? ` ${sec.noun}` : ''} are in the Groddle Afternoon remake.`, body, script: true, css: sec.css });
 }
 
-function homePage(bySection, items, info, nameOf, stations = 0, regions = 0, furniture = { count: 0, icon: null }) {
+function homePage(bySection, items, info, nameOf, stations = 0, regions = 0, furniture = { count: 0, icon: null }, foods = { count: 0, icon: null }) {
   const p = '../';
   const P = makeParts(p, info, nameOf);
   const itemsIn = [...items.values()].filter((i) => inRemake(i.status)).length;
@@ -1242,6 +1253,8 @@ function homePage(bySection, items, info, nameOf, stations = 0, regions = 0, fur
     card('items/', 'Items', items.size, `Every item, how to get it and what it is for. ${fmt(itemsIn)} are in the remake.`, info('item:apple')?.icon),
     // I431: every piece of furniture and its styles (furniture.mjs).
     card('furniture/', FURNITURE_TEXT.label, furniture.count, FURNITURE_TEXT.blurb, furniture.icon),
+    // I607: foods ordered by energy (foods.mjs).
+    card('foods/', FOODS_TEXT.label, foods.count, FOODS_TEXT.blurb, foods.icon),
     // The Wardrobe and Vanity (wardrobe.mjs) sits with the things, after Furniture.
     ...[...SECTIONS].sort((a, b) => (b.key === 'wardrobe') - (a.key === 'wardrobe')).map((s) => card(`${s.key}/`, s.label, s.cardCount ? s.cardCount(bySection[s.key]) : bySection[s.key].length, blurbOf(s), info(sample[s.key] || s.sample)?.icon || bySection[s.key][0]?.icon)),
   ];
@@ -1274,6 +1287,8 @@ function homePage(bySection, items, info, nameOf, stations = 0, regions = 0, fur
         <p class="ency-lead-small ency-subway-link ency-map-link">Where is it? <a href="map/">The world map</a> shows Tiny Speck’s painted chart of Ur and all ${fmt(regions)} regions the remake has, with every street on its region’s map.</p>
         <p class="ency-lead-small ency-subway-link">Looking for a street? <a href="streets/with/">Streets with…</a> lists every street with a community garden, a shrine, each kind of vendor, a subway station, or each rock, tree and animal.</p>
         <p class="ency-lead-small ency-subway-link">Riding the subway? <a href="subway/">The subway map</a> shows its ${fmt(stations)} stations, both lines and the street each one comes up on.</p>
+        <p class="ency-lead-small ency-subway-link">Building a Tower? <a href="how/tower-costs/#calculator">The Tower cost calculator</a> adds up materials, tool work and energy for any floor range, with one-click planner links.</p>
+        <p class="ency-lead-small ency-subway-link">Matching your energy tank? <a href="foods/">Foods by energy</a> ranks all ${fmt(foods.count)} foods and energy drinks from highest energy to lowest.</p>
       </div>
     </div>
   </main>
@@ -1283,7 +1298,7 @@ function homePage(bySection, items, info, nameOf, stations = 0, regions = 0, fur
 
 /* -- Write / check ------------------------------------------ */
 
-const STATIC = new Set(['encyclopedia.js', 'search-core.js', 'street-live.js', 'sections.css', 'streets.css', 'map.js', 'map.css', 'planner.js', 'planner-core.js', 'planner.css', 'costs.css']);
+const STATIC = new Set(['encyclopedia.js', 'search-core.js', 'street-live.js', 'sections.css', 'streets.css', 'map.js', 'map.css', 'planner.js', 'planner-core.js', 'planner.css', 'costs.css', 'tower-calc.js', 'foods.js', 'foods.css']);
 /** The Items section's folder: tools/catalog/build.mjs writes and checks it, so it is never a stray here. */
 const CATALOG = `${OUT}/items`;
 

@@ -35,10 +35,10 @@ import {
   requirementRoute,
   routeQuestEvent,
   turnInQuest,
-} from '../public/js/quest-offers.js?v=72599eda';
-import { createMineRock } from '../public/js/mining.js?v=312c5dea';
-import { rockId } from '../public/js/street-objects.js?v=43a718ab';
-import { createQuestState } from '../public/js/quests.js?v=b2f7f20d';
+} from '../public/js/quest-offers.js?v=db7fa6e8';
+import { createMineRock } from '../public/js/mining.js?v=66e20bd9';
+import { rockId } from '../public/js/street-objects.js?v=8b4b936a';
+import { createQuestState } from '../public/js/quests.js?v=6f1225f2';
 
 const here = import.meta.dirname;
 const root = join(here, '..');

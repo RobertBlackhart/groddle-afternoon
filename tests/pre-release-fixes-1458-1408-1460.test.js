@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isWholeArtifact, MUSEUM_COPY } from '../public/js/artifacts.js?v=5f83eaa3';
-import { artifactsFeature } from '../public/js/features/artifacts-feature.js?v=d0fe6eda';
+import { artifactsFeature } from '../public/js/features/artifacts-feature.js?v=14f2b180';
 import { bookFromSite, notesFromBook } from '../public/js/books.js?v=24abb98e';
 import { noteWriteVerb } from '../public/js/street-furniture.js?v=4f508ca6';
 import { HARVEST_BONUS_ROLLS, economyTable } from '../tools/build-economy.mjs';

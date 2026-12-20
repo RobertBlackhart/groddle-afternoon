@@ -12,7 +12,7 @@
  *    skill each tool needs, and which tools are transmogrifiers).
  * Each recipe has an anchor (#r<id>) for links from item pages.
  */
-import { MAKING_TOOL_SKILLS, TOOL_CATALOG, TRANSMOG_FAIL_CHANCE } from '../../public/js/making.js?v=651dfac7';
+import { MAKING_TOOL_SKILLS, TOOL_CATALOG, TRANSMOG_FAIL_CHANCE } from '../../public/js/making.js?v=34354cad';
 import { esc, fmt } from './parts.mjs';
 
 /** Our grouping of the tools. */
@@ -90,7 +90,7 @@ function page(e, P, { info, d, uniqBy, backOf, kit }) {
   const use = rule?.makingType === 'transmogrification'
     ? `<p>Anyone can use it. Without ${skill} each make takes twice as long, costs a quarter more energy and fails ${fmt(TRANSMOG_FAIL_CHANCE * 100)}% of the time.</p>`
     : rule?.requiredSkill ? `<p>You need ${skill} to use it at all; some recipes need more skills, as shown on each.</p>` : '';
-  const cooking = rule?.makingType === 'cooking' ? '<p>The energy and time below are per item, before skills: from level II of the tool’s skill a make takes half the time and less energy.</p>' : '<p>The energy and time below are per item, before skills.</p>';
+  const cooking = rule?.makingType === 'cooking' ? `<p>The energy and time below are per item, before skills: from level II of the tool’s skill a make takes half the time and less energy. Comparing meals by energy restored? See <a href="${kit.p}encyclopedia/foods/">Foods by energy</a>.</p>` : '<p>The energy and time below are per item, before skills.</p>';
   const toolTile = info(`item:${tool}`) ? P.tiles([P.tile(`item:${tool}`, { sub: 'the tool' })]) : '';
   const sellers = uniqBy(backOf(`item:${tool}`, (b) => b.rel === 'sells'), (b) => b.from).map((b) => P.tile(b.from, { sub: b.price ? P.currants(b.price) : '' }));
   const blocks = e.recipes.map((r) => recipeBlock(r, P, info, e.name));

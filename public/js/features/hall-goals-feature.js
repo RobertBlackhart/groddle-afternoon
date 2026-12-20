@@ -36,11 +36,11 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { mountNoteView, closeNoteView } from '../note-view.js?v=8664c2e1';
 import { SNAP_TEXT, appendSnapRichText } from '../snap-links.js?v=413ce5e8';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { greyWaitingVerbs } from '../street-objects.js?v=43a718ab';
+import { greyWaitingVerbs } from '../street-objects.js?v=8b4b936a';
 import { answerWaitMs } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=3a87cb88';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=d182697a';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=e94ba53e';
 import {
   GOAL_PLACES_BY_HAND,
   HALL_BOARD_NOTES_MAX,
@@ -82,13 +82,14 @@ import {
   requestAsk,
   requestCap,
   requestCapLine,
+  requestCapMax,
   requestTarget,
   seedArt,
   seedShare,
   setHallGoals,
   stageTended,
   tendsLeft,
-} from '../hall-goals.js?v=7a90a841';
+} from '../hall-goals.js?v=616362e3';
 
 export const HALL_GOALS_FEATURE_ID = 'hall-goals';
 const BOARD_CLASS = 'hall_request_board';
@@ -1415,13 +1416,17 @@ export function openBoard(engine, initialTab = 'bulletin') {
       const input = el('input', { id: 'hall-goal-n', type: 'number', min: '1', max: String(range.max), value: String(range.value) });
       form.appendChild(input);
       const b = el('button', { type: 'submit', className: 'is-primary', 'data-hall-goal-give': '' }, HALL_GOALS_TEXT.give(r.def.give.many));
-      if (!have) markOff(b, HALL_GOALS_TEXT.giveNone(r.def.give.many));
-      else if (range.full) markOff(b, capLine);
+      const offWhy = !have ? HALL_GOALS_TEXT.giveNone(r.def.give.many) : range.full ? capLine : '';
+      if (offWhy) {
+        markOff(input, offWhy);
+        markOff(b, offWhy);
+      }
       form.appendChild(b);
       form.addEventListener('submit', (e) => {
         e.preventDefault?.();
         if (!have || range.full) return;
-        if (give(engine, Number(input.value))) closeNoteView();
+        const n = Math.max(1, Math.min(range.max, Math.floor(Number(input.value) || 0)));
+        if (give(engine, n)) closeNoteView();
       });
       bulletinPanel.appendChild(form);
     }
@@ -1552,7 +1557,9 @@ export function demoGoalsClient(search = globalThis.location?.search || '', now 
   const seedState = ['none', 'planted', 'sprout', 'sapling', 'young', 'ready', 'harvested'].includes(q.get('hallseed')) ? q.get('hallseed') : 'none';
   const pickId = q.get('hallreqid');
   const pick = REQUEST_BY_ID[pickId] ? { def: REQUEST_BY_ID[pickId], giant: REQUEST_BY_ID[pickId].giant } : pickRequest(group, wk.n);
-  const target = requestTarget(pick.def, 4);
+  const activeParam = Number(q.get('hallactive'));
+  const active = Number.isFinite(activeParam) && activeParam >= 1 ? Math.min(20, Math.floor(activeParam)) : 4;
+  const target = requestTarget(pick.def, active);
   const by = new Map();
   if (reqState !== 'new') {
     const total = reqState === 'done' ? target : Math.floor(target / 2);
@@ -1560,12 +1567,12 @@ export function demoGoalsClient(search = globalThis.location?.search || '', now 
     by.set(3, Math.floor(total * 0.3));
     by.set(1, total - by.get(2) - by.get(3));
   }
-  // #1548: your share, as the server caps it (the week's first 12 hours); &hallcap=on|full forces it on
-  // (lifting in 9 hours), full with your share given; &hallcap=off never.
+  // #1548 / I555: your share, as the server adaptively caps it (the week's first 12 hours);
+  // &hallcap=on|full forces it on (lifting in 9 hours), full with your share given; &hallcap=off never.
   const capMode = ['on', 'full', 'off'].includes(q.get('hallcap')) ? q.get('hallcap') : '';
   const capLiftsAt = capMode === 'off' ? 0 : capMode ? now + 9 * 3600e3 : wk.start + 12 * 3600e3;
-  const capMax = target >= 4 ? Math.ceil(target / 4) : 0;
-  if (capMode === 'full' && reqState !== 'done') by.set(1, capMax);
+  const capMax = requestCapMax(target, active);
+  if (capMode === 'full' && reqState !== 'done' && capMax > 0) by.set(1, capMax);
   const stages = { planted: 0, sprout: 1, sapling: 2, young: 3, ready: 4 };
   const garden = Boolean(hall) && (hallDemoLevel(hall.stage) >= 1 || hall.stage === 'garden' || seedState !== 'none');
   const w = {
@@ -1589,7 +1596,7 @@ export function demoGoalsClient(search = globalThis.location?.search || '', now 
   const total = () => [...by.values()].reduce((a, b) => a + b, 0);
   const people = (m) => [...m].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, name: DEMO_PEOPLE[id] || 'Someone', n }));
   const state = () => ({
-    t: 'hall_goals', on: true, group, job: HALL_DEMO_JOB, week: wk, active: 4, fulfilled: w.fulfilled,
+    t: 'hall_goals', on: true, group, job: HALL_DEMO_JOB, week: wk, active, fulfilled: w.fulfilled,
     req: { ...w.req, total: total(), mine: by.get(1) || 0, by: people(by), ...(capNow() || {}) },
     seed: w.seed ? { stage: w.seed.stage, ...(w.seed.stage >= SEED_READY ? { kind: w.seed.kind } : {}), planted: w.seed.planted, stageAt: w.seed.stageAt, growAt: stageTended(w.seed.tends, 2) ? w.seed.stageAt + 20 * 3600e3 : 0, helpers: 2, tends: w.seed.tends, by: people(w.seed.tenders) } : null,
     lastSeed: w.lastSeed, garden, canPlant: garden && !w.seed && !w.seedWeek, plantedWeek: w.seedWeek,

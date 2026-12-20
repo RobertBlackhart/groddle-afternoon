@@ -160,8 +160,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=ff2ae4b9';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=d7daccc7';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
-import { assignQuest, completeQuest } from '../quests.js?v=b2f7f20d';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=72599eda';
+import { assignQuest, completeQuest } from '../quests.js?v=6f1225f2';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=db7fa6e8';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -181,7 +181,7 @@ import { upgradeSource } from '../sprite-hires.js?v=6356524a';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=51da23e2';
 import { HOME_MACHINE } from '../home-ticket.js?v=7595b703';
-import { createAnimalState } from '../animals.js?v=9780892d';
+import { createAnimalState } from '../animals.js?v=ceb168a6';
 import {
   AK_ANIMALS,
   AK_BUBBLE,
