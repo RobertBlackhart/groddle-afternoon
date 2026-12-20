@@ -363,8 +363,20 @@ describe('#730 in Chrome (1372x801): drag a placed machine', { skip: !chromium &
     await new Promise((r) => (server ? server.close(r) : r()));
   });
 
+  /** The camera still eases after the floor change and the placements: wait until a machine holds still on screen. */
+  async function settled(cls) {
+    let prev = await bodyOf(cls);
+    for (let i = 0; i < 40; i += 1) {
+      await page.waitForTimeout(150);
+      const now = await bodyOf(cls);
+      if (Math.abs(now.x - prev.x) < 0.5 && Math.abs(now.y - prev.y) < 0.5) return now;
+      prev = now;
+    }
+    return prev;
+  }
+
   it('out of Decoration Mode a click still opens its menu; a drag moves it, right beside another', { timeout: 30_000 }, async () => {
-    const a = await bodyOf('blockmaker');
+    const a = await settled('blockmaker');
     await page.mouse.click(a.x, a.y);
     await page.waitForTimeout(300);
     assert.match(await menuText(), /Blockmaker/, 'the click opens the menu, as before');
