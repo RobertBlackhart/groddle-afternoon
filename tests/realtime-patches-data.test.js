@@ -39,7 +39,8 @@ describe('the server\'s Patches data and growth agree with the game', { skip: sk
     assert.equal(PATCH_PILOT, null);
     // #1175 (Austin 2026-12-11, "shared Patches everywhere"): the plan's 100 soil streets and every
     // street with shared street trees (data/objects.json), so a dead tree's plot is everyone's there too.
-    assert.equal(sharedPatchStreets(data.streets).length, 812);
+    // 811 since #1615: the tutorial's practice street keeps its trees each player's own.
+    assert.equal(sharedPatchStreets(data.streets).length, 811);
     assert.deepEqual(sharedPatchStreets(data.streets, [OLD_MAIN]), [OLD_MAIN], 'a list narrows it again');
     const plots = Object.values(data.streets).flatMap((s) => s.plots);
     assert.equal(Object.values(data.streets).filter((s) => s.plots.length).length, 100, 'the plan\'s 100 soil streets');
