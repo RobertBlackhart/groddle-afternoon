@@ -102,7 +102,7 @@
  */
 
 import { bindContextTrigger } from './context-menu.js?v=fa5ba5ce';
-import { canvasTransparent, readbackCanvas } from '../render-probe.js?v=b8bc631d';
+import { canvasTransparent, readbackCanvas } from '../render-probe.js?v=b5d787b4';
 
 export const MAP_WIDTH = 160;
 export const MAX_CONTRACTED_H = 70;

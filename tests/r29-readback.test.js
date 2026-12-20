@@ -12,8 +12,8 @@ import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { alphaFromBlackWhite, configureReadback, readbackCanvas, readbackExtract, readbackPixels, readbackUsesTexture } from '../public/js/render-probe.js?v=b8bc631d';
-import { snapshotStreetView } from '../public/js/ui/street-minimap.js?v=b1cd8e8f';
+import { alphaFromBlackWhite, configureReadback, readbackCanvas, readbackExtract, readbackPixels, readbackUsesTexture } from '../public/js/render-probe.js?v=b5d787b4';
+import { snapshotStreetView } from '../public/js/ui/street-minimap.js?v=ae466eee';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

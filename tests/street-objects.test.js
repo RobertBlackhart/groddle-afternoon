@@ -40,7 +40,7 @@ import {
   treeSkill,
 } from '../public/js/street-objects.js?v=b20eb7be';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=14fd403a';
-import { FEATURES } from '../public/js/features/index.js?v=fa580c49';
+import { FEATURES } from '../public/js/features/index.js?v=a26c9293';
 import { createMineRock, mineRock } from '../public/js/mining.js?v=312c5dea';
 import { createResourceNode } from '../public/js/resource-nodes.js?v=b1c538a9';
 import { createTrantState, fruitCapacityAt, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';

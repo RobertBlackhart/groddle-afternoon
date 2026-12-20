@@ -27,7 +27,7 @@
  * place (engine.viewAt: parallax set and decos culled for that frame, then put back; HOMESHOT's
  * path) and every texture under it is waited for first, so nothing still loading comes out blank.
  */
-import { readbackCanvas } from './render-probe.js?v=b8bc631d';
+import { readbackCanvas } from './render-probe.js?v=b5d787b4';
 import { isLoaded, whenLoaded } from './textures.js?v=25650351';
 import { homeShotBands, homeShotRows, homeShotScale, homeShotSize } from './home-shot.js?v=05e1d7f1';
 import { homeFrameFor } from './home-layout-scene.js?v=f202674b';

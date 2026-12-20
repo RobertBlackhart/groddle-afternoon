@@ -92,7 +92,7 @@ import {
 } from '../profiles.js?v=de7bfb6f';
 import { homeLayoutJson, homeLayoutKeyOf, HOME_LAYOUT_LIMITS } from '../home-layout.js?v=9f913253';
 import { collectHomeLayout, homeFrameFor } from '../home-layout-scene.js?v=f202674b';
-import { renderHomeLocation } from '../home-shot-render.js?v=ee56664a';
+import { renderHomeLocation } from '../home-shot-render.js?v=cea6106a';
 import { withPublicView } from '../public-picture.js?v=1a0b03fa';
 import { openSitePage } from '../site-pages.js?v=639cc988';
 

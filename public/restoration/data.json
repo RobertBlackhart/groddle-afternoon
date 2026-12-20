@@ -2871,131 +2871,131 @@
   "deployed": "2026-12-19"
  },
  "git": {
-  "commits": 7238,
+  "commits": 7289,
   "since": "2026-10-19",
   "recent": [
    {
+    "date": "2026-12-20",
+    "kind": "fix",
+    "text": "Skipping the tutorial at home no longer leaves home's way back on Gentle Island"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "new",
+    "text": "The Compare page's Playing it section: phone, browser, sign-up and source code"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "improve",
+    "text": "The tutorial's way back says Return to Gentle Island, and its map stays on the island"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "fix",
+    "text": "Walking past a front-row chair no longer steps you onto its seat (#1632)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "improve",
+    "text": "Hugs, kisses and Random Kindness show in Local chat, both ways (#1630)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "fix",
+    "text": "The Finder finds Herb Gardens and Crop Gardens apart (#1629)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "new",
+    "text": "Crafty Bot uses your house and your pack together (#1628)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "improve",
+    "text": "Full bags wear a light sand tile, and fog streets show a no-map icon (#1618, #1612)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "new",
+    "text": "The Skills sheet says how many skills your brain holds"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "fix",
+    "text": "Muufo, Tamila and Uralia Completist ask for Glitch's counts again (#1611)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "improve",
+    "text": "At home the moon stays behind the trees without following you (#1627)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "fix",
+    "text": "Bog apartment floors end where the frame's opening ends, and the greenhouse glass follows the clock"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "fix",
+    "text": "Narrow streets and house floors stop at your zoom, with margins (#1614, #1621)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "improve",
+    "text": "Crafty Bot says it can't reach into your pack (#1628)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "fix",
+    "text": "Things dropped in Decorate no longer land hidden behind furniture (#1625)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "improve",
+    "text": "The vendor's Buy card says when your pack is full (#1624)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "fix",
+    "text": "Your own Conch comes back up before you blow it (#1623)"
+   },
+   {
     "date": "2026-12-19",
     "kind": "improve",
-    "text": "The Menu button's dot rule is two plain selectors"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "The Map's Find says why it can't teleport you on a tap, not only on hover"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "A reload during Gwendolyn's award card no longer loses the paid repeat's Gurly Drink"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "Gwendolyn's Inner Mind puts its Gurly Drink out once, not again on each run"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "Mental Block offers Climb out in a pocket after the station's ledge was reached"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "Talking 'bout Soil Appreciation puts its Hoe and Shovel out once, not again on each Try again"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "The phone Menu button stays centred when a dot or pip shows"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "Leaving a quest room loads the street once, not twice"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "Breezy, EZ Cookin' puts its food and Knife & Board out once, not again on each Try again"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "A floor seen from below or above shows the items on it now, not ones already picked up"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "A QA date in the address no longer opens scheduled quests early online"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "Gwendolyn's Outer Mind walls rise to the room top, so no fall past the head's rim"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "The loading card shows a restored apartment tower once it is restored"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "A Magic Rock quest offer shown late, behind an award, still takes its Accept"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "new",
-    "text": "Finding Your Way, a Magic Rock quest for the Map's Find, opens Jan 25"
+    "text": "Pockets and Pebbles names Barnacle Talc as a crush that counts"
    },
    {
     "date": "2026-12-19",
     "kind": "improve",
-    "text": "Mental Block frames the tube, its arrows and the Limit board as Glitch's camera did"
+    "text": "The EZ Cooking room says what to do, step by step"
    },
    {
     "date": "2026-12-19",
-    "kind": "new",
-    "text": "Fen apartments hide built-in lights room by room, and the Light Switch can flip"
+    "kind": "fix",
+    "text": "Set free and rename animals anywhere you own"
    },
    {
     "date": "2026-12-19",
     "kind": "improve",
-    "text": "Library bay numbers sit on the arch behind you, and the hall cabinet and vault move like furniture"
+    "text": "Shift-click eats a sno cone"
    },
    {
     "date": "2026-12-19",
     "kind": "fix",
-    "text": "No doubled trees at a street's end with the Social drawer open"
+    "text": "Going between house floors keeps the same zoom"
    },
    {
     "date": "2026-12-19",
     "kind": "fix",
-    "text": "Vendors don't buy furniture, and the Sloth-Slobber counter says what counts"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "new",
-    "text": "Give hands over a bag with everything in it"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "new",
-    "text": "The Resource Finder leaves the Testers' Lab: the Map's Find is open to everyone"
+    "text": "The greenhouse ceiling shows its glass and sky in apartments"
    },
    {
     "date": "2026-12-19",
     "kind": "fix",
-    "text": "Mental Block's target and stop markers are easy to see"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "Make shows a batch's real energy cost and the grinder it will use, and a tap names a Glitchmas ornament"
+    "text": "Upgraded furniture is listed once in the Enter chooser"
    }
   ]
  },
- "tests": 2690,
- "generatedAt": "2026-12-19"
+ "tests": 2721,
+ "generatedAt": "2026-12-20"
 }

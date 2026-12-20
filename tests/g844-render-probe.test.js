@@ -11,10 +11,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { canvasTransparent, configureReadback, ensureDepthStencil, pixelsTransparent, probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=b8bc631d';
-import { snapshotEmpty, snapshotStreetView } from '../public/js/ui/street-minimap.js?v=b1cd8e8f';
-import { SKIRT_DEEP_SHADE, shadeColour, skirtFadeColour } from '../public/js/street-render.js?v=e3dab8cf';
-import { captureFrame, reportContext } from '../public/js/features/bug-report-feature.js?v=64a079da';
+import { canvasTransparent, configureReadback, ensureDepthStencil, pixelsTransparent, probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=b5d787b4';
+import { snapshotEmpty, snapshotStreetView } from '../public/js/ui/street-minimap.js?v=ae466eee';
+import { SKIRT_DEEP_SHADE, shadeColour, skirtFadeColour } from '../public/js/street-render.js?v=9f326218';
+import { captureFrame, reportContext } from '../public/js/features/bug-report-feature.js?v=b29ae794';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

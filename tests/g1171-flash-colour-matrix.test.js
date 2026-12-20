@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { colourFilter, flashColorMatrixFilter, flashColorMatrixPixel, glitchLayerMatrix } from '../public/js/street-render.js?v=e3dab8cf';
+import { colourFilter, flashColorMatrixFilter, flashColorMatrixPixel, glitchLayerMatrix } from '../public/js/street-render.js?v=9f326218';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

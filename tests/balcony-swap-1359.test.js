@@ -110,7 +110,7 @@ const {
   swapCultivations,
 } = await import('../public/js/home-arrange.js?v=69674f1c');
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=35d79a6a');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=11591a22');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=a1d63a61');
 const { createGarden } = await import('../public/js/garden.js?v=f6b3fd55');
 
 after(() => {

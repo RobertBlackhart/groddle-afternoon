@@ -60,7 +60,7 @@ import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../stree
 import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=2e48eb62';
 import { floorRun } from '../street-spirits.js?v=ff8c9fcf';
 import { worldToScreen } from '../street-model.js?v=ddb8ecaf';
-import { signArmWidth } from '../street-render.js?v=e3dab8cf';
+import { signArmWidth } from '../street-render.js?v=9f326218';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { getSkillCatalog } from '../content-catalogs.js?v=a23a350e';
 import { listRecipesProducing } from '../making.js?v=02a7a642';

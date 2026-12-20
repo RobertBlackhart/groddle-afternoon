@@ -10,8 +10,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { markFormState, restoreFormState } from '../public/js/features/bug-report-feature.js?v=64a079da';
-import { renderProbeLine } from '../public/js/render-probe.js?v=b8bc631d';
+import { markFormState, restoreFormState } from '../public/js/features/bug-report-feature.js?v=b29ae794';
+import { renderProbeLine } from '../public/js/render-probe.js?v=b5d787b4';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
