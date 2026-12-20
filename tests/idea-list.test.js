@@ -121,8 +121,13 @@ describe('The Idea List is wired into the site', { skip: skipWithoutSite }, () =
     assert.match(src('src/IdeaList.php'), /Route\(Method::Post, '\/groddle\/v1\/admin\/idea-list', policy: new Policy\(Access::Cap, 'manage_options'\)\)/);
   });
 
-  it('the rail lists it first among the boards, and a report page shows its ideas', () => {
-    assert.match(src('src/CommunityPages.php'), /\$boards = IdeaListPages::railRow\(/);
+  it('the rail puts Announcements and the Idea List in From the team, first, and a report page shows its ideas', () => {
+    const pages = src('src/CommunityPages.php');
+    const shell = pages.slice(pages.indexOf('private function shell('), pages.indexOf('private function groupsRail('));
+    assert.match(shell, /if \(in_array\(\$b\['slug'\], CommunityText::STAFF_BOARDS, true\)\) \{\s*\$team \.= \$boardRow\(\$b\);/, 'Announcements moves out of Boards');
+    assert.match(shell, /\$team \.= IdeaListPages::railRow\(/);
+    assert.ok(shell.indexOf('$rail = \'<section class="cx-sec" aria-labelledby="cx-sec-team">') < shell.indexOf('id="cx-sec-channels"'), 'From the team comes before the channels');
+    assert.match(pages, /'teamRail' => 'From the team'/);
     assert.match(src('src/SupportPages.php'), /IdeaListPages::reportSection\(IdeaList::ofReport\(\$this->minn->db, \$id\)\)/);
   });
 
