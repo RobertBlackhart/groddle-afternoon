@@ -1972,6 +1972,12 @@ export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPie
   }
   let best = null;
   let inside = null;
+  // #1625: a line a piece drawn in front of it covers there is no resting place (stackHiddenBy).
+  let rank = null;
+  const hidden = (row, top) => {
+    rank ??= renderRank(state);
+    return Boolean(stackHiddenBy(state, row, top, px, { rank, pieces }));
+  };
   for (const row of pieces) {
     // #792: each line the piece holds things on (a Fireplace's mantel and its hearth), the one under the point.
     for (const line of restLines(row)) {
@@ -1982,9 +1988,9 @@ export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPie
       // not on the shelf or top just over it, which the give would take (the Danish Modern Side Table's
       // cubby is 14 px under its top; a Bookcase's shelves are about 40 px apart).
       const c = line.clip;
-      if (c && py >= c.top && py <= c.bottom && (!inside || row.z > inside.z)) inside = { x: px, y: line.top, on: row.id, z: row.z, shelf: true };
+      if (c && py >= c.top && py <= c.bottom && (!inside || row.z > inside.z) && !hidden(row, line.top)) inside = { x: px, y: line.top, on: row.id, z: row.z, shelf: true };
       if (line.top < py - give) continue;
-      if (!best || line.top < best.y || (line.top === best.y && row.z > best.z)) best = { x: px, y: line.top, on: row.id, z: row.z, shelf: Boolean(line.shelf) };
+      if ((!best || line.top < best.y || (line.top === best.y && row.z > best.z)) && !hidden(row, line.top)) best = { x: px, y: line.top, on: row.id, z: row.z, shelf: Boolean(line.shelf) };
     }
   }
   // #1411: Built-in Bog Apartment `wall_shelf1` ledges hold items and tabletop decor (`on` stays null).
@@ -2009,7 +2015,7 @@ export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPie
       if (order.indexOf(row.id) <= at) continue;
       for (const line of restLines(row)) {
         if (line.clip || px < line.left || px > line.right || line.top < py || line.top - py > give) continue;
-        if (!front || line.top < front.y) front = { x: px, y: line.top, on: row.id };
+        if ((!front || line.top < front.y) && !hidden(row, line.top)) front = { x: px, y: line.top, on: row.id };
       }
     }
     if (front) return front;
@@ -2048,6 +2054,47 @@ export const DROP_SURFACE_GIVE = 4;
 
 /** How far over a piece's surface a stack set down before a surface fix may sit and still be on that piece. */
 export const STALE_REST_GIVE = 40;
+
+/**
+ * #1625: how far under the top of a piece drawn in front a stack's line may lie and still show over it
+ * (a stack's picture stands 30 to 40 px tall, so more than half of it shows there).
+ */
+export const STACK_PEEK = 16;
+
+/** Each placed piece's place in the drawing order (renderOrder), by id. */
+function renderRank(state) {
+  return new Map(renderOrder(state).map((row, i) => [row.id, i]));
+}
+
+/**
+ * #1625 (ours, inventions hidden-rest-lines): the piece that hides a stack resting on piece `on` (a row
+ * or its id) on the line at world y `lineTop`, room x `rx`, or null. It is a piece drawn after `on`
+ * (renderOrder) that has a top (restLine: a solid piece, a table, a cabinet, a fridge; not a lamp, a
+ * plant or a rug) spanning rx, with the line inside its picture: more than STACK_PEEK under its art's
+ * top and over its foot. A wall Shelf hung behind a Refrigerator lower than its top is the case: a
+ * stack on its plank there draws with the Shelf, behind the fridge, and a tap reaches the fridge.
+ * Glitch chose the closest item plat under the point with no such test (HandOfDecorator.as
+ * calculateTargetPlatformLineForRegStackFromPt 972-1004). The floor (`on` null) is not judged here.
+ * `rank` (renderRank) and `pieces` (the pieces that count) save a caller that asks often.
+ */
+export function stackHiddenBy(state, on, lineTop, rx, { rank = null, pieces = null } = {}) {
+  if (!state || on == null) return null;
+  const id = typeof on === 'object' ? on.id : Number(on);
+  const y = Number(lineTop);
+  const x = Number(rx);
+  if (!Number.isFinite(y) || !Number.isFinite(x)) return null;
+  const order = rank || renderRank(state);
+  const mine = order.get(id);
+  if (mine == null) return null;
+  for (const other of pieces || state.placed || []) {
+    if (!other || other.id === id || isYardPiece(other) || (order.get(other.id) ?? -1) <= mine) continue;
+    const top = restLine(other);
+    if (!top || x < top.left || x > top.right) continue;
+    const artTop = other.y - furnitureSize(other.classTsid, other.upgradeId, other).h;
+    if (y >= Math.min(artTop, top.top) + STACK_PEEK && y < other.y - 2) return other;
+  }
+  return null;
+}
 
 /** The piece's resting line: { top, left, right } in room px, or null when it holds nothing. */
 function restLine(row) {
@@ -2103,6 +2150,7 @@ function styleSurfaceSpan(classTsid, upgradeId) {
 export function settleStacks(state, rows, x0 = 0, y0 = 0) {
   if (!state || !Array.isArray(rows)) return 0;
   let moved = 0;
+  let rank = null; // #1625: renderRank, made the first time a stack on a piece is checked
   const lines = new Map();
   for (const row of state.placed || []) {
     const got = restLines(row);
@@ -2148,6 +2196,14 @@ export function settleStacks(state, rows, x0 = 0, y0 = 0) {
       const own = stack.on == null ? lines.get(on).filter((l) => !l.shelf) : lines.get(on);
       const line = nearestLine(own, rx, y);
       next = { x: Math.round(Math.max(line.left, Math.min(line.right, rx))), y: line.top, on };
+      // #1625: set where a piece drawn in front hides it (a Shelf behind a fridge), it comes out onto
+      // that piece's top (or whatever shows under it there), where it can be seen and picked up.
+      rank ??= renderRank(state);
+      const hider = stackHiddenBy(state, on, next.y, next.x, { rank });
+      if (hider) {
+        const hit = stackSurfaceAt(state, next.x, restLine(hider).top, { give: 0 });
+        next = { x: hit.x, y: hit.y, on: hit.on ?? null };
+      }
     } else if (stack.on != null) {
       // Its piece is gone: it falls to whatever is under it.
       const hit = stackSurfaceAt(state, rx, y, { give: 0 });
