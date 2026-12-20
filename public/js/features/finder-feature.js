@@ -149,6 +149,9 @@ const STYLE = `
 .rf-list-collapse:hover { background: color-mix(in srgb, var(--c-violet-44) 12%, transparent); color: var(--c-mauve-27); }
 #map-panel .map-card.map-hub > .rf-list[hidden],
 .rf-list[hidden] { display: none !important; }
+/* #1648 (The Catface): the list (and its Results pill) stood over an open Shortcuts or Places dropdown and hid
+   the home buttons; it steps aside while one is open and comes back when it closes. */
+#map-panel .map-card.map-hub:has(.map-extras[open], .map-places[open]) > .rf-list { display: none !important; }
 .rf-list-scroll { flex: 1; overflow-y: auto; padding: 10px 12px; }
 .rf-sec-head {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;

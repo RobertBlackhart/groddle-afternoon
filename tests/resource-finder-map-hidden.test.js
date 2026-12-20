@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { streetGraph } from '../public/js/street-graph.js?v=ff2ae4b9';
 import { buildHubMapView, drawnStreetsOf, offMapStreet, unlistedStreet } from '../public/js/map-graph.js?v=ec916c30';
 import { rankFinderStreets, searchFinder } from '../public/js/finder.js?v=b350cb22';
-import { ensureFinderCatalog, finderFeature } from '../public/js/features/finder-feature.js?v=17f4609c';
+import { ensureFinderCatalog, finderFeature } from '../public/js/features/finder-feature.js?v=e412a6bf';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');

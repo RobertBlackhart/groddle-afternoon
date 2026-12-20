@@ -42,7 +42,7 @@ import {
   upsertSavedRoute,
 } from '../public/js/map-routes.js?v=54b1ad25';
 import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=dd6240a5';
-import { finderFeature } from '../public/js/features/finder-feature.js?v=17f4609c';
+import { finderFeature } from '../public/js/features/finder-feature.js?v=e412a6bf';
 import { FINDER_TEXT } from '../public/js/finder.js?v=b350cb22';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=85f922cb';
