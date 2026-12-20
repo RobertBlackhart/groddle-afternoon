@@ -1646,13 +1646,19 @@ function drawBogPodStyles(engine, root, shell, state, deps, spec) {
     roomPieces,
     INTERIOR,
     markHomeLight,
+    isGreenhouseCeiling = () => false,
+    greenhouseGlassEnabled = () => false,
+    paintGreenhouseCeilingSky = null,
   } = deps;
   shell.removeChildren().forEach((child) => child.destroy({ children: true }));
   const aroom = apartmentRoom(state);
   const hires = wantsHiresPieces(engine);
+  const glassOn = typeof paintGreenhouseCeilingSky === 'function' && greenhouseGlassEnabled(engine);
 
   const podTargets = [];
   const looks = [];
+  // #1619: the glass and sky behind a greenhouse ceiling's rafters, one per pod (root.setSkyLook repaints them).
+  const skies = [];
   for (const pod of spec.pods) {
     const look = bogPodLook(state, spec.id, pod.id);
     const proom = bogPodHasOwnLook(state, spec.id, pod.id) ? apartmentRoom({ ...state, ...look }) : aroom;
@@ -1672,7 +1678,26 @@ function drawBogPodStyles(engine, root, shell, state, deps, spec) {
     const top = new PIXI.Container();
     top.label = `bog-pod-style-ceiling-${pod.id}`;
     top.y = place.ceilDy;
-    for (const row of customPieces) (isCeilingRow(row, proom) ? top : body).addChild(apartmentPieceView(engine, row, hires));
+    // #1619: the Tester Lab's Test Greenhouse Ceiling (#1382): apartmentPieceView keys its panes out, so
+    // the glass and sky go behind the rafters as in the house (homes-feature.js drawRoomShell), and the
+    // ceiling's corner shadows stay off the glass. Without them the panes showed the pod's wood through holes.
+    const glass = glassOn ? customPieces.filter((row) => isCeilingRow(row, proom) && isGreenhouseCeiling(row.piece)) : [];
+    if (glass.length) {
+      const strips = glass.flatMap((row) => row.strips);
+      const x0 = Math.min(...glass.map((row) => row.x));
+      const y0 = Math.min(...strips.map((st) => st.y));
+      const rect = { x: x0, y: y0, w: Math.max(...glass.map((row) => row.x + row.w)) - x0, h: Math.max(...strips.map((st) => st.y + st.h)) - y0 };
+      const sky = new PIXI.Graphics();
+      sky.label = `bog-greenhouse-sky-${pod.id}`;
+      sky.eventMode = 'none';
+      paintGreenhouseCeilingSky(sky, rect, root.skyLookNow?.() ?? null);
+      top.addChild(sky);
+      skies.push({ podId: pod.id, graphics: sky, rect });
+    }
+    for (const row of customPieces) {
+      if (glass.length && row.piece === 'ceiling_shadow_left') continue;
+      (isCeilingRow(row, proom) ? top : body).addChild(apartmentPieceView(engine, row, hires));
+    }
     podStyled.addChild(body, top);
     const mask = new PIXI.Graphics();
     mask.poly(roundedRectPoly(pod.inner.x - spec.x0, pod.inner.y - spec.y0, pod.inner.w, pod.inner.h, pod.inner.r)).fill(0xffffff);
@@ -1683,9 +1708,12 @@ function drawBogPodStyles(engine, root, shell, state, deps, spec) {
   // #1572: the pods whose built-in lights are hidden (all of them while bogHideLights).
   mountBogLights(engine, root, shell, state?.bulb !== false, { markHomeLight, hiddenPods: bogHiddenLightPods(state, spec.id) }, spec);
   root.aptRoom = aroom;
+  shell.greenhouseSkies = skies;
   engine.setData?.('homeAptStyle', aroom.summary);
   // QA: each pod's walls|floor|ceiling as drawn.
   engine.setData?.('homeBogPodStyles', looks.join(';'));
+  // QA (#1619): the pods drawing greenhouse glass and sky.
+  engine.setData?.('homeBogGreenhouse', skies.map((s) => s.podId).join(','));
   return {
     ...roomPieces(state, { floorY: INTERIOR.floorY }),
     pieces: [],
@@ -2481,8 +2509,14 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
     area: { l: 0, t: 0, b: WORLD_H },
     polys: bogApartmentInsidePolys(resolved),
   };
-  root.setSkyLook = () => {};
-  root.skyLookNow = () => null;
+  // No sky of its own underground; #1619: a greenhouse ceiling's glass still follows the clock's look.
+  let skyLook = null;
+  root.setSkyLook = (look) => {
+    skyLook = look || null;
+    for (const s of shell.greenhouseSkies || []) deps.paintGreenhouseCeilingSky?.(s.graphics, s.rect, skyLook);
+    return false;
+  };
+  root.skyLookNow = () => skyLook;
   root.updateParallax = () => {};
   root.worldH = WORLD_H;
   root.worldLeft = 0;

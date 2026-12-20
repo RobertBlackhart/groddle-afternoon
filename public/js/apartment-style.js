@@ -192,7 +192,7 @@ export function apartmentRoom(state) {
     const strips = aptStrips(y, h, { frames: Boolean(extra.frames) });
     // srcW / srcH: the piece's own size (its file's logical size), which the strips' parts are of.
     const [srcW, srcH] = WALLPAPER_PIECES[piece] || [w, h];
-    if (strips.length) rows.push({ layer, piece, apt: false, x, w, srcW, srcH, flip: Boolean(extra.flip ?? flip), strips, ...(extra.segment != null ? { segment: extra.segment } : {}) });
+    if (strips.length) rows.push({ layer, piece, apt: false, x, w, srcW, srcH, flip: Boolean(extra.flip ?? flip), strips, ...(extra.segment != null ? { segment: extra.segment } : {}), ...(extra.target ? { target: extra.target } : {}) });
   };
   const wallTop = aptY(255);
   const wallFoot = aptY(555);
@@ -203,7 +203,9 @@ export function apartmentRoom(state) {
     if (aptFloor) aptPiece('base', `apt_suite_floor_${i}`, SEG * i, SEG, wallFoot, floorFront, { target: 'floor' });
     else housePiece('base', floorSprite(i, floorHash), SEG * i, SEG, 555, 108);
     if (aptCeil) aptPiece('base', `apt_suite_ceiling_${i}`, SEG * i, SEG, frameFoot, wallTop, { target: 'ceiling' });
-    else housePiece('base', ceilingSprite(i, ceilHash), SEG * i, SEG, 192, 63);
+    // #1619: a house ceiling's tiles are the ceiling too (homes-feature.js drawApartmentRoom finds the
+    // greenhouse ceiling's tiles by it to draw its glass and sky behind the rafters).
+    else housePiece('base', ceilingSprite(i, ceilHash), SEG * i, SEG, 192, 63, { target: 'ceiling' });
   }
   if (!aptCeil) {
     housePiece('base', 'ceiling_shadow_left', 0, 300, 205, 50);

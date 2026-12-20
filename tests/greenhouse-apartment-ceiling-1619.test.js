@@ -1,0 +1,161 @@
+/**
+ * #1619: the Tester Lab's Test Greenhouse Ceiling (test_greenhouse_ceiling, #1382) applied in an apartment
+ * drew only the wooden rafters: their glass panes are keyed out (homes-feature.js greenhouseRafterTexture)
+ * and the glass and sky behind them (paintGreenhouseCeilingSky) was never mounted, so the panes showed the
+ * room's own art through holes.
+ * - Bog (Froughtful Villa) apartments: drawBogPodStyles (bog-apartment.js) drew each pod's pieces with no
+ *   greenhouse sky at all.
+ * - Tower apartments: drawApartmentRoom (homes-feature.js) looks for ceiling rows by `target: 'ceiling'`,
+ *   which apartmentRoom (apartment-style.js) set on the Apt Suite ceiling only, never on a house ceiling.
+ *
+ * Run: node --test tests/greenhouse-apartment-ceiling-1619.test.js
+ */
+import assert from 'node:assert/strict';
+import { after, describe, it } from 'node:test';
+
+import { Display, FakeEl, chain, fakePixi } from './fake-scene.js';
+
+class FakeSource { constructor() { this.destroyed = false; } emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }
+class FakeTexture { constructor(o = {}) { this.source = o.source || new FakeSource(); this.label = o.label || ''; this.destroyed = false; } }
+FakeTexture.EMPTY = new FakeTexture();
+FakeTexture.from = () => new FakeTexture();
+class FakeTexSprite extends Display { constructor(texture) { super(); this.texture = texture; } }
+class FakeContainer extends Display { constructor() { super(); delete this.anchor; } }
+const testPixi = new Proxy(
+  {
+    Container: FakeContainer,
+    ImageSource: FakeSource,
+    Texture: FakeTexture,
+    Sprite: FakeTexSprite,
+    Rectangle: class { constructor(x, y, w, h) { Object.assign(this, { x, y, w, h }); } },
+  },
+  { get: (t, k) => (k in t ? t[k] : fakePixi[k]) },
+);
+globalThis.PIXI = testPixi;
+globalThis.Image ??= class { set src(_) {} };
+const docBefore = globalThis.document;
+globalThis.document = {
+  baseURI: 'https://groddle.localhost/',
+  createElement: (t) => new FakeEl(t),
+  createTextNode: (t) => ({ text: t }),
+  head: new FakeEl('head'),
+  body: new FakeEl('body'),
+  getElementById: () => null,
+  querySelector: () => null,
+};
+
+const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6b7f2f96');
+const { setBogApartment, apartmentDecorSeed } = await import('../public/js/apartment.js?v=35d79a6a');
+const { APT_LOOK, apartmentRoom } = await import('../public/js/apartment-style.js?v=c35531e7');
+const { bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=6384d70a');
+const { BOG_APARTMENT_LAYOUTS, createHomeDecorState, normalizeHomeDecorState, setBogPodTexture, setHomeTexture } = await import('../public/js/home-decor.js?v=66f97d87');
+const { isGreenhouseCeiling, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=cc841120');
+
+after(() => {
+  setBogApartment(false);
+  setActiveBogStyle('twin');
+  if (docBefore === undefined) delete globalThis.document;
+  else globalThis.document = docBefore;
+});
+
+const GH = 'test_greenhouse_ceiling';
+const LAB = { includeLab: true, labTier: 1 };
+
+function collect(node, out = []) {
+  if (!node) return out;
+  out.push(node);
+  for (const c of node.children || []) collect(c, out);
+  return out;
+}
+
+function visitEngine(params = {}) {
+  const data = {};
+  const base = {
+    PIXI: testPixi,
+    entityLayer: new Display(),
+    fxLayer: new Display(),
+    param: (k) => params[k] ?? null,
+    setData: (k, v) => { data[k] = v; },
+    data,
+    homeContext: () => ({ inHome: false, owned: true, room: 'apartment', style: 'firebog' }),
+    query: () => null,
+  };
+  return new Proxy(base, { get: (t, k) => (k in t ? t[k] : typeof k === 'symbol' ? undefined : chain) });
+}
+
+function bogVisit(saved, params) {
+  const eng = visitEngine(params);
+  const built = visitorHomeScene(eng, {
+    owner: { id: 7, name: 'Host' },
+    apartment: { street: FROUGHTFUL_VILLA_TSID, lot: 201 },
+    homes: { apartment: JSON.parse(JSON.stringify(saved)) },
+  }, 'apartment');
+  return { eng, built, labels: collect(built.background).map((n) => n.label) };
+}
+
+describe('#1619 the Test Greenhouse Ceiling in an apartment shows its glass and sky', () => {
+  it('apartmentRoom marks a house ceiling\'s tiles as the ceiling (as the Apt Suite ceiling\'s)', () => {
+    const apt = createHomeDecorState(apartmentDecorSeed());
+    assert.equal(setHomeTexture(apt, 'ceiling', GH, LAB).ok, true, 'a Tier 1 tester may apply it');
+    const ceil = apartmentRoom(apt).pieces.filter((p) => p.target === 'ceiling');
+    assert.equal(ceil.length, 7, 'one ceiling tile per segment');
+    assert.ok(ceil.every((p) => !p.apt && isGreenhouseCeiling(p.piece)), ceil.map((p) => p.piece).join());
+  });
+
+  it('a Tower apartment mounts the greenhouse sky behind the rafters', () => {
+    const apt = createHomeDecorState(apartmentDecorSeed());
+    setHomeTexture(apt, 'ceiling', GH, LAB);
+    const built = visitorHomeScene(visitEngine(), {
+      owner: { id: 7, name: 'Host' },
+      home: { owned: true, style: 'meadow' },
+      homes: { decor: { placed: [] }, cult: { items: [] }, apartment: { look: APT_LOOK, ...JSON.parse(JSON.stringify(apt)) } },
+      key: true,
+      inside: true,
+      pass: { token: 'pass.sig', expiresIn: 1800 },
+    }, 'apartment');
+    assert.match(built.background.aptRoom.summary, /\|test_greenhouse_ceiling$/);
+    assert.ok(collect(built.background).some((n) => n.label === 'greenhouse-ceiling-sky'), 'glass and sky behind the rafters');
+  });
+
+  for (const layout of BOG_APARTMENT_LAYOUTS) {
+    it(`a Bog apartment (${layout}) draws glass and sky in every pod under the whole-apartment ceiling`, () => {
+      const st = normalizeHomeDecorState({ place: 'apartment', starterKit: true, bogLayout: layout });
+      assert.equal(setHomeTexture(st, 'ceiling', GH, LAB).ok, true);
+      const { built, labels, eng } = bogVisit(st);
+      assert.equal(built.bogStyle, layout);
+      const pods = bogStyleSpec(layout).pods.map((p) => p.id);
+      for (const id of pods) {
+        assert.ok(labels.includes(`bog-pod-style-ceiling-${id}`), `${id}: its ceiling drawn`);
+        assert.ok(labels.includes(`bog-greenhouse-sky-${id}`), `${id}: glass and sky behind the rafters`);
+      }
+      assert.match(eng.data.homeBogGreenhouse, new RegExp(`^${pods.join(',')}$`));
+      // The pod's ceiling shadows would dim the glass (the house's room drops them the same way).
+      const ceilings = collect(built.background).filter((n) => /^bog-pod-style-ceiling-/.test(n.label));
+      for (const top of ceilings) assert.equal(top.children[0].label.startsWith('bog-greenhouse-sky-'), true, 'the sky is behind the rafters');
+    });
+  }
+
+  it('only the pod with the greenhouse ceiling ("This room") gets the sky; the sky follows the clock', () => {
+    const st = normalizeHomeDecorState({ place: 'apartment', starterKit: true, bogLayout: 'twin' });
+    assert.equal(setBogPodTexture(st, 'twin', 'left', 'ceiling', GH, LAB).ok, true);
+    const { built, labels, eng } = bogVisit(st);
+    assert.ok(labels.includes('bog-greenhouse-sky-left'));
+    assert.equal(labels.includes('bog-greenhouse-sky-right'), false);
+    assert.equal(eng.data.homeBogGreenhouse, 'left');
+    const night = { key: 'night:23', day: false, stars: 0.9, at: 0.5, stops: [0x101936, 0x1c2b52, 0x2c4070] };
+    built.background.setSkyLook(night);
+    assert.equal(built.background.skyLookNow(), night, 'the sky look is kept for a redraw');
+    built.background.redraw();
+    assert.ok(collect(built.background).some((n) => n.label === 'bog-greenhouse-sky-left'), 'redrawn with the room');
+  });
+
+  it('no greenhouse ceiling, no sky; &greenhouseglass=0 keeps the plain rafters', () => {
+    const plain = normalizeHomeDecorState({ place: 'apartment', starterKit: true, bogLayout: 'twin' });
+    assert.equal(bogVisit(plain).labels.some((l) => /^bog-greenhouse-sky-/.test(l || '')), false);
+    const st = normalizeHomeDecorState({ place: 'apartment', starterKit: true, bogLayout: 'twin' });
+    setHomeTexture(st, 'ceiling', GH, LAB);
+    const off = bogVisit(st, { greenhouseglass: '0' });
+    assert.equal(off.labels.some((l) => /^bog-greenhouse-sky-/.test(l || '')), false);
+    assert.ok(off.labels.includes('bog-pod-style-ceiling-left'), 'the rafters still drawn');
+  });
+});
