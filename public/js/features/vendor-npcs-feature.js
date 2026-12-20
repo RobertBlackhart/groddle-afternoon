@@ -37,7 +37,7 @@
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=921a2bfe';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=2a084615';
-import { VENDOR_PROFILES } from '../vendor.js?v=dbf6f8c0';
+import { VENDOR_PROFILES } from '../vendor.js?v=a25f2970';
 import { addItem, countItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=77f22aa0';
 import { getQuestCatalog } from '../content-catalogs.js?v=9dba5326';

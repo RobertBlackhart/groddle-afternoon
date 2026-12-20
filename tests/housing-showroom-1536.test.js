@@ -40,14 +40,14 @@ import {
   _setShowroomTestState,
   housingShowroomFeature,
 } from '../public/js/features/housing-showroom-feature.js?v=9f38ad4a';
-import { homesFeature, showroomEnterPlace, showroomResetRoom } from '../public/js/features/homes-feature.js?v=cc841120';
-import { FEATURES } from '../public/js/features/index.js?v=9c84af15';
+import { homesFeature, showroomEnterPlace, showroomResetRoom } from '../public/js/features/homes-feature.js?v=3459556c';
+import { FEATURES } from '../public/js/features/index.js?v=456ce880';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { SNAPSHOTTERY } from '../public/js/snaps.js?v=a3731bb5';
 import { bootMapVisit, clearMapVisit, mapVisitParams } from '../public/js/map-visit.js?v=6bef8d89';
 import { createBrowserSaveStore } from '../public/js/save-store.js?v=32f85720';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=64753264';
-import { openTeleporterModal, openWorkbenchModal, closeModal } from '../public/js/features/tester-lab-feature.js?v=f42c5d4e';
+import { openTeleporterModal, openWorkbenchModal, closeModal } from '../public/js/features/tester-lab-feature.js?v=5be63432';
 import { reportContext } from '../public/js/features/bug-report-feature.js?v=64a079da';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=2b1db9f5';
 

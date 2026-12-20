@@ -19,7 +19,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CRAFTYBOT, CRAFTYBOT_BOX, CRAFTYBOT_COPY, queueSizeMax } from '../../public/js/craftybot.js?v=77c1ce70';
+import { CRAFTYBOT, CRAFTYBOT_BOX, CRAFTYBOT_COPY, queueSizeMax } from '../../public/js/craftybot.js?v=74344a3f';
 import { CRAFTY_QUESTS, CRAFTY_QUEST_ONE, CRAFTY_QUEST_TWO } from '../../public/js/crafty-bot-quests.js?v=54c2a0f6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');

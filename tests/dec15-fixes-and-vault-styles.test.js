@@ -19,7 +19,7 @@ import { createInventory } from '../public/js/inventory.js?v=2f6c65d7';
 import { recipeToolChosen } from '../public/js/making.js?v=02a7a642';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=b1c538a9';
 import { SKILL_TOOL_PACKAGES } from '../public/js/skill-bubbles.js?v=648cfc94';
-import { HALL_TEXT, HALL_VAULT_STYLES, cleanHallVaultStyle, hallRoomDecor, hallVaultArt, hallVaultStyle, setHallVaultStyle } from '../public/js/group-hall-social.js?v=8361e4c3';
+import { HALL_TEXT, HALL_VAULT_STYLES, cleanHallVaultStyle, hallRoomDecor, hallVaultArt, hallVaultStyle, setHallVaultStyle } from '../public/js/group-hall-social.js?v=628f1a80';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

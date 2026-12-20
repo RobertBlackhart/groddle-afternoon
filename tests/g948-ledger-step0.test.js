@@ -16,9 +16,9 @@ import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=72c4a496';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=a3731bb5';
 
 import { ISLAND_CURRANTS, ISLAND_FLAGS, normalizeNewxpSave } from '../public/js/newxp.js?v=276c0b20';
-import { createIconState, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=7aabbe7d';
-import { GNOME_CLASS } from '../public/js/garden-gnome.js?v=86692390';
-import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=7bc37281';
+import { createIconState, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=a2ab3ca9';
+import { GNOME_CLASS } from '../public/js/garden-gnome.js?v=96482c74';
+import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=74b7b670';
 import { FUNPICKLE } from '../public/js/funpickle.js?v=95796317';
 import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=995a53cf';
 import { HAS_PHP, PHP } from './php.js';

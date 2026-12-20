@@ -48,8 +48,8 @@ const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v
 const { setBogApartment, apartmentDecorSeed } = await import('../public/js/apartment.js?v=35d79a6a');
 const { APT_LOOK, apartmentRoom } = await import('../public/js/apartment-style.js?v=c35531e7');
 const { bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=6384d70a');
-const { BOG_APARTMENT_LAYOUTS, createHomeDecorState, normalizeHomeDecorState, setBogPodTexture, setHomeTexture } = await import('../public/js/home-decor.js?v=66f97d87');
-const { isGreenhouseCeiling, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=cc841120');
+const { BOG_APARTMENT_LAYOUTS, createHomeDecorState, normalizeHomeDecorState, setBogPodTexture, setHomeTexture } = await import('../public/js/home-decor.js?v=4516eab3');
+const { isGreenhouseCeiling, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=3459556c');
 
 after(() => {
   setBogApartment(false);

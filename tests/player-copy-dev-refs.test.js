@@ -23,7 +23,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DENY, denied, gameModules, pageText, pagesUnder, pub, rel, scanModule, stripTags } from './player-copy-dev-refs.js';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
-import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=dbf6f8c0';
+import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=a25f2970';
 import { ensureMakingItems } from '../public/js/making.js?v=02a7a642';
 import { ensureMiningItems } from '../public/js/mining.js?v=312c5dea';
 import { ensureGardenItems } from '../public/js/garden.js?v=f6b3fd55';

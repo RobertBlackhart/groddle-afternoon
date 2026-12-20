@@ -16422,6 +16422,52 @@
    "why": "Glitch's camera kept the tube in view (footage Y0GgASrJ_GE 72-78 s). Our room's tube sits higher than the footage's, so following at Glitch's anchor still hid it; the room fits 880 px and holds still on computers (phones keep following the feet). #1598.",
    "ruling": "Austin 2026-12-19, Explainer dec-19-evening-check call 13 (A): frame the room like Glitch did.",
    "noCompare": "Camera framing of Tiny Speck's own room; no new art."
+  },
+  {
+   "id": "vendor-buy-room-line",
+   "title": "The vendor's Buy card says what holds the count short: a full pack, room for only N, or too few currants",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/vendor.js",
+     "symbol": "vendorBuyLimit"
+    }
+   ],
+   "why": "#1624: with a full pack the card fell to Buy 1 with no reason. Glitch's StoreBuyUI.as 590-611 never clamped the count and the server refused after Buy (inc_stores.js 168-182, its full-pack line is reused); the 'room for only N more' line is ours.",
+   "rows": []
+  },
+  {
+   "id": "craftybot-pack-reach-line",
+   "title": "Crafty Bot's waiting line says it can't reach into your pack when the tool or ingredient is there",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/craftybot.js",
+     "symbol": "jobWaiting"
+    },
+    {
+     "file": "public/js/features/craftybot-feature.js",
+     "symbol": "packCount"
+    }
+   ],
+   "why": "#1628: set down, Glitch's bot read only the house (npc_crafty_bot.js getIngredientSource 1947-1953) and never said why a tool in your bag did not count. Where it looks is unchanged; only the line is ours.",
+   "rows": []
+  },
+  {
+   "id": "hidden-rest-lines",
+   "title": "Decorate drops skip a surface hidden behind a piece in front, and things already hidden move onto that piece's top",
+   "kind": "placement",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "stackHiddenBy"
+    }
+   ],
+   "why": "#1625: an apple let go over a fridge landed on a wall Shelf behind it and vanished. Glitch had no occlusion check (HandOfDecorator.as 972-1004) but no fridge either.",
+   "rows": []
   }
  ]
 }
