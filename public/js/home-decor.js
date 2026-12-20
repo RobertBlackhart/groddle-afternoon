@@ -780,6 +780,17 @@ export function pieceBarrierRows(classTsid, upgradeId = '') {
 }
 
 /**
+ * #1632: how far over its floor's walk line a front-row (`fg`) piece's lowest line point must be to stay
+ * a line. In Glitch a seat stood only on its placement_set plats behind the walk line (an armchair's
+ * seat 44 to 61 px over it), out of reach of the 15 px foot circle that rolls a walker onto a one-way
+ * line (glitch-client AvatarPhysicsHandler.as solver 927-967, footCircle 657): you got on with a jump
+ * or Sit. #1484's front row puts the seat 50 px lower, inside the remake's walking step (avatar-step.js
+ * GROUND_SNAP 16, street-model.js resolveGroundY), so walking past climbed it. Lines lower than this
+ * are left out; Sit reads the seat itself (sit-lie.js seatLines). The step plus 4 px.
+ */
+export const FRONT_STEP_CLEAR = 20;
+
+/**
  * PURE: every placed piece's lines in `state` (a room's decor) in world px, the room starting at
  * world x `x0`: { id, x1, y1, x2, y2, pc_perm: -1, item_perm, furnitureId, reachOpen: true }, x1 <= x2.
  */
@@ -796,11 +807,13 @@ export function furniturePlatforms(state, x0 = 0, opts = null) {
     const y = finite(item.y, INTERIOR.floorY);
     const pod = bog ? bogNearestPod(bog, item.x, item.y) : null;
     const minY = pod ? pod.ceilingY + FURNITURE_HEADROOM : defaultMinY;
+    // #1632: a front-row piece's line within a step of the walk line is walked onto, never jumped to.
+    const maxY = item.fg === true ? (pod ? pod.floorY : INTERIOR.floorY) - FRONT_STEP_CLEAR : Infinity;
     rows.forEach(([ax1, ay1, ax2, ay2, itemPerm = -1], i) => {
       let a = { x: Math.round(x + dir * ax1 * s), y: Math.round(y + ay1 * s) };
       let b = { x: Math.round(x + dir * ax2 * s), y: Math.round(y + ay2 * s) };
       if (a.x > b.x) [a, b] = [b, a];
-      if (a.x === b.x || Math.min(a.y, b.y) < minY) return;
+      if (a.x === b.x || Math.min(a.y, b.y) < minY || Math.max(a.y, b.y) > maxY) return;
       out.push({ id: `${FURNITURE_LINE_PREFIX}${item.id}-${i}`, x1: a.x, y1: a.y, x2: b.x, y2: b.y, pc_perm: -1, item_perm: itemPerm === -1 ? -1 : 0, furnitureId: item.id, reachOpen: true });
     });
   }
