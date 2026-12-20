@@ -123,6 +123,18 @@ export function beanRegionsDoneLine(hubIds, hubName) {
   return names.length ? `Done: ${names.join(' · ')}` : '';
 }
 
+/** #1617: Patch Working (quests/soilappreciation_tend_patch_get_drop.js), "Get a Music Block". */
+export const PATCH_WORKING_QUEST = 'soilappreciation_tend_patch_get_drop';
+
+/**
+ * #1617: our hint on that quest's card. Tiny Speck's "Tend as many Patches" stays; players dug Dirt Piles
+ * instead, which drop only Loam. The block comes from tending a Patch or Dark Patch with a Hoe (the tend
+ * package's soil_appreciation_small/large drop, SOIL_SKILL_PACKAGES above: about 1 tend in 20 at Soil
+ * Appreciation V).
+ */
+export const PATCH_WORKING_HINT =
+  "Hint: tend Patches with a Hoe, again and again. Now and then a tend turns up a Music Block. Digging Dirt Piles won't find one.";
+
 /** Remake: archived legacy Groddle hubs plant as Groddle Forest (see header). */
 export const PLANT_HUB_ALIASES = Object.freeze({ 28: 56, 52: 56 });
 
