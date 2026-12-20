@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.117.0",
+      "date": "2026-12-20",
+      "lines": [
+        "Crafty Bot uses what is in your house and your pack together.",
+        "The Skills sheet shows how many skills your brain holds, and how much slower learning gets past that.",
+        "Hugs, kisses and Random Kindness show in Local chat, for the giver and the one who got it.",
+        "Walking past a chair on the front row no longer hops you onto its seat.",
+        "Things dropped in Decorate no longer hide behind furniture, and your own Conch picks up again."
+      ]
+    },
+    {
       "version": "v0.116.0",
       "date": "2026-12-19",
       "lines": [
@@ -205,17 +216,6 @@
         "Birthday parties have a cake with a slice for every guest, a shared radio, and snaps named for the party.",
         "Feeling Called Love is contagious online: walk into another player to pass it on.",
         "Wrapped Gift Boxes can be set down and picked up again, and reports take up to 30 pictures."
-      ]
-    },
-    {
-      "version": "v0.98.0",
-      "date": "2026-12-07",
-      "lines": [
-        "Doon Way Treehouses has two new blocks, 1200 and 1300, and every empty treehouse is for sale at any time.",
-        "A Groddle Gazette never goes stale: any copy buys a treehouse, and buying uses it up.",
-        "Birthday parties: everyone online can be invited into a party room, with a gift for each guest.",
-        "Treehouses show your name on a plank, and you walk on top of the branch boards outside.",
-        "Display boxes take Cubimals and copies with words, and treehouses no longer show the house's boxes."
       ]
     }
   ]

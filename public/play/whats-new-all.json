@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.117.0",
+      "date": "2026-12-20",
+      "lines": [
+        "Crafty Bot uses what is in your house and your pack together.",
+        "The Skills sheet shows how many skills your brain holds, and how much slower learning gets past that.",
+        "Hugs, kisses and Random Kindness show in Local chat, for the giver and the one who got it.",
+        "Walking past a chair on the front row no longer hops you onto its seat.",
+        "Things dropped in Decorate no longer hide behind furniture, and your own Conch picks up again."
+      ]
+    },
+    {
       "version": "v0.116.0",
       "date": "2026-12-19",
       "lines": [

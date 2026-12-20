@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.116.0",
+  "release": "v0.117.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -39,10 +39,10 @@
     }
   },
   "counts": {
-    "fixing": 18,
+    "fixing": 20,
     "known": 30,
     "unreleased": 0,
-    "fixed": 1253,
+    "fixed": 1268,
     "lost": 7,
     "purpose": 18,
     "idea": 10
@@ -615,6 +615,13 @@
           "report": 1407,
           "state": "fixed",
           "version": "v0.112.0"
+        },
+        {
+          "id": "F1398",
+          "text": "Pockets and Pebbles and Patch Working did not say how to make the Crafty Bot crush a rock, which crushes count, or which tool tends a Patch.",
+          "report": 1617,
+          "state": "fixed",
+          "version": "v0.117.0"
         }
       ]
     },
@@ -1380,6 +1387,13 @@
           "report": 1371,
           "state": "fixed",
           "version": "v0.112.0"
+        },
+        {
+          "id": "F1393",
+          "text": "A big jump could cross the Hakusan Heaps Towers lobby wall into a sealed space, and the Muufo, Tamila and Uralia Completist badges asked for more streets than Glitch did.",
+          "report": 1611,
+          "state": "fixed",
+          "version": "v0.117.0"
         },
         {
           "id": "F525",
@@ -2158,6 +2172,13 @@
           "version": "v0.116.0"
         },
         {
+          "id": "F1401",
+          "text": "Your own Conch could not be picked up again once you had set it down.",
+          "report": 1623,
+          "state": "fixed",
+          "version": "v0.117.0"
+        },
+        {
           "id": "G174",
           "text": "A few dozen items in the encyclopedia have no icon, because their art was never archived.",
           "state": "lost"
@@ -2191,6 +2212,11 @@
         {
           "id": "F1389",
           "text": "The Firebog Fireplace is tall enough to poke through the floor above in Bog apartment cellars.",
+          "state": "fixing"
+        },
+        {
+          "id": "F1407",
+          "text": "In Bog apartments the ends of a ladder can hide part of your character as you climb.",
           "state": "fixing"
         },
         {
@@ -3462,6 +3488,48 @@
           "version": "v0.116.0"
         },
         {
+          "id": "F1391",
+          "text": "A player's feet could show below the frame of a Bog apartment pod.",
+          "report": 1609,
+          "state": "fixed",
+          "version": "v0.117.0"
+        },
+        {
+          "id": "F1396",
+          "text": "Narrow streets and house floors could stretch past your zoom setting to fill the screen.",
+          "report": 1614,
+          "state": "fixed",
+          "version": "v0.117.0"
+        },
+        {
+          "id": "F1399",
+          "text": "A greenhouse ceiling in an apartment or Bog pod showed no glass or sky behind its panes.",
+          "report": 1619,
+          "state": "fixed",
+          "version": "v0.117.0"
+        },
+        {
+          "id": "F1400",
+          "text": "Online, upgraded furniture in your own house was listed twice when you pressed Enter.",
+          "report": 1622,
+          "state": "fixed",
+          "version": "v0.117.0"
+        },
+        {
+          "id": "F1403",
+          "text": "Something dropped in Decorate could land hidden behind a piece of furniture.",
+          "report": 1625,
+          "state": "fixed",
+          "version": "v0.117.0"
+        },
+        {
+          "id": "F1405",
+          "text": "Walking past a chair or sofa set on the front row stepped you up onto its seat.",
+          "report": 1632,
+          "state": "fixed",
+          "version": "v0.117.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -4671,6 +4739,11 @@
           "state": "fixing"
         },
         {
+          "id": "F1406",
+          "text": "On a phone, a vendor's full-pack line can show twice on the Buy card.",
+          "state": "fixing"
+        },
+        {
           "id": "G663",
           "text": "On some phones, big streets can still use too much memory and close the game. A lighter mode for phones is planned.",
           "state": "known"
@@ -5428,6 +5501,13 @@
           "report": 1589,
           "state": "fixed",
           "version": "v0.116.0"
+        },
+        {
+          "id": "F1392",
+          "text": "On a phone, a page zoomed in by accident could not be pinched back out.",
+          "report": 1610,
+          "state": "fixed",
+          "version": "v0.117.0"
         }
       ]
     },
@@ -5939,6 +6019,13 @@
           "report": 1580,
           "state": "fixed",
           "version": "v0.116.0"
+        },
+        {
+          "id": "F1402",
+          "text": "A vendor's Buy card did not say when your pack was too full to buy more.",
+          "report": 1624,
+          "state": "fixed",
+          "version": "v0.117.0"
         }
       ]
     },
@@ -6467,6 +6554,13 @@
           "report": 1584,
           "state": "fixed",
           "version": "v0.116.0"
+        },
+        {
+          "id": "F1397",
+          "text": "Online, a new player could find the tutorial's practice trees and chicken already used by someone else and get stuck.",
+          "report": 1615,
+          "state": "fixed",
+          "version": "v0.117.0"
         }
       ]
     },
@@ -6533,6 +6627,13 @@
           "report": 1557,
           "state": "fixed",
           "version": "v0.115.0"
+        },
+        {
+          "id": "F1404",
+          "text": "Hugs, kisses and Random Kindness did not show in Local chat, where Glitch put them for both players.",
+          "report": 1630,
+          "state": "fixed",
+          "version": "v0.117.0"
         }
       ]
     },
@@ -7249,6 +7350,13 @@
           "text": "Newer instant messages on the web chat page could be hidden behind older messages after an idle gap.",
           "state": "fixed",
           "version": "v0.109.0"
+        },
+        {
+          "id": "F1395",
+          "text": "Global and the other channels lost their recent lines whenever the game server restarted.",
+          "report": 1613,
+          "state": "fixed",
+          "version": "v0.117.0"
         }
       ]
     },
@@ -7803,6 +7911,13 @@
           "text": "Streets you had not visited were hard to see on dark region maps.",
           "state": "fixed",
           "version": "v0.54.1"
+        },
+        {
+          "id": "F1394",
+          "text": "On The Drop and The Other Drop the minimap showed the street under a wash instead of Glitch's blacked-out box.",
+          "report": 1612,
+          "state": "fixed",
+          "version": "v0.117.0"
         }
       ]
     },

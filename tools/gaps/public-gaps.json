@@ -12755,6 +12755,175 @@
    "area": "Streets",
    "show": "fixing",
    "text": "The Enchanted Forest hollows have a narrow strip outside their side walls; a player set down there can't walk back in."
+  },
+  {
+   "id": "F1391",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "A player's feet could show below the frame of a Bog apartment pod.",
+   "report": 1609,
+   "commits": [
+    "game:87bdd17bdab6"
+   ]
+  },
+  {
+   "id": "F1392",
+   "area": "Phones",
+   "show": "fixing",
+   "text": "On a phone, a page zoomed in by accident could not be pinched back out.",
+   "report": 1610,
+   "commits": [
+    "game:639ea24061f9"
+   ]
+  },
+  {
+   "id": "F1393",
+   "area": "Streets",
+   "show": "fixing",
+   "text": "A big jump could cross the Hakusan Heaps Towers lobby wall into a sealed space, and the Muufo, Tamila and Uralia Completist badges asked for more streets than Glitch did.",
+   "report": 1611,
+   "commits": [
+    "game:7cc9bc097a62",
+    "game:9da6fdb4d50f"
+   ]
+  },
+  {
+   "id": "F1394",
+   "area": "Maps",
+   "show": "fixing",
+   "text": "On The Drop and The Other Drop the minimap showed the street under a wash instead of Glitch's blacked-out box.",
+   "report": 1612,
+   "commits": [
+    "game:2d6e73fc4621"
+   ]
+  },
+  {
+   "id": "F1395",
+   "area": "Chat",
+   "show": "fixing",
+   "text": "Global and the other channels lost their recent lines whenever the game server restarted.",
+   "report": 1613,
+   "commits": [
+    "server:b893c5d"
+   ]
+  },
+  {
+   "id": "F1396",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "Narrow streets and house floors could stretch past your zoom setting to fill the screen.",
+   "report": 1614,
+   "commits": [
+    "game:e238942ad3d8",
+    "game:1b294d4a2c23"
+   ]
+  },
+  {
+   "id": "F1397",
+   "area": "Tutorial",
+   "show": "fixing",
+   "text": "Online, a new player could find the tutorial's practice trees and chicken already used by someone else and get stuck.",
+   "report": 1615,
+   "commits": [
+    "game:1644146bffef",
+    "server:c35f9a4"
+   ]
+  },
+  {
+   "id": "F1398",
+   "area": "Quests",
+   "show": "fixing",
+   "text": "Pockets and Pebbles and Patch Working did not say how to make the Crafty Bot crush a rock, which crushes count, or which tool tends a Patch.",
+   "report": 1617,
+   "commits": [
+    "game:31af72a01334",
+    "game:79aeb03fdde8",
+    "game:13ecc8599941",
+    "game:e470620b5e22"
+   ]
+  },
+  {
+   "id": "F1399",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "A greenhouse ceiling in an apartment or Bog pod showed no glass or sky behind its panes.",
+   "report": 1619,
+   "commits": [
+    "game:6da7c4936ffb",
+    "game:5c9096d4a612"
+   ]
+  },
+  {
+   "id": "F1400",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "Online, upgraded furniture in your own house was listed twice when you pressed Enter.",
+   "report": 1622,
+   "commits": [
+    "game:cb9a7b0e351c"
+   ]
+  },
+  {
+   "id": "F1401",
+   "area": "Items",
+   "show": "fixing",
+   "text": "Your own Conch could not be picked up again once you had set it down.",
+   "report": 1623,
+   "commits": [
+    "game:54c8ad3bdf72"
+   ]
+  },
+  {
+   "id": "F1402",
+   "area": "Vendors",
+   "show": "fixing",
+   "text": "A vendor's Buy card did not say when your pack was too full to buy more.",
+   "report": 1624,
+   "commits": [
+    "game:58f93f4887a6"
+   ]
+  },
+  {
+   "id": "F1403",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "Something dropped in Decorate could land hidden behind a piece of furniture.",
+   "report": 1625,
+   "commits": [
+    "game:f2b53a0ea0b4"
+   ]
+  },
+  {
+   "id": "F1404",
+   "area": "Social",
+   "show": "fixing",
+   "text": "Hugs, kisses and Random Kindness did not show in Local chat, where Glitch put them for both players.",
+   "report": 1630,
+   "commits": [
+    "game:12c7abfc7cde"
+   ]
+  },
+  {
+   "id": "F1405",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "Walking past a chair or sofa set on the front row stepped you up onto its seat.",
+   "report": 1632,
+   "commits": [
+    "game:30446f0a51c4"
+   ]
+  },
+  {
+   "id": "F1406",
+   "area": "Phones",
+   "show": "fixing",
+   "text": "On a phone, a vendor's full-pack line can show twice on the Buy card."
+  },
+  {
+   "id": "F1407",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "In Bog apartments the ends of a ladder can hide part of your character as you climb."
   }
  ]
 }
