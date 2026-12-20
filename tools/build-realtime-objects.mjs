@@ -66,6 +66,16 @@
  * from it once that upgrade is built (player report #222/#232: Nightshade
  * Woods' Chickens and Piggies stood elsewhere on the server).
  *
+ * Left out on purpose, so their objects stay each player's own online (the
+ * server answers "none" for a street it does not list, js/features/street-objects-feature.js):
+ * the skill-quest practice streets the newxp tutorial sends a new player to
+ * (js/newxp.js FIRST_SKILLS: Light Green Thumb's three trees, Animal Kinship's
+ * Chicken, EZ Cookin') and the other rebuilt one (js/practice-streets.js Soil
+ * Appreciation). Glitch ran each as a private instance and reset its events
+ * for every player (skillquest_lgt_v2.js reset 102-110, skillquest_ak.js
+ * reset 99-100); shared, the first newcomer of the game day used the trees'
+ * pet and water for everyone after (#1615).
+ *
  * Run from the game repo root:
  *   node tools/build-realtime-objects.mjs
  *   node tools/build-realtime-objects.mjs --check  (fail when stale, writes nothing)
@@ -123,6 +133,8 @@ import { hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street
 import { HALL_UPGRADES, hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { partyEcologyEntry, partyExitSignpost, partySpaceForStreet } from '../public/js/party-spaces.js?v=53d849e2';
 import { applyStreetFixes } from '../public/js/street-fixes.js?v=da3de16a';
+import { FIRST_SKILLS } from '../public/js/newxp.js?v=b4b98250';
+import { EZ_COOKIN_TSID, SOIL_TSID } from '../public/js/practice-streets.js?v=557238c1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');
@@ -437,6 +449,14 @@ export function hallUpgradeLayouts(data) {
  * of their own, so planned from the archived street their rocks and Nylon Phool's salmon stood
  * elsewhere on the server (R43). Where the way back leads does not move the post: any will do.
  */
+/** #1615: the practice streets every new player has to themself online (never shared). */
+export const PRACTICE_STREET_TSIDS = Object.freeze([...new Set([...FIRST_SKILLS.map((s) => s.street), EZ_COOKIN_TSID, SOIL_TSID])].sort());
+
+/** Whether the server shares this street's objects: not a published zone's, not a practice street's. */
+export function sharedObjectsStreet(tsid) {
+  return !isZoneTsid(tsid) && !PRACTICE_STREET_TSIDS.includes(tsid);
+}
+
 export function plannedStreet(data) {
   if (!data) return data;
   const fixed = structuredClone(data);
@@ -460,8 +480,9 @@ async function main() {
   const jobs = JSON.parse(await readFile(join(root, 'public/assets/content/street-jobs.json'), 'utf8'));
   const streets = {};
   const totals = { rocks: 0, trees: 0, nodes: 0, pigs: 0, chickens: 0, butterflies: 0, batterflies: 0, kitties: 0, crabs: 0, dragons: 0, upgrades: 0 };
-  // A published zone's streets (GZ) are solo only (docs/level-builder/spec.md 15, Q6): never shared.
-  for (const tsid of Object.keys(index.streets).filter((t) => !isZoneTsid(t)).sort()) {
+  // A published zone's streets (GZ) are solo only (docs/level-builder/spec.md 15, Q6): never shared;
+  // nor are the practice streets (#1615).
+  for (const tsid of Object.keys(index.streets).filter(sharedObjectsStreet).sort()) {
     let data;
     try {
       data = await loadStreetDataFromFs(tsid, streetsDir);

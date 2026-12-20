@@ -41,15 +41,10 @@ describe('#971 the practice street\'s trees in their quest boxes', () => {
     }
   });
 
-  it('online: the realtime server\'s trees agree', { skip: skipWithoutServer }, () => {
+  it('online: the realtime server leaves the street out, so the page draws the solo layout above (#1615)', { skip: skipWithoutServer }, () => {
     const file = serverPath('data', 'objects.json');
     if (!existsSync(file)) return;
-    const trees = JSON.parse(readFileSync(file, 'utf8')).streets[TSID].trees;
-    for (const [id, cls] of Object.entries(WANT)) {
-      const tree = trees.find((t) => t[1] === cls);
-      assert.ok(tree, `no ${cls}`);
-      assert.ok(inBox(box(id), tree[2]), `${cls} at x ${tree[2]}, box ${id} at ${box(id).x}`);
-    }
+    assert.equal(JSON.parse(readFileSync(file, 'utf8')).streets[TSID], undefined);
   });
 });
 
