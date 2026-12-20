@@ -182,6 +182,8 @@ const STYLES = Object.freeze({
         w: 450,
         h: 355,
         floorY: 394,
+        // Its frame is cut off here, inside room_frame4a's solid left wall (x = 535..576), before the right pod's room (x = 585).
+        frameClipRight: 576,
         inner: Object.freeze({ x: 192, y: 156, w: 346, h: 256, r: 72 }),
         decor: Object.freeze([]),
       }),
@@ -860,6 +862,216 @@ const STYLES = Object.freeze({
 /** Look up the full geometry & visual spec for a Bog Apartment style ('twin' | 'stacked' | 'grand' | 'loft' | 'den'). PURE. */
 export function bogStyleSpec(style = 'twin') {
   return STYLES[style] || STYLES.twin;
+}
+
+/**
+ * #1609: the lower half of each pod frame's art, measured once from its alpha (room_frame4a@1.5x.webp,
+ * room_frame1a@1.5x.webp; the sprites are stretched to the pod's w x h). Rows are
+ * [fy, outerLeft, openingLeft, openingRight, outerRight]: fy down the frame, x as fractions of its width,
+ * the opening null where the frame's solid bottom runs right across. Above fy 0.5 the sides stand straight
+ * and the first row serves.
+ */
+const POD_FRAME_SHAPES = Object.freeze({
+  room_frame4a: Object.freeze([
+    [0.5, 0, 0.067, 0.932, 0.998], [0.6, 0.002, 0.071, 0.931, 1], [0.65, 0.005, 0.076, 0.927, 0.998],
+    [0.7, 0.011, 0.086, 0.919, 0.994], [0.75, 0.02, 0.101, 0.905, 0.986], [0.8, 0.033, 0.127, 0.88, 0.973],
+    [0.82, 0.04, 0.141, 0.866, 0.967], [0.84, 0.049, 0.16, 0.848, 0.959], [0.85, 0.054, 0.172, 0.837, 0.954],
+    [0.86, 0.059, 0.186, 0.824, 0.949], [0.87, 0.064, 0.203, 0.808, 0.944], [0.88, 0.071, 0.227, 0.785, 0.938],
+    [0.89, 0.077, 0.26, 0.756, 0.931], [0.9, 0.085, 0.328, 0.702, 0.924], [0.91, 0.094, null, null, 0.916],
+    [0.92, 0.103, null, null, 0.907], [0.94, 0.125, null, null, 0.886], [0.96, 0.157, null, null, 0.856],
+    [0.98, 0.207, null, null, 0.81], [0.99, 0.253, null, null, 0.77],
+  ]),
+  room_frame1a: Object.freeze([
+    [0.5, 0, 0.121, 0.874, 0.998], [0.6, 0.002, 0.12, 0.88, 1], [0.65, 0.005, 0.123, 0.879, 0.998],
+    [0.7, 0.011, 0.129, 0.874, 0.993], [0.75, 0.021, 0.138, 0.865, 0.985], [0.8, 0.035, 0.157, 0.849, 0.972],
+    [0.82, 0.042, 0.167, 0.839, 0.965], [0.84, 0.051, 0.18, 0.826, 0.956], [0.85, 0.056, 0.189, 0.817, 0.951],
+    [0.86, 0.062, 0.198, 0.809, 0.946], [0.87, 0.068, 0.21, 0.798, 0.94], [0.88, 0.075, 0.223, 0.785, 0.934],
+    [0.89, 0.082, 0.241, 0.768, 0.927], [0.9, 0.09, 0.265, 0.746, 0.92], [0.91, 0.099, 0.305, 0.71, 0.91],
+    [0.92, 0.109, null, null, 0.901], [0.94, 0.134, null, null, 0.877], [0.96, 0.17, null, null, 0.843],
+    [0.98, 0.233, null, null, 0.786], [0.99, 0.32, null, null, 0.724],
+  ]),
+});
+
+/**
+ * #1609: where pod `pod`'s frame art lies on world row `y`: `outer` is the frame's whole span (art and
+ * opening), `opening` the see-through room inside it (null below it). Null where the frame has no art. PURE.
+ */
+export function bogPodFrameRow(pod, y) {
+  const rows = POD_FRAME_SHAPES[pod.frame] || POD_FRAME_SHAPES.room_frame4a;
+  const fy = (y - pod.y) / pod.h;
+  if (!(fy >= 0) || fy > rows[rows.length - 1][0]) return null;
+  let i = 0;
+  while (i < rows.length - 2 && rows[i + 1][0] < fy) i += 1;
+  const a = rows[i];
+  const b = rows[i + 1];
+  const t = Math.min(1, Math.max(0, (fy - a[0]) / (b[0] - a[0])));
+  const clip = pod.frameClipRight ?? Infinity;
+  const at = (k) => Math.min(clip, pod.x + (a[k] + (b[k] - a[k]) * t) * pod.w);
+  return {
+    outer: [at(1), at(4)],
+    opening: a[2] == null || b[2] == null ? null : [at(2), at(3)],
+  };
+}
+
+/**
+ * #1609: the boxes an avatar standing at (x, floor y) fills, measured off the live avatar (Open Loft,
+ * 2026-12-19): each reaches `left`/`right` px beside its x, from `top` px above its feet to `bottom` px
+ * below them (negative: above). Shoes and legs are narrow; the hair is wide but rides high, where the
+ * frames' straight sides cover it.
+ */
+export const BOG_AVATAR_BOXES = Object.freeze([
+  Object.freeze({ left: 18, right: 18, top: 40, bottom: 4 }), // shoes and legs
+  Object.freeze({ left: 22, right: 22, top: 84, bottom: -40 }), // body
+  Object.freeze({ left: 36, right: 36, top: 134, bottom: -84 }), // head and hair
+]);
+
+const SEAL_TUCK = 4; // px each seal reaches under the frame art beside it, so no hairline shows.
+
+/** The walk floors that run through a pod (not the root cellar or the open cave ledges). PURE. */
+function podWalkFloors(spec) {
+  return spec.floors.filter((f) => {
+    const mx = (f.x1 + f.x2) / 2;
+    const my = (f.y1 + f.y2) / 2;
+    return spec.pods.some((p) => mx >= p.x && mx <= p.x + p.w && my >= p.y && my <= p.y + p.h);
+  });
+}
+
+/** The x span avatars walking floor `f` fill on row `y` (boxes swept along it), or null. PURE. */
+function sweptSpan(f, y, box) {
+  // An avatar at x fills row y when its feet (on the floor) sit in [y - bottom, y + top].
+  const lo = y - box.bottom;
+  const hi = y + box.top;
+  let x1 = f.x1;
+  let x2 = f.x2;
+  if (f.y1 === f.y2) {
+    if (f.y1 < lo || f.y1 > hi) return null;
+  } else {
+    const xAt = (fy) => f.x1 + ((fy - f.y1) * (f.x2 - f.x1)) / (f.y2 - f.y1);
+    const xa = xAt(lo);
+    const xb = xAt(hi);
+    x1 = Math.max(f.x1, Math.min(xa, xb));
+    x2 = Math.min(f.x2, Math.max(xa, xb));
+    if (x1 > x2) return null;
+  }
+  return [x1 - box.left, x2 + box.right];
+}
+
+/** Subtract the sorted, merged `cover` spans from span `s`. PURE. */
+function spanMinus(s, cover) {
+  const out = [];
+  let x = s[0];
+  for (const [c1, c2] of cover) {
+    if (c2 <= x) continue;
+    if (c1 >= s[1]) break;
+    if (c1 > x) out.push([x, c1]);
+    x = Math.max(x, c2);
+  }
+  if (x < s[1]) out.push([x, s[1]]);
+  return out;
+}
+
+/**
+ * #1609: where an avatar walking `spec`'s pod floors would show outside every pod frame. The frames draw
+ * over the avatar, so wherever it walks behind one (seams between pods, the ends of a floor), any of it
+ * past the frame art (the notch between two pods' rounded bottoms) showed against the cave. Returns
+ * {y, x1, x2} row runs (1 px rows). PURE.
+ */
+export function bogFrameGaps(spec, boxes = BOG_AVATAR_BOXES) {
+  const floors = podWalkFloors(spec);
+  if (!floors.length) return [];
+  const yMin = Math.floor(Math.min(...floors.map((f) => Math.min(f.y1, f.y2))) - Math.max(...boxes.map((b) => b.top)));
+  const yMax = Math.ceil(Math.max(...floors.map((f) => Math.max(f.y1, f.y2))) + Math.max(...boxes.map((b) => b.bottom)));
+  const gaps = [];
+  for (let y = yMin; y <= yMax; y += 1) {
+    const cover = spec.pods
+      .map((p) => bogPodFrameRow(p, y)?.outer)
+      .filter(Boolean)
+      .sort((a, b) => a[0] - b[0])
+      .reduce((m, s) => {
+        const last = m[m.length - 1];
+        if (last && s[0] <= last[1]) last[1] = Math.max(last[1], s[1]);
+        else m.push([...s]);
+        return m;
+      }, []);
+    for (const f of floors) {
+      for (const box of boxes) {
+        const s = sweptSpan(f, y, box);
+        if (!s) continue;
+        // `open1`/`open2`: that end of the gap is the avatar's own edge out in the cave, not a frame.
+        for (const [x1, x2] of spanMinus(s, cover)) if (x2 - x1 > 0.5) gaps.push({ y, x1, x2, open1: x1 === s[0], open2: x2 === s[1] });
+      }
+    }
+  }
+  return gaps;
+}
+
+/** Convex hull of [x, y] points (monotone chain), clockwise on screen. PURE. */
+function convexHull(points) {
+  const p = [...new Map(points.map((q) => [`${q[0]},${q[1]}`, q])).values()].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (p.length < 3) return p;
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list) => {
+    const h = [];
+    for (const q of list) {
+      while (h.length >= 2 && cross(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop();
+      h.push(q);
+    }
+    h.pop();
+    return h;
+  };
+  return [...half(p), ...half([...p].reverse())];
+}
+
+const bogSealCache = new Map();
+
+/**
+ * #1609 (seals #1467's divider lips' job from the frames' own shape): dark seal polygons over every
+ * frame gap of `spec` (bogFrameGaps), each tucked SEAL_TUCK px under the frame art beside it, so no part
+ * of an avatar walking behind a pod frame shows past it. One polygon per run of touching rows. PURE.
+ */
+export function bogFrameSeals(spec, boxes = BOG_AVATAR_BOXES) {
+  const key = boxes === BOG_AVATAR_BOXES ? spec.id : null;
+  if (key && bogSealCache.has(key)) return bogSealCache.get(key);
+  const groups = [];
+  for (const g of bogFrameGaps(spec, boxes)) {
+    const grp = groups.find((gr) => {
+      const last = gr.rows[gr.rows.length - 1];
+      return (last.y === g.y - 1 || last.y === g.y) && g.x1 <= last.x2 + 1 && g.x2 >= last.x1 - 1;
+    });
+    if (grp) {
+      const last = grp.rows[grp.rows.length - 1];
+      if (last.y === g.y) {
+        if (g.x1 < last.x1) Object.assign(last, { x1: g.x1, open1: g.open1 });
+        if (g.x2 > last.x2) Object.assign(last, { x2: g.x2, open2: g.open2 });
+      } else grp.rows.push({ ...g });
+    } else groups.push({ rows: [{ ...g }] });
+  }
+  const seals = groups.map((gr, i) => {
+    // The hull of the gap's rows, each tucked SEAL_TUCK px under the frame beside it (1 px past an end
+    // out in the cave, so a seal there squares off the frame's corner no further than the feet reach).
+    const pts = [];
+    gr.rows.forEach((r, k) => {
+      const ys = [r.y];
+      if (k === 0) ys.push(r.y - SEAL_TUCK);
+      if (k === gr.rows.length - 1) ys.push(r.y + 2);
+      const x1 = Math.floor(r.x1) - (r.open1 ? 1 : SEAL_TUCK);
+      const x2 = Math.ceil(r.x2) + (r.open2 ? 1 : SEAL_TUCK);
+      for (const y of ys) pts.push([x1, y], [x2, y]);
+    });
+    const hull = convexHull(pts);
+    const xs = hull.map((p) => p[0]);
+    const ys = hull.map((p) => p[1]);
+    return Object.freeze({
+      id: `seal-${i + 1}`,
+      x1: Math.min(...xs),
+      x2: Math.max(...xs),
+      y1: Math.min(...ys),
+      y2: Math.max(...ys),
+      points: Object.freeze(hull.flat()),
+    });
+  });
+  if (key) bogSealCache.set(key, seals);
+  return seals;
 }
 
 const layoutPreviews = new Map();
@@ -1674,6 +1886,8 @@ export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchor
  *   so its right edge overlaps `room_frame4a` without intruding on the right pod's wood interior (`x = 585`).
  * - #1467: mounts small pod-divider threshold lips sealing the curved underside corner gap between adjacent
  *   pods' lower frames (`twin`, `loft`, `grand`) so avatar feet never peek through.
+ * - #1609: the lips sat below foot height; seals drawn from the frames' own shape (bogFrameSeals) now
+ *   fill every gap past the frame art where an avatar walking behind a frame would show.
  * - mounts EVERY floor hole's `ladder_int_hole_cover` + dark pod-floor underside apron for `style`
  *   above the pod frames so the climbing avatar ALWAYS passes cleanly THROUGH every floor hole, never over it.
  */
@@ -1703,11 +1917,11 @@ export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, is
       },
       texDeps,
     );
-    if (spec.id === 'twin' && idx === 0) {
+    if (pod.frameClipRight) {
       // Clip right edge cleanly inside room_frame4a's solid left wall (x = 535..576) before right pod bgR (x = 585).
       const mask = new PIXI.Graphics();
-      mask.label = 'bog-twin-left-frame-mask';
-      mask.rect(pod.x, pod.y, 576 - pod.x, pod.h).fill(0xffffff);
+      mask.label = `bog-${spec.id}-${pod.id}-frame-mask`;
+      mask.rect(pod.x, pod.y, pod.frameClipRight - pod.x, pod.h).fill(0xffffff);
       frameSpr.mask = mask;
       fg.addChild(mask);
     }
@@ -1722,6 +1936,16 @@ export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, is
     seam.roundRect(lip.x, lip.y, lip.w, lip.h, 6).fill(POD_FRAME_DARK);
     seam.rect(lip.x, lip.y + lip.h - 8, lip.w, 8).fill(POD_FRAME_EDGE);
     fg.addChild(seam);
+  }
+
+  // #1609: the lips sat below foot height. These seals, drawn from the frames' own shape, fill every
+  // gap past the frame art where an avatar walking behind a frame would show (bogFrameSeals).
+  for (const seal of bogFrameSeals(spec)) {
+    const g = new PIXI.Graphics();
+    g.label = `bog-pod-seal-${seal.id}`;
+    g.zIndex = 2;
+    g.poly([...seal.points]).fill(POD_FRAME_DARK);
+    fg.addChild(g);
   }
 
   let holeIdx = 0;
