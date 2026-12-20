@@ -313,6 +313,38 @@ export const EZ_EXIT_SIGN = Object.freeze({ x: 2465, y: -165, w: 140, h: 93 });
 export const EZ_FINISH_BOX = Object.freeze({ id: 'quest:flag:finish_ezcooking', x: 2620, y: EZ_COOKIN_FLOOR_Y, w: 200, h: 800 });
 export const EZ_WALLS = Object.freeze({ l: 30, r: 2770 });
 
+/**
+ * What to do next on Breezy, EZ Cookin' (live chat 2026-12-19: new players found the food but nothing said
+ * what to do with it). skillquest_ezc_v2.js showed a sign at the table (knifesign) and one at each counter
+ * (top1..top3) while it still held food (eventScriptHitBox 81-106), and once the first counter was cleared a
+ * second sign there (top1_2) that went away when a Lazy Salad landed in the pack (eventScriptEventFired
+ * items_added 152-181). The signs were the lost street's decos, so the words here are written for Groddle. What the counters
+ * hold is the clue: cheese and two tomatoes are exactly a Lazy Salad (recipe 99), a bun and meat a Sammich
+ * (recipe 12), the third counter the makings of more. The quest still needs only the EXIT's "Do it all!"
+ * flag (quests/ezcooking_1.js r369), so the hint never holds the player back.
+ * `taken(id)`: whether that pickup row (knife_and_board, food_*) is all taken; `salad`: a Lazy Salad made.
+ */
+export const EZ_HINTS = Object.freeze({
+  knife: 'Pick up the Knife & Board from the table.',
+  counter1: 'Take the cheese and the tomatoes from the first counter.',
+  salad: 'Use the Knife & Board in your pack to make a Lazy Salad from the cheese and tomatoes.',
+  counter2: 'Take the bun and the meat: the Knife & Board makes them a Sammich.',
+  counter3: 'Take the food on the last counter to cook more: Cheese Plates, Cheezy Sammiches.',
+  saladLast: 'Make a Lazy Salad with the Knife & Board, then head right to the EXIT.',
+  exit: 'Head right to the EXIT.',
+});
+
+export function ezCookinHint({ taken = () => false, salad = false } = {}) {
+  const done = (n) => EZ_FOOD.filter((f) => f.counter === n).every((f) => taken(f.id));
+  const touched = (n) => EZ_FOOD.some((f) => f.counter === n && taken(f.id));
+  if (!taken(EZ_KNIFE_AND_BOARD.id)) return EZ_HINTS.knife;
+  if (!done(1)) return EZ_HINTS.counter1;
+  if (!salad && !touched(2) && !touched(3)) return EZ_HINTS.salad;
+  if (!done(2)) return EZ_HINTS.counter2;
+  if (!done(3)) return EZ_HINTS.counter3;
+  return salad ? EZ_HINTS.exit : EZ_HINTS.saladLast;
+}
+
 export const EZ_COOKIN_SOURCE_LINE =
   "reconstruction: Breezy, EZ Cookin' (LIFII3UBRFB3KBE, hub 132, not in tinyspeck/glitch-locations); layout from the Eleven full-street snaps (2800 x 1000, 1 px = 1 street unit; reference only) and skillquest_ezc_v2.js location_targets, CC0 groddle decos and three props made for Groddle (gz_ai_ezc_*, CC0 1.0)";
 

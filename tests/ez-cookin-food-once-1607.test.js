@@ -7,8 +7,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { EZ_FOOD, EZ_KNIFE_AND_BOARD } from '../public/js/practice-streets.js?v=557238c1';
-import { TAKEN_KEY, leftOf, room } from '../public/js/quest-rooms/ez-cookin.js?v=e9c980ed';
+import { EZ_FOOD, EZ_KNIFE_AND_BOARD } from '../public/js/practice-streets.js?v=35465121';
+import { TAKEN_KEY, leftOf, room } from '../public/js/quest-rooms/ez-cookin.js?v=d4e8b59d';
 
 const ROWS = [EZ_KNIFE_AND_BOARD, ...EZ_FOOD];
 const ALL = ROWS.reduce((n, r) => n + r.count, 0);
@@ -80,7 +80,7 @@ describe('#1607 EZ Cookin\' food is put out once', () => {
     assert.equal(pickupTargets(again).length, 0, 'nothing waits on the tables the second time');
     takeAll(again);
     assert.equal(packCount(again), 0);
-    assert.equal(room.objective(again).text, 'Head right to the EXIT.');
+    assert.match(room.objective(again).text, /head right to the EXIT\.$/i);
   });
 
   it('a full pack takes nothing, and the food is all still there after Try again', () => {

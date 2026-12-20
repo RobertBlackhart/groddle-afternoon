@@ -22,6 +22,9 @@
  *   a full pack left lying is still there, at what it had left.
  * - The quest needs only the "Do it all!" flag, set by walking into the exit's box (location.js
  *   hitBox quest:flag:), so it completes with nothing picked up, as Glitch's did.
+ * - Live chat 2026-12-19: the objective line now says what the food is for, in place of the street's
+ *   lost hint signs (knifesign, top1..top3, top1_2 until a Lazy Salad is made): js/practice-streets.js
+ *   ezCookinHint. Still a hint only; the EXIT completes the quest whatever was made.
  *
  * QA: ?autostart=1&fresh=1&resetgame=1&questoffer=off&questdemo=ezcooking_1 (&questautoplay=1).
  * Canvas data: ezcFlamingo, ezcTaken (ids picked up), ezcKnife.
@@ -36,9 +39,10 @@ import {
   EZ_KNIFE_AND_BOARD,
   PRACTICE_FLAMINGO,
   PRACTICE_START,
+  ezCookinHint,
   practiceScreen,
-} from '../practice-streets.js?v=557238c1';
-import { addFlamingo, addPickup, clearDialogs, pickupVerbs, takePickup, taken, tickExit, tickFlamingo } from './practice-kit.js?v=2960829d';
+} from '../practice-streets.js?v=35465121';
+import { addFlamingo, addPickup, clearDialogs, pickupVerbs, takePickup, taken, tickExit, tickFlamingo } from './practice-kit.js?v=ec124bc6';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 
 export const QUEST = 'ezcooking_1';
@@ -47,6 +51,8 @@ export const FLAG = 'finish_ezcooking';
 export const HELLO = Object.freeze([Object.freeze({ text: 'Ah, EZ Cooking. Let\'s get started!', reply: 'Aiight', head: 'tall' })]);
 /** The room's save row: how many of each pickup row earlier runs took. */
 export const TAKEN_KEY = 'taken';
+/** The room's save row for what was made here: { salad: true } once a Lazy Salad lands in the pack. */
+export const MADE_KEY = 'made';
 const PICKUPS = Object.freeze([
   Object.freeze({ row: Object.freeze({ ...EZ_KNIFE_AND_BOARD, label: 'Knife & Board' }), scale: 0.62 }),
   ...EZ_FOOD.map((row) => Object.freeze({ row, scale: 0.5 })),
@@ -95,6 +101,8 @@ export const room = {
   enter(ctx) {
     ctx.data.pickups = {};
     addFlamingo(ctx, EZ_COOKIN_TSID, PRACTICE_FLAMINGO);
+    // items_added lazy_salad (skillquest_ezc_v2.js 160-162): a salad made here, over what the pack held already.
+    ctx.data.saladsBefore = Number(ctx.count?.('lazy_salad')) || 0;
     const took = ctx.memory(TAKEN_KEY);
     for (const { row, scale } of PICKUPS) {
       const left = leftOf(took, row);
@@ -116,13 +124,18 @@ export const room = {
 
   tick(ctx) {
     tickFlamingo(ctx, HELLO, EZ_COOKIN_TSID, EZ_FLAMINGO_AWAY);
+    const made = ctx.memory(MADE_KEY);
+    if (!made.salad && (Number(ctx.count?.('lazy_salad')) || 0) > ctx.data.saladsBefore) {
+      made.salad = true;
+      ctx.engine?.save?.();
+    }
     tickExit(ctx, finishBox(), FLAG);
   },
 
   objective(ctx) {
     const food = EZ_FOOD.filter((f) => taken(ctx, f.id)).length;
-    let text = 'Pick up the Knife & Board from the table.';
-    if (taken(ctx, EZ_KNIFE_AND_BOARD.id)) text = food < EZ_FOOD.length ? 'Take the food from the three counters.' : 'Head right to the EXIT.';
+    // The lost signs' job (js/practice-streets.js ezCookinHint): what each counter's food is for.
+    const text = ezCookinHint({ taken: (id) => taken(ctx, id), salad: Boolean(ctx.memory(MADE_KEY).salad) });
     return { text, stats: [['food', `${food}/${EZ_FOOD.length}`]] };
   },
 

@@ -149,7 +149,7 @@ import {
   tutorialHold as tutorialHoldRule,
   tutorialHoldLine,
   tutorialPlace,
-} from '../newxp.js?v=f8f4aec6';
+} from '../newxp.js?v=276c0b20';
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=f5b98430';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
@@ -157,9 +157,9 @@ import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=34
 import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=ff2ae4b9';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=d7daccc7';
-import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
-import { assignQuest, completeQuest } from '../quests.js?v=9deefc1d';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=a9eb3017';
+import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
+import { assignQuest, completeQuest } from '../quests.js?v=77f22aa0';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=94f45f40';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -170,16 +170,16 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=eb72a5cc';
-import { getQuestCatalog } from '../content-catalogs.js?v=b8949d73';
+} from '../newxp-replay.js?v=c230bbed';
+import { getQuestCatalog } from '../content-catalogs.js?v=9dba5326';
 import { locationEventsApi } from './location-events-feature.js?v=ca35b300';
 import * as kit from '../quest-rooms/kit.js?v=2db2ce0d';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=25650351';
 import { upgradeSource } from '../sprite-hires.js?v=6356524a';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=51da23e2';
-import { HOME_MACHINE } from '../home-ticket.js?v=ad072a94';
-import { createAnimalState } from '../animals.js?v=a777707f';
+import { HOME_MACHINE } from '../home-ticket.js?v=c8d9683f';
+import { createAnimalState } from '../animals.js?v=34bf2f63';
 import {
   AK_ANIMALS,
   AK_BUBBLE,
@@ -2606,10 +2606,26 @@ async function runSkill(t) {
   const finish = box(skill.finishBox) || { x: (street?.bounds ? street.bounds.r - street.bounds.l : 3400) - 300, y: 900, w: 200, h: 800 };
   engine.toast(`Practise ${skill.name}, then head right to the EXIT.`, 4000);
   if (ak && auto) await akAutoplay(t, engine, fireSafe);
+  // EZ Cooking: what the food is for, in place of the street's lost hint signs (js/practice-streets.js
+  // ezCookinHint; a Lazy Salad made here is skillquest_ezc_v2.js items_added lazy_salad). A hint only.
+  const ez = skill.id === 'ezcooking_1';
+  const saladsBefore = ez ? countItem(engine.inv, 'lazy_salad') : 0;
+  let ezSalad = false;
+  let ezShown = '';
+  const ezTick = () => {
+    ezSalad ||= countItem(engine.inv, 'lazy_salad') > saladsBefore;
+    const text = ezCookinHint({ taken: (id) => save.trainingTaken.includes(id) || (id === 'knife_and_board' && toolCarried), salad: ezSalad });
+    if (text !== ezShown) {
+      ezShown = text;
+      instruction(text);
+    }
+  };
   await until(t, () => {
     if (ak) akTick(engine, fireSafe);
+    if (ez) ezTick();
     return inBox(finish, P().x, P().y);
   }, { help: () => place(finish.x, finish.y - 20) });
+  if (ez) clearInstruction();
   return 'island';
 }
 
