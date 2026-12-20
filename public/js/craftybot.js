@@ -28,9 +28,11 @@
  *    them in the pack.
  *
  * The world adapter (`world`) answers for the source:
- *   inLocation                      boolean
+ *   inLocation                      boolean: set down (it walks; machines and auto refuel work)
+ *   places                          'house or pack' | 'pack': where it reads (#1628, for the waiting lines)
  *   count(cls, { toolWear })        items available (tools: working, with toolWear points left)
- *   find(cls, { toolWear })         { id, x } of the nearest usable stack, SDBs first, or null
+ *   find(cls, { toolWear })         { id, x } of the nearest usable stack, SDBs first, the house before
+ *                                   the pack (#1628), or null
  *   take(id, cls, n)                -> n actually taken from that stack, or -1: asked of the realtime
  *                                   server (a shared floor stack, G1316); fetchAnswered brings the answer
  *   wear(cls, n)                    -> { broke } tool wear on the tool class
@@ -107,11 +109,12 @@ export const CRAFTYBOT_COPY = Object.freeze({
   // Ours: Glitch gave no words where the bot could not be dropped (canDrop 729-735 hid the verb).
   dropOutside: 'You can only put your Crafty Bot down inside your house.',
   // #753 (ours, Austin 2026-11-28): the job panel says where the bot looks, so its Missing lines make sense.
-  // Glitch's rule stays (npc_crafty_bot.js: set down it reads the house, in the pack the pack); Glitch never said so.
-  looksInHouse: 'Looking in your house',
+  // #1628 (ours, Austin 2026-12-20, call 198 B): set down, or carried in your house, it reads the house and the
+  // pack together, the house first. Glitch's read one place (npc_crafty_bot.js getIngredientSource 1947-1953).
+  looksInHouse: 'Looking in your house and pack',
   looksInPack: 'Looking in your pack',
-  looksInHouseTip: 'It uses what is on the floor, in cabinets and in display boxes, not your pack.',
-  looksInPackTip: 'It uses what is in your pack.',
+  looksInHouseTip: 'It uses what is in your house first (the floor, cabinets and display boxes), then what is in your pack.',
+  looksInPackTip: 'It uses what is in your pack. Carry it into your house and it looks there too.',
   // #1566 (ours, Austin 2026-12-19): Glitch put the overflow down without a word (inc_items.js createItem).
   overflowFeet: (n, label) => `${n} ${label} didn't fit in your pack, so ${n === 1 ? 'it' : 'they'} went on the ground at your feet.`,
   // Ours (Austin 2026-12-19, Explainer dec-19-crafty-bot-polish call 1): Glitch listed a crush as "Craft 20 Red
@@ -123,10 +126,6 @@ export const CRAFTYBOT_COPY = Object.freeze({
   waitTool: (what, place) => `Waiting: needs ${what} in your ${place}`,
   waitMachinePack: (what) => `Waiting: set me down in your house to use ${what}`,
   waitIngredient: (n, name, place) => `Waiting: needs ${fuelNum(n)} more ${name} in your ${place}`,
-  // #1628 (ours): set down, Glitch's bot never looked in the pack (getIngredientSource: the location, else
-  // the container it rides in); a player saw the tool in a bag and the line did not say where to put it.
-  waitToolInPack: (what) => `Waiting: needs ${what} in your house. I can't reach into your pack, so set yours down here or put it in a cabinet.`,
-  waitIngredientInPack: (n, name) => `Waiting: needs ${fuelNum(n)} more ${name} in your house. I can't reach into your pack, so set them down here or put them in a cabinet.`,
   waitPaused: 'Paused',
   // Ours (call 5, #730): the footer says what a Plain Crystal does (Glitch: only the crystals' tooltip).
   // queueSizeMax: 5 doubled per crystal, so the first crystal makes room for 10.
@@ -1971,11 +1970,11 @@ function queueIndexStatus(bot, qi) {
 }
 
 /**
- * #753 (ours): the job panel's line saying where the bot looks for what a job needs: the pack while it
- * rides in the pack, else the house (floor, cabinets, display boxes), as Glitch's bot read them.
+ * #753 (ours): the job panel's line saying where the bot looks for what a job needs. #1628: set down, or
+ * carried while the player stands in their house (`inHouse`), the house and the pack; carried elsewhere the pack.
  */
-export function craftybotSourceLine(where) {
-  const pack = where === 'pack';
+export function craftybotSourceLine(where, inHouse = false) {
+  const pack = where === 'pack' && !inHouse;
   return {
     text: pack ? CRAFTYBOT_COPY.looksInPack : CRAFTYBOT_COPY.looksInHouse,
     title: pack ? CRAFTYBOT_COPY.looksInPackTip : CRAFTYBOT_COPY.looksInHouseTip,
@@ -2024,8 +2023,8 @@ export function leftOverText(left, where, labelFor = (cls) => cls) {
  * with noMachinesInPack), and a plan that can make none (craft_complete count 0) for a missing tool, a
  * worn-out tool (`world` given: one is there but has too little wear left), a missing full jar (#954), a
  * missing machine, or a missing ingredient. Tools and machines come first: they are what #964 could not see.
- * #1628: set down in the house, a tool or ingredient the pack holds says to set it down here (the world's
- * optional packCount(cls, { toolWear, full }); the bot still reads one source, as Glitch's did).
+ * #1628: the place it names is where it reads: "house or pack" (set down, or carried in the house: the world's
+ * `places`), else "pack".
  */
 export function jobWaiting(bot, qi, labelFor = (cls) => cls, world = null) {
   const row = bot.queue[qi];
@@ -2036,15 +2035,13 @@ export function jobWaiting(bot, qi, labelFor = (cls) => cls, world = null) {
   }
   if (row.paused) return CRAFTYBOT_COPY.waitPaused;
   const seq = row.seq || [];
-  const place = bot.where === 'pack' ? 'pack' : 'house';
+  const place = world?.places || (bot.where === 'pack' ? 'pack' : 'house or pack');
   const an = (cls, adj = '') => {
     const m = metaOf(labelFor, String(cls).split('|')[0]);
     if (!adj) return missingText(cls, 1, (c, n) => metaOf(labelFor, c, n));
     return `${/^[aeiou]/i.test(adj) ? 'an' : 'a'} ${adj} ${m.single}`;
   };
-  // #1628 (ours): set down, does the pack (which the bot never reads there) hold what the job waits for?
-  const inPack = (cls, opts) => place === 'house' && typeof world?.packCount === 'function' && world.packCount(cls, opts) > 0;
-  if (place === 'pack') {
+  if (bot.where === 'pack') {
     const machine = seq.find((st) => st.type === 'fetch_machine' || st.type === 'use_machine');
     if (machine) return CRAFTYBOT_COPY.waitMachinePack(an(machine.data.machine || machine.data.class_id));
   }
@@ -2065,14 +2062,12 @@ export function jobWaiting(bot, qi, labelFor = (cls) => cls, world = null) {
     const cls = alts.join('|');
     const worn = st.type === 'fetch_tool' && st.data.tool_wear > 0 && world
       && cls.split('|').some((t) => world.count(t) > 0);
-    const what = worn ? an(cls, 'working') : an(cls);
-    if (st.type === 'fetch_tool' && inPack(cls, { toolWear: st.data.tool_wear, full: st.data.full })) return CRAFTYBOT_COPY.waitToolInPack(what);
-    return CRAFTYBOT_COPY.waitTool(what, place);
+    // A machine works where it stands: only the house holds one.
+    return CRAFTYBOT_COPY.waitTool(worn ? an(cls, 'working') : an(cls), st.type === 'fetch_machine' ? 'house' : place);
   }
   for (const [cls, n] of Object.entries(row.missing_ingredients || {})) {
     if (!(n > 0)) continue;
     const m = metaOf(labelFor, cls, n);
-    if (inPack(cls)) return CRAFTYBOT_COPY.waitIngredientInPack(n, n === 1 ? m.single : m.plural);
     return CRAFTYBOT_COPY.waitIngredient(n, n === 1 ? m.single : m.plural, place);
   }
   return '';

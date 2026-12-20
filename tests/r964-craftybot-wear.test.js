@@ -39,8 +39,11 @@ describe('#964 the Crafty Bot wears the tool it holds (npc_crafty_bot.js wearToo
     const packBefore = getToolCondition(engine.toolState, 'ore_grinder').remaining;
     engine.droppedItems.streets.RH_HOME_INT = [{ id: 'world-item-3', streetTsid: 'RH_HOME_INT', classTsid: 'ore_grinder', count: 1, x: 320, y: 620, points: [10] }];
     const world = craftybotFeature._world(engine);
-    assert.equal(world.count('ore_grinder', { toolWear: 21 }), 0, 'the floor Grinder has 10 uses, by its own points');
-    assert.equal(world.count('ore_grinder', { toolWear: 5 }), 1);
+    // #1628 (call 198 B): the pack's Grinder (full) counts beside the floor's, the house's found first.
+    assert.equal(world.count('ore_grinder', { toolWear: 21 }), 1, 'the floor Grinder has 10 uses, by its own points: only the pack\'s counts');
+    assert.equal(world.count('ore_grinder', { toolWear: 5 }), 2);
+    assert.equal(world.find('ore_grinder', { toolWear: 5 }).id, 'world-item-3', 'the house first');
+    assert.equal(world.find('ore_grinder', { toolWear: 21 }).id, 'ore_grinder', 'then the pack');
     assert.deepEqual(world.wear('ore_grinder', 4, 'world-item-3'), { broke: false });
     assert.deepEqual(engine.droppedItems.streets.RH_HOME_INT[0].points, [6]);
     assert.equal(getToolCondition(engine.toolState, 'ore_grinder').remaining, packBefore, 'the pack copy does not wear');

@@ -682,8 +682,10 @@ describe('the feature online: the owner\'s bot in the house takes from the share
     const packBefore = getToolCondition(engine.toolState, 'ore_grinder').remaining;
     client.emit('msg:ground_state', { street: 'HOUSE_7', stacks: [{ id: G, c: 'ore_grinder', n: 1, r: 30, x: 120, y: 620, by: { id: 7, name: 'Ada' } }] });
     freshBot();
-    assert.equal(world().count('ore_grinder', { toolWear: 31 }), 0, 'counted by its own wear');
-    assert.equal(world().count('ore_grinder', { toolWear: 30 }), 1);
+    // #1628 (call 198 B): the pack's own Grinder counts beside it; the floor's is found first.
+    assert.equal(world().count('ore_grinder', { toolWear: 31 }), 1, 'counted by its own wear (only the pack\'s here)');
+    assert.equal(world().count('ore_grinder', { toolWear: 30 }), 2);
+    assert.equal(world().find('ore_grinder', { toolWear: 30 }).id, G);
     assert.deepEqual(world().wear('ore_grinder', 10, G), { broke: false });
     assert.deepEqual(client.sent.at(-1), ['ground_wear', { id: G, wear: 10 }]);
     assert.equal(shown().find((x) => x.id === G).r, 20, 'shown at once');

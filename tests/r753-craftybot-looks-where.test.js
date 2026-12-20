@@ -36,22 +36,29 @@ before(() => {
 });
 
 describe('#753 the Crafty Bot says where it looks', () => {
-  it('Glitch\'s rule stays: set down it counts the house only, in the pack the pack only', () => {
+  // #1628 (Austin 2026-12-20, call 198 B): Glitch's one place (set down the house, carried the pack) became both.
+  it('set down it counts the house and the pack; carried, the pack, and the house while you stand in it', () => {
     craftybotFeature.restore({ owned: true, where: 'interior', x: 700, clock: 1000 });
     const house = craftybotFeature._world(engine);
-    assert.equal(house.count('onion'), 1);
-    assert.equal(house.count('saffron'), 0);
+    assert.equal(house.count('onion'), 41);
+    assert.equal(house.count('saffron'), 22);
+    assert.equal(house.places, 'house or pack');
     craftybotFeature.restore({ owned: true, where: 'pack', x: 700, clock: 1000 });
-    const pack = craftybotFeature._world(engine);
-    assert.equal(pack.count('onion'), 40);
-    assert.equal(pack.count('saffron'), 22);
+    const carriedHome = craftybotFeature._world(engine);
+    assert.equal(carriedHome.count('onion'), 41);
+    assert.equal(carriedHome.places, 'house or pack');
+    const away = craftybotFeature._world({ ...engine, streetTsid: 'LA9101', homeContext: () => ({ inHome: false, owned: true }) });
+    assert.equal(away.count('onion'), 40);
+    assert.equal(away.count('saffron'), 22);
+    assert.equal(away.places, 'pack');
   });
 
-  it('the line reads "Looking in your house" set down and "Looking in your pack" in the pack', () => {
+  it('the line reads "Looking in your house and pack" set down or carried at home, "Looking in your pack" carried away', () => {
     assert.equal(typeof C.craftybotSourceLine, 'function');
-    assert.equal(C.craftybotSourceLine('interior').text, 'Looking in your house');
+    assert.equal(C.craftybotSourceLine('interior').text, 'Looking in your house and pack');
+    assert.equal(C.craftybotSourceLine('pack', true).text, 'Looking in your house and pack');
     assert.equal(C.craftybotSourceLine('pack').text, 'Looking in your pack');
-    assert.match(C.craftybotSourceLine('interior').title, /floor.*cabinets.*display boxes.*not your pack/);
+    assert.match(C.craftybotSourceLine('interior').title, /house first.*floor.*cabinets.*display boxes.*then.*your pack/);
     for (const where of ['interior', 'pack']) {
       const { text, title } = C.craftybotSourceLine(where);
       assert.doesNotMatch(text + title, /—/, 'no em dashes in player text');
@@ -61,7 +68,7 @@ describe('#753 the Crafty Bot says where it looks', () => {
   it('the job panel shows the line over the queue and a job\'s Missing lines, from where the bot is now', () => {
     assert.match(FEATURE, /<p class="cb-where" data-cb-where hidden><\/p>/);
     const render = FEATURE.slice(FEATURE.indexOf('function renderPanel('), FEATURE.indexOf('function jobRow('));
-    assert.match(render, /craftybotSourceLine\(bot\.where\)/);
+    assert.match(render, /craftybotSourceLine\(bot\.where, currentRoom\(engine\) === 'interior'\)/);
     assert.match(render, /panelState\.view === 'jobs' \|\| panelState\.view === 'details'/);
     // Picking the bot up or setting it down redraws the panel (the line is part of what it shows).
     assert.match(FEATURE, /function panelKey[\s\S]*?bot\.where\]\);/);

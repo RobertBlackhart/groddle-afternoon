@@ -117,6 +117,8 @@ import { parseQuestConversation } from '../quests.js?v=77f22aa0';
 export const CRAFTYBOT_FEATURE_ID = 'craftybot';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
 const HOME_INTERIOR_TSID = 'RH_HOME_INT';
+/** The craftybot specs' machines (spec.machine): they work where they stand, never from the pack (#1628). */
+const HOUSE_MACHINES = new Set(['woodworker', 'metalmaker', 'fuelmaker', 'blockmaker']);
 const BOT = CRAFTYBOT.CLASS;
 const BOX = CRAFTYBOT_BOX.CLASS;
 const SPECS_URL = 'assets/content/craftybot-specs.json?v=craftybot-3';
@@ -511,9 +513,31 @@ export function overflowToFeet(engine, cls, n) {
 function makeWorld(engine) {
   const where = bot.where;
   const inLocation = where !== 'pack';
+  /*
+   * #1628 (ours, Austin 2026-12-20, Explainer dec-20 call 198 B): the bot reads the house and the pack
+   * together. Set down it reads where it stands and the owner's pack (with its bags); carried, the pack and,
+   * while the player stands in their own house, that house too. Glitch's read one place
+   * (npc_crafty_bot.js getIngredientSource 1947-1953: the location set down, the container carried).
+   * The house comes first and the pack last (find), each unit taken from one place in the step that holds it
+   * (take). A pack stack's id is its class (a house row's never is: cab:, sdb:, bag:, world-item-, drop-).
+   */
+  const houseAt = inLocation ? where : currentRoom(engine) === 'interior' ? 'interior' : null;
   let dirty = false;
-  const tsid = homeTsid(where, botFloor());
-  const rows = () => (inLocation ? locationRows(engine, where) : null);
+  const tsid = homeTsid(houseAt || where, botFloor());
+  const rows = () => (houseAt ? locationRows(engine, houseAt) : []);
+  const packId = (id, cls) => String(cls).split('|').includes(String(id));
+  // A machine works where it stands (machine_base), never out of the pack.
+  const packUsable = (c, { toolWear, full } = {}) => (HOUSE_MACHINES.has(c) ? 0 : full > 0 ? fullCopies(engine, null, c, full) : usable(c, toolWear) ? packHave(engine, c) : 0);
+  // findItem: Storage Display Boxes first, then anywhere else, nearest first.
+  const houseFind = (cls, { toolWear, full } = {}) => {
+    for (const c of String(cls).split('|')) {
+      const list = rows().filter((r) => r.cls === c && r.count > 0 && (full > 0 ? fullCopies(engine, r, c, full) > 0 : rowCount(r, toolWear) > 0));
+      const pick = list.filter((r) => r.sdb).sort((a, b) => Math.abs(a.x - bot.x) - Math.abs(b.x - bot.x))[0]
+        || list.sort((a, b) => Math.abs(a.x - bot.x) - Math.abs(b.x - bot.x))[0];
+      if (pick) return { id: pick.id, cls: pick.cls, x: pick.x };
+    }
+    return null;
+  };
   const usable = (cls, toolWear) => !isToolClass(cls) || toolUsable(engine, cls, toolWear);
   // A cabinet's tools carry their own wear (slot points), a shared stack's tool its own (r); the floor's and the pack's are the pack's tool state.
   const sharedToolCount = (r, toolWear) => (r.wear >= Math.max(1, Number(toolWear) || 0) ? r.count : 0);
@@ -540,55 +564,37 @@ function makeWorld(engine) {
   const rowCount = (r, toolWear) => (r.machine ? r.count : r.id.startsWith('cab:') || r.ground || r.bag ? cabinetToolCount(r, toolWear) : r.shared && r.wear != null && isToolClass(r.cls) ? sharedToolCount(r, toolWear) : usable(r.cls, toolWear) ? r.count : 0);
   const world = {
     inLocation,
+    // #1628: where the job panel's lines say it looks ('house or pack', or 'pack' carried outside the house).
+    places: houseAt ? 'house or pack' : 'pack',
     count(cls, { toolWear, full } = {}) {
       let n = 0;
       for (const c of String(cls).split('|')) {
-        if (full > 0) {
-          n += inLocation ? rows().filter((r) => r.cls === c).reduce((sum, r) => sum + fullCopies(engine, r, c, full), 0) : fullCopies(engine, null, c, full);
-          continue;
-        }
-        if (inLocation) n += rows().filter((r) => r.cls === c).reduce((s, r) => s + rowCount(r, toolWear), 0);
-        else if (usable(c, toolWear)) n += packHave(engine, c);
-      }
-      return n;
-    },
-    /*
-     * #1628 (ours): what the pack holds while the bot stands in the house, for the waiting line only
-     * (jobWaiting: "set yours down here"). The bot never takes from it there, as Glitch's never did.
-     */
-    packCount(cls, { toolWear, full } = {}) {
-      if (!inLocation) return 0;
-      let n = 0;
-      for (const c of String(cls).split('|')) {
-        if (full > 0) n += fullCopies(engine, null, c, full);
-        else if (usable(c, toolWear)) n += packHave(engine, c);
+        n += packUsable(c, { toolWear, full });
+        if (full > 0) n += rows().filter((r) => r.cls === c).reduce((sum, r) => sum + fullCopies(engine, r, c, full), 0);
+        else n += rows().filter((r) => r.cls === c).reduce((s, r) => s + rowCount(r, toolWear), 0);
       }
       return n;
     },
     find(cls, { toolWear, full } = {}) {
+      // The house first, every alternative of it; then the pack, where the bot stands (no walk: it reaches in).
+      const pick = houseFind(cls, { toolWear, full });
+      if (pick) return pick;
       for (const c of String(cls).split('|')) {
-        if (!inLocation) {
-          if (full > 0 ? fullCopies(engine, null, c, full) > 0 : usable(c, toolWear) && packHave(engine, c) > 0) return { id: c, cls: c, x: bot.x };
-          continue;
-        }
-        const list = rows().filter((r) => r.cls === c && r.count > 0 && (full > 0 ? fullCopies(engine, r, c, full) > 0 : rowCount(r, toolWear) > 0));
-        // findItem: Storage Display Boxes first, then anywhere else.
-        const pick = list.filter((r) => r.sdb).sort((a, b) => Math.abs(a.x - bot.x) - Math.abs(b.x - bot.x))[0]
-          || list.sort((a, b) => Math.abs(a.x - bot.x) - Math.abs(b.x - bot.x))[0];
-        if (pick) return { id: pick.id, cls: pick.cls, x: pick.x };
+        if (packUsable(c, { toolWear, full }) > 0) return { id: c, cls: c, x: bot.x };
       }
       return null;
     },
     take(id, cls, n) {
       n = Math.max(0, Math.floor(n));
       if (!n) return 0;
-      if (!inLocation) {
+      if (packId(id, cls)) {
         const have = packHave(engine, id);
         const k = Math.min(have, n);
         if (k > 0) removeItem(engine.inv, id, k);
         if (k > 0) engine.refreshPack?.();
         return k;
       }
+      if (!houseAt) return 0;
       // G1316 fourth review: only a stack of the class asked for (a walk's target may be another job's machine).
       const asked = rows().find((r) => r.id === id);
       if (asked?.machine || String(id).startsWith('hm:')) return 0;
@@ -619,7 +625,7 @@ function makeWorld(engine) {
       const sharedRow = rows().find((r) => r.id === id && r.shared);
       if (sharedRow) return takeShared(engine, sharedRow, cls, n);
       // In the house a stack may lie on any floor (G1249: the house is one location).
-      const from = where === 'interior' ? (rows().find((r) => r.id === id)?.tsid || tsid) : tsid;
+      const from = houseAt === 'interior' ? (rows().find((r) => r.id === id)?.tsid || tsid) : tsid;
       const list = ownGroundRows(engine, from);
       const i = list.findIndex((r) => r.id === id);
       if (i < 0) return 0;
@@ -633,17 +639,18 @@ function makeWorld(engine) {
     },
     /**
      * npc_crafty_bot.js wearTool 3143-3186: the tool the bot holds wears, the copy it fetched (#964): a
-     * cabinet slot's, a floor stack's (its own points), or the pack's when the bot works from the pack.
-     * A tool worn to 0 stays where it lies, broken (points 0); the bot never deletes a tool.
+     * cabinet slot's, a floor stack's (its own points), or the pack's when it came from the pack (#1628: its
+     * id is its class). A tool worn to 0 stays where it lies, broken (points 0); the bot never deletes a tool.
      */
     wear(cls, n, tsid) {
       const id = String(tsid || '');
-      const at = id.startsWith('cab:') ? cabinetSlot(id) : null;
+      const fromPack = packId(id, cls);
+      const at = !fromPack && id.startsWith('cab:') ? cabinetSlot(id) : null;
       // #979: a tool in a bag keeps its own wear there too (the bag on the floor or in a cabinet).
-      const bagRow = !at && inLocation && /^(?:bag|cabbag):/.test(id) ? rows().find((r) => r.id === id && r.bag) : null;
+      const bagRow = !at && !fromPack && /^(?:bag|cabbag):/.test(id) ? rows().find((r) => r.id === id && r.bag) : null;
       const held = bagRow ? bagEntry(engine, bagRow.bag) : null;
-      const row = !at && !bagRow && inLocation ? rows().find((r) => r.id === id) : null;
-      const st = row?.ground ? ownGroundRows(engine, row.tsid || homeTsid(where, botFloor())).find((g) => g.id === id) : null;
+      const row = !at && !bagRow && !fromPack ? rows().find((r) => r.id === id) : null;
+      const st = row?.ground ? ownGroundRows(engine, row.tsid || homeTsid(houseAt || where, botFloor())).find((g) => g.id === id) : null;
       const slot = at ? at.slot : held?.entry.classTsid === cls ? held.entry : st;
       if (slot && isToolClass(cls)) {
         if (!getToolCondition(null, cls).tracked) return { broke: false };
@@ -671,8 +678,8 @@ function makeWorld(engine) {
         const res = engine.query?.('craftybotSharedWear', id, n, engine);
         return { broke: Boolean(res?.broke) };
       }
-      // In the house or yard the held tool is never the pack's: the pack's copy stays as it is.
-      if (inLocation) return { broke: false };
+      // A tool held from the house never wears the pack's copy.
+      if (!fromPack) return { broke: false };
       const c = getToolCondition(engine.toolState, cls);
       if (!c.tracked) return { broke: false };
       // wearTool: points_remaining > wear subtracts; otherwise the tool hits 0 and breaks.
@@ -701,16 +708,20 @@ function makeWorld(engine) {
           }
         }
       };
-      if (!inLocation) {
-        while (left > 0) {
+      const emptyPack = () => {
+        let changed = false;
+        while (left > 0 && fullCopies(engine, null, cls, full) > 0) {
           const copy = toolCopies(engine.toolState, cls).findIndex((c) => c.remaining >= full);
           if (copy < 0) break;
           setToolRemaining(engine.toolState, cls, 0, { copy });
           left -= 1;
+          changed = true;
         }
-        engine.refreshPack?.();
-        return;
-      }
+        if (changed) engine.refreshPack?.();
+      };
+      // #1628: the jar it holds first; then the house's, then the pack's.
+      const packFirst = packId(id, cls);
+      if (packFirst) emptyPack();
       const all = rows().filter((r) => r.cls === cls && fullCopies(engine, r, cls, full) > 0);
       all.sort((a, b) => Number(b.id === id) - Number(a.id === id));
       for (const r of all) {
@@ -736,6 +747,7 @@ function makeWorld(engine) {
           dirty = dirty || 'ground';
         }
       }
+      if (!packFirst && left > 0) emptyPack();
     },
     drop(cls, n, x) {
       // craftDropItems in the pack (npc_crafty_bot.js 1137-1140): into the pack, the rest at the feet (toPack).
@@ -760,8 +772,9 @@ function makeWorld(engine) {
       grantMoodXp(engine.pc, k);
       engine.updateHud?.();
     },
+    // Auto refuel walks to a Fuel Cell lying in the house, never one in the pack (the Fuel verb takes those).
     fuelCell() {
-      return inLocation ? world.find('fuel_cell') : null;
+      return inLocation ? houseFind('fuel_cell') : null;
     },
     // #753 (ours): the queue's last job finished; one short line in the activity feed.
     queueDone() {
@@ -816,7 +829,7 @@ function makeWorld(engine) {
       if (dirty === 'sdb') {
         engine.save?.();
         if (view?.room === 'interior') engine.refreshHomeScene?.();
-      } else if (view?.room === where) engine.droppedItemsChanged?.();
+      } else if (view?.room === (houseAt || where)) engine.droppedItemsChanged?.();
       else engine.save?.();
       dirty = false;
     },
@@ -845,14 +858,15 @@ function takeShared(engine, row, cls, n) {
   return -1;
 }
 
-/** Item counts in the bot's source, to notice new arrivals (onContainerItemAdded). */
+/**
+ * Item counts in the bot's source, to notice new arrivals (onContainerItemAdded). #1628: the pack always,
+ * and the house it reads (where it stands, or carried, the house the player stands in).
+ */
 function sourceCounts(engine) {
   const out = {};
-  if (bot.where === 'pack') {
-    for (const [k, v] of Object.entries(engine.inv || {})) if (v > 0 && k !== BOT) out[k] = v;
-  } else {
-    for (const r of locationRows(engine, bot.where)) out[r.cls] = (out[r.cls] || 0) + r.count;
-  }
+  for (const [k, v] of Object.entries(engine.inv || {})) if (v > 0 && k !== BOT) out[k] = v;
+  const houseAt = bot.where !== 'pack' ? bot.where : currentRoom(engine) === 'interior' ? 'interior' : null;
+  if (houseAt) for (const r of locationRows(engine, houseAt)) out[r.cls] = (out[r.cls] || 0) + r.count;
   return out;
 }
 
@@ -1639,7 +1653,8 @@ function renderPanel(engine, force = false) {
   activeBox.hidden = true;
   // #753 (ours): where the bot looks, over the queue and a job's lines (their Missing counts read from there).
   const whereLine = q('[data-cb-where]');
-  const looks = craftybotSourceLine(bot.where);
+  // #1628: carried in the house, it reads the house too.
+  const looks = craftybotSourceLine(bot.where, currentRoom(engine) === 'interior');
   whereLine.textContent = looks.text;
   whereLine.title = looks.title;
   whereLine.hidden = Boolean(panelState.confirm) || !(panelState.view === 'jobs' || panelState.view === 'details');
@@ -2321,11 +2336,12 @@ function demoSetup(engine) {
     else {
       // Cherries and the machine on the ground to the right of the bot (the yard, then the floor).
       // QA 'stuck': the Cherries only, so an Apple job waits for the Fruit Changing Machine in the pack.
+      // QA 'packtool' (#1628): the same, with a Banana job that runs on the pack's machine.
       const state = ownGroundState(engine);
       state.streets[HOME_INTERIOR_TSID] = (state.streets[HOME_INTERIOR_TSID] || []).filter((r) => !['cherry', 'fruit_changing_machine'].includes(r.classTsid));
       const drop = (cls, n, x) => state.streets[HOME_INTERIOR_TSID].push({ id: `world-item-${state.nextId++}`, streetTsid: HOME_INTERIOR_TSID, classTsid: cls, count: n, x, y: groundYAt(engine, x, 'interior'), droppedAt: Date.now() });
       drop('cherry', 12, bot.x + 260);
-      if (kind !== 'stuck') drop('fruit_changing_machine', 1, bot.x + 420);
+      if (kind !== 'stuck' && kind !== 'packtool') drop('fruit_changing_machine', 1, bot.x + 420);
     }
     if (kind === 'fuel') bot.fuel = 6;
     // QA 'crush': a Beryl, a Grinder and a Test Tube in the pack, for a job that crushes a rock.
@@ -2334,6 +2350,7 @@ function demoSetup(engine) {
     }
     // QA 'stuck': an Apple job queued once the specs load (it waits for the machine).
     if (kind === 'stuck') demo.job = { cls: 'apple', total: 3 };
+    if (kind === 'packtool') demo.job = { cls: 'banana', total: 2 };
   }
   // QA &craftybotpanel=jobs | details:<class>: the panel opens there once the specs load.
   const open = String(engine.param('craftybotpanel') || '');

@@ -129,8 +129,9 @@ describe('call 2: what a stuck job waits for', () => {
     const house = botIn('interior');
     const world = { ...packWorld({ cherry: 9 }), inLocation: true };
     C.setJobTotal(house, world, 'apple', 3);
-    assert.equal(C.jobWaiting(house, 0, L, world), 'Waiting: needs a Fruit Changing Machine in your house');
-    assert.equal(C.craftybotView(house, L, world).jobs[0].status.txt, 'Waiting: needs a Fruit Changing Machine in your house');
+    // #1628 (call 198 B): set down it reads the house and the pack, and says so.
+    assert.equal(C.jobWaiting(house, 0, L, world), 'Waiting: needs a Fruit Changing Machine in your house or pack');
+    assert.equal(C.craftybotView(house, L, world).jobs[0].status.txt, 'Waiting: needs a Fruit Changing Machine in your house or pack');
     const pack = botIn('pack');
     const pw = packWorld({ cherry: 9 });
     C.setJobTotal(pack, pw, 'apple', 3);
