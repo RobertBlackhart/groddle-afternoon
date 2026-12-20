@@ -47,8 +47,15 @@ describe('narrow streets fill the window, as Glitch', () => {
         assert.ok(Math.abs((wide.canvasH * wide.scale) - wide.cssHeight) <= wide.scale + 1, `${width}: ${wide.canvasH} x ${wide.scale} against ${wide.cssHeight}`);
       }
       // The zoom never goes wider than the fill (Original may still be closer: Grimssea Hollow at 1920).
+      // STRETCH CAP (#1614, Austin's call 2026-12-20): the fill stops at an ordinary street's Original
+      // scale (a 1000 px layer at 1920 x 950: 1.76, not 1.92); past it the canvas is centred between margins.
       const w = stageFor({ width: 1920, height: 950, sceneWidth, sceneHeight: l.worldH, fillNarrow: true, zoom: 0 });
-      assert.ok(w.scale >= narrowFillScale(1920, sceneWidth) - 1e-9);
+      const ordinary = stageFor({ width: 1920, height: 950, sceneWidth: 6000, sceneHeight: l.worldH, zoom: 1 }).scale;
+      if (w.bordered) {
+        assert.ok(Math.abs(w.scale - ordinary) < 1e-9, `capped at Original: ${w.scale} vs ${ordinary}`);
+        assert.equal(w.viewW, Math.round(sceneWidth));
+        assert.ok(Math.abs(w.cssWidth - sceneWidth * w.scale) < 1e-6 && w.cssWidth < 1920);
+      } else assert.ok(w.scale >= narrowFillScale(1920, sceneWidth) - 1e-9);
       if (sceneWidth <= 1000) assert.equal(zoomMovesStage({ width: 1920, height: 950, sceneWidth, sceneHeight: l.worldH, fillNarrow: true }), false, 'a 1,000 px room looks the same at every zoom');
     });
   }
@@ -60,7 +67,10 @@ describe('narrow streets fill the window, as Glitch', () => {
     const b = stageFor({ width: 1920, height: 950, sceneWidth, sceneHeight: l.worldH, zoom: 0 });
     assert.deepEqual(a, b);
     const room = stageFor({ width: 1920, height: 950, sceneWidth: 1000, sceneHeight: 6000, zoom: 0 });
-    assert.ok(room.viewW > 1000 && room.viewH >= 408, 'without fillNarrow the 408 px floor still holds');
+    assert.ok(room.viewW >= 1000 && room.viewH >= 408, 'without fillNarrow the 408 px floor still holds');
+    // STRETCH CAP (#1614): the floor holds the scale under the fill, so the room sits between side margins.
+    assert.equal(room.bordered, true);
+    assert.equal(room.viewW, 1000);
   });
 
   it('keeps a filled street centred with no drawer reserve, and the grey frame is gone', () => {

@@ -251,6 +251,13 @@ export function phoneZoomSpan(args = {}) {
  *   (groundFitScale), as Glitch held its viewport to the location's height (TSMainView.as 1257) and
  *   never showed below its bottom; the floors still hold.
  *
+ * - STRETCH CAP (#1614, #1621, Austin's calls 2026-12-20): a scene narrower than the window's view
+ *   magnifies to fill it no closer than the Original zoom gives an ordinary street here (never
+ *   under 1:1, Glitch's max_zoom); past that the canvas stops at the scene's width, centred, with
+ *   side margins (`bordered`; game.js paints them in the scene's own edge colours). `fillWidth`
+ *   (a house's upper floor: its ground floor and yard, features/homes-feature.js) is the width it
+ *   fills toward instead of its own, so every floor of a house draws at one scale.
+ *
  * width/height: the CSS room for the canvas (the game area under the top bar).
  * pinnedHeight: `viewh` (QA): the old layout, a LOCATION_VIEW_W view scaled to
  * the page width with that location height (the canvas may then outgrow the
@@ -289,7 +296,7 @@ export function stageFor(args = {}) {
   }
   if (phone && !(pinned > 0) && W > 0 && H > W) return phoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, closeup, groundLine, topBand, minViewW, sceneDrop });
   if (phone && !(pinned > 0) && W > 0 && H > 0) return landscapePhoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, zoom, closeup, fitViewH, fillNarrow: args.fillNarrow });
-  return computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders: sceneBorders, fitViewH, groundFit, fillNarrow: args.fillNarrow });
+  return computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders: sceneBorders, fitViewH, groundFit, fillNarrow: args.fillNarrow, fillWidth: args.fillWidth, sideMargins: true });
 }
 
 /**
@@ -305,8 +312,19 @@ export function stageFor(args = {}) {
  * on a street you can pan, and Glitch's view never grew past the narrowest layer (TSMainView.as 514,
  * max_vp_w = Math.min(max_vp_w, layer.w)): the game asks for no borders now (game.js stageArgs), so
  * such a street magnifies just enough to fill the window; every other street keeps the zoom's scale.
+ *
+ * STRETCH CAP (#1614, Austin's call 2026-12-20, A): that fill stops at the scale the Original zoom
+ * gives an ordinary street in this window (stretchCap: never under 1:1), so a narrow street on a
+ * wide, short window no longer draws 1.9 times big and soft at every zoom (Punpun Snug, 990 px, at
+ * 1909 x 880). Past the cap the view is the scene's width and the canvas is centred between side
+ * margins (`bordered`, as #337's borders, coloured by game.js syncStageMargins). Glitch never drew
+ * above 1x and centred such streets (TSMainView.as 514, 1268-1270; FlashVarModel.as 138 max_zoom).
+ * HOUSE FLOORS (#1621, call 189, A): `fillWidth`, the house's widest floor (the ground floor with its
+ * back yard), is what a narrower upper floor fills toward, so it draws at the ground floor's scale
+ * (the zoom the player chose) with side margins instead of jumping closer. `sideMargins` false (a
+ * sideways phone) keeps the old uncapped fill.
  */
-function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders = false, fitViewH, fitMinShare = 0, groundFit, fillNarrow = false }) {
+function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders = false, fitViewH, fitMinShare = 0, groundFit, fillNarrow = false, fillWidth, sideMargins = false }) {
   if (pinned > 0 || !(W > 0) || !(H > 0)) {
     const viewW = LOCATION_VIEW_W;
     const viewH = locationViewHeightFor({ forced: pinned > 0 ? pinned : NaN, sceneHeight });
@@ -317,15 +335,24 @@ function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sce
   const sw = finite(sceneWidth) > 0 ? Math.max(LOCATION_VIEW_W, finite(sceneWidth)) : Infinity;
   const sh = finite(sceneHeight) > 0 ? Math.max(VIEW_FLOOR_H, finite(sceneHeight)) : Infinity;
   const border = Boolean(borders) && Number.isFinite(sw);
+  // HOUSE FLOORS (#1621): the width the scene fills toward: the house's widest floor, else its own.
+  const wider = sideMargins && finite(fillWidth) > finite(sceneWidth) && finite(sceneWidth) > 0;
+  const fillTo = wider ? finite(fillWidth) : finite(sceneWidth);
+  const fillSw = wider ? Math.max(LOCATION_VIEW_W, fillTo) : sw;
   // SCENE BOTTOM (G1157): close enough that the canvas ends at the scene's bottom line.
   const bottomScale = groundFit ? groundFitScale({ height: H, ...groundFit }) : 0;
-  const ruleScale = (capW, capH) => {
+  const baseScale = (capW, capH, fill) => {
     let s = W < LOCATION_VIEW_W || H < floorH
       ? Math.min(W / LOCATION_VIEW_W, H / floorH)
       : Math.max(1, W / capW, H / (capH + pack));
-    s = Math.max(s, border ? 0 : W / sw, H / (sh + pack), bottomScale);
+    s = Math.max(s, fill, H / (sh + pack), bottomScale);
     return Math.min(s, W / LOCATION_VIEW_W, H / floorH);
   };
+  // STRETCH CAP (#1614): no fill past what the Original zoom gives a street that needs none.
+  const cap = sideMargins ? stretchCap(baseScale(ORIGINAL_VIEW_W, ORIGINAL_VIEW_H, 0)) : Infinity;
+  const capFill = (s) => (s > cap * (1 + STRETCH_CAP_SLACK) + 1e-9 ? cap : s);
+  const widthFill = border ? 0 : capFill(W / fillSw);
+  const ruleScale = (capW, capH) => baseScale(capW, capH, widthFill);
   const z = Math.min(1, Math.max(0, finite(zoom, 0)));
   let scale = ruleScale(VIEW_MAX_W, VIEW_CEIL_H);
   if (z > 0) scale *= (ruleScale(ORIGINAL_VIEW_W, ORIGINAL_VIEW_H) / scale) ** z;
@@ -334,28 +361,34 @@ function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sce
   // fitMinShare (a sideways phone): the fit may zoom out to that share of the usual scale and no
   // further, so the player stays a size you can see (Austin 2026-11-22: cap it); a tall house's top
   // may then run off a short screen.
-  if (fit > 0) scale = Math.max(Math.min(scale, Math.max(H / (fit + pack), border ? 0 : W / sw)), scale * Math.min(1, Math.max(0, finite(fitMinShare, 0))));
+  if (fit > 0) scale = Math.max(Math.min(scale, Math.max(H / (fit + pack), widthFill)), scale * Math.min(1, Math.max(0, finite(fitMinShare, 0))));
   // NARROW STREETS (Austin 2026-12-03, "zoom in like Glitch"): a street whose narrowest layer is
-  // narrower than the view magnifies until it fills it, at every zoom level and past the floors.
-  const narrow = fillNarrow ? narrowFillScale(W, sceneWidth) : 0;
+  // narrower than the view magnifies until it fills it, at every zoom level and past the floors,
+  // up to the STRETCH CAP.
+  const narrowWant = fillNarrow ? narrowFillScale(W, fillTo) : 0;
+  const narrow = capFill(narrowWant);
   const filled = narrow > scale;
   if (filled) scale = narrow;
   const fullW = Math.round(W / scale);
-  const bordered = border && fullW > Math.round(sw);
-  const viewW = bordered ? Math.round(sw) : fullW;
+  // STRETCH CAP / HOUSE FLOORS: the view stops at the scene's own width (a street's narrowest layer,
+  // a room's floored width) when the cap or a wider floor held the fill back.
+  const edge = fillNarrow ? finite(sceneWidth) : sw;
+  const held = wider || narrowWant > narrow || (!border && W / fillSw > widthFill);
+  const bordered = (border || (sideMargins && held)) && Number.isFinite(edge) && fullW > Math.round(edge);
+  const viewW = bordered ? Math.round(edge) : fullW;
   const room = Math.floor(H / scale + 1e-6) - pack;
   // A scene a few px shorter than the floors leave shows its ground skirt (the camera frames it);
   // only a portrait window, where the width floor wins, is held (VIEW_HOLD_H). A filled narrow
   // street's view is the room the window leaves, under the floor if need be (the 2012 viewport kept no floor).
   const viewH = filled ? Math.max(1, Math.min(room, VIEW_HOLD_H)) : Math.max(VIEW_FLOOR_H, Math.min(room, VIEW_HOLD_H));
-  const held = viewH < room;
+  const heldH = viewH < room;
   return {
     scale,
     viewW,
     viewH,
     canvasH: viewH + pack,
     cssWidth: bordered ? viewW * scale : W,
-    cssHeight: held ? (viewH + pack) * scale : H,
+    cssHeight: heldH ? (viewH + pack) * scale : H,
     pinned: false,
     ...(bordered ? { bordered: true } : {}),
   };
@@ -378,6 +411,25 @@ export function narrowFillScale(width, sceneWidth) {
   const sw = finite(sceneWidth);
   return W > 0 && sw > 0 ? W / sw : 0;
 }
+
+/**
+ * STRETCH CAP (#1614, Austin's call 2026-12-20, A): the most a narrow scene magnifies to fill the
+ * window (CSS px per world px): the scale the Original zoom gives an ordinary street in this window
+ * (`originalScale`), and never under 1:1 (Glitch's max_zoom, FlashVarModel.as 138), so a window
+ * smaller than the scene (a sideways phone, a small laptop) still fills as Glitch's did.
+ */
+export function stretchCap(originalScale) {
+  return Math.max(1, finite(originalScale, 1));
+}
+
+/**
+ * STRETCH CAP: how far past the cap a fill may still go: the step from the Original view (1000 px
+ * wide) to the remake's narrowest view (LOCATION_VIEW_W, 960 px), about 4%. A scene 960 px wide or
+ * more (Semsan Simile's far layer, Punpun Snug's 990 px) never shows a hairline margin at each side
+ * where the window's width decides Original's scale; only a window whose height holds Original's
+ * scale down (a wide, short one) leaves it margins.
+ */
+export const STRETCH_CAP_SLACK = ORIGINAL_VIEW_W / LOCATION_VIEW_W - 1;
 
 /** G880: the band's colour over a scene with no dark colour of its own (the narrow street's border, style.css --c-grey-29). */
 export const SHORT_SCENE_BAND = '#2a2a2a';
@@ -451,6 +503,62 @@ export function stageEdgeColour(row, width, samples = 32) {
   }
   const hex = (v) => Math.round(v / best.n).toString(16).padStart(2, '0');
   return `#${hex(best.r)}${hex(best.g)}${hex(best.b)}`;
+}
+
+/** STRETCH CAP margins: how much of the edge's colour a side margin keeps (the rest is black), so it reads as a frame. */
+export const STAGE_MARGIN_KEEP = 0.5;
+/** STRETCH CAP margins: how many bands down the canvas's edge the margin's gradient takes a colour from. */
+export const STAGE_MARGIN_BANDS = 12;
+
+/** PURE: a #rrggbb colour with only `keep` (0 to 1) of its light, or null when unreadable. */
+export function shadeHex(hex, keep = STAGE_MARGIN_KEEP) {
+  const m = /^#([0-9a-f]{6})$/i.exec(String(hex || ''));
+  if (!m) return null;
+  const k = Math.min(1, Math.max(0, finite(keep, STAGE_MARGIN_KEEP)));
+  const n = parseInt(m[1], 16);
+  return `#${[16, 8, 0].map((sh) => Math.round(((n >> sh) & 255) * k).toString(16).padStart(2, '0')).join('')}`;
+}
+
+/**
+ * PURE (STRETCH CAP margins, #1614 and #1621, Austin's calls 2026-12-20; #580 called plain side
+ * borders black bars): the CSS background for the side margins beside a canvas that stops at a
+ * narrow scene's width (computerStage `bordered`). Each margin carries its own edge of the picture
+ * on outward, shaded (STAGE_MARGIN_KEEP), as a gradient down the window: a cave's walls stay a dark
+ * teal, a sky's blue fades to its ground. `left` and `right` are a canvas column each as WebGL reads
+ * it (RGBA, the bottom row first), `height` its length in px; `fallback` (a #rrggbb: the scene's own
+ * dark colour, stageBandColour) shows under them and alone before the canvas is read. `marginCss`
+ * (each margin's width in CSS px) darkens each margin a little more toward the window's side, so the
+ * picture reads as framed rather than cut off.
+ */
+export function stageMarginFill({ left, right, height, fallback = SHORT_SCENE_BAND, bands = STAGE_MARGIN_BANDS, keep = STAGE_MARGIN_KEEP, marginCss } = {}) {
+  const h = Math.floor(finite(height, 0));
+  const base = shadeHex(fallback, 1) || SHORT_SCENE_BAND;
+  const side = (col) => {
+    if (!col || !(h > 0) || col.length < h * 4) return null;
+    const n = Math.max(1, Math.min(h, Math.floor(finite(bands, STAGE_MARGIN_BANDS))));
+    const stops = [];
+    for (let i = 0; i < n; i += 1) {
+      // Band i from the top: rows counted from the bottom in a WebGL read.
+      const top = Math.floor((i * h) / n);
+      const end = Math.max(top + 1, Math.floor(((i + 1) * h) / n));
+      const from = h - end;
+      const chunk = col.subarray(from * 4, (h - top) * 4);
+      const colour = shadeHex(stageEdgeColour(chunk, end - top, 8), keep);
+      if (!colour) return null;
+      stops.push(`${colour} ${(((i + 0.5) / n) * 100).toFixed(1)}%`);
+    }
+    return n === 1 ? stops[0].split(' ')[0] : `linear-gradient(to bottom, ${stops.join(', ')})`;
+  };
+  const l = side(left);
+  const r = side(right);
+  const m = Math.round(finite(marginCss, 0));
+  const shade = m > 0 ? [
+    `linear-gradient(to right, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0)) left top / ${m}px 100% no-repeat`,
+    `linear-gradient(to left, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0)) right top / ${m}px 100% no-repeat`,
+  ] : [];
+  if (!l && !r) return shade.length ? [...shade, base].join(', ') : base;
+  const layer = (g, at) => (g.startsWith('#') ? `linear-gradient(${g}, ${g})` : g) + ` ${at} top / 50% 100% no-repeat`;
+  return [...shade, l && layer(l, 'left'), r && layer(r, 'right'), base].filter(Boolean).join(', ');
 }
 
 /** SKY FILL: how far (world px) the camera's top edge moves, up or down or by a zoom, before the band's colour is read again. */

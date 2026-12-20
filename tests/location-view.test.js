@@ -166,10 +166,14 @@ test('stageFor: the canvas fills the game area exactly, so the page never scroll
         const room = h - TOP_BAR;
         const s = stageFor({ width: w, height: room, ...scene });
         const label = `${w}x${h} ${JSON.stringify(scene)}`;
-        assert.equal(s.cssWidth, w, label);
+        // STRETCH CAP (#1614, Austin's call 2026-12-20): a narrow scene on a wide, short window fills no
+        // closer than Original; the canvas is then the scene's width, centred between side margins.
+        const cssW = s.bordered ? s.viewW * s.scale : w;
+        if (s.bordered) assert.ok(scene.sceneWidth <= 1200 && s.viewW === scene.sceneWidth && cssW < w, label);
+        assert.equal(s.cssWidth, cssW, label);
         assert.equal(s.cssHeight, room, label);
         // The world drawn is the CSS box at the scale (to a pixel either way).
-        assert.ok(Math.abs(s.viewW * s.scale - w) <= s.scale, label);
+        assert.ok(Math.abs(s.viewW * s.scale - cssW) <= s.scale, label);
         assert.ok(Math.abs(s.canvasH * s.scale - room) <= s.scale + 0.01, label);
         // Never under the smallest view every room was tuned for.
         assert.ok(s.viewW >= LOCATION_VIEW_W && s.viewH >= VIEW_FLOOR_H, label);

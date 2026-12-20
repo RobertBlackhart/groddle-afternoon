@@ -14509,6 +14509,10 @@ function visitorUpperFloor(shim, v, floorNo, opts = {}) {
   // #1621: every floor keeps the ground floor's deepest floor (the back yard's ground) in reach for the stage's
   // bottom fit (game.js computerGroundFit), so changing floors never changes the zoom. Glitch's house was one location.
   background.groundFitFloorY = BACK_YARD_GROUND_Y;
+  // #1621 (Austin's call 2026-12-20, A): the floor fills the window no closer than the ground floor with its
+  // back yard does (js/location-view.js computerStage fillWidth), so going upstairs keeps the zoom; a
+  // narrower floor gets side margins.
+  background.fillWidth = houseX0() + interiorWidth(v.decor);
   const width = interiorWidth(floorDecorNow);
   const furniture = renderOrder(floorDecorNow).map((item) => ({ ...item }));
   const stairs = visitorDoors(v, floorNo);
@@ -15276,6 +15280,8 @@ function houseFloorScene(engine, index) {
   // #1621: every floor keeps the ground floor's deepest floor (the back yard's ground) in reach for the stage's
   // bottom fit (game.js computerGroundFit), so changing floors never changes the zoom. Glitch's house was one location.
   background.groundFitFloorY = BACK_YARD_GROUND_Y;
+  // #1621 (Austin's call 2026-12-20, A): no closer than the ground floor with its back yard (fillWidth).
+  background.fillWidth = houseX0() + interiorWidth(houseDecor);
   const width = interiorWidth(decor);
   const arriveX = floorArrivalX;
   floorArrivalX = null;

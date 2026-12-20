@@ -941,7 +941,7 @@ import { renderResolution, resolutionCap, RESOLUTION_STEP, phoneZoomResolution }
 import { createCanvasCover, createStageResize, splitStageResize } from './js/stage-resize.js?v=70c3cb79';
 // g458: low energy and mood turn amber and red, and a click offers something from the pack.
 import { makingNeeds, vitalMenuEmpty, vitalMenuHeading, vitalSnacks } from './js/vitals.js?v=5efac5f3';
-import { DEFAULT_VP_H, LOCATION_VIEW_W, VIEW_CEIL_H, stageFor, sceneViewCap, sceneViewWidthCap, zoomMovesStage, phoneZoomSpan, phoneCameraAnchor, phoneFeetWorldHeight, phoneGroundWorldHeight, phoneSceneDrop, reachableFloorY, sceneBottomLine, sceneGroundLine, stageBandColour, stageEdgeColour, stageEdgeSampler, stageRoomBeside } from './js/location-view.js?v=6ffdfe97';
+import { DEFAULT_VP_H, LOCATION_VIEW_W, VIEW_CEIL_H, stageFor, sceneViewCap, sceneViewWidthCap, zoomMovesStage, phoneZoomSpan, phoneCameraAnchor, phoneFeetWorldHeight, phoneGroundWorldHeight, phoneSceneDrop, reachableFloorY, sceneBottomLine, sceneGroundLine, stageBandColour, stageEdgeColour, stageEdgeSampler, stageMarginFill, stageRoomBeside } from './js/location-view.js?v=6ffdfe97';
 import {
   levelInfoForXp,
   reconcilePlayerProgression,
@@ -2844,6 +2844,9 @@ function stageArgs() {
     // narrower than the window's view magnifies until that layer fills it, past the 408 px floor
     // (TSMainView.as 1269, min_loc_vp_scale); homes and quest rooms keep their own rule.
     fillNarrow: Boolean(bgLayer?.streetView),
+    // HOUSE FLOORS (#1621, Austin's call 2026-12-20): an upper floor fills toward its ground floor's width
+    // (features/homes-feature.js), so it keeps the ground floor's zoom with side margins.
+    fillWidth: bgLayer?.fillWidth,
     // NARROW STREETS (#580): a street narrower than the window's view magnifies just enough to fill
     // it (no `sceneBorders`), as Glitch's view never grew past the street's narrowest layer
     // (TSMainView.as 514); #337's plain borders at the sides read as black bars on a street you can pan.
@@ -3068,6 +3071,80 @@ function sampleStageSkyEdge() {
 }
 
 /**
+ * STRETCH CAP margins (#1614, #1621, Austin's calls 2026-12-20): beside a canvas that stops at a narrow
+ * scene's width (js/location-view.js computerStage `bordered`), #game-root's side margins carry the
+ * picture's own left and right edges on outward, shaded (stageMarginFill), instead of #337's plain grey,
+ * which #580 read as black bars; the canvas casts a soft shadow onto them, so they read as a frame.
+ * The canvas's edge columns are read back as SKY FILL reads its top row (after the render, only when
+ * stageEdgeSampler says something changed: a new scene, its art settling, a resize, the camera a band
+ * up or down); until then, and under WebGPU, the scene's own dark colour (stageBandColour).
+ */
+let stageMarginSampler = stageEdgeSampler();
+let stageMargins = false;
+let stageMarginScene = null;
+let stageMarginShown = '';
+/** Each side margin's width (CSS px) for the stage now. */
+let stageMarginCss = 0;
+
+function syncStageMargins(css) {
+  if (css === stageMarginShown) return;
+  stageMarginShown = css;
+  const root = document.getElementById('game-root');
+  if (!root) return;
+  if (css) root.style.setProperty('background', css);
+  else root.style.removeProperty('background');
+  const style = app?.canvas?.style;
+  if (style) {
+    if (css) style.setProperty('box-shadow', '0 0 28px rgba(0, 0, 0, 0.55)');
+    else style.removeProperty('box-shadow');
+  }
+  if (app?.canvas) app.canvas.dataset.stageMargins = css ? (css.includes('gradient') ? 'edges' : 'plain') : '';
+}
+
+/** STRETCH CAP margins: the margins for this stage (syncLocationViewHeight), the scene's own colour until read. */
+function arriveStageMargins(stage) {
+  stageMargins = Boolean(stage.bordered) && !stage.pinned;
+  if (!stageMargins) {
+    stageMarginScene = null;
+    syncStageMargins('');
+    return;
+  }
+  const resized = stageMarginScene === viewSceneLayer;
+  stageMarginScene = viewSceneLayer;
+  const margin = Math.round(Math.max(0, (document.getElementById('game-root')?.clientWidth - stage.cssWidth) / 2) || 0);
+  // The colours kept per camera band carry the margin's width: a new width reads afresh.
+  if (margin !== stageMarginCss) stageMarginSampler = stageEdgeSampler();
+  stageMarginCss = margin;
+  stageMarginSampler.arrive(viewSceneLayer, resized);
+  if (!resized || !stageMarginShown) syncStageMargins(stageMarginFill({ fallback: stageBandColour(sceneBandSky(viewSceneLayer)), marginCss: stageMarginCss }));
+}
+
+function sampleStageMargins() {
+  if (!stageMargins || pinchPreview || viewSceneLayer !== bgLayer || !world) return;
+  const now = performance.now();
+  const due = stageMarginSampler.next({ scene: bgLayer, camX: -world.x, camY: -world.y, scale: STAGE_SCALE, viewW: VIEW_W, now });
+  if (!due) return;
+  if (due.colour !== undefined) {
+    if (due.colour) syncStageMargins(due.colour);
+    return;
+  }
+  const gl = app?.renderer?.gl;
+  if (!gl || gl.isContextLost?.() || gl.getParameter(gl.FRAMEBUFFER_BINDING) !== null) return stageMarginSampler.record(null, now);
+  const w = gl.drawingBufferWidth;
+  const h = gl.drawingBufferHeight;
+  if (!(w > 4) || !(h > 0)) return stageMarginSampler.record(null, now);
+  // Two device px in from each side, clear of a half-pixel seam.
+  const inset = Math.min(Math.floor(w / 2) - 1, Math.round(2 * (app.renderer.resolution || 1)));
+  const left = new Uint8Array(h * 4);
+  const right = new Uint8Array(h * 4);
+  gl.readPixels(inset, 0, 1, h, gl.RGBA, gl.UNSIGNED_BYTE, left);
+  gl.readPixels(w - 1 - inset, 0, 1, h, gl.RGBA, gl.UNSIGNED_BYTE, right);
+  const css = stageMarginFill({ left, right, height: h, fallback: stageBandColour(sceneBandSky(bgLayer)), marginCss: stageMarginCss });
+  stageMarginSampler.record(css, now);
+  syncStageMargins(css);
+}
+
+/**
  * Size the canvas to the window, live; true when the view changed. The view
  * grows with the window at about 1:1 (VIEWHEIGHT = grow, now in both axes),
  * a scene smaller than it magnifies to fill, and the canvas always fills
@@ -3112,6 +3189,7 @@ function syncLocationViewHeight({ keepFraming = false } = {}) {
       stageCanvasSize = null;
     }
     pinStageCanvasSize();
+    arriveStageMargins(stage);
     // --stage-gap and a dock's margin move the canvas, maybe without resizing it: measure it again.
     invalidateLayoutRects();
     // #348: the band above a short street is not the page's blue. G880 (Austin 2026-11-16): dark on a
@@ -44923,6 +45001,8 @@ async function main() {
   // SKY FILL: after the render (UTILITY runs after LOW), the band over a short scene reads the canvas's
   // top edge, only on the frames stageEdgeSampler names (a new scene, a resize, the camera moved).
   app.ticker.add(() => run('sky fill', sampleStageSkyEdge), null, PIXI.UPDATE_PRIORITY?.UTILITY ?? -50);
+  // STRETCH CAP margins (#1614): the same, for the side margins beside a narrow scene's canvas.
+  app.ticker.add(() => run('stage margins', sampleStageMargins), null, PIXI.UPDATE_PRIORITY?.UTILITY ?? -50);
   // #898: the hover label follows the chip after the render, from the same frame's camera (no lag).
   app.ticker.add(() => run('world tip', syncWorldTip), null, PIXI.UPDATE_PRIORITY?.UTILITY ?? -50);
 
