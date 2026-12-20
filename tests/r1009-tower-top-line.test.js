@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { TOWER_FLAT_TOPS, TOWER_PART_CHOICES, TOWER_STYLES, composeTower, towerBounds, towerRoofLines } from '../public/js/home-tower.js?v=811f4de9';
-import { visitorTowerView } from '../public/js/features/home-tower-feature.js?v=3550b743';
+import { visitorTowerView } from '../public/js/features/home-tower-feature.js?v=1acc686e';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=ebe6f50b';
 import { Display, fakePixi } from './fake-scene.js';
 

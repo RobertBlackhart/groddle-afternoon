@@ -20,9 +20,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=ad2d1f99';
-import { createQuestState } from '../public/js/quests.js?v=f7f70aa3';
-import { acceptOffer, markOffered, questStatus, tickQuestTimers } from '../public/js/quest-offers.js?v=745208de';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=a23a350e';
+import { createQuestState } from '../public/js/quests.js?v=cd07a03d';
+import { acceptOffer, markOffered, questStatus, tickQuestTimers } from '../public/js/quest-offers.js?v=1384814e';
 import {
   ALREADY_DOING_TIP,
   NO_STARTING_QUESTS_TIP,
@@ -31,7 +31,7 @@ import {
   showWaitingOffer,
   startBlockedReason,
   tryAgainBlockedTip,
-} from '../public/js/features/quest-offers-feature.js?v=6d7c2026';
+} from '../public/js/features/quest-offers-feature.js?v=f962147b';
 import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=4cdb86d0';
 import { PARTY_SPACES, PARTY_TEXT } from '../public/js/party-spaces.js?v=53d849e2';
 

@@ -6,7 +6,7 @@
 import { describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=43061c48';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=b0cda51a';
 import { ROOK_TEXT, rookBadgeHint } from '../public/js/rook-attack.js?v=7cc71548';
 
 const TSID = 'LIF12PMQ5121D68';

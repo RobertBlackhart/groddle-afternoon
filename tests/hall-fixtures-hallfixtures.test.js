@@ -48,7 +48,7 @@ import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { createHomeDecorState, furnitureSize, interiorWidth, pieceArt } from '../public/js/home-decor.js?v=b8540764';
 import { setHallDemo } from '../public/js/hall-demo.js?v=d182697a';
 import { setHallExtras } from '../public/js/hall-extras.js?v=d063fae8';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=19fed638';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=f848a1de';
 import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=a6e244a8';
 import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=72bcbfe0';
 

@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { learnFasterOpen, learnFasterSummary } from '../public/js/shrines.js?v=e4442ed8';
+import { learnFasterOpen, learnFasterSummary } from '../public/js/shrines.js?v=7c4f2727';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const GSJS = join(PUBLIC, '../../glitch-GameServerJS');

@@ -90,7 +90,7 @@ import {
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=cfed8a12';
 import { openReportView } from '../note-view.js?v=8664c2e1';
-import { readNoteWords } from './street-furniture-feature.js?v=51165223';
+import { readNoteWords } from './street-furniture-feature.js?v=7d55546b';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=2e92b059';
 
 export const AUCTIONS_FEATURE_ID = 'auctions';

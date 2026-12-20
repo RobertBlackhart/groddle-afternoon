@@ -37,7 +37,7 @@
 
 /** The camera quests, in the order their files chain them. */
 import { withOursQuests } from '../../public/js/vine-radio.js?v=73986513';
-import { withReplayQuest } from '../../public/js/newxp-replay.js?v=2f135dad';
+import { withReplayQuest } from '../../public/js/newxp-replay.js?v=2eadcbe6';
 import { withRefrigeratorQuest } from '../../public/js/refrigerator.js?v=ded2cfc6';
 import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=a19b0212';
 import { withMakeItYoursQuest } from '../../public/js/make-it-yours-quest.js?v=1f8151d1';

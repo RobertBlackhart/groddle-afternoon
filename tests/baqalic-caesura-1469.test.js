@@ -14,18 +14,18 @@ import {
   getQuestCatalog,
   loadContentCatalogsFromDir,
   resetContentCatalogs,
-} from '../public/js/content-catalogs.js?v=ad2d1f99';
+} from '../public/js/content-catalogs.js?v=a23a350e';
 import { SAVANNA_HUBS } from '../public/js/juju-bandits.js?v=c350ebba';
-import { createQuestState } from '../public/js/quests.js?v=f7f70aa3';
-import { nextQuestOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=745208de';
-import { questContext, questRegionForStreet } from '../public/js/features/quest-offers-feature.js?v=6d7c2026';
+import { createQuestState } from '../public/js/quests.js?v=cd07a03d';
+import { nextQuestOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=1384814e';
+import { questContext, questRegionForStreet } from '../public/js/features/quest-offers-feature.js?v=f962147b';
 import {
   cardQuestGates,
   cardQuestLine,
   cardQuestLock,
   lockedQuestCards,
   questGatedCards,
-} from '../public/js/upgrade-badge-locks.js?v=b5d29deb';
+} from '../public/js/upgrade-badge-locks.js?v=f336ce1a';
 import { isOfferedInRemake, isOfferedOnline } from '../public/js/imagination-remake.js?v=99997003';
 
 const pub = join(import.meta.dirname, '..', 'public');

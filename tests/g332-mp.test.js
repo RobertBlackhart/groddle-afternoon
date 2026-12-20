@@ -30,7 +30,7 @@ import {
   unwrapPack,
   wrapBox,
 } from '../public/js/gifts.js?v=7787f87b';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=de68577f';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=63f23f6f';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

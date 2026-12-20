@@ -10,7 +10,7 @@
  *   questRewardSummary(rewards, { multiplier }) award-screen lines without applying anything
  */
 
-import { getQuestCatalog } from './content-catalogs.js?v=ad2d1f99';
+import { getQuestCatalog } from './content-catalogs.js?v=a23a350e';
 import { questRewardModifier } from './imagination-effects.js?v=0731ad34';
 import { gainMetabolic } from './metabolics.js?v=48f784bf';
 import { giantDisplayName } from './giant-names.js?v=0e295891';
