@@ -19,7 +19,7 @@
 
 export const SAVE_SOON_MS = 1000;
 export const SAVE_MIN_GAP_MS = 2000;
-export const SAVE_SAFETY_MS = 10000;
+export const SAVE_SAFETY_MS = 30000;
 
 /**
  * @param {{ save: () => unknown, now?: () => number, timers?: { setTimeout: Function, clearTimeout: Function },

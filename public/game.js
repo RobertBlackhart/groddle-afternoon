@@ -21578,7 +21578,11 @@ function savePlayerState() {
     // serializePlayerSave wrote, which normalized it a second time: tests/hud-beat-save-811.test.js).
     const serialized = stringifyCreatedSave(save);
     // savedAt changes each capture; compare gameplay payloads before writing.
-    const comparable = serialized.replace(/"savedAt":\d+/, '"savedAt":0');
+    // playedSeconds ticks every 5 s while AFK (and rolls into time_played:<day> each minute),
+    // so exclude bare playedSeconds drift from the dirty check to prevent AFK save churn.
+    const comparable = serialized
+      .replace(/"savedAt":\d+/, '"savedAt":0')
+      .replace(/"playedSeconds":\d+(?:\.\d+)?/, '"playedSeconds":0');
     if (comparable !== lastSerializedPlayerState) {
       saveStore.set(PLAYER_STATE_STORAGE_KEY, serialized);
       lastSerializedPlayerState = comparable;
@@ -21626,19 +21630,23 @@ function savePlayerLocation(override = {}) {
   const y = override.y ?? player?.y;
   if (!tsid || !Number.isFinite(x) || !Number.isFinite(y)) return false;
   try {
-    saveStore.set(
-      LOCATION_STORAGE_KEY,
-      JSON.stringify({
-        tsid,
-        x: Math.round(x),
-        y: Math.round(y),
-        ...(override.back?.tsid ? { back: override.back } : {}),
-        // #906: the home state goes with the spot (js/save-claim.js leftHomeSince), so a reload after
-        // walking out of the house comes back on the street even when the player state never saved.
-        ...(homeState.owned ? { inHome: homeState.inHome === true } : {}),
-        savedAt: Date.now(),
-      })
-    );
+    const serialized = JSON.stringify({
+      tsid,
+      x: Math.round(x),
+      y: Math.round(y),
+      ...(override.back?.tsid ? { back: override.back } : {}),
+      // #906: the home state goes with the spot (js/save-claim.js leftHomeSince), so a reload after
+      // walking out of the house comes back on the street even when the player state never saved.
+      ...(homeState.owned ? { inHome: homeState.inHome === true } : {}),
+      savedAt: Date.now(),
+    });
+    // savedAt changes on every call; skip writing when the stored spot is already identical so
+    // periodic/leave/flush hooks do not dirty saveStore with a timestamp-only write.
+    const existing = saveStore.get(LOCATION_STORAGE_KEY);
+    if (existing && existing.replace(/"savedAt":\d+/, '"savedAt":0') === serialized.replace(/"savedAt":\d+/, '"savedAt":0')) {
+      return true;
+    }
+    saveStore.set(LOCATION_STORAGE_KEY, serialized);
     return true;
   } catch {
     return false;
@@ -42386,6 +42394,8 @@ async function main() {
   // Persist position while exploring (throttled) + on leave
   let lastLocSaveAt = 0;
   let lastLocSaveX = player?.x ?? 0;
+  let lastLocSaveY = player?.y ?? 0;
+  let lastLocSaveStreet = currentStreetTsid || '';
   const saveResumableLocation = () => {
     // #767: not halfway into a street (the new street's id with the old street's spot).
     if (streetArriving) return false;
@@ -42399,12 +42409,19 @@ async function main() {
   const maybeAutosaveLocation = (force = false) => {
     if (!player || !currentStreetTsid || !state.started) return;
     const now = Date.now();
-    const moved = Math.abs(player.x - lastLocSaveX) > 24;
-    if (!force && !moved && now - lastLocSaveAt < 8000) return;
-    if (!force && now - lastLocSaveAt < 2500) return;
+    const streetChanged = currentStreetTsid !== lastLocSaveStreet;
+    const moved = streetChanged
+      || Math.abs(player.x - lastLocSaveX) > 24
+      || Math.abs(player.y - lastLocSaveY) > 24;
+    // Standing AFK on the same street never rewrites location once it has been saved.
+    if (!force && lastLocSaveAt > 0 && !moved) return;
+    // Throttle routine same-street walking autosaves to 8 s (street switches & leave save immediately).
+    if (!force && !streetChanged && now - lastLocSaveAt < 8000) return;
     if (saveResumableLocation()) {
       lastLocSaveAt = now;
       lastLocSaveX = player.x;
+      lastLocSaveY = player.y;
+      lastLocSaveStreet = currentStreetTsid;
     }
   };
   // #811: leaving saves everything at once, and the online store writes it now (keepalive). Its own

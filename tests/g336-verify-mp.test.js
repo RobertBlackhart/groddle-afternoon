@@ -164,7 +164,7 @@ describe('the site: no account until the email is proven (groddle-afternoon-site
     assert.match(create, /\(new Characters\(\$this->minn->db\)\)->taken\(\$name\)/, 'names are still unique');
     assert.match(create, /strlen\(\$password\) < self::MIN_PASSWORD/, 'the password rules as now');
     assert.match(create, /\$this->emailTaken\(\$email\)/, 'an email with a character is refused as before');
-    assert.match(create, /\$signups->hold\(\$email, \$accounts->passwordHash\(\$password\), \$name, \$request->remoteAddress, \$now\)/);
+    assert.match(create, /\$signups->hold\(\$email, \$accounts->passwordHash\(\$password\), \$name, \$clientIp, \$now\)/);
     assert.match(create, /Response::json\(\['pending' => true, 'email' => \$email, 'name' => \$name, 'nameHeld' => \$held\], 202\)/);
     assert.doesNotMatch(create.replace(/return \$this->makeNow\(\$email, \$password, \$name\);/, ''), /registerQuietly\(|signInRemembered\(/, 'no account and no session from the sign-up itself');
   });

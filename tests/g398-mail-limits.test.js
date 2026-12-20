@@ -99,7 +99,7 @@ describe('the site: email limits and Turnstile (groddle-afternoon-site)', { skip
   it('a reset is checked, limited, recorded for player and stranger alike, and answered the same', () => {
     const acct = src('PlayerAccount.php');
     const reset = acct.slice(acct.indexOf('public function reset('), acct.indexOf('public function confirmReset('));
-    const order = ['$this->turnstileRefusal($request, $body)', '$limits->purge($now)', 'MailLimits::resetDecision($limits->resetCounts($email, $request->remoteAddress, $now))', "$limits->overHourCap($now, 'password reset')", '->lostPassword($email, $link, $words)', "$limits->record('reset', $email, $request->remoteAddress, $sent === true, $now)"];
+    const order = ['$this->turnstileRefusal($request, $body)', '$limits->purge($now)', 'MailLimits::resetDecision($limits->resetCounts($email, $clientIp, $now))', "$limits->overHourCap($now, 'password reset')", '->lostPassword($email, $link, $words)', "$limits->record('reset', $email, $clientIp, $sent === true, $now)"];
     let at = -1;
     for (const step of order) {
       const next = reset.indexOf(step);
@@ -116,7 +116,7 @@ describe('the site: email limits and Turnstile (groddle-afternoon-site)', { skip
     const create = acct.slice(acct.indexOf('public function create('), acct.indexOf('public function verify('));
     assert.ok(create.indexOf('return $this->makeNow(') < create.indexOf('$this->turnstileRefusal('), 'local QA addresses skip Turnstile (other lanes\' throwaways keep working)');
     assert.ok(create.indexOf("$limits->overHourCap($now, 'sign-up')") < create.indexOf('$this->mailLink('));
-    assert.match(create, /\$limits->record\('signup', \$email, \$request->remoteAddress, true, \$now\);/);
+    assert.match(create, /\$limits->record\('signup', \$email, \$clientIp, true, \$now\);/);
     const resend = acct.slice(acct.indexOf('public function resend('), acct.indexOf('private function makeNow('));
     const byEmail = resend.slice(resend.indexOf("$email = trim((string) ($body['email']"));
     assert.ok(byEmail.indexOf('$this->turnstileRefusal($request, $body)') > 0 && byEmail.indexOf('$this->turnstileRefusal(') < byEmail.indexOf('$signups->byEmail($email)'), 'checked before anything is looked up');
@@ -170,8 +170,8 @@ describe('the site: email limits and Turnstile (groddle-afternoon-site)', { skip
     });
     assert.deepEqual(out.email, [true, 64]);
     assert.deepEqual(out.decision, { fresh: 'send', sameBrowser: 'wait', otherBrowserMinute: 'quiet', dayFour: 'send', dayFive: 'quiet', addressNine: 'send', addressTen: 'quiet' });
-    assert.deepEqual(out.cap, [300, 50, 1200, 300, 300, 300]);
-    assert.deepEqual(out.limits, { gap: 60, day: 5, addressHour: 10, hourCap: 300, keep: 172800, option: 'groddle_mail_hour_cap' });
+    assert.deepEqual(out.cap, [2500, 50, 1200, 2500, 2500, 2500]);
+    assert.deepEqual(out.limits, { gap: 60, day: 5, addressHour: 10, hourCap: 2500, keep: 172800, option: 'groddle_mail_hour_cap' });
     assert.deepEqual(out.words, { busy: 'We\'re sending a lot of emails right now. Try again in a few minutes.', wait: 'We just sent a link. Wait a minute, then ask again.', failed: 'We couldn\'t check that you\'re a person. Try again.' });
     const t = out.turnstile;
     assert.deepEqual([t.off.result, t.off.requests, t.offKey, t.onKey], [true, 0, '', '1x00000000000000000000AA'], 'off unless both keys are set');
