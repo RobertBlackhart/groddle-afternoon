@@ -62,14 +62,14 @@ import {
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=a777707f';
+} from './js/animals.js?v=34bf2f63';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
   performAnimalKinship,
   highestAnimalKinshipRank,
 } from './js/animal-kinship.js?v=a52ae3b9';
-import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=e6827dc6';
+import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=f0b34185';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {
   ensureWoodTreeState,
@@ -87,12 +87,12 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=1ab93f2e';
+} from './js/animal-husbandry.js?v=d000f37d';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=00eec4db';
 import { levelInfoForXp } from './js/progression.js?v=05ff0260';
-import { getGameDayKey } from './js/game-day.js?v=81cf01a3';
+import { getGameDayKey } from './js/game-day.js?v=81c922ff';
 import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=d2caba15';
 import { hasPouch } from './js/elemental-pouch.js?v=0cf896df';
 import { ITEM_CATALOG, countItem } from './js/inventory.js?v=2f6c65d7';
@@ -540,7 +540,8 @@ export function getVerbsFor(target, ctx) {
       enabled: capture.enabled,
       reason: capture.reason,
     });
-    for (const verb of namingVerbs(classId, s, hk)) add(verb.id, verb.label, verb);
+    // animal_naming.js canName 11: owners name and rename anywhere they own, as set free and the rename handler.
+    for (const verb of namingVerbs(classId, s, { ...hk, ownYard: hk.ownsPlace })) add(verb.id, verb.label, verb);
     add('talk_to', 'talk to', {
       sort: 90,
       tooltip: 'I have something to tell you!',
@@ -610,9 +611,11 @@ export function getVerbsFor(target, ctx) {
         emptyMsg: INCUBATION.noEggLine,
       });
     }
-    for (const verb of namingVerbs(classId, s, hk)) add(verb.id, verb.label, verb);
-    // G284: set free in a place you own (npc_chicken.js 359-414); features/animal-husbandry-feature.js runs it.
-    const free = setFreeVerbState(classId, s, hk);
+    // animal_naming.js canName 11: owners name and rename anywhere they own, as set free and the rename handler.
+    for (const verb of namingVerbs(classId, s, { ...hk, ownYard: hk.ownsPlace })) add(verb.id, verb.label, verb);
+    // G284: set free in a place you own (npc_chicken.js 359-414, container.owner == pc); features/animal-husbandry-feature.js
+    // runs it. Chat 12-19: ownsPlace (house and its back yard, both yards, the Tower), not the home street alone.
+    const free = setFreeVerbState(classId, s, { ...hk, ownYard: hk.ownsPlace });
     if (free) add('set_free', SET_FREE.verb, free);
     add('talk_to', 'talk to', { sort: 53, tooltip: 'I have something to tell you!' });
   }
@@ -663,9 +666,11 @@ export function getVerbsFor(target, ctx) {
         reason: sing.reason,
       });
     }
-    for (const verb of namingVerbs(classId, s, husbandryCtx(ctx))) add(verb.id, verb.label, verb);
-    // G284: set free in a place you own (npc_butterfly.js 320-370); features/animal-husbandry-feature.js runs it.
-    const free = setFreeVerbState(classId, s, husbandryCtx(ctx));
+    const nhk = husbandryCtx(ctx);
+    for (const verb of namingVerbs(classId, s, { ...nhk, ownYard: nhk.ownsPlace })) add(verb.id, verb.label, verb);
+    // G284: set free in a place you own (npc_butterfly.js 320-370, container.owner == pc, as the chicken's above).
+    const bhk = husbandryCtx(ctx);
+    const free = setFreeVerbState(classId, s, { ...bhk, ownYard: bhk.ownsPlace });
     if (free) add('set_free', SET_FREE.verb, free);
     add('talk_to', 'talk to', { sort: 40, tooltip: 'I have something to tell you!' });
   }
