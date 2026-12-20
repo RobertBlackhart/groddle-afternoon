@@ -46,7 +46,7 @@ import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=2a084615'
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=bf96d2f1';
 import { noteArrivedWords } from '../copy-tags.js?v=65211884';
-import { getGameDayKey } from '../game-day.js?v=81cf01a3';
+import { getGameDayKey } from '../game-day.js?v=81c922ff';
 import { runStreetTransition } from '../screen-fx.js?v=f0e2f879';
 import { STREET_VISITS_SLOT, loadingCardDetails, recordStreetEntry, streetLoadingVisit } from '../exploration.js?v=34ea268e';
 import {
@@ -135,8 +135,8 @@ import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteVie
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=d30ebd90';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=cfed8a12';
 import { textureFromUrl } from '../textures.js?v=25650351';
-import { butlerApi } from './butler-feature.js?v=f04758da';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=3b0f4f5a';
+import { butlerApi } from './butler-feature.js?v=08953320';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=d172d921';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=8b7984f5';

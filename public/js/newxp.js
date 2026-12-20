@@ -44,7 +44,7 @@
  */
 
 import { WALK_MAX, flatJump } from './avatar-step.js?v=ebe6f50b';
-import { EZ_FOOD } from './practice-streets.js?v=557238c1';
+import { EZ_FOOD } from './practice-streets.js?v=35465121';
 
 export const NEWXP_SAVE_VERSION = 1;
 

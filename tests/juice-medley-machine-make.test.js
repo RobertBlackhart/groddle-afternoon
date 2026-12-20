@@ -18,10 +18,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b8949d73';
-import { createQuestState } from '../public/js/quests.js?v=9deefc1d';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=a9eb3017';
-import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=6e36daf2';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9dba5326';
+import { createQuestState } from '../public/js/quests.js?v=77f22aa0';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=94f45f40';
+import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=02a7a642';
 import { stationForRecipe } from '../public/js/make-tools.js?v=86877c3e';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

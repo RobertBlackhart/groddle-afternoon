@@ -62,14 +62,14 @@ import {
   HELL_GORE_WARNING,
   POOPED_ENERGY_PERCENT,
   SUPER_POOPED_CONSUMED_MULTIPLIER,
-} from '../hell.js?v=280262b6';
-import { getGameDayKey } from '../game-day.js?v=81cf01a3';
+} from '../hell.js?v=72a86784';
+import { getGameDayKey } from '../game-day.js?v=81c922ff';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { countItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=25650351';
 import { standOnFeet } from '../sprite-feet.js?v=c1071faf';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=c16aa044';
-import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=f8f4aec6';
+import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=276c0b20';
 import { sharedStreet } from '../shared-street.js?v=52b196ba';
 
 const GRAPE_SCALE = 0.8;

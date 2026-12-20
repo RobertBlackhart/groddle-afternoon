@@ -39,7 +39,7 @@ import { fileURLToPath } from 'node:url';
 import { displayListAt, readSwf } from './swf.mjs';
 import { exportShapes } from './shapes.mjs';
 import { flattenPart, flattenSprite, mul, roundMatrix, shapeIds } from './rig.mjs';
-import { BUTLER_OPTIONS } from '../../public/js/butler.js?v=2ed787f6';
+import { BUTLER_OPTIONS } from '../../public/js/butler.js?v=486956c4';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');

@@ -65,10 +65,10 @@
 
 import { itemCount } from './item-names.js?v=76538c9e';
 import { pluralize } from './words.js?v=274023af';
-import { getGameDayKey } from './game-day.js?v=81cf01a3';
-import { normalizeButlerHi } from './hi-signs.js?v=8a33a776';
+import { getGameDayKey } from './game-day.js?v=81c922ff';
+import { normalizeButlerHi } from './hi-signs.js?v=8dd99d46';
 import { filterText } from './word-filter.js?v=9a7a7ebb';
-import { buddyBirthdayHint, urBirthdayAge } from './ur-birthday.js?v=303f2efd';
+import { buddyBirthdayHint, urBirthdayAge } from './ur-birthday.js?v=abaffa9a';
 
 /** classProps and onCreate numbers. */
 export const BUTLER = Object.freeze({

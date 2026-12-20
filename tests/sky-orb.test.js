@@ -51,7 +51,7 @@ import {
   skyOrbFeature,
   skyOrbRun,
   sunAtmosphereForHub,
-} from '../public/js/features/sky-orb-feature.js?v=990ec3e8';
+} from '../public/js/features/sky-orb-feature.js?v=7bc3ad1a';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

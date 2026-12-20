@@ -7,7 +7,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { SOIL_TOOLS } from '../public/js/practice-streets.js?v=557238c1';
+import { SOIL_TOOLS } from '../public/js/practice-streets.js?v=35465121';
 
 class FakeSource { constructor() { this.destroyed = false; } emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }
 class FakeTexture { constructor(o = {}) { this.source = o.source || new FakeSource(); this.label = o.label || ''; this.destroyed = false; } }
@@ -28,7 +28,7 @@ globalThis.PIXI ??= PIXI;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: () => ({ getContext: () => ({}) }) };
 
-const { DIRT_PILE_EARTH, STREET_KEY, TAKEN_KEY, leftOf, room } = await import('../public/js/quest-rooms/soil-appreciation.js?v=59be8422');
+const { DIRT_PILE_EARTH, STREET_KEY, TAKEN_KEY, leftOf, room } = await import('../public/js/quest-rooms/soil-appreciation.js?v=439f2a28');
 
 /** The room's ctx, with a pack that holds `room` more items in all (Infinity: any number). */
 function makeCtx(memory, { room: space = Infinity } = {}) {

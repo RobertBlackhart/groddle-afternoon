@@ -8,7 +8,7 @@
 
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=905d03d4';
 import { itemName as nameOfItem } from '../item-names.js?v=76538c9e';
-import { inPracticeBox, practiceScreen } from '../practice-streets.js?v=557238c1';
+import { inPracticeBox, practiceScreen } from '../practice-streets.js?v=35465121';
 import { standOnFeet } from '../sprite-feet.js?v=c1071faf';
 
 const FLAMINGO_ART = 'assets/sprites/newxp/';

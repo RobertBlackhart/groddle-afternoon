@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b8949d73';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9dba5326';
 import { ITEM_CATALOG, ensureItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { ROOM_ITEMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { keepsakeReason } from '../public/js/keepsakes.js?v=16ee72d3';

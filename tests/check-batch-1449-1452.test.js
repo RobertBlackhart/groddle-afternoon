@@ -23,8 +23,8 @@ import {
   normalizeYardActs,
   normalizeYardView,
   visitorAnimalState,
-} from '../public/js/yard-verbs-mp.js?v=cfea7ee9';
-import { getGameDayKey } from '../public/js/game-day.js?v=81cf01a3';
+} from '../public/js/yard-verbs-mp.js?v=d511d881';
+import { getGameDayKey } from '../public/js/game-day.js?v=81c922ff';
 import { PARCEL } from '../public/js/mail-courier.js?v=1bf73bb0';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import {
@@ -34,9 +34,9 @@ import {
   giveCubimalVerb,
   questVerbsFeature,
 } from '../public/js/features/quest-verbs-feature.js?v=405ba8fd';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b8949d73';
-import { createQuestState } from '../public/js/quests.js?v=9deefc1d';
-import { acceptOffer } from '../public/js/quest-offers.js?v=a9eb3017';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=9dba5326';
+import { createQuestState } from '../public/js/quests.js?v=77f22aa0';
+import { acceptOffer } from '../public/js/quest-offers.js?v=94f45f40';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -245,7 +245,7 @@ describe('#1449: visitor butter_up (Chicken) and server-backed sing_to (Butterfl
     };
 
     try {
-      const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=163beef6');
+      const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=e34fa2d6');
       yardVerbsMpFeature.onStreetClear();
       yardVerbsMpFeature.onTick(16, 1000, engine);
       assert.equal(await waitFor(() => registered.length === 3), true, 'visited home animals drew');
@@ -395,7 +395,7 @@ describe('#1452: Mail Dispatcher pickup frog, cubimalFor aliases, and Encycloped
     globalThis.document = { baseURI: 'http://groddle.test/', createElement: () => ({ getContext() {} }) };
 
     try {
-      const { mailCourierFeature } = await import('../public/js/features/mail-courier-feature.js?v=f1e156b6');
+      const { mailCourierFeature } = await import('../public/js/features/mail-courier-feature.js?v=db87430d');
       questVerbsFeature.restore({});
       mailCourierFeature.restore({});
 

@@ -65,12 +65,12 @@ import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '.
 import { redrawFrame } from '../avatar-pack.js?v=c6c364de';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
 import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBooted } from '../admin-console-mp.js?v=3d00e239';
-import { savedThrough, saveStore } from '../save-store.js?v=a4851e66';
+import { savedThrough, saveStore } from '../save-store.js?v=32f85720';
 import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=2b1db9f5';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob } from '../group-hall-social.js?v=4e35ce99';
+import { hallRoomJob } from '../group-hall-social.js?v=8361e4c3';
 import { appendLinkedText } from '../chat-links.js?v=bb3e768f';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';

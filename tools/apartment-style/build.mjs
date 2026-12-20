@@ -21,7 +21,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { APT_PIECE_DIR, APT_ROOM, aptPieceCrops, aptStrips } from '../../public/js/apartment-style.js?v=28acb462';
+import { APT_PIECE_DIR, APT_ROOM, aptPieceCrops, aptStrips } from '../../public/js/apartment-style.js?v=c35531e7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PLAN = join(root, 'tools/apartment-style/plan.json');

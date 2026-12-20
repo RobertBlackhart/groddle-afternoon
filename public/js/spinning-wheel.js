@@ -8,7 +8,7 @@
 
 import { itemName } from './item-names.js?v=76538c9e';
 import { addItem, ensureItem, removeItem } from './inventory.js?v=2f6c65d7';
-import { musicblockItemMeta } from './musicblocks.js?v=e6827dc6';
+import { musicblockItemMeta } from './musicblocks.js?v=f0b34185';
 
 export const GAMESHOW_TICKET_ID = 'gameshow_ticket';
 export const SPINNING_WHEEL_APPEAR_MS = 1_200;

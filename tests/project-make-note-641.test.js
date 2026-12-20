@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { itemMakeNote, skillRankLabel } from '../public/js/street-job-asks.js?v=f960cf80';
-import { listRecipesProducing, loadRecipeCatalogFromFile } from '../public/js/making.js?v=6e36daf2';
+import { listRecipesProducing, loadRecipeCatalogFromFile } from '../public/js/making.js?v=02a7a642';
 import { TOWER_JOBS } from '../public/js/home-tower.js?v=811f4de9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

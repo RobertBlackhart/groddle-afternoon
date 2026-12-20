@@ -9,8 +9,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b8949d73';
-import { createSkillState, grantSkillWithPrereqs } from '../public/js/skills.js?v=f87e9795';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9dba5326';
+import { createSkillState, grantSkillWithPrereqs } from '../public/js/skills.js?v=9bea77dd';
 import { STARTER_MINING_SKILLS } from '../public/js/mining.js?v=312c5dea';
 
 const here = dirname(fileURLToPath(import.meta.url));

@@ -19,7 +19,7 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from '
 import { homedir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BUTLER_LOOKS } from '../../public/js/butler.js?v=2ed787f6';
+import { BUTLER_LOOKS } from '../../public/js/butler.js?v=486956c4';
 import { BUTLER_OPTIONS } from './butler.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));

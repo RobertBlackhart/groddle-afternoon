@@ -39,7 +39,7 @@
 import { isRebuiltRoomTsid, rebuiltRoomEcology } from '../rebuilt-rooms.js?v=b4dafbff';
 import { isLouiseVillaTsid, louiseVillaEcology } from '../louise-pasture-villa.js?v=1d123f74';
 import { aptTreeEcology, isAptTreeTsid } from '../apt-tree.js?v=0f176329';
-import { isPracticeStreetTsid, practiceExitSign, practiceStreetEcology } from '../practice-streets.js?v=557238c1';
+import { isPracticeStreetTsid, practiceExitSign, practiceStreetEcology } from '../practice-streets.js?v=35465121';
 import { textureFromUrl } from '../textures.js?v=25650351';
 import {
   ICICLE_CHIME,

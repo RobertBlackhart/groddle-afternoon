@@ -33,7 +33,7 @@
  */
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
-import { getGameDayKey } from '../game-day.js?v=81cf01a3';
+import { getGameDayKey } from '../game-day.js?v=81c922ff';
 import { loadDecoManifest } from '../street-render.js?v=2515add1';
 import {
   DOOR_KEYS,

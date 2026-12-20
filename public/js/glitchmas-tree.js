@@ -23,7 +23,7 @@
  * about one fifth.
  */
 
-import { GAME_HOUR_MS } from './game-day.js?v=81cf01a3';
+import { GAME_HOUR_MS } from './game-day.js?v=81c922ff';
 import { seasonYearKey } from './seasons.js?v=1ed39023';
 
 export const TREE_SEASON = 'glitchmas';

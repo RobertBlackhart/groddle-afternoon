@@ -37,12 +37,12 @@
 
 /** The camera quests, in the order their files chain them. */
 import { withOursQuests } from '../../public/js/vine-radio.js?v=73986513';
-import { withReplayQuest } from '../../public/js/newxp-replay.js?v=eb72a5cc';
+import { withReplayQuest } from '../../public/js/newxp-replay.js?v=c230bbed';
 import { withRefrigeratorQuest } from '../../public/js/refrigerator.js?v=ded2cfc6';
-import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=169caa4f';
+import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=54c2a0f6';
 import { withMakeItYoursQuest } from '../../public/js/make-it-yours-quest.js?v=1f8151d1';
 import { withHallTourQuest } from '../../public/js/hall-tour-quest.js?v=fadfafae';
-import { withFindingYourWayQuest } from '../../public/js/finding-your-way-quest.js?v=c5acbbd0';
+import { withFindingYourWayQuest } from '../../public/js/finding-your-way-quest.js?v=b2643686';
 
 export const CAMERA_LINE = Object.freeze(['say_cheese', 'questswhere_the_heart_isjs', 'snappy_explorer', 'animal_qrazy', 'omg_bacon', 'wierd_n_wild', 'dead_head']);
 

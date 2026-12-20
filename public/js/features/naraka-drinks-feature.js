@@ -22,7 +22,7 @@
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=905d03d4';
 import { itemName } from '../item-names.js?v=76538c9e';
 import { addItem, ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
-import { narakaStreet } from '../hell.js?v=280262b6';
+import { narakaStreet } from '../hell.js?v=72a86784';
 import {
   narakaDrinkInReach,
   narakaDrinkPoint,

@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { CLIMB_LAB_TSID, onRope } from '../public/js/climb-lab.js?v=d9d56d59';
 import { startClimbLab } from '../public/js/climb-lab-boot.js?v=e7d37f0e';
 import { climbLabStreet } from '../public/js/climb-lab-street.js?v=c93e2226';
-import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=d2b6b584';
+import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=7de8b855';
 import { fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

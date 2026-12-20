@@ -89,7 +89,7 @@ import { PICTURE_TEXT } from '../report-pictures.js?v=3edf8b53';
 import { canvasTransparent } from '../render-probe.js?v=b8bc631d';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
 import { imageFailureLine } from '../textures.js?v=25650351';
-import { mapVisit } from '../map-visit.js?v=3f1b804f';
+import { mapVisit } from '../map-visit.js?v=6bef8d89';
 import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=64753264';
 
 export const BUG_REPORT_FEATURE_ID = 'bug-report';

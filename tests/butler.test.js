@@ -70,18 +70,18 @@ import {
   takeVisitorDelivery,
   teachButler,
   visitorsReport,
-} from '../public/js/butler.js?v=2ed787f6';
+} from '../public/js/butler.js?v=486956c4';
 import { canOptIn, stoneVog, STONE_TEXT } from '../public/js/street-furniture.js?v=4f508ca6';
 import { NEIGHBOURS, neighbourById, normalizeNeighbourState, visitorLetter } from '../public/js/neighbours.js?v=13f35acd';
-import { butlerApi, butlerFeature } from '../public/js/features/butler-feature.js?v=f04758da';
+import { butlerApi, butlerFeature } from '../public/js/features/butler-feature.js?v=08953320';
 // The URL clubhouse.js imports, so these share its Butler.
-import { butlerApi as clubButler, butlerFeature as clubButlerFeature } from '../public/js/features/butler-feature.js?v=f04758da';
-import { PART_1 as JOIN_CLUB, REMINISCE as JOIN_CLUB_REMINISCE, room as clubRoom } from '../public/js/quest-rooms/clubhouse.js?v=5a1fdf32';
+import { butlerApi as clubButler, butlerFeature as clubButlerFeature } from '../public/js/features/butler-feature.js?v=08953320';
+import { PART_1 as JOIN_CLUB, REMINISCE as JOIN_CLUB_REMINISCE, room as clubRoom } from '../public/js/quest-rooms/clubhouse.js?v=8fd7bd2f';
 import { BUTLER_FEET, ButlerPainter, clipRange, drawList } from '../public/js/butler-rig.js?v=3cbb4339';
 import { OFFER_OVERRIDES } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b8949d73';
-import { npcQuestOffers, pendingQuestOffers } from '../public/js/quest-offers.js?v=a9eb3017';
-import { createQuestState } from '../public/js/quests.js?v=9deefc1d';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9dba5326';
+import { npcQuestOffers, pendingQuestOffers } from '../public/js/quest-offers.js?v=94f45f40';
+import { createQuestState } from '../public/js/quests.js?v=77f22aa0';
 import { LONG_READ_MAX_MS, READ_MAX_MS, bubbleMs, longReadMs } from '../public/js/read-time.js?v=3151fb1a';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

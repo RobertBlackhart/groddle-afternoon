@@ -56,7 +56,7 @@ import * as textureUrls from '../textures.js?v=25650351';
 import { setCommunityMap } from '../community-map.js?v=b19fffb9';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=f7426e2d';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
-import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=3f1b804f';
+import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=6bef8d89';
 import { voteButton, voteOffer } from '../map-vote.js?v=c6bc19a8';
 
 export const DRAFT_REFUSED = 'That draft is not available.';

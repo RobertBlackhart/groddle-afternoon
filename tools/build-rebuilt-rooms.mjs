@@ -132,7 +132,7 @@ import {
   ezCookinStreet,
   soilIndexEntry,
   soilStreet,
-} from '../public/js/practice-streets.js?v=557238c1';
+} from '../public/js/practice-streets.js?v=35465121';
 import {
   QUARTERS,
   QUARTER_PARENT_SIGN_ID,

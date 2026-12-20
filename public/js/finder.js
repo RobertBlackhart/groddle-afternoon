@@ -5,7 +5,7 @@
  * per-region counts, and Item Info card "Where to find it" summary. No DOM, no Pixi.
  */
 
-import { getGameDayKey } from './game-day.js?v=81cf01a3';
+import { getGameDayKey } from './game-day.js?v=81c922ff';
 import { closedNow, routeDistances, streetGraph } from './street-graph.js?v=ff2ae4b9';
 import { offMapStreet, unlistedStreet } from './map-graph.js?v=a3552f04';
 

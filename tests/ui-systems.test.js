@@ -20,7 +20,7 @@ import {
   isToolItem,
   getItemUseInfo,
 } from '../public/js/inventory.js?v=2f6c65d7';
-import { starterToolsInventory, ensureMakingItems } from '../public/js/making.js?v=6e36daf2';
+import { starterToolsInventory, ensureMakingItems } from '../public/js/making.js?v=02a7a642';
 import {
   createQuestState,
   assignQuest,
@@ -28,8 +28,8 @@ import {
   getQuestProgress,
   listQuestTracker,
   QUEST_CATALOG,
-} from '../public/js/quests.js?v=9deefc1d';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b8949d73';
+} from '../public/js/quests.js?v=77f22aa0';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9dba5326';
 
 const __dirnameUi = dirname(fileURLToPath(import.meta.url));
 before(async () => {
