@@ -466,12 +466,13 @@ describe('Part D (#1423 / I517): 4th Roomy Ceiling-Ladder Bog Style (loft - Open
     assert.equal(spec.pods[0].floorY, 496);
     assert.equal(spec.pods[1].floorY, 496);
 
-    // Continuous wide floor 124..1316 at y = 496.
+    // Continuous wide floor at y = 496, across both pods: call 182 (Austin 2026-12-20) stops its ends where the
+    // left frame's opening ends (298) and at the right-hand ladder (1240), not at the inner walls (124..1316).
     const floors = bogApartmentFloorLines('loft');
     const mainFloor = floors.find((f) => f.id === 'home-floor');
     assert.ok(mainFloor);
-    assert.equal(mainFloor.x1, 124);
-    assert.equal(mainFloor.x2, 1316);
+    assert.equal(mainFloor.x1, 298);
+    assert.equal(mainFloor.x2, 1240);
     assert.equal(mainFloor.y1, 496);
     assert.equal(mainFloor.y2, 496);
 

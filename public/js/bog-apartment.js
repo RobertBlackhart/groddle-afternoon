@@ -18,6 +18,7 @@
  */
 
 import {
+  APARTMENT,
   APARTMENT_ROOM_TEXT,
   APARTMENT_TSID,
 } from './apartment.js?v=35d79a6a';
@@ -153,8 +154,12 @@ const SHARED_BOTTOM_STALAGMITES = Object.freeze([
   Object.freeze({ sprite: 'stalagmite_1', x: 1320, y: 966, w: 44, h: 46 }),
 ]);
 
-/** Full coordinate & architectural specs for all 3 Bog Apartment layouts (screen px = world px). */
-const STYLES = Object.freeze({
+/**
+ * Full coordinate & architectural specs for all 5 Bog Apartment layouts (screen px = world px), as drawn.
+ * Call 182: bogStyleSpec serves them with each floor's open ends stopped where the pod frame's opening
+ * ends (bogFloorsInView); the floors and walls here run to the pods' inner walls.
+ */
+const SOURCE_STYLES = Object.freeze({
   /**
    * Style 1 ('twin', Floor 1 default): Twin-Pod Bottletree (Int_sm_small_02.jpg)
    * - Left small submarine pod (x 140..590, y 95..450, floorY 394) with floor-hole ladder at x = 340
@@ -861,8 +866,13 @@ const STYLES = Object.freeze({
 
 /** Look up the full geometry & visual spec for a Bog Apartment style ('twin' | 'stacked' | 'grand' | 'loft' | 'den'). PURE. */
 export function bogStyleSpec(style = 'twin') {
-  return STYLES[style] || STYLES.twin;
+  const id = Object.prototype.hasOwnProperty.call(SOURCE_STYLES, style) ? style : 'twin';
+  if (!servedStyles.has(id)) servedStyles.set(id, bogFloorsInView(SOURCE_STYLES[id]));
+  return servedStyles.get(id);
 }
+
+/** bogStyleSpec's layouts, worked out once each. */
+const servedStyles = new Map();
 
 /**
  * #1609: the lower half of each pod frame's art, measured once from its alpha (room_frame4a@1.5x.webp,
@@ -1074,6 +1084,82 @@ export function bogFrameSeals(spec, boxes = BOG_AVATAR_BOXES) {
   return seals;
 }
 
+/**
+ * Call 182 (#1609, Austin 2026-12-20: "stop the floor at the opening"): the x span an avatar standing on a
+ * level floor at `floorY` in `pod` can take with all of it inside the frame's opening, {lo, hi} (lo > hi:
+ * nowhere). Every BOG_AVATAR_BOXES row above the floor line counts; at and below it the floor and the
+ * frame's rim are drawn anyway. PURE.
+ */
+export function bogPodViewSpan(pod, floorY, boxes = BOG_AVATAR_BOXES) {
+  let lo = -Infinity;
+  let hi = Infinity;
+  for (const b of boxes) {
+    for (let y = floorY - b.top; y <= floorY - Math.max(1, -b.bottom); y += 1) {
+      const room = bogPodFrameRow(pod, y)?.opening;
+      if (!room) return { lo: Infinity, hi: -Infinity };
+      lo = Math.max(lo, room[0] + b.left);
+      hi = Math.min(hi, room[1] - b.right);
+    }
+  }
+  return { lo, hi };
+}
+
+/** The pod whose frame holds point (x, y), or null. PURE. */
+function podHolding(spec, x, y) {
+  return spec.pods.find((p) => x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h) || null;
+}
+
+/**
+ * Call 182: `spec` with each level pod floor's open ends (an end no other floor joins: the stump steps and
+ * thresholds between pods stay) stopped where an avatar there is still wholly inside its pod frame's
+ * opening (bogPodViewSpan), so walking to the end of a room never hides the legs behind the frame. The
+ * wall at each such end moves in with it. A ladder standing on the floor past that point keeps the floor
+ * running to the ladder's middle, so it can still be climbed onto and stepped off. `walkEnds` lists the
+ * ends that moved ({ floorId, podId, side, from, x }) for the furniture bounds (bogAllPodBounds). PURE.
+ */
+export function bogFloorsInView(spec) {
+  const joined = (f, x, y) => spec.floors.some((g) => g !== f && [[g.x1, g.y1], [g.x2, g.y2]].some(([gx, gy]) => Math.abs(gx - x) <= 1 && Math.abs(gy - y) <= 1));
+  const walkEnds = [];
+  const floors = spec.floors.map((f) => {
+    if (f.y1 !== f.y2) return f;
+    let { x1, x2 } = f;
+    const ladders = spec.ladders.filter((l) => l.x > f.x1 && l.x < f.x2 && f.y1 >= l.yTop - 4 && f.y1 <= l.yBot);
+    for (const side of ['left', 'right']) {
+      const x = side === 'left' ? f.x1 : f.x2;
+      const pod = joined(f, x, f.y1) ? null : podHolding(spec, x, f.y1);
+      if (!pod) continue;
+      const span = bogPodViewSpan(pod, f.y1);
+      if (side === 'left') {
+        const to = Math.min(Math.ceil(span.lo), ...ladders.map((l) => l.x));
+        if (to > x1) {
+          x1 = to;
+          walkEnds.push(Object.freeze({ floorId: f.id, podId: pod.id, side, from: f.x1, x: to }));
+        }
+      } else {
+        const to = Math.max(Math.floor(span.hi), ...ladders.map((l) => l.x));
+        if (to < x2) {
+          x2 = to;
+          walkEnds.push(Object.freeze({ floorId: f.id, podId: pod.id, side, from: f.x2, x: to }));
+        }
+      }
+    }
+    return x1 === f.x1 && x2 === f.x2 ? f : Object.freeze({ ...f, x1, x2 });
+  });
+  // Each wall that stood just past a moved end (within 4 px, across its floor) moves in by as much.
+  const walls = spec.walls.map((w) => {
+    const end = walkEnds.find((e) => {
+      const f = spec.floors.find((g) => g.id === e.floorId);
+      return Math.abs(w.x - e.from) <= 4 && f.y1 >= w.y && f.y1 <= w.y + w.h;
+    });
+    return end ? Object.freeze({ ...w, x: w.x + end.x - end.from }) : w;
+  });
+  return Object.freeze({ ...spec, floors: Object.freeze(floors), walls: Object.freeze(walls), walkEnds: Object.freeze(walkEnds) });
+}
+
+/** Call 190: the sky behind a greenhouse ceiling's glass in the pods, as #rrggbb (bogApartmentBackground). */
+const hexColour = (n) => `#${Number(n).toString(16).padStart(6, '0')}`;
+export const BOG_GLASS_SKY = Object.freeze({ top: hexColour(APARTMENT.sky.top), bottom: hexColour(APARTMENT.sky.bottom) });
+
 const layoutPreviews = new Map();
 
 /**
@@ -1121,6 +1207,16 @@ export function bogAllPodBounds(style = 'twin') {
   return spec.pods.map((pod) => {
     const left = Math.round(pod.inner.x - spec.x0) + padX;
     const right = Math.round(pod.inner.x + pod.inner.w - spec.x0) - padX;
+    // Call 182: where this pod's floor now stops short of its inner wall (bogFloorsInView), a piece's middle
+    // (where it stands) stays on the floor: standLeft / standRight, room x, null where the floor runs on.
+    // A piece may still reach past it toward the wall, as before (left / right bound its edges).
+    const ends = (spec.walkEnds || []).filter((e) => e.podId === pod.id);
+    const endAt = (side) => {
+      const e = ends.find((end) => end.side === side);
+      return e ? Math.round(e.x - spec.x0) : null;
+    };
+    const standLeft = endAt('left');
+    const standRight = endAt('right');
     const roomCeilingY = Math.round(pod.inner.y - spec.y0);
     const roomFloorY = Math.round(pod.floorY - spec.y0);
     const hasDoor = !D.ceilingExit && D.x >= pod.x && D.x <= pod.x + pod.w && D.y >= pod.y && D.y <= pod.y + pod.h;
@@ -1146,6 +1242,8 @@ export function bogAllPodBounds(style = 'twin') {
       left,
       right,
       width: right - left,
+      standLeft,
+      standRight,
       floorY: roomFloorY,
       ceilingY: roomCeilingY,
       roomFloorY,
@@ -1368,10 +1466,10 @@ export const BOG_APARTMENT = Object.freeze({
   walkLeft: CELLAR_LEFT,
   walkRight: CELLAR_RIGHT,
   // Defaults from Style 1 ('twin')
-  x0: STYLES.twin.x0,
-  y0: STYLES.twin.y0,
-  floorY: STYLES.twin.floorY,
-  arriveX: STYLES.twin.arriveX,
+  x0: SOURCE_STYLES.twin.x0,
+  y0: SOURCE_STYLES.twin.y0,
+  floorY: SOURCE_STYLES.twin.floorY,
+  arriveX: SOURCE_STYLES.twin.arriveX,
   cellar: Object.freeze({
     topY: 470,
     floorY: CELLAR_FLOOR_Y,
@@ -1386,7 +1484,10 @@ export const BOG_APARTMENT = Object.freeze({
     plants: SHARED_CELLAR_PLANTS,
     stalagmites: SHARED_BOTTOM_STALAGMITES,
   }),
-  styles: STYLES,
+  // As bogStyleSpec serves them (call 182: floors stopping at the frames' openings).
+  get styles() {
+    return Object.fromEntries(BOG_APARTMENT_STYLES.map((id) => [id, bogStyleSpec(id)]));
+  },
 });
 
 /** Warm amber ceiling lantern light emitted inside the Bottletree pods when switched on. */
@@ -1457,7 +1558,7 @@ export const BOG_DECO_SPRITES = Object.freeze([
     ...BOG_APARTMENT.cellar.plants.map((p) => p.sprite),
     ...BOG_APARTMENT.cellar.stalagmites.map((s) => s.sprite),
     ...BOG_APARTMENT_STYLES.flatMap((id) => {
-      const s = STYLES[id];
+      const s = SOURCE_STYLES[id];
       return [
         ...s.pods.flatMap((p) => [p.bg, p.frame, ...p.decor.map((d) => d.sprite)]),
         s.door.sprite,
@@ -2510,6 +2611,12 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
     polys: bogApartmentInsidePolys(resolved),
   };
   // No sky of its own underground; #1619: a greenhouse ceiling's glass still follows the clock's look.
+  // Call 190 (Austin 2026-12-20: "follow the clock, like the house"): the sky the glass shows, Froughtful
+  // Villa's own (the Tower apartments' balcony sky, js/apartment.js APARTMENT.sky). game.js applySkyClock
+  // works its look out from the clock for a scene with no sky of its own but this, as it does the house's
+  // yard sky, and hands it to setSkyLook: night through the glass at night. The scene stays indoors (no
+  // world tint share, stars or meteors of the street's).
+  root.glassSkyGradient = BOG_GLASS_SKY;
   let skyLook = null;
   root.setSkyLook = (look) => {
     skyLook = look || null;

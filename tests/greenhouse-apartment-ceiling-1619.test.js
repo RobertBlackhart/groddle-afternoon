@@ -11,6 +11,7 @@
  * Run: node --test tests/greenhouse-apartment-ceiling-1619.test.js
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { after, describe, it } from 'node:test';
 
 import { Display, FakeEl, chain, fakePixi } from './fake-scene.js';
@@ -47,9 +48,10 @@ globalThis.document = {
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6b7f2f96');
 const { setBogApartment, apartmentDecorSeed } = await import('../public/js/apartment.js?v=35d79a6a');
 const { APT_LOOK, apartmentRoom } = await import('../public/js/apartment-style.js?v=c35531e7');
-const { bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=6384d70a');
+const { BOG_GLASS_SKY, bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=6384d70a');
 const { BOG_APARTMENT_LAYOUTS, createHomeDecorState, normalizeHomeDecorState, setBogPodTexture, setHomeTexture } = await import('../public/js/home-decor.js?v=4516eab3');
-const { isGreenhouseCeiling, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=3459556c');
+const { greenhouseSkyPalette, isGreenhouseCeiling, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=3459556c');
+const { skyLook } = await import('../public/js/sky-clock.js');
 
 after(() => {
   setBogApartment(false);
@@ -147,6 +149,39 @@ describe('#1619 the Test Greenhouse Ceiling in an apartment shows its glass and 
     assert.equal(built.background.skyLookNow(), night, 'the sky look is kept for a redraw');
     built.background.redraw();
     assert.ok(collect(built.background).some((n) => n.label === 'bog-greenhouse-sky-left'), 'redrawn with the room');
+  });
+
+  it('call 190: underground the glass follows the clock as the house\'s does: night sky and stars at night', () => {
+    const st = normalizeHomeDecorState({ place: 'apartment', starterKit: true, bogLayout: 'twin' });
+    setHomeTexture(st, 'ceiling', GH, LAB);
+    const { built } = bogVisit(st);
+    const root = built.background;
+    // The sky the glass shows (Froughtful Villa's, the Tower apartments' balcony sky), for game.js to light by the clock.
+    assert.deepEqual(root.glassSkyGradient, BOG_GLASS_SKY);
+    assert.match(root.glassSkyGradient.top, /^#[0-9a-f]{6}$/);
+    const at = (hour) => skyLook(root.glassSkyGradient.top, root.glassSkyGradient.bottom, hour);
+    // The house's day and night (sky-clock.js SKY_KEYS): day at noon, night at 8:31 PM (the report) and 11 PM.
+    assert.equal(greenhouseSkyPalette(at(12)).phase, 'day');
+    assert.equal(greenhouseSkyPalette(at(20 + 31 / 60)).phase, 'night');
+    assert.equal(greenhouseSkyPalette(at(19.5)).phase, 'dusk');
+    assert.equal(greenhouseSkyPalette(at(23)).phase, 'night');
+    assert.equal(greenhouseSkyPalette(at(2)).phase, 'night');
+    // setSkyLook repaints the pod's glass: night colours and stars.
+    const sky = collect(root).find((n) => n.label === 'bog-greenhouse-sky-left');
+    const fills = [];
+    const shape = () => ({ fill: (o) => { fills.push(o.color); return sky; } });
+    Object.assign(sky, { clear: () => { fills.length = 0; return sky; }, rect: shape, ellipse: shape, circle: shape, poly: shape });
+    const night = at(23);
+    root.setSkyLook(night);
+    assert.ok(fills.includes(night.stops[0]), 'the night sky\'s top colour');
+    assert.ok(fills.includes(0xf4f8ff), 'stars');
+    root.setSkyLook(at(12));
+    assert.ok(fills.includes(0x6cbbe8) && !fills.includes(0xf4f8ff), 'by day: blue, no stars');
+    // game.js applySkyClock hands the clock's look for that sky to a scene with none of its own (patch bog-game.js).
+    const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
+    const fn = game.slice(game.indexOf('function applySkyClock('), game.indexOf('function weatherRequest('));
+    assert.match(fn, /view\.glassSkyGradient/, 'applySkyClock reads the glass sky');
+    assert.match(fn, /skyLook\(glass\.top, glass\.bottom, minute \/ 60\)/, 'and lights it by the clock');
   });
 
   it('no greenhouse ceiling, no sky; &greenhouseglass=0 keeps the plain rafters', () => {

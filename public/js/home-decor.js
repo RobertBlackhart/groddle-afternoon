@@ -1214,8 +1214,10 @@ function normalizeBogHideLightPods(raw) {
  * Shared by `snapPlacement` and `fitBogApartmentFurniture` so placements stay 100% idempotent. PURE.
  */
 function bogClearObstaclesX(pod, rawX, half, top, bottom, { clearLadder = false } = {}) {
-  const minX = pod.left + half;
-  const maxX = pod.right - half;
+  // Call 182: where a pod's floor stops short of its wall (bog-apartment.js standLeft / standRight), a piece's
+  // middle stays on the floor; its edges may still reach past toward the wall.
+  const minX = Math.max(pod.left + half, pod.standLeft ?? -Infinity);
+  const maxX = Math.min(pod.right - half, pod.standRight ?? Infinity);
   if (minX > maxX) return Math.round((pod.left + pod.right) / 2);
   const x = Math.round(Math.max(minX, Math.min(maxX, finite(rawX, (pod.left + pod.right) / 2))));
   const pad = 4;
@@ -1243,8 +1245,8 @@ function bogClearObstaclesX(pod, rawX, half, top, bottom, { clearLadder = false 
     let best = null;
     let bestDist = Infinity;
     for (const [fl, fr] of free) {
-      const lo = Math.ceil(fl + half);
-      const hi = Math.floor(fr - half);
+      const lo = Math.max(Math.ceil(fl + half), Math.ceil(minX));
+      const hi = Math.min(Math.floor(fr - half), Math.floor(maxX));
       if (lo > hi) continue;
       const cand = Math.max(lo, Math.min(hi, x));
       const d = Math.abs(cand - x);

@@ -4661,7 +4661,11 @@ function applySkyClock(light = daylightState(dametimeDisplayNow())) {
   const place = homePlaceAt(currentStreet?.homePlace, { houseX: view.houseX, outsideX: view.outsideX, roofY: view.room?.roofY, x: player?.x, y: player?.y });
   if (skyClock.view === view && skyClock.minute === minute && skyClock.on === on && skyClock.place === place) return skyClock.share;
   const look = on ? skyLook(currentStreet.gradient.top, currentStreet.gradient.bottom, minute / 60) : null;
-  view.setSkyLook(look);
+  // Call 190 (#1619, Austin 2026-12-20): a scene with no sky of its own whose greenhouse glass still shows one
+  // (a Bog apartment underground: js/bog-apartment.js glassSkyGradient) gets the clock's look for the glass
+  // alone, as the house's yard sky gives its greenhouse ceiling; the scene's own light, stars and meteors stay as they were.
+  const glass = !look && nightTintOn() && view.glassSkyGradient;
+  view.setSkyLook(look || (glass ? skyLook(glass.top, glass.bottom, minute / 60) : null));
   // Meteors (js/meteor-shower.js) show in this look's sky, never from the house's room.
   Object.assign(skyClock, { view, minute, on, place, share: look && place !== 'room' ? look.worldTint : 1, look: place === 'room' ? null : look });
   if (app?.canvas) app.canvas.dataset.sky = look && !look.day ? look.key : 'own';
