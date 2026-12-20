@@ -19,10 +19,10 @@ import {
   CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, HOPPER_ART, HOPPER_WORLD_X, POOL_RULE,
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
-} from '../hall-extras.js?v=8d03d656';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=4bf51459';
+} from '../hall-extras.js?v=d063fae8';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=8181e084';
 import { hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=765b1bd4';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=de712002';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=2f6c65d7';
@@ -32,10 +32,10 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=c1071faf';
 import { worldToScreen } from '../street-model.js?v=ddb8ecaf';
 import { nearestSurfaceY } from '../walk-surface.js?v=bbb3b64d';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
-import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=628f1a80';
+import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=c62645a0';
 import { BANNER_CREST } from '../group-hall-furniture.js?v=b729949d';
 import { setChatAvatarHook } from '../ui/social-drawer.js?v=7a0a0e4d';
-import { markStreetEntity } from '../street-render.js?v=2515add1';
+import { markStreetEntity } from '../street-render.js?v=e3dab8cf';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
 

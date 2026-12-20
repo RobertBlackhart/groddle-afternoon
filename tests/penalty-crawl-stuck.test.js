@@ -18,8 +18,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=2db2ce0d';
-import { BARS_X, BARS_WALL, FLOOR, PART_3, PATCH_X, SPAWN, W, cellBarriers, room } from '../public/js/quest-rooms/penalty.js?v=e901a545';
+import * as kit from '../public/js/quest-rooms/kit.js?v=62f6cf70';
+import { BARS_X, BARS_WALL, FLOOR, PART_3, PATCH_X, SPAWN, W, cellBarriers, room } from '../public/js/quest-rooms/penalty.js?v=afa07de2';
 
 describe('1. the bars stop you', () => {
   it('a wall just inside the bars, floor to roof, that the engine reads (pc_perm -1)', () => {

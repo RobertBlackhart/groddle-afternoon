@@ -10,7 +10,7 @@
  * #screen-transition data: st-visit, st-home-to, st-status, st-split.
  * Canvas: data-load-card-demo (running|done), data-load-card-step.
  */
-import { STREET_VISITS_SLOT } from './exploration.js?v=34ea268e';
+import { STREET_VISITS_SLOT } from './exploration.js?v=7dd8c1ab';
 
 export function runLoadingCardDemo({ engine, travel, params }) {
   const stops = String(params.get('loadcarddemo') || '').split(',').map((s) => s.trim()).filter(Boolean);

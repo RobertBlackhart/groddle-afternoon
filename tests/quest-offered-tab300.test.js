@@ -20,10 +20,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=9dba5326';
-import { createQuestState } from '../public/js/quests.js?v=77f22aa0';
-import { listDeclinedOffers, markOffered, offerCanWait, putOffOffer, waitingOffers } from '../public/js/quest-offers.js?v=94f45f40';
-import { questCountToast, questOffersFeature, showWaitingOffer } from '../public/js/features/quest-offers-feature.js?v=ee0a521e';
+import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=ced935d5';
+import { createQuestState } from '../public/js/quests.js?v=b26751e7';
+import { listDeclinedOffers, markOffered, offerCanWait, putOffOffer, waitingOffers } from '../public/js/quest-offers.js?v=75dabd25';
+import { questCountToast, questOffersFeature, showWaitingOffer } from '../public/js/features/quest-offers-feature.js?v=ff36b5cd';
 import { questCardTab } from '../public/js/ui/quest-sheet.js?v=aa186e82';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');

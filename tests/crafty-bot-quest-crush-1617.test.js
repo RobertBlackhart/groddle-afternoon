@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as C from '../public/js/craftybot.js?v=74344a3f';
-import { CRAFTY_QUESTS, CRAFTY_QUEST_TWO } from '../public/js/crafty-bot-quests.js?v=54c2a0f6';
+import * as C from '../public/js/craftybot.js?v=779e4b2d';
+import { CRAFTY_QUESTS, CRAFTY_QUEST_TWO } from '../public/js/crafty-bot-quests.js?v=a19b0212';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const json = (p) => JSON.parse(readFileSync(join(PUBLIC, p), 'utf8'));

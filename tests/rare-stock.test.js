@@ -14,7 +14,7 @@ import vm from 'node:vm';
 import { RARE_STOCK, RARE_STOCK_TEXT, giveBackRareStock, rareStockLine, rareStockOf, readRareStockFrame, readRareStockTook, takeRareStock } from '../public/js/rare-stock.js?v=e33d3e71';
 import { rareStockFeature } from '../public/js/features/rare-stock-feature.js?v=302e71c1';
 import { ANSWER_WAIT_FALLBACK_MS } from '../public/js/online-request.js?v=5fa7a635';
-import { RARE_STORE, ensureRareItems, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=e901a545';
+import { RARE_STORE, ensureRareItems, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=afa07de2';
 import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=72c4a496';
 import { vendorBuy } from '../public/js/vendor.js?v=a25f2970';
 import { createInventory, countItem } from '../public/js/inventory.js?v=2f6c65d7';

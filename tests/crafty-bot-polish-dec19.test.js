@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as C from '../public/js/craftybot.js?v=74344a3f';
+import * as C from '../public/js/craftybot.js?v=779e4b2d';
 import {
   CRAFTY_QUESTS,
   CRAFTY_QUEST_EVENTS,
@@ -20,11 +20,11 @@ import {
   CRAFTY_QUEST_TWO,
   craftyQuestToOffer,
   withCraftyBotQuests,
-} from '../public/js/crafty-bot-quests.js?v=54c2a0f6';
+} from '../public/js/crafty-bot-quests.js?v=a19b0212';
 // The hashed URLs the quest modules share their catalog through (as tests/vine-radio.test.js imports them).
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9dba5326';
-import { createQuestState } from '../public/js/quests.js?v=77f22aa0';
-import { acceptOffer, classifyQuests, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=94f45f40';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ced935d5';
+import { createQuestState } from '../public/js/quests.js?v=b26751e7';
+import { acceptOffer, classifyQuests, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=75dabd25';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

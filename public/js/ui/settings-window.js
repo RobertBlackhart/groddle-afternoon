@@ -14,12 +14,12 @@
  * Built on first open. Keys pressed in it stay in it (the game's movement keys never fire under it);
  * Esc, `,` and Done close it and focus goes back where it was. Its look is style.css's SETTINGS block.
  */
-import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/ui-mode.js?v=874f72e8';
-import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=0e404893';
+import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/ui-mode.js?v=b13e5735';
+import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=a19c3e32';
 import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=e593a487';
 import { NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
 import { SKY_ORB_LABEL, skyOrbSetting } from '../sky-orb-setting.js?v=85bf37d6';
-import { STREET_MAP_LABEL } from './street-minimap.js?v=a28693ef';
+import { STREET_MAP_LABEL } from './street-minimap.js?v=b1cd8e8f';
 import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_LABEL, LITE_GRAPHICS_SHORT_HINT, liteGraphics } from '../lite-memory.js?v=6519a96d';
 import {
   SAFE_GRAPHICS_LABEL,

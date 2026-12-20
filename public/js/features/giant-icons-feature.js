@@ -63,7 +63,7 @@ import { addItem, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { getGameDayKey } from '../game-day.js?v=81c922ff';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
-import { emblemCostFor } from '../shrines.js?v=f2307cc5';
+import { emblemCostFor } from '../shrines.js?v=28d32a61';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { landingY } from '../walk-surface.js?v=bbb3b64d';
 import {
@@ -98,7 +98,7 @@ import {
   titheIcon,
   titheMessage,
   useEmblem,
-} from '../giant-icons.js?v=a2ab3ca9';
+} from '../giant-icons.js?v=08006cde';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { textureFromUrl } from '../textures.js?v=25650351';
 import { playSheetOverlay } from '../overlay-art.js?v=51da23e2';
@@ -108,13 +108,13 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { publicStreet } from '../shared-street.js?v=52b196ba';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=11a5ded7';
-import { isHousePlace } from '../home-floors.js?v=b0b119c9';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=610275d7';
+import { isHousePlace } from '../home-floors.js?v=b5b9c7af';
 import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
 import { saveStore, savedThrough } from '../save-store.js?v=32f85720';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=2b1db9f5';
-import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=96482c74';
-import { homesFeature } from './homes-feature.js?v=3459556c';
+import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=95321ff4';
+import { homesFeature } from './homes-feature.js?v=2d24b5ce';
 import { standOnFeet } from '../sprite-feet.js?v=c1071faf';
 
 export const ICONS_FEATURE_ID = 'giant-icons';

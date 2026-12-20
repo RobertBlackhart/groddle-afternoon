@@ -60,10 +60,10 @@ const {
   placementCheck,
   quoteYardExpansion,
   treeYardGarden,
-} = await import('../public/js/home-cultivation.js?v=fca9766b');
-const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=3459556c');
-const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=49791e9a');
-const { mayTendYard, normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=11a5ded7');
+} = await import('../public/js/home-cultivation.js?v=ba735da1');
+const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=2d24b5ce');
+const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=38135467');
+const { mayTendYard, normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=610275d7');
 const { visitGardenPlots, visitSceneKey } = await import('../public/js/home-live.js?v=56885e86');
 const { createGarden } = await import('../public/js/garden.js?v=f6b3fd55');
 const { createPlot, growTree } = await import('../public/js/patches.js?v=1981cbb1');
@@ -307,7 +307,7 @@ describe('online: a house key-holder tends the yard (yard "tree", the site\'s Ho
 
 describe('the street map shows the whole place: the yard left of the room too', () => {
   it('a scene reaching left of 0 (mapLeft) is mapped from there: the yard\'s left end at the map\'s left edge', async () => {
-    const { mapGeometry, mapToWorld, toMap } = await import('../public/js/ui/street-minimap.js?v=a28693ef');
+    const { mapGeometry, mapToWorld, toMap } = await import('../public/js/ui/street-minimap.js?v=b1cd8e8f');
     const street = { bounds: { l: 0, r: TREEHOUSE.width, t: 0, b: Y.bottom }, mapLeft: Y.left };
     const g = mapGeometry(street, { width: 200 });
     assert.equal(g.W, TREEHOUSE.width - Y.left);

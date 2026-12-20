@@ -12,9 +12,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { seatFor } from '../public/js/sit-lie.js?v=51a2d4e8';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=28e3edf0';
-import { poseOf } from '../public/js/features/realtime-feature.js?v=3fd5a598';
+import { seatFor } from '../public/js/sit-lie.js?v=135566bf';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=939d232d';
+import { poseOf } from '../public/js/features/realtime-feature.js?v=b081d400';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

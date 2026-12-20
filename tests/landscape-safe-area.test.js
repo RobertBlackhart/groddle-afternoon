@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { phoneStage, stageFor } from '../public/js/location-view.js?v=6ffdfe97';
+import { phoneStage, stageFor } from '../public/js/location-view.js?v=0327fc62';
 import { STREET_GROUND_LINES } from '../public/js/street-ground-lines.js?v=574553ee';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

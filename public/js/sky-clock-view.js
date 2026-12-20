@@ -21,7 +21,7 @@
  * game.js applySkyClock does the rest (the look once a game minute, the world tint, meteors).
  */
 import { starField } from './sky-clock.js?v=f3bea57b';
-import { ORB_SKY_H, homeOrbDepth } from './sky-orb.js?v=884b61b0';
+import { ORB_SKY_H, homeOrbDepth } from './sky-orb.js?v=e576c424';
 
 /** Static offset (world px) above a home landscape's fieldTop (`horizonY`) where the distant hills' horizon sits. */
 export const HOME_HORIZON_LIFT = 140;

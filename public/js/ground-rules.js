@@ -31,7 +31,7 @@
  * Piggy's and the Icons' Drop are (R64, #867).
  */
 
-import { GREETING_LOCATIONS } from './exploration.js?v=34ea268e';
+import { GREETING_LOCATIONS } from './exploration.js?v=7dd8c1ab';
 import { GENTLE_ISLAND_TSIDS } from './newxp.js?v=276c0b20';
 import { CONCH_CLASS, conchVerbsOpen } from './conch.js?v=846ffad2';
 

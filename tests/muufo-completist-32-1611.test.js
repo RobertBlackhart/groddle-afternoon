@@ -14,10 +14,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   createAchievementState, applyAchievementProgress, unlockAchievement, achievementConditionParts, achievementPartsNote,
-} from '../public/js/achievements.js';
-import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=9dba5326';
-import { applyStreetVisit, availableHubStreets, topUpCompletists } from '../public/js/exploration.js';
-import { HIDDEN_FLOOR_TSIDS } from '../public/js/hidden-floors.js';
+} from '../public/js/achievements.js?v=19ba9c31';
+import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=ced935d5';
+import { applyStreetVisit, availableHubStreets, topUpCompletists } from '../public/js/exploration.js?v=7dd8c1ab';
+import { HIDDEN_FLOOR_TSIDS } from '../public/js/hidden-floors.js?v=50b3707b';
 import { ACHIEVEMENT_CONDITION_OVERRIDES } from '../tools/achievement-overrides.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));

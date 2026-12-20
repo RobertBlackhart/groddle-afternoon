@@ -10,7 +10,7 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=85f922cb';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=764cdb37';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=dc720d36';
 import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=336f79bb';
 
 const PUB = new URL('../public/', import.meta.url);

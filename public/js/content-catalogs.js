@@ -20,13 +20,13 @@ import { withOursQuests } from './vine-radio.js?v=73986513';
 import { withReplayQuest } from './newxp-replay.js?v=c230bbed';
 import { withRefrigeratorQuest } from './refrigerator.js?v=ded2cfc6';
 // Ours (Austin 2026-12-19, Explainer dec-19-crafty-bot-polish call 3): the Crafty Bot's two quests.
-import { withCraftyBotQuests } from './crafty-bot-quests.js?v=54c2a0f6';
+import { withCraftyBotQuests } from './crafty-bot-quests.js?v=a19b0212';
 // Ours (Austin 2026-12-19, Explainer dec-19-quests-for-finished-features calls 2 and 3): the Magic Rock's
 // Group Hall tour and Make It Yours.
 import { withMakeItYoursQuest } from './make-it-yours-quest.js?v=1f8151d1';
 import { withHallTourQuest } from './hall-tour-quest.js?v=fadfafae';
 // Ours (Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 1): the Magic Rock's Finding Your Way.
-import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=b2643686';
+import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=22fa714d';
 
 const CACHE = {
   quests: null,

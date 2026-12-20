@@ -16438,24 +16438,6 @@
    "rows": []
   },
   {
-   "id": "craftybot-pack-reach-line",
-   "title": "Crafty Bot's waiting line says it can't reach into your pack when the tool or ingredient is there",
-   "kind": "UI",
-   "status": "proposed",
-   "where": [
-    {
-     "file": "public/js/craftybot.js",
-     "symbol": "jobWaiting"
-    },
-    {
-     "file": "public/js/features/craftybot-feature.js",
-     "symbol": "packCount"
-    }
-   ],
-   "why": "#1628: set down, Glitch's bot read only the house (npc_crafty_bot.js getIngredientSource 1947-1953) and never said why a tool in your bag did not count. Where it looks is unchanged; only the line is ours.",
-   "rows": []
-  },
-  {
    "id": "hidden-rest-lines",
    "title": "Decorate drops skip a surface hidden behind a piece in front, and things already hidden move onto that piece's top",
    "kind": "placement",
@@ -16467,6 +16449,94 @@
     }
    ],
    "why": "#1625: an apple let go over a fridge landed on a wall Shelf behind it and vanished. Glitch had no occlusion check (HandOfDecorator.as 972-1004) but no fridge either.",
+   "rows": []
+  },
+  {
+   "id": "craftybot-house-and-pack",
+   "title": "Crafty Bot reads the house and the pack together, house first",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/craftybot-feature.js",
+     "symbol": "houseAt"
+    },
+    {
+     "file": "public/js/craftybot.js",
+     "symbol": "jobWaiting"
+    },
+    {
+     "file": "public/js/crafty-bot-quests.js"
+    }
+   ],
+   "why": "#1628 (Osprey): Glitch's bot read one place (npc_crafty_bot.js getIngredientSource 1947-1953): the house when set down, the pack when carried. Tools from the pack are borrowed in place; machines (Woodworker, Metalmaker, Fuelmaker, Blockmaker) and fuel cells only from the house.",
+   "ruling": "Austin 2026-12-20, Explainer dec-20-check-fixes call 198 (B): let the bot use both.",
+   "rows": []
+  },
+  {
+   "id": "narrow-stage-margins",
+   "title": "Narrow streets and house floors stop at the chosen zoom (never past Original) with margins tinted from the scene's own edges",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/location-view.js",
+     "symbol": "computerStage"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "syncStageMargins"
+    }
+   ],
+   "why": "#1614 and #1621 (flask): narrow scenes were stretched up to 1.93x. Glitch never drew above 1x and centred narrow streets with blank margins; ours allow 4% past Original and colour the margins from the scene's edge columns instead of black (#580 called black margins bars).",
+   "ruling": "Austin 2026-12-20, Explainer dec-20-check-fixes call 180 (A) and 189 (A).",
+   "rows": []
+  },
+  {
+   "id": "minimap-fog-nomap-icon",
+   "title": "Fog streets' minimap shows a crossed-out map on a misty card instead of Glitch's black box and words",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/street-minimap.js",
+     "symbol": "NO_MAP_ICON"
+    }
+   ],
+   "why": "#1612 (flask): Glitch blacked the minimap out with 'No map: You're on your own' (MiniMapView.as 290-294, 329-342); the words move to the tooltip and a hidden label.",
+   "ruling": "Austin 2026-12-20, Explainer dec-20-check-fixes call 183 (custom): 'swap the minimap with a more visual not available icon'; Austin liked the before/after 2026-12-20.",
+   "noCompare": "An inline SVG icon drawn for the minimap card, not a Tiny Speck picture redrawn; before/after in the round's pictures (c1220d-1612)."
+  },
+  {
+   "id": "i586-brain-capacity-line",
+   "title": "The Skills sheet says how many skills your brain holds and, once over, how much slower learning is",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/skills-panel.js"
+    },
+    {
+     "file": "public/js/classic/classic-skills.js"
+    }
+   ],
+   "why": "I586, #1573 (Osprey's brain overload): Glitch applied brain capacity without showing it.",
+   "ruling": "Austin 2026-12-20, Explainer dec-20-check-fixes call 188 (A).",
+   "rows": []
+  },
+  {
+   "id": "home-orb-depth",
+   "title": "At home the sun and moon move a little slower than each landscape's first tree row",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/sky-orb.js",
+     "symbol": "homeOrbDepth"
+    }
+   ],
+   "why": "#1627 (Osprey): Glitch had no sky orbs; 0.28 (#1402) kept pace with home tree rows. Halfway between far layer and first tree row, never under 0.12 so it does not follow you.",
+   "ruling": "Austin 2026-12-20, Explainer dec-20-check-fixes call 196 (A).",
    "rows": []
   }
  ]
