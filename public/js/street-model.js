@@ -229,10 +229,11 @@ export function barriersScreen(street) {
 /**
  * Horizontal move from prevX to nextX for an avatar whose body spans
  * feetY - bodyH .. feetY, stopped at the first solid barrier it would cross.
+ * `streetTop`: the highest the feet can go (avatar-step.js streetTopBottom), when the caller holds them there.
  * @param {ReturnType<typeof barriersScreen>} barriers
  * @returns {number} the allowed x
  */
-export function blockBarrierCrossing(barriers, prevX, nextX, feetY, bodyH = 80, prevFeetY = feetY) {
+export function blockBarrierCrossing(barriers, prevX, nextX, feetY, bodyH = 80, prevFeetY = feetY, streetTop = -Infinity) {
   if (!barriers?.length || prevX === nextX) return nextX;
   let allowed = nextX;
   for (const w of barriers) {
@@ -241,11 +242,17 @@ export function blockBarrierCrossing(barriers, prevX, nextX, feetY, bodyH = 80, 
     // wall went round its top corner into the rock under the line that carries on from it).
     const t = (w.x - prevX) / (nextX - prevX);
     const y = t > 0 && t < 1 ? prevFeetY + (feetY - prevFeetY) * t : feetY;
+    // #1611: a wall whose top is within the 4 px step of the street's top (`streetTop`, the highest
+    // the feet go) has no way over it: feet held at the street's top are no feet on its top.
+    const yTop = w.yTop <= streetTop + 4 ? -Infinity : w.yTop;
     // Overlap of more than a few pixels: a wall ending at the floor line or
     // just above the head (an underside the head is pressed against) does not block.
-    if (Math.min(y - 4, w.yBot) - Math.max(y - bodyH + 1, w.yTop) <= 0) continue;
-    if (nextX > prevX && w.fromLeft && prevX <= w.x && allowed > w.x) allowed = w.x - 1;
-    else if (nextX < prevX && w.fromRight && prevX >= w.x && allowed < w.x) allowed = w.x + 1;
+    if (Math.min(y - 4, w.yBot) - Math.max(y - bodyH + 1, yTop) <= 0) continue;
+    // #1611: a move that ends on the wall's line is held 1 px off it, as one past it is, so no walk
+    // puts a body on the line. One already there (a placement) is held on it: which side it is on is
+    // not known, and holding it 1 px off the side the move leaves sent it out of the lobby.
+    if (nextX > prevX && w.fromLeft && prevX <= w.x && allowed >= w.x) allowed = prevX === w.x ? w.x : w.x - 1;
+    else if (nextX < prevX && w.fromRight && prevX >= w.x && allowed <= w.x) allowed = prevX === w.x ? w.x : w.x + 1;
   }
   return allowed;
 }
@@ -477,10 +484,14 @@ function joinedAt(platforms, p, ex, ey) {
   return false;
 }
 
-/** A wall whose top is this line end (a ceiling running into a room's end wall). */
+/**
+ * A wall at this line end that reaches up to it (a ceiling running into a room's end wall) or
+ * passes it (#1611: the Hakusan Heaps Towers lobby's ceiling ends on a wall that carries on up to
+ * the street's top, and a head pressed into that corner went up through the end).
+ */
 function wallTopAt(walls, ex, ey) {
   for (const w of walls || []) {
-    if (Math.abs(w.x - ex) <= 1 && Math.abs(w.yTop - ey) <= 2) return true;
+    if (Math.abs(w.x - ex) <= 1 && w.yTop <= ey + 2 && w.yBot >= ey - 2) return true;
   }
   return false;
 }
@@ -494,8 +505,8 @@ function wallTopAt(walls, ex, ey) {
  * Lines whose ends are within `inset` px of x are skipped, so brushing an
  * underside's end does not catch the avatar beside it; an end joined to another
  * such line is no end (Flipside's pipe roof is two lines meeting at x 1401), nor
- * is an end on a wall's top (`walls`, barriersScreen rows): a ceiling meeting the
- * end wall of a room. A wall holds the avatar 1 px off its face, inside the inset,
+ * is an end on a wall (`walls`, barriersScreen rows): a ceiling meeting the
+ * end wall of a room, at its top or partway up it (#1611). A wall holds the avatar 1 px off its face, inside the inset,
  * so a jump pressed into that corner went up past the ceiling and out over the
  * wall (report #296, the Jethimadh Tower's corridor ends); the client's 15 px head
  * circle met the line there (AvatarPhysicsHandler).

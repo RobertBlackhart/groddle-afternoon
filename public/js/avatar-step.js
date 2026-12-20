@@ -486,8 +486,10 @@ export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barrie
     body.x = floorSlide.x;
     body.y = floorSlide.y;
   }
-  // Source <walls>: vertical colliders with directional pc_perm.
-  const walledX = blockBarrierCrossing(barriers, prevX, body.x, body.y, bodyH, prevY);
+  // Source <walls>: vertical colliders with directional pc_perm. #1611: `feetTop`, the highest the feet
+  // go (streetTopBottom), where a wall reaching the street's top still blocks feet held there.
+  const feetTop = worldH > 0 ? streetFeetTop(buff.gravity ?? 1, head.reach, worldT) : -Infinity;
+  const walledX = blockBarrierCrossing(barriers, prevX, body.x, body.y, bodyH, prevY, feetTop);
   if (walledX !== body.x) {
     body.x = walledX;
     body.vx = 0;
@@ -609,6 +611,12 @@ function floorCrossed(platforms, x, y0, y1) {
   return false;
 }
 
+/** The highest the feet go on a street (streetTopBottom): its top, or a head's reach under it upside down. */
+function streetFeetTop(gravity, headReach, worldT) {
+  const t = Number.isFinite(worldT) && worldT < 0 ? worldT : 0;
+  return gravity < 0 ? Math.max(0, headReach) + t : t;
+}
+
 /**
  * The street's top and bottom. The client kept the avatar's feet between location.t and
  * location.b every frame (AvatarPhysicsHandler.as setAndBoundPositionOnSelf 470-480, called at
@@ -623,8 +631,7 @@ function floorCrossed(platforms, x, y0, y1) {
  * @param {{ worldH:number, floor?:number, gravity?:number, headReach?:number, worldT?:number }} bounds
  */
 export function streetTopBottom(body, { worldH, floor = -Infinity, gravity = 1, headReach = 0, worldT = 0 }) {
-  const t = Number.isFinite(worldT) && worldT < 0 ? worldT : 0;
-  const top = gravity < 0 ? Math.max(0, headReach) + t : t;
+  const top = streetFeetTop(gravity, headReach, worldT);
   if (body.y < top) {
     body.y = top;
     if (body.vy < 0) body.vy = 0;
