@@ -116,13 +116,26 @@ describe('our column', () => {
   });
 
   it('every row names restoration items that exist, so it reads live data', () => {
-    for (const row of data.rows) {
+    for (const row of data.rows.filter((r) => !r.oursFixed)) {
       assert.ok(row.ours?.length, `${row.id} needs restoration items`);
       for (const id of row.ours) assert.ok(restoration.items.some((it) => it.id === id), `${row.id}: no restoration item ${id}`);
       const cell = oursCell(row, restoration);
       assert.ok(STATUS_KEYS.includes(cell.status) && cell.status !== 'unknown', `${row.id}: ${cell.status}`);
       assert.deepEqual(cell.items, row.ours);
     }
+  });
+
+  it('the Playing it rows (phone, browser, sign-up, source) carry their own sourced Groddle cell', () => {
+    const fixed = data.rows.filter((r) => r.oursFixed);
+    assert.deepEqual(fixed.map((r) => r.id), ['phone', 'browser', 'open', 'source']);
+    for (const row of fixed) {
+      assert.equal(row.group, 'playing', `${row.id}: only how the game is played, never a Glitch system`);
+      assert.ok(!row.ours, `${row.id}: one source for its mark`);
+      assert.ok(STATUS_KEYS.includes(row.oursFixed.status) && row.oursFixed.note, row.id);
+      assert.ok(row.oursFixed.sources.length && row.oursFixed.sources.every((id) => data.sources[id]), `${row.id} sources`);
+    }
+    const js = readFileSync(join(root, 'public/compare/compare.js'), 'utf8');
+    assert.match(js, /if \(row\.oursFixed\) return \{ \.\.\.row\.oursFixed, ours: true \};/);
   });
 
   it('follows the restoration data when a status changes', () => {

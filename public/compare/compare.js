@@ -95,6 +95,9 @@ function renderMatrix(data, restoration, src) {
   // Resolve every cell first, so the header can carry a tally.
   const grid = data.rows.map((row) => projects.map((p) => {
     if (p.ours) {
+      // Playing it (Austin 2026-12-20): how the game is played, not a Glitch system, so not on the
+      // restoration checklist; its own sourced cell, written here.
+      if (row.oursFixed) return { ...row.oursFixed, ours: true };
       if (!restoration) return { status: 'unknown', note: 'The restoration data could not be loaded.', sources: ['ga-restoration'] };
       const c = oursCell(row, restoration);
       return { ...c, sources: ['ga-restoration'], ours: true };
@@ -152,7 +155,7 @@ function renderMatrix(data, restoration, src) {
   });
 
   $('#matrix-foot').textContent = restoration
-    ? `Groddle Afternoon's column is read live from the restoration report (generated ${restoration.generatedAt}). Systems adapted for one player count as partly.`
+    ? `Groddle Afternoon's column is read live from the restoration report (generated ${restoration.generatedAt}). Systems adapted for one player count as partly; the Playing it rows are written by hand, with their sources.`
     : 'The restoration data did not load, so Groddle Afternoon\'s column shows unknown.';
 }
 

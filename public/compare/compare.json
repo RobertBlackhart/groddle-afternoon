@@ -201,6 +201,7 @@
     }
   ],
   "groups": [
+    { "id": "playing", "name": "Playing it" },
     { "id": "world", "name": "World and travel" },
     { "id": "growing", "name": "Skills, quests and Giants" },
     { "id": "making", "name": "Making and gathering" },
@@ -210,6 +211,42 @@
     { "id": "collecting", "name": "Collecting" }
   ],
   "rows": [
+    {
+      "id": "phone", "name": "Phone support", "group": "playing",
+      "oursFixed": { "status": "yes", "note": "Touch controls on a phone: a stick, Act and Jump, tap to act and pinch to zoom, upright or sideways.", "sources": ["ga-restoration", "ga-github"] },
+      "cells": {
+        "cou": { "status": "yes", "note": "The Python client has a phone layout and a touch joystick.", "sources": ["cou2-mobile-css", "cou2-joystick"] },
+        "eleven": { "status": "unknown", "note": "The original Flash client; no phone version is mentioned.", "sources": ["eg-faq", "eg-home"] },
+        "odd": { "status": "no", "note": "A desktop app for Windows, macOS and Linux; no phone version.", "sources": ["og-downloads", "og-help"] }
+      }
+    },
+    {
+      "id": "browser", "name": "Plays in a web browser, nothing to install", "group": "playing",
+      "oursFixed": { "status": "yes", "note": "Runs in the browser on a computer or a phone; nothing to install.", "sources": ["ga-site", "ga-restoration"] },
+      "cells": {
+        "cou": { "status": "yes", "note": "Python runs in the browser through Pyodide; nothing to install.", "sources": ["cou2-client", "cou2-boot"] },
+        "eleven": { "status": "unknown", "note": "The original Flash client ran in a web browser; how testers run it since Flash reached end of life in 2020 is not documented publicly.", "sources": ["eg-faq", "eg-home"] },
+        "odd": { "status": "no", "note": "A download of about 2 GB for Windows, macOS or Linux.", "sources": ["og-downloads", "og-help"] }
+      }
+    },
+    {
+      "id": "open", "name": "Open to new players", "group": "playing",
+      "oursFixed": { "status": "yes", "note": "Solo needs no account; playing online takes an account made in the game with an email and a password.", "sources": ["ga-site"] },
+      "cells": {
+        "cou": { "status": "unknown", "note": "Live at play.childrenofur.com, where players sign in; signing up was not tested here.", "sources": ["cou-play"] },
+        "eleven": { "status": "partial", "note": "Invite only: the last news post (August 2019) opened an interest list and admitted players in small batches.", "sources": ["eg-home"] },
+        "odd": { "status": "yes", "note": "A free account, then a download; the FAQ says payment is not required to play.", "sources": ["og-help", "og-patreon"] }
+      }
+    },
+    {
+      "id": "source", "name": "Public source code", "group": "playing",
+      "oursFixed": { "status": "yes", "note": "MIT code on GitHub: the game, the realtime server and the site.", "sources": ["ga-github"] },
+      "cells": {
+        "cou": { "status": "yes", "note": "The Python server is MIT on GitLab and the Python client is public there too, with no licence file; the Dart code is archived on GitHub.", "sources": ["cou2-server", "cou2-client", "cou-client", "cou-server"] },
+        "eleven": { "status": "partial", "note": "eleven-server and eleven-gsjs are MIT on GitHub; the README says further components needed to start the game are not public.", "sources": ["eg-server", "eg-gsjs"] },
+        "odd": { "status": "no", "note": "Closed source; no public repository found.", "sources": ["og-site"] }
+      }
+    },
     {
       "id": "streets", "name": "Original streets to explore", "group": "world",
       "ours": ["streets"],
