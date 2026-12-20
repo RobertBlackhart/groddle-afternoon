@@ -3,7 +3,9 @@
  * js/sno-cones.js (items/sno_cone_*.js, sno_cone_base).
  *
  * - Pack: Eat gives the cone's iMG (37 to 1,100), never energy; below the
- *   cone's level it refuses. The third cone of a game day warns, and every
+ *   cone's level it refuses. Eat is the stack's own use, so Shift-click eats
+ *   one (#1569), and the card and slot tooltip carry its brain freeze
+ *   warning. The third cone of a game day warns, and every
  *   cone after that has a 50% chance to freeze your brain: mood to zero, no
  *   iMG, brain:frozen (The Walking Frozed at 11). build-recipes.mjs leaves
  *   sno cones out of the food uses, so the ordinary Eat never shows.
@@ -23,7 +25,7 @@
  */
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=2f6c65d7';
-import { getGameDayKey } from '../game-day.js?v=81cf01a3';
+import { getGameDayKey } from '../game-day.js?v=81c922ff';
 import { listDroppedStacks } from '../world-items.js?v=65485fd7';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import {
@@ -220,11 +222,37 @@ export const snoConesFeature = {
     meltSnoCones(engine, now);
   },
 
-  packVerbs(classTsid, engine) {
-    if (!isSnoCone(classTsid) || countItem(engine.inv, classTsid) < 1) return [];
-    return [snoConeEatButton(classTsid, eatenToday())];
+  /**
+   * #1569: a cone's Eat is the stack's own use (game.js getPackUseInfo asks the features first), so
+   * Shift-click eats one as it does a herb's Munch. sno_cone_base verbs.eat: is_single 1, sort_on 55,
+   * no conditions (a low level is refused inside the handler, as eatPackedSnoCone does).
+   */
+  packUseInfo(classTsid, engine) {
+    const button = snoConeEatButton(classTsid, eatenToday());
+    if (!button) return null;
+    const have = countItem(engine.inv, classTsid) > 0;
+    return {
+      usable: have,
+      verb: button.label,
+      singleAction: true,
+      effects: {},
+      message: button.tooltip,
+      reason: have ? '' : 'That is no longer in your pack.',
+    };
   },
 
+  runPackUse(classTsid, engine) {
+    if (!isSnoCone(classTsid)) return null;
+    eatPackedSnoCone(engine, classTsid);
+    return true;
+  },
+
+  /** The Eat tooltip (get_tooltip), on the pack card and slot tooltip: past three cones today it warns of a brain freeze. */
+  packKindNote(classTsid) {
+    return snoConeEatButton(classTsid, eatenToday())?.tooltip ?? null;
+  },
+
+  /** Eat by verb id (tests, a caller naming this feature). */
   runPackVerb(classTsid, verbId, engine) {
     if (!isSnoCone(classTsid) || verbId !== 'eat') return false;
     eatPackedSnoCone(engine, classTsid);

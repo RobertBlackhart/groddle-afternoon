@@ -19,14 +19,14 @@ import {
   snoConeMelted,
   snoConeVerbLine,
 } from '../public/js/sno-cones.js?v=926481c9';
-import { BEMOAN_VERB, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=520d9b19';
+import { BEMOAN_VERB, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=ab655504';
 import {
   applyAchievementProgress,
   createAchievementState,
   seedAchievementNearCompletion,
-} from '../public/js/achievements.js?v=4bb2a813';
-import { getGameDayKey } from '../public/js/game-day.js?v=81cf01a3';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b8949d73';
+} from '../public/js/achievements.js?v=194c6f49';
+import { getGameDayKey } from '../public/js/game-day.js?v=81c922ff';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9dba5326';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(root, '../glitch-GameServerJS/items');
@@ -142,8 +142,8 @@ describe('sno cones feature', () => {
   it('Eat uses one cone, counts the day, and VERB:eat', () => {
     const { engine, calls } = fakeEngine();
     engine.inv.sno_cone_purple = 2;
-    const [button] = snoConesFeature.packVerbs('sno_cone_purple', engine);
-    assert.equal(button.id, 'eat');
+    // #1569: Eat is the stack's own use (packUseInfo), so Shift-click eats one.
+    assert.equal(snoConesFeature.packUseInfo('sno_cone_purple', engine).verb, 'Eat');
     assert.equal(snoConesFeature.runPackVerb('sno_cone_purple', 'eat', engine), true);
     assert.equal(engine.inv.sno_cone_purple, 1);
     assert.equal(engine.pc.xp, 550);
