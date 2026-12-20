@@ -408,6 +408,25 @@ export function readbackExtract(renderer, opts, doc = globalThis.document) {
  * player's game reads pixels; a GPU sync, so callers read only when something changed. Returns
  * { row, width, ms } or null (no WebGL, a lost context, a framebuffer bound, nothing drawn).
  */
+/**
+ * #1614: two one-pixel columns of the screen's own drawing buffer, `inset` device px in from each side, for the
+ * stage margins' colour. Like readScreenRow it reads only the default framebuffer (the screen), never a render
+ * texture (R29's failing read). null when a render texture is bound or the buffer is too small.
+ */
+export function readScreenColumns(gl, { resolution = 1 } = {}) {
+  if (!gl || gl.isContextLost?.() || gl.getParameter(gl.FRAMEBUFFER_BINDING) !== null) return null;
+  const w = gl.drawingBufferWidth;
+  const h = gl.drawingBufferHeight;
+  if (!(w > 4) || !(h > 0)) return null;
+  // Two device px in from each side, clear of a half-pixel seam.
+  const inset = Math.min(Math.floor(w / 2) - 1, Math.round(2 * (resolution || 1)));
+  const left = new Uint8Array(h * 4);
+  const right = new Uint8Array(h * 4);
+  gl.readPixels(inset, 0, 1, h, gl.RGBA, gl.UNSIGNED_BYTE, left);
+  gl.readPixels(w - 1 - inset, 0, 1, h, gl.RGBA, gl.UNSIGNED_BYTE, right);
+  return { left, right, height: h };
+}
+
 export function readScreenRow(gl, { fromTop = 2, resolution = 1 } = {}) {
   if (!gl || gl.isContextLost?.() || gl.getParameter(gl.FRAMEBUFFER_BINDING) !== null) return null;
   const width = gl.drawingBufferWidth;
