@@ -338,13 +338,12 @@ describe('item bands from the source (ITEMBANDS)', () => {
     ['the supply clerk', 'public/js/features/supply-feature.js', /spr\.zIndex = itemZ\(CLERK_CLASS, 0\);/],
     ['Rube', 'public/js/features/rube-feature.js', /spr\.zIndex = itemZ\(RUBE_CLASS, 0\);/],
     ['Giant icons', 'public/js/features/giant-icons-feature.js', /spr\.zIndex = itemZ\(def\.iconClass, 2\);/],
-    ['swoonerflies', 'public/js/features/swoonerflies-feature.js', /spr\.zIndex = itemZ\(SWOONERFLY_CLASS, 10\);/],
   ]) {
     it(`${what} draw in their band`, () => assert.match(read(file), pattern));
   }
 
   it('every literal class handed to itemZ is a real class', () => {
-    const files = ['public/game.js', ...['street-jobs', 'seasons', 'street-furniture', 'resource-nodes', 'foxes', 'heli-kitties', 'juju-bandits', 'butler', 'craftybot', 'rube', 'supply', 'giant-icons', 'mail-courier', 'rook-attack', 'animal-husbandry', 'yard-verbs-mp', 'neighbours-mp', 'small-items', 'item-verbs-more', 'vendor-npcs', 'potions', 'swoonerflies'].map((f) => `public/js/features/${f}-feature.js`)];
+    const files = ['public/game.js', ...['street-jobs', 'seasons', 'street-furniture', 'resource-nodes', 'foxes', 'heli-kitties', 'juju-bandits', 'butler', 'craftybot', 'rube', 'supply', 'giant-icons', 'mail-courier', 'rook-attack', 'animal-husbandry', 'yard-verbs-mp', 'neighbours-mp', 'small-items', 'item-verbs-more', 'vendor-npcs', 'potions'].map((f) => `public/js/features/${f}-feature.js`)];
     for (const f of files) {
       const src = read(f);
       assert.match(src, /import \{ (?:[A-Z_]+, )*itemZ \} from '\.\.?\/(js\/)?item-bands\.js\?v=[0-9a-f]{8}';/, f);

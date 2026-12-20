@@ -2942,9 +2942,6 @@
     "ours: * here are ours, on the source's own \"summon you to <place>\" and": "ours-summon",
     "ours: // Ours (inc_teleportation.js 663-665 dropped the friend": "ours-summon"
   },
-  "public/js/swoonerflies.js": {
-    "stand-in: vendors. The art is the Swoonerfly's own, not a stand-in:": "not-an-invention"
-  },
   "public/js/symphonious-maximus.js": {
     "ours: * URALIA_BIG_STAR_1-3 are ours": "symphonious-star-notes",
     "ours: * deeper drums. The keys are ours (the file names: LOW_DRUM_1_2": "symphonious-orb-drums",

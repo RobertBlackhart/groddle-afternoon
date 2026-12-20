@@ -12,13 +12,13 @@ import { CRAB_STREETS } from '../public/js/crabs.js?v=343aba7c';
 import { SMUGGLER_STREETS } from '../public/js/smuggling.js?v=0c9a3870';
 
 const enc = join(import.meta.dirname, '..', 'public', 'encyclopedia');
-const ANIMALS = ['npc_cactus', 'npc_crab', 'npc_deimaginator', 'npc_dustbunny', 'npc_flamingo', 'npc_fox', 'npc_juju_bandit', 'npc_squid'];
+const ANIMALS = ['npc_cactus', 'npc_crab', 'npc_deimaginator', 'npc_dustbunny', 'npc_flamingo', 'npc_fox', 'npc_juju_bandit', 'npc_squid', 'npc_swoonerfly'];
 const PEOPLE = ['bag_butler', 'hell_bartender', 'magic_rock', 'npc_bureaucrat', 'npc_crafty_bot', 'npc_forehorseman', 'npc_garden_gnome', 'npc_jabba1', 'npc_jabba2', 'npc_quest_giver_widget', 'npc_rube', 'npc_smuggler', 'npc_sno_cone_vending_machine', 'npc_spinning_wheel', 'npc_yoga_frog'];
 const pageOf = (id) => join(enc, ANIMALS.includes(id) ? 'animals' : 'people', id, 'index.html');
 const read = (id) => readFileSync(pageOf(id), 'utf8');
 
 describe('encyclopedia: where to meet the creatures and people that had no place', () => {
-  it('covers all 23, and every line still holds against the game', () => {
+  it('covers all 24, and every line still holds against the game', () => {
     assert.deepEqual(Object.keys(MEET_MORE).sort(), [...ANIMALS, ...PEOPLE].sort());
     assert.deepEqual(checkMeetMore(), []);
   });

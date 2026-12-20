@@ -16,7 +16,6 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { interiorReason, RENDER_ANIMAL_CAPS } from './public/js/street-ecology.js';
 import { VENDOR_NPC_LABELS } from './public/js/vendor-npcs.js';
-import { SWOONERFLY_LABEL, SWOONERFLY_CLASS } from './public/js/swoonerflies.js';
 import { files, listZones, mergeZoneEcology } from './tools/builder/zones.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -173,21 +172,12 @@ function vendorsFromLabels(labels) {
   return counts;
 }
 
-/**
- * World Swoonerflies (js/swoonerflies.js, features/swoonerflies-feature.js):
- * items/npc_swoonerfly.js objrefs labelled "Swoonerfly", from the `items`
- * objrefs. Written to a separate top-level `swoonerflies` map, like `vendors`.
- * An instanced location (dynamic is_instance true) is skipped: Area 42
- * (LHF8DDDBTPF3P4U, instance_id tower_quest_desert) holds four that a
- * player's squid dropped mid-quest (npc_squid.js:311-317 createSwoonerfly,
- * five calls at 337-405), and Gwendolyn's room already drops those
- * (js/quest-rooms/gwendolyn.js swoonerfly()). Three in the archived snapshot:
- * Parsin's Trail SW, Tower St West and Pandhal Pegs, one each.
- */
-function swoonerfliesFromLabels(labels) {
-  const n = labels.filter((label) => label === SWOONERFLY_LABEL).length;
-  return n ? { [SWOONERFLY_CLASS]: n } : {};
-}
+// Swoonerflies (items/npc_swoonerfly.js) belong only to Gwendolyn's Task in Area 42
+// (npc_squid.js:311-317 createSwoonerfly, js/quest-rooms/gwendolyn.js swoonerfly()).
+// The three stray "Swoonerfly" objrefs left in Tiny Speck's 2012 world snapshot
+// (Parsin's Trail SW, Tower St West, Pandhal Pegs) are intentionally omitted from
+// public streets: without Zzybzfrx calling fall() they have no verbs and only look
+// like stuck rooked butterflies.
 
 /**
  * Street animals from the live street pages. The archived snapshot under-counts
@@ -373,7 +363,6 @@ const soil = {};
 const wildlife = {};
 const furniture = {};
 const vendors = {};
-const swoonerflies = {};
 const animalEvidence = { piggies: {}, chickens: {}, butterflies: {}, batterflies: {} };
 const census = await animalCensus();
 const groundY = {};
@@ -406,8 +395,6 @@ for (const [tsid, meta] of Object.entries(index.streets || {})) {
   if (Object.keys(furnitureCounts).length) furniture[tsid] = furnitureCounts;
   const vendorCounts = vendorsFromLabels(labels);
   if (Object.keys(vendorCounts).length) vendors[tsid] = vendorCounts;
-  const swoonCounts = isInstanceLocation(xml) ? {} : swoonerfliesFromLabels(labels);
-  if (Object.keys(swoonCounts).length) swoonerflies[tsid] = swoonCounts;
   const ecology = ecologyFromLabels(labels);
   const geometry = JSON.parse(await readFile(join(root, 'public', meta.file), 'utf8'));
   const interiorWhy = interiorReason({ ...geometry, tsid, hubId: meta.hubId ?? geometry.hubId }, lists);
@@ -477,8 +464,6 @@ const catalog = {
   furniture,
   vendorStreetCount: Object.keys(vendors).length,
   vendors,
-  swoonerflyStreetCount: Object.keys(swoonerflies).length,
-  swoonerflies,
   piggyStreetCount: Object.keys(animalEvidence.piggies).length,
   piggies: animalEvidence.piggies,
   chickenStreetCount: Object.keys(animalEvidence.chickens).length,

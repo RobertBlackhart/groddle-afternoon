@@ -1,13 +1,14 @@
 /**
- * World Swoonerflies (register G121): js/swoonerflies.js,
- * features/swoonerflies-feature.js and the street-ecology.json `swoonerflies`
- * map (build-street-ecology.mjs).
+ * Swoonerflies (register G121): quest-only prop NPC dropped by Zzybzfrx in
+ * Gwendolyn's Task (Area 42, js/quest-rooms/gwendolyn.js swoonerfly()).
  *
  * Sources: glitch-GameServerJS items/npc_swoonerfly.js (onCreate 66-69
  * 'fly-rooked', fall 37-43, land 45-62, verbs 35, not_selectable 104),
  * items/npc_squid.js:311-317 createSwoonerfly (the only fall() caller), and the
- * archived location objects in streets/mnt/stos/location_data (LA51450HIC42Q4I,
- * LIF5UU8FO3029OK, LUVNIF7Q9KR2382; Area 42 LHF8DDDBTPF3P4U is an instance).
+ * archived location objects in streets/mnt/stos/location_data. The three stray
+ * world objrefs (LA51450HIC42Q4I, LIF5UU8FO3029OK, LUVNIF7Q9KR2382) are
+ * intentionally omitted from public streets: without Zzybzfrx calling fall(),
+ * they have no verbs and only look like stuck rooked butterflies.
  */
 import { describe, it } from 'node:test';
 import { imageSize } from '../tools/image-size.mjs';
@@ -17,17 +18,6 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import {
-  SWOONERFLY_CLASS,
-  SWOONERFLY_LABEL,
-  SWOONERFLY_PLACEMENT_KEY,
-  SWOONERFLY_SHEET,
-  SWOONERFLY_STATE,
-  swoonerflyPlacementGroups,
-  swoonerfliesFor,
-} from '../public/js/swoonerflies.js?v=326c8103';
-import { setWildlifeCatalog } from '../public/js/wildlife.js?v=2a084615';
-
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
 const gsjs = join(root, '..', 'glitch-GameServerJS');
@@ -35,7 +25,13 @@ const locations = join(root, '..', 'streets', 'mnt', 'stos', 'location_data');
 const hasGsjs = existsSync(gsjs);
 const hasLocations = existsSync(locations);
 const ecology = JSON.parse(readFileSync(join(pub, 'assets/content/street-ecology.json'), 'utf8'));
-const WORLD = ['GA51450HIC42Q4I', 'GIF5UU8FO3029OK', 'GUVNIF7Q9KR2382'];
+
+const SWOONERFLY_SHEET = {
+  path: 'assets/sprites/quest-rooms/gwendolyn/swoonerfly_fall.webp',
+  fw: 70,
+  fh: 65,
+  frames: 14,
+};
 
 describe('source', { skip: !hasGsjs && 'GSJS checkout not beside this worktree' }, () => {
   const s = () => readFileSync(join(gsjs, 'items/npc_swoonerfly.js'), 'utf8');
@@ -43,9 +39,7 @@ describe('source', { skip: !hasGsjs && 'GSJS checkout not beside this worktree' 
   it('starts fly-rooked, has no verbs and cannot be selected', () => {
     const text = s();
     assert.match(text, /^var label = "Swoonerfly";/m);
-    assert.equal(SWOONERFLY_LABEL, 'Swoonerfly');
     assert.match(text, /function onCreate\(\)\{[^}]*this\.setAndBroadcastState\('fly-rooked'\);/);
-    assert.equal(SWOONERFLY_STATE, 'fly-rooked');
     assert.match(text, /^var verbs = \{\};$/m);
     assert.match(text, /not_selectable\s*: true/);
     assert.match(text, /obey_physics\s*: false/);
@@ -70,36 +64,28 @@ describe('source', { skip: !hasGsjs && 'GSJS checkout not beside this worktree' 
   });
 });
 
-describe('the archived placements', () => {
-  it('three world streets hold one each; Area 42 is left to Gwendolyn\'s room', () => {
-    assert.equal(ecology.swoonerflyStreetCount, 3);
-    assert.deepEqual(Object.keys(ecology.swoonerflies).sort(), [...WORLD].sort());
-    for (const tsid of WORLD) assert.equal(swoonerfliesFor(ecology, tsid), 1, tsid);
-    assert.equal(swoonerfliesFor(ecology, 'GHF8DDDBTPF3P4U'), 0);
-    assert.equal(swoonerfliesFor(ecology, 'LA51450HIC42Q4I'), 1, 'L alias');
+describe('quest-only Swoonerflies', () => {
+  it('omits stray world placements from street-ecology.json and features/index.js', () => {
+    assert.equal(ecology.swoonerflies, undefined);
+    assert.equal(ecology.swoonerflyStreetCount, undefined);
+    assert.equal(existsSync(join(pub, 'js/swoonerflies.js')), false);
+    assert.equal(existsSync(join(pub, 'js/features/swoonerflies-feature.js')), false);
+    assert.doesNotMatch(readFileSync(join(pub, 'js/features/index.js'), 'utf8'), /swoonerfliesFeature/);
   });
 
-  it('matches the location objects', { skip: !hasLocations && 'location_data not beside this worktree' }, () => {
+  it('Area 42 location object is the tower_quest_desert instance', { skip: !hasLocations && 'location_data not beside this worktree' }, () => {
     const count = (tsid) => (readFileSync(join(locations, `${tsid}.xml`), 'utf8').match(/<objref tsid="I[A-Z0-9]+" label="Swoonerfly"\/>/g) || []).length;
-    for (const tsid of WORLD) assert.equal(count(`L${tsid.slice(1)}`), 1, tsid);
     const area42 = readFileSync(join(locations, 'LHF8DDDBTPF3P4U.xml'), 'utf8');
     assert.equal(count('LHF8DDDBTPF3P4U'), 4);
     assert.match(area42, /<bool id="is_instance">true<\/bool>/);
     assert.match(area42, /<str id="instance_id">tower_quest_desert<\/str>/);
-    // Only tsids and labels survive: no x, y or y_destination.
-    assert.doesNotMatch(readFileSync(join(locations, 'LA51450HIC42Q4I.xml'), 'utf8'), /y_destination/);
   });
 
-  it('one planner group per street, none without', () => {
-    assert.deepEqual(swoonerflyPlacementGroups(1), [{ key: SWOONERFLY_PLACEMENT_KEY, count: 1, clearance: 80 }]);
-    assert.deepEqual(swoonerflyPlacementGroups(0), []);
-  });
-
-  it('reuses the fly-rooked sheet Gwendolyn\'s room plays', () => {
+  it('Gwendolyn\'s room drops all five using the fly-rooked sheet', () => {
     const room = readFileSync(join(pub, 'js/quest-rooms/gwendolyn.js'), 'utf8');
     assert.match(room, /const SWOON_FRAMES = 14; \/\/ npc_butterfly fly-rooked, 70 x 65/);
     assert.match(room, /\$\{ART\}swoonerfly_fall\.webp/);
-    assert.equal(SWOONERFLY_SHEET.path, 'assets/sprites/quest-rooms/gwendolyn/swoonerfly_fall.webp');
+    assert.equal((room.match(/(?<!function )swoonerfly\(ctx,/g) || []).length, 5);
     assert.ok(existsSync(join(pub, SWOONERFLY_SHEET.path)));
     const png = readFileSync(join(pub, SWOONERFLY_SHEET.path));
     assert.deepEqual([imageSize(png).w, imageSize(png).h], [SWOONERFLY_SHEET.fw * SWOONERFLY_SHEET.frames, SWOONERFLY_SHEET.fh]);
@@ -118,9 +104,7 @@ describe('the archived placements', () => {
     assert.ok(existsSync(hires));
     assert.deepEqual([imageSize(readFileSync(hires)).w, imageSize(readFileSync(hires)).h], [3 * SWOONERFLY_SHEET.fw * SWOONERFLY_SHEET.frames, 3 * SWOONERFLY_SHEET.fh]);
     assert.match(readFileSync(join(pub, 'js/sprite-hires.js'), 'utf8'), /\["assets\/sprites\/quest-rooms\/gwendolyn\/swoonerfly_fall\.webp", "assets\/sprites\/quest-rooms\/gwendolyn\/swoonerfly_fall@3x\.webp"\]/);
-    for (const file of ['js/swoonerflies.js', 'js/quest-rooms/gwendolyn.js']) {
-      assert.doesNotMatch(readFileSync(join(pub, file), 'utf8'), /recoloured butterfly/, file);
-    }
+    assert.doesNotMatch(readFileSync(join(pub, 'js/quest-rooms/gwendolyn.js'), 'utf8'), /recoloured butterfly/);
   });
 
   const items = join(root, '..', 'glitch-items');
@@ -128,56 +112,6 @@ describe('the archived placements', () => {
     const sha = (rel) => createHash('sha1').update(readFileSync(join(items, rel))).digest('hex');
     assert.equal(sha('inhabitants/swoonerfly/npc_swoonerfly.swf'), '63bafbd0648a4e3a629adceba425c83d1e889f48');
     assert.equal(sha('misc/npc/npc_butterfly/npc_butterfly.swf'), '63bafbd0648a4e3a629adceba425c83d1e889f48');
-  });
-});
-
-describe('the feature', () => {
-  it('is registered and draws one looping, untargetable sprite per objref', async () => {
-    assert.match(readFileSync(join(pub, 'js/features/index.js'), 'utf8'), /import \{ swoonerfliesFeature \} from '\.\/swoonerflies-feature\.js\?v=[0-9a-f]{8}'; FEATURES\.push\(swoonerfliesFeature\);/);
-    const { swoonerfliesFeature } = await import('../public/js/features/swoonerflies-feature.js?v=6cf615ab');
-    class AnimatedSprite {
-      constructor(textures) {
-        this.textures = textures;
-        this.anchor = { set: (x, y) => { this.ax = x; this.ay = y; } };
-        this.scale = { x: 1, y: 1 };
-        this.playing = false;
-        this.destroyed = false;
-      }
-      gotoAndPlay(f) { this.frame = f; this.playing = true; }
-      on(ev, fn) { (this.handlers ||= {})[ev] = fn; return this; }
-    }
-    const PIXI = { AnimatedSprite, Texture: { EMPTY: {} }, Rectangle: class {} };
-    const added = [];
-    const registered = [];
-    const data = {};
-    const engine = {
-      PIXI,
-      streetTsid: 'GIF5UU8FO3029OK',
-      entityLayer: { addChild: (c) => added.push(c) },
-      player: { x: 500, y: 900 },
-      param: () => null,
-      setData: (k, v) => { data[k] = v; },
-      placement: (key) => (key === SWOONERFLY_PLACEMENT_KEY ? [{ x: 1234, y: 870 }] : []),
-      register: (t) => registered.push(t),
-      transientInstance: () => false,
-    };
-    setWildlifeCatalog(ecology);
-    swoonerfliesFeature.init(engine);
-    assert.deepEqual(swoonerfliesFeature.placementGroups({}, { tsid: 'GIF5UU8FO3029OK' }), [{ key: SWOONERFLY_PLACEMENT_KEY, count: 1, clearance: 80 }]);
-    assert.deepEqual(swoonerfliesFeature.placementGroups({}, { tsid: 'GHF8DDDBTPF3P4U' }), []);
-    swoonerfliesFeature.onStreetEnter({ tsid: 'GIF5UU8FO3029OK' }, engine);
-    for (let i = 0; i < 20 && !added.length; i += 1) await new Promise((r) => setTimeout(r, 5));
-    assert.equal(added.length, 1);
-    const [spr] = added;
-    assert.deepEqual([spr.x, spr.y, spr.ax, spr.ay, spr.loop, spr.playing], [1234, 870, 0.5, 1, true, true]);
-    assert.equal(registered.length, 0, 'not_selectable: no menu, no glow');
-    // #320 (Austin 2026-11-14): its name on hover or tap, the arrow cursor (nothing to click).
-    assert.deepEqual([spr.eventMode, spr.cursor], ['static', 'default']);
-    assert.deepEqual(Object.keys(spr.handlers).sort(), ['pointermove', 'pointerout', 'pointerover', 'pointertap']);
-    assert.equal(data.swoonerflies, '1');
-    swoonerfliesFeature.onStreetClear(engine);
-    assert.equal(swoonerfliesFeature._state().count, 0);
-    setWildlifeCatalog(null);
   });
 });
 
@@ -195,15 +129,14 @@ describe('the name tip (#320)', () => {
       },
       body: { appendChild: () => {} },
     };
-    const el = showNameTip(SWOONERFLY_LABEL, 400, 300, doc);
+    const el = showNameTip('Swoonerfly', 400, 300, doc);
     assert.deepEqual([el.className, el.textContent, el.style.left, el.style.top, el.hidden, el.attrs.role], ['world-name-tip', 'Swoonerfly', '400px', '300px', false, 'tooltip']);
     assert.equal(el.classList.contains('is-left'), false);
-    showNameTip(SWOONERFLY_LABEL, 900, 300, doc);
+    showNameTip('Swoonerfly', 900, 300, doc);
     assert.equal(el.classList.contains('is-left'), true);
     assert.equal(els.length, 1, 'one tip element for the page');
     hideNameTip();
     assert.equal(el.hidden, true);
-    // A touch hover does nothing; a touch tap shows it, and it hides again after TAP_MS.
     const handlers = {};
     wireNameTip({ on: (ev, fn) => { handlers[ev] = fn; } }, 'Swoonerfly');
     handlers.pointerover({ pointerType: 'touch', clientX: 10, clientY: 10 });
@@ -216,11 +149,10 @@ describe('the name tip (#320)', () => {
 });
 
 describe('the inventory', () => {
-  it('reads npc_swoonerfly reachable, citing the world placements', () => {
+  it('reads npc_swoonerfly reachable via Gwendolyn\'s Task', () => {
     const o = JSON.parse(readFileSync(join(root, 'tools/inventory/overrides.json'), 'utf8'))['npc:npc_swoonerfly'];
     assert.equal(o.status, 'source');
-    for (const tsid of WORLD) assert.ok(o.reason.includes(tsid), tsid);
-    assert.match(readFileSync(join(root, 'tools/inventory/build.mjs'), 'utf8'), /'vendors', 'swoonerflies'\]/);
-    assert.equal(SWOONERFLY_CLASS, 'npc_swoonerfly');
+    assert.match(o.reason, /Gwendolyn's Task/);
+    assert.match(o.reason, /gwendolyn\.js/);
   });
 });

@@ -11,7 +11,7 @@
  *    (the 2012 map: the street's name, region and line), the Places entries;
  *  - assets/content/street-ecology.json through js/street-ecology.js populationForStreet,
  *    the same call the game makes, so the animals, trees and rocks are the remake's own
- *    counts; its `vendors`, `wildlife`, `furniture`, `soil` and `swoonerflies` rows;
+ *    counts; its `vendors`, `wildlife`, `furniture` and `soil` rows;
  *  - js/vendor.js selectVendorProfile (the Street Spirit's store, as game.js picks it)
  *    and js/vendor-npcs.js (the vendors that stand on a street of their own);
  *  - assets/content/signpost-graph.json (signposts and doors), one-way-roads.json,
@@ -196,7 +196,7 @@ export async function addStreets(d, { inventory, picture, slug }) {
     for (const [c, n] of Object.entries(pop.featureCounts || {})) add(c, n);
     if (!pop.sourceEmpty) {
       for (const [c, n] of Object.entries(ecoRow?.counts || {})) if (!POPULATED.test(c) && !nodeIds.has(c) && c !== 'street_spirit' && c !== 'garden' && !(c in (pop.featureCounts || {}))) add(c, n);
-      for (const rows of [eco.wildlife, eco.furniture, eco.soil, eco.swoonerflies]) for (const [c, n] of Object.entries(rows?.[g] || {})) add(c, n);
+      for (const rows of [eco.wildlife, eco.furniture, eco.soil]) for (const [c, n] of Object.entries(rows?.[g] || {})) add(c, n);
     }
     for (const [c, n] of here) {
       having.set(c, (having.get(c) || 0) + 1);

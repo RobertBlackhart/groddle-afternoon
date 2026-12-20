@@ -189,7 +189,6 @@ import { bugReportFeature } from './bug-report-feature.js?v=7037ec93'; FEATURES.
 import { playerVerbsMpFeature } from './player-verbs-mp-feature.js?v=453c6fa4'; FEATURES.push(playerVerbsMpFeature);
 import { snapsFeature } from './snaps-feature.js?v=d335dfea'; FEATURES.push(snapsFeature);
 import { homeStreetMpFeature } from './home-street-mp-feature.js?v=9cebcb3c'; FEATURES.push(homeStreetMpFeature);
-import { swoonerfliesFeature } from './swoonerflies-feature.js?v=6cf615ab'; FEATURES.push(swoonerfliesFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=eda3419c'; FEATURES.push(homePoolMpFeature);
 import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=a6cbc789'; FEATURES.push(yardVerbsMpFeature);
 import { homeMachinesFeature } from './home-machines-feature.js?v=48f75f72'; FEATURES.push(homeMachinesFeature);
