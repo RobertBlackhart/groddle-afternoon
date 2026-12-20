@@ -57,7 +57,7 @@ import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
 import { createItemPicker } from '../ui/item-picker.js?v=332f48b8';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=b8e4390c';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=d17d2972';
 import { noteDropWire } from '../ground-notes.js?v=cfed8a12';
 import {
   BOX_KEEP,
@@ -92,6 +92,7 @@ import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
 import { draggedHere, draggedStack } from '../drag-stack.js?v=753ef66f';
 import { ownGroundPlaces } from '../ground-stacks.js?v=22792362';
+import { copyIcon } from '../books.js?v=24abb98e';
 
 export const GIFTS_FEATURE_ID = 'gifts';
 export const GIFT_VERB = 'gift_give';
@@ -268,12 +269,13 @@ function itemLabel(c, n = 1) {
   return itemName(c, n);
 }
 
-function iconFor(c) {
-  return ITEM_CATALOG[c]?.icon || itemIcon(c);
+/** #1646: a copy's own picture where its words are at hand (a Book's cover, I428), else the class's. */
+function iconFor(c, t) {
+  return copyIcon(c, t) || ITEM_CATALOG[c]?.icon || itemIcon(c);
 }
 
-function icon(c) {
-  const img = el('img', { src: iconFor(c), alt: '' });
+function icon(c, t) {
+  const img = el('img', { src: iconFor(c, t), alt: '' });
   img.addEventListener('error', () => { img.style.visibility = 'hidden'; }, { once: true });
   return img;
 }
@@ -529,7 +531,7 @@ function createSession(engine, client) {
         note: t.note || '',
         title: t.title || '',
         count: t.kind === 'stack' ? t.have || 1 : 1,
-        icon: iconFor(t.c),
+        icon: iconFor(t.c, t.t),
         max: t.kind === 'stack' ? t.max || 1 : 1,
         reason: t.reason,
         attrs: { 'data-gift-item': t.c, 'data-gift-note': t.noteId || null, 'data-gift-box': t.boxId || null, 'data-gift-bag': t.bagKey || null, 'data-gift-copy': Number.isInteger(t.copy) ? t.copy : null },
@@ -933,7 +935,7 @@ function createSession(engine, client) {
       more.addEventListener('click', () => { it.n += 1; render(); });
       out.addEventListener('click', () => { wrap.picks.splice(i, 1); render(); });
       tools.append(less, more, out);
-      slot.append(icon(it.c), el('span', {}, `${it.n} ${itemLabel(it.c, it.n)}${it.note ? ` (${it.note})` : ''}`), tools);
+      slot.append(icon(it.c, it.t), el('span', {}, `${it.n} ${itemLabel(it.c, it.n)}${it.note ? ` (${it.note})` : ''}`), tools);
       return slot;
     });
     for (let i = wrap.picks.length; i < BOX_SLOTS; i += 1) slots.push(el('div', { class: 'gift-slot is-empty' }, '+'));

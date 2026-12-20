@@ -28,8 +28,8 @@ import { addItem, countItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { wholeStack } from '../public/js/whole-stack.js?v=48366484';
 import { libraryRows } from '../public/js/group-hall-books.js?v=103428f4';
 import { hiresIconUrl } from '../public/js/icon-hires.js?v=e0b6e49a';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=b8e4390c';
-import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=17867777';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=d17d2972';
+import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=76c211ae';
 import { COVER_COLOURS, COVER_KEY, OUT, coverWeight, rgbToOklab } from '../tools/book-art/build.mjs';
 import { imageSize } from '../tools/image-size.mjs';
 import { FakeEl, fakePixi } from './fake-scene.js';
@@ -376,6 +376,13 @@ describe('I428: the covers\' art and where a Book is drawn', () => {
     assert.match(src('public/js/features/home-storage-feature.js'), /copyIcon\(cls, Array\.isArray\(slot\?\.tags\)/, 'a cabinet slot');
     assert.match(src('public/js/features/homes-feature.js'), /copyIcon\(item\.display\.classTsid/, 'a Display Box');
     assert.match(src('public/js/copy-picks.js'), /copyIcon\(row\.c, p\.t\)/, 'the mail and Butler pickers');
+    // #1646 (Amythien): the Butler's leave list, gift wrapping, a trade's slots and an auction listing drew every Book blue.
+    assert.match(src('public/js/features/neighbours-mp-feature.js'), /copyIcon\(st\.c, st\.pick\?\.t\)/, 'the Butler\'s leave list');
+    assert.match(src('public/js/features/gifts-feature.js'), /iconFor\(t\.c, t\.t\)/, 'the gift picker');
+    assert.match(src('public/js/features/gifts-feature.js'), /icon\(it\.c, it\.t\)/, 'a gift box\'s contents');
+    assert.match(src('public/js/features/trade-feature.js'), /iconFor\(it\.c, it\.t\)/, 'a trade slot');
+    assert.match(src('public/js/features/auctions-feature.js'), /iconFor\(a\.c, a\.t\)/, 'an auction listing');
+    for (const f of ['gifts', 'trade', 'auctions']) assert.match(src(`public/js/features/${f}-feature.js`), /copyIcon\(c, t\) \|\| ITEM_CATALOG\[c\]\?\.icon/, f);
   });
 
   it('the Bookcase window shows each Book in its cover', () => {

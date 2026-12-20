@@ -47,7 +47,7 @@ const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=2b1db9f5');
 const { createFeatureHost } = await import('../public/js/feature-host.js?v=b970334f');
 const { buildEnterChoices } = await import('../public/js/enter-chooser.js?v=9bf2e6cc');
 const { homesFeature } = await import('../public/js/features/homes-feature.js?v=6e64e963');
-const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=fee487bd');
+const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=ea6c714e');
 const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=671eb876');
 const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=24e22e95');
 const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=acece92e');

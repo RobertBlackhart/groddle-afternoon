@@ -76,6 +76,7 @@ import {
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { beginDrag, registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=753ef66f';
+import { copyIcon } from '../books.js?v=24abb98e';
 
 export const TRADE_FEATURE_ID = 'trade';
 export const TRADE_VERB = 'trade_start';
@@ -204,8 +205,9 @@ function itemLabel(c, n = 1) {
   return itemName(c, n);
 }
 
-function iconFor(c) {
-  return ITEM_CATALOG[c]?.icon || itemIcon(c);
+/** #1646: a copy's own picture where its words are at hand (a Book's cover, I428), else the class's. */
+function iconFor(c, t) {
+  return copyIcon(c, t) || ITEM_CATALOG[c]?.icon || itemIcon(c);
 }
 
 /**
@@ -330,7 +332,7 @@ function createSession(engine, client) {
 
   function slotNode(it, index, editable) {
     const slot = el('div', { class: 'trade-slot', 'data-trade-slot': String(index), 'data-class': it.c });
-    const img = el('img', { src: iconFor(it.c), alt: '' });
+    const img = el('img', { src: iconFor(it.c, it.t), alt: '' });
     img.addEventListener('error', () => { img.style.visibility = 'hidden'; }, { once: true });
     // A named Cubimal shows its own name (PackItemstackView.as: the user_name as the label).
     const kind = copyTagKind(it.c);

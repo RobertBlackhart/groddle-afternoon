@@ -215,6 +215,7 @@ import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../hom
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
+import { copyIcon } from '../books.js?v=24abb98e';
 
 export const NEIGHBOURS_MP_FEATURE_ID = 'neighbours-mp';
 const OWN_VERBS = new Set([VISIT_VERB.id, KEY_VERB.id, 'neighbour_noop']);
@@ -1464,7 +1465,8 @@ function createSession(engine, client) {
       for (const st of stacks) {
         const words = st.box ? boxLabel(st.box) : `${itemLabel(st.c, 1)}${st.note ? ` (${st.note})` : ''} ×${st.n}`;
         const b = el('button', { type: 'button', 'data-butler-stack': st.c, ...(st.box ? { 'data-butler-gift-box': st.box.id } : {}), ...(st.pick ? { 'data-butler-copy': String(st.pick.copy) } : {}), 'aria-pressed': String(st === pick), title: st.box ? words : `${itemLabel(st.c, st.n)}${st.note ? ` (${st.note})` : ''}` });
-        const icon = ITEM_CATALOG[st.c]?.icon;
+        // #1646: a Book shows its own cover (I428), as the pack does.
+        const icon = copyIcon(st.c, st.pick?.t) || ITEM_CATALOG[st.c]?.icon;
         if (icon) b.append(el('img', { src: icon, alt: '' }));
         b.append(document.createTextNode(words));
         b.addEventListener('click', () => {

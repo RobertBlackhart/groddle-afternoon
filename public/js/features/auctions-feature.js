@@ -90,8 +90,9 @@ import {
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=cfed8a12';
 import { openReportView } from '../note-view.js?v=8664c2e1';
-import { readNoteWords } from './street-furniture-feature.js?v=b8e4390c';
+import { readNoteWords } from './street-furniture-feature.js?v=d17d2972';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=2e92b059';
+import { copyIcon } from '../books.js?v=24abb98e';
 
 export const AUCTIONS_FEATURE_ID = 'auctions';
 
@@ -189,7 +190,8 @@ function createSession(engine) {
     if (row) return n === 1 ? row.name : row.plural || row.name;
     return itemName(c, n);
   };
-  const iconFor = (c) => ITEM_CATALOG[c]?.icon || itemIcon(c);
+  // #1646: a copy's own picture where its words are at hand (a Book's cover, I428), else the class's.
+  const iconFor = (c, t) => copyIcon(c, t) || ITEM_CATALOG[c]?.icon || itemIcon(c);
 
   function loadTable() {
     if (table || tableLoading) return tableLoading;
@@ -529,7 +531,7 @@ function createSession(engine) {
     // #881: the picture is the item's Get Info button (its "i" in the corner), as glitch.com's
     // list linked each picture to the auction's page with the item's description.
     const ic = el('button', { type: 'button', class: 'auc-icon auc-info', 'data-auction-info': a.c, title: T.infoTip, 'aria-label': T.infoLabel(name) });
-    const img = el('img', { src: iconFor(a.c), alt: '' });
+    const img = el('img', { src: iconFor(a.c, a.t), alt: '' });
     img.addEventListener('error', () => { img.style.visibility = 'hidden'; }, { once: true });
     ic.append(img);
     if (a.n > 1) ic.append(el('b', {}, String(a.n)));
