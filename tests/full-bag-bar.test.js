@@ -32,7 +32,7 @@ describe('a full bag reads full at a glance', () => {
     assert.ok(!classic.includes('is-bag-full'), 'Classic keeps its count strip');
   });
 
-  it('G1214 (#637), #1618: the backdrop is a light warm tint design token, never the navy or the mid grey', () => {
+  it('G1214 (#637), #1618, #1637: the backdrop is a warm neutral design token, never the navy or the mid grey', () => {
     const token = style.match(/\n  --surface-bag-full: var\((--c-[a-z]+-\d+[a-z]?)\);/);
     assert.ok(token, 'a --surface-bag-full token in the token block');
     const hex = style.match(new RegExp(`\\n  ${token[1]}: (#[0-9a-f]{6});`))?.[1];
@@ -46,9 +46,10 @@ describe('a full bag reads full at a glance', () => {
     const value = (name) => { let v = style.match(new RegExp(`\\n  ${name}: ([^;]+);`))?.[1]?.trim(); while (v?.startsWith('var(')) v = style.match(new RegExp(`\\n  ${v.slice(4, -1)}: ([^;]+);`))?.[1]?.trim(); return v; };
     const row = value('--surface-card');
     const accent = value('--accent');
-    // #1618: light: a visible step from the cream row, far under the mid grey's 2:1 ("TOO MUCH GREY")
-    // and the old navy's 15:1 against it.
-    assert.ok(ratio(hex, row) >= 1.15 && ratio(hex, row) <= 1.5, `${hex} on the row ${row}: ${ratio(hex, row).toFixed(2)}`);
+    // #1618: lighter than the mid grey's 2:1 and the old navy's 15:1 against the cream row. #1637 (flask, the
+    // same player): "TOO MUCH GREY" was the hair swatches, and #1618's 1.24:1 tint was too faint to spot a full
+    // bag, so it sits between: a clear step from the row, still under the grey.
+    assert.ok(ratio(hex, row) >= 1.5 && ratio(hex, row) <= 1.8, `${hex} on the row ${row}: ${ratio(hex, row).toFixed(2)}`);
     assert.ok(!/\n  --surface-bag-full: var\(--c-grey-76\)/.test(style), 'not the mid grey');
     // The full bar on it stays readable (3:1 for a graphic).
     assert.ok(ratio(hex, accent) >= 3, `the accent bar ${accent} on ${hex}: ${ratio(hex, accent).toFixed(2)}`);

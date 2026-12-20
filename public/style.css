@@ -189,6 +189,7 @@
   --c-sand-85: #d0cdc6;
   --c-sand-85b: #d6cbbe;
   --c-sand-83: #cfc6b5;
+  --c-sand-82: #cbc3b4;  /* #1637: a full bag's tile, warm neutral */
   --c-sand-80: #c5bdaa;
   --c-sand-75: #b7ab98;
   --c-sand-73: #a9a9a5;
@@ -757,7 +758,7 @@
   --surface-lilac: var(--c-mauve-95);      /* windows and quest cards */
   --surface-navy: var(--c-navy-20);       /* Flash-style dark boxes */
   --surface-dark: var(--c-sand-25);       /* dark cards and toasts */
-  --surface-bag-full: var(--c-sand-90);   /* G1214, #1618: a full bag's slot in the Modern pack row: a light warm tint, 1.2:1 to the row, the accent bar 4.9:1 on it */
+  --surface-bag-full: var(--c-sand-82);   /* G1214, #1618, #1637: a full bag's slot in the Modern pack row: warm sand between the old grey (a grey wall) and #1618's tint (too faint to spot), 1.6:1 to the row, the accent bar 3.8:1 on it */
   --card: var(--surface-card);
   /* The HUD mock's names (Warm paper) */
   --surface: var(--surface-card);
