@@ -28,7 +28,7 @@ import { HALL, fillHallText } from '../public/js/bureaucratic-hall.js?v=db20729e
 import { ALLEY } from '../public/js/quest-rooms/back-alley-set.js?v=d199f43a';
 import { ROOK_MUSEUM_WORLD } from '../public/js/rook-museum.js?v=cc091e1c';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=13f35acd';
-import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=d28ae7e6';
+import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=2db36245';
 import { buildVoyageScene, VOYAGE_FLOOR, VOYAGE_H, VOYAGE_W } from '../public/js/purple-journey-scene.js?v=28945900';
 import { buildKidsRoomScene, KIDS_ROOM_FLOOR, KIDS_ROOM_H, KIDS_ROOM_W } from '../public/js/kids-room-scene.js?v=3ae8220c';
 import * as kit from '../public/js/quest-rooms/kit.js?v=2db2ce0d';
@@ -142,8 +142,8 @@ describe('#734 the world calls you by your name ({pc_label})', () => {
     assert.equal(playerLabel(null), 'Ur');
   });
 
-  it('the loading card and the new-day bubble show you as engine.playerLabel', () => {
-    assert.match(game, /playerLabel: engine\.playerLabel,/);
+  it('the new-day bubble shows you as engine.playerLabel, and the loading card never names the viewer (#1568)', () => {
+    assert.doesNotMatch(game, /playerLabel: engine\.playerLabel,/);
     assert.match(game, /speaker: engine\.playerLabel,/);
   });
 

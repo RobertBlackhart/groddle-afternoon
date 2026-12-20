@@ -126,5 +126,6 @@ test('wiring: the home street layer carries the fit, game.js passes it to the st
     }
   };
   walk('public/js');
-  assert.deepEqual(setters, [path.join('public/js', 'features', 'homes-feature.js')]);
+  // #1598: Mental Block's scene asks for Glitch's room height too (quest-rooms/mental-block.js FIT_VIEW_H).
+  assert.deepEqual(setters.sort(), [path.join('public/js', 'features', 'homes-feature.js'), path.join('public/js', 'quest-rooms', 'mental-block.js')].sort());
 });

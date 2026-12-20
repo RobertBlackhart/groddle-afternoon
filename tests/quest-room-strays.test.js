@@ -23,7 +23,7 @@ import { STRAY_FALLBACK_TSID, normalizeInstanceSave, strayWayOut } from '../publ
 import { BUILT_ROOMS, ROOM_STREETS, roomForStreet, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { FIRST_SKILLS } from '../public/js/newxp.js?v=b4b98250';
 import { slashPlan } from '../public/js/slash-commands.js?v=b111bacb';
-import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=f77f5082';
+import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=40cd3338';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -240,7 +240,7 @@ describe('the normal quest flow keeps its own ways', () => {
   it('a run never counts as a stray; leaving with no way back saved takes the stray\'s way out', () => {
     const src = read('public/js/features/quest-instances-feature.js');
     const stray = src.slice(src.indexOf('function strayRoom('), src.indexOf('/** Where a stray goes'));
-    assert.match(stray, /if \(run \|\| entering \|\| !engine\?\.streetTsid\) return null;/);
+    assert.match(stray, /if \(run \|\| entering \|\| leavingRun \|\| !engine\?\.streetTsid\) return null;/);
     const leave = src.slice(src.indexOf('async function leaveInstance('), src.indexOf('/* G886: standing in a quest room'));
     assert.match(leave, /const back = to \|\| liveBack\(result\.returnTo\) \|\| liveBack\(save\.returnTo\) \|\| strayExit\(engine\);/);
     const start = src.slice(src.indexOf('async function startInstance('), src.indexOf('async function gotoStage('));
