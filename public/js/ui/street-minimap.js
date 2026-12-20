@@ -34,8 +34,11 @@
  *   Modern card) it draws their vector traces (teensy_signpost_hd, map_icon_subway_hd,
  *   tools/classic-art/hd-art.mjs: the same shape, colours and box); Classic keeps the bitmap at 1x
  *   and takes the trace on a high-DPI screen through srcset (markArt).
- * - no_map: the street hides the map (Location.show_map, changeMiniMapVisibility). fog_map: a
- *   70% black wash over the picture and "No map: You're on your own" (addGraphic 330-337).
+ * - no_map: the street hides the map (Location.show_map, changeMiniMapVisibility). fog_map (#1612,
+ *   The Drop and The Other Drop): no picture at all, only a 70% black box over the card, "No map:
+ *   You're on your own" and the signposts and dots (MiniMapView.addGraphic 329-342: the blackdrop
+ *   took the bitmap's place, never lay over it). The picture is still made (it is what makes the
+ *   card ready) but not shown.
  * - The picture: the client snapped the street itself (TSFrontController.resnapMiniMap:
  *   getSnapshot at 160 wide, every layer stretched to the middleground, players and most
  *   itemstacks hidden; batched to once a second, again after a deco or a home change, and when
@@ -1378,6 +1381,8 @@ export function createStreetMinimap(doc, host, opts = {}) {
       const fogged = Boolean(street.fogMap);
       fog.hidden = !fogged;
       wash.hidden = !fogged;
+      // #1612: Glitch drew the black box in the picture's place. Inline, since .smm-pic's display beats [hidden].
+      picImg.style.visibility = fogged ? 'hidden' : '';
       root.dataset.fog = fogged ? 'true' : 'false';
       for (const mark of signpostMarks(street)) addSign(mark);
       for (const mark of sceneMarks) addSign(mark);
