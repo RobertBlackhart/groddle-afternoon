@@ -153,9 +153,10 @@ describe('#1598 the tube target over the blocks', () => {
     assert.equal(v.landing.visible, true);
     assert.equal(v.landing.x, s.positions[1]);
     assert.equal(v.landing.y, s.bases[1] - CELL + 4);
-    // A dark outline under a white one, so it reads on light blue and on red.
+    // A dark outline under an amber one, so it reads on light blue and on red (colours and alpha:
+    // tests/mental-block-target-contrast-1598.test.js).
     const strokes = v.landing.ops.filter((o) => o.stroke != null).map((o) => o.stroke);
-    assert.ok(strokes.includes(0xffffff) && strokes.some((c) => contrast(c, 0x86e3f6) > 7));
+    assert.ok(strokes.includes(MAP_STOP_LIT) && strokes.some((c) => contrast(c, 0x86e3f6) > 7));
     moveTubeTo(ctx, 2, 3);
     assert.equal(v.landing.y, s.bases[3] - 3 * CELL + 4);
     const empty = enterRoom('mb2');

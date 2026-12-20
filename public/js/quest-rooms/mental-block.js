@@ -1182,9 +1182,10 @@ function makeStationView(ctx, s) {
   v.glow.ellipse(0, 0, 30, 5).fill({ color: 0xffffff, alpha: 0.6 });
   v.layer.addChild(v.glow);
   v.landing = new PIXI.Graphics();
-  v.landing.ellipse(0, 0, 30, 7).fill({ color: 0xffffff, alpha: 0.3 });
-  v.landing.ellipse(0, 0, 30, 7).stroke({ width: 5, color: 0x1a1c1e, alpha: 0.5 });
-  v.landing.ellipse(0, 0, 30, 7).stroke({ width: 2.5, color: 0xffffff, alpha: 0.95 });
+  // No fill: a white wash read 1.2:1 on a light-blue block. A near-black edge under the Limit board's
+  // amber (the current stop's colour) reads on red, blue and the grey floor alike.
+  v.landing.ellipse(0, 0, 32, 8).stroke({ width: 8, color: 0x0d0f11, alpha: 0.9 });
+  v.landing.ellipse(0, 0, 32, 8).stroke({ width: 3.5, color: MAP_STOP_LIT, alpha: 1 });
   v.layer.addChild(v.landing);
   v.tube = tubeArt(PIXI);
   v.tube.x = s.positions[s.tubeStart];
@@ -1488,7 +1489,7 @@ function animateViews(ctx, now) {
   ctx.data.view.forEach((v) => {
     v.tube.x += (v.tubeX - v.tube.x) * 0.15;
     v.glow.alpha = 0.75 + Math.sin(t * 3) * 0.2;
-    v.landing.alpha = 0.8 + Math.sin(t * 3) * 0.2;
+    v.landing.alpha = 0.92 + Math.sin(t * 3) * 0.08;
     v.shards = v.shards.filter((b) => {
       if (!b || b.destroyed) return false;
       const age = (now - b.shatterAt) / 320;
