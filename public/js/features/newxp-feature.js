@@ -54,7 +54,7 @@
  * skips them); &newxpcard=<id> picks that card from an island hand.
  */
 
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=50a385ac';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=f2308025';
 import { itemName } from '../item-names.js?v=76538c9e';
 import {
   BAGS_NEEDED,
@@ -160,8 +160,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=ff2ae4b9';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=d7daccc7';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
-import { assignQuest, completeQuest } from '../quests.js?v=6f1225f2';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=db7fa6e8';
+import { assignQuest, completeQuest } from '../quests.js?v=70ac518a';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=e92b82a8';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -173,14 +173,14 @@ import {
   replaySkill,
   replayStage,
 } from '../newxp-replay.js?v=792abcd0';
-import { getQuestCatalog } from '../content-catalogs.js?v=233fb0c6';
+import { getQuestCatalog } from '../content-catalogs.js?v=c06dea06';
 import { locationEventsApi } from './location-events-feature.js?v=587dd9af';
 import * as kit from '../quest-rooms/kit.js?v=62f6cf70';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=25650351';
 import { upgradeSource } from '../sprite-hires.js?v=6356524a';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=51da23e2';
-import { HOME_MACHINE } from '../home-ticket.js?v=7595b703';
+import { HOME_MACHINE } from '../home-ticket.js?v=2b010162';
 import { createAnimalState } from '../animals.js?v=ceb168a6';
 import {
   AK_ANIMALS,

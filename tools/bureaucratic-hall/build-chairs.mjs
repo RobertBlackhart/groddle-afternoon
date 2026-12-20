@@ -25,7 +25,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CHAIR_PATHS } from '../interrogation/build-chair.mjs';
-import { HALL_EXTRA_CHAIRS } from '../../public/js/bureaucratic-hall.js?v=db20729e';
+import { HALL_EXTRA_CHAIRS } from '../../public/js/bureaucratic-hall.js?v=7acab193';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 export const CHAIRS_OUT = `public/${HALL_EXTRA_CHAIRS.url}`;

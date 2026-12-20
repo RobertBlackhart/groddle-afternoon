@@ -6,7 +6,7 @@
  */
 
 import { testerLabAllowed } from './tester-lab.js?v=64753264';
-import { LIBRARY_ROW_SHARES, LIBRARY_TEXT, bookBay } from './group-hall-library.js?v=6832aaa5';
+import { LIBRARY_ROW_SHARES, LIBRARY_TEXT, bookBay } from './group-hall-library.js?v=5d46b0a5';
 
 export const CARD_CATALOG_FEATURE_ID = 'library-card-catalog';
 export const CARD_CATALOG_FLAG_KEY = 'groddle_lab_card_catalog_flag';

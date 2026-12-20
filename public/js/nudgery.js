@@ -108,7 +108,7 @@ export const STEWARD_LEVEL = 20;
 /** The badge the Steward's Qualification gives (js/stewards-qualification.js): the skill asks for it. */
 export const STEWARD_BADGE = 'stewards_qualification';
 export const STEWARD_LEARNED = 'Your friends trust you with their sofas. Do not let them down.';
-export const STEWARD_DESCRIPTION = 'Steward. When other people trust you with their rooms, learn Nudgery III. You may arrange your group hall\'s rooms as a member, even when the group does not let you decorate. In Decorate you can pick several pieces at once (Shift-click, or drag a box on empty floor) and move them together, line them up or space them evenly with one click, tilt small decorations a few degrees, and keep up to three layouts of a room to switch between. Where things may go stays the same.';
+export const STEWARD_DESCRIPTION = 'Steward. When other people trust you with their rooms, learn Nudgery III. You may arrange your group hall\'s rooms as a member, even when the group does not let you decorate. In Decorate you can pick several pieces at once (Shift-click, or drag a box on empty floor) and move them together, line them up or space them evenly with one click, tilt small decorations a few degrees, and keep up to three layouts of a room to switch between. At your own home (your home street, house floors, apartment, treehouse, and Tower floors), you can also place up to 40 items in mid-air.';
 export const STEWARD_RULING = 'Austin 2026-12-12: simplified Nudgery plan';
 
 export const NUDGERY_3_SKILL = Object.freeze({
@@ -142,3 +142,65 @@ export function hasSteward(learned) {
 
 /** The short line the greyed Steward tools say without the skill. */
 export const STEWARD_TEACHES = 'Nudgery III teaches moving several pieces, lining up, spacing, tilting and saved layouts.';
+
+/*
+ * I357 (Austin Option B + Note): mid-air item placement added to Nudgery III (nudgery_3, Steward),
+ * restricted to owned home streets and interiors only with strict anti-abuse guardrails.
+ */
+
+/** Maximum floating non-physics-exempt stacks allowed per owned home room or street. */
+export const NUDGERY_FLOAT_MAX_PER_ROOM = 40;
+
+/** Allowed owned-home room names for Nudgery III mid-air placement. */
+export const NUDGERY_FLOAT_ROOMS = Object.freeze(['street', 'interior', 'house', 'tower', 'apartment', 'treehouse']);
+
+/** Player-facing labels and refusal messages for Nudgery III mid-air placement (zero em-dashes). */
+export const NUDGERY_FLOAT_TEXT = Object.freeze({
+  verb: 'Float here',
+  tip: 'Place this item in mid-air at your position (Nudgery III, owned homes only)',
+  needsSkill: 'You need Nudgery III (Steward) to place items in mid-air.',
+  needsHome: 'Mid-air placement only works in your own home street or rooms.',
+  capReached: `You can float up to ${NUDGERY_FLOAT_MAX_PER_ROOM} items in one home room or street.`,
+  bounds: 'You can only float items inside walkable room bounds and within reach.',
+});
+
+const OWNED_HOME_FLOAT_STREET_RE = /^(?:HOME_[1-9][0-9]{0,17}|HOUSE_[1-9][0-9]{0,17}(?:[_-][12])?|TOWER_[1-9][0-9]{0,17}_[0-9]|APT_[1-9][0-9]{0,17}|TREE_[1-9][0-9]{0,17}|RH_HOME_EXT|RH_HOME_INT|RH_HOME_FLOOR_[12]|RH_HOME_TOWER_[0-9]|RH_HOME_APT|RH_HOME_TREE)$/;
+
+/**
+ * Pure check for whether `street` is an owned home street or room id eligible for Nudgery III
+ * mid-air placement (HOME_<id>, HOUSE_<id>, HOUSE_<id>_1/2 or -1/-2, TOWER_<id>_<f>, APT_<id>,
+ * TREE_<id>, and the client's own RH_HOME_* scene/drop keys). Rejects public streets, Group Halls,
+ * visited homes (MPH_*), party spaces, and quest rooms.
+ */
+export function isOwnedHomeFloatStreet(street) {
+  return OWNED_HOME_FLOAT_STREET_RE.test(String(street || '').trim());
+}
+
+/**
+ * Pure gate for I357 Nudgery III mid-air item placement: requires Nudgery III (`nudgery_3`),
+ * `isOwnHome === true`, and (when supplied) a valid owned home `street` and `room`.
+ */
+export function canFloatDrop({ skills, isOwnHome = false, street = '', room = '' } = {}) {
+  if (!hasSteward(skills)) return false;
+  if (isOwnHome !== true) return false;
+  const r = String(room || '').trim();
+  if (r && !NUDGERY_FLOAT_ROOMS.includes(r)) return false;
+  const s = String(street || '').trim();
+  if (s && !isOwnedHomeFloatStreet(s)) return false;
+  return true;
+}
+
+/**
+ * Pure counter for non-physics-exempt stacks floated via Nudgery III in a home room or street.
+ * Items whose class already has obey_physics false (`isPhysicsExempt(classTsid)`) do not count
+ * against NUDGERY_FLOAT_MAX_PER_ROOM.
+ */
+export function countFloatedStacks(stacks, isPhysicsExempt = () => false) {
+  let count = 0;
+  for (const s of Array.isArray(stacks) ? stacks : []) {
+    if (!s || s.float !== true) continue;
+    if (typeof isPhysicsExempt === 'function' && isPhysicsExempt(s.classTsid ?? s.c)) continue;
+    count += 1;
+  }
+  return count;
+}

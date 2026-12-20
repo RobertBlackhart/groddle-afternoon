@@ -25,7 +25,7 @@
  */
 
 import { androidBrowser, badgeCandidates, featTile, pickNudge, pickTip, projectTile, skillTile, START_TIPS, tipText } from '../start-today.js?v=4bc51dd3';
-import { listQuestTracker } from '../quests.js?v=6f1225f2';
+import { listQuestTracker } from '../quests.js?v=70ac518a';
 import { skillArtFor } from '../familiar.js?v=3e8b85a8';
 import { CARD_ART_LAYERS } from '../imagination-data.js?v=97e742bd';
 

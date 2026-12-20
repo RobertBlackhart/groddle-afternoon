@@ -51,7 +51,7 @@ import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { EARLIER_TEXT } from '../groups.js?v=16e508df';
 import { imKey } from '../chat-reactions.js?v=e2534d9c';
 import { EDIT_TEXT, applyLineEdit, editableIm, imLineIdOf, mayEdit } from '../chat-edit.js?v=53c272d3';
-import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
+import { createMinnAccount } from '../minn-account.js?v=80e530dd';
 import { openReportView } from '../note-view.js?v=8664c2e1';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=ae564271';
 

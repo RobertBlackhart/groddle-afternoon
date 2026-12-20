@@ -81,12 +81,12 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { TOOL_CONDITION_CATALOG, copyTag, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=a5835ceb';
 import { GROUND_NOTE_TEXT, NOTE_CLASS, noteCopyWords, noteDropWire } from '../ground-notes.js?v=cfed8a12';
-import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
+import { createMinnAccount } from '../minn-account.js?v=80e530dd';
 import { saveStore, savedThrough } from '../save-store.js?v=3a87cb88';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { pileMaxOf } from '../world-items.js?v=718a83e0';
+import { pileMaxOf } from '../world-items.js?v=84a49bd0';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf } from '../drops-mp.js?v=b6bdabae';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf } from '../drops-mp.js?v=becfb5e0';
 import { greyPickup, rarePickupRule } from '../ground-rules.js?v=751858ae';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
@@ -372,7 +372,7 @@ function createSession(engine, client) {
   /** The stack drawn for a drop shown, on its own. */
   function shownOwn(q, n) {
     const by = me();
-    return { id: q.id, streetTsid: q.street, classTsid: q.c, count: n, x: q.sx, y: q.y, droppedAt: q.at, shared: true, pending: true, by, subtitle: `${DROP_TEXT.by(by.name || 'you')} · ${n} in this pile` };
+    return { id: q.id, streetTsid: q.street, classTsid: q.c, count: n, x: q.sx, y: q.y, droppedAt: q.at, shared: true, pending: true, ...(q.float === true ? { float: true } : {}), by, subtitle: `${DROP_TEXT.by(by.name || 'you')} · ${n} in this pile` };
   }
 
   /**
@@ -615,7 +615,7 @@ function createSession(engine, client) {
     // R76: the bag chosen is the one that goes down here too.
     if (d.bag && n === 1) engine.query?.('packBagGoes', d.bag, engine);
     // A tool keeps its own wear on the ground (the wear sent with the drop).
-    const out = engine.dropWorldStack?.(d.c, n, d.x, d.y, d.r != null ? Array(n).fill(d.r) : undefined, d.t != null && n === 1 ? [d.t] : undefined);
+    const out = engine.dropWorldStack?.(d.c, n, d.x, d.y, d.r != null ? Array(n).fill(d.r) : undefined, d.t != null && n === 1 ? [d.t] : undefined, d.float === true ? { float: true } : undefined);
     if (!out?.ok) {
       addItem(engine.inv, d.c, n);
       return;
@@ -994,7 +994,7 @@ function createSession(engine, client) {
    * sent while another is being weighed waits its turn (the server weighs one at a time and answered
    * "Wait a moment"); each goes when the last is answered and the server's rate allows.
    */
-  function drop({ classTsid, count, x, y, copy = null, into = null, merge = true, bag = '' }) {
+  function drop({ classTsid, count, x, y, copy = null, into = null, merge = true, bag = '', float = false }) {
     const p = here();
     const c = String(classTsid || '');
     if (!p) return offlineDrop(c);
@@ -1010,6 +1010,11 @@ function createSession(engine, client) {
       if (bag) engine.query?.('packBagStays', String(bag), engine);
       return true;
     };
+    const isFloat = float === true;
+    if (isFloat && !p.ownHome) {
+      tell(DROP_TEXT.floatPlace);
+      return stays();
+    }
     // A bag already on its way down is not dropped again (its first drop keeps it marked).
     if (bag && (pending.some((q) => !q.done && q.bag === String(bag)) || queue.some((w) => w.bag === String(bag)))) return true;
     if (queue.length >= DROP_QUEUE_MAX) {
@@ -1024,9 +1029,9 @@ function createSession(engine, client) {
     const n = c === NOTE_CLASS ? 1 : Math.min(Math.max(1, Math.floor(Number(count) || 1)), visible);
     // R76 (#1086): a bag's drop names its bag (bags-feature packBagLeaves marked it): that one goes when the answer lands.
     const b = bag && n === 1 ? String(bag) : '';
-    const q = showDrop(p, { c, n, x, y, into: into ? String(into) : null, merge: merge !== false });
+    const q = showDrop(p, { c, n, x, y, into: !isFloat && into ? String(into) : null, merge: !isFloat && merge !== false, float: isFloat });
     if (b) q.bag = b;
-    queue.push({ street: p.street, classTsid: c, count: n, x, y, copy, into: into ? String(into) : null, merge: merge !== false, pend: q, bag: b });
+    queue.push({ street: p.street, classTsid: c, count: n, x, y, copy, into: !isFloat && into ? String(into) : null, merge: !isFloat && merge !== false, float: isFloat, pend: q, bag: b });
     pendingChanged();
     pump();
     return true;
@@ -1050,16 +1055,16 @@ function createSession(engine, client) {
    * A drop shown at once: on the like stack it will join (drops.go mergeTarget, as likeSharedStack reads
    * it; up to the class's pile, the rest beside it) or on its own where it lands.
    */
-  function showDrop(p, { c, n, x, y, into, merge }) {
+  function showDrop(p, { c, n, x, y, into, merge, float = false }) {
     const sx = Math.round(Number(x) || 0) - (p.ox || 0);
     const sy = Math.round(Number(y) || 0);
     const row = table?.items?.[c];
     // A tool goes down with its wear, a class with words may carry them: drawn on its own (the answer may join it).
     const words = Boolean(TOOL_CONDITION_CATALOG[c] || row?.tag);
-    const t = likeSharedStack([...view(p).values()], p.street, { c, x: sx, y: sy, by: me().id, into, merge, words }, row);
+    const t = float ? null : likeSharedStack([...view(p).values()], p.street, { c, x: sx, y: sy, by: me().id, into, merge, words }, row);
     const joinN = t ? Math.max(0, Math.min(n, pileMaxOf(c) - t.count)) : 0;
     pendN += 1;
-    const q = { key: pendN, id: `pend-${pendN}`, street: p.street, c, n, sx, y: sy, target: t?.id || null, joinN, restN: n - joinN, op: null, at: Date.now(), done: false };
+    const q = { key: pendN, id: `pend-${pendN}`, street: p.street, c, n, sx, y: sy, ...(float ? { float: true } : {}), target: t?.id || null, joinN, restN: n - joinN, op: null, at: Date.now(), done: false };
     pending.push(q);
     engine.playSound?.('ITEM_DROP', { volume: 0.6 });
     return q;
@@ -1129,7 +1134,7 @@ function createSession(engine, client) {
   }
 
   /** One drop to the server, its count cut to what the pack has now (the drops before it went first). */
-  function send(p, { classTsid: c, count, x, y, copy, into = null, merge = true, pend = null, bag = '' }) {
+  function send(p, { classTsid: c, count, x, y, copy, into = null, merge = true, float = false, pend = null, bag = '' }) {
     if (reasonAt(p, c)) return false;
     // Set on a drop still shown when it was dropped: that one's real stack now (it was answered first), else beside it.
     if (into && !DROP_OP.test(into)) {
@@ -1159,13 +1164,15 @@ function createSession(engine, client) {
       if (t) item.t = t;
     }
     const ref = `d${Date.now().toString(36)}${(refN += 1)}`;
-    dropping = { ref, c, n, r: item.r, t: item.t ?? null, copy: chosen, x: Number(x) || 0, y: Number(y) || 0, at: Date.now(), pend, ...(bag ? { bag } : {}) };
+    const isFloat = float === true;
+    dropping = { ref, c, n, r: item.r, t: item.t ?? null, copy: chosen, x: Number(x) || 0, y: Number(y) || 0, ...(isFloat ? { float: true } : {}), at: Date.now(), pend, ...(bag ? { bag } : {}) };
     // The ledger must have seen what the drop takes: write the save first.
     persist(engine).then(() => {
       if (dropping?.ref !== ref) return;
       // On a home street the server keeps the stack's x from the house: ox is the house's x as drawn here.
       // On a house floor: the like stack it was set on, or merge false (set beside one): drops.go "Merging".
-      if (!client.send('ground_drop', { ref, item, x: dropping.x, y: dropping.y, ...(p.ox ? { ox: p.ox } : {}), ...(into && DROP_OP.test(into) ? { into } : {}), ...(merge === false ? { merge: false } : {}) })) {
+      // I357: explicit opt-in Nudgery III mid-air placement sends float: true.
+      if (!client.send('ground_drop', { ref, item, x: dropping.x, y: dropping.y, ...(p.ox ? { ox: p.ox } : {}), ...(!isFloat && into && DROP_OP.test(into) ? { into } : {}), ...(!isFloat && merge === false ? { merge: false } : {}), ...(isFloat ? { float: true } : {}) })) {
         const d = dropping;
         dropping = null;
         endPending(d.pend, { quiet: true });

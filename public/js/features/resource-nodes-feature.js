@@ -81,7 +81,7 @@ import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=2f6c65d7';
 import { setToolRemaining, toolCopies } from '../tools.js?v=a5835ceb';
 import { isItemFloor, platformYAt } from '../street-model.js?v=ddb8ecaf';
 import { hiresSpriteUrl } from '../sprite-hires.js?v=6356524a';
-import { rollResourceNodeDrop } from './drops-feature.js?v=77eb7792';
+import { rollResourceNodeDrop } from './drops-feature.js?v=684ded86';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { resourceNodeResponseKey, verbResponse } from '../verb-responses.js?v=97df8351';
@@ -92,7 +92,7 @@ import { slothTrees } from '../sloth-trees.js?v=775bef07';
 import { DEMO_SLOTH, SLOTH_GRIP, SLOTH_REACH, slothGeometry } from '../sloth-geometry.js?v=c1b4e6f3';
 import { avatarHitBox, boxesTouch } from '../reach.js?v=1cb48301';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
-import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=7972ab1e';
+import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=672879ca';
 import {
   DUST_TRAP_DROP_ITEM_DEFS,
   ORGANELLE_OVERLAY,
@@ -125,9 +125,9 @@ import {
   takeDueSnails,
   tickResourceNode,
   springDustTrapsOnArrival,
-} from '../resource-nodes.js?v=0fde713e';
+} from '../resource-nodes.js?v=d51011ce';
 import { frameTexture as sheetFrameTexture, loadKeptTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=25650351';
-import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=db7fa6e8';
+import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=e92b82a8';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=9b15e8ed';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=51da23e2';
 import { playItemOverlay } from '../item-overlay.js?v=0ffc135b';
@@ -1464,9 +1464,13 @@ function verbContext(engine, entity, verbId) {
   } catch {
     toolOrder = null;
   }
+  const bogSacMultiplier = grant
+    ? (Number.isInteger(grant.bogSacMult) && grant.bogSacMult > 1 ? grant.bogSacMult : 1)
+    : (Number(engine.query?.('bogSacMultiplier', entity.classTsid, engine)) || 1);
   return {
     ...shared,
     verbId,
+    bogSacMultiplier,
     ...(chosen ? { tool: chosen.cls, toolCopy: chosen.copy } : {}),
     toolOrder,
     // inc_skill_packages.js 538-541: Rubeweed x1.25 on a package's drop chance (the Dirt Pile's Loam).

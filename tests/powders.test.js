@@ -24,17 +24,17 @@ import {
   sniffNoNo,
   sprinkleHallowed,
   usePowderCharge,
-} from '../public/js/powders.js?v=719fa0d5';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=96f55af9';
+} from '../public/js/powders.js?v=29f98a5b';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=71481479';
 import {
   applyAchievementProgress,
   createAchievementState,
   getAchievementProgress,
   seedAchievementNearCompletion,
-} from '../public/js/achievements.js?v=8d172e0d';
-import { createShrineState, donateToShrine, quoteShrineDonation } from '../public/js/shrines.js?v=2b0f25ae';
-import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=2cacfc68';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=233fb0c6';
+} from '../public/js/achievements.js?v=58d84750';
+import { createShrineState, donateToShrine, quoteShrineDonation } from '../public/js/shrines.js?v=ca863182';
+import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=32be6a21';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c06dea06';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '../public');
 
@@ -112,6 +112,7 @@ describe('powder_base: one verb per powder, charges, the jar going', () => {
         fairly_hallowed_shrine_powder: 'sprinkle',
         extremely_hallowed_shrine_powder: 'sprinkle',
         krazy_salts: 'push',
+        bog_sac_powder: 'disperse',
       },
     );
     assert.deepEqual(powderVerbFor('sparkle_powder'), {

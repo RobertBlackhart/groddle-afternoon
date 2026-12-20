@@ -46,11 +46,11 @@ globalThis.document = {
 };
 
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6b7f2f96');
-const { setBogApartment, apartmentDecorSeed } = await import('../public/js/apartment.js?v=35d79a6a');
+const { setBogApartment, apartmentDecorSeed } = await import('../public/js/apartment.js?v=10f4a0d8');
 const { APT_LOOK, apartmentRoom } = await import('../public/js/apartment-style.js?v=c35531e7');
-const { BOG_GLASS_SKY, bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=6cf25bc1');
-const { BOG_APARTMENT_LAYOUTS, createHomeDecorState, normalizeHomeDecorState, setBogPodTexture, setHomeTexture } = await import('../public/js/home-decor.js?v=fe0ddbd8');
-const { greenhouseSkyPalette, isGreenhouseCeiling, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=0f8944cc');
+const { BOG_GLASS_SKY, bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=56474ff9');
+const { BOG_APARTMENT_LAYOUTS, createHomeDecorState, normalizeHomeDecorState, setBogPodTexture, setHomeTexture } = await import('../public/js/home-decor.js?v=11747086');
+const { greenhouseSkyPalette, isGreenhouseCeiling, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=cd8c3d08');
 const { skyLook } = await import('../public/js/sky-clock.js?v=f3bea57b');
 
 after(() => {

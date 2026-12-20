@@ -22,7 +22,7 @@ import {
 } from '../public/js/chat-threads.js?v=aabb3252';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=7a0a0e4d';
 import { createNotifier } from '../public/js/notify.js?v=504a2fc6';
-import { chatThreadsFeature, replyLine } from '../public/js/features/chat-threads-feature.js?v=1e637711';
+import { chatThreadsFeature, replyLine } from '../public/js/features/chat-threads-feature.js?v=b607ed44';
 import { ACTIVE_EVERY_MS, activeDue, presenceMpFeature } from '../public/js/features/presence-mp-feature.js?v=21272297';
 import { channelOpts, normalLine } from '../public/js/player-im.js?v=03d21285';
 import { SETTINGS_COPY, mountPresenceSetting } from '../public/js/account-forms.js?v=683e1475';

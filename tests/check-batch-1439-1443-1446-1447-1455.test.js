@@ -70,18 +70,18 @@ globalThis.PIXI ??= new Proxy(
 globalThis.Image ??= class { set src(_) {} };
 
 const { TESTER_LAB_TSID, TESTER_LAB_WEIRD_ROOMS } = await import('../public/js/tester-lab.js?v=64753264');
-const { enterTesterLab, enterWeirdRoom, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=2176eb56');
+const { enterTesterLab, enterWeirdRoom, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=ca4ba7e1');
 const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=22ed396c');
-const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=f096057e');
-const { libraryTsid } = await import('../public/js/group-hall-library.js?v=6832aaa5');
+const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=60a9602a');
+const { libraryTsid } = await import('../public/js/group-hall-library.js?v=5d46b0a5');
 const { hallRoomTsid: machineRoomTsid } = await import('../public/js/group-hall-room.js?v=bd836a40');
-const { HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID, HOME_TREEHOUSE_TSID } = await import('../public/js/homes.js?v=2b1db9f5');
+const { HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID, HOME_TREEHOUSE_TSID } = await import('../public/js/homes.js?v=dbc3d0d1');
 const { openSitePage } = await import('../public/js/site-pages.js?v=639cc988');
-const { vendorKinds } = await import('../public/js/vendor-finder.js?v=9981c325');
-const { PUBLIC_HUBS, unlistedStreet } = await import('../public/js/map-graph.js?v=ec916c30');
+const { vendorKinds } = await import('../public/js/vendor-finder.js?v=e789b5ab');
+const { PUBLIC_HUBS, unlistedStreet } = await import('../public/js/map-graph.js?v=0240322e');
 const { PRIVATE_STREETS, isPrivateStreet } = await import('../public/js/private-streets.js?v=e0a38930');
 const { populationForStreet, setStreetEcologyCatalog } = await import('../public/js/street-ecology.js?v=eff71602');
-const { FINDER_TEXT } = await import('../public/js/finder.js?v=b350cb22');
+const { FINDER_TEXT } = await import('../public/js/finder.js?v=49848951');
 
 const ORIGIN = { tsid: 'GLI2V0UN7RD1T2J', label: 'Groddle Meadow', hubName: 'Groddle Forest', x: 420, y: 710 };
 const DOON_JOB = '697';

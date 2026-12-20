@@ -65,7 +65,7 @@
  * buddiesLast (the last notice); window.groddleBuddies.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
+import { createMinnAccount } from '../minn-account.js?v=80e530dd';
 import { bindContextTrigger } from '../ui/context-menu.js?v=fa5ba5ce';
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';

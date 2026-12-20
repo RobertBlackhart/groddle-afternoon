@@ -15,9 +15,9 @@
  *   studied as 1,000 favor would (shrines.js quoteEmblemSpend).
  */
 
-import { getSkillCatalog } from './content-catalogs.js?v=233fb0c6';
-import { SKILL_POINTS_PER_SECOND, canLearnSkill, getStudyStatus, studySecondsForSkill } from './skills.js?v=a7d4a2e0';
-import { cardBadgeLock, upgradeCardName } from './upgrade-badge-locks.js?v=9c19f93a';
+import { getSkillCatalog } from './content-catalogs.js?v=c06dea06';
+import { SKILL_POINTS_PER_SECOND, canLearnSkill, getStudyStatus, studySecondsForSkill } from './skills.js?v=e880a2c5';
+import { cardBadgeLock, upgradeCardName } from './upgrade-badge-locks.js?v=b7616af7';
 
 export const SKILL_CATEGORIES = Object.freeze({
   6: 'Alchemy',
@@ -121,7 +121,7 @@ export const SKILL_REMAKE_NOTES = Object.freeze({
       // Ours (js/nudgery.js, Austin 2026-12-12): Groddle's own second rank, Fine Touch.
       nudgery_2: { note: "Fine Touch, Groddle's own rank: in Decorate and Cultivate, a placement grid (Shift+G), guides when a piece lines up with another, arrow keys or a nudge pad to move the selected piece a pixel or a grid step, and swapping two pieces by dropping one onto the other." },
       // Ours (js/nudgery.js, Austin 2026-12-12): Steward, after Nudgery II and the Steward's Qualification badge.
-      nudgery_3: { note: "Steward, Groddle's own rank (the rank Tiny Speck's code checked and never shipped): arrange your group hall's rooms as a member, even when the group does not let you decorate; in Decorate, pick several pieces (Shift-click or a box) and move them together, line them up or space them evenly, tilt small decorations a few degrees, and keep three saved layouts of a room. Needs the Steward's Qualification from a Bureaucratic Hall." },
+      nudgery_3: { note: "Steward, Groddle's own rank (the rank Tiny Speck's code checked and never shipped): arrange your group hall's rooms as a member, even when the group does not let you decorate; in Decorate, pick several pieces (Shift-click or a box) and move them together, line them up or space them evenly, tilt small decorations a few degrees, keep three saved layouts of a room, and place up to 40 items in mid-air at your own home. Needs the Steward's Qualification from a Bureaucratic Hall." },
     },
   },
 

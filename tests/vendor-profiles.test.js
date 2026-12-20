@@ -16,7 +16,7 @@ import {
   vendorBuy,
   vendorSell,
   vendorSellValue,
-} from '../public/js/vendor.js?v=4a67d279';
+} from '../public/js/vendor.js?v=60631271';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../public');

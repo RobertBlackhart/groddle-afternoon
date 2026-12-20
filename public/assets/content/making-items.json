@@ -723,6 +723,19 @@
       "isTool": false,
       "source": "items/board.js"
     },
+    "bog_sac_powder": {
+      "label": "Bog Sac Powder",
+      "namePlural": "Bog Sac Powders",
+      "desc": "A tangy, shimmering bog powder that coaxes Mortar Barnacles and Jellisacs across a street into yielding triple harvests for 15 minutes. Works once per street per day.",
+      "baseCost": 250,
+      "stackMax": 50,
+      "tags": [
+        "alchemy",
+        "powder"
+      ],
+      "isTool": false,
+      "source": "ours (I554): js/powders.js BOG_SAC_ITEM"
+    },
     "broccoli": {
       "label": "Broccoli",
       "namePlural": "Broccoli",

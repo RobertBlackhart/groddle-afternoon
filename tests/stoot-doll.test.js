@@ -26,17 +26,17 @@ import {
   dropInventoryStack,
   listDroppedStacks,
   pickupDroppedStack,
-} from '../public/js/world-items.js?v=718a83e0';
+} from '../public/js/world-items.js?v=84a49bd0';
 import {
   createShrineState,
   listShrineDonationOptions,
   quoteShrineDonation,
-} from '../public/js/shrines.js?v=2b0f25ae';
+} from '../public/js/shrines.js?v=ca863182';
 import {
   createVendorSellQuote,
   listSellOffers,
   vendorSell,
-} from '../public/js/vendor.js?v=4a67d279';
+} from '../public/js/vendor.js?v=60631271';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

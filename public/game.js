@@ -9,10 +9,10 @@ import './js/qa-roofs.js?v=aa6d02e6';
 // Treehouse QA (solo): ?qa=treehouse and its kin fill in a home and no quest offer (js/qa-treehouse.js).
 import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=4b9d84dd';
+import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=a0b68f28';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=76538c9e';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=9356f53f';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=42b42875';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ff8c9fcf';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -48,14 +48,14 @@ import {
   cleanQuestMarkup,
   questDoneAt,
   paidRewardBits,
-} from './js/quests.js?v=6f1225f2';
+} from './js/quests.js?v=70ac518a';
 // Quest copy is Flash htmlText: <b>/<i>/<br> drawn as formatting, the rest dropped, never innerHTML.
 import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMarkup } from './js/quest-text.js?v=92213536';
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
-import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=09dff7c7';
-import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=db7fa6e8';
+import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=6f3e5b40';
+import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=e92b82a8';
 import { REFRIGERATOR_QUEST_ID } from './js/refrigerator.js?v=ded2cfc6';
-import { repairLostChainOffers } from './js/chain-offers.js?v=fe409780';
+import { repairLostChainOffers } from './js/chain-offers.js?v=0e11d645';
 import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=16ee72d3';
 import { keptLine, tradeRefusal } from './js/tradeable.js?v=66736859';
 import {
@@ -165,8 +165,8 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=0bf3e165';
-import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=db20729e';
+} from './js/legalize-it.js?v=455eeb14';
+import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=7acab193';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=132d381e';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=c5b00ea6';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=bd12ea10';
@@ -488,7 +488,7 @@ import {
   timePlayedCounter,
   playedGapSeconds,
   toolRepairAchievementCounters,
-} from './js/achievements.js?v=8d172e0d';
+} from './js/achievements.js?v=58d84750';
 import {
   applyStreetVisit,
   hasNoWayIn,
@@ -529,10 +529,10 @@ import {
   grantSkillWithPrereqs,
   canLearnSkill,
   listLearnedSkills,
-} from './js/skills.js?v=a7d4a2e0';
-import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=bff125d2';
+} from './js/skills.js?v=e880a2c5';
+import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=4848ff4a';
 import { CARD_ART_LAYERS } from './js/imagination-data.js?v=97e742bd';
-import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=57a9e3be';
+import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=072bbaf3';
 import {
   createBuffState,
   applyBuff,
@@ -553,7 +553,7 @@ import {
   formatBuffRemaining,
   consumeRewardBuff,
   studyBuffBlockReason,
-} from './js/buffs.js?v=2cacfc68';
+} from './js/buffs.js?v=32be6a21';
 import { PARADISE_LOW_MOOD_WARNING, formatMoodXpReward, grantMoodXp, moodXpMultiplierFor, setMoodXpEnv } from './js/mood-xp.js?v=ef83f02b';
 import {
   loadContentCatalogs,
@@ -562,7 +562,7 @@ import {
   getAchievementCatalog,
   getSkillCatalog,
   getBuffCatalog,
-} from './js/content-catalogs.js?v=233fb0c6';
+} from './js/content-catalogs.js?v=c06dea06';
 import {
   createInventory,
   useItem,
@@ -581,11 +581,11 @@ import {
   isToolItem,
 } from './js/inventory.js?v=2f6c65d7';
 import { createStuckAsker } from './js/stuck-prompt.js?v=d1917413';
-import { stockUseVerb } from './js/stock-use.js?v=7c3b57bb';
+import { stockUseVerb } from './js/stock-use.js?v=a8c6ecac';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=fb89af9a';
 import { COLLECTION_TROPHIES, HELD_AT_ONCE, HELD_AT_ONCE_TEXT, engineCollectionOwnedCounter, musicblockCollectionBadge } from './js/collection-trophies.js?v=a67c4657';
 import { BAG_NOT_FOUND, noteBagAction } from './js/bag-trail.js?v=fe9c0e14';
-import { PACK_COPY, bagLineLabel, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=d2caba15';
+import { PACK_COPY, bagLineLabel, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=4517e16b';
 import { fillNewDayRecap } from './js/new-day-recap-view.js?v=540e959d';
 import { beginDrag, currentDrag, endDrag, endTouchLifts, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=1d3855c2';
 import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=913488da';
@@ -609,14 +609,14 @@ import {
   placeWholeStack,
   setDownStack,
   takeDroppedRecord,
-} from './js/world-items.js?v=718a83e0';
-import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=672ccaaf';
+} from './js/world-items.js?v=84a49bd0';
+import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=67135e61';
 import {
   createPlayerSave,
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=da4fe101';
+} from './js/player-save.js?v=b3798bed';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -642,13 +642,13 @@ import {
   setHomeHouse,
   homeHouseTry,
   setHomeLotHouse,
-} from './js/homes.js?v=2b1db9f5';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=7595b703';
+} from './js/homes.js?v=dbc3d0d1';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=2b010162';
 import { houseLabel, shownHouse } from './js/home-house.js?v=62a06dcb';
 import { houseThumb } from './js/ui/house-picker.js?v=abdc7b26';
 import { towerThumb } from './js/apartment-tower-look.js?v=c322be53';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
-import { placeDoorMarkup } from './js/neighbours-mp.js?v=24ad5aa0';
+import { placeDoorMarkup } from './js/neighbours-mp.js?v=00c1e31b';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -753,9 +753,9 @@ import {
   pluralizeItem,
 } from './js/making.js?v=34354cad';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=da251319';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=0626f028';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=edb9b060';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=2d411a99';
-import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=9981c325';
+import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=e789b5ab';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
 import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=5610159e';
@@ -829,7 +829,7 @@ import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=d1
 import { startClimbLab } from './js/climb-lab-boot.js?v=a2e0b9a5';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=c6c0da61';
+import { bootHouseFile } from './js/house-file-loader.js?v=5284b055';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -852,7 +852,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=48834908';
 import { tripStartSpot } from './js/trip-save.js?v=cb83d460';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=69600f67';
-import { hallDemo } from './js/hall-demo.js?v=e94ba53e';
+import { hallDemo } from './js/hall-demo.js?v=a6392cf9';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -983,8 +983,8 @@ import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=f9f7e5f2';
 import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightScope } from './js/home-night.js?v=351ac1d4';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=f3bea57b';
-import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=803c99f3';
-import { indoorReason } from './js/indoors.js?v=e4b274ba';
+import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=5d50030e';
+import { indoorReason } from './js/indoors.js?v=93b85b8c';
 import { pinnedClock, skyOrbHour } from './js/sky-orb.js?v=e576c424';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=fc41deb8';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
@@ -1002,11 +1002,13 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { turnedSeat } from './js/sit-lie.js?v=a764034e';
+import { turnedSeat } from './js/sit-lie.js?v=c09b9e76';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor, seatedPoseFor, STAND_ANIM } from './js/avatar-anims.js?v=88190182';
 import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=bbb3b64d';
-import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=fe0ddbd8';
+import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=11747086';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
+import { NUDGERY_FLOAT_MAX_PER_ROOM, NUDGERY_FLOAT_TEXT, canFloatDrop, countFloatedStacks, hasSteward } from './js/nudgery.js?v=a48fc3f9';
+import { groundStacks } from './js/ground-stacks.js?v=22792362';
 import { holdCloseToFloor } from './js/slope-walk.js?v=d98764cc';
 import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=b61c9a54';
 import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from './js/user-path.js?v=219fb4e1';
@@ -1072,7 +1074,7 @@ import {
   VENDOR_MAX_BUY,
   vendorBuyMax,
   vendorBuyLimit,
-} from './js/vendor.js?v=4a67d279';
+} from './js/vendor.js?v=60631271';
 import {
   createAnimalState,
   resetAnimalDay,
@@ -1126,10 +1128,10 @@ import {
   shrineFavorLabelText,
   shrineCheckFavorSummary,
   shrinePanelMode,
-} from './js/shrines.js?v=2b0f25ae';
+} from './js/shrines.js?v=ca863182';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=1997ff8a';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
-import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=719fa0d5';
+import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=29f98a5b';
 import {
   GAMESHOW_TICKET_ID,
   applySpinningWheelReward,
@@ -1205,7 +1207,7 @@ import {
   MAP_INDEX_URL,
   HUB_56_MAP_URL,
   PUBLIC_HUBS,
-} from './js/map-graph.js?v=ec916c30';
+} from './js/map-graph.js?v=0240322e';
 import { withHubColours } from './js/hub-colour.js?v=51e3ad0e';
 // G471: the world map and the subway map in the Map's window.
 import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=f79a9580';
@@ -1269,7 +1271,7 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=557e50
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=cc39ab34';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=5e7220e5';
+import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=22d602f9';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1310,10 +1312,10 @@ import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelea
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=f5b98430';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=dd527830';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=670d6aba';
-import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=ecb1a004';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=1770cb79';
+import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=17a7b9a1';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7888480a';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=3c7f7334';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=0a146339';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1329,7 +1331,7 @@ import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-key
 import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=09255be6';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=6a9160cd';
 import { renderDressingRoom } from './js/ui/dressing-room.js?v=ba20018f';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=c27cbd6c';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=29e1d0a3';
 import * as textureUrls from './js/textures.js?v=25650351';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=25650351';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -1350,7 +1352,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=8ac44624';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=26f3c9e6';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1366,7 +1368,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=a4be47b4';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=a6484767';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=6fd04698';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=c1071faf';
@@ -4113,6 +4115,7 @@ let activeToolRepair = null;
 let packSelected = null;
 /** Pack action-card drop quantity state. */
 let packDropMode = false;
+let packDropFloat = false;
 let packDropQty = 1;
 /** Pack action-card "Eat how many?" chooser (js/eat-many.js). */
 let packEatMode = false;
@@ -6222,6 +6225,7 @@ function closePackPopover() {
   packSelectedPlace = null;
   packSelectedStack = null;
   packDropMode = false;
+  packDropFloat = false;
   packDropQty = 1;
   packEatMode = false;
   packEatQty = 1;
@@ -6990,6 +6994,7 @@ function renderPackPopover(classTsid, anchor = null) {
   }
   if (packSelected && packSelected !== classTsid) {
     packDropMode = false;
+    packDropFloat = false;
     packDropQty = 1;
     packEatMode = false;
     packEatQty = 1;
@@ -7201,16 +7206,17 @@ function renderPackPopover(classTsid, anchor = null) {
       ? 'Convert fruit'
       : classTsid === EXPERIMENT_TOOL ? 'Experiment' : `Make with ${slot.label}`
     : `Show ${relatedRecipes.length === 1 ? 'recipe' : 'recipes'}`;
+  const dropVerb = packDropFloat ? 'Float' : 'Drop';
   const dropPrompt = packDropMode
-    ? `<div class="pack-drop-quantity count-pop" data-pack-drop-panel role="group" aria-label="Choose quantity to drop">
-        <p class="pack-drop-title count-pop-title">Drop how many?</p>
-        <p class="count-pop-note">${escapeHtml(features.query('sharedDropPrompt', classTsid, engine) || 'Drop this stack at your feet. Nearby matching stacks will merge.')}</p>
-        ${countStepMarkup({ value: packDropQty, max: stackCount, verb: 'Drop', attrs: { dec: 'data-pack-drop-dec', inc: 'data-pack-drop-inc', num: 'data-pack-drop-num', max: 'data-pack-drop-max' } })}
+    ? `<div class="pack-drop-quantity count-pop" data-pack-drop-panel role="group" aria-label="Choose quantity to ${packDropFloat ? 'float' : 'drop'}">
+        <p class="pack-drop-title count-pop-title">${dropVerb} how many?</p>
+        <p class="count-pop-note">${escapeHtml(packDropFloat ? NUDGERY_FLOAT_TEXT.tip : (features.query('sharedDropPrompt', classTsid, engine) || 'Drop this stack at your feet. Nearby matching stacks will merge.'))}</p>
+        ${countStepMarkup({ value: packDropQty, max: stackCount, verb: dropVerb, attrs: { dec: 'data-pack-drop-dec', inc: 'data-pack-drop-inc', num: 'data-pack-drop-num', max: 'data-pack-drop-max' } })}
         <output class="count-pop-of" aria-live="polite">${packDropQty} of ${stackCount}</output>
         <div class="pack-drop-confirm-row count-pop-actions">
           <span class="count-pop-esc mp-modern-only"><span class="kcap">Esc</span> back</span>
           ${justOneMarkup({ max: stackCount, attr: 'data-pack-drop-one', key: true })}
-          <button type="button" class="pack-pop-primary count-pop-go" data-pack-drop-confirm>Drop ${packDropQty}</button>
+          <button type="button" class="pack-pop-primary count-pop-go" data-pack-drop-confirm>${dropVerb} ${packDropQty}</button>
         </div>
       </div>`
     : '';
@@ -7391,6 +7397,18 @@ function renderPackPopover(classTsid, anchor = null) {
     disabled: Boolean(dropBlock),
     reason: dropBlock || '',
     tip: stackCount > 1 ? `Choose how many to drop at your feet (${stackCount} here)` : 'Put it on the ground at your feet',
+  });
+  // I357 (Austin Option B): explicit opt-in mid-air placement via Nudgery III in owned homes only.
+  const canFloatHere = canFloatDropHere();
+  const floatCapFull = canFloatHere && countFloatedStacks(groundStacks(engine), floatsWhereDropped) >= NUDGERY_FLOAT_MAX_PER_ROOM;
+  if (canFloatHere && !floatsWhereDropped(classTsid) && !isElementClass(classTsid) && !DROP_HIDDEN.has(classTsid) && !features.query('packOwnDrop', classTsid, engine)) rows.push({
+    attrs: 'data-pack-float-drop',
+    label: NUDGERY_FLOAT_TEXT.verb,
+    sortTail: true,
+    next: stackCount > 1 && !isBagClass(classTsid),
+    disabled: Boolean(dropBlock || floatCapFull),
+    reason: dropBlock || (floatCapFull ? NUDGERY_FLOAT_TEXT.capReached : ''),
+    tip: stackCount > 1 ? `Choose how many to float in mid-air (${stackCount} here)` : NUDGERY_FLOAT_TEXT.tip,
   });
   // Report #79 (Austin 2026-11-11, "Refuse: empty it first"): this bag's Sell is greyed while it holds anything.
   const sellBlock = canSellHere && isBagClass(classTsid) && features.query('packSaleBags', classTsid, engine, packSelectedBag || '') === 0 ? VENDOR_BAG_HOLDS : '';
@@ -7682,23 +7700,33 @@ function renderPackPopover(classTsid, anchor = null) {
     closePackPopover();
     stageVendorSell(classTsid, copy, place, bag);
   });
-  pop.querySelector('[data-pack-drop]')?.addEventListener('click', () => {
+  const startDrop = (asFloat = false) => {
     // A bag is one bag: drop the one this menu is about, with what it holds (no count chooser).
+    if (asFloat && isBagClass(classTsid)) {
+      dropPackBag(classTsid, packSelectedBag || '', { float: true });
+      return;
+    }
     if (isBagClass(classTsid)) {
       // R76 (#1086): the menu's own bag; never one found by class.
       dropPackBag(classTsid, packSelectedBag || '');
       return;
     }
     if (stackCount <= 1) {
-      dropPackItem(classTsid, 1);
+      dropPackItem(classTsid, 1, { float: asFloat });
       return;
     }
     packDropMode = true;
+    packDropFloat = asFloat;
     // #832: where it starts is the shared rule's (js/ui/count-chooser.js COUNT_STARTS drop).
     packDropQty = countStart('drop', stackCount);
     renderPackPopover(classTsid, sourceAnchor);
     openCountField(pop.querySelector('[data-pack-drop-num]'), pop.querySelector('[data-pack-drop-confirm]'));
+  };
+  pop.querySelector('[data-pack-drop]')?.addEventListener('click', (e) => {
+    const shiftFloat = Boolean(e?.shiftKey) && canFloatDropHere() && !floatsWhereDropped(classTsid);
+    startDrop(shiftFloat);
   });
+  pop.querySelector('[data-pack-float-drop]')?.addEventListener('click', () => startDrop(true));
   pop.querySelector('[data-pack-drop-dec]')?.addEventListener('click', () => {
     packDropQty = normalizeStackQuantity(packDropQty - 1, stackCount);
     renderPackPopover(classTsid, sourceAnchor);
@@ -7709,15 +7737,16 @@ function renderPackPopover(classTsid, anchor = null) {
   });
   pop.querySelector('[data-pack-drop-cancel]')?.addEventListener('click', () => {
     packDropMode = false;
+    packDropFloat = false;
     packDropQty = 1;
     renderPackPopover(classTsid, sourceAnchor);
     if (MODERN_UI) pop.querySelector('[data-pack-drop]')?.focus({ preventScroll: true });
   });
   pop.querySelector('[data-pack-drop-confirm]')?.addEventListener('click', () => {
-    dropPackItem(classTsid, packDropQty);
+    dropPackItem(classTsid, packDropQty, { float: packDropFloat });
   });
   // #832: Just One drops one, in one press.
-  pop.querySelector('[data-pack-drop-one]')?.addEventListener('click', () => dropPackItem(classTsid, 1));
+  pop.querySelector('[data-pack-drop-one]')?.addEventListener('click', () => dropPackItem(classTsid, 1, { float: packDropFloat }));
   // MPANELS (js/ui/count-chooser.js): Max, the number field and the keys (arrows, Page Up / Down,
   // Home / End step; Enter drops; Esc goes back to the stack's menu). The keys stay in the chooser.
   const setDropQty = (value) => {
@@ -7735,11 +7764,11 @@ function renderPackPopover(classTsid, anchor = null) {
       const of = panel?.querySelector('.count-pop-of');
       if (of) of.textContent = `${packDropQty} of ${stackCount}`;
       const go = panel?.querySelector('[data-pack-drop-confirm]');
-      if (go) go.textContent = `Drop ${packDropQty}`;
+      if (go) go.textContent = `${packDropFloat ? 'Float' : 'Drop'} ${packDropQty}`;
     },
-    confirm: (n) => dropPackItem(classTsid, normalizeStackQuantity(n, stackCount)),
+    confirm: (n) => dropPackItem(classTsid, normalizeStackQuantity(n, stackCount), { float: packDropFloat }),
     cancel: () => pop.querySelector('[data-pack-drop-cancel]')?.click(),
-    one: () => dropPackItem(classTsid, 1),
+    one: () => dropPackItem(classTsid, 1, { float: packDropFloat }),
   });
   pop.querySelector('[data-pack-drop-panel]')?.addEventListener('keydown', (e) => {
     const next = countKeyValue(e.key, packDropQty, stackCount);
@@ -19007,13 +19036,15 @@ const engine = {
   /** The persistent per-street world slot (gardens, trees, rocks). */
   streetWorld: (tsid) => streetWorldState(tsid),
   /** createItemStack on the current street: a ground stack anyone can pick up. */
-  dropWorldStack(classTsid, count, x, y, points = undefined, tags = undefined, { merge = false } = {}) {
+  dropWorldStack(classTsid, count, x, y, points = undefined, tags = undefined, { merge = false, float = false } = {}) {
     // createItemStack(WithPoof) puts it in at the caller's point and it falls to the line under it.
-    y = restingStackY(x, y);
+    // I357: explicit float: true preserves mid-air y and marks the saved stack float: true.
+    const isFloat = float === true;
+    y = isFloat ? Math.round(Number(y) || 0) : restingStackY(x, y);
     // `points`: a tool's own wear (or a jar's Fireflies) per unit, so it comes back up the same; `tags` its own words.
     // `merge`: join a pile of the class already lying there (one pile for a whole batch).
     // #1515: at home, match dropPackStackAt's pile: true so merged overflow joins one pile past street stackmax.
-    const result = dropInventoryStack(droppedItemState, { [classTsid]: count }, droppedStacksTsid(), classTsid, count, { x, y }, { now: Date.now(), merge: Boolean(merge), pile: homeStackPlace() !== '', ...(Array.isArray(points) ? { points } : {}), ...(Array.isArray(tags) ? { tags } : {}) });
+    const result = dropInventoryStack(droppedItemState, { [classTsid]: count }, droppedStacksTsid(), classTsid, count, { x, y }, { now: Date.now(), merge: isFloat ? false : Boolean(merge), float: isFloat, pile: homeStackPlace() !== '', ...(Array.isArray(points) ? { points } : {}), ...(Array.isArray(tags) ? { tags } : {}) });
     if (result.ok) {
       saveDroppedItems();
       refreshDroppedWorldItems();
@@ -20546,7 +20577,7 @@ function restingStackY(x, y, stack = null) {
     }
     return y;
   }
-  return restingStackYAt(streetPlatforms, x, y, { place: homeStackPlace(), on: stack?.on ?? null, floats: floatsWhereDropped(stack?.classTsid) });
+  return restingStackYAt(streetPlatforms, x, y, { place: homeStackPlace(), on: stack?.on ?? null, floats: floatsWhereDropped(stack?.classTsid) || stack?.float === true });
 }
 
 /**
@@ -20709,7 +20740,18 @@ function ownHomeRoom() {
   return currentStreetTsid === HOME_INTERIOR_TSID || currentStreetTsid === HOME_APARTMENT_TSID || currentStreetTsid === HOME_TREEHOUSE_TSID;
 }
 
-function dropPackItem(classTsid, requested = 1, { bag = '' } = {}) {
+/** I357 (Austin Option B): Nudgery III mid-air placement allowed only in owned home street/rooms. */
+function canFloatDropHere() {
+  const ctx = engine.homeContext?.() || {};
+  return canFloatDrop({
+    skills: skillState?.learned || [],
+    isOwnHome: Boolean(ctx.inHome && ctx.owned),
+    street: droppedStacksTsid(),
+    room: ctx.room || '',
+  });
+}
+
+function dropPackItem(classTsid, requested = 1, { bag = '', float = false } = {}) {
   if (!state.started || !player || !currentStreetTsid) return false;
   const blocked = packDropBlockReason(classTsid);
   playerActed('drop', { classTsid });
@@ -20723,6 +20765,17 @@ function dropPackItem(classTsid, requested = 1, { bag = '' } = {}) {
   if (blocked) {
     toast(blocked);
     return false;
+  }
+  const wantsFloat = float === true && !floatsWhereDropped(classTsid);
+  if (wantsFloat) {
+    if (!canFloatDropHere()) {
+      toast(hasSteward(skillState?.learned || []) ? NUDGERY_FLOAT_TEXT.needsHome : NUDGERY_FLOAT_TEXT.needsSkill);
+      return false;
+    }
+    if (countFloatedStacks(groundStacks(engine), floatsWhereDropped) >= NUDGERY_FLOAT_MAX_PER_ROOM) {
+      toast(NUDGERY_FLOAT_TEXT.capReached);
+      return false;
+    }
   }
   // From a stack's menu the drop is that stack's: no more than it holds, and it comes off it
   // (main.js doVerb 3243-3246 caps the count at the stack's; player report 2026-11-01).
@@ -20738,18 +20791,29 @@ function dropPackItem(classTsid, requested = 1, { bag = '' } = {}) {
   // A tool's own slot names which tool it is: that one goes down, with its own wear (2026-11-04).
   const dropCopy = TOOL_WEAR[classTsid] && count === 1 && packSelected === classTsid && Number.isInteger(packSelectedCopy) ? packSelectedCopy : null;
   const { x, y, on } = packDropPoint(classTsid);
+  const dropY = wantsFloat ? Math.round(player.y - 20) : y;
+  // I357: keep floated drops out of the house attic band [0, 188) (matches drops.go houseAtticStack).
+  if (wantsFloat && currentStreetTsid === HOME_INTERIOR_TSID && dropY >= 0 && dropY < 188) {
+    toast(NUDGERY_FLOAT_TEXT.bounds);
+    return false;
+  }
   // #1140: in your own home, landing on a furniture plat locks the stack to that piece (takeable.js 177-200).
-  const ownOn = ownHomeRoom() && on != null ? on : null;
+  const ownOn = wantsFloat ? null : (ownHomeRoom() && on != null ? on : null);
   // #1073: a stack a feature keeps whole (a wrapped Gift Box) goes down as itself, the player's own.
-  const whole = dropWholeStack(classTsid, { x, y }, ownOn != null ? { decor: true, on: ownOn } : {});
+  const whole = dropWholeStack(classTsid, { x, y: dropY }, ownOn != null ? { decor: true, on: ownOn } : wantsFloat ? { float: true } : {});
   if (whole) {
     closePackPopover();
     return;
   }
   // #1384: flush midair pose before sending a shared drop so drops.go NearRecentPos / dropFloatAt sees jump-apex (x, y).
   if (ownOn == null && !player.onGround) features.query('realtimeFlushMove', engine);
+  if (wantsFloat && player.onGround) features.query('realtimeFlushMove', engine);
   // G332: in multiplayer a public street's drop (and your own floor, not furniture) is everyone's, through the server (features/drops-mp-feature.js).
-  if (ownOn == null && features.query('sharedDrop', { classTsid, count, x, y, copy: dropCopy, ...(bag ? { bag } : {}) }, engine)) {
+  if (wantsFloat && features.query('sharedDrop', { classTsid, count, x, y: dropY, copy: dropCopy, float: true, ...(bag ? { bag } : {}) }, engine)) {
+    closePackPopover();
+    return true;
+  }
+  if (!wantsFloat && ownOn == null && features.query('sharedDrop', { classTsid, count, x, y, copy: dropCopy, ...(bag ? { bag } : {}) }, engine)) {
     closePackPopover();
     return true;
   }
@@ -20762,10 +20826,10 @@ function dropPackItem(classTsid, requested = 1, { bag = '' } = {}) {
     droppedStacksTsid(),
     classTsid,
     count,
-    { x, y },
+    { x, y: dropY },
     // A script is one to a stack on the ground too (js/tools.js ownStack). In the house (any floor, a Tower
     // floor too) a pile has no stack limit (Austin 2026-11-24; js/world-items.js pileMaxOf).
-    { now: Date.now(), points: leavingToolPoints(classTsid, count), tags: leavingToolTags(classTsid, count), ...(ownHomeRoom() ? { pile: true } : {}), ...(ownOn != null ? { decor: true } : {}), ...(keepsOwnStack(classTsid) ? { merge: false } : {}) }
+    { now: Date.now(), points: leavingToolPoints(classTsid, count), tags: leavingToolTags(classTsid, count), ...(ownHomeRoom() ? { pile: true } : {}), ...(ownOn != null ? { decor: true } : {}), ...(wantsFloat ? { float: true, merge: false } : {}), ...(keepsOwnStack(classTsid) ? { merge: false } : {}) }
   );
   closePackPopover();
   // R76 (#1086): the bag chosen leaves by its own name with its count.
@@ -20801,7 +20865,7 @@ function dropPackItem(classTsid, requested = 1, { bag = '' } = {}) {
  * `decor`/`on`: set down in Decoration Mode (on a piece); `beforeRemove` its drag's (#515). Null when no feature keeps the class whole;
  * else the place's result (a failed one puts it back in the pack as it was).
  */
-function dropWholeStack(classTsid, at, { decor = false, on = null, beforeRemove = null } = {}) {
+function dropWholeStack(classTsid, at, { decor = false, on = null, float = false, beforeRemove = null } = {}) {
   beforeRemove?.(1);
   const stack = features.query('packWholeOut', classTsid, engine);
   if (!stack) return null;
@@ -20816,6 +20880,7 @@ function dropWholeStack(classTsid, at, { decor = false, on = null, beforeRemove 
   const row = (droppedItemState.streets?.[key] || []).find((r) => r?.id === result.stack?.id);
   if (row && decor) row.decor = true;
   if (row && on != null) row.on = on;
+  if (row && float) row.float = true;
   savePlayerState();
   saveDroppedItems();
   refreshDroppedWorldItems();
@@ -20904,13 +20969,24 @@ function packBagDropBlockReason(classTsid, key) {
   return '';
 }
 
-function dropPackBag(classTsid, key) {
+function dropPackBag(classTsid, key, { float = false } = {}) {
   playerActed('drop', { classTsid });
   if (!state.started || !player || !currentStreetTsid) return;
   const blocked = packDropBlockReason(classTsid);
   if (blocked) {
     toast(blocked);
     return;
+  }
+  const wantsFloat = float === true && !floatsWhereDropped(classTsid);
+  if (wantsFloat) {
+    if (!canFloatDropHere()) {
+      toast(hasSteward(skillState?.learned || []) ? NUDGERY_FLOAT_TEXT.needsHome : NUDGERY_FLOAT_TEXT.needsSkill);
+      return;
+    }
+    if (countFloatedStacks(groundStacks(engine), floatsWhereDropped) >= NUDGERY_FLOAT_MAX_PER_ROOM) {
+      toast(NUDGERY_FLOAT_TEXT.capReached);
+      return;
+    }
   }
   const layout = features.query('packLayout', engine);
   // R76 (#1086): a bag whose drop waits for the server's answer is on its way out (its slot is held): never dropped twice.
@@ -20928,14 +21004,15 @@ function dropPackBag(classTsid, key) {
   if (!box) {
     closePackPopover();
     // No bag arrangement at all (no bags feature): the count is all there is.
-    if (!layout?.bags) dropPackItem(classTsid, 1);
+    if (!layout?.bags) dropPackItem(classTsid, 1, { float: wantsFloat });
     else toast(BAG_NOT_FOUND);
     return;
   }
   if (!box.used && !box.name && !box.sort) {
     // The bag chosen is the one that goes, whenever the count comes down (now in solo, on the answer online).
     features.query('packBagLeaves', bagKey, engine, { drop: true });
-    if (!dropPackItem(classTsid, 1, { bag: bagKey })) features.query('packBagStays', bagKey, engine);
+    const ok = wantsFloat ? dropPackItem(classTsid, 1, { bag: bagKey, float: true }) : dropPackItem(classTsid, 1, { bag: bagKey });
+    if (!ok) features.query('packBagStays', bagKey, engine);
     return;
   }
   const locked = packBagDropBlockReason(classTsid, bagKey);
@@ -20944,14 +21021,19 @@ function dropPackBag(classTsid, key) {
     return;
   }
   const { x, y, on } = packDropPoint(classTsid);
-  const ownOn = ownHomeRoom() && on != null ? on : null;
+  const dropY = wantsFloat ? Math.round(player.y - 20) : y;
+  if (wantsFloat && currentStreetTsid === HOME_INTERIOR_TSID && dropY >= 0 && dropY < 188) {
+    toast(NUDGERY_FLOAT_TEXT.bounds);
+    return;
+  }
+  const ownOn = wantsFloat ? null : (ownHomeRoom() && on != null ? on : null);
   const res = features.query('packTakeBag', bagKey, engine);
   closePackPopover();
   if (!res?.ok) {
     toast('Could not drop that item.');
     return;
   }
-  const result = placeDroppedBag(droppedItemState, droppedStacksTsid(), classTsid, res.contents, { x, y }, { now: Date.now(), name: res.name || '', sort: res.sort, sortNamed: res.sortNamed, ...(ownOn != null ? { on: ownOn, decor: true } : {}) });
+  const result = placeDroppedBag(droppedItemState, droppedStacksTsid(), classTsid, res.contents, { x, y: dropY }, { now: Date.now(), name: res.name || '', sort: res.sort, sortNamed: res.sortNamed, ...(ownOn != null ? { on: ownOn, decor: true } : {}), ...(wantsFloat ? { float: true } : {}) });
   savePlayerState();
   saveDroppedItems();
   refreshDroppedWorldItems();
@@ -44588,7 +44670,7 @@ async function main() {
   function loadWeatherView(request) {
     if (weatherPreview) return Promise.resolve(weatherPreview);
     if (weatherLoading) return weatherLoading;
-    weatherLoading = import('./js/weather-view.js?v=e6d05b50').then((m) => {
+    weatherLoading = import('./js/weather-view.js?v=4b150f4e').then((m) => {
       const origin = new PIXI.Point(0, 0);
       weatherPreview = m.startWeather({
         PIXI,

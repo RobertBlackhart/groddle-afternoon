@@ -59,9 +59,9 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=2f6c65d7';
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=a5835ceb';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=34354cad';
-import { listDroppedStacks } from '../world-items.js?v=718a83e0';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=0f8944cc';
-import { cabinetTake, isCabinetClass } from '../home-storage.js?v=1296db0c';
+import { listDroppedStacks } from '../world-items.js?v=84a49bd0';
+import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=cd8c3d08';
+import { cabinetTake, isCabinetClass } from '../home-storage.js?v=220753b2';
 import {
   CRAFTYBOT,
   CRAFTYBOT_BOX,
@@ -105,15 +105,15 @@ import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from 
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=51da23e2';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=50a385ac';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=f2308025';
 import { countFromField, typedCount } from '../ui/count-chooser.js?v=b8570511';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c1071faf';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { CRAFTY_QUESTS, CRAFTY_QUEST_EVENTS, craftyQuestToOffer } from '../crafty-bot-quests.js?v=a19b0212';
-import { acceptOffer } from '../quest-offers.js?v=db7fa6e8';
-import { parseQuestConversation } from '../quests.js?v=6f1225f2';
-import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=ecb1a004';
+import { acceptOffer } from '../quest-offers.js?v=e92b82a8';
+import { parseQuestConversation } from '../quests.js?v=70ac518a';
+import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=17a7b9a1';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { saveStore, savedThrough } from '../save-store.js?v=3a87cb88';
 

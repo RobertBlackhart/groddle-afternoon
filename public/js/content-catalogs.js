@@ -15,7 +15,7 @@
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { withBetterLearning } from './better-learning.js?v=044ff9ff';
-import { withNudgery } from './nudgery.js?v=721329e6';
+import { withNudgery } from './nudgery.js?v=a48fc3f9';
 import { withOursQuests } from './vine-radio.js?v=73986513';
 import { withReplayQuest } from './newxp-replay.js?v=792abcd0';
 import { withRefrigeratorQuest } from './refrigerator.js?v=ded2cfc6';
@@ -26,7 +26,9 @@ import { withCraftyBotQuests } from './crafty-bot-quests.js?v=a19b0212';
 import { withMakeItYoursQuest } from './make-it-yours-quest.js?v=1f8151d1';
 import { withHallTourQuest } from './hall-tour-quest.js?v=fadfafae';
 // Ours (Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 1): the Magic Rock's Finding Your Way.
-import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=abf29bfc';
+import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=5c9eacb9';
+// Ours (I502, Austin Option A): hard-earned extra abode slot deed quests (real_estate_deed_1 & real_estate_deed_2).
+import { withAbodeDeedQuests } from './abode-deed-quests.js?v=413206fb';
 
 const CACHE = {
   quests: null,
@@ -61,7 +63,7 @@ export async function loadContentCatalogs(fetchImpl = globalThis.fetch && fetchR
       load('buffs'),
       load('meta').catch(() => null),
     ]);
-    CACHE.quests = withFindingYourWayQuest(withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(quests)))))));
+    CACHE.quests = withAbodeDeedQuests(withFindingYourWayQuest(withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(quests))))))));
     CACHE.achievements = achievements;
     CACHE.skills = withBetterLearning(withNudgery(skills));
     CACHE.buffs = buffs;
@@ -86,7 +88,7 @@ export async function loadContentCatalogs(fetchImpl = globalThis.fetch && fetchR
 export async function loadContentCatalogsFromDir(dir) {
   const { readFile } = await import('node:fs/promises');
   const { join } = await import('node:path');
-  CACHE.quests = withFindingYourWayQuest(withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(JSON.parse(await readFile(join(dir, 'quests.json'), 'utf8')))))))));
+  CACHE.quests = withAbodeDeedQuests(withFindingYourWayQuest(withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(JSON.parse(await readFile(join(dir, 'quests.json'), 'utf8'))))))))));
   CACHE.achievements = JSON.parse(await readFile(join(dir, 'achievements.json'), 'utf8'));
   CACHE.skills = withBetterLearning(withNudgery(JSON.parse(await readFile(join(dir, 'skills.json'), 'utf8'))));
   CACHE.buffs = JSON.parse(await readFile(join(dir, 'buffs.json'), 'utf8'));

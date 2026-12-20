@@ -62,12 +62,12 @@ import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furnitur
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=1296db0c';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=220753b2';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=a5835ceb';
-import { NO_BAG_CLASSES } from './pack-slots-data.js?v=378c801d';
+import { NO_BAG_CLASSES } from './pack-slots-data.js?v=dc3a19f0';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=f5aeac10';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_DECOR } from './refrigerator.js?v=ded2cfc6';
-import { isBagClass, stackMaxOf } from './pack-slots.js?v=d2caba15';
+import { isBagClass, stackMaxOf } from './pack-slots.js?v=4517e16b';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=fb70e3f8';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=e005f10d';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=c35531e7';
@@ -75,7 +75,7 @@ import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOr
 import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=3902146c';
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=b862b70d';
-import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodLook, bogStyleSpec } from './bog-apartment.js?v=6cf25bc1';
+import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodLook, bogStyleSpec } from './bog-apartment.js?v=56474ff9';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */

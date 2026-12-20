@@ -29,12 +29,12 @@ import {
   freshReverse,
   normalizeList,
 } from '../public/js/buddies.js?v=cb26ad03';
-import { createMinnAccount } from '../public/js/minn-account.js?v=a3a00ab2';
-import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=02c2d9da';
+import { createMinnAccount } from '../public/js/minn-account.js?v=80e530dd';
+import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=1e786f04';
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl, createFaceMemory } from '../public/js/buddy-list.js?v=b418f3f2';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=85f922cb';
-import { FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=c27cbd6c';
-import { FEATURES } from '../public/js/features/index.js?v=9356f53f';
+import { FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=29e1d0a3';
+import { FEATURES } from '../public/js/features/index.js?v=42b42875';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 

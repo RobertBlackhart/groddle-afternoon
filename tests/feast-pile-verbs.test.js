@@ -22,13 +22,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const making = await import('../public/js/making.js?v=34354cad');
 const { SEED_CATALOG } = await import('../public/js/garden.js?v=40904e3f');
-const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=233fb0c6');
+const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=c06dea06');
 const inventory = await import('../public/js/inventory.js?v=2f6c65d7');
-const buffs = await import('../public/js/buffs.js?v=2cacfc68');
-const { stockUseVerb } = await import('../public/js/stock-use.js?v=7c3b57bb');
+const buffs = await import('../public/js/buffs.js?v=32be6a21');
+const { stockUseVerb } = await import('../public/js/stock-use.js?v=a8c6ecac');
 const { createFeatureHost } = await import('../public/js/feature-host.js?v=b970334f');
-const { FEATURES } = await import('../public/js/features/index.js?v=9356f53f');
-const { snoConesFeature } = await import('../public/js/features/sno-cones-feature.js?v=92758fde');
+const { FEATURES } = await import('../public/js/features/index.js?v=42b42875');
+const { snoConesFeature } = await import('../public/js/features/sno-cones-feature.js?v=9d94069d');
 const { cropClasses, dishClasses, layableKind, STUFFING, STUFFING_ITEM } = await import('../public/js/pot-luck-feast.js?v=971888be');
 const { FEAST_DAY_LINES } = await import('../public/js/feast-day.js?v=bb52fd84');
 

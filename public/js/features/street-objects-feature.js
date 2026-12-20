@@ -174,7 +174,7 @@ import {
   treeReady,
   treeSkill,
   waitingIds,
-} from '../street-objects.js?v=8b4b936a';
+} from '../street-objects.js?v=c245b364';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=66e20bd9';
 import { countItem, removeItem } from '../inventory.js?v=2f6c65d7';
@@ -321,6 +321,10 @@ function bind(engine) {
     if (msg.snap && !msg.none && Array.isArray(msg.flies) && msg.street === objectRoom(engine)) {
       engine.query?.('sharedFirefliesSnap', msg.flies, engine);
     }
+    // I554: Bog Sac Powder street buff state (objects_bogsac.go).
+    if (msg.snap && !msg.none && msg.street === objectRoom(engine)) {
+      engine.query?.('bogSacSynced', msg.street, msg.bogSac && typeof msg.bogSac === 'object' ? msg.bogSac : null, engine);
+    }
   });
   // #930: someone let Fireflies out of a jar here, or caught some (objects_fireflies.go).
   c.on('msg:obj_fflies', (msg) => {
@@ -350,6 +354,22 @@ function bind(engine) {
     pending.delete(msg?.req);
     lastAnswer = `dust:ok:${Array.isArray(msg?.ids) ? msg.ids.length : 0}`;
     publish(engine);
+  });
+  // I554: Bog Sac Powder confirmed by server + ledger (objects_bogsac.go).
+  c.on('msg:obj_bog_sac_used', (msg) => {
+    const p = pending.get(msg?.req);
+    if (!p || p.verbId !== 'bog_sac') return;
+    pending.delete(msg.req);
+    lastAnswer = `bog_sac:used:${msg.use ? 'ledger' : 'local'}`;
+    publish(engine);
+    engine.query?.('powderUseGranted', p.classTsid, msg.use || null, engine, null, { bogSac: { day: msg.day, left: msg.left } });
+  });
+  // I554: another player dispersed Bog Sac Powder on this street (objects_bogsac.go).
+  c.on('msg:obj_bog_sac', (msg) => {
+    if (!msg || msg.street !== objectRoom(engine) || copy.street !== msg.street) return;
+    lastAnswer = `bog_sac:seen:${msg.day || ''}`;
+    publish(engine);
+    engine.query?.('bogSacSynced', msg.street, { day: msg.day, left: msg.left }, engine, { broadcast: true, byName: String(msg.name || '') });
   });
   // A street Piggy's tick (objects_pigs.go): the bubble, the croak, the walk to a tree it ate from.
   c.on('msg:obj_ev', (msg) => {
@@ -1224,7 +1244,7 @@ function landAnswer(engine, msg, ok) {
   if (!obj) return;
   // The local rules run on the state the server decided from, with its rolls.
   if (msg.before) applyKnown(obj, msg.before);
-  grant = { target: p.target, verbId: p.verbId, roll: Number(msg.roll), chunks: Number.isInteger(msg.chunks) ? msg.chunks : undefined, help: msg.help && typeof msg.help === 'object' ? msg.help : null, use: msg.use && typeof msg.use === 'object' ? msg.use : null, guano: Number.isInteger(msg.guano) ? msg.guano : undefined, matured: msg.matured === true ? Math.max(0, Math.floor(Number(msg.maturity) || 0)) : 0 };
+  grant = { target: p.target, verbId: p.verbId, roll: Number(msg.roll), chunks: Number.isInteger(msg.chunks) ? msg.chunks : undefined, help: msg.help && typeof msg.help === 'object' ? msg.help : null, use: msg.use && typeof msg.use === 'object' ? msg.use : null, guano: Number.isInteger(msg.guano) ? msg.guano : undefined, matured: msg.matured === true ? Math.max(0, Math.floor(Number(msg.maturity) || 0)) : 0, bogSacMult: Number.isInteger(msg.bogSacMult) ? msg.bogSacMult : undefined };
   // G335 slice 5: food the ledger took for a Piggy or a Batterfly, or the egg a Chicken sits on,
   // leaves the pack with the verb below, once (the trade slice's applied list holds its op, so the
   // site counts it as applied).
@@ -1766,6 +1786,30 @@ export const streetObjectsFeature = {
   },
 
   /**
+   * I554 Bog Sac Powder: ask the server to enforce the street's once-per-day limit and consume 1
+   * Bog Sac Powder through the ledger before activating the 15-minute 3x yield window for everyone.
+   */
+  sharedBogSacDust(targets, engine, classTsid = 'bog_sac_powder') {
+    if (!engine || engine.mode !== 'multiplayer') return null;
+    const c = bind(engine);
+    if (!shared(engine) && offlineHere(engine, c)) {
+      engine.toast?.(offlineLine(client), 2400);
+      return true;
+    }
+    if (!shared(engine) || !c || c.state !== 'online') return null;
+    for (const p of pending.values()) {
+      if (p.verbId === 'bog_sac') {
+        engine.toast?.(waitLine(client, COPY.busy), 1600);
+        return true;
+      }
+    }
+    reqSeq += 1;
+    const req = reqSeq;
+    if (!sendOut(req, { id: 'bog_sac', target: null, verbId: 'bog_sac', classTsid }, () => c.send('obj_bog_sac', { req }))) return null;
+    return true;
+  },
+
+  /**
    * Help dig and Help scrape (features/help-mine-feature.js): who the server says is using a shared
    * crew node (a Dirt Pile, an Ice Nubbin, a barnacle, a Jellisac, a Peat Bog: js/help-dig.js CREW_NODES), or null.
    */
@@ -1880,6 +1924,8 @@ export const streetObjectsFeature = {
     if (Number.isInteger(grant.guano)) out.guano = grant.guano;
     // A street Wood Tree the care grew (objects.go tendWood "matured", "maturity").
     if (grant.matured) out.matured = grant.matured;
+    // I554: Bog Sac Powder 3x yield multiplier active on this street (objects_bogsac.go).
+    if (Number.isInteger(grant.bogSacMult) && grant.bogSacMult > 1) out.bogSacMult = grant.bogSacMult;
     return out;
   },
 

@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { FEAST_BADGES } from '../public/js/pot-luck-feast.js?v=971888be';
 import { NEW_UR_BADGES } from '../public/js/new-ur-party.js?v=05952cd9';
 import { TREE_BADGES } from '../public/js/glitchmas-tree.js?v=4f3c9e7d';
-import { STEWARD_BADGES } from '../public/js/stewards-qualification.js?v=30d5487d';
+import { STEWARD_BADGES } from '../public/js/stewards-qualification.js?v=71ab04ef';
 
 /**
  * #441 (G914, Austin 2026-11-17: every hub Completist needs every street of its hub,

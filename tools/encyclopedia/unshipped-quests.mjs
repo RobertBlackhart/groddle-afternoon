@@ -42,7 +42,7 @@ import { withRefrigeratorQuest } from '../../public/js/refrigerator.js?v=ded2cfc
 import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=a19b0212';
 import { withMakeItYoursQuest } from '../../public/js/make-it-yours-quest.js?v=1f8151d1';
 import { withHallTourQuest } from '../../public/js/hall-tour-quest.js?v=fadfafae';
-import { withFindingYourWayQuest } from '../../public/js/finding-your-way-quest.js?v=abf29bfc';
+import { withFindingYourWayQuest } from '../../public/js/finding-your-way-quest.js?v=5c9eacb9';
 
 export const CAMERA_LINE = Object.freeze(['say_cheese', 'questswhere_the_heart_isjs', 'snappy_explorer', 'animal_qrazy', 'omg_bacon', 'wierd_n_wild', 'dead_head']);
 

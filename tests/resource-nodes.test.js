@@ -38,7 +38,7 @@ import {
   RESOURCE_DROP_TABLES,
   DUST_TRAP_RARE_KEY_CHANCE,
   DUST_TRAP_DROP_ITEM_DEFS
-} from '../public/js/resource-nodes.js?v=0fde713e';
+} from '../public/js/resource-nodes.js?v=d51011ce';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
 import {
   TOOL_CONDITION_CATALOG,

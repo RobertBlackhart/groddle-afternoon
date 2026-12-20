@@ -15,12 +15,12 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 
-import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=a3a00ab2';
+import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=80e530dd';
 import { GATE_COPY, JUJU_BOSS_GATES, SAVE_ALERT_COPY, bootDataFrom, deliverHandoff, gateFor, saveAlertFor } from '../public/js/online-boot.js?v=ff35f525';
 import { SAVE_STOPPED } from '../public/js/save-store.js?v=3a87cb88';
 import { FORM_COPY, SETTINGS_COPY, resetLinkFrom } from '../public/js/account-forms.js?v=683e1475';
-import { restoreNeedsAsking, sizeLabel, slotForNewBackup, accountBackupFeature } from '../public/js/features/account-backup-feature.js?v=2393eca6';
-import { FEATURES } from '../public/js/features/index.js?v=9356f53f';
+import { restoreNeedsAsking, sizeLabel, slotForNewBackup, accountBackupFeature } from '../public/js/features/account-backup-feature.js?v=c94e880c';
+import { FEATURES } from '../public/js/features/index.js?v=42b42875';
 import { multiplayerEntryUrl } from '../public/js/game-mode.js?v=1ecf2899';
 import { SAVE_ENTRY_NAMES, createMultiplayerSaveStore } from '../public/js/save-store.js?v=3a87cb88';
 import { HAS_SITE, SITE_DIR, serverPath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
@@ -562,7 +562,7 @@ describe('createMinnAccount: the core and the game\'s calls', () => {
       assert.equal(typeof full[name], 'function', name);
       assert.equal(core[name], undefined, `${name} stays out of the phone`);
     }
-    assert.equal(Object.keys(full).length, 156, 'no call lost in the move (#1545 lockBook and editBookPage; placelock placeAccess and setPlaceAccess; library408 nameHallBay; mail1206 markMailRead and deleteMail; #846 homeFloorDrops; groupadmin handOverGroup; hallux groupSkills; keepChats, Austin 2026-12-02; notes2 reportAuctionNote; hallbooks1203 hallLibrary, hallBook, shelveHallBook, takeHallBook, reportHallBook, hallCharter and setHallTitle; G567 added deleteChannelLine; alternate characters seven; confirmEmail; G872 reportPlayer; G1213 nameChange and changeName; G1186 quarter; #807 quarterLook; G1240 setSnapPublic; G1283 uploadTower; #698 editGroup; G1302 iconAct and homeIcons; greeters greeterState, optInGreeter, optOutGreeter, greet; Find Sellers boxSellers; #891 reportGroundNote; #897 framedSnap; Snap reports reportSnap; kitty1206 petCat and namePetCat; tphard teleportation; callfixes unbindHallBook; I342 editSnap; books publishBook and book; R63 publishGlitchmasCard and glitchmasCard; #1298 chatPersonByName; chat/IM edits, hosted events, hall notes, explainer, #1454 hall motions)');
+    assert.equal(Object.keys(full).length, 157, 'no call lost in the move (#1545 lockBook and editBookPage; placelock placeAccess and setPlaceAccess; library408 nameHallBay; mail1206 markMailRead and deleteMail; #846 homeFloorDrops; groupadmin handOverGroup; hallux groupSkills; keepChats, Austin 2026-12-02; notes2 reportAuctionNote; hallbooks1203 hallLibrary, hallBook, shelveHallBook, takeHallBook, reportHallBook, hallCharter and setHallTitle; G567 added deleteChannelLine; alternate characters seven; confirmEmail; G872 reportPlayer; G1213 nameChange and changeName; G1186 quarter; #807 quarterLook; I502 unlockAbodeSlot; G1240 setSnapPublic; G1283 uploadTower; #698 editGroup; G1302 iconAct and homeIcons; greeters greeterState, optInGreeter, optOutGreeter, greet; Find Sellers boxSellers; #891 reportGroundNote; #897 framedSnap; Snap reports reportSnap; kitty1206 petCat and namePetCat; tphard teleportation; callfixes unbindHallBook; I342 editSnap; books publishBook and book; R63 publishGlitchmasCard and glitchmasCard; #1298 chatPersonByName; chat/IM edits, hosted events, hall notes, explainer, #1454 hall motions)');
     assert.equal(minnUrls, coreUrls, 'one minnUrls, whichever file it is imported from');
   });
 

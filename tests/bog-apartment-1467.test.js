@@ -84,7 +84,7 @@ globalThis.document = {
 };
 
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6b7f2f96');
-const { setBogApartment } = await import('../public/js/apartment.js?v=35d79a6a');
+const { setBogApartment } = await import('../public/js/apartment.js?v=10f4a0d8');
 const {
   BOG_APARTMENT,
   BOG_APARTMENT_STYLES,
@@ -98,11 +98,11 @@ const {
   bogApartmentSwitchSprite,
   bogStyleSpec,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=6cf25bc1');
+} = await import('../public/js/bog-apartment.js?v=56474ff9');
 const { spriteWorldHitBox, pointInHitBox } = await import('../public/js/pick.js?v=f901d1ee');
 const { avatarHitBox, boxesTouch } = await import('../public/js/reach.js?v=1cb48301');
 const { WORLD_LABEL_FLAG, shownWorldLabels, withoutWorldLabels } = await import('../public/js/world-text.js?v=965e337a');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=0f8944cc');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=cd8c3d08');
 
 const ROOT = join(import.meta.dirname, '..');
 

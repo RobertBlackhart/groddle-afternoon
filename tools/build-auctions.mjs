@@ -39,6 +39,7 @@ import { requireSite, sitePath } from './repos.mjs';
 import { readItemTags, readItems } from './inventory/gsjs-data.mjs';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=ded2cfc6';
+import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=29f98a5b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const GSJS = join(root, '..', 'glitch-GameServerJS');
@@ -81,8 +82,8 @@ export function auctionTable(gsjs = GSJS) {
   const items = {};
   const refused = {};
   for (const c of Object.keys(trade.items).sort()) {
-    // #960 & #1329: custom furniture (no GSJS file) carries its own tags.
-    const t = tags.get(c) || (c === MADE_CASE ? new Set(MADE_CASE_ITEM.tags) : c === REFRIGERATOR_CLASS ? new Set(REFRIGERATOR_ITEM.tags) : new Set());
+    // #960, #1329 & I554: custom items (no GSJS file) carry their own tags.
+    const t = tags.get(c) || (c === MADE_CASE ? new Set(MADE_CASE_ITEM.tags) : c === REFRIGERATOR_CLASS ? new Set(REFRIGERATOR_ITEM.tags) : c === BOG_SAC_POWDER ? new Set(BOG_SAC_ITEM.tags) : new Set());
     const why = REFUSED_TAGS.find((x) => t.has(x));
     if (why) {
       refused[c] = why;

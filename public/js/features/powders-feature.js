@@ -91,13 +91,18 @@
  *   powderCharges, powderNoNo, powderTreesGrown.
  */
 
-import { addItem, countItem, removeItem } from '../inventory.js?v=2f6c65d7';
+import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { getGameDayKey } from '../game-day.js?v=dde59fc6';
 import { isPooped } from '../hell.js?v=b28994e0';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import {
+  BOG_SAC_ITEM,
+  BOG_SAC_POWDER,
   POWDERS,
   POWDER_TEXT,
+  bogSacDustOutcome,
+  bogSacMultiplierFor,
+  bogSacStateActive,
   closestTarget,
   dragonChased,
   fecundityScatter,
@@ -105,24 +110,27 @@ import {
   fertilidustLiteTarget,
   fertilidustOutcome,
   fertilizeTree,
+  isBogSacTarget,
   isFertileTree,
   noNoCrashSeconds,
   powderVerbFor,
   sniffNoNo,
   sprinkleHallowed,
   usePowderCharge,
-} from '../powders.js?v=719fa0d5';
+  utcDayKey,
+  withBogSacPowderOffer,
+} from '../powders.js?v=29f98a5b';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=6cc2bc00';
 import { migrateClassValue } from '../tools.js?v=a5835ceb';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { DEAD_TRANT_CLASSES } from '../patches.js?v=962d7e2c';
-import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=6bde6329';
+import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=fc0dea3c';
 import { hellFeature } from './hell-feature.js?v=e6979e59';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=51da23e2';
 import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=0ffc135b';
-import { POWDER_SHAKE, powderShakerSheet } from '../powder-shakers.js?v=fcd18855';
+import { POWDER_SHAKE, powderShakerSheet } from '../powder-shakers.js?v=eb433855';
 import { OVERLAY_USES, playOverlay, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=9b15e8ed';
 import {
   POWDER_MP,
@@ -147,11 +155,37 @@ let activeCopy = null;
 /** The engine last drawn with (tests' _state). */
 let lastEngine = null;
 let noNo = { day: '', sniffs: 0, startAt: 0 };
+/** Per-street Bog Sac Powder state (I554): streetTsid -> { day: 'YYYY-MM-DD', until: unixMs }. */
+let bogSacByStreet = {};
 let pending = [];
 let last = '';
 let demoDone = false;
-/** G335: the server's go-ahead for a jar on shared trees, while its verb runs: { classTsid, use }. */
+/** G335: the server's go-ahead for a jar on shared trees, while its verb runs: { classTsid, use, bogSac? }. */
 let granted = null;
+
+function streetKey(engine) {
+  return String(engine?.streetTsid || engine?.street?.tsid || 'solo');
+}
+
+function bogSacFor(engine) {
+  return bogSacByStreet[streetKey(engine)] || null;
+}
+
+function bogSacTargets(engine) {
+  return streetTargets(engine, (t) => isBogSacTarget(t.classId));
+}
+
+function pruneBogSac(map, now = Date.now()) {
+  const today = utcDayKey(now);
+  const out = {};
+  for (const [k, row] of Object.entries(map || {})) {
+    if (!k || !row || typeof row !== 'object') continue;
+    const day = String(row.day || '');
+    const until = Number(row.until) || 0;
+    if (day === today || until > now) out[k] = { day, until };
+  }
+  return out;
+}
 
 /** The charges per class as the canvas and tests read them: the jar in use's, when not full. */
 function chargesView(engine) {
@@ -173,9 +207,13 @@ function chargesFor(engine, classTsid, copy = activeCopy) {
 
 function publish(engine) {
   if (engine) lastEngine = engine;
-  engine.setData?.('powderLast', last);
-  engine.setData?.('powderCharges', Object.entries(chargesView(engine)).map(([k, v]) => `${k}:${v}`).join(','));
-  engine.setData?.('powderNoNo', `${noNo.sniffs}@${noNo.day}${noNo.startAt ? ':rush' : ''}`);
+  engine?.setData?.('powderLast', last);
+  engine?.setData?.('powderCharges', Object.entries(chargesView(engine)).map(([k, v]) => `${k}:${v}`).join(','));
+  engine?.setData?.('powderNoNo', `${noNo.sniffs}@${noNo.day}${noNo.startAt ? ':rush' : ''}`);
+  const bs = engine ? bogSacFor(engine) : null;
+  const now = Date.now();
+  const bsView = bs ? `${bogSacStateActive(bs, now) ? 'active' : 'dusted'}@${bs.day}` : '';
+  engine?.setData?.('powderBogSac', bsView);
 }
 
 function later(ms, fn) {
@@ -333,6 +371,14 @@ function finishUse(engine, classTsid) {
       return;
     }
     charges[classTsid] = use.spent ? 1 : Math.min(def.maxCharges - 1, left) + 1;
+  }
+  if (use && !def.maxCharges && use.spent) {
+    if (engine.query?.('ledgerReceipt', String(use.op || ''), engine) === false) {
+      notify(engine, classTsid, def.verb);
+      engine.refreshPack?.();
+      engine.save?.();
+      return;
+    }
   }
   const used = usePowderCharge(classTsid, charges[classTsid]);
   if (used.emptied) {
@@ -522,6 +568,38 @@ const RUNNERS = {
     notify(engine, classTsid, 'push');
     engine.updateHud?.();
     return 'push';
+  },
+
+  bog_sac_powder(engine, classTsid) {
+    const now = Date.now();
+    const targets = bogSacTargets(engine);
+    const isGranted = granted?.classTsid === classTsid;
+    if (!isGranted) {
+      if (!targets.length) {
+        say(engine, POWDER_TEXT.bogSacNone, false);
+        return 'no-targets';
+      }
+      if (engine.query?.('sharedBogSacDust', targets, engine, classTsid) === true) return 'asked';
+    }
+    const key = streetKey(engine);
+    const out = bogSacDustOutcome({
+      targets: targets.length,
+      dustedDay: isGranted ? '' : (bogSacByStreet[key]?.day || ''),
+      now,
+    });
+    if (!out.ok) {
+      say(engine, out.message, false);
+      return out.reason;
+    }
+    const srv = isGranted ? granted?.bogSac : null;
+    const day = srv?.day || out.day;
+    const until = srv && Number.isFinite(Number(srv.left)) ? now + Math.max(0, Number(srv.left)) : out.until;
+    bogSacByStreet[key] = { day, until };
+    say(engine, out.message);
+    powderBurst(engine, 'target_effect_powder_extreme', targets);
+    if (out.sound) later(2000, () => engine.playSound?.(out.sound, { volume: 0.6 }));
+    finishUse(engine, classTsid);
+    return `bog:${targets.length}`;
   },
 };
 
@@ -743,6 +821,39 @@ function setupDemo(engine) {
 export const powdersFeature = {
   id: POWDERS_FEATURE_ID,
 
+  init() {
+    ensureItem(BOG_SAC_POWDER, { ...BOG_SAC_ITEM, tags: [...BOG_SAC_ITEM.tags] });
+  },
+
+  vendorProfile(profile) {
+    return withBogSacPowderOffer(profile);
+  },
+
+  /** Harvest yield multiplier for Mortar Barnacles and Jellisacs on the current street (I554). */
+  bogSacMultiplier(classId, engine, now = Date.now()) {
+    return bogSacMultiplierFor(classId, bogSacFor(engine), now);
+  },
+
+  /** Online snapshot or street broadcast for Bog Sac Powder (street-objects-feature). */
+  bogSacSynced(street, info, engine, { broadcast = false, byName = '' } = {}) {
+    const key = String(street || streetKey(engine));
+    const now = Date.now();
+    if (!info || !info.day) {
+      delete bogSacByStreet[key];
+    } else {
+      const left = Math.max(0, Number(info.left) || 0);
+      bogSacByStreet[key] = { day: String(info.day), until: left > 0 ? now + left : 0 };
+      if (broadcast && left > 0 && engine) {
+        const targets = bogSacTargets(engine);
+        powderBurst(engine, 'target_effect_powder_extreme', targets);
+        later(2000, () => engine.playSound?.('EFFECT_EXTREME', { volume: 0.6 }));
+        say(engine, POWDER_TEXT.bogSacOther(byName));
+      }
+    }
+    if (engine) publish(engine);
+    return true;
+  },
+
   onStreetEnter(street, engine) {
     setupDemo(engine);
     publish(engine);
@@ -799,9 +910,9 @@ export const powdersFeature = {
    * obj_dust_used): the verb runs now with the charges the ledger left (use: { op, c, left, spent },
    * or null when the server has no ledger and the jar is this page's own word).
    */
-  powderUseGranted(classTsid, use, engine, copy = null) {
+  powderUseGranted(classTsid, use, engine, copy = null, extra = null) {
     if (!POWDERS[classTsid] || !engine || countItem(engine.inv, classTsid) < 1) return null;
-    granted = { classTsid, use: use && typeof use === 'object' ? use : null };
+    granted = { classTsid, use: use && typeof use === 'object' ? use : null, bogSac: extra?.bogSac || null };
     const jar = Number.isInteger(copy) && copy >= 0 && copy < countItem(engine.inv, classTsid) ? copy : null;
     try {
       last = `${classTsid}:${withJar(jar, () => runnerFor(classTsid)(engine, classTsid))}:granted`;
@@ -814,7 +925,7 @@ export const powdersFeature = {
 
   save() {
     // version 2: each jar's charges are saved with the pack's tools (js/tools.js).
-    return { version: 2, charges: { ...charges }, noNo: { ...noNo } };
+    return { version: 2, charges: { ...charges }, noNo: { ...noNo }, bogSac: pruneBogSac(bogSacByStreet) };
   },
 
   restore(slice, engine) {
@@ -829,12 +940,13 @@ export const powdersFeature = {
     }
     const s = slice?.noNo || {};
     noNo = { day: String(s.day || ''), sniffs: Math.max(0, Math.floor(Number(s.sniffs) || 0)), startAt: Math.max(0, Number(s.startAt) || 0) };
+    bogSacByStreet = pruneBogSac(slice?.bogSac);
     pending = [];
   },
 
   /** Tests. */
   _state() {
-    return { charges: chargesView(lastEngine), noNo, pending: pending.length, last };
+    return { charges: chargesView(lastEngine), noNo, bogSac: { ...bogSacByStreet }, pending: pending.length, last };
   },
   _attachMp(engine, client) {
     attachMp(engine, client);
@@ -845,6 +957,7 @@ export const powdersFeature = {
     granted = null;
     charges = {};
     noNo = { day: '', sniffs: 0, startAt: 0 };
+    bogSacByStreet = {};
     pending = [];
     last = '';
     demoDone = false;

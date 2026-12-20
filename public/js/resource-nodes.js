@@ -1570,7 +1570,8 @@ export function harvestResourceNode(node, inv, pc, ctx = {}) {
       break;
     }
     case 'mortar_barnacle': {
-      outputs.push({ classTsid: 'barnacle', qty: pkg.bonus_amount || 1 });
+      const mult = Math.max(1, Math.floor(Number(ctx.bogSacMultiplier) || 1));
+      outputs.push({ classTsid: 'barnacle', qty: (pkg.bonus_amount || 1) * mult });
       // items/item.js:738 notifyVerb: <class>:<verb> once per successful verb (Decrustifier badges).
       achievementCounters.push({ counter: 'mortar_barnacle:scrape', amount: 1 });
       break;
@@ -1588,7 +1589,8 @@ export function harvestResourceNode(node, inv, pc, ctx = {}) {
       break;
     }
     case 'jellisac': {
-      const qty = pkg.bonus_amount || 1;
+      const mult = Math.max(1, Math.floor(Number(ctx.bogSacMultiplier) || 1));
+      const qty = (pkg.bonus_amount || 1) * mult;
       outputs.push({ classTsid: 'jellisac_clump', qty });
       // jellisac.js 182-183: the Super Harvest only when the package's drop did not come (the drop is
       // rolled first, in runSkillPackage 536-545: ctx.rollDrop, features/drops-feature.js), or always

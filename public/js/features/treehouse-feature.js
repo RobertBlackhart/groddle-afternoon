@@ -38,12 +38,12 @@
 import { loadDecoManifest } from '../street-render.js?v=9cd7ec0e';
 import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=c76f5e65';
 import { loadStreetData } from '../street-loader.js?v=85f922cb';
-import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
+import { createMinnAccount } from '../minn-account.js?v=80e530dd';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=899eda78';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=1336c92c';
-import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=70d5d624';
-import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=d87ef062';
+import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=2c381365';
+import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=c7c6948e';
 import {
   LEGACY_TREEHOUSE_TSID,
   TREEHOUSE_BLOCKS,
@@ -63,12 +63,12 @@ import {
   treehouseQaAsk,
   treehouseQaSpot,
   treehouseSliceSave,
-} from '../treehouse.js?v=75e83d82';
-import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=053bab72';
+} from '../treehouse.js?v=fefa7a50';
+import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=abe710e6';
 import { homeSaleDialog } from '../home-sale.js?v=8bf363ee';
-import { buybackLine } from '../home-buyback.js?v=f69310f0';
-import { GAZETTE_TEXT } from '../gazette.js?v=71c75ead';
-import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=56cbf420';
+import { buybackLine } from '../home-buyback.js?v=2632476f';
+import { GAZETTE_TEXT } from '../gazette.js?v=89261f5c';
+import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=e85e23e1';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
@@ -97,6 +97,9 @@ let pending = '';
 let heldAt = 0;
 let heldAsking = null;
 let last = '';
+/** I502: treehouse holdings and slot summary reported by the site. */
+let treeHoldings = [];
+let treeSlots = null;
 
 const multiplayer = (engine) => engine?.mode === 'multiplayer';
 const body = (tsid) => String(tsid || '').slice(1);
@@ -316,6 +319,12 @@ function holdNow(engine, held) {
 /** The site's answer for a block: its owners, and what you hold (`held.treehouse`). */
 function takeAnswer(engine, answer, tsid) {
   if (!answer || typeof answer !== 'object') return;
+  if (Array.isArray(answer.holdings)) {
+    treeHoldings = answer.holdings.filter((h) => h && h.kind === 'treehouse' && h.street && Number(h.lot) > 0);
+  }
+  if (answer.slots && typeof answer.slots === 'object') {
+    treeSlots = answer.slots;
+  }
   if (answer.held && Object.hasOwn(answer.held, 'treehouse')) {
     const h = answer.held.treehouse;
     const was = slice.held;
@@ -528,7 +537,8 @@ function buyWhy(engine, lot) {
   const L = currentListing(engine);
   if (!L) return 'checking';
   if (!isListed(L, street.tsid, lot)) return 'unlisted';
-  if (slice.held) return 'have';
+  const bonusRemaining = Number(treeSlots?.bonusRemaining ?? engine.query?.('abodeSlots', engine)?.bonusRemaining ?? 0);
+  if (slice.held && bonusRemaining <= 0) return 'have';
   // The Groddle Gazette (features/gazette-feature.js): a copy of any day in the pack (null: no such feature, a test).
   if (engine.query?.('gazetteToday', engine) === false) return 'paper';
   if (purse(engine) < lotPriceHere(engine, lot)) return 'currants';
@@ -600,23 +610,26 @@ function buy(engine, lot) {
   return true;
 }
 
-function askSell(engine) {
-  const h = slice.held;
+function askSell(engine, targetLot = 0) {
+  const h = (targetLot && treeHoldings.find((x) => x.lot === targetLot && sameStreet(x.street, engine.street?.tsid))) || slice.held;
   if (!h) return tell(engine, TREEHOUSE_TEXT.none);
   const paid = h.paid || 0;
   const label = treehouseLotName(h.lot, h.street);
   // #1123: the question names what goes with it; its Sell is red, apart from Keep it and slow to arm (js/home-sale.js).
-  if (typeof engine.scriptedDialogue !== 'function') return sell(engine);
-  engine.scriptedDialogue(homeSaleDialog({ kind: 'treehouse', label, back: Math.floor((paid * 4) / 5), title: `${TREEHOUSE_TEXT.sellVerb}?`, onYes: () => sell(engine) }));
+  if (typeof engine.scriptedDialogue !== 'function') return sell(engine, targetLot);
+  engine.scriptedDialogue(homeSaleDialog({ kind: 'treehouse', label, back: Math.floor((paid * 4) / 5), title: `${TREEHOUSE_TEXT.sellVerb}?`, onYes: () => sell(engine, targetLot) }));
   return true;
 }
 
-function sell(engine) {
-  const h = slice.held;
+function sell(engine, targetLot = 0) {
+  const h = (targetLot && treeHoldings.find((x) => x.lot === targetLot && sameStreet(x.street, engine.street?.tsid))) || slice.held;
   if (!h) return tell(engine, TREEHOUSE_TEXT.none);
+  const multiTree = treeHoldings.length > 1;
   // Everything in the room must pack whole first (as an apartment's, #873); otherwise no sale.
-  const check = engine.query?.('treehouseGiveBack', engine, { dryRun: true });
-  if (check && check.ok === false) return tell(engine, TREEHOUSE_TEXT.clearRefused);
+  if (!multiTree) {
+    const check = engine.query?.('treehouseGiveBack', engine, { dryRun: true });
+    if (check && check.ok === false) return tell(engine, TREEHOUSE_TEXT.clearRefused);
+  }
   if (!multiplayer(engine)) {
     const back = Math.floor(((h.paid || 0) * 4) / 5); // pols_sellHouse: floor(cost * 0.8)
     if (back > 0 && engine.pc) {
@@ -632,7 +645,8 @@ function sell(engine) {
   const o = ensureOnline(engine);
   if (!o) return tell(engine, QUARTER_TEXT_OFF);
   if (pending) return tell(engine, QUARTER_TEXT_BUSY);
-  if (o.client.send?.('quarter_release', { kind: 'treehouse' }) === false) return tell(engine, QUARTER_TEXT_OFF);
+  const payload = multiTree && h.street && h.lot ? { kind: 'treehouse', street: h.street, lot: h.lot } : { kind: 'treehouse' };
+  if (o.client.send?.('quarter_release', payload) === false) return tell(engine, QUARTER_TEXT_OFF);
   pending = 'release';
   return true;
 }
@@ -999,7 +1013,7 @@ export const treehouseFeature = {
     const s = target.state || {};
     switch (verbId) {
       case 'treehouse_enter': enterTreehouse(engine); return true;
-      case 'treehouse_sell': askSell(engine); return true;
+      case 'treehouse_sell': askSell(engine, s.lot); return true;
       case 'treehouse_name': setNameShown(engine, slice.held?.showName === false); return true;
       case 'treehouse_style': openStylePicker(engine); return true;
       case 'treehouse_buy': offer(engine, s.lot); return true;
@@ -1133,6 +1147,8 @@ export function resetTreehouseForTests() {
   heldAt = 0;
   heldAsking = null;
   last = '';
+  treeHoldings = [];
+  treeSlots = null;
 }
 
 /** Tests: a block street JSON known to the feature (the loader's fetch skipped). */

@@ -16,7 +16,7 @@ import { loadEncyclopedia } from '../tools/encyclopedia/data.mjs';
 import { pathOf } from '../tools/encyclopedia/parts.mjs';
 import { waysFromStart } from '../tools/encyclopedia/streets.mjs';
 import { GSJS_GIVER_HOW, sourcesOf } from '../tools/encyclopedia/where-to-find.mjs';
-import { VENDOR_PROFILES, selectVendorProfile } from '../public/js/vendor.js?v=4a67d279';
+import { VENDOR_PROFILES, selectVendorProfile } from '../public/js/vendor.js?v=60631271';
 import { ecologyForStreet, populationForStreet } from '../public/js/street-ecology.js?v=eff71602';
 import { closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=a66399f8';
 

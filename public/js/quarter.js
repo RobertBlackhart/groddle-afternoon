@@ -706,6 +706,110 @@ export function lotOf(lots, me) {
   return 0;
 }
 
+/** Every lot `me` holds on this block (I502: a player with bonus slots may hold multiple on one block). */
+export function myLotsOnBlock(lots, me) {
+  const out = [];
+  for (const [lot, row] of lots || []) if (row?.owner?.id === me) out.push(lot);
+  return out;
+}
+
+/** Base abode slots per kind (I502: 1 Quarter lot + 1 apartment + 1 treehouse). */
+export const ABODE_BASE_SLOTS = Object.freeze({ lot: 1, apartment: 1, treehouse: 1 });
+export const ABODE_ALL_KINDS = Object.freeze(['lot', 'apartment', 'treehouse']);
+
+/**
+ * PURE (I502): mirrors src/Quarter.php slotSummary. Base slots are 1 lot + 1 apartment + 1 treehouse;
+ * every 2nd+ holding of any kind consumes 1 unlocked bonus slot.
+ */
+export function abodeSlotSummary(holdings = [], bonusUnlocked = 0, unlockedTiers = null) {
+  const counts = { lot: 0, apartment: 0, treehouse: 0 };
+  for (const h of Array.isArray(holdings) ? holdings : []) {
+    const k = typeof h === 'string' ? h : String(h?.kind || 'lot');
+    if (Object.hasOwn(counts, k)) counts[k] += 1;
+  }
+  const bonus = Math.max(0, Math.floor(Number(bonusUnlocked) || 0));
+  let bonusUsed = 0;
+  for (const c of Object.values(counts)) if (c > 1) bonusUsed += c - 1;
+  const bonusRemaining = Math.max(0, bonus - bonusUsed);
+  const canClaim = {
+    lot: counts.lot === 0 || bonusRemaining > 0,
+    apartment: counts.apartment === 0 || bonusRemaining > 0,
+    treehouse: counts.treehouse === 0 || bonusRemaining > 0,
+  };
+  const tierSet = Array.isArray(unlockedTiers) ? new Set(unlockedTiers.map(Number)) : null;
+  const tiers = [
+    { tier: 1, id: 'abode_deed_1', slots: 1, price: 25000, quest: 'real_estate_deed_1', minLevel: 25, unlocked: tierSet ? tierSet.has(1) : bonus >= 1 },
+    { tier: 2, id: 'abode_deed_2', slots: 2, price: 75000, quest: 'real_estate_deed_2', minLevel: 35, unlocked: tierSet ? tierSet.has(2) : bonus >= 3 },
+  ];
+  return {
+    base: { ...ABODE_BASE_SLOTS },
+    counts,
+    totalHeld: counts.lot + counts.apartment + counts.treehouse,
+    totalCapacity: 3 + bonus,
+    bonusUnlocked: bonus,
+    bonusUsed,
+    bonusRemaining,
+    canClaim,
+    tiers,
+  };
+}
+
+/** Normalize the site's `holdings` array (I502). */
+export function normalizeHoldings(rows) {
+  if (!Array.isArray(rows)) return [];
+  const out = [];
+  for (const r of rows) {
+    const street = typeof r?.street === 'string' ? r.street : '';
+    const lot = Number(r?.lot);
+    const kind = ABODE_ALL_KINDS.includes(r?.kind) ? r.kind : homeKind(street);
+    if (!street || !Number.isInteger(lot) || lot <= 0) continue;
+    out.push({
+      street,
+      lot,
+      kind,
+      paid: Math.max(0, Math.floor(Number(r?.paid) || 0)),
+      homeHouse: kind === 'lot' && r?.homeHouse === true,
+      showName: r?.showName !== false,
+      name: typeof r?.name === 'string' ? r.name : '',
+      treeStyle: kind === 'treehouse' && typeof r?.treeStyle === 'string' ? r.treeStyle : '',
+    });
+  }
+  return out;
+}
+
+/** Normalize the site's `slots` payload (falling back to computing from holdings). */
+export function normalizeSlots(raw, holdings = []) {
+  if (!raw || typeof raw !== 'object') return abodeSlotSummary(holdings, 0);
+  const tiers = Array.isArray(raw.tiers) ? raw.tiers.filter((t) => t?.unlocked === true).map((t) => Number(t.tier)) : null;
+  const computed = abodeSlotSummary(holdings, Number(raw.bonusUnlocked) || 0, tiers);
+  if (raw.counts && typeof raw.counts === 'object') {
+    const c = {
+      lot: Math.max(0, Math.floor(Number(raw.counts.lot) || 0)),
+      apartment: Math.max(0, Math.floor(Number(raw.counts.apartment) || 0)),
+      treehouse: Math.max(0, Math.floor(Number(raw.counts.treehouse) || 0)),
+    };
+    const bonusUnlocked = Math.max(0, Math.floor(Number(raw.bonusUnlocked) || 0));
+    const bonusUsed = Math.max(0, Math.floor(Number(raw.bonusUsed) || 0));
+    const bonusRemaining = Math.max(0, Math.floor(Number(raw.bonusRemaining) || 0));
+    return {
+      base: { ...ABODE_BASE_SLOTS },
+      counts: c,
+      totalHeld: c.lot + c.apartment + c.treehouse,
+      totalCapacity: 3 + bonusUnlocked,
+      bonusUnlocked,
+      bonusUsed,
+      bonusRemaining,
+      canClaim: {
+        lot: c.lot === 0 || bonusRemaining > 0,
+        apartment: c.apartment === 0 || bonusRemaining > 0,
+        treehouse: c.treehouse === 0 || bonusRemaining > 0,
+      },
+      tiers: computed.tiers,
+    };
+  }
+  return computed;
+}
+
 /** Owners per lot, for telling whether two tables differ ("1105:7,1115:9"). */
 export function lotsKey(lots) {
   return [...(lots || new Map())].sort((a, b) => a[0] - b[0]).map(([lot, r]) => `${lot}:${r.owner.id}`).join(',');
@@ -724,7 +828,7 @@ const sameTsid = (a, b) => String(a || '').slice(1) === String(b || '').slice(1)
  * ledger online), 'no_home' (the front leads to a home street: none yet), 'newxp' (still in the
  * tutorial). The site (src/Quarter.php judgeClaim) checks the same, in the same order.
  */
-export function judgeClaim({ lots, me, lot, mine = 0, street = null, hasHome = true, tutorial = false, all = QUARTER_ALL_LOTS, currants = Infinity, price = 0, closed = false } = {}) {
+export function judgeClaim({ lots, me, lot, mine = 0, street = null, hasHome = true, tutorial = false, all = QUARTER_ALL_LOTS, currants = Infinity, price = 0, closed = false, bonusRemaining = 0 } = {}) {
   if (!isQuarterLot(lot, all)) return 'lot';
   // Austin 2026-12-09: a block closed with its parent street's project (js/home-quarter-road.js) sells nothing.
   if (closed) return 'closed';
@@ -736,7 +840,7 @@ export function judgeClaim({ lots, me, lot, mine = 0, street = null, hasHome = t
   const here = !(mine && typeof mine === 'object' && mine.street && street) || sameTsid(mine.street, street);
   // One of each kind (Austin 2026-11-30): an apartment held never refuses a Quarter lot, nor the other way round.
   const otherKind = Boolean(mine && typeof mine === 'object' && mine.street && street) && homeKind(mine.street) !== homeKind(street);
-  if (lotOf(lots, me) || (mineLot && !otherKind && !(here && mineLot === lot))) return 'have';
+  if ((lotOf(lots, me) || (mineLot && !otherKind && !(here && mineLot === lot))) && Number(bonusRemaining) <= 0) return 'have';
   if (Number(currants) < Number(price)) return 'currants';
   if (tutorial) return 'newxp';
   if (!hasHome) return 'no_home';

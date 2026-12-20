@@ -62,7 +62,7 @@
 
 import { itemName as nameOfItem } from './item-names.js?v=76538c9e';
 import { cleanCopyTag } from './tools.js?v=a5835ceb';
-import { pileMaxOf } from './world-items.js?v=718a83e0';
+import { pileMaxOf } from './world-items.js?v=84a49bd0';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
@@ -105,6 +105,11 @@ export const DROP_TEXT = Object.freeze({
   // shelf or table (house_lock, takeable.js 179-198; homes-feature's pack drag and Decoration Mode)
   // and a cabinet's slots (visitors reach a Tower floor's boxes, never its cabinets: home-storage-feature).
   towerHint: 'Visitors can pick up things left on your Tower floor. To keep them safe, put them in a cabinet or on a shelf or table.',
+  // I357 (Austin Option B): Nudgery III mid-air placement in owned homes only.
+  floatPlace: 'Mid-air placement only works in your own home street or rooms.',
+  floatCap: 'You can float up to 40 items in one home room or street.',
+  floatBounds: 'You can only float items inside walkable room bounds and within reach.',
+  floatSkill: 'You need Nudgery III (Steward) to place items in mid-air.',
 });
 
 /**
@@ -158,10 +163,17 @@ export function fullPlaceName(street) {
  * site), the drop's own (`drop`: { n, one, many }, the class's names) say the same.
  */
 export function dropRefusalText(msg, street = '', drop = null, now = Date.now()) {
-  if (String(msg?.why || '') === 'full') return DROP_TEXT.full(fullPlaceName(street || msg?.street));
-  if (String(msg?.why || '') === 'waiting' && !msg?.text && drop) {
+  const why = String(msg?.why || '');
+  if (why === 'full') return DROP_TEXT.full(fullPlaceName(street || msg?.street));
+  if (why === 'waiting' && !msg?.text && drop) {
     const clears = Number(msg?.clears) > 0 ? Number(msg.clears) * 1000 : nextUtcDay(now);
     return waitingText({ ...drop, verb: 'drop', now, clears });
+  }
+  if (!msg?.text) {
+    if (why === 'float_place') return DROP_TEXT.floatPlace;
+    if (why === 'float_cap') return DROP_TEXT.floatCap;
+    if (why === 'float_bounds') return DROP_TEXT.floatBounds;
+    if (why === 'float_skill') return DROP_TEXT.floatSkill;
   }
   return String(msg?.text || "That didn't work.");
 }
@@ -336,10 +348,10 @@ export const DROP_MERGE_RADIUS = 100;
  * (js/world-items.js pileMaxOf: at home no stack limit, drops.go pileMax), the dropper's own.
  */
 export function likeSharedStack(stacks, street, drop = {}, row = null) {
-  if (!isFloorPlace(street) || drop.words || !row) return null;
+  if (!isFloorPlace(street) || drop.words || drop.float === true || !row) return null;
   const limit = pileMaxOf(drop.c);
   if (limit < 2) return null;
-  const like = (s) => s && s.classTsid === drop.c && s.r == null && s.t == null && s.count < limit && Number(s.by?.id) === Number(drop.by);
+  const like = (s) => s && s.classTsid === drop.c && s.r == null && s.t == null && s.float !== true && s.count < limit && Number(s.by?.id) === Number(drop.by);
   const list = Array.isArray(stacks) ? stacks : [...(stacks?.values?.() || [])];
   if (drop.into) return like(list.find((s) => s.id === drop.into)) ? list.find((s) => s.id === drop.into) : null;
   if (drop.merge === false) return null;
@@ -388,6 +400,7 @@ export function normalizeGroundStack(raw, street = '', me = 0) {
     subtitle: `${DROP_TEXT.by(by.name)} · ${count} in this pile`,
   };
   if (raw.r != null && Number.isFinite(Number(raw.r))) out.r = Math.max(0, Math.floor(Number(raw.r)));
+  if (raw.float === true) out.float = true;
   // One copy's own words (a named Cubimal on the ground shows its name: game.js reads tags[0]).
   // #891: a note's words as the server sends them (t), and as its copy keeps them (tags: the note views).
   if (classTsid === NOTE_CLASS) {
@@ -450,6 +463,7 @@ export function normalizeItem(raw) {
   if (!c || n < 1) return null;
   const out = { c, n };
   if (raw.r != null && Number.isFinite(Number(raw.r))) out.r = Math.max(0, Math.floor(Number(raw.r)));
+  if (raw.float === true) out.float = true;
   // #891: a note's words as the server sends them (the pack's copy takes them: drops-mp-feature apply).
   const t = n === 1 && raw.t != null ? (c === NOTE_CLASS ? cleanGroundNote(raw.t) : cleanCopyTag(c, raw.t)) : null;
   if (t != null) out.t = t;

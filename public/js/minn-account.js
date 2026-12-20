@@ -289,6 +289,15 @@ export function createMinnAccount(opts = {}) {
     },
 
     /**
+     * I502: purchase a hard-earned extra abode slot deed (groddle-afternoon-site src/Quarter.php):
+     * { tier: 1|2, op: 'deed-<16 hex>' } -> { status: 'settled', tier, slotsAdded, currants, op, slots }.
+     * Refusals throw with err.data { status: 'refused', why, text, slots }.
+     */
+    async unlockAbodeSlot(tier, op) {
+      return buddyCall('Unlocking an extra abode slot', 'quarter/unlock', { method: 'POST', body: { tier: Number(tier), op: String(op || '') } });
+    },
+
+    /**
      * The staff pet cat (groddle-afternoon-site src/PetCat.php): petCat(owner) answers { cat: { name, skin } | null }
      * (none unless the owner is an administrator who keeps one); namePetCat(name) names your own and answers
      * { cat: { name, skin } }, throwing with the site's words when you keep none or nothing is left of the name;

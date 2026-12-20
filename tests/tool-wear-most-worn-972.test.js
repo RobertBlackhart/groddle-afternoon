@@ -15,7 +15,7 @@ import {
   toolCopyInUse,
   useToolCondition,
 } from '../public/js/tools.js?v=a5835ceb';
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=0fde713e';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=d51011ce';
 import { findWorkingPick } from '../public/js/mining.js?v=66e20bd9';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

@@ -36,13 +36,13 @@ import {
   teachMenu,
   tickGnome,
   visitGnomePlace,
-} from '../public/js/garden-gnome.js?v=ef2a9378';
-import { gardenGnomeFeature as feature } from '../public/js/features/garden-gnome-feature.js?v=d7d393d9';
+} from '../public/js/garden-gnome.js?v=0939e78f';
+import { gardenGnomeFeature as feature } from '../public/js/features/garden-gnome-feature.js?v=d1936e47';
 import { worldArtFor } from '../public/js/world-art.js?v=950c8816';
 import { GNOME_ART, GNOME_ART_DIR } from '../public/js/garden-gnome-art.js?v=994b7c76';
-import { HOME_STREET_TSID } from '../public/js/homes.js?v=2b1db9f5';
-import { normalizeHomeView, readVisitScene } from '../public/js/neighbours-mp.js?v=24ad5aa0';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=223d5e06';
+import { HOME_STREET_TSID } from '../public/js/homes.js?v=dbc3d0d1';
+import { normalizeHomeView, readVisitScene } from '../public/js/neighbours-mp.js?v=00c1e31b';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=f9d7da3f';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

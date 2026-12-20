@@ -34,7 +34,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GAME_DIR } from './repos.mjs';
 
-import { SPICE_CLASSES } from '../public/js/pack-slots-data.js?v=378c801d';
+import { SPICE_CLASSES } from '../public/js/pack-slots-data.js?v=dc3a19f0';
 import { PARTY_SPACES } from '../public/js/party-spaces.js?v=53d849e2';
 import { isStandable, platformYAt, platformsScreen, worldToScreen } from '../public/js/street-model.js?v=ddb8ecaf';
 

@@ -7,12 +7,12 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=233fb0c6';
-import { createQuestState } from '../public/js/quests.js?v=6f1225f2';
-import { acceptOffer, homeTreesGrown, SEED_TO_SCYTHE } from '../public/js/quest-offers.js?v=db7fa6e8';
-import { homeTreePlace, onOwnYard, ownYardPlace, questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=6362b10a';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=c06dea06';
+import { createQuestState } from '../public/js/quests.js?v=70ac518a';
+import { acceptOffer, homeTreesGrown, SEED_TO_SCYTHE } from '../public/js/quest-offers.js?v=e92b82a8';
+import { homeTreePlace, onOwnYard, ownYardPlace, questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=6be85c9a';
 import { createPlot, growTree, normalizePlot, tickPlot } from '../public/js/patches.js?v=962d7e2c';
-import { prepareStreetPlots } from '../public/js/features/patches-feature.js?v=567709d9';
+import { prepareStreetPlots } from '../public/js/features/patches-feature.js?v=90bba4bc';
 import { noteWoodCare } from '../public/js/woodcutting.js?v=5f7fe482';
 
 const here = dirname(fileURLToPath(import.meta.url));

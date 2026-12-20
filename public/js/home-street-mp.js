@@ -19,9 +19,9 @@
  * Solo never loads any of this.
  */
 
-import { packPickupRow } from './pickup-room.js?v=50a385ac';
+import { packPickupRow } from './pickup-room.js?v=f2308025';
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=24ad5aa0';
+import { possessive } from './neighbours-mp.js?v=00c1e31b';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 
 export const HOME_STREET_MP_ID = 'home-street-mp';

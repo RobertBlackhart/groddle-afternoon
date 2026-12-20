@@ -29,6 +29,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MADE_CASE, MADE_CASE_ITEM, TROPHY_CASE_RECIPE } from './public/js/trophy-case-styles.js';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM, REFRIGERATOR_RECIPE } from './public/js/refrigerator.js';
+import { BOG_SAC_POWDER, BOG_SAC_ITEM, BOG_SAC_RECIPE } from './public/js/powders.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const GSJS =
@@ -549,6 +550,8 @@ export function buildCatalog(gsjs = GSJS) {
   catalog[MADE_CASE] = JSON.parse(JSON.stringify(TROPHY_CASE_RECIPE));
   // #1329 / I489 (ours): the Refrigerator (js/refrigerator.js), a Construction Tool recipe.
   catalog[REFRIGERATOR_CLASS] = JSON.parse(JSON.stringify(REFRIGERATOR_RECIPE));
+  // I554 (ours): Bog Sac Powder (js/powders.js), a Beaker powder recipe.
+  catalog[BOG_SAC_POWDER] = JSON.parse(JSON.stringify(BOG_SAC_RECIPE));
 
   // Items: every recipe input/output + every included tool.
   const itemIds = new Set(INCLUDED_TOOLS);
@@ -564,6 +567,10 @@ export function buildCatalog(gsjs = GSJS) {
     }
     if (classTsid === REFRIGERATOR_CLASS) {
       items[classTsid] = { ...JSON.parse(JSON.stringify(REFRIGERATOR_ITEM)), isTool: false, source: 'ours (#1329, I489): js/refrigerator.js REFRIGERATOR_ITEM' };
+      continue;
+    }
+    if (classTsid === BOG_SAC_POWDER) {
+      items[classTsid] = { ...JSON.parse(JSON.stringify(BOG_SAC_ITEM)), isTool: false, source: 'ours (I554): js/powders.js BOG_SAC_ITEM' };
       continue;
     }
     const row = loadItem(classTsid, gsjs);

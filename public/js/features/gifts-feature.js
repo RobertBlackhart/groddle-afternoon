@@ -52,12 +52,12 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, 
 import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=a5835ceb';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=3d5b8aa9';
 import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=465b9a41';
-import { isBagClass, unitPlaces, unitRankAt } from '../pack-slots.js?v=d2caba15';
-import { createMinnAccount } from '../minn-account.js?v=a3a00ab2';
+import { isBagClass, unitPlaces, unitRankAt } from '../pack-slots.js?v=4517e16b';
+import { createMinnAccount } from '../minn-account.js?v=80e530dd';
 import { createItemPicker } from '../ui/item-picker.js?v=332f48b8';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=f8a783e7';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=eb4e317f';
 import { noteDropWire } from '../ground-notes.js?v=cfed8a12';
 import {
   BOX_KEEP,
@@ -90,7 +90,7 @@ import { saveStore, savedThrough } from '../save-store.js?v=3a87cb88';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
-import { draggedHere, draggedStack } from '../drag-stack.js?v=8bc59f5b';
+import { draggedHere, draggedStack } from '../drag-stack.js?v=788186de';
 import { ownGroundPlaces } from '../ground-stacks.js?v=22792362';
 import { copyIcon } from '../books.js?v=24abb98e';
 

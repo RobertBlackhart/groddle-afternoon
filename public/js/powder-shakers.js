@@ -26,5 +26,8 @@ export const POWDER_SHAKE = Object.freeze({ ms: 3000, deltaY: -120, wh: 60 });
 
 /** A powder's packed tool_animation sheet, or null (Krazy Salts has none). */
 export function powderShakerSheet(classTsid) {
-  return PACKED_SHEETS.powders?.[String(classTsid || '')] || null;
+  const key = String(classTsid || '');
+  // Bog Sac Powder (ours, I554) reuses Fertilidust's shaker sheet until its art pack sheet lands.
+  if (key === 'bog_sac_powder') return PACKED_SHEETS.powders?.[key] || PACKED_SHEETS.powders?.fertilidust || null;
+  return PACKED_SHEETS.powders?.[key] || null;
 }

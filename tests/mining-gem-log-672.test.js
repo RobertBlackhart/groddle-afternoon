@@ -14,15 +14,15 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { runVerb } from '../public/content.js?v=4b9d84dd';
+import { runVerb } from '../public/content.js?v=a0b68f28';
 import { createInventory, countItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { createMineRock, setMiningBuffs } from '../public/js/mining.js?v=66e20bd9';
 import { createToolConditionState } from '../public/js/tools.js?v=a5835ceb';
 import { GEM_ITEMS } from '../public/js/imagination-effects.js?v=97efb054';
 import { dropItemName } from '../public/js/drop-tables.js?v=174f3013';
 import { ITEM_PLURALS } from '../public/js/item-plurals-data.js?v=62e96051';
-import { PACK_COPY } from '../public/js/pack-slots.js?v=d2caba15';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=6643ae83';
+import { PACK_COPY } from '../public/js/pack-slots.js?v=4517e16b';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=597dd0a5';
 
 const ROOT = join(import.meta.dirname, '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');

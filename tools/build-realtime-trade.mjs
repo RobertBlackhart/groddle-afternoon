@@ -76,6 +76,7 @@ import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=c2020e96';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=ded2cfc6';
 import { BOOK_CLASS, BOOK_ITEM } from '../public/js/books.js?v=24abb98e';
+import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=29f98a5b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const GSJS = join(root, '..', 'glitch-GameServerJS');
@@ -151,6 +152,8 @@ export function tradeTable(gsjs = GSJS) {
   tradeable[MADE_CASE] = { max: Math.max(1, Math.min(SLOT_MAX, MADE_CASE_ITEM.stackMax)), name: MADE_CASE_ITEM.label, plural: MADE_CASE_ITEM.namePlural };
   // #1329 / I489 (ours): the Refrigerator trades like any furniture (js/refrigerator.js).
   tradeable[REFRIGERATOR_CLASS] = { max: Math.max(1, Math.min(SLOT_MAX, REFRIGERATOR_ITEM.stackMax)), name: REFRIGERATOR_ITEM.label, plural: REFRIGERATOR_ITEM.namePlural };
+  // I554 (ours): Bog Sac Powder trades like any stackable powder (js/powders.js).
+  tradeable[BOG_SAC_POWDER] = { max: Math.max(1, Math.min(SLOT_MAX, BOG_SAC_ITEM.stackMax)), name: BOG_SAC_ITEM.label, plural: BOG_SAC_ITEM.namePlural };
   // Austin 2026-12-12 ("expand books to work everywhere like normal items", reversing #1201 #1207): a Book
   // (ours, js/books.js) trades, drops, mails and auctions like any pack item, its words carried as its site
   // key (js/copy-tags.js `book`).

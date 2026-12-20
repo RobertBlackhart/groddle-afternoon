@@ -11935,5 +11935,46 @@
     "taskLimit": 5,
     "learnt": 1,
     "source": "ours (#1329, I489, inventions refrigerator): shaped beside Tiny Speck's Cabinet (262) recipe with Ice and Metal Rods"
+  },
+  "bog_sac_powder": {
+    "id": "bog_sac_powder",
+    "name": "Bog Sac Powder",
+    "tool": "beaker",
+    "energyCost": 20,
+    "xpReward": 12,
+    "waitMs": 2000,
+    "inputs": [
+      {
+        "classTsid": "barnacle",
+        "qty": 5
+      },
+      {
+        "classTsid": "jellisac_clump",
+        "qty": 5
+      },
+      {
+        "classTsid": "peat",
+        "qty": 3
+      },
+      {
+        "classTsid": "grendalinunin",
+        "qty": 8
+      }
+    ],
+    "outputs": [
+      {
+        "classTsid": "bog_sac_powder",
+        "qty": 1
+      }
+    ],
+    "skill": "intermediateadmixing_1",
+    "skills": [
+      "intermediateadmixing_1"
+    ],
+    "achievements": [],
+    "toolWear": 1,
+    "taskLimit": 5,
+    "learnt": 1,
+    "source": "ours (I554): Beaker powder recipe for Bog Sac Powder"
   }
 }

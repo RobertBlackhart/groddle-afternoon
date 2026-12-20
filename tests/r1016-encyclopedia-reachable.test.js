@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=4a67d279';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=60631271';
 import { FOX_RANGER_STORE } from '../public/js/foxes.js?v=b3321af9';
 import { BUREAUCRACY_ITEMS } from '../public/js/bureaucracy.js?v=d158a7b5';
 import { FURNITURE_STORE, FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=4c14cf75';

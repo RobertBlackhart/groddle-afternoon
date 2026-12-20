@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=0fde713e';
-import { announceSuperHarvest, sfxFor } from '../public/js/features/resource-nodes-feature.js?v=7f4e423d';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=d51011ce';
+import { announceSuperHarvest, sfxFor } from '../public/js/features/resource-nodes-feature.js?v=b959db0b';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');

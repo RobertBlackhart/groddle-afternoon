@@ -11,7 +11,7 @@
 
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { offMapStreet } from '../map-graph.js?v=ec916c30';
+import { offMapStreet } from '../map-graph.js?v=0240322e';
 import { MAP_PLACES_URL } from '../map-places.js?v=aceb338a';
 import { roadsFor } from '../street-graph.js?v=ff2ae4b9';
 import {
@@ -26,7 +26,7 @@ import {
   rankFinderStreets,
   recordFinderHarvest,
   searchFinder,
-} from '../finder.js?v=b350cb22';
+} from '../finder.js?v=49848951';
 
 let catalog = null;
 let catalogPromise = null;

@@ -17,12 +17,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { EDIT_TEXT, applyLineEdit, cleanEditText, editableChannel, editableIm, formatRevisionTime, imLineIdOf, mayEdit } from '../public/js/chat-edit.js?v=53c272d3';
-import { createMinnAccount } from '../public/js/minn-account.js?v=a3a00ab2';
+import { createMinnAccount } from '../public/js/minn-account.js?v=80e530dd';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=7a0a0e4d';
 import { createNotifier } from '../public/js/notify.js?v=504a2fc6';
 import { chatLine } from '../public/js/groups.js?v=16e508df';
 import { drawerLine as imDrawerLine, normalLine as imNormalLine } from '../public/js/player-im.js?v=03d21285';
-import { replyLine } from '../public/js/features/chat-threads-feature.js?v=1e637711';
+import { replyLine } from '../public/js/features/chat-threads-feature.js?v=b607ed44';
 import { memoryStore, page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

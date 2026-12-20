@@ -8,7 +8,7 @@
  */
 import { addItem, ITEM_CATALOG, removeItem } from './inventory.js?v=2f6c65d7';
 import { canRenameBag, cleanBagName } from './bag-names.js?v=fb70e3f8';
-import { bagKeep, stackMaxOf } from './pack-slots.js?v=d2caba15';
+import { bagKeep, stackMaxOf } from './pack-slots.js?v=4517e16b';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
 import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=a5835ceb';
 import { isWholeBag, wholeStack } from './whole-stack.js?v=48366484';
@@ -55,7 +55,8 @@ export function stackRotationLabel(rot) {
 function sameStackPose(a, b) {
   return cleanStackRotation(a?.rot) === cleanStackRotation(b?.rot)
     && (a?.flip === true) === (b?.flip === true)
-    && cleanStackBand(a?.band) === cleanStackBand(b?.band);
+    && cleanStackBand(a?.band) === cleanStackBand(b?.band)
+    && (a?.float === true) === (b?.float === true);
 }
 
 function finite(value, fallback = 0) {
@@ -173,6 +174,8 @@ function cleanRecord(row, streetTsid, fallbackId) {
   const rot = cleanStackRotation(row?.rot);
   const flip = row?.flip === true;
   const band = cleanStackBand(row?.band);
+  // I357: Nudgery III mid-air placement in owned homes (persists y across reloads).
+  const float = row?.float === true;
   return {
     id,
     streetTsid,
@@ -194,6 +197,7 @@ function cleanRecord(row, streetTsid, fallbackId) {
     ...(rot ? { rot } : {}),
     ...(flip ? { flip: true } : {}),
     ...(band ? { band } : {}),
+    ...(float ? { float: true } : {}),
   };
 }
 
@@ -279,9 +283,10 @@ export function dropInventoryStack(state, inv, streetTsid, classTsid, requested,
   // a full one takes none, and what does not fit lies as its own stack. `pile`: at home (a house or a Tower
   // floor), where a pile has no stack limit (pileMaxOf).
   const max = opts.pile === true ? pileMaxOf(item) : stackMaxOf(item);
-  const merge = opts.merge !== false
+  const float = opts.float === true;
+  const merge = !float && opts.merge !== false
     ? rows
-      .filter((row) => row.classTsid === item && !row.contents && !row.name && !row.sort && !row.rot && !row.flip && !row.band && cleanCount(row.count) < max)
+      .filter((row) => row.classTsid === item && !row.contents && !row.name && !row.sort && !row.rot && !row.flip && !row.band && !row.float && cleanCount(row.count) < max)
       .map((row) => ({ row, distance: Math.hypot(row.x - x, row.y - y) }))
       .filter((candidate) => candidate.distance <= mergeRadius)
       .sort((a, b) => a.distance - b.distance)[0]?.row
@@ -323,6 +328,7 @@ export function dropInventoryStack(state, inv, streetTsid, classTsid, requested,
     ...(restPoints?.some((r) => r != null) ? { points: restPoints } : {}),
     ...(restTags?.some((t) => t != null) ? { tags: restTags } : {}),
     ...(opts.decor === true ? { decor: true } : {}),
+    ...(float ? { float: true } : {}),
   };
   rows.push(stack);
   return { ok: true, count, stack: { ...stack }, merged: joins > 0, remaining: inv[item] || 0, ...(joins ? { joined: joins, into: merge.id } : {}) };
@@ -427,6 +433,7 @@ export function setDownStack(state, streetTsid, classTsid, requested, position =
   if (opts.flip === true) row.flip = true;
   const band = cleanStackBand(opts.band);
   if (band) row.band = band;
+  if (opts.float === true) row.float = true;
   if (opts.into) {
     const joined = mergeDroppedStacks(state, street, row.id, String(opts.into), { now: opts.now });
     if (joined.ok) return { ok: true, id: joined.stack.id, count: placed.count, merged: true };
@@ -508,6 +515,7 @@ export function placeDroppedBag(state, streetTsid, classTsid, contents, position
     ...(held ? { contents: held } : {}),
     ...(Number.isInteger(opts.on) && opts.on > 0 ? { on: opts.on } : {}),
     ...(opts.decor === true ? { decor: true } : {}),
+    ...(opts.float === true ? { float: true } : {}),
   };
   // #1073: its own words too (a wrapped Gift Box's id and giver, js/gifts.js boxStack), as cleanRecord keeps them.
   const tags = cleanTags(opts.tags, 1);

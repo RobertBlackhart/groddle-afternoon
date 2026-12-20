@@ -37,6 +37,8 @@ export const POWDERS = Object.freeze({
   extremely_hallowed_shrine_powder: powder('sprinkle', 'Sprinkle', 'Scatter near a shrine for triple rewards', 'EXTREMELY_HALLOWED_SHRINE_POWDER', { buffId: 'extremely_hallowed' }),
   // krazy_salts.js: its own push verb (no doVerb, so no charge and no use_sound).
   krazy_salts: powder('push', 'Push', 'Push it real good', '', { maxCharges: 0, keeps: true }),
+  // ours (I554): Bog Sac Powder triples Mortar Barnacle and Jellisac yields on a street for 15 minutes (once per street per day).
+  bog_sac_powder: powder('disperse', 'Disperse', 'Triple Mortar Barnacle and Jellisac yields on this street for 15 minutes (once per street per day)', 'FERTILIDUST', { maxCharges: 0 }),
 });
 
 export const POWDER_TEXT = Object.freeze({
@@ -62,6 +64,10 @@ export const POWDER_TEXT = Object.freeze({
   fairly: 'You sense an increase in power coming from the shrine. Quick! Make a donation!',
   extremely: 'Invisible waves of energy emanate from the shrine. The giants are listening. Better make this donation a good one.',
   krazy: "Ah. You pushed it, but you didn't push it good. If only there were such a thing as Krazy Pepa. Alas…",
+  bogSacNone: 'There are no Mortar Barnacles or Jellisacs on this street. Save your Bog Sac Powder for a boggy stretch!',
+  bogSacAlreadyToday: "This street's barnacles and jellisacs have already been dusted today.",
+  bogSacUsed: 'A shimmering cloud of Bog Sac Powder drifts across the street! Mortar Barnacles and Jellisacs yield 3x harvests for the next 15 minutes.',
+  bogSacOther: (who) => `${who ? `${who} dispersed` : 'Someone dispersed'} Bog Sac Powder! Mortar Barnacles and Jellisacs yield 3x harvests for the next 15 minutes.`,
 });
 
 export function isPowder(classTsid) {
@@ -322,4 +328,118 @@ export function shrinePowderAchievementCounters(consumed, baseCost) {
   return consumed === 'extremely_hallowed' && (Number(baseCost) || 0) >= 1000
     ? [{ counter: 'powders:hallowed_be_shrine_name', amount: 1 }]
     : [];
+}
+
+// ---------------------------------------------------------------------------
+// Bog Sac Powder (ours, idea I554)
+// ---------------------------------------------------------------------------
+
+export const BOG_SAC_POWDER = 'bog_sac_powder';
+export const BOG_SAC_TARGETS = Object.freeze(['mortar_barnacle', 'jellisac']);
+export const BOG_SAC_MULTIPLIER = 3;
+export const BOG_SAC_DURATION_MS = 15 * 60 * 1000;
+
+export const BOG_SAC_ITEM = Object.freeze({
+  label: 'Bog Sac Powder',
+  namePlural: 'Bog Sac Powders',
+  desc: 'A tangy, shimmering bog powder that coaxes Mortar Barnacles and Jellisacs across a street into yielding triple harvests for 15 minutes. Works once per street per day.',
+  baseCost: 250,
+  stackMax: 50,
+  tags: Object.freeze(['alchemy', 'powder']),
+});
+
+/** Alchemical Goods Vendor stock offer (ours, I554): standard 1.07 store markup on baseCost 250. */
+export const BOG_SAC_VENDOR_OFFER = Object.freeze({
+  store: 'alchemical',
+  classTsid: BOG_SAC_POWDER,
+  label: BOG_SAC_ITEM.label,
+  cost: 268,
+});
+
+/** Add Bog Sac Powder once to the Alchemical Goods Vendor's offers (returns null for other stores). */
+export function withBogSacPowderOffer(profile) {
+  if (!profile || profile.key !== BOG_SAC_VENDOR_OFFER.store || !Array.isArray(profile.offers)) return null;
+  if (profile.offers.some((o) => o?.classTsid === BOG_SAC_POWDER)) return null;
+  const buyMultiplier = Number(profile.buyMultiplier) || 0.66;
+  return {
+    ...profile,
+    offers: [
+      ...profile.offers,
+      {
+        classTsid: BOG_SAC_POWDER,
+        label: BOG_SAC_VENDOR_OFFER.label,
+        buyPrice: BOG_SAC_VENDOR_OFFER.cost,
+        sellPrice: Math.max(1, Math.floor(BOG_SAC_VENDOR_OFFER.cost * buyMultiplier)),
+      },
+    ],
+  };
+}
+
+/** Beaker recipe (ours, I554): Intermediate Admixing I, bog ingredients + Grendalinunin. */
+export const BOG_SAC_RECIPE = Object.freeze({
+  id: 'bog_sac_powder',
+  name: 'Bog Sac Powder',
+  tool: 'beaker',
+  energyCost: 20,
+  xpReward: 12,
+  waitMs: 2000,
+  inputs: Object.freeze([
+    Object.freeze({ classTsid: 'barnacle', qty: 5 }),
+    Object.freeze({ classTsid: 'jellisac_clump', qty: 5 }),
+    Object.freeze({ classTsid: 'peat', qty: 3 }),
+    Object.freeze({ classTsid: 'grendalinunin', qty: 8 }),
+  ]),
+  outputs: Object.freeze([Object.freeze({ classTsid: BOG_SAC_POWDER, qty: 1 })]),
+  skill: 'intermediateadmixing_1',
+  skills: Object.freeze(['intermediateadmixing_1']),
+  achievements: Object.freeze([]),
+  toolWear: 1,
+  taskLimit: 5,
+  learnt: 1,
+  source: 'ours (I554): Beaker powder recipe for Bog Sac Powder',
+});
+
+/** Real UTC day key (YYYY-MM-DD) for once-per-street-per-day Bog Sac Powder tracking. */
+export function utcDayKey(now = Date.now()) {
+  const ms = Number.isFinite(Number(now)) ? Number(now) : Date.now();
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+/** Whether a resource node class benefits from Bog Sac Powder. */
+export function isBogSacTarget(classId) {
+  return BOG_SAC_TARGETS.includes(String(classId || ''));
+}
+
+/** Whether a street's Bog Sac Powder buff is currently active at `now`. */
+export function bogSacStateActive(state, now = Date.now()) {
+  const until = Number(state?.until);
+  return Number.isFinite(until) && until > now;
+}
+
+/** Harvest yield multiplier for `classId` given a street's Bog Sac Powder state (3 when active, else 1). */
+export function bogSacMultiplierFor(classId, state, now = Date.now()) {
+  return isBogSacTarget(classId) && bogSacStateActive(state, now) ? BOG_SAC_MULTIPLIER : 1;
+}
+
+/**
+ * Outcome of dispersing Bog Sac Powder on a street: requires at least one Mortar Barnacle or
+ * Jellisac and enforces once per street per UTC day without consuming powder on refusal.
+ */
+export function bogSacDustOutcome({ targets = 0, dustedDay = '', now = Date.now() } = {}) {
+  const count = Math.max(0, Math.floor(Number(targets) || 0));
+  if (count < 1) {
+    return { ok: false, reason: 'no_targets', message: POWDER_TEXT.bogSacNone };
+  }
+  const day = utcDayKey(now);
+  if (dustedDay && String(dustedDay) === day) {
+    return { ok: false, reason: 'already_today', message: POWDER_TEXT.bogSacAlreadyToday };
+  }
+  return {
+    ok: true,
+    day,
+    until: now + BOG_SAC_DURATION_MS,
+    multiplier: BOG_SAC_MULTIPLIER,
+    message: POWDER_TEXT.bogSacUsed,
+    sound: 'EFFECT_EXTREME',
+  };
 }

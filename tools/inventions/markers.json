@@ -15,7 +15,8 @@
   },
   "build-recipes.mjs": {
     "ours: // #1329 / I489 (ours): the Refrigerator (js/refrigerator.js), a": "refrigerator",
-    "ours: // #960 (ours): the made Trophy Case": "trophy-case-recipe"
+    "ours: // #960 (ours): the made Trophy Case": "trophy-case-recipe",
+    "ours: // I554 (ours): Bog Sac Powder (js/powders.js), a Beaker": "bog-sac-powder"
   },
   "build-sound-keys.mjs": {
     "ours: The key names are ours; the files are the server's own": "symphonious-star-notes",
@@ -504,7 +505,8 @@
     "ours: * The quest catalog also gets our own quests (G1245: Tunes for Crabs, the": "ours-vine-radio",
     "ours: Ours (Austin 2026-12-19, Explainer": "crafty-bot-quests",
     "ours: Ours (Austin 2026-12-19, Explainer #2": "make-it-yours-quest",
-    "ours: Ours (Austin 2026-12-19, Explainer #3": "finding-your-way-quest"
+    "ours: Ours (Austin 2026-12-19, Explainer #3": "finding-your-way-quest",
+    "ours: Ours (I502, Austin Option A): hard-earned extra abode": "extra-abode-slots"
   },
   "public/js/conversations.js": {
     "remake-own: * `heard` is the remake's own: when the player first opened": "ours-conversations",
@@ -2325,6 +2327,15 @@
     "remake-own: * (is_puzzle, and these instance ids); the remake's own room ids for": "ours-potions",
     "remake-own: Sauce spelling ${filterText(word)}`; // the remake's own word": "word-filter"
   },
+  "public/js/powder-shakers.js": {
+    "ours: // Bog Sac Powder (ours, I554) reuses Fertilidust's shaker sheet until": "bog-sac-powder"
+  },
+  "public/js/powders.js": {
+    "ours: // ours (I554): Bog Sac Powder triples Mortar Barnacle": "bog-sac-powder",
+    "ours: Alchemical Goods Vendor stock offer (ours, I554): standard 1.07 store markup on baseCost": "bog-sac-powder",
+    "ours: Beaker recipe (ours, I554): Intermediate Admixing I, bog ingredients": "bog-sac-powder",
+    "ours: Bog Sac Powder (ours, idea": "bog-sac-powder"
+  },
   "public/js/practice-mode.js": {
     "ours: js/climb-lab.js, lane climblab 2026-12-12; ours) is a practice": "climb-lab"
   },
@@ -3352,6 +3363,7 @@
     "ours: * takes FALLBACK_VALUE (ours): rare, and never free to": "ours-tools-build-economy",
     "ours: // #960: the made Trophy Case (ours, js/trophy-case-styles.js) the same": "trophy-case-recipe",
     "ours: // A Book (ours, js/books.js; Austin 2026-12-12) has no price: a": "hall-books",
+    "ours: // Bog Sac Powder (ours, I554): crafted in a Beaker and sold by the": "bog-sac-powder",
     "ours: // Books (ours, js/books.js): Bind makes one from written notes": "hall-books",
     "ours: A Book's base cost to the ledger (ours): a Note's (items/note.js base_cost), the least": "hall-books",
     "ours: Ours (G905): the least unit value of a rare find that": "ours-tools-build-economy",
@@ -3368,6 +3380,9 @@
   },
   "tools/build-mail.mjs": {
     "ours: * - R70 (ours): refused as unobtainable, the no_trade classes": "mail-refuses-unobtainable"
+  },
+  "tools/build-pack-slots.mjs": {
+    "ours: // I554 (ours): Bog Sac Powder stacks to 50 and sorts with": "bog-sac-powder"
   },
   "tools/build-realtime-balls.mjs": {
     "ours: * Plexus and ours on Nandu Pitha, each one ball the whole street": "nandu-pitha-ball"
@@ -3410,7 +3425,8 @@
     "ours: // #960 (ours): a made Trophy Case trades like any furniture;": "trophy-case-recipe",
     "ours: // (ours, js/books.js) trades, drops, mails and auctions": "hall-books",
     "ours: // G1195: Happy New Ur's pieces (ours) stay out of trades: the keepsake is a keepsake;": "new-ur-party",
-    "ours: // G982: Harvest Stuffing (ours, no GSJS file) is food like any dish; Pot's": "pot-luck-stuffing"
+    "ours: // G982: Harvest Stuffing (ours, no GSJS file) is food like any dish; Pot's": "pot-luck-stuffing",
+    "ours: // I554 (ours): Bog Sac Powder trades like any stackable": "bog-sac-powder"
   },
   "tools/build-rebuilt-rooms.mjs": {
     "ours: Community Machine Room (js/group-hall-room.js, ours): in by the hut's door, out by the": "group-hall-machine-room",

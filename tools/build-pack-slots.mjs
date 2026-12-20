@@ -29,6 +29,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readItemTags, readItems } from './inventory/gsjs-data.mjs';
+import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=29f98a5b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const GSJS = join(root, '..', 'glitch-GameServerJS');
@@ -91,6 +92,9 @@ export function packSlotsSource(gsjs = GSJS) {
     if (trophy || parents.includes('furniture_base')) sets.noSlot.push(it.id);
   }
   for (const id of FRIDGE_FOOD_EXTRA) if (!sets.fridgeFood.includes(id)) sets.fridgeFood.push(id);
+  // I554 (ours): Bog Sac Powder stacks to 50 and sorts with powders.
+  stackmax[BOG_SAC_POWDER] = BOG_SAC_ITEM.stackMax;
+  if (!sortTags.powder.includes(BOG_SAC_POWDER)) sortTags.powder.push(BOG_SAC_POWDER);
   // Group the stackmax table by value so the module stays small.
   const byMax = {};
   for (const [id, max] of Object.entries(stackmax)) (byMax[max] ||= []).push(id);
