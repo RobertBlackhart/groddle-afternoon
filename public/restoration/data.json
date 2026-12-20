@@ -2867,13 +2867,28 @@
   ]
  },
  "release": {
-  "game": "0.115.0",
+  "game": "0.116.0",
   "deployed": "2026-12-19"
  },
  "git": {
-  "commits": 7227,
+  "commits": 7238,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-19",
+    "kind": "improve",
+    "text": "The Menu button's dot rule is two plain selectors"
+   },
+   {
+    "date": "2026-12-19",
+    "kind": "fix",
+    "text": "The Map's Find says why it can't teleport you on a tap, not only on hover"
+   },
+   {
+    "date": "2026-12-19",
+    "kind": "fix",
+    "text": "A reload during Gwendolyn's award card no longer loses the paid repeat's Gurly Drink"
+   },
    {
     "date": "2026-12-19",
     "kind": "fix",
@@ -2978,21 +2993,6 @@
     "date": "2026-12-19",
     "kind": "fix",
     "text": "Make shows a batch's real energy cost and the grinder it will use, and a tap names a Glitchmas ornament"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "The Map draws a route from a group's Hall Room or Library, and note windows keep Close in view on phones"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "Icons and Gnomes on furniture share its layer with flowers, and machines stand in front of gardens"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "fix",
-    "text": "Moving a piece in a group hall no longer adds a copy of the starting kit, and Decorate keeps off the player"
    }
   ]
  },
