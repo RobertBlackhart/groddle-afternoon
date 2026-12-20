@@ -19,6 +19,7 @@ import {
 import { formatStudyTime, listStudyQueue } from './skills.js?v=9bea77dd';
 import { getSkillCatalog } from './content-catalogs.js?v=9dba5326';
 import { learningTimeModifier } from './imagination-effects.js?v=0731ad34';
+import { BRAIN_CAPACITY_LIMIT } from './imagination.js';
 import { cardBadgeLine } from './upgrade-badge-locks.js?v=c67a5a67';
 import { markOff } from './ui/why-off.js?v=98613a13';
 
@@ -221,9 +222,36 @@ export function brainLoadNote(load) {
   const capacity = Math.max(0, Math.floor(Number(load?.capacity) || 0));
   const over = count - capacity;
   if (!count || over <= 0) return '';
+  return `Takes ${slowdownWords(count, capacity)}: you know ${over} more skill${over === 1 ? '' : 's'} than your brain holds. Brain Capacity cards help.`;
+}
+
+/** "16% longer" or "2.1 times as long": learningTimeModifier for `count` skills against `capacity`. */
+function slowdownWords(count, capacity) {
   const factor = learningTimeModifier(count, capacity);
-  const longer = factor < 2 ? `${Math.max(1, Math.round((factor - 1) * 100))}% longer` : `${factor.toFixed(1).replace(/\.0$/, '')} times as long`;
-  return `Takes ${longer}: you know ${over} more skill${over === 1 ? '' : 's'} than your brain holds. Brain Capacity cards help.`;
+  return factor < 2 ? `${Math.max(1, Math.round((factor - 1) * 100))}% longer` : `${factor.toFixed(1).replace(/\.0$/, '')} times as long`;
+}
+
+/**
+ * I586 (Austin 2026-12-20, call 188): the Skills sheet says what the brain holds before it is full,
+ * where Glitch only slowed study once you were past it (inc_skills.js:1792-1808: every skill known or
+ * queued past get_brain_capacity, 20 to start, makes study 1.05 times as long, compounding; Brain
+ * Capacity cards raise it to 60). `load` is skillBrainLoad's { count, known, queued, capacity }.
+ * '' without a capacity.
+ */
+export function brainCapacityLine(load) {
+  const capacity = Math.max(0, Math.floor(Number(load?.capacity) || 0));
+  if (!capacity) return '';
+  const queued = Math.max(0, Math.floor(Number(load?.queued) || 0));
+  const count = Math.max(0, Math.floor(Number(load?.count) || 0));
+  const known = load?.known == null ? Math.max(0, count - queued) : Math.max(0, Math.floor(Number(load.known) || 0));
+  const total = known + queued;
+  let line = `Your brain holds ${capacity} skills. You know ${known}${queued ? ` and are learning ${queued}` : ''}.`;
+  const over = total - capacity;
+  if (over > 0) {
+    line += ` That is ${over} over, so each skill takes ${slowdownWords(total, capacity)} to learn.`;
+    if (capacity < BRAIN_CAPACITY_LIMIT) line += ' Brain Capacity cards raise the limit.';
+  }
+  return line;
 }
 
 function switchNoteNode(note) {
@@ -604,6 +632,13 @@ export function renderSkillTreePanel({ box, meta, state, ctx, actions, now = Dat
   const category = toolbar.querySelector('.skill-tree-category');
   if (category && category.value !== String(ui.category)) category.value = String(ui.category);
 
+  // I586: what the brain holds, above the studies (Classic shows it in its own header, classic-skills.js).
+  const brainLine = brainCapacityLine(ctx.brainLoad?.());
+  if (brainLine) {
+    const p = el('p', 'skill-brain-note skill-brain-line', brainLine);
+    p.dataset.brainLine = '';
+    study.appendChild(p);
+  }
   // Active and paused studies stay pinned above the tree.
   const unlearning = ctx.unlearning?.active;
   if (unlearning) {

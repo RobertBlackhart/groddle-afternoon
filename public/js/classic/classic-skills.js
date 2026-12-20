@@ -35,7 +35,7 @@
  * interface), and the rules for them are in css/classic.css's "Classic skills" block.
  */
 import { uiState, onUiModeChange } from './ui-mode.js?v=874f72e8';
-import { focusSkillInPanel, openOnlySkillInPanel, skillPanelUiState } from '../skills-panel.js?v=aeffd523';
+import { brainCapacityLine, focusSkillInPanel, openOnlySkillInPanel, skillPanelUiState } from '../skills-panel.js?v=aeffd523';
 import { formatStudyTime } from '../skills.js?v=9bea77dd';
 import { SKILL_CATEGORIES, SKILL_CATEGORY_ORDER } from '../skill-tree.js?v=8468de21';
 import { skillArtFor } from '../familiar.js?v=3e8b85a8';
@@ -336,7 +336,9 @@ export function installClassicSkills({ doc = globalThis.document, win = globalTh
   const cancel = el(doc, 'button', { type: 'button', class: 'classic-skills-cancel' }, 'Cancel');
   bar.append(fill, line, cancel);
   const time = el(doc, 'p', { class: 'classic-skills-time' });
-  study.append(select, bar, time);
+  // I586: what the brain holds (skills-panel.js brainCapacityLine), under the study line.
+  const brain = el(doc, 'p', { class: 'classic-skills-time classic-skills-brain', 'data-brain-line': '', hidden: true });
+  study.append(select, bar, time, brain);
   // The grid of cards (ImaginationSkillsUI.as showSkills) and the full skill table.
   const grid = el(doc, 'div', { class: 'classic-skills-grid', hidden: true });
   const table = el(doc, 'div', { class: 'classic-skills-table', hidden: true });
@@ -391,6 +393,11 @@ export function installClassicSkills({ doc = globalThis.document, win = globalTh
     select.hidden = h.kind !== 'none';
     bar.hidden = h.kind === 'none';
     time.hidden = h.kind === 'none';
+    let load = null;
+    try { load = engine?.query?.('skillBrainLoad', engine) || null; } catch { load = null; }
+    const brainText = brainCapacityLine(load);
+    brain.hidden = !brainText;
+    if (brain.textContent !== brainText) brain.textContent = brainText;
     if (h.kind === 'none') return h;
     if (verb.textContent !== h.verb) verb.textContent = h.verb;
     if (nameBtn.textContent !== h.name) nameBtn.textContent = h.name;

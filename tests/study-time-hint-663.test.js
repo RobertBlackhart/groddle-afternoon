@@ -45,7 +45,7 @@ describe('#663: the brain capacity line', () => {
     const panel = read('public/js/skills-panel.js');
     assert.match(panel, /const brain = entry\.status === 'learned' \|\| entry\.status === 'studying' \? '' : brainLoadNote\(ctx\.brainLoad\?\.\(\)\);\n\s+if \(brain\) body\.appendChild\(el\('p', 'skill-brain-note', brain\)\);/);
     const feature = read('public/js/features/imagination-feature.js');
-    assert.match(feature, /skillBrainLoad\(engine\) \{\n\s+const learned = engine\?\.learnedSkills \|\| \[\];\n\s+const queued = Object\.keys\(engine\?\.skillQueue \|\| \{\}\)\.length;\n\s+return \{ count: learned\.length \+ queued, capacity: state\.brainCapacity \};/);
+    assert.match(feature, /skillBrainLoad\(engine\) \{\n\s+const learned = engine\?\.learnedSkills \|\| \[\];\n\s+const queued = Object\.keys\(engine\?\.skillQueue \|\| \{\}\)\.length;\n\s+return \{ count: learned\.length \+ queued, known: learned\.length, queued, capacity: state\.brainCapacity \};/);
     assert.match(read('public/game.js'), /brainLoad: \(\) => features\.query\('skillBrainLoad', engine\),/);
     assert.match(read('public/style.css'), /\.skill-brain-note \{/);
   });

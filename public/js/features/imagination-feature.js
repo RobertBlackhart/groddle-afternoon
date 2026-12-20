@@ -1225,11 +1225,14 @@ export const imaginationFeature = {
     return m;
   },
 
-  /** #663: what the brain holds and what it knows (known + queued, as skillTimeFactor counts), for the Skills sheet's note. */
+  /**
+   * #663: what the brain holds and what it knows (known + queued, as skillTimeFactor counts), for the
+   * Skills sheet's notes; I586 splits known from queued for the sheet's capacity line.
+   */
   skillBrainLoad(engine) {
     const learned = engine?.learnedSkills || [];
     const queued = Object.keys(engine?.skillQueue || {}).length;
-    return { count: learned.length + queued, capacity: state.brainCapacity };
+    return { count: learned.length + queued, known: learned.length, queued, capacity: state.brainCapacity };
   },
 
   /** skills_points_to_seconds factor for one skill (brain capacity + category cards + Better Learning). */
