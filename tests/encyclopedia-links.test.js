@@ -25,12 +25,12 @@ import {
   encyclopediaSearchHref,
   isEncyclopediaKey,
 } from '../public/js/encyclopedia-links.js?v=dd527830';
-import { GIANTS } from '../public/js/shrines.js?v=28d32a61';
+import { GIANTS } from '../public/js/shrines.js?v=e4442ed8';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=a25f2970';
 import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=6a7438b1';
 import { MENU_ROWS } from '../public/js/ui/topbar.js?v=0630ad06';
 import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=aa186e82';
-import { ISLAND_CONFIRM, ISLAND_LINES } from '../public/js/newxp.js?v=276c0b20';
+import { ISLAND_CONFIRM, ISLAND_LINES } from '../public/js/newxp.js?v=35ea24b7';
 import { REMAKE_QUESTS } from '../tools/encyclopedia/unshipped-quests.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));

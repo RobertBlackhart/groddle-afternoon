@@ -9,9 +9,9 @@ import { describe, it } from 'node:test';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 
-import { getSkillCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ced935d5';
-import { canLearnSkill, createSkillState, grantSkill, studySecondsForSkill } from '../public/js/skills.js?v=383aa2ae';
-import { skillRemakeNote, skillTitle, unlocksAfter } from '../public/js/skill-tree.js?v=a7bcedf2';
+import { getSkillCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ad2d1f99';
+import { canLearnSkill, createSkillState, grantSkill, studySecondsForSkill } from '../public/js/skills.js?v=0c5e6793';
+import { skillRemakeNote, skillTitle, unlocksAfter } from '../public/js/skill-tree.js?v=cfa4cedb';
 import { skillArtFor } from '../public/js/familiar.js?v=3e8b85a8';
 import { NUDGERY_3, NUDGERY_3_SKILL, STEWARD_BADGE, STEWARD_LEARNED, STEWARD_RULING, hasSteward, withNudgery } from '../public/js/nudgery.js?v=721329e6';
 import {

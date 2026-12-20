@@ -53,11 +53,11 @@ const {
 } = await import('../public/js/graves-mp.js?v=41e274fc');
 const { createHellState, croak, resurrect } = await import('../public/js/hell.js?v=72a86784');
 const { normalizeHellTicketsState, remoteGraveVisit } = await import('../public/js/hell-tickets.js?v=3060a91b');
-const { createQuestState } = await import('../public/js/quests.js?v=b26751e7');
-const { hellFeature } = await import('../public/js/features/hell-feature.js?v=94b934b0');
-const { hellTicketsFeature } = await import('../public/js/features/hell-tickets-feature.js?v=6c9d3f1f');
-const { gravesMpFeature } = await import('../public/js/features/graves-mp-feature.js?v=88720f1a');
-const { FEATURES } = await import('../public/js/features/index.js?v=ec1212e4');
+const { createQuestState } = await import('../public/js/quests.js?v=f7f70aa3');
+const { hellFeature } = await import('../public/js/features/hell-feature.js?v=d0358d16');
+const { hellTicketsFeature } = await import('../public/js/features/hell-tickets-feature.js?v=564a0f41');
+const { gravesMpFeature } = await import('../public/js/features/graves-mp-feature.js?v=17b9819e');
+const { FEATURES } = await import('../public/js/features/index.js?v=e1919ea3');
 
 const STREET = 'GLI2V0UN7RD1T2J';
 const HELL_ONE = 'GA5PPFP86NF2FOS';

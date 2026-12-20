@@ -114,10 +114,10 @@ import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=885c8c50';
 import { WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=a644d1c2';
 import { ANIMAL_KINSHIP_PACKAGES } from '../public/js/animal-kinship.js?v=a52ae3b9';
 import { locationIsDepressing } from '../public/js/animal-mood.js?v=c8cc8797';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=c1445e62';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=1f1ae5a0';
 import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=f6420b98';
 import { KITTY_GROUP, kittyPlacementGroups } from '../public/js/features/heli-kitties-feature.js?v=37a70ade';
-import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=0aa020c1';
+import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=a5a18791';
 import { hasRaceDispenser } from '../public/js/races.js?v=ab22a079';
 import { setWildlifeCatalog, wildlifeFor } from '../public/js/wildlife.js?v=2a084615';
 import { boardSpotRow, furnitureFor, furniturePlacementGroups, stoneSpotRow } from '../public/js/street-furniture.js?v=4f508ca6';
@@ -133,7 +133,7 @@ import { hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street
 import { HALL_UPGRADES, hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { partyEcologyEntry, partyExitSignpost, partySpaceForStreet } from '../public/js/party-spaces.js?v=53d849e2';
 import { applyStreetFixes } from '../public/js/street-fixes.js?v=da3de16a';
-import { FIRST_SKILLS } from '../public/js/newxp.js?v=276c0b20';
+import { FIRST_SKILLS } from '../public/js/newxp.js?v=35ea24b7';
 import { EZ_COOKIN_TSID, SOIL_TSID } from '../public/js/practice-streets.js?v=35465121';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

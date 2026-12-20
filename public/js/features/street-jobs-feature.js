@@ -62,9 +62,9 @@ import { floorRun } from '../street-spirits.js?v=ff8c9fcf';
 import { worldToScreen } from '../street-model.js?v=ddb8ecaf';
 import { signArmWidth } from '../street-render.js?v=e3dab8cf';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { getSkillCatalog } from '../content-catalogs.js?v=ced935d5';
+import { getSkillCatalog } from '../content-catalogs.js?v=ad2d1f99';
 import { listRecipesProducing } from '../making.js?v=02a7a642';
-import { GIANTS } from '../shrines.js?v=28d32a61';
+import { GIANTS } from '../shrines.js?v=e4442ed8';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { teleportationFeature } from './teleportation-feature.js?v=bb270211';
 import {
@@ -128,12 +128,12 @@ import {
 } from '../street-jobs.js?v=3090cdcf';
 import { gateTerms } from '../subway.js?v=132d381e';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=6f621d0e';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=40496aa6';
 import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=ff2ae4b9';
 import { doorKeysHeld } from '../doors.js?v=c68aff30';
 import { openWorld } from '../open-roads.js?v=6bee342a';
 import { NEW_UR_PARTY, bitAt, burstBits } from '../new-ur-party.js?v=05952cd9';
-import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=ced935d5';
+import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=ad2d1f99';
 import { saveStore, savedThrough } from '../save-store.js?v=32f85720';
 import {
   HALL_CLAIM_TEXT,

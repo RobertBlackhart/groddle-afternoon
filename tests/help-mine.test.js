@@ -27,7 +27,7 @@ import {
   pickCompanionRock,
   removeMiner,
 } from '../public/js/help-mine.js?v=27f9d276';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ced935d5';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ad2d1f99';
 import {
   acceptOffer,
   pendingQuestOffers,
@@ -35,10 +35,10 @@ import {
   requirementRoute,
   routeQuestEvent,
   turnInQuest,
-} from '../public/js/quest-offers.js?v=75dabd25';
+} from '../public/js/quest-offers.js?v=745208de';
 import { createMineRock } from '../public/js/mining.js?v=312c5dea';
 import { rockId } from '../public/js/street-objects.js?v=b20eb7be';
-import { createQuestState } from '../public/js/quests.js?v=b26751e7';
+import { createQuestState } from '../public/js/quests.js?v=f7f70aa3';
 
 const here = import.meta.dirname;
 const root = join(here, '..');
