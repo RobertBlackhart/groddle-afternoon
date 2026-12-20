@@ -61,27 +61,27 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=2f6c65d7';
-import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=6e36daf2';
-import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=735d01b5';
+import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=02a7a642';
+import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=66f97d87';
 import { isStorageClass, storageHasContents } from '../home-storage.js?v=7e13b3c3';
 import { pieceLabel } from '../furniture-upgrades.js?v=abc74120';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=aa04daed';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=fca9766b';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=25650351';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=2515add1';
-import { addQuarterArm } from './quarter-feature.js?v=c51b1ed0';
+import { addQuarterArm } from './quarter-feature.js?v=a8673a31';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=5a352176';
 import { towerMark } from '../apartment-tower-look.js?v=c322be53';
 import { openNotePicker, openNoteView } from '../note-view.js?v=8664c2e1';
-import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=9c352ca4';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=d0a62ce5';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=a6b248b6';
+import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=356867d8';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=cc841120';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=92426268';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=811f4de9';
-import { projectApi } from './street-jobs-feature.js?v=ca222e09';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=cee4d0f1';
-import { saveStore, savedThrough } from '../save-store.js?v=a4851e66';
+import { projectApi } from './street-jobs-feature.js?v=1cd6aa34';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=2168eeae';
+import { saveStore, savedThrough } from '../save-store.js?v=32f85720';
 import {
   GOOD_NEIGHBOUR_AT,
   GOOD_NEIGHBOUR_COUNTER,
@@ -119,7 +119,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=e01a51dd';
+} from '../home-street-mp.js?v=7bc37281';
 import { standOnFeet } from '../sprite-feet.js?v=c1071faf';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=c0ad0a82';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -627,6 +627,38 @@ function createSession(engine, client) {
       const target = box ? addTarget({ classId: CLASS_SALE, label, subtitle, sprite: box, chooserIcon, state: { uid: row.uid, owner } }) : null;
       drawn.sales.set(row.uid, { target, box, tag, uid: row.uid, classTsid: row.classTsid, label, listing, x: row.x, row: row.source || null });
     }
+    coverSales();
+  }
+
+  /**
+   * #1622: one target per piece, as Glitch had one itemstack per piece (Sit and the sale verbs in one
+   * menu: furniture_chair.js verbs, furniture_base.js set_sale_price). A piece another feature already
+   * targets by its id (`state.uid`: a seat, a lamp, the fireplace, a Snap Frame) keeps that target; the
+   * sale box over it stands aside (absent: game.js interactReach and js/pick.js skip it, so Enter lists
+   * the piece once and a click reaches its Sit) and its sale verbs join that target (extraVerbs), as a
+   * cabinet's do (Ticket 51). Checked each tick: the other target may be drawn after this box, or go.
+   */
+  function coverSales() {
+    if (!drawn.sales.size) return;
+    const byUid = new Map();
+    for (const t of engine.interactables || []) {
+      if (!t || t.featureId === HOME_STREET_MP_ID || t.absent || !t.sprite || t.sprite.destroyed) continue;
+      const uid = Number(t.state?.uid);
+      if (Number.isFinite(uid) && !byUid.has(uid)) byUid.set(uid, t);
+    }
+    for (const e of drawn.sales.values()) {
+      if (!e.target) continue;
+      const t = byUid.get(Number(e.uid)) || null;
+      const by = t && (!t.state.itemClass || t.state.itemClass === e.classTsid) ? t : null;
+      e.coveredBy = by;
+      e.target.absent = Boolean(by);
+    }
+  }
+
+  /** #1622: the sale entry whose verbs join this (another feature's) target, or null. */
+  function coveredSale(target) {
+    const e = target?.state ? drawn.sales.get(Number(target.state.uid)) : null;
+    return e && e.coveredBy === target ? e : null;
   }
 
   function drawPiles() {
@@ -1606,6 +1638,18 @@ function createSession(engine, client) {
       runSale({ state: { uid: Number(uid) } }, verbId);
       return true;
     },
+    /** #1622: a covered piece's sale verbs, on its own target (coverSales). */
+    coveredSaleVerbs(target) {
+      const e = coveredSale(target);
+      if (!e) return null;
+      return saleVerbs({ owner: where() === 'house', listing: e.listing, full: storageHasContents(e.row) });
+    },
+    coveredSaleRun(target, verbId) {
+      const e = coveredSale(target);
+      if (!e) return false;
+      runSale({ state: { uid: e.uid } }, verbId);
+      return true;
+    },
     /** #1024: a visited house door's extra verb (neighbours-mp-feature's door), and running it. */
     apartmentDoorVerbs,
     goApartment,
@@ -1665,6 +1709,7 @@ function createSession(engine, client) {
     },
     openSignpost: () => openSignpost(),
     tick(now) {
+      coverSales();
       const w = where();
       const st = homesFeature._state?.();
       const key = w === 'visit' ? '' : `${w}:${engine.streetTsid}`;
@@ -1860,7 +1905,8 @@ export const homeStreetMpFeature = {
   extraVerbs(target) {
     if (!session) return null;
     if (target?.classId === VISIT_DOOR_CLASS) return session.apartmentDoorVerbs();
-    if (target?.classId !== 'home_storage') return null;
+    // #1622: a seat, a lamp, a fireplace... whose sale box stands aside (coverSales).
+    if (target?.classId !== 'home_storage') return session.coveredSaleVerbs(target);
     return session.storageSaleVerbs(target.state?.uid);
   },
 
@@ -1881,7 +1927,8 @@ export const homeStreetMpFeature = {
       return true;
     }
     if (session && target?.classId === VISIT_DOOR_CLASS && verbId === GO_APARTMENT) return session.goApartment() ? true : null;
-    if (!session || target?.classId !== 'home_storage' || !String(verbId).startsWith('furn_')) return null;
+    if (!session || !String(verbId).startsWith('furn_')) return null;
+    if (target?.classId !== 'home_storage') return session.coveredSaleRun(target, verbId) ? true : null;
     return session.storageSaleRun(target.state?.uid, verbId) ? true : null;
   },
 

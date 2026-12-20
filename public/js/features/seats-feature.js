@@ -84,14 +84,14 @@
  * 'deco_stool_wooden_ghtest') and groddleSeats.command('sit').
  */
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { furnitureDef, furnitureDrawsInFront, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=735d01b5';
+import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=66f97d87';
 import { pieceLabel } from '../furniture-upgrades.js?v=abc74120';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=9c352ca4';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=356867d8';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
-import { getGameDayKey } from '../game-day.js?v=81cf01a3';
-import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=02d23c7f';
+import { getGameDayKey } from '../game-day.js?v=81c922ff';
+import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=9343ae8d';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=ac225e19';
-import { homesFeature } from './homes-feature.js?v=d0a62ce5';
+import { homesFeature } from './homes-feature.js?v=cc841120';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=132d381e';
 import { DECO_SEATS, streetDecoSeats } from '../deco-seats.js?v=f412a00c';
@@ -234,14 +234,19 @@ function draw(engine) {
     else if (e.deco) box.rimArt = () => decoTrace(engine, e, box);
     engine.entityLayer.addChild(box);
     const label = pieceLabel(e.row, def.label) || def.label;
+    // #1622: a piece in a house (yours or the one you visit) is this one target: `uid` names it, so the
+    // sale box over it stands aside (home-street-mp-feature coverSales) and a press still lifts it
+    // (homes-feature targetIsPiece), as the fireplace's and the lamps' targets do. Its tile is the piece
+    // as it is styled (a Steel Metal Chair, not the plain Chair).
+    const piece = !bench && !e.deco && !e.hall;
     const target = engine.register({
       featureId: SEATS_ID,
       classId: CLASS_SEAT,
       label,
       subtitle: bench ? SUBWAY_LINE.car.label : e.deco ? String(engine.street?.label || '') : e.owner ? 'Yours' : possessive((e.hall ? hall?.name : visit?.name) || 'Someone'),
       sprite: box,
-      chooserIcon: def.art?.path || '',
-      state: { key: e.key, itemClass: e.row.classTsid },
+      chooserIcon: (piece ? pieceArt(e.row.classTsid, e.row.upgradeId)?.path : def.art?.path) || '',
+      state: { key: e.key, itemClass: e.row.classTsid, ...(piece ? { uid: Number(e.row.id) } : {}) },
     });
     drawn.set(e.key, { ...e, box, target });
   }
@@ -308,6 +313,10 @@ function verbsFor(target, engine) {
     };
   });
   if (mine && mine.id === e.key) rows.unshift({ ...STAND_VERB, enabled: true, reason: '', primary: true, durationMs: 0, energy: 0 });
+  // G369 / #1622: your own piece's style is on its own menu (furniture_chair.js verbs.upgrade), as a
+  // lamp's, a fireplace's and a cabinet's are; the sale box that offered it stands aside now.
+  const style = e.owner ? homesFeature.pieceStyleVerb?.(e.row.id, engine) : null;
+  if (style) rows.push(style);
   return rows;
 }
 
@@ -320,6 +329,12 @@ function runVerb(target, verbId, engine, { fromCommand = false } = {}) {
   if (!e) return false;
   if (verbId === STAND_VERB.id) {
     engine.standPlayer?.('walk');
+    return true;
+  }
+  if (e.owner && (verbId === 'upgrade' || verbId === 'change_style')) {
+    const style = homesFeature.pieceStyleVerb?.(e.row.id, engine);
+    if (style?.enabled) homesFeature.openPieceStyle?.(e.row.id, engine);
+    else if (style?.reason) engine.toast?.(style.reason, 2600);
     return true;
   }
   const p = engine.player;
