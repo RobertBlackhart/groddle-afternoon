@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CRAFTYBOT, CRAFTYBOT_BOX, CRAFTYBOT_COPY, queueSizeMax } from '../../public/js/craftybot.js?v=77c1ce70';
-import { CRAFTY_QUESTS, CRAFTY_QUEST_ONE, CRAFTY_QUEST_TWO } from '../../public/js/crafty-bot-quests.js?v=169caa4f';
+import { CRAFTY_QUESTS, CRAFTY_QUEST_ONE, CRAFTY_QUEST_TWO } from '../../public/js/crafty-bot-quests.js?v=54c2a0f6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');
@@ -88,7 +88,7 @@ export function craftyBotGuide() {
       ] },
       { h: 'Its quests', list: [
         `Once you own one, the bot offers ${CRAFTY_QUESTS[CRAFTY_QUEST_ONE].title}: set it down in your house, give it a job it can start, and Collect what it makes.`,
-        `After that comes ${CRAFTY_QUESTS[CRAFTY_QUEST_TWO].title}: have it make something while it rides in your pack, and give it a job that needs elements, like Humbabol, so it crushes a rock.`,
+        `After that comes ${CRAFTY_QUESTS[CRAFTY_QUEST_TWO].title}: have it make something while it rides in your pack, and have it crush something with a Grinder: Barnacle Talc, or a job that needs elements, like Humbabol, which crushes a rock.`,
         'Each pays iMG, mood, energy and a little of Alph\'s favor, once.',
       ] },
     ],

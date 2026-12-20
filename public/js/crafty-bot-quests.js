@@ -83,17 +83,20 @@ export const CRAFTY_QUESTS = Object.freeze({
   // #1617: the bot has no crush-only job (catalog_craftytasking.js has no element specs, so the Grinder lists
   // only Barnacle Talc); it crushes a rock only inside a job that needs elements (craftybot.js elementSpec).
   // Humbabol (Test Tube: 1 Blue, 5 Shiny) crushes one Sparkly (6 Shiny, 4 Blue, 5 Red, 1 Green).
+  // #1620: cbq5 counts every Crafty Bot craft step whose tool verb is crush (craftybot.js doCraft world.crushed),
+  // and Barnacle Talc's is too (catalog_craftytasking.js barnacle_talc tool verb crush, the Grinder's only
+  // spec), so the step names it as the easy way. GSJS has no Crafty Bot quest to compare with.
   [CRAFTY_QUEST_TWO]: Object.freeze({
     ...BASE,
     classTsid: CRAFTY_QUEST_TWO,
     title: 'Pockets and Pebbles',
-    desc: 'Have your Crafty Bot make something while it rides in your pack, and have it crush a rock into elements. Carried, it only looks in your pack. It only crushes a rock on the way to a job that needs elements: give it a job like Humbabol (a Test Tube compound you have found), with a Test Tube, a Grinder and a Sparkly where it looks.',
+    desc: 'Have your Crafty Bot make something while it rides in your pack, and have it crush a rock into elements. Carried, it only looks in your pack. It only crushes a rock on the way to a job that needs elements: give it a job like Humbabol (a Test Tube compound you have found), with a Test Tube, a Grinder and a Sparkly where it looks. Barnacle Talc counts too, and is the easy one: a Grinder and a Barnacle.',
     offer: 'Psst. Boss. Want to know my secret?<split butt_txt="Always." />When you carry me in your pack, I only look in your pack. When you set me down, I only look in your house. Never both! I am a robot, not a magician.<split butt_txt="Good to know." />I can also crush rocks into elements, but only on the way to a job that needs them. Give me a job like Humbabol, with a Test Tube, a Grinder and a Sparkly where I look, and I crush the rock first. A whole rock makes lots of elements, so I tell you what is left over before I start. Try both and I will owe you one.',
     acceptLabel: 'You are on!',
     completion: 'Pack, house, rocks, elements: you know all my secrets now. Well. Most of them.',
     requirements: Object.freeze([
       step('cbq4', CRAFTY_QUEST_EVENTS.madeInPack, 'Have it make something in your pack'),
-      step('cbq5', CRAFTY_QUEST_EVENTS.rockCrushed, 'Give it a job that needs elements, like Humbabol, so it crushes a rock'),
+      step('cbq5', CRAFTY_QUEST_EVENTS.rockCrushed, 'Have it crush something with a Grinder: Barnacle Talc, or a job that needs elements, like Humbabol'),
     ]),
     prereqQuests: Object.freeze([CRAFTY_QUEST_ONE]),
     rewards: Object.freeze({ xp: 150, mood: 30, energy: 30, favor: Object.freeze({ 0: Object.freeze({ giant: 'alph', points: 15 }) }) }),

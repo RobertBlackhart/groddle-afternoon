@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as C from '../public/js/craftybot.js?v=77c1ce70';
-import { CRAFTY_QUESTS, CRAFTY_QUEST_TWO } from '../public/js/crafty-bot-quests.js?v=169caa4f';
+import { CRAFTY_QUESTS, CRAFTY_QUEST_TWO } from '../public/js/crafty-bot-quests.js?v=54c2a0f6';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const json = (p) => JSON.parse(readFileSync(join(PUBLIC, p), 'utf8'));
@@ -100,6 +100,16 @@ describe('#1617 Pockets and Pebbles: how to make the bot crush a rock', () => {
     const { crafted, crushed } = runJob({ sparkly: 1, ore_grinder: 1, test_tube: 1, element_blue: 5, element_shiny: 10 }, 'humbabol');
     assert.equal(crafted, 1);
     assert.deepEqual(crushed, [['sparkly', 1]]);
+  });
+
+  it('#1620: a Barnacle Talc job counts as a crush (its spec\'s tool verb is crush), so the step names it', () => {
+    assert.equal(SPECS.barnacle_talc.tool.verb, 'crush');
+    const inv = { barnacle: 1, ore_grinder: 1 };
+    const { crafted, crushed } = runJob(inv, 'barnacle_talc');
+    assert.equal(crafted, 1);
+    assert.deepEqual(crushed, [['barnacle', 1]], 'world.crushed fires: cbq5 counts it');
+    assert.match(cbq5.desc, /Barnacle Talc/);
+    assert.match(quest.desc, /Barnacle Talc counts too/);
   });
 
   it('without a Grinder there is no crush', () => {
