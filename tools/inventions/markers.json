@@ -2332,8 +2332,7 @@
   },
   "public/js/powders.js": {
     "ours: // ours (I554): Bog Sac Powder triples Mortar Barnacle": "bog-sac-powder",
-    "ours: Alchemical Goods Vendor stock offer (ours, I554): standard 1.07 store markup on baseCost": "bog-sac-powder",
-    "ours: Beaker recipe (ours, I554): Intermediate Admixing I, bog ingredients": "bog-sac-powder",
+    "ours: Beaker recipe (ours, I554): craft-only Intermediate Admixing I": "bog-sac-powder",
     "ours: Bog Sac Powder (ours, idea": "bog-sac-powder"
   },
   "public/js/practice-mode.js": {
@@ -3363,7 +3362,7 @@
     "ours: * takes FALLBACK_VALUE (ours): rare, and never free to": "ours-tools-build-economy",
     "ours: // #960: the made Trophy Case (ours, js/trophy-case-styles.js) the same": "trophy-case-recipe",
     "ours: // A Book (ours, js/books.js; Austin 2026-12-12) has no price: a": "hall-books",
-    "ours: // Bog Sac Powder (ours, I554): crafted in a Beaker and sold by the": "bog-sac-powder",
+    "ours: // Bog Sac Powder (ours, I554): craft-only Beaker": "bog-sac-powder",
     "ours: // Books (ours, js/books.js): Bind makes one from written notes": "hall-books",
     "ours: A Book's base cost to the ledger (ours): a Note's (items/note.js base_cost), the least": "hall-books",
     "ours: Ours (G905): the least unit value of a rare find that": "ours-tools-build-economy",

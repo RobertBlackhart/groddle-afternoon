@@ -16574,7 +16574,7 @@
    "where": [
     {
      "file": "public/js/powders.js",
-     "symbol": "BOG_SAC_POWDER, BOG_SAC_ITEM, BOG_SAC_RECIPE, BOG_SAC_VENDOR_OFFER, bogSacDustOutcome"
+     "symbol": "BOG_SAC_POWDER, BOG_SAC_ITEM, BOG_SAC_RECIPE, bogSacDustOutcome"
     },
     {
      "file": "public/js/features/powders-feature.js",

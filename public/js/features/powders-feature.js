@@ -118,7 +118,6 @@ import {
   sprinkleHallowed,
   usePowderCharge,
   utcDayKey,
-  withBogSacPowderOffer,
 } from '../powders.js?v=29f98a5b';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=6cc2bc00';
@@ -823,10 +822,6 @@ export const powdersFeature = {
 
   init() {
     ensureItem(BOG_SAC_POWDER, { ...BOG_SAC_ITEM, tags: [...BOG_SAC_ITEM.tags] });
-  },
-
-  vendorProfile(profile) {
-    return withBogSacPowderOffer(profile);
   },
 
   /** Harvest yield multiplier for Mortar Barnacles and Jellisacs on the current street (I554). */

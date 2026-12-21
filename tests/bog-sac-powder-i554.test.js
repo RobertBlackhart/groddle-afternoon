@@ -25,12 +25,10 @@ import {
   BOG_SAC_MULTIPLIER,
   BOG_SAC_POWDER,
   BOG_SAC_RECIPE,
-  BOG_SAC_VENDOR_OFFER,
   POWDERS,
   POWDER_TEXT,
   bogSacDustOutcome,
   bogSacMultiplierFor,
-  withBogSacPowderOffer,
 } from '../public/js/powders.js?v=29f98a5b';
 import { powdersFeature } from '../public/js/features/powders-feature.js?v=71481479';
 import { powderShakerSheet } from '../public/js/powder-shakers.js?v=eb433855';
@@ -77,34 +75,35 @@ function fakeEngine(over = {}) {
   return { engine, calls };
 }
 
-describe('I554: Bog Sac Powder item, recipe, vendor offer, and shaker', () => {
-  it('registers bog_sac_powder in POWDERS, recipes.json, making-items.json, and Alchemical Goods Vendor', () => {
+describe('I554: Bog Sac Powder item, craft-only recipe, and shaker', () => {
+  it('registers craft-only bog_sac_powder in POWDERS, recipes.json, and making-items.json (no vendor offer)', () => {
     assert.equal(POWDERS[BOG_SAC_POWDER].verb, 'disperse');
     assert.equal(BOG_SAC_ITEM.label, 'Bog Sac Powder');
     assert.equal(BOG_SAC_ITEM.namePlural, 'Bog Sac Powders');
-    assert.equal(BOG_SAC_ITEM.stackMax, 50);
-    assert.equal(BOG_SAC_ITEM.baseCost, 250);
+    assert.equal(BOG_SAC_ITEM.stackMax, 1);
+    assert.equal(BOG_SAC_ITEM.baseCost, 500);
     assert.equal(BOG_SAC_DURATION_MS, 15 * 60 * 1000);
     assert.equal(BOG_SAC_MULTIPLIER, 3);
     assert.ok(powderShakerSheet(BOG_SAC_POWDER), 'shaker animation sheet available');
 
     const recipes = JSON.parse(readFileSync(join(publicRoot, 'assets/content/recipes.json'), 'utf8'));
     assert.equal(recipes[BOG_SAC_POWDER]?.tool, 'beaker');
+    assert.equal(recipes[BOG_SAC_POWDER]?.energyCost, 30);
+    assert.deepEqual(recipes[BOG_SAC_POWDER]?.inputs, [
+      { classTsid: 'barnacle', qty: 10 },
+      { classTsid: 'jellisac_clump', qty: 10 },
+      { classTsid: 'peat', qty: 5 },
+      { classTsid: 'grendalinunin', qty: 25 },
+    ]);
     assert.deepEqual(recipes[BOG_SAC_POWDER]?.outputs, [{ classTsid: BOG_SAC_POWDER, qty: 1 }]);
     assert.equal(recipes[BOG_SAC_POWDER]?.skill, 'intermediateadmixing_1');
     assert.equal(BOG_SAC_RECIPE.tool, 'beaker');
+    assert.equal(powdersFeature.vendorProfile, undefined, 'craft-only: not sold at vendors');
 
     const makingItems = JSON.parse(readFileSync(join(publicRoot, 'assets/content/making-items.json'), 'utf8')).items;
     assert.equal(makingItems[BOG_SAC_POWDER]?.label, 'Bog Sac Powder');
-    assert.equal(makingItems[BOG_SAC_POWDER]?.stackMax, 50);
-
-    const alch = { key: 'alchemical', buyMultiplier: 0.66, offers: [{ classTsid: 'beaker', label: 'Beaker', buyPrice: 428, sellPrice: 282 }] };
-    const offered = withBogSacPowderOffer(alch);
-    assert.ok(offered);
-    assert.equal(offered.offers.at(-1).classTsid, BOG_SAC_POWDER);
-    assert.equal(offered.offers.at(-1).buyPrice, BOG_SAC_VENDOR_OFFER.cost);
-    assert.equal(withBogSacPowderOffer(offered), null, 'added only once');
-    assert.equal(withBogSacPowderOffer({ key: 'produce', offers: [] }), null);
+    assert.equal(makingItems[BOG_SAC_POWDER]?.baseCost, 500);
+    assert.equal(makingItems[BOG_SAC_POWDER]?.stackMax, 1);
   });
 });
 

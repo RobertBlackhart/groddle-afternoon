@@ -11940,25 +11940,25 @@
     "id": "bog_sac_powder",
     "name": "Bog Sac Powder",
     "tool": "beaker",
-    "energyCost": 20,
-    "xpReward": 12,
+    "energyCost": 30,
+    "xpReward": 18,
     "waitMs": 2000,
     "inputs": [
       {
         "classTsid": "barnacle",
-        "qty": 5
+        "qty": 10
       },
       {
         "classTsid": "jellisac_clump",
-        "qty": 5
+        "qty": 10
       },
       {
         "classTsid": "peat",
-        "qty": 3
+        "qty": 5
       },
       {
         "classTsid": "grendalinunin",
-        "qty": 8
+        "qty": 25
       }
     ],
     "outputs": [

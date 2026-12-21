@@ -343,51 +343,24 @@ export const BOG_SAC_ITEM = Object.freeze({
   label: 'Bog Sac Powder',
   namePlural: 'Bog Sac Powders',
   desc: 'A tangy, shimmering bog powder that coaxes Mortar Barnacles and Jellisacs across a street into yielding triple harvests for 15 minutes. Works once per street per day.',
-  baseCost: 250,
-  stackMax: 50,
+  baseCost: 500,
+  stackMax: 1,
   tags: Object.freeze(['alchemy', 'powder']),
 });
 
-/** Alchemical Goods Vendor stock offer (ours, I554): standard 1.07 store markup on baseCost 250. */
-export const BOG_SAC_VENDOR_OFFER = Object.freeze({
-  store: 'alchemical',
-  classTsid: BOG_SAC_POWDER,
-  label: BOG_SAC_ITEM.label,
-  cost: 268,
-});
-
-/** Add Bog Sac Powder once to the Alchemical Goods Vendor's offers (returns null for other stores). */
-export function withBogSacPowderOffer(profile) {
-  if (!profile || profile.key !== BOG_SAC_VENDOR_OFFER.store || !Array.isArray(profile.offers)) return null;
-  if (profile.offers.some((o) => o?.classTsid === BOG_SAC_POWDER)) return null;
-  const buyMultiplier = Number(profile.buyMultiplier) || 0.66;
-  return {
-    ...profile,
-    offers: [
-      ...profile.offers,
-      {
-        classTsid: BOG_SAC_POWDER,
-        label: BOG_SAC_VENDOR_OFFER.label,
-        buyPrice: BOG_SAC_VENDOR_OFFER.cost,
-        sellPrice: Math.max(1, Math.floor(BOG_SAC_VENDOR_OFFER.cost * buyMultiplier)),
-      },
-    ],
-  };
-}
-
-/** Beaker recipe (ours, I554): Intermediate Admixing I, bog ingredients + Grendalinunin. */
+/** Beaker recipe (ours, I554): craft-only Intermediate Admixing I powder, Fertilidust-tier cost. */
 export const BOG_SAC_RECIPE = Object.freeze({
   id: 'bog_sac_powder',
   name: 'Bog Sac Powder',
   tool: 'beaker',
-  energyCost: 20,
-  xpReward: 12,
+  energyCost: 30,
+  xpReward: 18,
   waitMs: 2000,
   inputs: Object.freeze([
-    Object.freeze({ classTsid: 'barnacle', qty: 5 }),
-    Object.freeze({ classTsid: 'jellisac_clump', qty: 5 }),
-    Object.freeze({ classTsid: 'peat', qty: 3 }),
-    Object.freeze({ classTsid: 'grendalinunin', qty: 8 }),
+    Object.freeze({ classTsid: 'barnacle', qty: 10 }),
+    Object.freeze({ classTsid: 'jellisac_clump', qty: 10 }),
+    Object.freeze({ classTsid: 'peat', qty: 5 }),
+    Object.freeze({ classTsid: 'grendalinunin', qty: 25 }),
   ]),
   outputs: Object.freeze([Object.freeze({ classTsid: BOG_SAC_POWDER, qty: 1 })]),
   skill: 'intermediateadmixing_1',
@@ -396,7 +369,7 @@ export const BOG_SAC_RECIPE = Object.freeze({
   toolWear: 1,
   taskLimit: 5,
   learnt: 1,
-  source: 'ours (I554): Beaker powder recipe for Bog Sac Powder',
+  source: 'ours (I554): craft-only Beaker powder recipe for Bog Sac Powder',
 });
 
 /** Real UTC day key (YYYY-MM-DD) for once-per-street-per-day Bog Sac Powder tracking. */
