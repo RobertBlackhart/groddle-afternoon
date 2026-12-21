@@ -144,7 +144,7 @@ import { gardenGuanoFeature } from './garden-guano-feature.js?v=94700409'; FEATU
 import { worldDropFeature } from './world-drop-feature.js?v=0717f7f4'; FEATURES.push(worldDropFeature);
 import { gardenNoticesFeature } from './garden-notices-feature.js?v=af6da314'; FEATURES.push(gardenNoticesFeature);
 import { soloFeatsFeature } from './solo-feats-feature.js?v=00dc8665'; FEATURES.push(soloFeatsFeature);
-import { slashCommandsFeature } from './slash-commands-feature.js?v=ac352b72'; FEATURES.push(slashCommandsFeature);
+import { slashCommandsFeature } from './slash-commands-feature.js?v=984d7678'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=b8558ee3'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
 import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=22130298'; FEATURES.push(narakaDrinksFeature);
@@ -200,8 +200,8 @@ import { findingYourWayFeature } from './finding-your-way-feature.js?v=c205535a'
 // Ours (ideas I353, I241): sit, lie down and nap on home furniture.
 // Ours (I345): one search over the pack, its bags and everything kept at home.
 import { itemFinderFeature } from './item-finder-feature.js?v=9cc22be1'; FEATURES.push(itemFinderFeature);
-import { seatsFeature } from './seats-feature.js?v=0dec637c'; FEATURES.push(seatsFeature);
-import { codeModeFeature } from './code-mode-feature.js?v=be202719'; FEATURES.push(codeModeFeature);
+import { seatsFeature } from './seats-feature.js?v=d96a657f'; FEATURES.push(seatsFeature);
+import { codeModeFeature } from './code-mode-feature.js?v=d0c69b32'; FEATURES.push(codeModeFeature);
 import { snapFrameFeature } from './snap-frame-feature.js?v=411dbb95'; FEATURES.push(snapFrameFeature);
 import { trophyInfoFeature } from './trophy-info-feature.js?v=d4156aa0'; FEATURES.push(trophyInfoFeature);
 import { homeLiveFeature } from './home-live-feature.js?v=bc927804'; FEATURES.push(homeLiveFeature);

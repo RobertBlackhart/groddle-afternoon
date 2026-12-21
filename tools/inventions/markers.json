@@ -2674,7 +2674,8 @@
     "ours: * The chat commands /sit, /lie, /nap and /stand (ours, Austin 2026-12-10) pick with": "sit-lie-nap-on-furniture",
     "ours: * The nap's mood (ours, an invention: Austin picked \"a little mood": "nap-mood",
     "ours: * The subway car's benches (ours, idea I426, Austin 2026-12-11, report #1186):": "sit-on-subway-benches",
-    "ours: lying down and napping on home furniture (ours: Glitch had no sit or lie pose;": "sit-lie-nap-on-furniture"
+    "ours: lying down and napping on home furniture (ours: Glitch had no sit or lie pose;": "sit-lie-nap-on-furniture",
+    "ours: may reach up to this far past the line's ends (ours: a bed's": "sit-lie-nap-on-furniture"
   },
   "public/js/site-pages.js": {
     "ours: * The viewer over the game is ours, for the one window a Home Screen app": "home-screen-page-viewer",

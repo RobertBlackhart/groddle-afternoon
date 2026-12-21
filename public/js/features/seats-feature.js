@@ -89,7 +89,7 @@ import { pieceLabel } from '../furniture-upgrades.js?v=857d90c1';
 import { possessive, readVisitScene } from '../neighbours-mp.js?v=20eefe12';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=dde59fc6';
-import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=4b70546f';
+import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=d00e686c';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=88190182';
 import { homesFeature } from './homes-feature.js?v=a0d8ef76';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
@@ -289,7 +289,7 @@ function verbsFor(target, engine) {
   const mine = engine.playerSeat?.();
   const facing = playerFacing(engine.player);
   const others = posesOn(e.key);
-  const lying = seatsOn(e.key);
+  const lying = seatsOn(e.key, engine);
   const rows = seatVerbs(e.row.classTsid).map((v, i) => {
     const onIt = Boolean(mine && mine.id === e.key);
     const here = onIt && poseFor(e.row.classTsid, v.id) === mine.pose;
@@ -306,7 +306,8 @@ function verbsFor(target, engine) {
       label: v.label,
       tooltip: turn ? SIT_LIE_TEXT.turnTip : lieTurn ? SIT_LIE_TEXT.lieTurnTip : v.tooltip,
       enabled: (Boolean(at) || turn) && (!here || turn || lieTurn) && !taken,
-      reason: taken ? SIT_LIE_TEXT.taken : at || turn ? '' : lieTurn ? SIT_LIE_TEXT.noTurn : SIT_LIE_TEXT.tooShort,
+      // W18: no room because of who is there (not the piece's size) says so.
+      reason: taken ? SIT_LIE_TEXT.taken : at || turn ? '' : lieTurn ? SIT_LIE_TEXT.noTurn : others.length && !here ? SIT_LIE_TEXT.taken : SIT_LIE_TEXT.tooShort,
       primary: i === 0,
       durationMs: 0,
       energy: 0,
@@ -358,12 +359,13 @@ function runVerb(target, verbId, engine, { fromCommand = false } = {}) {
   }
   // Changing pose on the same piece starts from where you got on.
   const from = mine && mine.id === e.key ? { x: mine.standX, y: mine.standY } : { x: p.x, y: p.y };
-  if (mine) engine.standPlayer?.('stand');
-  const at = seatFor(e.row, verbId, { x0: e.x0, y0: e.y0 || 0, fromX: from.x, fromY: from.y, facing: playerFacing(p), others: seatsOn(e.key) });
+  const at = seatFor(e.row, verbId, { x0: e.x0, y0: e.y0 || 0, fromX: from.x, fromY: from.y, facing: playerFacing(p), others: seatsOn(e.key, engine) });
   if (!at) {
-    engine.toast?.(SIT_LIE_TEXT.tooShort, 2400);
+    // W18: no room there (for who is on it): you stay as you are.
+    engine.toast?.(posesOn(e.key).length ? SIT_LIE_TEXT.taken : SIT_LIE_TEXT.tooShort, 2400);
     return true;
   }
+  if (mine) engine.standPlayer?.('stand');
   sitting = { key: e.key, row: { ...e.row }, x0: e.x0, y0: e.y0 || 0, owner: e.owner };
   if (!engine.seatPlayer?.({ ...at, id: e.key })) {
     sitting = null;
@@ -396,7 +398,7 @@ function turnLying(engine) {
   const mine = engine.playerSeat?.();
   const e = mine && sitting && mine.id === sitting.key ? drawn.get(mine.id) : null;
   if (!e || !lyingPose(mine.pose)) return false;
-  const at = turnedLie(e.row, mine, { x0: e.x0, y0: e.y0 || 0, others: seatsOn(e.key) });
+  const at = turnedLie(e.row, mine, { x0: e.x0, y0: e.y0 || 0, others: seatsOn(e.key, engine) });
   if (!at || !engine.seatPlayer?.({ ...at, id: e.key })) return false;
   turns += 1;
   engine.setData?.('seatTurns', String(turns));
@@ -415,7 +417,7 @@ function syncBedPair(engine) {
   const e = drawn.get(mine.id);
   if (!e || !pillowFor(e.row, e.x0)) return;
   const verbId = verbForPose(e.row.classTsid, mine.pose);
-  const at = verbId ? seatFor(e.row, verbId, { x0: e.x0, y0: e.y0 || 0, fromX: mine.standX, fromY: mine.standY, feet: mine.facing, others: seatsOn(e.key) }) : null;
+  const at = verbId ? seatFor(e.row, verbId, { x0: e.x0, y0: e.y0 || 0, fromX: mine.standX, fromY: mine.standY, feet: mine.facing, others: seatsOn(e.key, engine) }) : null;
   if (!at || (at.x === mine.x && at.y === mine.y && at.side === mine.side)) return;
   engine.seatPlayer?.({ ...at, id: e.key });
 }
@@ -779,9 +781,16 @@ function posesOn(key) {
   return seatsOn(key).map((r) => r.pose);
 }
 
-/** #1542: other players' seats on a piece here ([{ pose, side }]), for js/sit-lie.js seatFor's others. */
-function seatsOn(key) {
-  return [...remoteSeats.values()].filter((r) => sameSeatPiece(r.f, key)).map((r) => ({ pose: r.pose, side: r.side }));
+/**
+ * #1542: other players' seats on a piece here ([{ pose, side, x }]), for js/sit-lie.js seatFor's others.
+ * W18: x is where each is drawn (their avatar, as their moves put it), so a new seat keeps clear of them.
+ */
+function seatsOn(key, engine = null) {
+  return [...remoteSeats.entries()].filter(([, r]) => sameSeatPiece(r.f, key)).map(([id, r]) => {
+    const root = r.x == null ? engine?.query?.('remoteAvatar', id) : null;
+    const x = r.x != null ? r.x : root && !root.destroyed && Number.isFinite(Number(root.x)) ? Number(root.x) : null;
+    return { pose: r.pose, side: r.side, x };
+  });
 }
 
 /** The seat pieces here as js/sit-lie.js seatCommand reads them. */
@@ -794,7 +803,7 @@ function commandSeats(engine) {
     const cx = Math.max(box.x - half, Math.min(box.x + half, p?.x ?? 0));
     const dist = Math.hypot(cx - (p?.x ?? 0), Math.max(0, box.y - (box._worldHitH || 0) - (p?.y ?? 0), (p?.y ?? 0) - box.y));
     const others = posesOn(e.key);
-    const lying = seatsOn(e.key);
+    const lying = seatsOn(e.key, engine);
     const fits = (verbId) => Boolean(seatFor(e.row, verbId, { x0: e.x0, y0: e.y0 || 0, fromX: p?.x ?? 0, fromY: p?.y ?? 0, facing, others: lying }));
     const verbs = seatVerbs(e.row.classTsid);
     return {
@@ -973,8 +982,13 @@ function posedemo(engine, now = Date.now()) {
     };
     add('furniture_chair', 170, { facingRight: true });
     add('furniture_armchair', 330, { facingRight: true });
-    add('furniture_sofa', 560);
-    add('furniture_bed', 840);
+    const sofa = add('furniture_sofa', 560);
+    const bed = add('furniture_bed', 840);
+    // QA (W18) &posestyle=<upgradeId>: the demo's bed (or &posesofastyle the sofa) in that style.
+    const style = String(engine.param?.('posestyle') || '');
+    const sofaStyle = String(engine.param?.('posesofastyle') || '');
+    if (style && bed) bed.upgradeId = style;
+    if (sofaStyle && sofa) sofa.upgradeId = sofaStyle;
     setHomeTexture(decor, 'wall', 'creamy_stripes');
     setHomeTexture(decor, 'floor', 'woodpanel');
     engine.save?.();
@@ -992,7 +1006,9 @@ function posedemo(engine, now = Date.now()) {
     runVerb(e.target, pick[1], engine);
     const pose = poseFor(pick[0], pick[1]);
     poseCrowd(engine, pose);
-    if (engine.param?.('posepair') === '1') posePair(engine, e, pick[1]);
+    const pair = String(engine.param?.('posepair') || '');
+    // W18: &posepair=sit seats the other player beside you instead.
+    if (pair === '1' || pair === 'sit') posePair(engine, e, pair === 'sit' ? 'seat_sit' : pick[1]);
   }, 300);
 }
 
@@ -1004,13 +1020,14 @@ function posedemo(engine, now = Date.now()) {
 function posePair(engine, e, verbId) {
   const mine = engine.playerSeat?.();
   const { PIXI } = engine;
-  if (!mine || !lyingPose(mine.pose) || !PIXI || !engine.glitchPack) return;
-  const at = seatFor(e.row, verbId, { x0: e.x0, y0: e.y0 || 0, fromX: mine.standX, fromY: mine.standY, others: [{ pose: mine.pose, side: mine.side }] });
+  if (!mine || !PIXI || !engine.glitchPack) return;
+  if (verbId !== 'seat_sit' && !lyingPose(mine.pose)) return;
+  const at = seatFor(e.row, verbId, { x0: e.x0, y0: e.y0 || 0, fromX: mine.standX + 200, fromY: mine.standY, others: [{ pose: mine.pose, side: mine.side, x: mine.x }] });
   if (!at) {
     engine.setData?.('posePair', 'no-room');
     return;
   }
-  remoteSeats.set(-1, { f: e.key, pose: at.pose, side: at.side });
+  remoteSeats.set(-1, { f: e.key, pose: at.pose, side: at.side, x: at.x });
   const pack = engine.glitchPack({ vector: {} });
   const go = () => {
     const frames = pack.anims?.[at.pose]?.length ? pack.anims[at.pose] : [pack.idleFrame];
@@ -1021,9 +1038,10 @@ function posePair(engine, e, verbId) {
     body.play();
     body.x = at.x;
     body.y = at.y;
-    // Lying the other way round from yours: your Glitch's look, mirrored.
+    // Lying the other way round from yours: your Glitch's look, mirrored; sitting (W18), facing its own way.
     const p = engine.player;
-    body.scale.set(-(p?.scale?.x || 1), Math.abs(p?.scale?.y || 1));
+    const sx = Math.abs(p?.scale?.x || 1);
+    body.scale.set(lyingPose(at.pose) ? -(p?.scale?.x || 1) : (at.facing < 0 ? -sx : sx), Math.abs(p?.scale?.y || 1));
     body.zIndex = 48.9;
     engine.entityLayer.addChild(body);
     engine.setData?.('posePair', `${at.x}:${at.side}`);

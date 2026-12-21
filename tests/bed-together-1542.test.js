@@ -14,10 +14,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=c5277d13';
-import { PAIR_HEAD, SIT_LIE_TEXT, bedPair, pillowFor, sameSeatPiece, seatFor, seatLines, seatRun, seatedAvatarZ } from '../public/js/sit-lie.js?v=4b70546f';
+import { PAIR_GAP, PAIR_HEAD, PAIR_TOES_MAX, SIT_LIE_TEXT, bedPair, pillowFor, sameSeatPiece, seatFor, seatLines, seatRun, seatedAvatarZ } from '../public/js/sit-lie.js?v=d00e686c';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 
-const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=0dec637c');
+const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=d96a657f');
 
 function fakeEngine() {
   class Node { constructor() { this.children = []; this.destroyed = false; this.zIndex = 0; } addChild(c) { this.children.push(c); return c; } destroy() { this.destroyed = true; } }
@@ -81,35 +81,36 @@ describe('#1542 two players and one bed', () => {
     assert.equal(sameSeatPiece('', ''), false);
   });
 
-  it("a visitor can't lie down (click or /lie) on a bed the owner lies on when it is too short for two: no room, nobody hides under anybody", () => {
+  it("W18 (Explainer round 25, pick A): a visitor lies down head to head with the owner on a shorter style too; nobody sits where they would draw over them", () => {
     seatsFeature.restore(null);
-    const { engine, handlers, toasts } = fakeEngine();
-    // Style 3 (156 px of line): one at full length, not two.
-    seatsFeature.homeStorageVisit(visitOf([{ item: { ...bed, upgradeId: '3' } }]), engine);
+    const { engine, handlers, toasts, addRemote } = fakeEngine();
+    // Style 3 (156 px of line): before W18 one at full length, not two.
+    const row = { ...bed, upgradeId: '3' };
+    seatsFeature.homeStorageVisit(visitOf([{ item: row }]), engine);
     seatsFeature.onTick(16, Date.now(), engine);
-    // The owner, in their own house, lies on the bed: its key there is h:3.
-    handlers.get('msg:seated')({ t: 'seated', id: 9, seat: { f: 'h:3', pose: 'lie_bed', side: -1 } });
+    // The owner, in their own house, lies on the bed (its key there is h:3), feet to the right, on the pillow.
+    const owner = seatFor(row, 'seat_lie', { fromX: 300, feet: 1 });
+    addRemote(9, 0).x = owner.x;
+    handlers.get('msg:seated')({ t: 'seated', id: 9, seat: { f: 'h:3', pose: 'lie_bed', side: owner.side } });
     const [bedTarget] = engine.registered;
     const verbs = seatsFeature.verbsFor(bedTarget, engine);
     const lie = verbs.find((v) => v.id === 'seat_lie');
     const nap = verbs.find((v) => v.id === 'seat_nap');
     const sit = verbs.find((v) => v.id === 'seat_sit');
-    assert.equal(lie.enabled, false, 'Lie down is shut');
-    assert.equal(lie.reason, SIT_LIE_TEXT.tooShort, 'no room for two');
-    assert.equal(nap.enabled, false, 'Nap is shut');
-    assert.equal(sit.enabled, false, 'nobody sits while someone lies there (#1541)');
+    assert.equal(lie.enabled, true, 'Lie down: head to head');
+    assert.equal(nap.enabled, true, 'Nap: head to head');
+    assert.equal(sit.enabled, false, 'no room to sit clear of them on this bed');
     assert.equal(sit.reason, SIT_LIE_TEXT.taken);
-    seatsFeature.runVerb(bedTarget, 'seat_lie', engine);
+    seatsFeature.runVerb(bedTarget, 'seat_sit', engine);
     assert.equal(engine.playerSeat(), null, 'the click seats nobody');
-    assert.ok(toasts.includes(SIT_LIE_TEXT.tooShort));
-    const cmd = seatsFeature.seatCommand('lie', engine);
-    assert.equal(cmd.ok, false);
-    assert.equal(cmd.line, SIT_LIE_TEXT.tooShort);
-    // Up again: the bed is free.
-    handlers.get('msg:seated')({ t: 'seated', id: 9, seat: null });
-    assert.equal(seatsFeature.verbsFor(bedTarget, engine).find((v) => v.id === 'seat_lie').enabled, true);
+    assert.ok(toasts.includes(SIT_LIE_TEXT.taken));
     seatsFeature.runVerb(bedTarget, 'seat_lie', engine);
-    assert.equal(engine.playerSeat()?.pose, 'lie_bed');
+    const mine = engine.playerSeat();
+    assert.equal(mine?.pose, 'lie_bed');
+    assert.equal(mine.side, -owner.side, 'head to head: feet the other way from theirs');
+    // Both whole on the bed: heads apart with a gap (no hair over hair), toes at most PAIR_TOES_MAX past its ends.
+    const theirs = seatFor(row, 'seat_lie', { fromX: 300, feet: owner.facing, others: [{ pose: mine.pose, side: mine.side }] });
+    assert.ok(Math.abs(theirs.x - mine.x) >= 2 * (PAIR_HEAD + PAIR_GAP) - 1, `heads apart: ${mine.x} and ${theirs.x}`);
     seatsFeature.onStreetClear(engine);
   });
 
@@ -163,16 +164,22 @@ describe('#1542 two players and one bed', () => {
     seatsFeature.onStreetClear(engine);
   });
 
-  it('a bed: two lying is full; someone sitting shuts lying, someone lying shuts sitting (the sofa\'s rule, #1541)', () => {
+  it('W18: a bed seats several apart; lying keeps clear of them (or there is no room); two lying is full', () => {
     seatsFeature.restore(null);
-    const { engine, handlers } = fakeEngine();
+    const { engine, handlers, addRemote } = fakeEngine();
     seatsFeature.homeStorageVisit(visitOf([{ item: { ...bed } }]), engine);
     seatsFeature.onTick(16, Date.now(), engine);
     const [bedTarget] = engine.registered;
     const state = () => Object.fromEntries(seatsFeature.verbsFor(bedTarget, engine).map((v) => [v.id, v.enabled ? 'open' : v.reason]));
+    // Two sitting, one near each end of the base bed (line 299..504): no stretch long enough to lie on between them.
+    addRemote(9, 0).x = 320;
+    addRemote(10, 1).x = 490;
     handlers.get('msg:seated')({ t: 'seated', id: 9, seat: { f: 'h:3', pose: 'sit_sofa', side: 1 } });
     handlers.get('msg:seated')({ t: 'seated', id: 10, seat: { f: 'v:7:3', pose: 'sit_sofa', side: -1 } });
-    assert.deepEqual(state(), { seat_lie: SIT_LIE_TEXT.taken, seat_nap: SIT_LIE_TEXT.taken, seat_sit: 'open' }, 'several sit side by side');
+    assert.deepEqual(state(), { seat_lie: SIT_LIE_TEXT.taken, seat_nap: SIT_LIE_TEXT.taken, seat_sit: 'open' }, 'sit between them');
+    // One of them gets up: room to lie by the other.
+    handlers.get('msg:seated')({ t: 'seated', id: 10, seat: null });
+    assert.deepEqual(state(), { seat_lie: 'open', seat_nap: 'open', seat_sit: 'open' });
     handlers.get('msg:seated')({ t: 'seated', id: 9, seat: { f: 'h:3', pose: 'lie_bed', side: -1 } });
     handlers.get('msg:seated')({ t: 'seated', id: 10, seat: { f: 'v:7:3', pose: 'lie_bed', side: 1 } });
     assert.deepEqual(state(), { seat_lie: SIT_LIE_TEXT.taken, seat_nap: SIT_LIE_TEXT.taken, seat_sit: SIT_LIE_TEXT.taken }, 'two lying: full');
@@ -180,7 +187,7 @@ describe('#1542 two players and one bed', () => {
     seatsFeature.onStreetClear(engine);
   });
 
-  it('bedPair: the base bed holds two head to head, every shorter style holds one', () => {
+  it('bedPair (W18): every bed style holds two head to head, each whole: heads apart, toes at most PAIR_TOES_MAX past the line', () => {
     const ups = Object.keys(FURNITURE_UPGRADES.furniture_bed.upgrades).filter((k) => FURNITURE_UPGRADES.furniture_bed.upgrades[k].visible !== false);
     const twos = [];
     for (const id of ['', ...ups]) {
@@ -197,14 +204,15 @@ describe('#1542 two players and one bed', () => {
         if (!b) continue;
         if (facingRight) twos.push(id || 'base');
         assert.equal(b.side, -a.side, `${id}: head to head`);
-        // Each head's middle PAIR_HEAD from where they meet, both on the line, the bodies on opposite halves.
+        // Each head's middle PAIR_HEAD + PAIR_GAP from where they meet, both on the line, the bodies on opposite halves.
         const [l, r] = a.x < b.x ? [a, b] : [b, a];
-        assert.ok(r.x - l.x >= 2 * PAIR_HEAD - 1, `${id}: heads apart`);
+        assert.ok(r.x - l.x >= 2 * (PAIR_HEAD + PAIR_GAP) - 1, `${id}: heads apart`);
+        assert.ok(l.x - 82 >= left - PAIR_TOES_MAX - 1 && r.x + 82 <= right + PAIR_TOES_MAX + 1, `${id}: toes near the bed`);
         assert.ok(l.side > 0 && r.side < 0, `${id}: heads toward each other, feet away`);
         assert.ok(l.x > left && r.x < right, `${id}: heads on the line`);
       }
     }
-    assert.deepEqual(twos, ['base']);
+    assert.deepEqual(twos, ['base', ...ups], 'every style');
   });
   it('lying on a bed, your Glitch draws under a player standing in front of it, and back over when you get up', () => {
     seatsFeature.restore(null);

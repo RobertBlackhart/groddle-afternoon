@@ -9,16 +9,17 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { SEAT_CLASSES, SIT_LIE_TEXT, pillowFor, seatCommand, seatFor, seatTaken, seatVerbs, turnedLie, verbForPose } from '../public/js/sit-lie.js?v=4b70546f';
+import { SEAT_CLASSES, SIT_HALF, SIT_LIE_TEXT, pillowFor, seatCommand, seatFor, seatSpan, seatTaken, seatVerbs, spanClear, turnedLie, verbForPose } from '../public/js/sit-lie.js?v=d00e686c';
 import { poseOf } from '../public/js/features/realtime-feature.js?v=c5277d13';
 
-const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=0dec637c');
+const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=d96a657f');
 
 const STILL = Object.freeze({ onGround: true, climbing: false, water: false, moving: false, acting: false });
 const bed = { id: 3, classTsid: 'furniture_bed', upgradeId: '', x: 400, y: 600, facingRight: true };
 const sofa = { id: 4, classTsid: 'furniture_sofa', upgradeId: '', x: 900, y: 600, facingRight: true };
 
 function rig() {
+  const remotes = new Map();
   class Node { constructor() { this.children = []; this.destroyed = false; this.zIndex = 0; } addChild(c) { this.children.push(c); return c; } destroy() { this.destroyed = true; } }
   class Graphics extends Node { rect() { return this; } fill() { return this; } }
   const handlers = new Map();
@@ -45,7 +46,8 @@ function rig() {
     verbInReach: () => true,
     seatBody: () => ({ ...STILL }),
     homeContext: () => ({ inHome: false }),
-    query: (name) => (name === 'realtimeClient' ? client : null),
+    // W18: other players' avatars, where they are drawn (seats keep clear of them).
+    query: (name, id) => (name === 'realtimeClient' ? client : name === 'remoteAvatar' ? remotes.get(Number(id)) || null : null),
     // As game.js seatPlayer: holds the Glitch at the seat (again, while seated: no getting up).
     seatPlayer(at) {
       calls.seat += 1;
@@ -72,7 +74,7 @@ function rig() {
   seatsFeature.homeStorageVisit({ owner: 7, name: 'Host', room: 'interior', floor: 0, spots: { roomX: 0, pieces: [{ item: { ...bed } }, { item: { ...sofa } }] } }, engine);
   seatsFeature.onTick(16, Date.now(), engine);
   const target = (cls) => engine.registered.find((t) => t.state.itemClass === cls);
-  return { engine, sent, toasts, calls, handlers, target };
+  return { engine, sent, toasts, calls, handlers, target, remotes };
 }
 
 describe('#1541 which way you lie on a bed (js/sit-lie.js)', () => {
@@ -188,19 +190,31 @@ describe('#1541 sitting on a bed (pick A)', () => {
     assert.ok(at.y < 600, 'on the mattress, over the floor');
   });
 
-  it('several sit side by side; nobody sits while someone lies there, nobody lies while someone sits', () => {
+  it('W18 (Explainer round 25, pick A): sitting and lying together: only a second lier or a one-person seat is taken; room is seatFor\'s', () => {
     assert.equal(seatTaken('furniture_bed', 'sit', ['sit_sofa', 'sit_sofa']), false);
-    assert.equal(seatTaken('furniture_bed', 'sit', ['lie_bed']), true);
-    assert.equal(seatTaken('furniture_bed', 'sit', ['nap_bed']), true);
-    assert.equal(seatTaken('furniture_bed', 'lie', ['sit_sofa']), true);
-    assert.equal(seatTaken('furniture_bed', 'nap', ['sit_sofa']), true);
-    // The sofa's rule, unchanged.
-    assert.equal(seatTaken('furniture_sofa', 'lie', ['sit_sofa']), true);
-    assert.equal(seatTaken('furniture_sofa', 'sit', ['lie_sofa']), true);
+    assert.equal(seatTaken('furniture_bed', 'sit', ['lie_bed']), false);
+    assert.equal(seatTaken('furniture_bed', 'lie', ['sit_sofa']), false);
+    assert.equal(seatTaken('furniture_bed', 'nap', ['lie_bed']), false, 'head to head');
+    assert.equal(seatTaken('furniture_bed', 'lie', ['lie_bed', 'nap_bed']), true, 'two lying: full');
+    assert.equal(seatTaken('furniture_sofa', 'sit', ['lie_sofa']), false);
+    assert.equal(seatTaken('furniture_chair', 'sit', ['sit_chair']), true);
+    // Where they are decides: a sitter by the pillow, the lier slides toward its feet to clear them.
+    const sitter = seatFor(bed, 'seat_sit', { fromX: 300, fromY: 600 });
+    const lier = seatFor(bed, 'seat_lie', { fromX: 300, fromY: 600, others: [{ pose: sitter.pose, side: sitter.side, x: sitter.x }] });
+    assert.ok(lier, 'room to lie by them');
+    assert.ok(spanClear(seatSpan(lier), [seatSpan(sitter)]), `apart: sitter ${sitter.x}, lier ${lier.x}`);
+    // Someone lying on the pillow: a sitter keeps clear of them, by the head (the feet take the other half).
+    const alone = seatFor(bed, 'seat_lie', { fromX: 300, fromY: 600 });
+    const by = seatFor(bed, 'seat_sit', { fromX: 600, fromY: 600, others: [{ pose: alone.pose, side: alone.side, x: alone.x }] });
+    assert.ok(by && spanClear(seatSpan(by), [seatSpan(alone)]), `sitter ${by?.x} clear of lier ${alone.x}`);
+    // Two sitters never on one spot.
+    const first = seatFor(bed, 'seat_sit', { fromX: 380, fromY: 600 });
+    const second = seatFor(bed, 'seat_sit', { fromX: 380, fromY: 600, others: [{ pose: first.pose, side: first.side, x: first.x }] });
+    assert.ok(Math.abs(second.x - first.x) >= 2 * SIT_HALF, `${first.x} and ${second.x}`);
   });
 
   it('sitting on a bed: Sit again faces the other way (lane sitflip); the rows say who is there', () => {
-    const { engine, handlers, target } = rig();
+    const { engine, handlers, target, remotes } = rig();
     engine.turnSeated = () => {
       const s = engine.playerSeat();
       if (!s) return false;
@@ -211,16 +225,20 @@ describe('#1541 sitting on a bed (pick A)', () => {
     const sit = seatsFeature.verbsFor(target('furniture_bed'), engine).find((v) => v.id === 'seat_sit');
     assert.equal(sit.tooltip, SIT_LIE_TEXT.turnTip);
     engine.standPlayer('walk');
+    // W18: someone sitting in the middle of the bed: no stretch long enough to lie on, room to sit by them.
+    remotes.set(9, { x: 400 });
     handlers.get('msg:seated')({ t: 'seated', id: 9, seat: { f: 'h:3', pose: 'sit_sofa', side: 1 } });
-    const rows = Object.fromEntries(seatsFeature.verbsFor(target('furniture_bed'), engine).map((v) => [v.id, v.enabled]));
-    assert.deepEqual(rows, { seat_lie: false, seat_nap: false, seat_sit: true });
-    // Sitting beside them, you can't lie down there either (it would lie over them).
+    const rows = Object.fromEntries(seatsFeature.verbsFor(target('furniture_bed'), engine).map((v) => [v.id, v.enabled ? 'open' : v.reason]));
+    assert.deepEqual(rows, { seat_lie: SIT_LIE_TEXT.taken, seat_nap: SIT_LIE_TEXT.taken, seat_sit: 'open' });
     seatsFeature.runVerb(target('furniture_bed'), 'seat_sit', engine);
     assert.equal(engine.playerSeat()?.pose, 'sit_sofa');
-    const seated = Object.fromEntries(seatsFeature.verbsFor(target('furniture_bed'), engine).map((v) => [v.id, v.enabled]));
-    assert.deepEqual(seated, { seat_stand: true, seat_lie: false, seat_nap: false, seat_sit: true });
+    assert.ok(Math.abs(engine.playerSeat().x - 400) >= 2 * SIT_HALF, `beside them, not on them: ${engine.playerSeat().x}`);
     seatsFeature.runVerb(target('furniture_bed'), 'seat_lie', engine);
-    assert.equal(engine.playerSeat()?.pose, 'sit_sofa', 'still sitting');
+    assert.equal(engine.playerSeat()?.pose, 'sit_sofa', 'still sitting: no room to lie');
+    // They sit at the end instead: room to lie by them.
+    remotes.set(9, { x: 320 });
+    const open = Object.fromEntries(seatsFeature.verbsFor(target('furniture_bed'), engine).map((v) => [v.id, v.enabled]));
+    assert.equal(open.seat_lie, true);
     seatsFeature.onStreetClear(engine);
   });
 });

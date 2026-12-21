@@ -135,10 +135,30 @@ const FEET_REACH = 82;
  * #1542, two on a bed head to head (bedPair): px from each head's middle to where the two heads meet (the
  * back of a head, its hair, measured on the default look lying on the base bed: 34 to 40), and px the
  * toes may reach past the line's end (FEET_REACH keeps ~8 spare; a bed's frame stands ~30 px past its
- * line). Of the beds today only the base bed (205 px of line) is long enough for two.
+ * line). Only the base bed (205 px of line) is long enough for two with the toes inside this; the shorter beds
+ * reach past their ends (PAIR_TOES_MAX).
  */
 export const PAIR_HEAD = 34;
 const PAIR_TOES_OVER = 14;
+/**
+ * W18 (Explainer round 25, Austin's pick A: two on every bed, "as long as we can draw them visually so they
+ * both are shown"): on a bed too short for two with the toes inside PAIR_TOES_OVER (every style but the base
+ * bed: 110 to 184 px of line, style 105's mattress the shortest between its raised ends), the toes may reach up to this far past the line's ends (ours: a bed's frame
+ * stands ~30 px past its line), so the two still lie head to head, each whole, none over the other.
+ */
+export const PAIR_TOES_MAX = 72;
+/**
+ * W18 (Austin: "keep it family friendly"): px more each head keeps from where the two meet, so their hair
+ * never touches (head to head with no gap, the two hair tufts drew one heart shape).
+ */
+export const PAIR_GAP = 10;
+/**
+ * W18: px either side of a sitter's middle that is theirs on a seat line, so two never draw over each other
+ * (the default look sitting, its hair the widest part, measured in Chrome: about 76 px wide).
+ */
+export const SIT_HALF = 38;
+/** W18: px behind a lier's head middle (the back of the head and its hair, with the pair's gap) that is theirs on the line. */
+const HEAD_BACK = PAIR_HEAD + PAIR_GAP;
 
 /**
  * Where a bed's pillow is (Austin 2026-12-09: lying down or napping puts the head on the pillow,
@@ -310,51 +330,118 @@ export function seatFor(row, verbId, { x0 = 0, y0 = 0, fromX = 0, fromY = 0, fac
   const base = { pose, lineLeft: Math.round(left), lineRight: Math.round(right), standY: Math.round(fromY) };
   const keepFacing = facingOf(wantFacing);
   const forcedFeet = facingOf(wantFeet);
+  const lying = (others || []).filter((o) => o && lyingPose(o.pose));
+  // W18: where the others on it are (seatSpan: those whose x is known), so nobody is put over anybody.
+  const spans = (list) => list.map(seatSpan).filter(Boolean);
   if (lyingPose(pose)) {
     const len = right - left;
     // A short sofa's feet may hang past its line, over the arm (loveseats 26 and 28: 81 px).
     if (len < LIE_MIN) return null;
+    // A piece holds two lying at most (#1542: head to head on a bed; W18: one at each end of a sofa).
+    if (lying.length > 1) return null;
     const inset = Math.max(HEAD_INSET.min, Math.min(HEAD_INSET.max, len * HEAD_INSET.share));
     const pillow = pillowFor(row, x0);
-    let side;
-    let x;
+    const lieAt = (side, x) => {
+      const facing = side < 0 ? 1 : -1;
+      const standX = x + facing * LIE_MIDDLE;
+      const y = lineYAt(lines, standX);
+      return { ...base, x: Math.round(x), y: Math.round(y), facing, side, standX: Math.round(standX), jumpY: Math.round(y) - 1 };
+    };
     if (pillow) {
       // #1542: someone lying here already: head to head with them, your feet the other way.
-      const partner = (others || []).find((o) => o && lyingPose(o.pose));
+      const partner = lying[0] || null;
       const partnerFeet = partner ? (Number(partner.side) < 0 ? 1 : -1) : 0;
-      // #1541 (Austin's pick B): the head on the pillow, the feet toward the way you faced (else away from where you came from).
-      const feet = partner ? -partnerFeet : forcedFeet || keepFacing || (fromX <= pillow.x ? 1 : -1);
-      if (partner && forcedFeet && forcedFeet !== feet) return null;
-      side = -feet;
+      // The sitters here (the partner keeps to its own half, as syncBedPair moves it).
+      const block = spans((others || []).filter((o) => o !== partner));
       if (partner) {
+        const feet = -partnerFeet;
+        if (forcedFeet && forcedFeet !== feet) return null;
         const pair = bedPair(left, right, pillow.x);
         if (pair == null) return null;
-        x = pair + feet * PAIR_HEAD;
-      } else {
+        const at = lieAt(-feet, pair + feet * (PAIR_HEAD + PAIR_GAP));
+        return spanClear(seatSpan(at), block) ? at : null;
+      }
+      // #1541 (Austin's pick B): the head on the pillow, the feet toward the way you faced (else away from where you came from).
+      const want = forcedFeet || keepFacing || (fromX <= pillow.x ? 1 : -1);
+      // W18: someone sitting on that side: the feet the other way (not when Lie down again asked for these feet).
+      for (const feet of forcedFeet ? [want] : [want, -want]) {
+        const side = -feet;
         const lo = side > 0 ? left + FEET_REACH : left + inset;
         const hi = side > 0 ? right - inset : right - FEET_REACH;
-        x = lo <= hi ? Math.max(lo, Math.min(hi, pillow.x)) : (side > 0 ? right - inset : left + inset);
+        const x = lo <= hi ? Math.max(lo, Math.min(hi, pillow.x)) : (side > 0 ? right - inset : left + inset);
+        // W18: off the pillow toward the feet, as little as clears someone sitting by it.
+        const tries = [x, ...block.map(([a, b]) => (feet > 0 ? b + HEAD_BACK : a - HEAD_BACK))]
+          .filter((at, i) => i === 0 || (lo <= hi && at >= lo && at <= hi))
+          .sort((p, q) => Math.abs(p - x) - Math.abs(q - x));
+        for (const t of tries) {
+          const at = lieAt(side, t);
+          if (spanClear(seatSpan(at), block)) return at;
+        }
       }
-    } else {
-      // #1145: flipped sofa/loveseat follows the piece's flip like beds (facingRight decides the head end);
-      // #1541: Lie down again lies the other way round (feet).
-      side = forcedFeet ? -forcedFeet : row.facingRight === false ? 1 : -1;
-      x = side < 0 ? left + inset : right - inset;
+      return null;
     }
-    // Facing right tips the head back to the left (js/avatar-poses.js): the head end decides it.
-    const facing = side < 0 ? 1 : -1;
-    const standX = x + facing * LIE_MIDDLE;
-    const y = lineYAt(lines, standX);
-    return { ...base, x: Math.round(x), y: Math.round(y), facing, side, standX: Math.round(standX), jumpY: Math.round(y) - 1 };
+    // #1145: flipped sofa/loveseat follows the piece's flip like beds (facingRight decides the head end);
+    // #1541: Lie down again lies the other way round (feet). W18: someone at that end: the other end.
+    const own = forcedFeet ? -forcedFeet : row.facingRight === false ? 1 : -1;
+    const block = spans(others || []);
+    for (const side of forcedFeet ? [own] : [own, -own]) {
+      const at = lieAt(side, side < 0 ? left + inset : right - inset);
+      if (spanClear(seatSpan(at), block)) return at;
+    }
+    return null;
   }
   let x;
   if (ONE_SEAT.has(kind)) x = mid;
-  else x = Math.max(left + END_INSET, Math.min(right - END_INSET, fromX));
+  else {
+    const lo = left + END_INSET;
+    const hi = right - END_INSET;
+    x = Math.max(lo, Math.min(hi, fromX));
+    // W18: someone sitting or lying there: the nearest free place on the line, or none.
+    x = freeSitX(x, lo, hi, spans(others || []));
+    if (x == null) return null;
+  }
   const chairLike = kind === 'chair' || kind === 'armchair';
   // #1147: chairs and armchairs follow their flip; stools, benches, sofas, loveseats and beds keep the Glitch's facing.
   const facing = chairLike ? (row.facingRight === false ? -1 : 1) : (keepFacing || (fromX <= x ? 1 : -1));
   const y = lineYAt(lines, x);
   return { ...base, x: Math.round(x), y: Math.round(y), facing, side: facing, standX: Math.round(x), jumpY: Math.round(y) - 1 };
+}
+
+/**
+ * W18: the stretch of seat line a seated or lying Glitch takes ([from, to] world px), from its seat
+ * ({ pose, x, side }): a sitter SIT_HALF either side of its middle; a lier from the back of its head
+ * (HEAD_BACK) to its toes (FEET_REACH), its head at x and its feet away from `side` (the head end).
+ * null without a known x, or sitting on the ground.
+ */
+export function seatSpan(seat) {
+  const x = Number(seat?.x);
+  if (!seat || seat.x == null || !Number.isFinite(x) || seat.pose === GROUND_POSE) return null;
+  if (lyingPose(seat.pose)) {
+    const f = Number(seat.side) < 0 ? 1 : -1;
+    const a = x - f * HEAD_BACK;
+    const b = x + f * FEET_REACH;
+    return [Math.min(a, b), Math.max(a, b)];
+  }
+  return [x - SIT_HALF, x + SIT_HALF];
+}
+
+/** W18: true when `span` overlaps none of `spans` (touching ends is fine). */
+export function spanClear(span, spans = []) {
+  if (!span) return true;
+  return spans.every((o) => span[1] <= o[0] || span[0] >= o[1]);
+}
+
+/** W18: the free sitting x nearest `x` within lo..hi, clear of `spans`; null when the line has none. */
+export function freeSitX(x, lo, hi, spans = []) {
+  const fits = (at) => spanClear([at - SIT_HALF, at + SIT_HALF], spans);
+  if (fits(x)) return x;
+  // The places just past each one there, nearest first.
+  const tries = [];
+  for (const [a, b] of spans) tries.push(a - SIT_HALF, b + SIT_HALF);
+  const best = tries
+    .filter((at) => at >= lo && at <= hi && fits(at))
+    .sort((p, q) => Math.abs(p - x) - Math.abs(q - x))[0];
+  return best == null ? null : best;
 }
 
 /** A facing as -1 (left), 1 (right) or 0 (none): 'left', 'right' or a signed number. */
@@ -367,11 +454,14 @@ function facingOf(want) {
 /**
  * #1542 (Austin's pick B, "two people, head to head", with his note "maybe add collision detection so
  * they don't overlap"): where two liers' heads meet on a bed's line (left..right), as near its pillow
- * (pillowX) as both fit: each head's middle PAIR_HEAD from there, each body out to its own end, the toes
+ * (pillowX) as both fit: each head's middle PAIR_HEAD + PAIR_GAP from there, each body out to its own end, the toes
  * at most PAIR_TOES_OVER past it. null when the line is too short for two (the second has no room).
  */
 export function bedPair(left, right, pillowX) {
-  const reach = PAIR_HEAD + FEET_REACH - PAIR_TOES_OVER;
+  // W18: a short bed lets the toes past its ends (up to PAIR_TOES_MAX), as little as it needs to.
+  const head = PAIR_HEAD + PAIR_GAP;
+  const toes = Math.min(PAIR_TOES_MAX, Math.max(PAIR_TOES_OVER, head + FEET_REACH - (right - left) / 2));
+  const reach = head + FEET_REACH - toes;
   const lo = left + reach;
   const hi = right - reach;
   if (lo > hi) return null;
@@ -419,17 +509,17 @@ export function groundSeat({ x = 0, y = 0, facing = 1 } = {}) {
 
 /**
  * Whether the others on a piece (their poses) leave no place for a verb: a one-person seat is full with
- * one; a sofa, bench or bed seats several side by side unless someone is stretched out on it, and
- * nobody lies down where someone sits or lies. A bed (#1542) holds two lying head to head: with one
- * lying there it is not taken, and seatFor says whether the bed is long enough for two (else no room).
+ * one; a piece holds two lying at most (#1542: head to head on a bed). Otherwise (W18, Explainer round 25,
+ * Austin's pick A: sitting and lying together on beds and sofas) it is not taken, and seatFor says
+ * whether there is a free stretch of line clear of them (seatSpan), so nobody draws over anybody.
  */
 export function seatTaken(classTsid, verb, otherPoses = []) {
   const poses = (otherPoses || []).filter(Boolean);
   if (!poses.length) return false;
   const kind = SEAT_CLASSES[classTsid]?.kind;
   if (ONE_SEAT.has(kind)) return true;
-  if (verb === 'sit') return poses.some((p) => lyingPose(p));
-  return !(kind === 'bed' && poses.length === 1 && lyingPose(poses[0]));
+  if (verb === 'sit') return false;
+  return poses.filter((p) => lyingPose(p)).length > 1;
 }
 
 /**
@@ -507,8 +597,8 @@ export function seatCommand(verb, ctx = {}) {
     return { ground: true };
   }
   if (near.length) return { say: SIT_LIE_TEXT.taken };
-  // #1542: a bed in reach with someone lying on it and no room for two.
-  if ((ctx.seats || []).some((s) => s && s.inReach && SEAT_CLASSES[s.classTsid]?.verbs[verb] && s.fits?.[verb] === false && s.others)) return { say: SIT_LIE_TEXT.tooShort };
+  // #1542, W18: a piece in reach with others on it and no room clear of them.
+  if ((ctx.seats || []).some((s) => s && s.inReach && SEAT_CLASSES[s.classTsid]?.verbs[verb] && s.fits?.[verb] === false && s.others)) return { say: SIT_LIE_TEXT.taken };
   return { say: verb === 'nap' ? SIT_LIE_TEXT.nothingToNap : SIT_LIE_TEXT.nothingToLie };
 }
 
