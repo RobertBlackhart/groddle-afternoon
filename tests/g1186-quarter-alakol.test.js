@@ -37,7 +37,7 @@ import {
   quarterOfStreet,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=bf214ae2';
+} from '../public/js/quarter.js?v=822c79e6';
 import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=f5aeac10';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=62a06dcb';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
@@ -45,7 +45,7 @@ import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85'
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=6bee342a';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=b1c7b6cb';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=1272f859';
+import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=afdc7eb4';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';

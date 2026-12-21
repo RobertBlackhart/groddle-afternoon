@@ -34,13 +34,13 @@ import {
   lotName,
   quarterTextFor,
   refusalText,
-} from '../public/js/quarter.js?v=bf214ae2';
+} from '../public/js/quarter.js?v=822c79e6';
 import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=8126f02d';
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=65132bed';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { polCardTitle } from '../public/js/screen-fx.js?v=6286c524';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=1272f859';
-import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=bf793f26';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=afdc7eb4';
+import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=00e25332';
 import { Display, fakePixi } from './fake-scene.js';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=6a9160cd';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';

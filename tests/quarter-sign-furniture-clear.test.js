@@ -18,8 +18,8 @@ import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
 import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=eff71602';
 import { BOARD_ART, MAILBOX_HALF, QUARTER_BOARD_RIGHT, STONE_ART, boardSpotRow, furnitureFor, stoneSpotRow, streetFurnitureSpots } from '../public/js/street-furniture.js?v=4f508ca6';
-import { QUARTERS } from '../public/js/quarter.js?v=bf214ae2';
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=fefa7a50';
+import { QUARTERS } from '../public/js/quarter.js?v=822c79e6';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=8901d460';
 import { QUARTER_ARM_MIN_W } from '../public/js/street-render.js?v=04bac8fe';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 

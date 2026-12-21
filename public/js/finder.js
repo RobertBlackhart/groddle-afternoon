@@ -7,7 +7,7 @@
 
 import { getGameDayKey } from './game-day.js?v=dde59fc6';
 import { closedNow, routeDistances, streetGraph } from './street-graph.js?v=ff2ae4b9';
-import { offMapStreet, unlistedStreet } from './map-graph.js?v=0240322e';
+import { offMapStreet, unlistedStreet } from './map-graph.js?v=b5889c60';
 
 export const FINDER_FEATURE_ID = 'resource-finder';
 export const FINDER_HARVEST_KEY = 'groddle_finder_harvests_v1';

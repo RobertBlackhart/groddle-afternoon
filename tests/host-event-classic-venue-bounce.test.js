@@ -14,9 +14,9 @@ import { describe, it } from 'node:test';
 
 globalThis.window ||= { addEventListener() {}, removeEventListener() {} };
 
-const { FEATURES } = await import('../public/js/features/index.js?v=5ab4017d');
+const { FEATURES } = await import('../public/js/features/index.js?v=9c4ed7ea');
 const { createFeatureHost } = await import('../public/js/feature-host.js?v=b970334f');
-const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=2b38808b');
+const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=d52cc296');
 const { enterEventRoom } = await import('../public/js/features/host-event-feature.js?v=3f5b97a6');
 const { EVENT_VENUES } = await import('../public/js/host-event.js?v=0e2881d8');
 

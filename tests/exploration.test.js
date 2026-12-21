@@ -11,9 +11,9 @@ import {
   createAchievementState,
   applyAchievementProgress,
   groupLabelCount,
-} from '../public/js/achievements.js?v=851c5024';
-import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=a6280c54';
-import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=e549849e';
+} from '../public/js/achievements.js?v=ac2a9167';
+import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=15fed593';
+import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=81010701';
 import {
   applyStreetVisit,
   availableHubStreets,

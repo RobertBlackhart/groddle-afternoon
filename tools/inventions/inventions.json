@@ -9106,6 +9106,26 @@
    "rows": []
   },
   {
+   "id": "villa-steps-201",
+   "title": "Tiny Speck's log-slice steps in Froughtful Villa's lobby lead up to pod 201",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/bog-apartments.js",
+     "symbol": "VILLA_STEPS"
+    },
+    {
+     "file": "public/assets/streets/GQF0100000001.json",
+     "symbol": "villa_steps_201"
+    }
+   ],
+   "why": "The building is Tiny Speck's only surviving Shimla Mirch apartment template (SM Apartment 01), where pod 201 is reached only by a full-height jump onto the lobby basket and a leap over the chute down to 101 (#1674). Players remember Firebog steps there from a template that is lost (sm_apartment_02..04). The steps are Tiny Speck's own wood_steps_1 art, laid with the tier platforms it has on Paijanne Feign.",
+   "ruling": "Austin 2026-12-21 (#1674, Explainer dec-21-morning-calls call 3): add wood_steps_1 steps up to apartment 201; hallway gnomes and whole-building hallway snaps stay on the Idea List",
+   "noCompare": "Tiny Speck's own step art placed in a rebuilt room; the template with their steps is lost, so there is no original to set beside it.",
+   "rows": []
+  },
+  {
    "id": "bean-regions-card",
    "title": "The Unbearable Lightness of Bean's quest card names the regions already planted (\"Done: Groddle Meadow · Bortola\") and where each Seasoned Bean grows",
    "kind": "UI",

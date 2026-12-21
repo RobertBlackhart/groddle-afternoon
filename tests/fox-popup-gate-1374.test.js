@@ -25,7 +25,7 @@ import {
   isEnterCardArming,
   otherChoice,
 } from '../public/js/ui/enter-primary.js?v=722c81f9';
-import { createItemInfoWindow } from '../public/js/ui/item-info-window.js?v=e4d9d073';
+import { createItemInfoWindow } from '../public/js/ui/item-info-window.js?v=fd54b081';
 import {
   REMAKE_SCREEN_GATES,
   SCREEN_CLOSED_RETRY_MS,

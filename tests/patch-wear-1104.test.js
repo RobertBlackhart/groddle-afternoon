@@ -43,10 +43,10 @@ after(() => {
   globalThis.fetch = fetchBefore;
 });
 
-const { TREEHOUSE, TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=fefa7a50');
-const { maxWear } = await import('../public/js/home-cultivation.js?v=8ce83dcc');
-const { homesFeature, patchItemForPlot, patchUseWear, PATCH_DIG_WEAR } = await import('../public/js/features/homes-feature.js?v=6e1489d7');
-const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=834deac2');
+const { TREEHOUSE, TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=8901d460');
+const { maxWear } = await import('../public/js/home-cultivation.js?v=0f716d6a');
+const { homesFeature, patchItemForPlot, patchUseWear, PATCH_DIG_WEAR } = await import('../public/js/features/homes-feature.js?v=a0d8ef76');
+const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=e76269cb');
 const { patchTreeYield } = await import('../public/js/patches.js?v=962d7e2c');
 const { itemBaseCost } = await import('../public/js/vendor.js?v=b81dd44a');
 const { createGarden } = await import('../public/js/garden.js?v=40904e3f');

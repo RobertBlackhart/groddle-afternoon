@@ -79,7 +79,7 @@ import {
   FROUGHTFUL_VILLA_SPOTS,
   FROUGHTFUL_VILLA_TEMPLATE_TSID,
   FROUGHTFUL_VILLA_TSID,
-} from './bog-apartments.js?v=6b7f2f96';
+} from './bog-apartments.js?v=1a7859b8';
 
 /**
  * Apartments (Austin 2026-11-29, his four picks): two of the five abandoned towers (js/tower-floors.js,

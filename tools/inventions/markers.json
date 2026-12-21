@@ -316,6 +316,9 @@
     "ours: Explainer dec-19-afternoon-check call 8, ours): the look of": "bog-den-and-pod-styles",
     "ours: Explainer dec-19-evening-check call 11 A, ours: Glitch's apartments had no": "bog-den-and-pod-styles"
   },
+  "public/js/bog-apartments.js": {
+    "ours: * (sm_apartment_02..04) is lost. Ours: Tiny Speck's own `wood_steps_1` (CC0, used on": "villa-steps-201"
+  },
   "public/js/bookcase-styles.js": {
     "invented: * Ours (inventions bookcase-styles; the art in made-sprites): five": "bookcase-styles",
     "ours: * Bookcase) and ours after": "bookcase-styles",

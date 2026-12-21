@@ -1,18 +1,18 @@
 /** Persistent player systems + per-street world snapshot. */
-import { normalizeShrineState } from './shrines.js?v=9e908c7e';
+import { normalizeShrineState } from './shrines.js?v=fc7dd957';
 import { normalizeQuoinState } from './quoins.js?v=34876cac';
 import { normalizeToolConditionState, syncToolCopies } from './tools.js?v=a5835ceb';
-import { normalizeSkillState } from './skills.js?v=2e1a89df';
+import { normalizeSkillState } from './skills.js?v=346634c4';
 import { normalizeFoodState } from './food.js?v=2beee718';
 import { createGhostQuestState } from './ghost-quest.js?v=d29a8e5a';
 import { normalizeParadiseState } from './paradise-flight.js?v=d29ecff7';
 import { normalizeFeatSnapshot } from './feats.js?v=f6c3b551';
 import { normalizeEmotionalBearState } from './emotional-bear.js?v=982d25a0';
-import { normalizeHomeState } from './homes.js?v=dbc3d0d1';
+import { normalizeHomeState } from './homes.js?v=10159839';
 import { normalizeMailboxState } from './mailbox.js?v=8b7984f5';
 import { normalizeTesterLabState } from './tester-lab.js?v=64753264';
 import { normalizeFeatureSlices } from './feature-host.js?v=b970334f';
-import { adoptHiddenSums, normalizeQuestOfferState } from './quest-offers.js?v=5ebae759';
+import { adoptHiddenSums, normalizeQuestOfferState } from './quest-offers.js?v=6a388931';
 import { cleanBuild } from './save-build.js?v=588eae75';
 
 export const PLAYER_SAVE_VERSION = 7;

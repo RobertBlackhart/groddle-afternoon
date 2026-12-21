@@ -32,7 +32,7 @@ import {
   setMapViewMinute,
   setMapViewWeather,
 } from '../public/js/map-view-panel.js?v=4553c88f';
-import { WEATHER_NAMES, WEATHER_PRESETS } from '../public/js/weather.js?v=167a8325';
+import { WEATHER_NAMES, WEATHER_PRESETS } from '../public/js/weather.js?v=057c4070';
 import { startPanels, PHONE_PANELS_MAX } from '../public/js/builder/editor.js?v=075b661c';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
 
