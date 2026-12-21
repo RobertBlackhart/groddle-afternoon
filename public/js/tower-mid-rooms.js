@@ -225,6 +225,41 @@ const STAIRS_SKIP = new Set(['jethimadh_int_frame_50percent', 'jethimadh_int_bg_
 /** Extra pillars where the two lengths leave a long bare run (world x before the tilt). */
 const STAIRS_PILLARS = Object.freeze([[-700, -278], [2550, -546]]);
 
+/**
+ * Where the walk stops, just behind the frame's rounded ends (#1696, Austin
+ * 2026-12-21). Corridor Four's own end walls stand there: at x -1675 and 1599
+ * the avatar's middle is about where the frame's inner edge passes its head.
+ * The Stairs' frame is Corridor Four's stretched, so these are read off the
+ * drawn frame at the two lips' heights. The walls at the bounds (barriersFor)
+ * stood 80 px past the frame on the left and 290 px past it on the right.
+ */
+export const STAIRS_END_WALLS = Object.freeze({ l: -2856, r: 4336 });
+
+/** Wood behind the tube's rounded ends, sized to stop under the frame's rim (world, as drawn). */
+const STAIRS_END_WOOD = Object.freeze([
+  { sprite: 'jethimadh_int_bg_left', x: -2368, y: -120, w: 936, h: 516, z: 1, r: -8, layer: 'mg' },
+  { sprite: 'jethimadh_int_bg_right', x: 4006, y: -998, w: 1056, h: 536, z: 0, r: -8, layer: 'mg' },
+]);
+
+/**
+ * The steps pieces hang below the tube. Corridor Four hides the same overhang
+ * with blotch_outer pieces on a layer turned black (T_1304650562160,
+ * brightness -100, z 1: over the middleground and the avatar, under the
+ * frame). The Stairs left them out, so the wood showed under the frame. These
+ * follow this frame's outside, their inner edges under its rim (world, as
+ * drawn): one at each end, then two below the tube and one above it.
+ */
+const STAIRS_BLACK = Object.freeze({ brightness: -100 });
+const STAIRS_BLACK_ENDS = Object.freeze([
+  { sprite: 'blotch_outer', x: -2000, y: -22, w: 1684, h: 160, z: 0, r: -4 },
+  { sprite: 'blotch_outer', x: 4564, y: -900, w: 1284, h: 284, z: 1, r: -21 },
+]);
+const STAIRS_BLACK_SIDES = Object.freeze([
+  { sprite: 'blotch_outer', x: 592, y: -297, w: 6896, h: 200, z: 2, r: -8 },
+  { sprite: 'blotch_outer', x: 3536, y: -742, w: 1300, h: 180, z: 3, r: -13 },
+  { sprite: 'blotch_outer', x: 408, y: -1064, w: 6144, h: 200, z: 4, r: -8 },
+]);
+
 function buildStairs() {
   const c = collector();
   const { bounds, arrival, mezzDoorX } = STAIRS;
@@ -248,13 +283,9 @@ function buildStairs() {
     return { sprite, x: Math.round(midX), y: Math.round(y1), w: Math.round(bounds.r - bounds.l - 260 + extra), h, z, r, layer };
   };
   c.decos.push(stretch('jethimadh_int_bg_shadow_50percent', 'mg', -60), stretch('jethimadh_int_frame_50percent', 'fg'));
-  // Wood behind the tube's ends past the corridor's own backdrops, and over the join between the two lengths.
+  // Wood over the join between the two lengths.
   const along = (sprite, x, dyFromC4, w, h, z) => ({ sprite, x: Math.round(x), y: Math.round(dyFromC4 + (x - C4_DECOS.find((d) => d[1] === sprite)[2] - STAIRS.flight1.dx) * slope), w, h, z, r: -5, layer: 'mg' });
-  c.decos.push(
-    along('jethimadh_int_bg_left', -1026 + STAIRS.flight1.dx - 560, -333 + STAIRS.flight1.dy - 40, 1100, 520, 1),
-    along('jethimadh_int_bg_right', 1043 + STAIRS.flight1.dx + (C4_HIGH.x - C4_LOW.x) + 630, -518 + STAIRS.flight1.dy + 10, 1100, 540, 0),
-    along('jethimadh_int_bg_center', C4_HIGH.x + STAIRS.flight1.dx, -425 + STAIRS.flight1.dy, 1300, 629, 2),
-  );
+  c.decos.push(along('jethimadh_int_bg_center', C4_HIGH.x + STAIRS.flight1.dx, -425 + STAIRS.flight1.dy, 1300, 629, 2));
   for (const [x, y] of STAIRS_PILLARS) {
     c.decos.push({ sprite: 'jethimadh_int_pillar_1', x, y, w: 185, h: 530, z: 9, r: 0, layer: 'fg' });
   }
@@ -272,11 +303,9 @@ function buildStairs() {
   const topWhy = 'B "climb the Stairs to reach the Mezzanine"; R5 (post 57559495026): the Mezzanine door at the high right end of the tube, its plaque to the left.';
   c.platforms.push(flat('st_top_lip', high.x, bounds.r - 32, high.y, topWhy));
 
-  // End walls: the corridors' frame caps (the room's ends are black past the tube, R5).
-  c.decos.push(
-    { sprite: 'jethimadh_frame_cap', x: bounds.l + 50, y: bounds.b, w: 300, h: bounds.b - bounds.t, z: 9, r: 0, layer: 'fg' },
-    { sprite: 'jethimadh_frame_cap', x: bounds.r - 50, y: bounds.b, w: 300, h: bounds.b - bounds.t, z: 9, r: 0, flip: true, layer: 'fg' },
-  );
+  // Wood behind the tube's ends past the corridor's own backdrops, and the black
+  // outside of it (the room's ends are black past the tube, R5).
+  c.decos.push(...STAIRS_END_WOOD.map((d) => ({ ...d })), ...STAIRS_BLACK_ENDS.map((d) => ({ ...d, layer: 'bg' })));
   // Plaques beside the doors at mid height, as the corridors hang theirs: EXIT
   // right of the low door (G72 Snap; R5), "Mezzanine" left of the top one (R5).
   // Both stand in front of the tube's backdrops (z 30+).
@@ -292,8 +321,17 @@ function buildStairs() {
     hub: MID_TOWER_HUB,
     bounds,
     platforms: c.platforms,
-    barriers: barriersFor(bounds, 'st'),
+    // One way, as R89's walls are (Wall.as pc_perm: 1 stops only a walk to the left, -1 only one to the
+    // right): a spot saved past them before 2026-12-21 stands on the lips, which still run to the
+    // bounds, and walks back in.
+    barriers: [
+      ...barriersFor(bounds, 'st'),
+      { id: 'wall_st_tube_left', x: STAIRS_END_WALLS.l, y: bounds.t, h: bounds.b - bounds.t, pc_perm: 1, why: 'The tube ends here, behind the frame (#1696).' },
+      { id: 'wall_st_tube_right', x: STAIRS_END_WALLS.r, y: bounds.t, h: bounds.b - bounds.t, pc_perm: -1, why: 'The tube ends here, behind the frame (#1696).' },
+    ],
     decos: c.decos,
+    blackSides: STAIRS_BLACK_SIDES,
+    bgFilters: STAIRS_BLACK,
     ladders: [],
     doors: [
       {
@@ -607,6 +645,15 @@ export function boxToScreen(bounds, box) {
  */
 export function midTowerRoomStreet(room) {
   const street = { ...anyTowerRoomStreet(room), source: MID_TOWER_SOURCE };
+  if (room.blackSides) {
+    // The Stairs' black pieces stand in front of the avatar and behind the frame, as Corridor Four's do.
+    const { l, t } = room.bounds;
+    const black = street.layers.find((layer) => layer.z === -1);
+    black.name = 'Black outside the tube';
+    black.z = 1;
+    black.decos.push(...room.blackSides.map((d) => ({ ...d, x: d.x - l, y: d.y - t })));
+    street.stats.decoCount += room.blackSides.length;
+  }
   for (const t of room.teleports || []) {
     const { why, to, ...box } = t;
     street.boxes.push({ ...boxToScreen(room.bounds, box), teleport: { tsid: to.tsid, label: to.label, x: to.x, y: to.y } });
