@@ -3560,8 +3560,14 @@ function cameraTargetForPlayer(playerX, velocityX = 0) {
   // (its width is the view's, within a px) stays put too, until the Social drawer covers its right side:
   // #1660 (Amythien, Grimssea Hollow): then it slides into the drawer's reserve as every other street does
   // (cameraTargetX), the scene's edge mirror past its end, so nothing of it stays behind the drawer.
+  // #1689 (Amythien, Beam Me Down): a scene narrower than the view centres in the part the drawer leaves
+  // free, so its exit at the right end never sits under the drawer; one too wide for that part slides
+  // into the reserve the way a filled street does.
   const filled = spare > -1 && spare < 1;
-  if (spare > -1 && !(filled && cameraRightInset > 0)) return left - Math.round(Math.max(0, spare) / 2);
+  const reserve = cameraRightInset > 0 ? cameraRightInset : 0;
+  const room = spare - reserve;
+  if (spare > -1 && room >= 1) return left - Math.round(room / 2);
+  if (spare > -1 && !(reserve > 0)) return left - Math.round(Math.max(0, spare) / 2);
   return left + cameraTargetX(playerX - left, velocityX, WORLD_W - left, VIEW_W, 4.4, cameraRightInset);
 }
 
