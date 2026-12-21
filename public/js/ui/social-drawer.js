@@ -212,6 +212,8 @@ export function lastLineText(lines, { label = '', section = '' } = {}) {
 }
 
 const ICONS = {
+  // #1656: a muted tab's mark (a bell, struck through), beside its quiet count.
+  muted: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 10.5V7a3.5 3.5 0 0 1 6-2.45M11.5 7v3.5l1 1.5h-9"/><path d="M6.5 13.5a1.6 1.6 0 0 0 3 0"/><path d="m2.5 2.5 11 11"/></svg>',
   expand: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m12 5-5 5 5 5"/></svg>',
   collapse: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 4 4 4-4 4"/></svg>',
   chev: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m4.5 3 3 3-3 3"/></svg>',
@@ -1191,11 +1193,21 @@ export function mountSocialDrawer({
   }
 
   // —— Rendering ——
-  function iconButton(attrs, icon, n) {
+  function iconButton(attrs, icon, n, quiet = 0) {
     const b = el('button', { type: 'button', class: 'social-rail-btn', ...attrs });
     b.innerHTML = ICONS[icon] || ICONS.local;
     if (n) b.append(el('span', { class: 'sd-badge', 'aria-hidden': 'true' }, badgeText(n)));
+    else if (quiet) b.append(el('span', { class: 'sd-badge is-quiet', 'aria-hidden': 'true' }, badgeText(quiet)));
     return b;
+  }
+
+  /**
+   * #1656 (Amythien): a muted tab (Global's Mute, groups-feature) counted nothing and looked like any other, so a
+   * mute pressed by chance read as "Global stopped telling me". It keeps its count, quiet (grey, as a muted chat's in
+   * the Chats list), and says it is muted. 0 for a tab that is not muted.
+   */
+  function quietOf(t) {
+    return t && t.kind !== 'chats' && t.muted ? Math.max(0, Number(t.unread) || 0) : 0;
   }
 
   function renderRail() {
@@ -1216,12 +1228,15 @@ export function mountSocialDrawer({
     for (const id of row()) {
       const t = id === CHATS_TAB ? CHATS_VIEW : tabs.get(id);
       const n = unreadOf(t);
+      const quiet = quietOf(t);
       const label = t.label;
+      const muted = t.kind !== 'chats' && t.muted;
       const b = iconButton({
         'data-social-rail-tab': id,
-        'aria-label': n ? `${label}, ${n} new` : label,
-        title: label,
-      }, id === CHATS_TAB ? 'chats' : t.icon, n);
+        'aria-label': [label, muted ? 'muted' : '', n ? `${n} new` : quiet ? `${quiet} new` : ''].filter(Boolean).join(', '),
+        title: muted ? `${label} (muted)` : label,
+        ...(muted ? { 'data-muted': '' } : {}),
+      }, id === CHATS_TAB ? 'chats' : t.icon, n, quiet);
       b.addEventListener('click', (e) => {
         select(id);
         setOpen(true, { chosen: true, focus: e.detail === 0 ? 'log' : null });
@@ -1250,17 +1265,19 @@ export function mountSocialDrawer({
       const label = TAB_LABELS[id] || t.label;
       // Chats keeps its total while selected: the list's rows are not read by showing the list.
       const n = chats ? unreadOf(t) : id === sel ? 0 : unreadOf(t);
+      const muted = !chats && t.muted === true;
+      const quiet = id === sel ? 0 : quietOf(t);
       const b = el('button', {
         type: 'button',
         role: 'tab',
         id: `social-tab-${id.replace(/[^\w-]/g, '-')}`,
-        class: chats ? 'sd-tab is-chats' : 'sd-tab',
+        class: `${chats ? 'sd-tab is-chats' : 'sd-tab'}${muted ? ' is-muted' : ''}`,
         'aria-selected': String(id === sel),
         'aria-controls': 'sd-view',
         tabindex: id === sel ? '0' : '-1',
         'data-social-tab': id,
-        'aria-label': n ? `${t.label}, ${n} new` : t.label,
-        title: t.label === label ? null : t.label,
+        'aria-label': [t.label, muted ? 'muted' : '', n ? `${n} new` : quiet ? `${quiet} new` : ''].filter(Boolean).join(', '),
+        title: muted ? `${t.label} is muted: Unmute in its view to count new lines again` : t.label === label ? null : t.label,
       });
       if (chats) {
         const icon = el('span', { class: 'social-tab-icon', 'aria-hidden': 'true' });
@@ -1268,7 +1285,13 @@ export function mountSocialDrawer({
         b.append(icon);
       }
       b.append(el('span', { class: 'social-tab-label' }, label));
+      if (muted) {
+        const mark = el('span', { class: 'social-tab-muted', 'aria-hidden': 'true' });
+        mark.innerHTML = ICONS.muted;
+        b.append(mark);
+      }
       if (n) b.append(el('span', { class: 'sd-badge', 'aria-hidden': 'true' }, badgeText(n)));
+      else if (quiet) b.append(el('span', { class: 'sd-badge is-quiet', 'aria-hidden': 'true' }, badgeText(quiet)));
       // Ticket 37 follow-up: a click picks the chat and leaves the keyboard where it was, so the arrow
       // keys keep walking the avatar (Chrome would otherwise focus the tab, and its arrows would switch chats).
       b.addEventListener('pointerdown', (e) => e.preventDefault?.());

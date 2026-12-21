@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createNodeCache, pressLeavesKeys, reconcileChildren, uniqueKeys } from '../public/js/ui/keyed-nodes.js?v=9ab4de5c';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=7a0a0e4d';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=d646fccb';
 import { createNotifier } from '../public/js/notify.js?v=504a2fc6';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
 

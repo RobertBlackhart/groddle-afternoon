@@ -11726,6 +11726,10 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .social-chat-row .sd-badge { flex: none; box-shadow: none; }
 /* Muted (Austin 2026-12-02): the chat keeps its lines and count, quietly. */
 .sd-badge.is-quiet { color: var(--text-muted); background: var(--surface-sunken); }
+/* #1656: a muted tab says so (a struck bell), its count quiet. */
+.sd-tab .social-tab-muted { display: inline-flex; flex: none; color: var(--text-muted); }
+.sd-tab .social-tab-muted svg { width: 12px; height: 12px; }
+.sd-tab.is-muted .social-tab-label { color: var(--text-muted); }
 .social-chat-row.is-muted .social-chat-label { color: var(--text-muted); }
 /* A conversation opened from Chats: the back pill, its circle and name over its lines. */
 .social-conv-head { display: flex; flex: none; align-items: center; gap: var(--sp-4); padding: var(--sp-5) var(--sp-6); border-bottom: 1px solid var(--border); background: var(--surface-parchment); font-size: var(--fs-base); font-weight: 800; }

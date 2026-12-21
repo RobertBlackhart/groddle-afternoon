@@ -21,7 +21,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=37ea4fa9';
+import '../public/js/features/index.js?v=d8b8b17a';
 import { CUBIMAL_SERIES, ensureCubimalItems } from '../public/js/cubimals.js?v=fb189b0d';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
 import { createHomeDecorState, displayDeposit, displayRefusal, displayWithdraw } from '../public/js/home-decor.js?v=16e8833b';

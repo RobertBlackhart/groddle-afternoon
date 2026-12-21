@@ -21,9 +21,9 @@ import {
   mountSocialDrawer,
   sectionOf,
   tabRow,
-} from '../public/js/ui/social-drawer.js?v=7a0a0e4d';
+} from '../public/js/ui/social-drawer.js?v=d646fccb';
 import { createNotifier } from '../public/js/notify.js?v=504a2fc6';
-import { paneLayout } from '../public/js/classic/classic-panes.js?v=13aeb27a';
+import { paneLayout } from '../public/js/classic/classic-panes.js?v=71a5641b';
 import { memoryStore, page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
