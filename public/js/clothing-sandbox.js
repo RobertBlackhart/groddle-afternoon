@@ -58,6 +58,9 @@ export const SANDBOX_SLOTS = Object.freeze([
     ]),
     clearsSlots: Object.freeze(['skirt', 'shirt', 'pants']),
     promptHint: 'A full dress covering the torso down to mid-shin, with a clean neckline and flared or fitted hem, no sleeves or tiny cap sleeves.',
+    example: 'Women_Plain_Dress',
+    sideAngle: 'The neckline and any buttons, bows or pockets are on the right half (the chest); the back of the dress is on the left. Sleeveless: the game draws the arms itself. The hem is wider than the shoulders.',
+    backAngle: 'The back of the dress, from the shoulders down to the hem, sleeveless.',
   }),
   Object.freeze({
     id: 'shirt',
@@ -73,6 +76,9 @@ export const SANDBOX_SLOTS = Object.freeze([
     ]),
     clearsSlots: Object.freeze(['dress']),
     promptHint: 'A torso shirt, tunic, or sweater vest (sleeveless or short cap sleeves) ending neatly at the waist.',
+    example: 'plain_tee_light',
+    sideAngle: 'The chest and any front details are on the right half; the back of the shirt is on the left. Sleeveless: the game draws the arms itself. It ends at the waist.',
+    backAngle: 'The back of the shirt, from the shoulders down to the waist, sleeveless.',
   }),
   Object.freeze({
     id: 'skirt',
@@ -88,6 +94,9 @@ export const SANDBOX_SLOTS = Object.freeze([
     ]),
     clearsSlots: Object.freeze(['dress']),
     promptHint: 'A standalone skirt starting at a neat waistband and flaring smoothly toward knee length.',
+    example: 'plain_skirt_with_trim',
+    sideAngle: 'The waistband runs along the top. The front of the skirt is on the right and the back on the left, and it flares a little wider toward the hem.',
+    backAngle: 'The back of the skirt, from the waistband down to the hem.',
   }),
   Object.freeze({
     id: 'coat',
@@ -103,6 +112,9 @@ export const SANDBOX_SLOTS = Object.freeze([
     ]),
     clearsSlots: Object.freeze([]),
     promptHint: 'An outer coat, vest, poncho, or cardigan worn over the torso with crisp lapels, buttons, or trim.',
+    example: 'plain_cardigan',
+    sideAngle: 'The coat\'s opening, collar and buttons run down its right edge (the front); its back is on the left. Sleeveless, like a vest: the game draws the arms itself.',
+    backAngle: 'The back of the coat, closed, from the collar down to the hem, sleeveless.',
   }),
   Object.freeze({
     id: 'hat',
@@ -118,6 +130,9 @@ export const SANDBOX_SLOTS = Object.freeze([
     ]),
     clearsSlots: Object.freeze([]),
     promptHint: 'A whimsical hat, beret, crown, or headpiece seen in 3/4 side profile facing right, shaped to sit atop a round head.',
+    example: 'cap',
+    sideAngle: 'The hat sits on a very big, round head (about as wide as it is tall) and covers its top and back. Its front (brim, visor, badge, any face opening) points right and its back is on the left. A helmet or mask has its face opening on the right, with the eye holes near the right edge. Keep it wider than it is tall, open at the bottom where the head goes in.',
+    backAngle: 'The back of the hat covering the back of a big round head, open at the bottom where the head goes in.',
   }),
   Object.freeze({
     id: 'shoes',
@@ -135,6 +150,9 @@ export const SANDBOX_SLOTS = Object.freeze([
     ]),
     clearsSlots: Object.freeze([]),
     promptHint: 'A single chunky cute shoe seen in side profile facing right, with a flat sole along the bottom edge.',
+    example: 'converse',
+    sideAngle: 'One shoe only, seen from its left side: toe pointing right, heel on the left, a flat sole along the bottom.',
+    backAngle: 'One shoe seen from behind: the heel, with a flat sole along the bottom.',
   }),
 ]);
 
@@ -176,38 +194,58 @@ export function normalizeClean(raw = {}) {
  * mode: 'image' (PNG/WebP image generation) | 'svg' (copy-paste SVG code from any text chat).
  * Plain prose, zero em-dashes or en-dashes.
  */
-export function buildAiDesignPrompt({ slot = 'dress', idea = '', mode = 'image', bgColor = 'white' } = {}) {
+/**
+ * The angle every piece is drawn at (#1683 follow-up, Austin 2026-12-21: an AI drew a hat facing the viewer
+ * like a sticker). Glitch avatars stand turned three quarters to the right, and the back view is only seen
+ * while climbing; the prompt says so in plain words, slot by slot.
+ */
+export const SANDBOX_PROMPT_VIEWS = Object.freeze(['side', 'back']);
+
+export function buildAiDesignPrompt({ slot = 'dress', idea = '', mode = 'image', bgColor = 'white', view = 'side' } = {}) {
   const s = sandboxSlot(slot);
-  const desc = String(idea || '').trim() || `a whimsical ${s.shortLabel.toLowerCase()} with playful color-blocked details`;
+  const what = s.shortLabel.toLowerCase();
+  const back = view === 'back';
+  const desc = String(idea || '').trim() || `a whimsical ${what} with playful colour-blocked details`;
+  const angle = back
+    ? [
+      `Angle: the BACK view, which the game shows while the character climbs a ladder. Draw the ${what} exactly as it looks from directly behind the character: symmetrical left to right, showing only its back (no face openings, buttons or front details).`,
+      s.backAngle,
+    ]
+    : [
+      `Angle (this matters most): Glitch characters stand turned three quarters to the right. Their nose, chest and toes point to the RIGHT edge of the picture, and we mostly see their left side. Draw the ${what} exactly as it looks worn by a character standing that way: its front points right and its back is on the left. Do not draw it facing the viewer, and do not draw it flat from the front.`,
+      s.sideAngle,
+    ];
+  const style = `Style: Tiny Speck's Glitch. Soft, rounded cartoon shapes, gentle shading (a little lighter on top, a little darker underneath and in the folds) and thin edges only slightly darker than the fill colour. Not a sticker, icon or emoji: no thick black outline and no white border around the shape.`;
+  const guide = `If you can attach a picture, attach the Groddle guide picture: it shows a real Glitch ${what} worn from the side and from the back. Match its angle, and make yours about the size of the dashed box.`;
+  const original = 'Make it an original design: no logos, brand names or copies of famous characters\' costumes.';
+  const only = `Draw ONLY the ${what} by itself, filling most of the frame. No character, head, hair, body, arms or legs, no text and no watermark.`;
   if (mode === 'svg') {
     return [
-      `Design a single 2D cartoon game clothing item as a clean, self-contained SVG (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">).`,
-      `Garment slot: ${s.label}.`,
-      `Design idea: ${desc}.`,
-      `Art style: Classic Tiny Speck "Glitch" 2D vector art: cheerful flat-shaded cartoon shapes, soft curved contours, subtle highlight/shadow bands, and crisp darker-tinted outlines (no photorealism, no harsh neon gradients).`,
-      `Framing: ${s.promptHint}`,
-      `Rules:`,
-      `- Draw ONLY the isolated clothing item centered inside the viewBox with roughly 10% padding.`,
-      `- Do NOT draw any character body, mannequin, face, hair, legs, or background rectangle (transparent background).`,
-      `- Orient the item in 3/4 side view facing right.`,
-      `- Return ONLY the raw <svg>...</svg> markup so I can paste it straight into the Groddle Clothing Sandbox.`,
+      `Design one piece of clothing for a 2D cartoon game as a clean, self-contained SVG (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">).`,
+      `Piece: ${s.label}${back ? ', back view' : ''}.`,
+      `Design: ${desc}.`,
+      ...angle,
+      style,
+      original,
+      only,
+      'Transparent background (no background rectangle). Return ONLY the raw <svg>...</svg> markup so it can be pasted straight into the Groddle Clothing Sandbox.',
     ].join('\n');
   }
   const bgLine = bgColor === 'magenta'
-    ? 'Place the garment on a completely flat, solid bright magenta (#FF00FF) background with zero shadows or gradients so auto-cutout is effortless.'
+    ? 'Background: completely flat, solid bright magenta (#FF00FF), with no shadows or gradients, so it cuts out cleanly.'
     : bgColor === 'transparent'
-      ? 'Output with a clean transparent background (PNG) and zero drop shadows.'
-      : 'Place the garment on a completely flat, solid pure white (#FFFFFF) background with zero floor shadow or scenery so auto-cutout is effortless.';
+      ? 'Background: transparent PNG, with no drop shadow.'
+      : 'Background: completely flat, solid pure white (#FFFFFF), with no floor shadow or scenery, so it cuts out cleanly.';
   return [
-    `Create a single 2D cartoon game clothing asset in the whimsical flat-vector style of Tiny Speck's Glitch.`,
-    `Garment slot: ${s.label} (recommended proportions: ${s.recommendedSize}).`,
-    `Design idea: ${desc}.`,
-    `Shape guide: ${s.promptHint}`,
-    `Art direction:`,
-    `- Crisp 2D hand-inked cartoon vector aesthetic with warm flat fills, clean darker-tinted outlines, and simple layered shading.`,
-    `- 3/4 side profile facing RIGHT.`,
-    `- Draw ONLY the standalone clothing piece centered in the frame with comfortable margins. NO mannequin, NO character body, NO head, NO arms, NO legs, NO text, and NO watermark.`,
-    `- ${bgLine}`,
+    `Make one picture of a piece of clothing for a 2D cartoon game.`,
+    `Piece: ${s.label}${back ? ', back view' : ''} (proportions about ${s.recommendedSize}).`,
+    `Design: ${desc}.`,
+    ...angle,
+    style,
+    guide,
+    original,
+    only,
+    bgLine,
   ].join('\n');
 }
 

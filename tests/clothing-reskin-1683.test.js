@@ -14,7 +14,7 @@ import { slotAssignments } from '../public/js/avatar-rig.js?fresh=reskin1683';
 import {
   RESKIN_SAMPLES, RESKIN_SLOTS, buildPatternPrompt, buildReskinArticle, groupStats, normalizeReskinRecord, reskinSwatches, shadeRgb,
 } from '../public/js/clothing-reskin.js?fresh=reskin1683';
-import { applyCustomArticlesToLook, parseDesignPack, serializeDesignPack } from '../public/js/clothing-sandbox.js?fresh=reskin1683';
+import { SANDBOX_SLOTS, applyCustomArticlesToLook, buildAiDesignPrompt, parseDesignPack, serializeDesignPack } from '../public/js/clothing-sandbox.js?fresh=reskin1683';
 
 const ROOT = join(import.meta.dirname, '..');
 const article = (type, name) => JSON.parse(readFileSync(join(ROOT, 'public/assets/avatar/articles', type, `${name}.json`), 'utf8'));
@@ -127,5 +127,34 @@ describe('#1683 Clothing Sandbox: start from a real piece', () => {
     const panel = readFileSync(join(ROOT, 'public/clothing-sandbox/reskin-panel.js'), 'utf8');
     const quoted = panel.match(/'[^'\n]*'|`[^`\n]*`/g).join(' ');
     assert.ok(!/[—–]/.test(quoted));
+  });
+});
+
+describe('#1683 follow-up: AI prompts say the angle, and big pictures fit', () => {
+  it('spells out the side angle (front to the right) and a back view, slot by slot', () => {
+    for (const slot of SANDBOX_SLOTS) {
+      assert.ok(catalog.types[slot.id].some((i) => i.name === slot.example), `${slot.id} guide example ${slot.example} is real`);
+      for (const mode of ['image', 'svg']) {
+        const side = buildAiDesignPrompt({ slot: slot.id, idea: 'a mossy felt piece', mode });
+        assert.match(side, /point to the RIGHT edge/);
+        assert.ok(side.includes(slot.sideAngle));
+        assert.match(side, /Not a sticker, icon or emoji/);
+        assert.match(side, /original design/);
+        const back = buildAiDesignPrompt({ slot: slot.id, mode, view: 'back' });
+        assert.match(back, /BACK view/);
+        assert.ok(back.includes(slot.backAngle));
+        assert.ok(!/[\u2014\u2013]/.test(side + back), `${slot.id} ${mode} dash-free`);
+      }
+    }
+    assert.match(buildAiDesignPrompt({ slot: 'hat' }), /face opening on the right/);
+  });
+
+  it('shrinks big pictures from AI tools before the 2.5 MB check, and offers the guide and both views', () => {
+    const page = readFileSync(join(ROOT, 'public/clothing-sandbox/clothing-sandbox.js'), 'utf8');
+    assert.match(page, /const url = await fitPictureDataUrl\(await readFileAsDataUrl\(file\)\);/);
+    assert.match(page, /const PICTURE_KEEP_PX = 1024;/);
+    assert.match(page, /it\.src === example/, 'the guide box is the real piece');
+    const html = readFileSync(join(ROOT, 'public/clothing-sandbox/index.html'), 'utf8');
+    assert.match(html, /data-prompt-view="back"/);
   });
 });

@@ -7,7 +7,7 @@
 
 import { ANIMS } from '../js/avatar-anims.js?v=88190182';
 import { drawListFor, loadCatalog, paintItems, paintPreview, prepareIdle, prepareLook } from '../js/avatar-compositor.js?v=6a2db531';
-import { createReskinPanel } from './reskin-panel.js?v=19a6d03c';
+import { createReskinPanel } from './reskin-panel.js?v=d4f452f5';
 import { defaultVectorFields, randomVectorFields, resolveLook } from '../js/avatar-looks.js?v=a827d612';
 import { drawListBounds } from '../js/avatar-rig.js?v=494e9699';
 import { createMinnAccountCore } from '../js/minn-account-core.js?v=aa712f25';
@@ -27,7 +27,7 @@ import {
   sandboxSlot,
   sanitizePastedSvg,
   serializeDesignPack,
-} from '../js/clothing-sandbox.js?v=ba587db5';
+} from '../js/clothing-sandbox.js?v=620f3567';
 
 const AVATAR_DIR = '../assets/avatar/';
 const SOLO_APPEARANCE_KEY = 'groddle.avatar.appearance.v1';
@@ -70,6 +70,7 @@ const state = {
   slot: 'dress',
   idea: '',
   promptMode: 'image',
+  promptView: 'side',
   promptBg: 'white',
 
   // Active editor garment
@@ -136,6 +137,35 @@ async function processRawDataUrl(dataUrl, cleanOpts) {
   const octx = outCanvas.getContext('2d', { willReadFrequently: true });
   octx.putImageData(new ImageData(cleaned.data, cleaned.width, cleaned.height), 0, 0);
   return outCanvas;
+}
+
+/**
+ * AI image tools hand back big files (Gemini: a 2048 x 2048 PNG, over the 2.5 MB a design may keep, #1683
+ * follow-up 2026-12-21). A picture is drawn at most 512 px here, so anything larger than PICTURE_KEEP_PX is
+ * shrunk to that before it is checked and kept: PNG, or WebP when a PNG would still be too big.
+ */
+const PICTURE_KEEP_PX = 1024;
+const PICTURE_KEEP_BYTES = 2_400_000;
+async function fitPictureDataUrl(dataUrl) {
+  if (!/^data:image\/(?:png|webp|jpeg|jpg);/i.test(dataUrl)) return dataUrl;
+  let img;
+  try {
+    img = await loadDataUrlImage(dataUrl);
+  } catch {
+    return dataUrl;
+  }
+  const w0 = img.naturalWidth || img.width;
+  const h0 = img.naturalHeight || img.height;
+  if (Math.max(w0, h0) <= PICTURE_KEEP_PX && dataUrl.length <= PICTURE_KEEP_BYTES) return dataUrl;
+  const k = Math.min(1, PICTURE_KEEP_PX / Math.max(1, w0, h0));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w0 * k));
+  c.height = Math.max(1, Math.round(h0 * k));
+  const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, 0, 0, c.width, c.height);
+  const png = c.toDataURL('image/png');
+  return png.length <= PICTURE_KEEP_BYTES ? png : c.toDataURL('image/webp', 0.92);
 }
 
 function readFileAsDataUrl(file) {
@@ -421,6 +451,7 @@ function refreshPromptUi() {
       idea: state.idea,
       mode: state.promptMode,
       bgColor: state.promptBg,
+      view: state.promptView,
     });
   }
 
@@ -429,25 +460,77 @@ function refreshPromptUi() {
   }
 }
 
-function downloadSilhouetteGuidePng() {
-  if (!state.activePrep) return;
+/** Every drawn shape of a draw list, groups and masks opened up (for one article's bounds). */
+function leafItems(items, out = []) {
+  for (const it of items || []) {
+    if (it.items) leafItems(it.items, out);
+    else if (it.src !== undefined) out.push(it);
+  }
+  return out;
+}
+
+/**
+ * The guide picture for AI tools (#1683 follow-up, Austin 2026-12-21: "explain the different angles"): the
+ * Glitchen wearing a real Glitch piece of the slot from the side (as players see it) and from the back (as
+ * it climbs), with a dashed box around where that piece really is, so the AI can copy angle and size.
+ */
+async function downloadSilhouetteGuidePng() {
+  if (!state.catalog || !state.activeFields) return;
+  const slot = sandboxSlot(state.slot);
+  const example = slot.example;
+  const fields = { ...state.activeFields, outfit: { ...(state.activeFields.outfit || {}), [slot.id]: example } };
+  if (slot.id === 'dress') Object.assign(fields.outfit, { shirt: 'none', pants: 'none', skirt: 'none' });
+  if (slot.id === 'skirt') fields.outfit.dress = 'none';
+  const look = resolveLook(fields, state.catalog);
+  const prep = await prepareLook(look, AVATAR_DIR);
+  await prepareIdle(prep);
+  const label = state.catalog.types?.[slot.id]?.find((i) => i.name === example)?.label || example;
+
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 512;
-  drawAvatarToCanvas(c, state.activePrep, 801, {
-    zoom: 1.0,
-    flip: false,
-    showGuideSlot: state.slot,
-    fillBackdrop: '#ffffff',
-  });
+  c.width = 1024;
+  c.height = 600;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#334155';
-  ctx.font = 'bold 14px system-ui, sans-serif';
-  ctx.fillText(`Groddle Glitchen Guide - ${sandboxSlot(state.slot).label} (faces right)`, 16, 26);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, c.width, c.height);
+  const stand = drawListBounds(drawListFor(prep, 801), prep.shapeOf) || [-42, -125, 42, 4];
+  const scale = 430 / (stand[3] - stand[1]);
+  const panels = [
+    { frame: 801, x: 256, title: 'Side view: the front points RIGHT' },
+    { frame: ANIM_SEQUENCES.climb[0], x: 768, title: 'Back view: seen from behind (climbing)' },
+  ];
+  for (const p of panels) {
+    const items = drawListFor(prep, p.frame);
+    const b = drawListBounds(items, prep.shapeOf) || stand;
+    const tx = p.x - ((b[0] + b[2]) / 2) * scale;
+    const ty = 560 - b[3] * scale;
+    paintItems(ctx, items, prep.sources, [scale, 0, 0, scale, tx, ty]);
+    const own = drawListBounds(leafItems(items).filter((it) => it.src === example), prep.shapeOf);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (own) {
+      ctx.strokeStyle = '#ff2d95';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([10, 6]);
+      ctx.strokeRect(tx + own[0] * scale - 6, ty + own[1] * scale - 6, (own[2] - own[0]) * scale + 12, (own[3] - own[1]) * scale + 12);
+      ctx.setLineDash([]);
+    }
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 22px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.title, p.x, 82);
+  }
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 24px system-ui, sans-serif';
+  ctx.fillText(`Groddle guide: a real Glitch ${slot.shortLabel.toLowerCase()} (${label}) in the pink box`, 24, 38);
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.beginPath();
+  ctx.moveTo(512, 100);
+  ctx.lineTo(512, 580);
+  ctx.stroke();
 
   const a = document.createElement('a');
   a.href = c.toDataURL('image/png');
-  a.download = `groddle-glitchen-guide-${state.slot}.png`;
+  a.download = `groddle-guide-${slot.id}.png`;
   a.click();
 }
 
@@ -770,7 +853,7 @@ function wireDropzone(zoneSel, inputSel, target) {
       await loadImageIntoSlot(svgToDataUrl(safe), target);
       return;
     }
-    const url = await readFileAsDataUrl(file);
+    const url = await fitPictureDataUrl(await readFileAsDataUrl(file));
     await loadImageIntoSlot(url, target);
   };
 
@@ -882,6 +965,17 @@ function wireEvents() {
     state.idea = e.target.value;
     refreshPromptUi();
   });
+
+  for (const btn of $$('[data-prompt-view]')) {
+    btn.addEventListener('click', () => {
+      state.promptView = btn.dataset.promptView;
+      for (const b of $$('[data-prompt-view]')) {
+        b.classList.toggle('is-active', b === btn);
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      }
+      refreshPromptUi();
+    });
+  }
 
   for (const btn of $$('[data-prompt-mode]')) {
     btn.addEventListener('click', () => {

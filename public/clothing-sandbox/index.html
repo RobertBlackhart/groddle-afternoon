@@ -217,6 +217,10 @@
               <button type="button" class="seg-btn is-active" data-prompt-mode="image">Image AI (PNG)</button>
               <button type="button" class="seg-btn" data-prompt-mode="svg">Text AI (Paste SVG)</button>
             </div>
+            <div class="segmented" role="group" aria-label="Which view">
+              <button type="button" class="seg-btn is-active" data-prompt-view="side" aria-pressed="true">Side view</button>
+              <button type="button" class="seg-btn" data-prompt-view="back" aria-pressed="false">Back view</button>
+            </div>
             <div class="segmented" id="prompt-bg-group" role="group" aria-label="Prompt background">
               <button type="button" class="seg-btn is-active" data-prompt-bg="white">White BG</button>
               <button type="button" class="seg-btn" data-prompt-bg="magenta">Magenta BG</button>
@@ -229,7 +233,7 @@
 
           <div class="wb-actions">
             <button type="button" class="sb-btn primary" id="btn-copy-prompt">Copy AI Prompt</button>
-            <button type="button" class="sb-btn" id="btn-download-guide">Download Glitchen Guide PNG</button>
+            <button type="button" class="sb-btn" id="btn-download-guide">Download guide picture</button>
             <button type="button" class="sb-btn" id="btn-go-upload">Next: Upload or Paste &rarr;</button>
           </div>
         </div>
@@ -370,6 +374,6 @@
     </p>
   </footer>
 
-  <script type="module" src="clothing-sandbox.js?v=f95c6991"></script>
+  <script type="module" src="clothing-sandbox.js?v=790b9608"></script>
 </body>
 </html>
