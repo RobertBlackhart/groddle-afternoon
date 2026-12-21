@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=fa20be49';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=76538c9e';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=a9428ef7';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d4a7e1d1';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ff8c9fcf';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -17923,6 +17923,9 @@ const engine = {
   get worldLeft() {
     return sceneWorldLeft();
   },
+  get cameraLeft() {
+    return sceneCameraLeft();
+  },
   get worldW() {
     return WORLD_W;
   },
@@ -19500,6 +19503,8 @@ const engine = {
    * (ownLight: true keeps the Dametime tint off, as on a street JSON; avatarFilters: the
    * location's avatar filter, setAvatarTone.)
    */
+  /** #1408 (R73): confirm before leaving a street where your Chickens are incubating eggs (used by visit/scene callers too). */
+  confirmIncubationLeave: (tsid, opts = {}) => confirmIncubationLeave(tsid, opts),
   enterScene(scene) {
     // G944: a visited home rebuilt in place (the owner changed it) keeps its windows, as decorating does.
     clearWorldEntities({ keepWindows: scene.keepWindows === true });

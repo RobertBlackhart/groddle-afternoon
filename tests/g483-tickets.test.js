@@ -18,7 +18,7 @@ import { pathToFileURL } from 'node:url';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { REPORT_MAX, REPORT_PICTURE, REPORT_TEXT, STATUS_WORDS, UNREAD_POLL_MS, base64Size, canEditFirst, createReportsApi, pictureRefused, pictureSize, pictureSrc, numberedLine, refusalWords, reportFromHash, reportNumber, ticketLine, unreadCount, whenWords } from '../public/js/reports.js?v=d8032b22';
 import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=7c2400aa';
-import { BUG_TEXT, badgeFor, bugReportFeature, capturePicture } from '../public/js/features/bug-report-feature.js?v=5fc95483';
+import { BUG_TEXT, badgeFor, bugReportFeature, capturePicture } from '../public/js/features/bug-report-feature.js?v=e06e9405';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
 const root = join(import.meta.dirname, '..');
@@ -380,7 +380,7 @@ describe('a picture of the game with a report (Austin 2026-10-30)', () => {
     assert.deepEqual(made.map((m) => m.slice(0, 2)), [[1280, 0.8], [1280, 0.7], [1280, 0.6]]);
     assert.equal(made[0][2], 'image/jpeg');
     assert.equal(shot.width, 1280);
-    assert.equal(shot.height, 720, 'the location view, the strip under the pack left out');
+    assert.equal(shot.height, 840, '#1680: whole visible canvas height preserved when UI is excluded');
     assert.ok(shot.bytes <= 307200);
     assert.ok(shot.url.startsWith('data:image/jpeg;base64,'));
     // Tighter limits: narrower once every quality is too big at the widest.

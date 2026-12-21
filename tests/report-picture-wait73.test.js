@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { UI_IDLE_MS, mountReportsSheet, previewWhich } from '../public/js/ui/reports-sheet.js?v=7c2400aa';
 import { REPORT_TEXT as T } from '../public/js/reports.js?v=d8032b22';
-import { capturePicture, captureFrame, standardStyleNames, viewRows } from '../public/js/features/bug-report-feature.js?v=5fc95483';
+import { capturePicture, captureFrame, standardStyleNames, viewRows } from '../public/js/features/bug-report-feature.js?v=e06e9405';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -279,8 +279,8 @@ describe('ticket 73: the canvas is read once per report', () => {
     const shot = capturePicture(engine, doc);
     assert.deepEqual(asked, [{ width: 1280 }], 'one read-back, at least the picture\'s width');
     assert.equal(shot.width, 1280);
-    assert.equal(shot.height, Math.round(745 * 1280 / 1440), 'the location view only, not the strip under the pack');
-    assert.deepEqual(doc.drawn[0].slice(1), [0, 0, 1440, 745, 0, 0, 1280, shot.height]);
+    assert.equal(shot.height, Math.round(832 * 1280 / 1440), '#1680: whole visible canvas, not cropping the Modern pack band');
+    assert.deepEqual(doc.drawn[0].slice(1), [0, 0, 1440, 832, 0, 0, 1280, shot.height]);
     assert.equal(shot.frame, frame, 'the frame goes with it');
     assert.equal(Object.keys(shot).includes('frame'), false, 'not enumerable');
     assert.equal(capturePicture({ camera: { w: 1, h: 1 } }, doc), null, 'no renderer yet');

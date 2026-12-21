@@ -80,7 +80,7 @@ import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, vi
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=79e533e9';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=33f368d9';
 import { projectApi } from './street-jobs-feature.js?v=e8168c92';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=c2c61e1d';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=dff07574';
 import { saveStore, savedThrough } from '../save-store.js?v=3a87cb88';
 import {
   GOOD_NEIGHBOUR_AT,

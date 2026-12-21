@@ -37,7 +37,7 @@ import { FURNITURE_CATALOG, FURNITURE_STORE } from '../public/js/homes-catalog.j
 import { createHomeDecorState, normalizeHomeDecorState, placeFurniture, pickUpFurniture } from '../public/js/home-decor.js?v=47f5a76b';
 import { furnitureStoreProfile, homesFeature, stampFrameOwner, visitorHomeState } from '../public/js/features/homes-feature.js?v=f4e8503d';
 import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=f25b4911';
-import { FEATURES } from '../public/js/features/index.js?v=a9428ef7';
+import { FEATURES } from '../public/js/features/index.js?v=d4a7e1d1';
 import { SNAP_FRAME_ART_H, SNAP_FRAME_ART_W, SNAP_FRAME_SOURCE, artColour, renderSnapFrame } from '../tools/snap-frame/build.mjs';
 import { imageSize } from '../tools/image-size.mjs';
 import { inflateSwf } from '../tools/avatar-compositor/swf.mjs';

@@ -588,6 +588,12 @@ function placeMenuRow(engine) {
   list.append(row);
 }
 
+/** #1679: leftmost world X the camera can pan to (negative in Treehouse yards and Tower Apartment ledges, else 0). */
+export function cameraLeftEdge(engine) {
+  const left = Number.isFinite(engine?.cameraLeft) ? engine.cameraLeft : Number(engine?.worldLeft);
+  return Number.isFinite(left) ? left : 0;
+}
+
 /** One finger's move on the street (CSS px), as the look's drag (dragLook): the street follows the finger. */
 function dragBy(engine, dx, dy) {
   const rect = engine.canvas?.getBoundingClientRect?.();
@@ -596,7 +602,7 @@ function dragBy(engine, dx, dy) {
   const range = cameraRange(engine.learnedSkills);
   const next = dragLook(look, dx, dy, scale, range);
   // As the keys do: the look stops growing once the street's edge holds the view.
-  if (next.x < look.x && cam.x <= 0) next.x = look.x;
+  if (next.x < look.x && cam.x <= cameraLeftEdge(engine)) next.x = look.x;
   if (next.x > look.x && cam.x + cam.w >= engine.worldW) next.x = look.x;
   look = next;
   engine.setCameraLook(look.x, look.y);
@@ -737,7 +743,7 @@ export const cameraModeFeature = {
     const next = stepLook(look, dirs, dtMs, range);
     // Stop accumulating once the street edge holds the view still.
     const cam = engine.camera;
-    if (dirs.x < 0 && cam.x <= 0) next.x = look.x;
+    if (dirs.x < 0 && cam.x <= cameraLeftEdge(engine)) next.x = look.x;
     if (dirs.x > 0 && cam.x + cam.w >= engine.worldW) next.x = look.x;
     look = next;
     engine.setCameraLook(look.x, look.y);

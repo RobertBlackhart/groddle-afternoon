@@ -533,6 +533,8 @@ function createSession(engine, client) {
       notice(held.msg || T.cantFromHere, 2600);
       return false;
     }
+    // #1408 (R73): confirm before leaving a street where your Chickens are incubating eggs.
+    if (!resume && engine.confirmIncubationLeave && !(await engine.confirmIncubationLeave(visitSceneTsid(Number(ownerId) || 0, room, floor)))) return false;
     busy = true;
     let view;
     try {
@@ -1817,6 +1819,8 @@ function createSession(engine, client) {
       notice(held.msg || T.cantFromHere, 2600);
       return false;
     }
+    // #1408 (R73): confirm before leaving a street where your Chickens are incubating eggs.
+    if (engine.confirmIncubationLeave && !(await engine.confirmIncubationLeave(visitSceneTsid(owner, 'apartment', 0)))) return false;
     busy = true;
     let view;
     try {
@@ -1913,6 +1917,8 @@ function createSession(engine, client) {
       notice(held.msg || T.cantFromHere, 2600);
       return false;
     }
+    // #1408 (R73): confirm before leaving a street where your Chickens are incubating eggs.
+    if (engine.confirmIncubationLeave && !(await engine.confirmIncubationLeave(visitSceneTsid(owner, 'treehouse', 0)))) return false;
     busy = true;
     let view;
     try {

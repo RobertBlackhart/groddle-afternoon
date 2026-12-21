@@ -426,13 +426,14 @@ export function viewRows(frameW, frameH, camera) {
 
 /**
  * The game's canvas as a report's picture: { url, width, height, bytes, frame } (a JPEG data
- * URL of the location view; `frame`, not enumerable, is the whole canvas for the picture with
- * the UI), or null when the view cannot be drawn or never fits.
+ * URL of the whole visible canvas, #1680: without slicing off the bottom pack-reserve band that
+ * Modern UI draws world art and feet into; `frame`, not enumerable, is the same canvas for the
+ * picture with the UI), or null when the view cannot be drawn or never fits.
  */
 export function capturePicture(engine, doc = globalThis.document, limits = REPORT_PICTURE) {
   const frame = captureFrame(engine, doc, limits);
   if (!frame) return null;
-  const out = encodePicture(frame, doc, limits, viewRows(frame.width, frame.height, engine?.camera));
+  const out = encodePicture(frame, doc, limits);
   if (out) Object.defineProperty(out, 'frame', { value: frame });
   return out;
 }
@@ -935,7 +936,7 @@ export async function takePictureNow(engine, doc = globalThis.document, limits =
   if (!frame) return null;
   let pic = null;
   try { pic = await capturePictureWithUi(engine, doc, limits, frame); } catch { pic = null; }
-  return pic || encodePicture(frame, doc, limits, viewRows(frame.width, frame.height, engine?.camera));
+  return pic || encodePicture(frame, doc, limits);
 }
 
 export async function capturePictureWithUi(engine, doc = globalThis.document, limits = REPORT_PICTURE, frame = null) {

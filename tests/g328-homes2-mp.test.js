@@ -45,7 +45,7 @@ import { GARDEN_SPEEDUP, SEED_CATALOG as GARDEN_SEEDS, createGarden, tickGarden 
 import { butlerApi } from '../public/js/features/butler-feature.js?v=d3f0b778';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a6280c54';
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=5ebae759';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=ee8778d5';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=5b4a1d3f';
 import { createMinnAccount } from '../public/js/minn-account.js?v=80e530dd';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

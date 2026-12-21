@@ -18,7 +18,7 @@ import { foxesFeature } from './foxes-feature.js?v=e52eda50';
 import { heliKittiesFeature } from './heli-kitties-feature.js?v=6835d620';
 import { homesFeature } from './homes-feature.js?v=f4e8503d';
 import { rookAttackFeature } from './rook-attack-feature.js?v=368d508f';
-import { streetFurnitureFeature } from './street-furniture-feature.js?v=c2c61e1d';
+import { streetFurnitureFeature } from './street-furniture-feature.js?v=dff07574';
 import { doorsFeature } from './doors-feature.js?v=85e12326';
 import { locationEventsFeature } from './location-events-feature.js?v=587dd9af';
 import { puzzlesFeature } from './puzzles-feature.js?v=da95b05c';
@@ -35,7 +35,7 @@ import { animalHusbandryFeature } from './animal-husbandry-feature.js?v=a4f2c834
 import { questInstancesFeature } from './quest-instances-feature.js?v=da67d37a';
 import { partySpacesFeature } from './party-spaces-feature.js?v=2b38808b';
 import { seasonsFeature } from './seasons-feature.js?v=cc035f37';
-import { cameraModeFeature } from './camera-mode-feature.js?v=e0b278c2';
+import { cameraModeFeature } from './camera-mode-feature.js?v=76eec0e9';
 import { newxpFeature } from './newxp-feature.js?v=1266b8e5';
 import { streetMinimapFeature } from './street-minimap-feature.js?v=b9c41730';
 
@@ -133,7 +133,7 @@ import { snoConesFeature } from './sno-cones-feature.js?v=1bba69d9'; FEATURES.pu
 import { bureaucraticHallsFeature } from './bureaucratic-halls-feature.js?v=43cb2067'; FEATURES.push(bureaucraticHallsFeature);
 import { potionsFeature } from './potions-feature.js?v=48da0d31'; FEATURES.push(potionsFeature);
 import { purpleJourneyFeature } from './purple-journey-feature.js?v=636f806d'; FEATURES.push(purpleJourneyFeature);
-import { smallItemsFeature } from './small-items-feature.js?v=9a4c5e0c'; FEATURES.push(smallItemsFeature);
+import { smallItemsFeature } from './small-items-feature.js?v=5aa9d7a0'; FEATURES.push(smallItemsFeature);
 import { crabsFeature } from './crabs-feature.js?v=eb6dc020'; FEATURES.push(crabsFeature);
 // G1245 (#661, ours): the Vine Radio on a home street, its Choose music sheet and its music.
 import { radioFeature } from './vine-radio-feature.js?v=5d92db4a'; FEATURES.push(radioFeature);
@@ -144,7 +144,7 @@ import { gardenGuanoFeature } from './garden-guano-feature.js?v=94700409'; FEATU
 import { worldDropFeature } from './world-drop-feature.js?v=0717f7f4'; FEATURES.push(worldDropFeature);
 import { gardenNoticesFeature } from './garden-notices-feature.js?v=24de7fef'; FEATURES.push(gardenNoticesFeature);
 import { soloFeatsFeature } from './solo-feats-feature.js?v=77c030e3'; FEATURES.push(soloFeatsFeature);
-import { slashCommandsFeature } from './slash-commands-feature.js?v=d0c585fc'; FEATURES.push(slashCommandsFeature);
+import { slashCommandsFeature } from './slash-commands-feature.js?v=5faad0b0'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=bbbd4ac9'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
 import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=22130298'; FEATURES.push(narakaDrinksFeature);
@@ -169,26 +169,26 @@ import { ledgerFeature } from './ledger-feature.js?v=4ccd4177'; FEATURES.push(le
 import { vendorFinderFeature } from './vendor-finder-feature.js?v=9ff639a3'; FEATURES.push(vendorFinderFeature);
 import { buddiesFeature } from './buddies-feature.js?v=1e786f04'; FEATURES.push(buddiesFeature);
 import { profilesFeature } from './profiles-feature.js?v=f5061dda'; FEATURES.push(profilesFeature);
-import { neighboursMpFeature } from './neighbours-mp-feature.js?v=ee8778d5'; FEATURES.push(neighboursMpFeature);
+import { neighboursMpFeature } from './neighbours-mp-feature.js?v=5b4a1d3f'; FEATURES.push(neighboursMpFeature);
 import { questsMpFeature } from './quests-mp-feature.js?v=3dc83c21'; FEATURES.push(questsMpFeature);
 import { peatQuestMpFeature } from './peat-quest-mp-feature.js?v=000aefda'; FEATURES.push(peatQuestMpFeature);
 import { groupsFeature } from './groups-feature.js?v=bc3a6ecf'; FEATURES.push(groupsFeature);
-import { giftsFeature } from './gifts-feature.js?v=45cfb3be'; FEATURES.push(giftsFeature);
-import { auctionsFeature } from './auctions-feature.js?v=32da2c2f'; FEATURES.push(auctionsFeature);
+import { giftsFeature } from './gifts-feature.js?v=316419c9'; FEATURES.push(giftsFeature);
+import { auctionsFeature } from './auctions-feature.js?v=6b7064d6'; FEATURES.push(auctionsFeature);
 import { playerMailFeature } from './player-mail-feature.js?v=6def8206'; FEATURES.push(playerMailFeature);
 import { followMpFeature } from './follow-mp-feature.js?v=3488bfc8'; FEATURES.push(followMpFeature);
 import { summonMpFeature } from './summon-mp-feature.js?v=990a5e1c'; FEATURES.push(summonMpFeature);
-import { greetersFeature } from './greeters-feature.js?v=07d33058'; FEATURES.push(greetersFeature);
+import { greetersFeature } from './greeters-feature.js?v=3fadaa27'; FEATURES.push(greetersFeature);
 import { hogHaulMpFeature } from './hog-haul-mp-feature.js?v=f2df84c8'; FEATURES.push(hogHaulMpFeature);
 import { dropsMpFeature } from './drops-mp-feature.js?v=014d4e95'; FEATURES.push(dropsMpFeature);
 import { gravesMpFeature } from './graves-mp-feature.js?v=86ff23e8'; FEATURES.push(gravesMpFeature);
 import { doorKeysFeature } from './door-keys-feature.js?v=f098b77a'; FEATURES.push(doorKeysFeature);
 import { spiceStacksFeature } from './spice-stacks-feature.js?v=3dd38e8c'; FEATURES.push(spiceStacksFeature);
-import { boardsMpFeature } from './boards-mp-feature.js?v=36e8ab03'; FEATURES.push(boardsMpFeature);
-import { bugReportFeature } from './bug-report-feature.js?v=5fc95483'; FEATURES.push(bugReportFeature);
+import { boardsMpFeature } from './boards-mp-feature.js?v=37e9c04d'; FEATURES.push(boardsMpFeature);
+import { bugReportFeature } from './bug-report-feature.js?v=e06e9405'; FEATURES.push(bugReportFeature);
 import { playerVerbsMpFeature } from './player-verbs-mp-feature.js?v=ca44efe5'; FEATURES.push(playerVerbsMpFeature);
 import { snapsFeature } from './snaps-feature.js?v=e0a6f644'; FEATURES.push(snapsFeature);
-import { homeStreetMpFeature } from './home-street-mp-feature.js?v=140453d3'; FEATURES.push(homeStreetMpFeature);
+import { homeStreetMpFeature } from './home-street-mp-feature.js?v=40850b85'; FEATURES.push(homeStreetMpFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=eda3419c'; FEATURES.push(homePoolMpFeature);
 import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=40a2834b'; FEATURES.push(yardVerbsMpFeature);
 import { homeMachinesFeature } from './home-machines-feature.js?v=7948f780'; FEATURES.push(homeMachinesFeature);
@@ -251,9 +251,9 @@ import { hallGatedFeature } from '../group-hall-lot.js?v=69600f67';
 // Lane hallsocial1203: a group hall's room to decorate together, its cabinet, its members' shop, the open house and Go to my hall (ours).
 import { groupHallSocialFeature } from './group-hall-social-feature.js?v=9fd4baa3'; FEATURES.push(hallGatedFeature(groupHallSocialFeature));
 // Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's Bookcase and charter wall.
-import { hallBooksFeature } from './hall-books-feature.js?v=3929e24c'; FEATURES.push(hallGatedFeature(hallBooksFeature));
+import { hallBooksFeature } from './hall-books-feature.js?v=68fc60e1'; FEATURES.push(hallGatedFeature(hallBooksFeature));
 // Lane library408 (ours, I408): a Group Hall's Library: its Annex (or build stage) on the hall street and its reading room's bays.
-import { hallLibraryFeature } from './hall-library-feature.js?v=b9ee4858'; FEATURES.push(hallGatedFeature(hallLibraryFeature));
+import { hallLibraryFeature } from './hall-library-feature.js?v=095519aa'; FEATURES.push(hallGatedFeature(hallLibraryFeature));
 // Lane hallgoals (ours): a group hall's weekly Giant's Request board and its mystery seed (off unless the goals are on too).
 import { hallGoalsFeature } from './hall-goals-feature.js?v=c40ac694'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
 // Austin 2026-12-19 (Explainer dec-19-quests-for-finished-features call 2): the Magic Rock's Group Hall tour.
