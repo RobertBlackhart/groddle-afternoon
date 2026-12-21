@@ -81,7 +81,7 @@
  *    the item), a whole number below `max` (the longer list); the game reads the words from its list.
  * Anything else, or an empty result, is no words (null): the copy arrives with none, as before.
  */
-import { SYMBOLS, filterText } from './word-filter.js?v=9a7a7ebb';
+import { SYMBOLS, filterText } from './word-filter.js?v=bbb92ee0';
 import { decodeEntities } from './html-text.js?v=6bbf4d1f';
 import { OBJECT_NAME_ALLOWED, OBJECT_NAME_NEEDS } from './object-names.js?v=7bf96d88';
 

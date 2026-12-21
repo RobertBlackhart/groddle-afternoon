@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { packStamp } from '../public/js/inventory.js?v=2f6c65d7';
-import { bindToolInventory, createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining, useToolCondition } from '../public/js/tools.js?v=a5835ceb';
+import { bindToolInventory, createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining, useToolCondition } from '../public/js/tools.js?v=4d3578e7';
 import { createPackRow } from '../public/js/ui/pack-row.js?v=3503e6b5';
 import { FakeEl, page } from './social-fake-dom.js';
 

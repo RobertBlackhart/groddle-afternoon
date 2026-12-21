@@ -10,8 +10,8 @@
 import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TOWER_BOX_UID_BASE, boxPlaceOf, boxSiteUid } from '../public/js/home-storage.js?v=adb1253e';
-import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=59ad5e0a';
+import { TOWER_BOX_UID_BASE, boxPlaceOf, boxSiteUid } from '../public/js/home-storage.js?v=efc4a2e6';
+import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=01df3226';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

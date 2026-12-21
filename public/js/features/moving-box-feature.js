@@ -26,10 +26,10 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { INTERIOR } from '../home-decor.js?v=91bd1535';
+import { INTERIOR } from '../home-decor.js?v=d26cde5f';
 import { textureFromUrl } from '../textures.js?v=25650351';
 import { standOnFeet } from '../sprite-feet.js?v=0355dfdf';
-import { homesFeature } from './homes-feature.js?v=91277dfb';
+import { homesFeature } from './homes-feature.js?v=11555407';
 import {
   MOVING_BOX,
   MOVING_BOX_CLASS,
@@ -38,7 +38,7 @@ import {
   normalizeMovingBox,
   packMovingBox,
   unpackSpots,
-} from '../old-house-storage.js?v=f5aeac10';
+} from '../old-house-storage.js?v=c3f62078';
 
 export const MOVING_BOX_ID = 'moving-box';
 const BOX_CLASS = 'moving_box';

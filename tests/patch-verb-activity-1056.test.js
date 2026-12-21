@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
-import { createPlot, performPlotVerb, plotVerbGains } from '../public/js/patches.js?v=962d7e2c';
-import { createToolConditionState } from '../public/js/tools.js?v=a5835ceb';
-import { logPlotVerb, plotVerbLogEntry } from '../public/js/features/patches-feature.js?v=948782d4';
+import { createPlot, performPlotVerb, plotVerbGains } from '../public/js/patches.js?v=a4bed7f9';
+import { createToolConditionState } from '../public/js/tools.js?v=4d3578e7';
+import { logPlotVerb, plotVerbLogEntry } from '../public/js/features/patches-feature.js?v=a22a5055';
 import { gainLineText } from '../public/js/notify.js?v=504a2fc6';
 
 const ctx = (inv) => ({

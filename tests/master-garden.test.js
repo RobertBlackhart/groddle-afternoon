@@ -5,7 +5,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGarden, GARDEN_SPEEDUP, SEED_CATALOG } from '../public/js/garden.js?v=40904e3f';
+import { createGarden, GARDEN_SPEEDUP, SEED_CATALOG } from '../public/js/garden.js?v=5c31dc98';
 import {
   GARDEN_POTIONS,
   POTION_USES,
@@ -17,7 +17,7 @@ import {
   pickedMessage,
   potionTendGarden,
   usePotion,
-} from '../public/js/master-garden.js?v=981d7ff4';
+} from '../public/js/master-garden.js?v=b74cbe1f';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 
 const MG = ['croppery_1', 'mastergardener_1'];

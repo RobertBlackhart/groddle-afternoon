@@ -18,15 +18,15 @@ import {
   buildStreetEntities,
   markStreetEntity,
   streetEntityRows,
-} from '../public/js/street-render.js?v=04bac8fe';
-import { ALL_MACHINE_ROOM_TSIDS, MACHINE_ROOM_TSIDS, machineRoomLayout } from '../public/js/machine-rooms.js?v=6e0154e9';
+} from '../public/js/street-render.js?v=b3555492';
+import { ALL_MACHINE_ROOM_TSIDS, MACHINE_ROOM_TSIDS, machineRoomLayout } from '../public/js/machine-rooms.js?v=c8dedfc9';
 import { HALL_ROOM_TSIDS, hallRoomJob } from '../public/js/group-hall-room.js?v=bd836a40';
-import { HOPPER_ART } from '../public/js/hall-extras.js?v=bfdfd946';
+import { HOPPER_ART } from '../public/js/hall-extras.js?v=bf550dfb';
 import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
 import { itemZ } from '../public/js/item-bands.js?v=ef8603a4';
 import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
-import { snapshotEntities, streetEntities } from '../public/js/features/street-minimap-feature.js?v=b9c41730';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=153bf59d';
+import { snapshotEntities, streetEntities } from '../public/js/features/street-minimap-feature.js?v=2b7c7594';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=d01063b0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

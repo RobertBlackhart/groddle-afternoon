@@ -156,11 +156,11 @@ describe('source wording', { skip: !existsSync(ROCK_JS) }, () => {
  * shiftCKeyHandler 816-828; HouseManager.as startCultivation 102-118).
  */
 describe('the home street rock (G231)', async () => {
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=91277dfb');
-  const { towerApi } = await import('../public/js/features/home-tower-feature.js?v=5651edef');
-  const { shiftButlerRuntime } = await import('../public/js/features/butler-feature.js?v=2a2efe76');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=11555407');
+  const { towerApi } = await import('../public/js/features/home-tower-feature.js?v=fe0c3d80');
+  const { shiftButlerRuntime } = await import('../public/js/features/butler-feature.js?v=cfe1bad7');
   const { homeEditing } = await import('../public/js/features/camera-mode-feature.js?v=76eec0e9');
-  const { newxpFeature, __newxpTest } = await import('../public/js/features/newxp-feature.js?v=eaa919a3');
+  const { newxpFeature, __newxpTest } = await import('../public/js/features/newxp-feature.js?v=ecbdca0e');
   const street = { classId: 'magic_rock', state: { room: 'street' } };
   const yard = { classId: 'magic_rock', state: { room: 'yard' } };
   const towerQuest = { active: { build_a_tower: { started: 1 } }, completed: [], offers: {} };
@@ -286,7 +286,7 @@ describe('the home street rock (G231)', async () => {
  * (NCMsgHandler.as 3093-3096). Solo: no visitors, so only the stipend.
  */
 describe('the rock’s daily iMG and the house sign (G232)', async () => {
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=91277dfb');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=11555407');
   const street = { classId: 'magic_rock', state: { room: 'street' } };
   const yard = { classId: 'magic_rock', state: { room: 'yard' } };
   const quiet = { active: {}, completed: [], offers: {} };

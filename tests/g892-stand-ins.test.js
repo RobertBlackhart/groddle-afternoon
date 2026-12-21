@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { TRAINING2_TABLE_ART, TRAINING2_TABLE_SCALE, training2Layout, training2TableTop } from '../public/js/newxp.js?v=c2020e96';
 import { PARADISE_COURSES, PARADISE_EXIT_ART, STARLIT_NIGHT_CLOUDS, STARLIT_NIGHT_CLOUD_SPRITE, PARADISE_STAR_SIDE, paradisePickupTouches, paradiseSourcePoints, paradiseStarArt } from '../public/js/paradise-flight.js?v=6b144529';
 import { POTION_ART } from '../public/js/potion-art.js?v=9d731b38';
-import { ROOK_WOODS_BIRDS } from '../public/js/rook-woods.js?v=6ca636e2';
+import { ROOK_WOODS_BIRDS } from '../public/js/rook-woods.js?v=296a3474';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

@@ -26,11 +26,11 @@ import {
   isVerbRaceStreet,
   targetSide,
   underTheInfluence,
-} from '../public/js/player-verbs-mp.js?v=44bd6c24';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=025e6bb5';
+} from '../public/js/player-verbs-mp.js?v=679277c4';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=1091cadc';
 import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=15fed593';
 import { createQuestState } from '../public/js/quests.js?v=9fd7d68f';
-import { pendingQuestOffers, acceptOffer } from '../public/js/quest-offers.js?v=6a388931';
+import { pendingQuestOffers, acceptOffer } from '../public/js/quest-offers.js?v=976cf57e';
 import { MULTIPLAYER_QUESTS, MULTIPLAYER_QUESTS_LEFT_OUT, MP_FACTS, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=e697cec3';
 import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=ac2a9167';
 import { economyCredits } from '../tools/build-economy.mjs';

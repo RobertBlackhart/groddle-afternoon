@@ -44,7 +44,7 @@ import { itemName } from '../item-names.js?v=76538c9e';
 import { addItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=2f6c65d7';
 import { DROP_ITEMS, rollDropTable } from '../drop-tables.js?v=174f3013';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
-import { canUseTool, useToolCondition, TOOL_CONDITION_CATALOG } from '../tools.js?v=a5835ceb';
+import { canUseTool, useToolCondition, TOOL_CONDITION_CATALOG } from '../tools.js?v=4d3578e7';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=9b15e8ed';
 import {
   ALL_ARTIFACT_CLASSES,

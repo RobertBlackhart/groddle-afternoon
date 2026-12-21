@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { REMAKE_PACE, pace, paceFor, pacedSystemOf } from '../public/js/pace.js?v=c07dfbd8';
-import { MINING_COSTS, miningProfile, refiningProfile } from '../public/js/mining.js?v=66e20bd9';
+import { MINING_COSTS, miningProfile, refiningProfile } from '../public/js/mining.js?v=e6629669';
 import { SKILL_PACKAGES, skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
-import { actionDurationFor } from '../public/js/action-timing.js?v=69d79aef';
+import { actionDurationFor } from '../public/js/action-timing.js?v=df80694f';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const RANKS = ['mining_1', 'mining_2', 'mining_3', 'mining_4'];

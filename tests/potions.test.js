@@ -45,10 +45,10 @@ import {
   trantsformMessage,
   trantsformOutcome,
   usePotion,
-} from '../public/js/potions.js?v=4f4c996d';
-import { potionsFeature, usePotionNow, munchRug, shakeFavor } from '../public/js/features/potions-feature.js?v=581af27f';
+} from '../public/js/potions.js?v=67a0c80a';
+import { potionsFeature, usePotionNow, munchRug, shakeFavor } from '../public/js/features/potions-feature.js?v=5115ee98';
 import { BUFF_ICONS } from '../public/js/buff-triggers.js?v=161df41b';
-import { createPlot, growTree, tickPlot, trantsformPlotTree, normalizePlot } from '../public/js/patches.js?v=962d7e2c';
+import { createPlot, growTree, tickPlot, trantsformPlotTree, normalizePlot } from '../public/js/patches.js?v=a4bed7f9';
 import { POTION_ART } from '../public/js/potion-art.js?v=9d731b38';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=15fed593';
 import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=ac2a9167';

@@ -31,12 +31,12 @@ import {
   normalizePlayerMailSlice,
   playerMailCost,
   sentRow,
-} from '../public/js/player-mail.js?v=02ef2c20';
-import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=6def8206';
-import { createMailboxState, deliverMail, listMailboxMessages, mailCost, normalizeMailboxState, recordSentMail } from '../public/js/mailbox.js?v=8b7984f5';
-import { handOver, isExpressPending, sendDueToMailbox } from '../public/js/mail-courier.js?v=1bf73bb0';
+} from '../public/js/player-mail.js?v=dcd3d3a8';
+import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=48ad2378';
+import { createMailboxState, deliverMail, listMailboxMessages, mailCost, normalizeMailboxState, recordSentMail } from '../public/js/mailbox.js?v=1c26fa54';
+import { handOver, isExpressPending, sendDueToMailbox } from '../public/js/mail-courier.js?v=6a29959d';
 import { mailText } from '../public/js/ui/topbar.js?v=f8219479';
-import { mergePlayerMail } from '../public/js/phone/companion-data.js?v=4c07759f';
+import { mergePlayerMail } from '../public/js/phone/companion-data.js?v=5c0bf8ef';
 import { mailJson } from '../tools/build-mail.mjs';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=0f856000';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';

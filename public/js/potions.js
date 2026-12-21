@@ -35,7 +35,7 @@
  * - furniture_rug.js verbs.munch: FOX_EAT and feeling_called_love.
  */
 
-import { filterText } from './word-filter.js?v=9a7a7ebb';
+import { filterText } from './word-filter.js?v=bbb92ee0';
 
 /** potion_base: apiSetTimerX('onQuaffComplete' | 'onPourComplete', 2500). */
 export const POTION_ACTION_MS = 2500;

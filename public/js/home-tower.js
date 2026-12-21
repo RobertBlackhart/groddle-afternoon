@@ -48,7 +48,7 @@ import { TOWER_ROOM_SPOTS } from './tower-rooms.js?v=4f1f6af7';
 import { TOWER_PART_CHOICES, TOWER_VARIANT_ART } from './home-tower-art.js?v=2e0b10e4';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
 import { noWorkingToolMsg } from './street-jobs.js?v=a66399f8';
-import { filterText } from './word-filter.js?v=9a7a7ebb';
+import { filterText } from './word-filter.js?v=bbb92ee0';
 import { cleanObjectName } from './object-names.js?v=7bf96d88';
 
 export { TOWER_PART_CHOICES, TOWER_VARIANT_ART };

@@ -10,7 +10,7 @@
  * TradeChannelDialog.as).
  */
 
-import { hasBadWord, NAME_REFUSED } from './word-filter.js?v=9a7a7ebb';
+import { hasBadWord, NAME_REFUSED } from './word-filter.js?v=bbb92ee0';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=5c0cf06e';
 import { OWNED_TEXT, hallStreetName } from './group-hall-lot.js?v=69600f67';

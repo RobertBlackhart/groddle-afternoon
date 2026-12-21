@@ -15,8 +15,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { before, describe, it } from 'node:test';
 
-import { VERB_TEXT } from '../public/js/player-verbs-mp.js?v=44bd6c24';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=025e6bb5';
+import { VERB_TEXT } from '../public/js/player-verbs-mp.js?v=679277c4';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=1091cadc';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=15fed593';
 import { createQuestState } from '../public/js/quests.js?v=9fd7d68f';
 

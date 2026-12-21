@@ -21,8 +21,8 @@ import { join } from 'node:path';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { Display } from './fake-scene.js';
-import { KITTY_PET, kittyLabel, sanitizeKittyName } from '../public/js/heli-kitties.js?v=79346f69';
-import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=7b3854f4';
+import { KITTY_PET, kittyLabel, sanitizeKittyName } from '../public/js/heli-kitties.js?v=741e5bfd';
+import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=fd0f7a47';
 import {
   PET_CAT_NAME_WORD,
   PET_CAT_SKINS,
@@ -36,7 +36,7 @@ import {
   petCatSpotX,
   petCatVerbs,
   sanitizePetCatSkin,
-} from '../public/js/pet-cat.js?v=25389ff6';
+} from '../public/js/pet-cat.js?v=c675e241';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=6356524a';
 import { TIGGER_KITTY_SHEETS, petCatFeature as ownerCopy } from '../public/js/features/pet-cat-feature.js?fresh=owner';
 import { petCatFeature as visitorCopy } from '../public/js/features/pet-cat-feature.js?fresh=visitor';

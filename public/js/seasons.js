@@ -35,7 +35,7 @@
  */
 
 import { SEASON_DATA } from './seasons-data.js?v=b5174bc9';
-import { filterText } from './word-filter.js?v=9a7a7ebb';
+import { filterText } from './word-filter.js?v=bbb92ee0';
 import { FANCY_FEATHER, FEATHER_ROTS_TO, POT_LUCK_STOCK } from './pot-luck.js?v=e704c060';
 import { KEEPSAKE as NEW_UR_KEEPSAKE, NEW_UR_RECIPES, NEW_UR_STOCK } from './new-ur-party.js?v=05952cd9';
 

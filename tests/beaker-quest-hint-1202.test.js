@@ -12,7 +12,7 @@ import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { recipeKnown } from '../public/js/making.js?v=34354cad';
+import { recipeKnown } from '../public/js/making.js?v=c8c098ff';
 
 const root = join(import.meta.dirname, '..');
 const content = (f) => JSON.parse(readFileSync(join(root, 'public/assets/content', f), 'utf8'));

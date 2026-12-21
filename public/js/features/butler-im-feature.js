@@ -29,10 +29,10 @@
  * window.groddleButlerIm in multiplayer.
  */
 
-import { butlerApi } from './butler-feature.js?v=2a2efe76';
-import { BUTLER_STRINGS } from '../butler.js?v=47f6d6f0';
+import { butlerApi } from './butler-feature.js?v=cfe1bad7';
+import { BUTLER_STRINGS } from '../butler.js?v=ef7ea322';
 import { BUTLER_IM_TEXT, BUTLER_IM_VERBS, HELP_AGAIN_MS, imDelayMs, imLine, normalizeImPrefs, parseButlerIm } from '../butler-im.js?v=44783638';
-import { filterText } from '../word-filter.js?v=9a7a7ebb';
+import { filterText } from '../word-filter.js?v=bbb92ee0';
 
 export const BUTLER_IM_FEATURE_ID = 'butler-im';
 /** The Butler's chat in the Social drawer. */

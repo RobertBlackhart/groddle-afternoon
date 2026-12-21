@@ -13,8 +13,8 @@ import { join } from 'node:path';
 import { STATIONS, STATION_BOUNDS, STATION_FLOOR, STATION_STAIRS_LINE, SUBWAY_ART, stationArrival, stationFloorY, stationScreen } from '../public/js/subway.js?v=132d381e';
 import { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=b61c9a54';
 import { barriersScreen, platformsScreen, stuckWay } from '../public/js/street-model.js?v=ddb8ecaf';
-import { defaultArrival } from '../public/js/street-arrival.js?v=dcee7a39';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=427bcff5';
+import { defaultArrival } from '../public/js/street-arrival.js?v=a08d2c3a';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=e43d174c';
 
 const PUB = join(import.meta.dirname, '..', 'public');
 const readJson = (rel) => JSON.parse(readFileSync(join(PUB, rel), 'utf8'));

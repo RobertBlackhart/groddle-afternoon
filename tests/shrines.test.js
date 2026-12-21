@@ -20,7 +20,7 @@ import {
   shrineFillQty,
 } from '../public/js/shrines.js?v=fc7dd957';
 import { GIANT_NAMES, giantDisplayName } from '../public/js/giant-names.js?v=0e295891';
-import { setMakingItemMeta } from '../public/js/making.js?v=34354cad';
+import { setMakingItemMeta } from '../public/js/making.js?v=c8c098ff';
 
 const publicRoot = join(import.meta.dirname, '..', 'public');
 
@@ -236,7 +236,7 @@ describe('Giant names players read (report #102)', () => {
     const { capitalizeGiant } = await import('../public/js/secret-spots.js?v=59a37384');
     const { dieOutcome } = await import('../public/js/item-verbs-more.js?v=4c29489a');
     const { graveRecognitionText } = await import('../public/js/hell.js?v=b28994e0');
-    const { emblemVerbCheck } = await import('../public/js/giant-icons.js?v=7b84c655');
+    const { emblemVerbCheck } = await import('../public/js/giant-icons.js?v=3083bdbd');
     assert.equal(capitalizeGiant('ti'), 'Tii');
     assert.equal(dieOutcome({ mood: 100, energy: 100 }, 'ti').line, 'rolled "Tii"');
     assert.match(graveRecognitionText('mourn', 'Someone', 'ti', 5), /favor with Tii, who is pleased/);

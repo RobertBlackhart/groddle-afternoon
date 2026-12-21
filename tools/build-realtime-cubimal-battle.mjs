@@ -17,8 +17,8 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
-import { cubimalRaceServerData, ensureCubimalItems } from '../public/js/cubimals.js?v=fb189b0d';
-import { cubimalBattleServerData } from '../public/js/cubimal-battle.js?v=e40ecd20';
+import { cubimalRaceServerData, ensureCubimalItems } from '../public/js/cubimals.js?v=c10d051f';
+import { cubimalBattleServerData } from '../public/js/cubimal-battle.js?v=2c0b9d50';
 
 const outPath = serverPath('data', 'cubimal_battle.json');
 

@@ -36,13 +36,13 @@
  */
 
 import { createMinnAccount } from '../minn-account.js?v=80e530dd';
-import { mountAccountForms, mountAccountSettings, mountPresenceSetting } from '../account-forms.js?v=683e1475';
+import { mountAccountForms, mountAccountSettings, mountPresenceSetting } from '../account-forms.js?v=0675e6bd';
 import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, savedAtOf, soloSaveSnapshot, thawSoloSaves } from '../save-store.js?v=3a87cb88';
 import { formatGameDayLabel } from '../game-day.js?v=dde59fc6';
 import { multiplayerEntryUrl } from '../game-mode.js?v=1ecf2899';
-import { markContinued, quietSession } from '../online-boot.js?v=ff35f525';
-import { installCharacterSwitcher } from '../character-switcher.js?v=b9dbe517';
-import { mountChangeName } from '../change-name.js?v=4685ccda';
+import { markContinued, quietSession } from '../online-boot.js?v=fe89b712';
+import { installCharacterSwitcher } from '../character-switcher.js?v=08d3d32c';
+import { mountChangeName } from '../change-name.js?v=49d62558';
 
 /** Which slot a new backup goes to: the first empty one, else the oldest (which then needs a yes). */
 export function slotForNewBackup(backups, slots) {

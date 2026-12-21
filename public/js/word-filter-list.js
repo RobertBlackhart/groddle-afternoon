@@ -47,6 +47,7 @@ export const WORD_FILTER = Object.freeze({
   inside: Object.freeze(['cunt', 'fuck']),
   exceptions: Object.freeze([
     // the classic ones (whole-word matching passes them; kept so it always will)
+    'assess', 'assessed', 'assesses', 'assessing', 'assessment', 'assessments', 'assessor', 'assessors',
     'assassin', 'bass', 'class', 'cockpit', 'cocktail', 'grass', 'hancock', 'hello', 'pass', 'scunthorpe', 'shell',
     'shiitake', 'shitake',
     // the game's own words: a street (Eglesgown Wanks, Groddle Meadow) and the Batterfly's "pissy mood"

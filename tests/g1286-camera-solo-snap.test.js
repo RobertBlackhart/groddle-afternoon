@@ -28,11 +28,11 @@ import { fileURLToPath } from 'node:url';
 import { cameraKey } from '../public/js/features/camera-mode-feature.js?v=76eec0e9';
 import { cameraModeFeature } from '../public/js/features/camera-mode-feature.js?fresh=g1286';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=g1286';
-import { SNAP_COPY, snapFileName } from '../public/js/snaps.js?v=a3731bb5';
+import { SNAP_COPY, snapFileName } from '../public/js/snaps.js?v=b581ad49';
 import { remakeStatus, isOfferedInRemake } from '../public/js/imagination-remake.js?v=99997003';
-import { HOUSE_FILE_SNAP_NOTE, grantPracticeSnapshottery, showHouseFileReport } from '../public/js/house-file-loader.js?v=0613c64d';
+import { HOUSE_FILE_SNAP_NOTE, grantPracticeSnapshottery, showHouseFileReport } from '../public/js/house-file-loader.js?v=2b9e69a5';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=6b81d39a';
-import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=91bd1535';
+import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=d26cde5f';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (f) => readFileSync(join(here, '..', f), 'utf8');

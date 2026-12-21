@@ -28,10 +28,10 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=76538c9e';
-import { formatStack } from './gifts.js?v=d3d87fe5';
-import { cleanCopyTag } from './tools.js?v=a5835ceb';
-import { noteArrivedWords } from './copy-tags.js?v=65211884';
-import { groundNoteReportable } from './ground-notes.js?v=cfed8a12';
+import { formatStack } from './gifts.js?v=1563ee24';
+import { cleanCopyTag } from './tools.js?v=4d3578e7';
+import { noteArrivedWords } from './copy-tags.js?v=0824b483';
+import { groundNoteReportable } from './ground-notes.js?v=d214cfc0';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { AUCTION_REFUSED } from './auction-refused-data.js?v=e1fa3ee9';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';

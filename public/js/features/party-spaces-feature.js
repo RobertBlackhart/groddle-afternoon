@@ -52,11 +52,11 @@
  * Solo is untouched.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=7e838158';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=a8c14f3f';
 import { itemName } from '../item-names.js?v=76538c9e';
 import { priceText } from '../price.js?v=35cd2331';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=2f6c65d7';
-import { teleportEnergyCost } from '../teleportation.js?v=3d5b8aa9';
+import { teleportEnergyCost } from '../teleportation.js?v=dcd92e9e';
 import {
   PARTY_GUESTS,
   PARTY_PACKS,
@@ -89,7 +89,7 @@ import {
   teleporterPhase,
 } from '../party-spaces.js?v=53d849e2';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=25650351';
-import { readVisitScene } from '../neighbours-mp.js?v=81991ebe';
+import { readVisitScene } from '../neighbours-mp.js?v=d2a56107';
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { isNeighbourSceneTsid } from '../neighbours.js?v=13f35acd';
 import { energyMax as tankEnergyMax, loseEnergy } from '../metabolics.js?v=48f784bf';

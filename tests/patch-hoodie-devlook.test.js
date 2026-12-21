@@ -25,7 +25,7 @@ import { PATCH_HOODIE, ownPatchHoodie, patchHoodieLook, remotePatchHoodie, teamP
 import { expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=a827d612';
 import { articleBase } from '../public/js/avatar-compositor.js?v=6a2db531';
 import { APPEARANCE_PRESETS, normalizeAppearance } from '../public/js/character-builder.js?v=3e2f7b15';
-import { bootDataFrom } from '../public/js/online-boot.js?v=ff35f525';
+import { bootDataFrom } from '../public/js/online-boot.js?v=fe89b712';
 import { PRINT, buildArticle, pngSize } from '../tools/patch-hoodie/build.mjs';
 
 const root = join(import.meta.dirname, '..');

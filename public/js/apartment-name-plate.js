@@ -15,7 +15,7 @@
  * stage px (door_asset_apartment_pol, 140.2 x 195; its For Sale plaque spans x 38-106, y 100-140, the
  * number plate y 59-99, the handle from x 107).
  */
-import { mailboxLine, normalizeLotLook, LOT_MAILBOX } from './quarter-lot-look.js?v=1336c92c';
+import { mailboxLine, normalizeLotLook, LOT_MAILBOX } from './quarter-lot-look.js?v=1563b278';
 import { STAFF_PLAQUE, ownerIsStaff } from './staff-plaque.js?v=4cfe5bbd';
 
 /** The plaque in the door deco's stage px: its middle, its widest, its height; the words' size. */

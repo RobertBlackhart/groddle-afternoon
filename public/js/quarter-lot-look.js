@@ -20,7 +20,7 @@
  * (realtime-client OVERLAY_EMOTES: the server relays any emote word), and every other player there
  * reads the block again. Solo the choice is the quarter feature's save slice.
  */
-import { NAME_REFUSED, hasBadWord } from './word-filter.js?v=9a7a7ebb';
+import { NAME_REFUSED, hasBadWord } from './word-filter.js?v=bbb92ee0';
 import {
   OBJECT_NAME_FULL,
   OBJECT_NAME_NEEDS,

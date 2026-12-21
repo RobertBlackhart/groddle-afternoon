@@ -13,11 +13,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { POWDER_SHAKE, powderShakerSheet } from '../public/js/powder-shakers.js?v=eb433855';
-import { POWDERS } from '../public/js/powders.js?v=277de89b';
+import { POWDERS } from '../public/js/powders.js?v=bfd594be';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
 import { packedCell, packedDurationMs, packedFrameAt } from '../public/js/packed-sheets.js?v=49772777';
 import { itemOverlayPlacement } from '../public/js/item-overlay.js?v=fd6a0b32';
-import { PLAYER_VERBS } from '../public/js/player-verbs-mp.js?v=44bd6c24';
+import { PLAYER_VERBS } from '../public/js/player-verbs-mp.js?v=679277c4';
 import { imageSize } from '../tools/image-size.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

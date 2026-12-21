@@ -16,12 +16,12 @@
  */
 
 import { addItem, countItem, ensureItem } from './inventory.js?v=2f6c65d7';
-import { canUseTool, useToolCondition } from './tools.js?v=a5835ceb';
+import { canUseTool, useToolCondition } from './tools.js?v=4d3578e7';
 import { foxBrushingCard, scaledToolWear } from './imagination-effects.js?v=97efb054';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
 import { isStandable } from './street-model.js?v=ddb8ecaf';
-import { frontArtShare } from './street-ecology.js?v=eff71602';
+import { frontArtShare } from './street-ecology.js?v=f36563e2';
 import { followFloorY, landingY, nearestSurfaceY } from './walk-surface.js?v=bbb3b64d';
 
 export const FOX_ID = 'npc_fox';

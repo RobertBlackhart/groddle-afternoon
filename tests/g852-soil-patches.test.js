@@ -10,9 +10,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=85f922cb';
 import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
-import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, footOverAir, planStreetPlacements, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=eff71602';
-import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=948782d4';
-import { soilSpawnClasses } from '../public/js/patches.js?v=962d7e2c';
+import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, footOverAir, planStreetPlacements, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f36563e2';
+import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=a22a5055';
+import { soilSpawnClasses } from '../public/js/patches.js?v=a4bed7f9';
 import { streetPatchLayout } from '../tools/build-realtime-patches.mjs';
 import { setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 

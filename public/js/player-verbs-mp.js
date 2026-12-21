@@ -33,6 +33,11 @@ export const INFLUENCE_BUFFS = Object.freeze(['buff_buzzed', 'buff_smashed', 'pu
 export const BEAR = 'emotional_bear';
 export const PLANK = 'plank';
 export const WATERING_CAN = 'watering_can';
+/** Glitch irrigator_9000.js:18,274 inherits watering_can's verbs.soak (R5). */
+export const WATERING_CANS = Object.freeze([WATERING_CAN, 'irrigator_9000']);
+export function isSoakCan(classTsid) {
+  return WATERING_CANS.includes(String(classTsid || ''));
+}
 export const CHARADES_POTION = 'potion_charades';
 export const RANDOM_KINDNESS = 'random_kindness';
 export const CHARADES_BUFF = 'charades';

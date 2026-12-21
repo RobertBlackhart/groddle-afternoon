@@ -42,7 +42,7 @@
  * 'reset' | 'verify' }) runs once the session and its nonce are in place.
  */
 
-import { hasBadWord, NAME_REFUSED } from './word-filter.js?v=9a7a7ebb';
+import { hasBadWord, NAME_REFUSED } from './word-filter.js?v=bbb92ee0';
 
 /** Google Identity Services, loaded only when the site has a Google client id. */
 export const GOOGLE_SCRIPT = 'https://accounts.google.com/gsi/client';

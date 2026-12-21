@@ -27,10 +27,10 @@
 import { countItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { createMinnAccount } from '../minn-account.js?v=80e530dd';
 import { saveStore, savedThrough } from '../save-store.js?v=3a87cb88';
-import { BOARD_MP_TEXT, BOARD_NOTE_ID, boardFrom, carriedFromBoard, normalizeBoardNote, normalizeMineBoard, pinPayload, sameWords } from '../boards-mp.js?v=d30ebd90';
+import { BOARD_MP_TEXT, BOARD_NOTE_ID, boardFrom, carriedFromBoard, normalizeBoardNote, normalizeMineBoard, pinPayload, sameWords } from '../boards-mp.js?v=ed125611';
 // The same key as features/index.js: one module instance holds the carried notes and draws the boards.
-import { carriedNoteList, giveCarriedNote, refreshSharedBoards, takeCarriedNote } from './street-furniture-feature.js?v=581828bb';
-import { noteContent } from '../street-furniture.js?v=4f508ca6';
+import { carriedNoteList, giveCarriedNote, refreshSharedBoards, takeCarriedNote } from './street-furniture-feature.js?v=c3a82626';
+import { noteContent } from '../street-furniture.js?v=c7ffdb87';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 
 export const BOARDS_MP_FEATURE_ID = 'boards-mp';

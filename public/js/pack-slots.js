@@ -111,7 +111,7 @@ import {
   STACKMAX,
   TOOL_CLASSES,
 } from './pack-slots-data.js?v=8a1ba1d3';
-import { bagLabel, canRenameBag, cleanBagName, renamedTo } from './bag-names.js?v=fb70e3f8';
+import { bagLabel, canRenameBag, cleanBagName, renamedTo } from './bag-names.js?v=06defa9c';
 
 /** PC.as:48 pack_slots; items/bag.js:1. */
 export const PACK_CAPACITY = 16;

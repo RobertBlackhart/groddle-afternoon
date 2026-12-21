@@ -67,7 +67,7 @@ import { itemCount } from './item-names.js?v=76538c9e';
 import { pluralize } from './words.js?v=274023af';
 import { getGameDayKey } from './game-day.js?v=dde59fc6';
 import { normalizeButlerHi } from './hi-signs.js?v=dcc2fcc1';
-import { filterText } from './word-filter.js?v=9a7a7ebb';
+import { filterText } from './word-filter.js?v=bbb92ee0';
 import { buddyBirthdayHint, urBirthdayAge } from './ur-birthday.js?v=73c103e1';
 
 /** classProps and onCreate numbers. */

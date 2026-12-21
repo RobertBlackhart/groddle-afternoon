@@ -30,7 +30,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inv
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=921a2bfe';
 import { nearestSurfaceY } from '../walk-surface.js?v=bbb3b64d';
 import { openNoteView, openNotePicker } from '../note-view.js?v=8664c2e1';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=581828bb';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=c3a82626';
 import {
   BALL,
   BALL_HIT,
@@ -60,7 +60,7 @@ import {
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { standOnFeet } from '../sprite-feet.js?v=0355dfdf';
 import { worldToScreen } from '../street-model.js?v=ddb8ecaf';
-import { clockOffset } from '../street-creatures.js?v=f9f54f10';
+import { clockOffset } from '../street-creatures.js?v=8be56f82';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 
 export const SMALL_ITEMS_FEATURE_ID = 'small-items';

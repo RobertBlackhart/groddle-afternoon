@@ -30,7 +30,7 @@ import {
   MONTH_NAMES,
   dametimeParts,
 } from './game-day.js?v=dde59fc6';
-import { zoneMoment, zoneOf } from './calendar.js?v=286f3e64';
+import { zoneMoment, zoneOf } from './calendar.js?v=4eb6730b';
 
 export const UR_CALENDAR_TEXT = Object.freeze({
   tabReal: 'Real calendar',

@@ -113,7 +113,7 @@ function fakePixi() {
 }
 
 before(async () => {
-  ({ DECO_TWINS } = await import('../public/js/street-render.js?v=04bac8fe'));
+  ({ DECO_TWINS } = await import('../public/js/street-render.js?v=b3555492'));
 });
 
 describe('ladder tiling rule (SurfaceView.tile, vertical)', () => {
@@ -233,7 +233,7 @@ describe('buildStreetView draws the tiles', () => {
         setTimeout(() => this.onload?.(), 0);
       }
     };
-    const { buildStreetView } = await import('../public/js/street-render.js?v=04bac8fe');
+    const { buildStreetView } = await import('../public/js/street-render.js?v=b3555492');
     const { worldToScreen } = await import('../public/js/street-model.js?v=ddb8ecaf');
     const s = { ...street('GM4109NI2R640'), gradient: null, signposts: [] };
     const root = buildStreetView(s, globalThis.PIXI, { available: new Set(['ladder_tile_center_01_spine']) });

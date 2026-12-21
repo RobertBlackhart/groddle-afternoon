@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { shrineStreetsFor } from '../public/js/street-ecology.js?v=eff71602';
+import { shrineStreetsFor } from '../public/js/street-ecology.js?v=f36563e2';
 import { GIANTS } from '../public/js/shrines.js?v=fc7dd957';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');

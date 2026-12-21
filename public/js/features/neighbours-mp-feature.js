@@ -117,15 +117,15 @@ import { waitForSceneTextures } from '../start-backdrop.js?v=e69844d6';
 import { isFailed, isLoaded, whenLoaded } from '../textures.js?v=25650351';
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=2f6c65d7';
-import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=465b9a41';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=0f716d6a';
-import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=40904e3f';
+import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=a58a2b99';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=c30a6e1c';
+import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=5c31dc98';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=fd83798a';
-import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=47f6d6f0';
-import { butlerApi } from './butler-feature.js?v=2a2efe76';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=5651edef';
-import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=c87497b4';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=91277dfb';
+import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=ef7ea322';
+import { butlerApi } from './butler-feature.js?v=cfe1bad7';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=fe0c3d80';
+import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=10bb4105';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=11555407';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=5341105a';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=4c6863fa';
@@ -133,7 +133,7 @@ import { homeMusicFile } from '../homes.js?v=10159839';
 import { APARTMENT_ROOM_TEXT, APARTMENT_TSID, isBogApartmentHere, setBogApartment } from '../apartment.js?v=3f970a41';
 import { isBogApartmentStreet } from '../bog-apartments.js?v=1a7859b8';
 import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=8901d460';
-import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=1336c92c';
+import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=1563b278';
 import { streetStyleFor } from '../home-styles.js?v=7a8a172f';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=56885e86';
 import {
@@ -206,16 +206,16 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=81991ebe';
+} from '../neighbours-mp.js?v=d2a56107';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=a29d1b0a';
-import { takeDragged } from '../drag-stack.js?v=9b20aff0';
-import { worldPoint } from './world-drop-feature.js?v=28a73502';
-import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=33f368d9';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=3aae81eb';
+import { takeDragged } from '../drag-stack.js?v=74750a7d';
+import { worldPoint } from './world-drop-feature.js?v=ca3bbc69';
+import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=3b66fbb2';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
-import { copyIcon } from '../books.js?v=24abb98e';
+import { copyIcon } from '../books.js?v=090c8abd';
 
 export const NEIGHBOURS_MP_FEATURE_ID = 'neighbours-mp';
 const OWN_VERBS = new Set([VISIT_VERB.id, KEY_VERB.id, 'neighbour_noop']);

@@ -31,7 +31,7 @@
  * Not caught on purpose: letters spaced out with spaces ("f u c k"), since
  * joining across spaces would run "a" and "I" into the next word.
  */
-import { WORD_FILTER } from './word-filter-list.js?v=20da9845';
+import { WORD_FILTER } from './word-filter-list.js?v=58cf9dee';
 
 /** The grawlix's symbols, taken in turn from the first. */
 export const SYMBOLS = '#!@$%&*';

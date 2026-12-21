@@ -44,12 +44,12 @@
  *   landed first reads CLEARED_FIRST_LINE.
  */
 
-import { DEAD_TRANT_CLASSES, GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_CLASSES, resolveSoilPackage, resolveTendPackage, seedlingTimings } from './patches.js?v=962d7e2c';
+import { DEAD_TRANT_CLASSES, GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_CLASSES, resolveSoilPackage, resolveTendPackage, seedlingTimings } from './patches.js?v=a4bed7f9';
 import { TRANT_META, fruitCapacityAt } from './trants.js?v=cf0fe1a3';
-import { ensureWoodTreeState, quoteWoodTreeHarvest, WOOD_TREE_CARE } from './woodcutting.js?v=5f7fe482';
-import { POISON_DURATION_MS } from './tree-poison.js?v=170dc4a7';
-import { treeReady, treeSkill } from './street-objects.js?v=5055cacb';
-import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=27560991';
+import { ensureWoodTreeState, quoteWoodTreeHarvest, WOOD_TREE_CARE } from './woodcutting.js?v=043f49ec';
+import { POISON_DURATION_MS } from './tree-poison.js?v=ef140a9a';
+import { treeReady, treeSkill } from './street-objects.js?v=6627d1fb';
+import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=6a8733b0';
 
 /** The release switch: on since game v0.24.0 (G564; false = dark, shared Patches off for everyone but the QA flag below). */
 export const SHARED_PATCHES_ON = true;

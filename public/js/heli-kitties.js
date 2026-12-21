@@ -12,7 +12,7 @@
 
 import { gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
-import { filterText } from './word-filter.js?v=9a7a7ebb';
+import { filterText } from './word-filter.js?v=bbb92ee0';
 import { OBJECT_NAME_MAX, OBJECT_NAME_NEEDS_MSG, cleanObjectName, sanitizeObjectName } from './object-names.js?v=7bf96d88';
 export const KITTY_ID = 'npc_kitty_chicken';
 export const KITTY_LABEL = 'Heli Kitty';

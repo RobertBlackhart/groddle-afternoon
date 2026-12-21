@@ -33,11 +33,11 @@ import { requireServer, serverPath } from './repos.mjs';
 
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=85f922cb';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
-import { frontDecoCovers } from '../public/js/street-ecology.js?v=eff71602';
-import { entranceScreenX, entranceScreenY } from '../public/js/features/foxes-feature.js?v=8e56aa2c';
-import { preserveLayout } from '../public/js/foxes.js?v=b3321af9';
-import { FOX_TEXT, FOX_TIMING } from '../public/js/foxes.js?v=b3321af9';
-import { FOX_LEAVE_MS, FOX_PLAYERS_PER_FOX } from '../public/js/foxes-mp.js?v=17e7ac73';
+import { frontDecoCovers } from '../public/js/street-ecology.js?v=f36563e2';
+import { entranceScreenX, entranceScreenY } from '../public/js/features/foxes-feature.js?v=fb916af0';
+import { preserveLayout } from '../public/js/foxes.js?v=c536eda7';
+import { FOX_TEXT, FOX_TIMING } from '../public/js/foxes.js?v=c536eda7';
+import { FOX_LEAVE_MS, FOX_PLAYERS_PER_FOX } from '../public/js/foxes-mp.js?v=9bc32415';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = serverPath('data', 'foxes.json');

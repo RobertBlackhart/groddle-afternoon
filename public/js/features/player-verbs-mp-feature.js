@@ -52,13 +52,13 @@ import { countItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { ensureQuestOfferState } from '../quest-offers.js?v=6a388931';
+import { ensureQuestOfferState } from '../quest-offers.js?v=976cf57e';
 import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=ef9eaab8';
 import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { GAME_DAY_MS } from '../game-day.js?v=dde59fc6';
 import { playSheetOverlay } from '../overlay-art.js?v=51da23e2';
 import { showRainbow, rainbowSound } from '../overlays.js?v=9b15e8ed';
-import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=6cc2bc00';
+import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=3de9f317';
 import {
   BEAR,
   CHARADES_BUFF,
@@ -73,18 +73,20 @@ import {
   RANDOM_KINDNESS,
   VERB_TEXT,
   WATERING_CAN,
+  WATERING_CANS,
   doerCounters,
   garlicMood,
   doerSide,
   emoteMenu,
   energyRefusal,
   hearMusicblock,
+  isSoakCan,
   isVerbRaceStreet,
   kindnessStat,
   normalizeVerbsSlice,
   targetSide,
   underTheInfluence,
-} from '../player-verbs-mp.js?v=44bd6c24';
+} from '../player-verbs-mp.js?v=679277c4';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 
 export const PLAYER_VERBS_FEATURE_ID = 'player-verbs-mp';
@@ -630,7 +632,7 @@ function createSession(engine, client) {
       return emoteMenu({ inv: engine.inv, upgrades: engine.emotionalBearUpgrades?.() || [], race: isVerbRaceStreet(street()) });
     },
     soakReady() {
-      return countItem(engine.inv, WATERING_CAN) > 0 && here().length > 0;
+      return WATERING_CANS.some((c) => countItem(engine.inv, c) > 0) && here().length > 0;
     },
     here,
   };
@@ -684,7 +686,7 @@ export const playerVerbsMpFeature = {
     if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
     const c = String(classTsid || '');
     const anyone = session.here().length > 0;
-    if (c === WATERING_CAN) {
+    if (isSoakCan(c)) {
       return [{ id: PACK_SOAK, label: PLAYER_VERBS.soak.label, enabled: anyone, reason: anyone ? '' : VERB_TEXT.nobody, tooltip: PLAYER_VERBS.soak.tooltip }];
     }
     if (c === RANDOM_KINDNESS) {

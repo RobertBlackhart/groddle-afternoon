@@ -30,18 +30,18 @@ import { join } from 'node:path';
 import {
   CROP_SHAPES, DARKROOM_UPGRADE, canCrop, clampCrop, cleanRecipe, cropFromShares, cropMin, cropShares, darkroomChange, darkroomFilters,
   darkroomState, growCrop, isWhole, mayUseFilter, moveCrop, resizeCrop, sameRecipe, shapeCrop, shapeOf, shapeRatio, wholeCrop,
-} from '../public/js/snap-darkroom.js?v=cc3c2bed';
+} from '../public/js/snap-darkroom.js?v=e2f994a3';
 import { FILTER_PACKS } from '../public/js/snap-filters.js?v=5723b041';
-import { SNAP_MIN_H, SNAP_MIN_W, isSnapUrl } from '../public/js/snaps.js?v=a3731bb5';
+import { SNAP_MIN_H, SNAP_MIN_W, isSnapUrl } from '../public/js/snaps.js?v=b581ad49';
 import {
   FIT_DEFAULT, FIT_ZOOM_MAX, SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_SIZES, SNAP_FRAME_SIZE_CREDITS, SNAP_FRAME_UPGRADES,
   cleanFit, coverScale, fitLayout, frameFit, panFit, snapFrameGeometry, snapFrameSize, zoomFit,
 } from '../public/js/snap-frame.js?v=c0ad0a82';
 import { FURNITURE_UPGRADES, listUpgrades, pieceLabel, upgradeVerb } from '../public/js/furniture-upgrades.js?v=17bbd66b';
-import { furnitureSize, normalizeHomeDecorState, pieceArt } from '../public/js/home-decor.js?v=91bd1535';
-import { snapsFeature } from '../public/js/features/snaps-feature.js?v=e0a6f644';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=91277dfb';
-import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=e550ebfe';
+import { furnitureSize, normalizeHomeDecorState, pieceArt } from '../public/js/home-decor.js?v=d26cde5f';
+import { snapsFeature } from '../public/js/features/snaps-feature.js?v=48a8a051';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=11555407';
+import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=f7d18fab';
 import { imageSize } from '../tools/image-size.mjs';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

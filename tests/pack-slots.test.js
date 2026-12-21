@@ -22,9 +22,9 @@ import {
   roomFor,
   splitStacks,
   stackMaxOf,
-} from '../public/js/pack-slots.js?v=04eca9ee';
+} from '../public/js/pack-slots.js?v=2ce5fcf1';
 import { STACKMAX } from '../public/js/pack-slots-data.js?v=8a1ba1d3';
-import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=5d9c3483';
+import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=5cf8960f';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');

@@ -13,7 +13,7 @@ import {
   ensureItem,
   removeItem,
 } from './inventory.js?v=2f6c65d7';
-import { filterText } from './word-filter.js?v=9a7a7ebb';
+import { filterText } from './word-filter.js?v=bbb92ee0';
 import { cleanObjectName, sanitizeObjectName } from './object-names.js?v=7bf96d88';
 import { pickWeightedCollectionPiece } from './collection-trophies.js?v=a67c4657';
 

@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { HALL_STREET_JOBS, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=22ed396c';
-import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=103428f4';
+import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=db0c506a';
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_SPOTS } from '../public/js/group-hall-shrine.js?v=5ad1b429';
 import { hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
@@ -21,12 +21,12 @@ import {
   libraryAnnexRoofLines,
   libraryAnnexX,
   libraryFrontSpot,
-} from '../public/js/group-hall-library.js?v=0f36c7c6';
+} from '../public/js/group-hall-library.js?v=e79993a5';
 import { STREET_FIXES, applyStreetFixes, streetFixPlatforms } from '../public/js/street-fixes.js?v=0a7bc798';
 import { barriersScreen, platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
 import { NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=b61c9a54';
-import { planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=eff71602';
-import { streetGardenBeds } from '../public/js/garden.js?v=40904e3f';
+import { planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=f36563e2';
+import { streetGardenBeds } from '../public/js/garden.js?v=5c31dc98';
 import { creatureRequests, setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 

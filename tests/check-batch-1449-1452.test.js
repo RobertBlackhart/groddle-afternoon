@@ -23,9 +23,9 @@ import {
   normalizeYardActs,
   normalizeYardView,
   visitorAnimalState,
-} from '../public/js/yard-verbs-mp.js?v=670cec6c';
+} from '../public/js/yard-verbs-mp.js?v=7b971782';
 import { getGameDayKey } from '../public/js/game-day.js?v=dde59fc6';
-import { PARCEL } from '../public/js/mail-courier.js?v=1bf73bb0';
+import { PARCEL } from '../public/js/mail-courier.js?v=6a29959d';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import {
   CUBIMAL_LIKENESS,
@@ -36,7 +36,7 @@ import {
 } from '../public/js/features/quest-verbs-feature.js?v=e15439f5';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=15fed593';
 import { createQuestState } from '../public/js/quests.js?v=9fd7d68f';
-import { acceptOffer } from '../public/js/quest-offers.js?v=6a388931';
+import { acceptOffer } from '../public/js/quest-offers.js?v=976cf57e';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -245,7 +245,7 @@ describe('#1449: visitor butter_up (Chicken) and server-backed sing_to (Butterfl
     };
 
     try {
-      const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=3a8d7b56');
+      const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=039eaf20');
       yardVerbsMpFeature.onStreetClear();
       yardVerbsMpFeature.onTick(16, 1000, engine);
       assert.equal(await waitFor(() => registered.length === 3), true, 'visited home animals drew');
@@ -395,7 +395,7 @@ describe('#1452: Mail Dispatcher pickup frog, cubimalFor aliases, and Encycloped
     globalThis.document = { baseURI: 'http://groddle.test/', createElement: () => ({ getContext() {} }) };
 
     try {
-      const { mailCourierFeature } = await import('../public/js/features/mail-courier-feature.js?v=78333138');
+      const { mailCourierFeature } = await import('../public/js/features/mail-courier-feature.js?v=b47b7201');
       questVerbsFeature.restore({});
       mailCourierFeature.restore({});
 

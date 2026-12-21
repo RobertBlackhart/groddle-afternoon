@@ -169,8 +169,8 @@ before(async () => {
   // Mirror icon-hires.js: rewrite trophy icons to @3x so textures.js gives them resolution 3.
   T.addUrlRoute('test-3x', (url) => (url.includes('trophy_') && !url.includes('@3x') ? url.replace(/(\.[a-z0-9]+)$/i, '@3x$1') : null));
   ({ itemIcon } = await import('../public/js/inventory.js?v=2f6c65d7'));
-  ({ homesFeature } = await import('../public/js/features/homes-feature.js?v=91277dfb'));
-  ({ homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=59ad5e0a'));
+  ({ homesFeature } = await import('../public/js/features/homes-feature.js?v=11555407'));
+  ({ homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=01df3226'));
   origHomesState = homesFeature._state;
 });
 

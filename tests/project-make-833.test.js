@@ -13,9 +13,9 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=3b8a117d';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=7ca25f6f';
 import { backToLabel } from '../public/js/make-ingredients.js?v=2d411a99';
-import { createToolConditionState } from '../public/js/tools.js?v=a5835ceb';
+import { createToolConditionState } from '../public/js/tools.js?v=4d3578e7';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

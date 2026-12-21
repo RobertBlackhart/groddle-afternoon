@@ -16,10 +16,10 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, it } from 'node:test';
 
 import { SOLO_PC_LABEL, currentPcLabel, pcLabel, setPcLabelSource } from '../public/js/pc-label.js?v=d54da634';
-import { BUTLER_INTRO } from '../public/js/butler.js?v=47f6d6f0';
+import { BUTLER_INTRO } from '../public/js/butler.js?v=ef7ea322';
 import { butlerHiResponse } from '../public/js/hi-signs.js?v=dcc2fcc1';
 import { JUJU_TEXT, jujuLine } from '../public/js/juju-bandits.js?v=c350ebba';
-import { FOX_RANGER_TEXT, fillName } from '../public/js/foxes.js?v=b3321af9';
+import { FOX_RANGER_TEXT, fillName } from '../public/js/foxes.js?v=c536eda7';
 import { RUBE_TEXT } from '../public/js/rube.js?v=a09bd964';
 import { imgBubbleText } from '../public/js/magic-rock-home.js?v=11f070be';
 import { rockTicketBeats } from '../public/js/home-ticket.js?v=91796053';

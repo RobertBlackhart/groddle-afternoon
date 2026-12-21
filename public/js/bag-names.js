@@ -45,7 +45,7 @@
  * trimmed.
  */
 
-import { filterText } from './word-filter.js?v=9a7a7ebb';
+import { filterText } from './word-filter.js?v=bbb92ee0';
 import { cleanObjectName } from './object-names.js?v=7bf96d88';
 
 /** Every bag class in the source with verbs.rename (the grep above). */

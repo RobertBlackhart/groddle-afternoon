@@ -24,7 +24,7 @@
  */
 
 import { GAME_HOUR_MS } from './game-day.js?v=dde59fc6';
-import { seasonYearKey } from './seasons.js?v=1ed39023';
+import { seasonYearKey } from './seasons.js?v=f56d18d5';
 
 export const TREE_SEASON = 'glitchmas';
 /** Groddle Forest Junction (assets/streets/GLI3272LOTD1B1F.json), the Harvest Table's spot. */

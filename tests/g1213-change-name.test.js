@@ -20,9 +20,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { SITE_DIR, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
-import { CHANGE_NAME_COPY, RENAME_COST, RENAME_DAYS, applyRename, mountChangeName, renameDate, renameProblem } from '../public/js/change-name.js?v=4685ccda';
+import { CHANGE_NAME_COPY, RENAME_COST, RENAME_DAYS, applyRename, mountChangeName, renameDate, renameProblem } from '../public/js/change-name.js?v=49d62558';
 import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=aa712f25';
-import { createRealtimeClient } from '../public/js/realtime-client.js?v=7b3854f4';
+import { createRealtimeClient } from '../public/js/realtime-client.js?v=fd0f7a47';
 import { PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');

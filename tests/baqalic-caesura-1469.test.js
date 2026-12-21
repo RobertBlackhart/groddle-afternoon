@@ -17,8 +17,8 @@ import {
 } from '../public/js/content-catalogs.js?v=15fed593';
 import { SAVANNA_HUBS } from '../public/js/juju-bandits.js?v=c350ebba';
 import { createQuestState } from '../public/js/quests.js?v=9fd7d68f';
-import { nextQuestOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=6a388931';
-import { questContext, questRegionForStreet } from '../public/js/features/quest-offers-feature.js?v=954ec3ea';
+import { nextQuestOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=976cf57e';
+import { questContext, questRegionForStreet } from '../public/js/features/quest-offers-feature.js?v=d15f25c7';
 import {
   cardQuestGates,
   cardQuestLine,

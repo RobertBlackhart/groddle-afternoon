@@ -10,8 +10,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { createRealtimeClient } from '../public/js/realtime-client.js?v=7b3854f4';
-import { LOCAL_SUSPENDED } from '../public/js/features/realtime-feature.js?v=1df232e1';
+import { createRealtimeClient } from '../public/js/realtime-client.js?v=fd0f7a47';
+import { LOCAL_SUSPENDED } from '../public/js/features/realtime-feature.js?v=9281e8b7';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

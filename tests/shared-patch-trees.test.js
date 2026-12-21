@@ -27,18 +27,18 @@ import {
   sharedTreeReady,
   sharedTreeSkill,
   TRANTSFORM_VERB,
-} from '../public/js/shared-patches.js?v=caf333fe';
-import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=20a35c9c';
-import { patchesFeature } from '../public/js/features/patches-feature.js?v=948782d4';
-import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=d3e79f24';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=581af27f';
-import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=b235b68c';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=f6e11caa';
+} from '../public/js/shared-patches.js?v=ace6dd1b';
+import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=03daba7c';
+import { patchesFeature } from '../public/js/features/patches-feature.js?v=a22a5055';
+import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=73103f6c';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=5115ee98';
+import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=41e63da1';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=626d42e1';
 import { rookKeyFor } from '../public/js/rook-attack.js?v=7cc71548';
 import { rookedFromServer, syncKeys } from '../public/js/rook-mp.js?v=a03f220d';
-import { runVerb } from '../public/content.js?v=2443c2a7';
-import { isPoisoned, POISON_DURATION_MS, TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=170dc4a7';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=eff71602';
+import { runVerb } from '../public/content.js?v=4280813d';
+import { isPoisoned, POISON_DURATION_MS, TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=ef140a9a';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f36563e2';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const OLD_MAIN = 'GM4103L52ID23';

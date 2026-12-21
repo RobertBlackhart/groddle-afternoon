@@ -26,7 +26,7 @@
  * last one drawn over another player: <id>:<overlay or item>).
  */
 
-import { actionDurationFor } from '../action-timing.js?v=69d79aef';
+import { actionDurationFor } from '../action-timing.js?v=df80694f';
 import {
   SKILL_BUBBLE_OFF,
   itemBubbleWord,
@@ -37,7 +37,7 @@ import {
   skillBubbleWord,
   skillToolClass,
   skillToolFor,
-} from '../skill-bubbles.js?v=e8e7eb13';
+} from '../skill-bubbles.js?v=714227eb';
 
 export const SKILL_BUBBLES_FEATURE_ID = 'skill-bubbles';
 

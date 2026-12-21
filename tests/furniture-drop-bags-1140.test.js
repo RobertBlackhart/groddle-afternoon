@@ -27,12 +27,12 @@ import { join } from 'node:path';
 import {
   INTERIOR, createHomeDecorState, displayRefusal, furniturePlatforms, isFurnitureLine,
   moveFurniture, pickUpFurniture, placeFurniture, settleStacks, surfaceHeight,
-} from '../public/js/home-decor.js?v=91bd1535';
+} from '../public/js/home-decor.js?v=d26cde5f';
 import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=c15fdb7d';
 import * as walkSurface from '../public/js/walk-surface.js?v=bbb3b64d';
 const { landingY, restingStackYAt } = walkSurface;
-import { createDroppedItemState, placeDroppedBag } from '../public/js/world-items.js?v=62295a32';
-import { packToSharedFloor } from '../public/js/home-floor-share.js?v=66c24805';
+import { createDroppedItemState, placeDroppedBag } from '../public/js/world-items.js?v=5980c48c';
+import { packToSharedFloor } from '../public/js/home-floor-share.js?v=877096de';
 
 const root = join(import.meta.dirname, '..');
 const GSJS = join(process.env.HOME || '', 'Documents/glitch-audit/glitch-GameServerJS');

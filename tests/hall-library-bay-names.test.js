@@ -22,10 +22,10 @@ import {
   libraryBaySign,
   libraryClearOfDoor,
   libraryRoomDecor,
-} from '../public/js/group-hall-library.js?v=0f36c7c6';
-import { FRONT_SINK_MAX, INTERIOR, createHomeDecorState, frontSink, furnitureSize, moveFurniture, platLineY, restY } from '../public/js/home-decor.js?v=91bd1535';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=d7f44a0b';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=36220e4b';
+} from '../public/js/group-hall-library.js?v=e79993a5';
+import { FRONT_SINK_MAX, INTERIOR, createHomeDecorState, frontSink, furnitureSize, moveFurniture, platLineY, restY } from '../public/js/home-decor.js?v=d26cde5f';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=1dd796e8';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=ce3ebbc5';
 
 globalThis.PIXI = fakePixi;
 

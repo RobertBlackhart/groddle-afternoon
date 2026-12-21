@@ -12,8 +12,8 @@
  * root_url + 'account/' and root_url + 'profiles/' + tsid): here they live in the game's Menu and
  * on this page.
  */
-import { mountAccountSettings } from '../account-forms.js?v=683e1475';
-import { mountChangeName } from '../change-name.js?v=4685ccda';
+import { mountAccountSettings } from '../account-forms.js?v=0675e6bd';
+import { mountChangeName } from '../change-name.js?v=49d62558';
 import { PROFILE_COPY, aboutCounter } from '../profiles.js?v=de7bfb6f';
 
 export const PHONE_ACCOUNT_TEXT = Object.freeze({

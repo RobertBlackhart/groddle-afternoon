@@ -48,10 +48,10 @@
  */
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { streetWithEdits, editsOn } from './zone.js?v=7e2fc46a';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=eff71602';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=f36563e2';
 import { createBuilderApi } from './api.js?v=e0ece735';
 import { installNewArt } from './new-art.js?v=e13c0169';
-import { loadDecoManifest } from '../street-render.js?v=04bac8fe';
+import { loadDecoManifest } from '../street-render.js?v=b3555492';
 import * as textureUrls from '../textures.js?v=25650351';
 import { setCommunityMap } from '../community-map.js?v=b19fffb9';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=f7426e2d';

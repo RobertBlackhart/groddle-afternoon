@@ -49,9 +49,9 @@
 
 import { itemName } from '../item-names.js?v=76538c9e';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=2f6c65d7';
-import { TOOL_CONDITION_CATALOG, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=a5835ceb';
+import { TOOL_CONDITION_CATALOG, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=4d3578e7';
 import { createMinnAccount } from '../minn-account.js?v=80e530dd';
-import { copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=465b9a41';
+import { copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=a58a2b99';
 import { ITEM_BASE_COSTS } from '../store-catalog.js?v=0f856000';
 import { saveStore, savedThrough } from '../save-store.js?v=3a87cb88';
 import {
@@ -67,8 +67,8 @@ import {
   normalizePlayerMailSlice,
   playerMailCost,
   sentRow,
-} from '../player-mail.js?v=02ef2c20';
-import { applySiteMarks, marksToSend, siteMarks } from '../mail-marks.js?v=41870a74';
+} from '../player-mail.js?v=dcd3d3a8';
+import { applySiteMarks, marksToSend, siteMarks } from '../mail-marks.js?v=295e4959';
 
 export const PLAYER_MAIL_FEATURE_ID = 'player-mail';
 const SYNC_EVERY_MS = 5 * 60_000;

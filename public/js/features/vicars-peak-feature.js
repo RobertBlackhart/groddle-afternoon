@@ -22,7 +22,7 @@
 
 import { addItem, ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
 import { itemName } from '../item-names.js?v=76538c9e';
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=7e838158';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=a8c14f3f';
 import { standOnFeet } from '../sprite-feet.js?v=0355dfdf';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=25650351';
 import { FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';

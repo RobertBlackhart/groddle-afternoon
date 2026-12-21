@@ -51,7 +51,7 @@ import {
   verbMessage,
   vvSniffButton,
 } from '../public/js/item-verbs-more.js?v=4c29489a';
-import { itemVerbsMoreFeature, runMoreVerb, eatLicoriceNow } from '../public/js/features/item-verbs-more-feature.js?v=8e4f5641';
+import { itemVerbsMoreFeature, runMoreVerb, eatLicoriceNow } from '../public/js/features/item-verbs-more-feature.js?v=7aa5d105';
 import {
   LETTER_WEIGHTS,
   POTIONS,
@@ -70,9 +70,9 @@ import {
   sauceWord,
   wisdomCheck,
   wisdomMessage,
-} from '../public/js/potions.js?v=4f4c996d';
-import { potionsFeature, usePotionNow, pourSauce } from '../public/js/features/potions-feature.js?v=581af27f';
-import { husbandryPack } from '../public/js/animal-husbandry.js?v=88d85817';
+} from '../public/js/potions.js?v=67a0c80a';
+import { potionsFeature, usePotionNow, pourSauce } from '../public/js/features/potions-feature.js?v=5115ee98';
+import { husbandryPack } from '../public/js/animal-husbandry.js?v=640000d6';
 import { XP_FOR_LEVEL } from '../public/js/progression.js?v=05ff0260';
 import { moodScaledXp } from '../public/js/mood-xp.js?v=ef83f02b';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=15fed593';

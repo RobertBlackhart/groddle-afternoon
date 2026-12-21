@@ -19,7 +19,7 @@
  * Play-testing opens /play/?mapdraft=<id>&street=<key>[&streetx=&streety=] (js/builder/draft-play.js).
  */
 import { streetRows } from './api.js?v=e0ece735';
-import { hasBadWord } from '../word-filter.js?v=9a7a7ebb';
+import { hasBadWord } from '../word-filter.js?v=bbb92ee0';
 import { PLAYER_ART_ORIGIN, isPlayerArtName } from './player-art.js?v=f7426e2d';
 
 /** The hub every player map sits in (plan 2.2; the schema's hubId is 1 to 4 digits). */

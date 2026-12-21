@@ -28,17 +28,17 @@ import {
   setCopyTag,
   setToolRemaining,
   toolCopies,
-} from '../public/js/tools.js?v=a5835ceb';
-import { COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=65211884';
-import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=60f4b308';
-import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=d3d87fe5';
-import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=25423c46';
-import { normalizeListing } from '../public/js/auctions.js?v=3e60f5b3';
-import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=adb1253e';
-import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=fb189b0d';
-import { FAVOR_GIANTS } from '../public/js/potions.js?v=4f4c996d';
-import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=6b591562';
-import { teachPhrase } from '../public/js/seasons.js?v=1ed39023';
+} from '../public/js/tools.js?v=4d3578e7';
+import { COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=0824b483';
+import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=7304fc8f';
+import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=1563ee24';
+import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=0c5af7fb';
+import { normalizeListing } from '../public/js/auctions.js?v=82f3242f';
+import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=efc4a2e6';
+import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=c10d051f';
+import { FAVOR_GIANTS } from '../public/js/potions.js?v=67a0c80a';
+import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=16b45b06';
+import { teachPhrase } from '../public/js/seasons.js?v=f56d18d5';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=2f6c65d7';
 import { HAS_PHP, PHP } from './php.js';
 

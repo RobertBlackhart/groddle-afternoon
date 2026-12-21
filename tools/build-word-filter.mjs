@@ -17,7 +17,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, requireSite, serverPath, sitePath, GAME_DIR } from './repos.mjs';
-import { WORD_FILTER } from '../public/js/word-filter-list.js?v=20da9845';
+import { WORD_FILTER } from '../public/js/word-filter-list.js?v=58cf9dee';
 
 export const VECTORS = join(GAME_DIR, 'tests', 'fixtures', 'word-filter-vectors.json');
 

@@ -10,8 +10,8 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { CONCH, conchHeardFor, conchVerbsOpen } from '../public/js/conch.js?v=846ffad2';
-import { doerCounters, doerSide } from '../public/js/player-verbs-mp.js?v=44bd6c24';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=025e6bb5';
+import { doerCounters, doerSide } from '../public/js/player-verbs-mp.js?v=679277c4';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=1091cadc';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const QUEST = 'last_pilgrimage_of_esquibeth';

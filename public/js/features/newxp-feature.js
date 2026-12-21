@@ -54,7 +54,7 @@
  * skips them); &newxpcard=<id> picks that card from an island hand.
  */
 
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=7e838158';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=a8c14f3f';
 import { itemName } from '../item-names.js?v=76538c9e';
 import {
   BAGS_NEEDED,
@@ -161,7 +161,7 @@ import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=d7daccc7';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
 import { assignQuest, completeQuest } from '../quests.js?v=9fd7d68f';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=6a388931';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=976cf57e';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -181,7 +181,7 @@ import { upgradeSource } from '../sprite-hires.js?v=6356524a';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=51da23e2';
 import { HOME_MACHINE } from '../home-ticket.js?v=91796053';
-import { createAnimalState } from '../animals.js?v=dc2b72b4';
+import { createAnimalState } from '../animals.js?v=4498bd82';
 import {
   AK_ANIMALS,
   AK_BUBBLE,
@@ -198,7 +198,7 @@ import {
   akVerbReaction,
   createAkState,
 } from '../skillquest-ak.js?v=397a9d19';
-import { filterText } from '../word-filter.js?v=9a7a7ebb';
+import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { isPhoneDevice, phoneScreenFrame, safeAreaInsets, touchWords } from '../touch-controls.js?v=0bbc6974';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=0355dfdf';

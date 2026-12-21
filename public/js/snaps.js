@@ -28,7 +28,7 @@
  * as Glitch had no solo game.
  */
 
-import { filterText } from './word-filter.js?v=9a7a7ebb';
+import { filterText } from './word-filter.js?v=bbb92ee0';
 
 export const CAMERA_CLASS = 'camera';
 export const RECHARGE_BUFF = 'camera_recharging';
