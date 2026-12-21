@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=2443c2a7';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=76538c9e';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=09f946b4';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5e7ce224';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ff8c9fcf';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -443,7 +443,7 @@ import {
   slipTerrainY,
   starlitMoonPlainAlpha,
   starlitRevealAlpha,
-} from './js/paradise-flight.js?v=d29ecff7';
+} from './js/paradise-flight.js?v=6b144529';
 import {
   RADIAL_ARRIVAL_EVENTS,
   RADIAL_FLITTERBUG_EVENTS,
@@ -455,12 +455,12 @@ import {
   radialStarNumbers,
   radialTick,
 } from './js/radial-heights.js?v=731daa02';
-import { paradiseControls, resolveParadiseCourseAlias } from './js/paradise-courses.js?v=e55d03f6';
+import { paradiseControls, resolveParadiseCourseAlias } from './js/paradise-courses.js?v=198e1c31';
 import {
   buildParadiseCourseArt,
   paradiseCoursePreloadUrls,
   paradiseCourseRuntime,
-} from './js/paradise-course-runtime.js?v=0aaf165a';
+} from './js/paradise-course-runtime.js?v=db5c50b7';
 import { installWorldText, loadWorldFont, makeWorldLabel, NAMEPLATE_STYLE, shownWorldLabels, WORLD_FONT_FAMILY, withoutWorldLabels, worldCanvasFont, worldLabelStyle } from './js/world-text.js?v=965e337a';
 import {
   createAchievementState,
@@ -617,7 +617,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=f5e2b094';
+} from './js/player-save.js?v=223798d3';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -29132,6 +29132,46 @@ function paradiseCourseHost() {
       if (queued) clearJumpQueue(jumpState);
       return queued;
     },
+    resolvePlatformJump: (course) => {
+      const now = movementNow();
+      const movementBuff = combinedPhysics();
+      const maxVx = course?.physics?.maxVx ?? 4.4;
+      const res = resolveQueuedJump(jumpState, {
+        now,
+        grounded: player.onGround,
+        upgrades: movementBuff.tripleJump > 0 ? pc.imaginationUpgrades : [],
+        velocityX: player.vx,
+        maxVelocityX: maxVx,
+      });
+      if (!res.ok) return null;
+      const scaled = streetPhysicsTripleJump(movementBuff, res);
+      return {
+        ...scaled,
+        multiplier: scaled.multiplier * (movementBuff.jump || 1),
+        now,
+      };
+    },
+    noteGrounded: (grounded) => {
+      noteGrounded(jumpState, grounded, movementNow());
+    },
+    onPlatformJump: (res) => {
+      const now = res?.now ?? movementNow();
+      noteGrounded(jumpState, false, now);
+      countPlayerJump();
+      publishJumpState(res || null);
+    },
+    onTripleJump: (res) => {
+      const now = res?.now ?? movementNow();
+      noteGrounded(jumpState, false, now);
+      countPlayerJump();
+      playSfx('jump', { volume: 0.58, rate: 1 });
+      const mult = Number(res?.multiplier) || 1;
+      const boost = mult.toFixed(2).replace(/0$/, '');
+      floatText(player.x, player.y - 82, `TRIPLE JUMP ×${boost}`, 0xffd85a);
+      if (res?.profile?.label) pushActivity(`${res.profile.label}! Triple jump ×${boost}.`);
+      publishJumpState(res || null);
+      updateHud();
+    },
     playSfx,
     toast,
     setPlayerAnim,
@@ -30530,17 +30570,22 @@ function handleParadiseSlideInput(dt = 1) {
   const left = heldDirection(keys) < 0;
   const right = heldDirection(keys) > 0;
   const now = movementNow();
-  const jumpRequested = hasQueuedJump(jumpState, now);
+  noteGrounded(jumpState, player.onGround, now);
   const steer = (player.onGround ? 0.18 : 0.08) * step;
   if (left && !right) player.vx = Math.max(-9.5, player.vx - steer);
   else if (right && !left) player.vx = Math.min(10.5, player.vx + steer);
-  if (jumpRequested) {
-    clearJumpQueue(jumpState);
-    if (player.onGround) {
-      player.vy = -8.9 - Math.min(1.8, Math.abs(player.vx) * 0.13);
-      player.onGround = false;
-      playSfx('jump', { volume: 0.48, rate: 1.08 });
-    }
+  const movementBuff = combinedPhysics();
+  const jumpResult = resolveQueuedJump(jumpState, {
+    now,
+    grounded: player.onGround,
+    upgrades: movementBuff.tripleJump > 0 ? pc.imaginationUpgrades : [],
+    velocityX: player.vx,
+    maxVelocityX: 10.5,
+  });
+  if (jumpResult.ok) {
+    const baseVy = (-8.9 - Math.min(1.8, Math.abs(player.vx) * 0.13)) * (movementBuff.jump || 1);
+    performPlayerJump(streetPhysicsTripleJump(movementBuff, jumpResult), baseVy, now);
+    if (!jumpResult.triple) playSfx('jump', { volume: 0.48, rate: 1.08 });
   }
   applyPlayerFacing();
   if (Math.abs(player.vx) > 0.4 || !player.onGround) setPlayerAnim('walk');

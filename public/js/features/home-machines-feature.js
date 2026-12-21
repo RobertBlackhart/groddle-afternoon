@@ -717,6 +717,8 @@ function createSession(engine, client) {
   // —— Acts ——
 
   function send(verb, m, extra = {}, { retried = false } = {}) {
+    // R6 (#1688 device error): an async callback (e.g. startJob after saveStore.flush) may fire after leaving the room.
+    if (!home) return false;
     if (!client || client.state !== 'online') {
       say(offlineLine(client));
       return false;
@@ -773,7 +775,12 @@ function createSession(engine, client) {
         return false;
       }
       // The ledger counts what the last save held: write it first, then ask.
-      const go = () => send('use', cur, { key, qty: n });
+      // R6 (#1688 device error): cancel cleanly if the player left or switched homes while flush() was in flight.
+      const expectedHome = home;
+      const go = () => {
+        if (!home || home !== expectedHome) return;
+        send('use', cur, { key, qty: n });
+      };
       const f = saveStore?.flush?.();
       if (f?.then) f.then(go, go);
       else go();

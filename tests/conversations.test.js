@@ -45,7 +45,7 @@ import {
 } from '../public/js/conversations.js?v=8b5536cc';
 import { assignQuest, completeQuest, questDoneAt } from '../public/js/quests.js?v=9fd7d68f';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=15fed593';
-import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=f5e2b094';
+import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=223798d3';
 import { SPIRIT_CONVERSATIONS, TALK_CLASSES, TALK_ORDER, UNBUILT_GATES, canOffer as spiritCanOffer, offerNext } from '../public/js/street-spirit-talks.js?v=080cb1a2';
 import { GIANT_ICON_DATA } from '../public/js/giant-icons-data.js?v=5026b09c';
 import { buildConversations } from '../tools/build-conversations.mjs';

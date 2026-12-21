@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { EXTRA_PARADISE_COURSES as PARADISE_COURSES, paradiseControls } from '../public/js/paradise-courses.js?v=e55d03f6';
+import { EXTRA_PARADISE_COURSES as PARADISE_COURSES, paradiseControls } from '../public/js/paradise-courses.js?v=198e1c31';
 import { BOARD_TEXT } from '../public/js/hi-signs-mp.js?v=f36dc708';
 import { HI_TEXT, hiHintText, hiWay } from '../public/js/hi-signs.js?v=dcc2fcc1';
 import { PHONE_TEXT } from '../public/js/phone/companion-data.js?v=4c07759f';

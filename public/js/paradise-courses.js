@@ -810,10 +810,13 @@ function stepOnce(course, body, input, h, events) {
 
   // Vertical.
   if (movement === 'platform') {
-    if (input.jumpPressed && body.onGround) {
-      body.vy = p.jumpVy;
+    if (input.jumpPressed && (body.onGround || input.jumpAllowed === true)) {
+      const mult = Number.isFinite(Number(input.jumpMultiplier)) && Number(input.jumpMultiplier) > 0
+        ? Number(input.jumpMultiplier)
+        : 1;
+      body.vy = p.jumpVy * mult;
       body.onGround = false;
-      events.push('jump');
+      events.push(input.jumpTriple === true ? 'triple_jump' : 'jump');
     }
     body.vy = Math.min(p.terminalVy, body.vy + p.gravity * h);
   } else if (movement === 'swim') {

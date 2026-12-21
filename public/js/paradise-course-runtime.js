@@ -17,7 +17,7 @@
  */
 
 import { heldDirection } from './held-keys.js?v=737aa80a';
-import { ARBOR_TRUNK_WIDTH, arborBranchArt, stepParadiseBody, usesParadiseBody } from './paradise-courses.js?v=e55d03f6';
+import { ARBOR_TRUNK_WIDTH, arborBranchArt, stepParadiseBody, usesParadiseBody } from './paradise-courses.js?v=198e1c31';
 import { SKY_PLUNGE_FILES } from './sky-plunge-art.js?v=47e01e53';
 import { isLoaded, onLoaded, textureFromUrl } from './textures.js?v=25650351';
 import { anchorBottomCentre } from './sprite-feet.js?v=0355dfdf';
@@ -863,8 +863,18 @@ export const paradiseCourseRuntime = {
     if (!usesParadiseBody(course) || !host.player) return;
     const input = readInput(host.keys);
     // Keep a buffered press for the landing (the shipped 140 ms jump buffer);
-    // in water every press is a stroke.
-    input.jumpPressed = course.movement === 'swim' || host.player.onGround ? host.consumeJump() : false;
+    // in water every press is a stroke; on platform courses honor Imagination jump upgrades & triple jump (R5).
+    if (course.movement === 'platform' && typeof host.resolvePlatformJump === 'function') {
+      const res = host.resolvePlatformJump(course);
+      input.jumpPressed = Boolean(res?.ok);
+      input.jumpAllowed = Boolean(res?.ok);
+      input.jumpMultiplier = Number.isFinite(Number(res?.multiplier)) && Number(res.multiplier) > 0 ? Number(res.multiplier) : 1;
+      input.jumpTriple = Boolean(res?.triple);
+      host.player._paradiseJumpResult = res?.ok ? res : null;
+    } else {
+      input.jumpPressed = course.movement === 'swim' || host.player.onGround ? host.consumeJump() : false;
+      host.player._paradiseJumpResult = null;
+    }
     host.player._paradiseInput = input;
   },
 
@@ -877,12 +887,17 @@ export const paradiseCourseRuntime = {
       return;
     }
     const input = player._paradiseInput || {};
-    player._paradiseInput = { ...input, jumpPressed: false };
+    player._paradiseInput = { ...input, jumpPressed: false, jumpAllowed: false, jumpTriple: false };
     const { events } = stepParadiseBody(course, player, input, dt);
+    host.noteGrounded?.(player.onGround);
     for (const event of events) {
       runtimeState.lastEvent = event;
-      if (event === 'jump') host.playSfx('jump', { volume: 0.45 });
-      else if (event === 'stroke') host.playSfx('jump', { volume: 0.3, rate: 0.72 });
+      if (event === 'jump') {
+        host.playSfx('jump', { volume: 0.45 });
+        host.onPlatformJump?.(player._paradiseJumpResult);
+      } else if (event === 'triple_jump') {
+        host.onTripleJump?.(player._paradiseJumpResult);
+      } else if (event === 'stroke') host.playSfx('jump', { volume: 0.3, rate: 0.72 });
       else if (event === 'bounce') {
         runtimeState.bounces += 1;
         host.playSfx('jump', { volume: 0.42, rate: 1.28 });

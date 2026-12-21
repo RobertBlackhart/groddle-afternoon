@@ -42,7 +42,7 @@ import {
   waterPlot,
   wetPlot,
 } from '../public/js/garden.js?v=40904e3f';
-import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=f5e2b094';
+import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=223798d3';
 import { normalizeFeatureSlices } from '../public/js/feature-host.js?v=b970334f';
 import { applyPlot, localPlot, GARDEN_LOCK_MS } from '../public/js/shared-gardens.js?v=df1563ef';
 import { applyTendAct } from '../public/js/neighbours-mp.js?v=18beee7e';
