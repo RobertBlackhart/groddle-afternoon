@@ -46,7 +46,7 @@ import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=2f6c65d7';
 import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=712634b6';
 import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=857d90c1';
-import { closeUpgradePicker, openUpgradePicker } from '../furniture-upgrade-picker.js?v=5143be7e';
+import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=5143be7e';
 import { textureFromUrl } from '../textures.js?v=25650351';
 import { anchorBottomCentre } from '../sprite-feet.js?v=0355dfdf';
 import { pickFront } from '../pick.js?v=f901d1ee';
@@ -2429,6 +2429,54 @@ function closeCabinetStylePicker() {
   closeUpgradePicker(true);
 }
 
+/**
+ * #1668 (The Catface): a hall piece's box on screen (client px), from what is drawn, so the style picker can
+ * stand beside it as it does at home (ticket 52, FurnUpgradeDialog.as 421-427) instead of over it.
+ */
+function hallObjectClientRect(engine, obj) {
+  const canvas = hallCanvas();
+  const rect = canvas?.getBoundingClientRect?.();
+  if (!obj || obj.destroyed || !rect?.width || typeof obj.getBounds !== 'function') return null;
+  const b = obj.getBounds();
+  const w = Number(b?.width) || 0;
+  const h = Number(b?.height) || 0;
+  if (!(w > 0 && h > 0)) return null;
+  const k = rect.width / (engine.camera?.w || 960);
+  return { left: rect.left + b.x * k, top: rect.top + b.y * k, right: rect.left + (b.x + w) * k, bottom: rect.top + (b.y + h) * k };
+}
+
+/** #1668: the room's free client rect for the docked picker: the game, less a left sheet and the Social drawer. */
+function hallPickerArea() {
+  const root = typeof document !== 'undefined' ? document.getElementById('game-root') : null;
+  const r = root?.getBoundingClientRect?.();
+  if (!r) return null;
+  const cs = globalThis.getComputedStyle ? globalThis.getComputedStyle(root) : null;
+  const inset = (name) => parseFloat(cs?.getPropertyValue?.(name)) || 0;
+  return { left: r.left + inset('--inset-l'), right: r.right - inset('--inset-r'), top: r.top + 56, bottom: r.bottom - 96 };
+}
+
+/** #1668: the placed piece's drawn box in the room (room.pieces from the scene's populate), or null. */
+function hallPieceEntry(id) {
+  return (room?.pieces || []).find((e) => Number(e?.item?.id) === Number(id)) || null;
+}
+
+/**
+ * #1668: the style the picker has chosen, drawn on the piece in the room before it is bought
+ * (FurnUpgradeController.setChosenUpgrade, as at home); null puts the piece's own style back.
+ */
+function previewHallPieceStyle(id, upgradeId) {
+  const entry = hallPieceEntry(id);
+  const spr = entry?.box?.art;
+  if (!spr || spr.destroyed || typeof spr.scale?.set !== 'function' || !('texture' in spr)) return false;
+  const up = upgradeId == null ? (entry.item.upgradeId || '') : upgradeId === '0' ? '' : upgradeId;
+  const art = pieceArt(entry.item.classTsid, up);
+  if (!art?.path) return false;
+  const s = pieceScale(entry.item.classTsid, up);
+  spr.texture = textureFromUrl(art.path);
+  spr.scale.set((Math.sign(spr.scale.x) || 1) * s, s);
+  return true;
+}
+
 /** #1357: Change Style on any placed upgradeable piece (such as placed cabinets, tables, chairs) inside the Hall or Library. */
 function openHallPieceStyle(engine, id) {
   if (!room || !room.decorate) {
@@ -2444,6 +2492,12 @@ function openHallPieceStyle(engine, id) {
     baseLabel: def.label,
     baseArt: def.art?.path || '',
     currants: () => Number(engine.pc?.currants) || 0,
+    // #1668: the chosen style shows on the piece in the room before it is paid for, and the picker
+    // stands beside the piece rather than over it and the player.
+    onPreview: (upgradeId) => previewHallPieceStyle(row.id, upgradeId),
+    onClose: () => previewHallPieceStyle(row.id, null),
+    anchor: () => hallObjectClientRect(engine, hallPieceEntry(row.id)?.box),
+    area: () => hallPickerArea(),
     onSave: async (upgradeId) => {
       const purse = Number(engine.pc?.currants) || 0;
       let result = null;
@@ -2495,6 +2549,9 @@ function openHallCabinetStyle(engine) {
       }
     },
     onSave: (upgradeId) => saveHallCabinetStyle(engine, upgradeId),
+    // #1668: beside the cabinet, not over it.
+    anchor: () => hallObjectClientRect(engine, room?.targets?.cabinet?.sprite),
+    area: () => hallPickerArea(),
     onClose: () => {
       cabinetPickerOpen = false;
       cabinetStylePreview = null;
@@ -3266,6 +3323,8 @@ export const groupHallSocialFeature = {
 
   onTick(dtMs, now, engine) {
     if (mascot) tickMascot(engine, mascot, performance.now());
+    // #1668: the docked style picker follows its piece while the camera moves.
+    if (room && upgradePickerOpen()) placeUpgradePicker();
     if (room?.syncDepth && hallRoomJob(engine.streetTsid) === room.job) room.syncDepth(engine, Boolean(decorWin));
     if (decorWin && now - (groupHallSocialFeature._decoAt || 0) > 400) {
       groupHallSocialFeature._decoAt = now;
