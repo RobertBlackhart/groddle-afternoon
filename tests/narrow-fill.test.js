@@ -73,10 +73,11 @@ describe('narrow streets fill the window, as Glitch', () => {
     assert.equal(room.viewW, 1000);
   });
 
-  it('keeps a filled street centred with no drawer reserve, and the grey frame is gone', () => {
+  it('keeps a filled street centred until the drawer covers it, and the grey frame is gone', () => {
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     assert.match(game, /fillNarrow: Boolean\(bgLayer\?\.streetView\)/, 'street views ask for the fill');
-    assert.match(game, /if \(spare > -1\) return left - Math\.round\(Math\.max\(0, spare\) \/ 2\);/, 'a filled street is never slid by the reserve');
+    // #1660: with the Social drawer open a filled street slides into its reserve, so its right side is never under it.
+    assert.match(game, /if \(spare > -1 && !\(filled && cameraRightInset > 0\)\) return left - Math\.round\(Math\.max\(0, spare\) \/ 2\);/, 'centred unless the drawer covers it');
     assert.doesNotMatch(game, /narrowFrame|NARROW_FRAME/);
     assert.doesNotMatch(readFileSync(join(root, 'public/js/street-ext.js'), 'utf8'), /narrowFrameRect/);
   });

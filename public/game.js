@@ -3450,7 +3450,8 @@ function syncSceneEdgeMirror() {
   if (sceneMirror && (sceneMirror.bg !== bgLayer || bgLayer?.destroyed || !engine.inScene?.())) dropSceneMirror();
   if (!app?.renderer || !world || !bgLayer || bgLayer.destroyed || !engine.inScene?.() || !(WORLD_W > 0)) return;
   // Only where the view can reach past the end: the reserve beside the drawer (0 in Classic).
-  if (!(cameraRightInset > 0) || VIEW_W >= WORLD_W) return;
+  // #1660: a filled narrow street (view = width, within a px) reaches past its end too, beside an open drawer.
+  if (!(cameraRightInset > 0) || VIEW_W - WORLD_W >= 1) return;
   const width = Math.ceil(VIEW_W * CAMERA_RESERVE_SHARE) + 8;
   const m = sceneMirror;
   const now = performance.now();
@@ -3554,9 +3555,12 @@ function cameraTargetForPlayer(playerX, velocityX = 0) {
   const left = sceneCameraLeft();
   // A scene narrower than the view (only where the 408 px floor holds the scale) sits centred.
   const spare = VIEW_W - (WORLD_W - left);
-  // NARROW STREETS: a street the stage filled (its width is the view's, within a px) stays where it
-  // is: the drawer's reserve never slides it off centre or past its end (the drawer floats over it).
-  if (spare > -1) return left - Math.round(Math.max(0, spare) / 2);
+  // NARROW STREETS: a street narrower than the view (the 408 px floor) sits centred. One the stage filled
+  // (its width is the view's, within a px) stays put too, until the Social drawer covers its right side:
+  // #1660 (Amythien, Grimssea Hollow): then it slides into the drawer's reserve as every other street does
+  // (cameraTargetX), the scene's edge mirror past its end, so nothing of it stays behind the drawer.
+  const filled = spare > -1 && spare < 1;
+  if (spare > -1 && !(filled && cameraRightInset > 0)) return left - Math.round(Math.max(0, spare) / 2);
   return left + cameraTargetX(playerX - left, velocityX, WORLD_W - left, VIEW_W, 4.4, cameraRightInset);
 }
 
