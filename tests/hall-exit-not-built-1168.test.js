@@ -18,7 +18,7 @@ import { groupHallSocialFeature } from '../public/js/features/group-hall-social-
 import { hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=d0d144cf';
 import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=f61f8c46';
 import { hallTourFeature } from '../public/js/features/hall-tour-feature.js?v=551fba40';
-import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=4c9ce715';
+import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=c996349b';
 import { hallExtrasFeature } from '../public/js/features/hall-extras-feature.js?v=b1f97054';
 import { groupHallShrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=57e49c8d';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';

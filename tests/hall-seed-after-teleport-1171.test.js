@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=1110b99e';
-import { hallGoalsFeature as goals } from '../public/js/features/hall-goals-feature.js?v=4c9ce715';
+import { hallGoalsFeature as goals } from '../public/js/features/hall-goals-feature.js?v=c996349b';
 import { gameWeek } from '../public/js/hall-goals.js?v=616362e3';
 import * as hallStreet from '../public/js/group-hall-street.js?v=22ed396c';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

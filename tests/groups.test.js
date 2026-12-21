@@ -35,8 +35,8 @@ import {
   writeMemory,
 } from '../public/js/groups.js?v=16e508df';
 import { createMinnAccount } from '../public/js/minn-account.js?v=80e530dd';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=bc3a6ecf';
-import { FEATURES } from '../public/js/features/index.js?v=9c4ed7ea';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=10848802';
+import { FEATURES } from '../public/js/features/index.js?v=4b4e8b5a';
 import { moreButtonAriaLabel } from '../public/js/ui/topbar.js?v=f8219479';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 

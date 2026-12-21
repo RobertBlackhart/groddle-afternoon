@@ -164,6 +164,7 @@ const STYLE = `
 .grp-panel .grp-edit { display: grid; gap: var(--sp-2); }
 .grp-panel .grp-picks { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-3); }
 .grp-panel .grp-picks-head + .grp-picks { margin-top: 0; }
+.grp-panel .grp-hall-req { grid-column: 2 / -1; margin: 0; color: var(--text-muted); font-size: var(--fs-sm); line-height: var(--lh-snug); overflow-wrap: anywhere; }
 .grp-panel .grp-none { margin: 0; font-style: italic; }
 .grp-panel .grp-desc { display: block; margin-bottom: 1px; }
 :root:not([data-ui="classic"]) .grp-panel .grp-desc { color: var(--text); }
@@ -1380,7 +1381,8 @@ function createSession(engine, client) {
       if (g.hall) box.append(el('p', { 'data-group-hall': g.hall.job }, hallStreetOpen(g.hall.job) ? OWNED_TEXT.detailsOpen(g.hall.street) : OWNED_TEXT.details(g.hall.street)));
       // The hall's extras under its row, from every feature that has some (collect, so one never hides
       // another): lane hallgoals' Giant's Request and mystery seed, stage 2A's shrine.
-      const hallExtras = g.hall ? engine.collect?.('groupHallExtras', { group: g }, engine) : null;
+      // #1634: the week's request is already on the row (groupHallRequest), so the card leaves it out.
+      const hallExtras = g.hall ? engine.collect?.('groupHallExtras', { group: g, requestShown: true }, engine) : null;
       if (Array.isArray(hallExtras)) box.append(...hallExtras);
     }
     if (inviting === g.id) {
@@ -1445,7 +1447,9 @@ function createSession(engine, client) {
     ];
     // Stage 3: the bank's balance, the crest and the ways into the bank, hopper, crest and ID card.
     const extras = engine.query?.('groupExtrasSection', { group: g, rerender: render }, engine) || null;
-    return groupRow(g, actions, { chips: [swChip(g.mode === 'private' ? GROUP_TEXT.private : GROUP_TEXT.public)], extra: [editing?.id === g.id ? editForm(g) : null, extras, expandFor(g)] });
+    // #1634 (Yen): the hall's request this week, on the row itself; it was only under Members.
+    const request = g.hall ? engine.query?.('groupHallRequest', { group: g }, engine) || null : null;
+    return groupRow(g, actions, { chips: [swChip(g.mode === 'private' ? GROUP_TEXT.private : GROUP_TEXT.public)], extra: [request, editing?.id === g.id ? editForm(g) : null, extras, expandFor(g)] });
   }
 
   function render() {

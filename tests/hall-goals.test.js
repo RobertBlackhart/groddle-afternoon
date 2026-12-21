@@ -54,9 +54,9 @@ import { GAME_DAY_MS } from '../public/js/game-day.js?v=dde59fc6';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { ITEM_CATALOG, addItem, countItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { goalPlaces, hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=4c9ce715';
+import { goalPlaces, hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=c996349b';
 import { setHallDemo } from '../public/js/hall-demo.js?v=7df854f5';
-import { FEATURES } from '../public/js/features/index.js?v=9c4ed7ea';
+import { FEATURES } from '../public/js/features/index.js?v=4b4e8b5a';
 import { fakePixi } from './fake-scene.js';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { hallGoalsJson } from '../tools/build-realtime-hall-goals.mjs';
@@ -406,9 +406,31 @@ describe('hall goals: the feature', () => {
       const text = box.children.map((p) => p.textContent);
       assert.deepEqual(text, ["This week's request: Zille asks this hall to mine 80 times this week. 10 of 80.", 'Mystery seed: A sapling.', 'Requests fulfilled: 1']);
       assert.equal(feature.groupHallExtras({ group: { id: 99 } }), null);
+      // #1634 (Yen): the request also stands on the group's own row, so the card under Members can leave it out.
+      const row = feature.groupHallRequest({ group: { id: 12 } });
+      assert.equal(row.textContent, "This week's request: Zille asks this hall to mine 80 times this week. 10 of 80.");
+      assert.equal(row.className, 'grp-hall-req');
+      assert.equal(feature.groupHallRequest({ group: { id: 99 } }), null);
+      const [lean] = feature.groupHallExtras({ group: { id: 12 }, requestShown: true });
+      assert.deepEqual(lean.children.map((p) => p.textContent), ['Mystery seed: A sapling.', 'Requests fulfilled: 1']);
     } finally {
       globalThis.document = was;
     }
+  });
+
+  it('#1634: news of the goals draws an open Groups window again', () => {
+    setHallFeatures(true);
+    const engine = engineFor();
+    const asked = [];
+    const query = engine.query;
+    engine.query = (name, ...rest) => { asked.push(name); return query?.(name, ...rest); };
+    const c = fakeClient();
+    feature._setClient(c, engine);
+    c.emit('msg:hall_goals', answer({}));
+    assert.ok(asked.includes('groupsRender'));
+    const groups = readFileSync(new URL('../public/js/features/groups-feature.js', import.meta.url), 'utf8');
+    assert.match(groups, /engine\.query\?\.\('groupHallRequest', \{ group: g \}, engine\)/);
+    assert.match(groups, /'groupHallExtras', \{ group: g, requestShown: true \}/);
   });
 });
 

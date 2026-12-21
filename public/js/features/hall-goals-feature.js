@@ -452,6 +452,8 @@ function heard(engine, msg) {
   if (seedWait?.group === id) seedWaitDone();
   redraw(engine);
   menusAgain(engine);
+  // #1634: an open Groups window shows the request on the group's row; draw it again with the news.
+  engine?.query?.('groupsRender', engine);
 }
 
 /** #1549: the seed verb's wait is over (answered, refused, the connection again, or too long). */
@@ -1522,11 +1524,30 @@ async function give(engine, n) {
 // The group card (groups-feature expandFor)
 // ---------------------------------------------------------------------------
 
-function cardLines(group) {
+/** The week's request as one line ("This week's request: Zille asks ... 10 of 80."), or '' with none. */
+function requestText(g) {
+  const r = g?.req;
+  if (!r) return '';
+  const line = r.done ? HALL_GOALS_TEXT.done(r.giant) : `${HALL_GOALS_TEXT.ask(r.giant, requestAsk(r.def, r.target))} ${HALL_GOALS_TEXT.progress(r.total, r.target)}.`;
+  return `${HALL_GOALS_TEXT.groupCard}: ${line}`;
+}
+
+/**
+ * #1634 (Yen): the week's request on the group's own row in the Groups window, seen at a glance; before it
+ * showed only under Members, so players walked to the hall to read it.
+ */
+function requestRow(group) {
+  const g = goals.get(Number(group?.id) || 0);
+  const text = requestText(g);
+  if (!text || typeof document === 'undefined') return null;
+  return el('p', { className: 'grp-hall-req', 'data-group-hall-request': String(g.group) }, text);
+}
+
+function cardLines(group, { request = true } = {}) {
   const g = goals.get(Number(group?.id) || 0);
   if (!g || typeof document === 'undefined') return null;
   const box = el('div', { className: 'grp-hall-goals', 'data-group-hall-goals': String(g.group) });
-  if (g.req) {
+  if (g.req && request) {
     const r = g.req;
     const line = r.done ? HALL_GOALS_TEXT.done(r.giant) : `${HALL_GOALS_TEXT.ask(r.giant, requestAsk(r.def, r.target))} ${HALL_GOALS_TEXT.progress(r.total, r.target)}.`;
     box.appendChild(el('p', {}, `${HALL_GOALS_TEXT.groupCard}: ${line}`));
@@ -1825,9 +1846,15 @@ export const hallGoalsFeature = {
   },
 
   /** groups-feature: this week's request and the seed under a hall's group, or null. */
-  groupHallExtras({ group } = {}) {
+  groupHallExtras({ group, requestShown = false } = {}) {
     if (!hallGoalsOn()) return null;
-    return cardLines(group);
+    return cardLines(group, { request: !requestShown });
+  },
+
+  /** #1634: groups-feature: this week's request as a line on the group's row, or null. */
+  groupHallRequest({ group } = {}) {
+    if (!hallGoalsOn()) return null;
+    return requestRow(group);
   },
 
   save() {
