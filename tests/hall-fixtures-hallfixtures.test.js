@@ -48,9 +48,9 @@ import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { createHomeDecorState, furnitureSize, interiorWidth, pieceArt } from '../public/js/home-decor.js?v=16e8833b';
 import { setHallDemo } from '../public/js/hall-demo.js?v=f55d6475';
 import { setHallExtras } from '../public/js/hall-extras.js?v=bfdfd946';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=31e330f6';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=4771cdaf';
 import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=31d675f9';
-import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=32a22807';
+import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=2a75907d';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const JOB = '692';

@@ -29,7 +29,7 @@ import { frameTexture, sourceFromUrl } from '../textures.js?v=25650351';
 import { GNOME_ART, GNOME_ART_DIR } from '../garden-gnome-art.js?v=994b7c76';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=dbc3d0d1';
-import { homesFeature } from './homes-feature.js?v=4bf70a17';
+import { homesFeature } from './homes-feature.js?v=42a1b96d';
 import {
   GNOME_CLASS,
   GNOME_PHRASE_MAX,

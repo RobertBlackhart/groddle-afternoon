@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { convertLocationXml } from '../public/js/location-xml.js?v=32377f99';
-import { buildSignDecoView, DECO_TWINS, signDecoDrawn, signpostBoardAt } from '../public/js/street-render.js?v=9cd7ec0e';
+import { buildSignDecoView, DECO_TWINS, signDecoDrawn, signpostBoardAt } from '../public/js/street-render.js?v=2249cd19';
 import { TOWER_LIFT_PLATE, TOWERS } from '../public/js/tower-floors.js?v=8126f02d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -78,8 +78,10 @@ describe('G1153: a signpost drawn as its deco', () => {
     assert.deepEqual(TOWER_LIFT_PLATE, { dx: -114, dy: 108 });
     assert.equal(g.signDeco, true);
     assert.deepEqual(g.signBoards.map((b) => b.key), lift.connects.map((_, i) => String(i + 1)));
-    // A click on the lift door finds a board; a click beside the lift finds none.
+    // A click on the lift door or its call button plaque (+79..+124, -132..-53) finds a board; a click beside the lift finds none.
     assert.ok(signpostBoardAt([g], 775 - 40, 515 - 100));
+    assert.ok(signpostBoardAt([g], 775 + 100, 515 - 95), 'elevator call button opens the floor menu');
+    assert.ok(signpostBoardAt([g], 775 + 123, 515 - 60), 'right edge of call button plaque');
     assert.equal(signpostBoardAt([g], 775 + 160, 515 - 100), null);
     assert.equal(signpostBoardAt([g], 775, 515 - 320), null);
   });

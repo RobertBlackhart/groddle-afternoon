@@ -15,7 +15,7 @@
  * window.groddleUpkeep: state(), pieces() (each piece's screen spot), progress(p) (solo QA: move the dirt to p, 0..1).
  */
 import { applyUpkeepDirt, qaUpkeep, setUpkeepRunning, upkeepDirt, upkeepForStreet, upkeepProgress, upkeepRunning } from '../upkeep.js?v=c66a910b';
-import { projectApi } from './street-jobs-feature.js?v=ed8053a3';
+import { projectApi } from './street-jobs-feature.js?v=ca9b0e6c';
 
 export const UPKEEP_FEATURE_ID = 'upkeep';
 

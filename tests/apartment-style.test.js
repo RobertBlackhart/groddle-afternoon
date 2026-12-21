@@ -34,7 +34,7 @@ const { APT_STYLE, APT_LOOK, APT_PIECE_DIR, APT_DOOR, aptPieceCrops, aptStrips, 
 const { APARTMENT, apartmentDecorSeed } = await import('../public/js/apartment.js?v=10f4a0d8');
 const { createHomeDecorState, listTextures, normalizeHomeDecorState, setHomeTexture, textureConfig } = await import('../public/js/home-decor.js?v=16e8833b');
 const { surfaceAt, wallTargetAt } = await import('../public/js/home-wallpaper.js?v=6b81d39a');
-const { homesFeature, visitorHomeScene, decorTabsFor } = await import('../public/js/features/homes-feature.js?v=4bf70a17');
+const { homesFeature, visitorHomeScene, decorTabsFor } = await import('../public/js/features/homes-feature.js?v=42a1b96d');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';

@@ -558,10 +558,12 @@ export function addQuarterBoard(PIXI, g, holder, signpost, postH, tex = {}) {
 }
 
 /**
- * G1153: where a lift's art takes a click, from its foot in world px: the door and the plate
- * (signpost_asset_elevator.webp's opaque box, 117-509 x 451-833 of 784 x 844, drawn 392 x 422).
+ * G1153: where a lift's art takes a click, from its foot in world px: the left floor plate, the door
+ * (signpost_asset_elevator.webp, -140..+62) and the call button plaque on the right side of the
+ * column (apartment_hall_elevator.webp, +79..+124 x -132..-53), stopping well clear of lobby Notice
+ * Boards (>= +182) and hallway light switches (+325).
  */
-export const SIGN_DECO_HIT = Object.freeze({ x: -140, y: -200, width: 202, height: 200 });
+export const SIGN_DECO_HIT = Object.freeze({ x: -140, y: -200, width: 270, height: 200 });
 
 /**
  * G1153: a signpost whose location XML names a deco is drawn as that deco, with no post or arms.
