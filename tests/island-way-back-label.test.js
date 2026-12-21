@@ -10,8 +10,8 @@ import { describe, it, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GENTLE_ISLAND, ISLAND_LEFT_RETURN, ISLAND_WAY, LINES, islandHomeReturn, islandWayBack } from '../public/js/newxp.js?v=c2020e96';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=9ad04e24';
-import { WAY_OUT_ISLAND, wayOutTarget } from '../public/js/features/homes-feature.js?v=a0d8ef76';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=eaa919a3';
+import { WAY_OUT_ISLAND, wayOutTarget } from '../public/js/features/homes-feature.js?v=6998a636';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const ISLAND = { status: 'active', stage: 'island', island: 'go_home' };

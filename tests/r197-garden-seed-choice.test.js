@@ -17,7 +17,7 @@ import {
   plantSeedChoices,
   seedDropCheck,
 } from '../public/js/garden.js?v=40904e3f';
-import { getVerbsFor, runVerb } from '../public/content.js?v=fa20be49';
+import { getVerbsFor, runVerb } from '../public/content.js?v=2443c2a7';
 import { plotDragClass, seedOver } from '../public/js/features/garden-guano-feature.js?v=94700409';
 import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=4766ef14';
 

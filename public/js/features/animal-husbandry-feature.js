@@ -71,7 +71,7 @@ import { isItemSolid } from '../street-model.js?v=ddb8ecaf';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=51da23e2';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=dde59fc6';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=ceb168a6';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=dc2b72b4';
 import { standOnFeet } from '../sprite-feet.js?v=0355dfdf';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
@@ -89,7 +89,9 @@ import {
   REMOTE_SKILL,
   STICK_DISTANCE,
   STICK_RADIUS_CHOICES,
+  APARTMENT_HERD,
   TOWER_HERD,
+  TREEHOUSE_HERD,
   advanceYard,
   convertHomeStacks,
   herdHomeKey,
@@ -134,16 +136,16 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=b450e514';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=b3a1dc92';
+} from '../animal-husbandry.js?v=88d85817';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=f9f54f10';
 import { flightGroundFor } from '../street-ecology.js?v=eff71602';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=25650351';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=2b4bfb99';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=f1d9ce6a';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=ad36f9b3';
+import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=c05bdf5a';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=1476a1e0';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
@@ -295,13 +297,20 @@ function yardSlot(engine) {
   return slot(engine, YARD_TSID);
 }
 
-/** Every home location's herd: the home street, the house, and the Tower once it has one. */
+/** Every home location's herd: home street, house, Tower, treehouse, and apartment once visited (#1686). */
 function herdPlaces(engine) {
-  // The house's slot is only read once the house has a world slot (never made for someone without one).
+  // Each slot is only read once its location has a world slot (never made for someone without one).
   const known = typeof engine.visitedStreets === 'function' ? engine.visitedStreets() : null;
-  if (Array.isArray(known) && !known.includes(HOUSE_TSID) && engine.streetTsid !== HOUSE_TSID) return [YARD_TSID];
-  const tower = engine.streetSlot(HUSBANDRY_FEATURE_ID, HOUSE_TSID)?.tower;
-  return tower && typeof tower === 'object' ? [YARD_TSID, HOUSE_TSID, TOWER_HERD] : [YARD_TSID, HOUSE_TSID];
+  const out = [YARD_TSID];
+  if (!Array.isArray(known) || known.includes(HOUSE_TSID) || engine.streetTsid === HOUSE_TSID) {
+    out.push(HOUSE_TSID);
+    const tower = engine.streetSlot(HUSBANDRY_FEATURE_ID, HOUSE_TSID)?.tower;
+    if (tower && typeof tower === 'object') out.push(TOWER_HERD);
+  }
+  for (const extra of [TREEHOUSE_HERD, APARTMENT_HERD]) {
+    if (!Array.isArray(known) || known.includes(extra) || engine.streetTsid === extra) out.push(extra);
+  }
+  return out;
 }
 
 function fastQa(engine) {

@@ -29,7 +29,7 @@ import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutSite }
 import { bagLabel } from '../public/js/bag-names.js?v=fb70e3f8';
 import { BAG_DEFS, PACK_CAPACITY, layoutPack, normalizePrefs, ownBagLabel, renameBag } from '../public/js/pack-slots.js?v=04eca9ee';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v=b450e514';
+import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v=88d85817';
 import { kittyLabel, nameKitty } from '../public/js/heli-kitties.js?v=79346f69';
 import { nameCubimal } from '../public/js/cubimals.js?v=fb189b0d';
 import { createButlerState, renameButler, teachButler } from '../public/js/butler.js?v=47f6d6f0';

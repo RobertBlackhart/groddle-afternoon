@@ -1106,28 +1106,33 @@ export const STICK_RADIUS_CHOICES = Object.freeze([
  * left end keeps the back yard's animals out of the rooms (yard-wander.js YARD_WALL_DX, inc_homes.js
  * 1425-1431).
  */
-export const STICK_PLACE_ONLY = 'You can only place this in a location you own: your yard, your house, your Tower or your home street.';
+export const STICK_PLACE_ONLY = 'You can only place this in a location you own: your yard, your house, your treehouse, your apartment, your Tower or your home street.';
 
-/** A home place's dropped-stack key: the home street, the house's ground floor (with its back yard), an upper house floor, a Tower floor. */
-const HERD_HOME_KEY = /^RH_HOME_(EXT|INT|FLOOR_\d+|TOWER_\d+)$/;
+/** A home place's dropped-stack key: home street, house (ground + upper floors), treehouse, apartment, or Tower floor (#1686). */
+const HERD_HOME_KEY = /^RH_HOME_(EXT|INT|TREE|APT|FLOOR_\d+|TOWER_\d+)$/;
 
 export function isHerdHomeKey(key) {
   return HERD_HOME_KEY.test(String(key || ''));
 }
 
-/** The herds: the home street's, the house's (every floor and the back yard) and the Tower's (every floor). */
+/** The herds: home street, house (all floors + back yard), treehouse (interior + yard), apartment, and Tower (all floors). */
 export const STREET_HERD = 'RH_HOME_EXT';
 export const HOUSE_HERD = 'RH_HOME_INT';
+export const TREEHOUSE_HERD = 'RH_HOME_TREE';
+export const APARTMENT_HERD = 'RH_HOME_APT';
 export const TOWER_HERD = 'RH_HOME_TOWER';
 
 /**
  * A home place's dropped-stack key as its location's herd and the floor in it ({ herd, floor }), or
- * null: RH_HOME_EXT the street; RH_HOME_INT (floor 0) and RH_HOME_FLOOR_<n> the house; RH_HOME_TOWER_<n> the Tower.
+ * null: RH_HOME_EXT the street; RH_HOME_INT (floor 0) and RH_HOME_FLOOR_<n> the house; RH_HOME_TREE
+ * the treehouse; RH_HOME_APT the apartment; RH_HOME_TOWER_<n> the Tower.
  */
 export function herdPlaceOf(key) {
   const k = String(key || '');
   if (k === STREET_HERD) return { herd: STREET_HERD, floor: 0 };
   if (k === HOUSE_HERD) return { herd: HOUSE_HERD, floor: 0 };
+  if (k === TREEHOUSE_HERD) return { herd: TREEHOUSE_HERD, floor: 0 };
+  if (k === APARTMENT_HERD) return { herd: APARTMENT_HERD, floor: 0 };
   let m = /^RH_HOME_FLOOR_(\d+)$/.exec(k);
   if (m) return { herd: HOUSE_HERD, floor: Number(m[1]) };
   m = /^RH_HOME_TOWER_(\d+)$/.exec(k);
@@ -1171,7 +1176,7 @@ export function stickPlaceState(classTsid, { learned = [], ownYard = false, plac
 
 export const REMOTE_SKILL = 'remoteherdkeeping_1';
 
-const WORKS_AT_HOME = 'It only works in your yard, your house, your Tower or on your home street.';
+const WORKS_AT_HOME = 'It only works in your yard, your house, your treehouse, your apartment, your Tower or on your home street.';
 
 export const REMOTE_MACHINES = Object.freeze({
   meat_collector: Object.freeze({

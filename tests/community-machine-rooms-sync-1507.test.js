@@ -34,8 +34,8 @@ import {
   normalizeFixedMachine,
 } from '../public/js/machine-rooms.js?v=6e0154e9';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=bd836a40';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=f547bc6d';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=a1887037';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=3df71748';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=cfbfbbae';
 import { RECIPE_CATALOG, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=34354cad';
 import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, skipWithoutSite } from '../tools/repos.mjs';

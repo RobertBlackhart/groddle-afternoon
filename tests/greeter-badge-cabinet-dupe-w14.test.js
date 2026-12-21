@@ -20,10 +20,10 @@
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import '../public/js/features/index.js?v=7de0552e';
+import '../public/js/features/index.js?v=a4b3f8e4';
 import { BADGE, TWIG } from '../public/js/greeters.js?v=4e79254e';
-import { greetersFeature } from '../public/js/features/greeters-feature.js?v=728c7590';
-import { depositChoices, metaOf } from '../public/js/features/home-storage-feature.js?v=415dc416';
+import { greetersFeature } from '../public/js/features/greeters-feature.js?v=4cbe4205';
+import { depositChoices, metaOf } from '../public/js/features/home-storage-feature.js?v=edc5022a';
 import {
   STORAGE_TEXT,
   cabinetPut,
@@ -31,7 +31,7 @@ import {
   cabinetTake,
   homeHeldCounts,
   normalizeContents,
-} from '../public/js/home-storage.js?v=624d74c6';
+} from '../public/js/home-storage.js?v=adb1253e';
 
 function fakeClient() {
   const listeners = new Map();
@@ -110,18 +110,26 @@ function fakeSite(state = {}) {
 beforeEach(() => greetersFeature._reset());
 afterEach(() => greetersFeature._reset());
 
-describe('W14: cabinets refuse Greeter Badge and Greeter Twig, while legacy copies still come out', () => {
-  it('cabinetRefusal refuses bag_greeter_badge and greeter_twig with or without metaOf', () => {
-    for (const cls of [BADGE, TWIG]) {
-      assert.deepEqual(cabinetRefusal(cls), { reason: 'cant', msg: STORAGE_TEXT.cantGoIn }, `${cls} without meta`);
-      assert.equal(metaOf(cls).noCabinet, true, `${cls} metaOf.noCabinet`);
-      assert.deepEqual(cabinetRefusal(cls, metaOf(cls)), { reason: 'cant', msg: STORAGE_TEXT.cantGoIn }, `${cls} with metaOf`);
-      assert.deepEqual(
-        cabinetRefusal(cls, metaOf(cls), 'bag_furniture_cabinet'),
-        { reason: 'cant', msg: STORAGE_TEXT.cantGoIn },
-        `${cls} in standard cabinet`,
-      );
-    }
+describe('W14 / #1682: cabinets refuse Greeter Badge (legacy copies still come out) while allowing Greeter Twig', () => {
+  it('cabinetRefusal refuses bag_greeter_badge with or without metaOf', () => {
+    assert.deepEqual(cabinetRefusal(BADGE), { reason: 'cant', msg: STORAGE_TEXT.cantGoIn }, 'badge without meta');
+    assert.equal(metaOf(BADGE).noCabinet, true, 'badge metaOf.noCabinet');
+    assert.deepEqual(cabinetRefusal(BADGE, metaOf(BADGE)), { reason: 'cant', msg: STORAGE_TEXT.cantGoIn }, 'badge with metaOf');
+    assert.deepEqual(
+      cabinetRefusal(BADGE, metaOf(BADGE), 'bag_furniture_cabinet'),
+      { reason: 'cant', msg: STORAGE_TEXT.cantGoIn },
+      'badge in standard cabinet',
+    );
+  });
+
+  it('#1682: greeter_twig is allowed to store and retrieve in standard cabinets (matching Glitch takeable.js)', () => {
+    assert.equal(metaOf(TWIG).noCabinet, false, 'twig metaOf.noCabinet');
+    assert.equal(cabinetRefusal(TWIG), null, 'twig without meta');
+    assert.equal(cabinetRefusal(TWIG, metaOf(TWIG), 'bag_furniture_cabinet'), null, 'twig in standard cabinet');
+    const slots = normalizeContents('bag_furniture_cabinet', []);
+    assert.equal(cabinetPut(slots, TWIG, 1), 1);
+    assert.deepEqual(cabinetTake(slots, TWIG, 1, { slot: 0 }), { taken: 1, points: [] });
+    assert.equal(slots[0], null);
   });
 
   it('normal bags (bag_generic, bag_bigger_green) are still accepted by cabinets and round-trip whole', () => {

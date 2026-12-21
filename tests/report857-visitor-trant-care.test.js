@@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 
-import { applyYardAct, gameDayStart, treeActs, treeSnapshot, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=5fbaf8e9';
+import { applyYardAct, gameDayStart, treeActs, treeSnapshot, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=670cec6c';
 import { resetPlotDayIfStale } from '../public/js/patches.js?v=962d7e2c';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=dde59fc6';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

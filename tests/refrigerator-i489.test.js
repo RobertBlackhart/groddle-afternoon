@@ -32,14 +32,14 @@ import {
   isStorageClass,
   normalizeContents,
   storagePickupLock,
-} from '../public/js/home-storage.js?v=624d74c6';
+} from '../public/js/home-storage.js?v=adb1253e';
 import {
   createHomeDecorState,
   furnitureDef,
   listPlaceable,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=712634b6';
+} from '../public/js/home-decor.js?v=a8faf18b';
 import {
   BONUS_CARDS,
   FURNITURE_UPGRADES,

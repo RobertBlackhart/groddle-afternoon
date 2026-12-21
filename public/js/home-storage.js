@@ -361,12 +361,12 @@ export function slotsUsed(slots) {
 }
 
 /**
- * Soulbound / untakeable Greeter items that stay with the player (W14: bag_greeter_badge has no
- * takeable include so Glitch's bag_furniture_cabinet.js:441 refused it, and storing it in a cabinet
- * while greeters-feature syncBadge only checked the pack minted a duplicate 16-slot badge;
- * greeter_twig is soulbound to the player's pack).
+ * Untakeable Greeter Badge stays out of cabinets (W14: bag_greeter_badge has no takeable include
+ * so Glitch's bag_furniture_cabinet.js:441 refused it, and storing it in a cabinet while
+ * greeters-feature syncBadge only checked the pack minted a duplicate 16-slot badge; #1682:
+ * greeter_twig IS takeable in Glitch so cabinets allow it, and giveTwigBack checks storedCount).
  */
-const CABINET_LOCKED_CLASSES = new Set(['bag_greeter_badge', 'greeter_twig']);
+const CABINET_LOCKED_CLASSES = new Set(['bag_greeter_badge']);
 
 /**
  * canContain 437-444 (bag_furniture_cabinet.js; the same in every bag_cabinet_*): why a class can't go

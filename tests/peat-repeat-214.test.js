@@ -13,8 +13,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { COPY } from '../public/js/street-objects.js?v=c245b364';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=c9ff59b3';
+import { COPY } from '../public/js/street-objects.js?v=5055cacb';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=f6e11caa';
 import { createResourceNode, harvestResourceNode, resourceNodeVerbs } from '../public/js/resource-nodes.js?v=d51011ce';
 
 const root = join(import.meta.dirname, '..');
