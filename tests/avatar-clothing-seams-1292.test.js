@@ -15,8 +15,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as compositor from '../public/js/avatar-compositor.js?v=18d7e14a';
-import { colorMatrixFor } from '../public/js/avatar-rig.js?v=4bcbfc6e';
+import * as compositor from '../public/js/avatar-compositor.js?v=6a2db531';
+import { colorMatrixFor } from '../public/js/avatar-rig.js?v=494e9699';
 import { avatarKeyOf, shortHash, shouldUpload } from '../public/js/profiles.js?v=de7bfb6f';
 
 const { SEAM_OPAQUE_ALPHA, SEAM_STROKE_PX, isOpaqueFill, linearGradientLine, paintItems } = compositor;

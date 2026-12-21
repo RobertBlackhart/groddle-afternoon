@@ -6,14 +6,14 @@
  */
 
 import { ANIMS } from '../js/avatar-anims.js?v=88190182';
-import { drawListFor, loadCatalog, paintItems, prepareIdle, prepareLook } from '../js/avatar-compositor.js?v=18d7e14a';
-import { defaultVectorFields, randomVectorFields, resolveLook } from '../js/avatar-looks.js?v=2ae72362';
-import { drawListBounds } from '../js/avatar-rig.js?v=4bcbfc6e';
+import { drawListFor, loadCatalog, paintItems, paintPreview, prepareIdle, prepareLook } from '../js/avatar-compositor.js?v=6a2db531';
+import { createReskinPanel } from './reskin-panel.js?v=19a6d03c';
+import { defaultVectorFields, randomVectorFields, resolveLook } from '../js/avatar-looks.js?v=a827d612';
+import { drawListBounds } from '../js/avatar-rig.js?v=494e9699';
 import { createMinnAccountCore } from '../js/minn-account-core.js?v=aa712f25';
 import {
   DEFAULT_CLEAN,
   DEFAULT_FIT,
-  SANDBOX_SAMPLES,
   SANDBOX_SLOTS,
   SANDBOX_STORAGE_KEY,
   applyCustomArticlesToLook,
@@ -27,7 +27,7 @@ import {
   sandboxSlot,
   sanitizePastedSvg,
   serializeDesignPack,
-} from '../js/clothing-sandbox.js?v=0c028024';
+} from '../js/clothing-sandbox.js?v=ba587db5';
 
 const AVATAR_DIR = '../assets/avatar/';
 const SOLO_APPEARANCE_KEY = 'groddle.avatar.appearance.v1';
@@ -86,7 +86,12 @@ const state = {
   closet: [],
   // Map<closetId, { sideCanvas, backCanvas }>
   closetCanvases: new Map(),
+
+  // #1683: which editor drew last ('real' piece or 'draw'), for the slot both may fill
+  lastEdited: 'real',
 };
+
+let reskin = null;
 
 /* ------------------------------------------------------------------ */
 /* Image & SVG helpers                                                */
@@ -209,6 +214,11 @@ function collectWornCustomEntries() {
   // First add worn closet items
   for (const item of state.closet) {
     if (!item.worn) continue;
+    if (item.kind === 'reskin') {
+      const entry = reskin?.entryFor(item);
+      if (entry) bySlot.set(item.slot, { label: item.name, article: entry.article });
+      continue;
+    }
     const canvases = state.closetCanvases.get(item.id);
     if (!canvases?.sideCanvas) continue;
     const rev = ++state.articleRev;
@@ -224,8 +234,12 @@ function collectWornCustomEntries() {
     });
   }
 
+  // #1683: the real-piece design being made overrides its slot (unless the picture editor was used last)
+  const realDraft = reskin?.draftEntry();
+  if (realDraft && state.lastEdited === 'real') bySlot.set(realDraft.article.type, realDraft);
+
   // Active editor garment overrides its slot live
-  if (state.sideCanvas) {
+  if (state.sideCanvas && !(realDraft && state.lastEdited === 'real' && state.slot === realDraft.article.type)) {
     const rev = ++state.articleRev;
     const slotMeta = sandboxSlot(state.slot);
     bySlot.set(state.slot, {
@@ -249,6 +263,8 @@ async function rebuildAvatar() {
   setStageStatus('Updating...');
 
   const baseLook = resolveLook(state.activeFields, state.catalog);
+  await reskin?.ensure([...state.closet.filter((c) => c.worn && c.kind === 'reskin'), reskin.draftRecord()]);
+  if (seq !== state.prepSeq) return;
   const wornEntries = collectWornCustomEntries();
   const { look, customArticles } = applyCustomArticlesToLook(
     baseLook,
@@ -282,7 +298,8 @@ function renderWornPills(wornEntries) {
   for (const w of wornEntries) {
     const pill = document.createElement('span');
     pill.className = 'worn-pill';
-    pill.textContent = `${sandboxSlot(w.article.type).shortLabel}: ${w.label}`;
+    const slotLabel = w.article.type === 'pants' ? 'Pants' : sandboxSlot(w.article.type).shortLabel;
+    pill.textContent = `${slotLabel}: ${w.label}`;
     bar.appendChild(pill);
   }
 }
@@ -491,6 +508,7 @@ async function loadImageIntoSlot(dataUrl, target = 'side') {
   }
   if (target === 'back') state.backRawDataUrl = dataUrl;
   else state.sideRawDataUrl = dataUrl;
+  state.lastEdited = 'draw';
   setFitFeedback(target === 'back' ? 'Back view loaded! Try Climb animation to inspect.' : 'Garment loaded! Adjust fit sliders below.');
   await reprocessActiveImages();
 }
@@ -552,6 +570,7 @@ async function hydrateClosetFromStorage() {
 async function rebuildClosetCanvases() {
   state.closetCanvases.clear();
   for (const item of state.closet) {
+    if (item.kind === 'reskin') continue;
     try {
       const sideCanvas = await processRawDataUrl(item.sideDataUrl, item.clean);
       const backCanvas = item.backDataUrl ? await processRawDataUrl(item.backDataUrl, item.clean) : null;
@@ -585,16 +604,22 @@ function renderClosetList() {
 
     const img = document.createElement('img');
     img.className = 'closet-thumb';
-    const cv = state.closetCanvases.get(item.id)?.sideCanvas;
-    img.src = cv ? cv.toDataURL('image/png') : item.sideDataUrl;
-    img.alt = item.name;
+    if (item.kind === 'reskin') {
+      img.alt = item.name;
+      reskinThumb(item).then((url) => { if (url) img.src = url; });
+    } else {
+      const cv = state.closetCanvases.get(item.id)?.sideCanvas;
+      img.src = cv ? cv.toDataURL('image/png') : item.sideDataUrl;
+      img.alt = item.name;
+    }
 
     const meta = document.createElement('div');
     meta.className = 'closet-meta';
     const title = document.createElement('strong');
     title.textContent = item.name;
     const sub = document.createElement('span');
-    sub.textContent = `${sandboxSlot(item.slot).label}${item.worn ? ' · Wearing' : ''}`;
+    const kindLabel = item.kind === 'reskin' ? `Real ${item.base.replace(/_/g, ' ')}` : sandboxSlot(item.slot).label;
+    sub.textContent = `${kindLabel}${item.worn ? ' · Wearing' : ''}`;
     meta.append(title, sub);
 
     const actions = document.createElement('div');
@@ -613,6 +638,7 @@ function renderClosetList() {
         }
       }
       item.worn = next;
+      if (next) reskin?.clearDraft(item.slot);
       // If active editor is currently showing a draft in the same slot, clear draft so closet toggle is visible
       if (state.slot === item.slot && state.sideCanvas) {
         state.sideRawDataUrl = null;
@@ -630,8 +656,13 @@ function renderClosetList() {
     const editBtn = document.createElement('button');
     editBtn.type = 'button';
     editBtn.className = 'sb-btn sm';
-    editBtn.textContent = 'Edit Fit';
+    editBtn.textContent = item.kind === 'reskin' ? 'Edit' : 'Edit Fit';
     editBtn.addEventListener('click', async () => {
+      if (item.kind === 'reskin') {
+        state.lastEdited = 'real';
+        reskin?.loadRecord(item);
+        return;
+      }
       state.editingId = item.id;
       state.slot = item.slot;
       state.garmentName = item.name;
@@ -639,6 +670,7 @@ function renderClosetList() {
       state.backRawDataUrl = item.backDataUrl || null;
       state.fit = normalizeFit(item.fit);
       state.clean = normalizeClean(item.clean);
+      state.lastEdited = 'draw';
       refreshPromptUi();
       syncFitControlsToState();
       switchTab('fit');
@@ -757,49 +789,6 @@ function wireDropzone(zoneSel, inputSel, target) {
     zone.classList.remove('is-dragover');
     handleFile(e.dataTransfer?.files?.[0]);
   });
-}
-
-function renderSampleButtons() {
-  const row = $('#sample-row');
-  if (!row) return;
-  row.textContent = '';
-  for (const sample of SANDBOX_SAMPLES) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'sample-btn';
-    btn.dataset.sampleId = sample.id;
-
-    const img = document.createElement('img');
-    img.className = 'sample-thumb';
-    img.src = svgToDataUrl(sample.svg);
-    img.alt = sample.name;
-
-    const meta = document.createElement('div');
-    meta.className = 'sample-meta';
-    const strong = document.createElement('strong');
-    strong.textContent = sample.name;
-    const span = document.createElement('span');
-    span.textContent = sandboxSlot(sample.slot).label;
-    meta.append(strong, span);
-
-    btn.append(img, meta);
-    btn.addEventListener('click', async () => {
-      state.editingId = null;
-      state.slot = sample.slot;
-      state.idea = sample.idea;
-      state.garmentName = sample.name;
-      state.fit = normalizeFit(sample.fit);
-      state.clean = { ...DEFAULT_CLEAN, removeBg: false, trim: true };
-      state.sideRawDataUrl = svgToDataUrl(sample.svg);
-      state.backRawDataUrl = null;
-      $('#idea-input').value = sample.idea;
-      refreshPromptUi();
-      syncFitControlsToState();
-      await reprocessActiveImages();
-      setFitFeedback(`Loaded sample "${sample.name}". Switch animations or tweak fit sliders!`);
-    });
-    row.appendChild(btn);
-  }
 }
 
 function renderSlotButtons() {
@@ -1075,8 +1064,25 @@ function wireEvents() {
 /* Boot                                                               */
 /* ------------------------------------------------------------------ */
 
+/** A closet thumbnail for a real-piece design: the Glitchen wearing it. */
+async function reskinThumb(item) {
+  try {
+    await reskin.ensure([item]);
+    const entry = reskin.entryFor(item);
+    if (!entry || !state.activeFields) return null;
+    const { look, customArticles } = applyCustomArticlesToLook(resolveLook(state.activeFields, state.catalog), [entry.article], { clearConflicts: state.clearUnder });
+    const prep = await prepareLook(look, AVATAR_DIR, { customArticles });
+    const c = document.createElement('canvas');
+    c.width = 96;
+    c.height = 120;
+    paintPreview(prep, c, 801, { pad: 4 });
+    return c.toDataURL('image/png');
+  } catch {
+    return null;
+  }
+}
+
 async function init() {
-  renderSampleButtons();
   renderSlotButtons();
   updateDropzonePreview('#preview-side', null, 'Side');
   updateDropzonePreview('#preview-back', null, 'Back');
@@ -1088,6 +1094,16 @@ async function init() {
   state.catalog = await loadCatalog(AVATAR_DIR);
   await detectPlayerLook(state.catalog);
   state.activeFields = state.myFields || defaultVectorFields(state.catalog);
+  reskin = createReskinPanel({
+    state,
+    catalog: () => state.catalog,
+    rebuild: rebuildAvatar,
+    persist: persistCloset,
+    renderCloset: renderClosetList,
+    switchTab,
+    feedback: (msg) => { const f = $('#real-feedback'); if (f) f.textContent = msg; },
+  });
+  reskin.init();
   await hydrateClosetFromStorage();
   await rebuildAvatar();
   requestAnimationFrame(tickAnimation);

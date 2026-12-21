@@ -3,11 +3,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { isBoot, slotAssignments } from '../public/js/avatar-rig.js?v=4bcbfc6e';
+import { isBoot, slotAssignments } from '../public/js/avatar-rig.js?v=494e9699';
 import {
   SANDBOX_PACK_FORMAT,
   SANDBOX_PACK_KIND,
-  SANDBOX_SAMPLES,
   SANDBOX_SLOTS,
   SANDBOX_TOTAL_FRAMES,
   applyCustomArticlesToLook,
@@ -20,7 +19,7 @@ import {
   sandboxSlot,
   sanitizePastedSvg,
   serializeDesignPack,
-} from '../public/js/clothing-sandbox.js?v=0c028024';
+} from '../public/js/clothing-sandbox.js?v=ba587db5';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=cf3ec037';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -201,15 +200,6 @@ describe('clothing-sandbox pure engine (I598 / #1683)', () => {
     assert.equal(parseDesignPack('{bad json').ok, false);
     assert.equal(parseDesignPack({ kind: 'wrong', items: [] }).ok, false);
     assert.equal(isSafeImageDataUrl('data:text/html,<script>1</script>'), false);
-  });
-
-  it('ships valid built-in sample SVGs', () => {
-    assert.ok(SANDBOX_SAMPLES.length >= 3);
-    for (const s of SANDBOX_SAMPLES) {
-      assert.ok(sandboxSlot(s.slot));
-      assert.ok(sanitizePastedSvg(s.svg), s.id);
-      assert.ok(!/[—–]/.test(s.name + s.idea), `${s.id} prose clean`);
-    }
   });
 
   it('registers Clothing Sandbox in Testing Lab Prototype Teleporter and keeps page copy dash-free', () => {

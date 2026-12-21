@@ -120,9 +120,9 @@ import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from 
 import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=465b9a41';
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=0f716d6a';
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=40904e3f';
-import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=dc6dc210';
+import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=fd83798a';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=47f6d6f0';
-import { butlerApi } from './butler-feature.js?v=36ac1217';
+import { butlerApi } from './butler-feature.js?v=c8ded87f';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=5651edef';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=c87497b4';
 import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=764e5e0b';

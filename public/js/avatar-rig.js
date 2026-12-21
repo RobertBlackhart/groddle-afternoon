@@ -228,6 +228,8 @@ export const SKIN_NODES = Object.freeze([
 ]);
 
 const none = (a) => !a || !a.name || a.name === 'none';
+/** The piece an entry's rules follow: its own name, or `as` for a Clothing Sandbox design on a real piece (#1683). */
+const ruleName = (a) => a?.as || a?.name;
 
 /**
  * Which part goes in which container for an outfit, following
@@ -257,11 +259,11 @@ export function slotAssignments(outfit, { hatAllowsHair } = {}) {
   const together = !hatOn || !hairOn || (hatAllowsHair ? hatAllowsHair(o.hat, o.hair) : Boolean(o.hat.allowsHair?.includes(o.hair.name)));
   if (hatOn) add('hat', SLOT_PARTS.hat, o.hat);
   if (hairOn && together) add('hair', SLOT_PARTS.hair, o.hair);
-  if (!none(o.shoes)) add('shoes', isBoot(o.shoes.name) ? SLOT_PARTS.boots : SLOT_PARTS.shoes, o.shoes);
+  if (!none(o.shoes)) add('shoes', isBoot(ruleName(o.shoes)) ? SLOT_PARTS.boots : SLOT_PARTS.shoes, o.shoes);
   for (const type of ['gloves', 'ring', 'necklace', 'bracelet']) if (!none(o[type])) add(type, SLOT_PARTS[type], o[type]);
   const hidden = new Set();
-  if (!none(o.coat) && !COATS_THAT_ALLOW_SLEEVES.includes(o.coat.name)) for (const c of SHIRT_AND_DRESS_SLEEVES) hidden.add(c);
-  return { map, hidden, hatAndHair: hatOn && hairOn && together, boots: !none(o.shoes) && isBoot(o.shoes.name) };
+  if (!none(o.coat) && !COATS_THAT_ALLOW_SLEEVES.includes(ruleName(o.coat))) for (const c of SHIRT_AND_DRESS_SLEEVES) hidden.add(c);
+  return { map, hidden, hatAndHair: hatOn && hairOn && together, boots: !none(o.shoes) && isBoot(ruleName(o.shoes)) };
 }
 
 // ---------------------------------------------------------------------------

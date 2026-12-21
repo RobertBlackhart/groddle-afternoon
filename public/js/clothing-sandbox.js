@@ -9,10 +9,11 @@
  *  - Edge flood-fill background remover + transparent-margin auto-trimmer
  *  - Live affine-rigged custom article builder ({ data, source }) for prepareLook()
  *  - Self-contained .json design pack serialization/validation
- *  - Built-in sample SVGs for one-click previewing
+ *  - The one-click samples are real pieces now (js/clothing-reskin.js RESKIN_SAMPLES, #1683)
  */
 
 import { CORE_FRAMES, IDLE_FRAMES } from './avatar-anims.js?v=88190182';
+import { normalizeReskinRecord } from './clothing-reskin.js?v=14044522';
 
 export const SANDBOX_PACK_KIND = 'groddle-clothing-sandbox-pack';
 export const SANDBOX_PACK_FORMAT = 1;
@@ -530,9 +531,9 @@ export function applyCustomArticlesToLook(baseLook, customEntries = [], { clearC
 
   for (const entry of customEntries || []) {
     if (!entry?.type || !entry?.name || !entry?.data || !entry?.source) continue;
-    const slot = sandboxSlot(entry.type);
+    const clears = Array.isArray(entry.clears) ? entry.clears : sandboxSlot(entry.type).clearsSlots;
     if (clearConflicts) {
-      for (const conflict of slot.clearsSlots) {
+      for (const conflict of clears) {
         // Only clear base catalog items, never another custom piece worn simultaneously.
         const current = outfit[conflict];
         if (current && !String(current.name || '').startsWith('sandbox_')) {
@@ -564,6 +565,9 @@ export function isSafeImageDataUrl(url) {
 export function serializeDesignPack(items = []) {
   const cleanItems = [];
   for (const raw of items || []) {
+    // #1683: designs on a real piece (colours and a picture, no garment image).
+    const reskin = normalizeReskinRecord(raw);
+    if (reskin) { cleanItems.push(reskin); continue; }
     if (!raw || !SANDBOX_SLOT_BY_ID[raw.slot] || !isSafeImageDataUrl(raw.sideDataUrl)) continue;
     cleanItems.push({
       id: String(raw.id || `item_${cleanItems.length + 1}`).slice(0, 48),
@@ -603,6 +607,8 @@ export function parseDesignPack(input) {
   }
   const items = [];
   for (const raw of obj.items.slice(0, 30)) {
+    const reskin = normalizeReskinRecord(raw);
+    if (reskin) { items.push(reskin); continue; }
     if (!raw || !SANDBOX_SLOT_BY_ID[raw.slot] || !isSafeImageDataUrl(raw.sideDataUrl)) continue;
     items.push({
       id: String(raw.id || `pack_${items.length + 1}`).slice(0, 48),
@@ -622,59 +628,3 @@ export function parseDesignPack(input) {
   return { ok: true, items };
 }
 
-/**
- * Built-in Glitch-styled sample garments so players can test the live rigging
- * pipeline in one click before generating their own art.
- */
-export const SANDBOX_SAMPLES = Object.freeze([
-  Object.freeze({
-    id: 'sample_cocktail_dress',
-    name: 'Midnight Cocktail Dress',
-    slot: 'dress',
-    idea: 'a midnight navy velvet cocktail dress with a sweetheart neckline, gold shimmer waist sash, and softly flared hemline',
-    fit: Object.freeze({ dx: 0, dy: 0, scale: 1.04, rotDeg: 0, flipX: false, allowsHair: true }),
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 470">
-  <path d="M96 42 C112 22 142 36 168 62 C194 36 228 22 244 42 L256 154 C272 228 308 320 318 418 C258 446 84 446 24 418 C36 320 72 228 84 154 Z" fill="#29234a" stroke="#16112b" stroke-width="11" stroke-linejoin="round"/>
-  <path d="M104 54 C122 44 146 58 168 78 C190 58 216 44 234 54 L244 154 L96 154 Z" fill="#3a3166"/>
-  <path d="M88 192 C142 204 202 204 254 192 L292 406 C238 424 102 424 48 406 Z" fill="#332b5c"/>
-  <path d="M168 202 C182 276 196 346 218 420 L276 410 C260 338 244 268 232 198 Z" fill="#463b7a" opacity="0.65"/>
-  <path d="M78 156 C136 174 206 174 262 156 L268 188 C208 206 134 206 72 188 Z" fill="#e6b84c" stroke="#16112b" stroke-width="9" stroke-linejoin="round"/>
-  <ellipse cx="186" cy="176" rx="18" ry="13" fill="#fff1b8" stroke="#16112b" stroke-width="6"/>
-  <path d="M108 92 C132 108 164 114 198 106" fill="none" stroke="#6d5eb0" stroke-width="7" stroke-linecap="round" opacity="0.6"/>
-  <circle cx="132" cy="274" r="5" fill="#f7dc88" opacity="0.85"/>
-  <circle cx="212" cy="312" r="6" fill="#f7dc88" opacity="0.85"/>
-  <circle cx="154" cy="356" r="4.5" fill="#f7dc88" opacity="0.8"/>
-  <circle cx="246" cy="370" r="5" fill="#f7dc88" opacity="0.75"/>
-</svg>`,
-  }),
-  Object.freeze({
-    id: 'sample_berry_beret',
-    name: 'Groddle Berry Beret',
-    slot: 'hat',
-    idea: 'a plump plum-colored French artist beret tilted slightly with a cute dark stem nub and warm stitched headband',
-    fit: Object.freeze({ dx: 2, dy: -8, scale: 0.92, rotDeg: -6, flipX: false, allowsHair: true }),
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 320">
-  <path d="M198 52 C202 24 224 22 224 44 C224 58 214 68 206 74" fill="none" stroke="#3b162e" stroke-width="14" stroke-linecap="round"/>
-  <path d="M46 188 C32 104 118 54 222 58 C324 62 390 112 374 186 C362 232 308 248 214 248 C118 248 56 232 46 188 Z" fill="#8c3061" stroke="#3b162e" stroke-width="12" stroke-linejoin="round"/>
-  <path d="M84 134 C132 82 246 74 320 108 C272 98 174 104 118 148 Z" fill="#b84b83" opacity="0.75"/>
-  <path d="M74 214 C140 242 282 242 346 212 L338 250 C274 274 148 274 82 250 Z" fill="#591e41" stroke="#3b162e" stroke-width="11" stroke-linejoin="round"/>
-  <circle cx="302" cy="176" r="14" fill="#f0c451" stroke="#3b162e" stroke-width="7"/>
-</svg>`,
-  }),
-  Object.freeze({
-    id: 'sample_cloudberry_cardigan',
-    name: 'Cloudberry Cardigan',
-    slot: 'coat',
-    idea: 'a cozy terracotta-ochre Glitch cardigan with cream collar trim, big wooden buttons, and curved pockets',
-    fit: Object.freeze({ dx: 0, dy: 0, scale: 1.02, rotDeg: 0, flipX: false, allowsHair: true }),
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420">
-  <path d="M62 42 C108 26 212 26 258 42 L286 356 C228 386 92 386 34 356 Z" fill="#c9643b" stroke="#4d2111" stroke-width="12" stroke-linejoin="round"/>
-  <path d="M114 38 L168 122 L214 38 L244 46 L178 160 L168 370 L144 370 L152 158 L84 46 Z" fill="#f5e3c3" stroke="#4d2111" stroke-width="10" stroke-linejoin="round"/>
-  <circle cx="164" cy="186" r="12" fill="#6b341c" stroke="#38180a" stroke-width="5"/>
-  <circle cx="164" cy="244" r="12" fill="#6b341c" stroke="#38180a" stroke-width="5"/>
-  <circle cx="164" cy="302" r="12" fill="#6b341c" stroke="#38180a" stroke-width="5"/>
-  <path d="M66 248 L122 252 L118 318 C98 326 80 324 62 314 Z" fill="#a84e2a" stroke="#4d2111" stroke-width="9" stroke-linejoin="round"/>
-  <path d="M204 252 L258 248 L262 314 C244 324 224 326 206 318 Z" fill="#a84e2a" stroke="#4d2111" stroke-width="9" stroke-linejoin="round"/>
-</svg>`,
-  }),
-]);

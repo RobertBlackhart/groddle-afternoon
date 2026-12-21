@@ -9,8 +9,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { flattenSprite } from '../tools/avatar-compositor/rig.mjs';
-import { drawListBounds, expandRig, frameDrawList, lookMatrices, slotAssignments } from '../public/js/avatar-rig.js?v=4bcbfc6e';
-import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=2ae72362';
+import { drawListBounds, expandRig, frameDrawList, lookMatrices, slotAssignments } from '../public/js/avatar-rig.js?v=494e9699';
+import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=a827d612';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'public/assets/avatar');

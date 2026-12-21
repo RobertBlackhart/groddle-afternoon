@@ -38,7 +38,7 @@
         <p class="kicker">Groddle Afternoon · Experimental Wardrobe Lab</p>
         <h1>Clothing Sandbox</h1>
         <p class="lead">
-          Design a garment in your favorite AI tool (ChatGPT, Claude, Gemini) or drawing app, drop the image or paste SVG right here, and watch it animate on a real Glitchen. Everything stays in your browser: nothing touches your live character or bags.
+          Start from a real Glitch piece and make it yours with new colours and your own fabric picture (from an AI image tool or your own drawing), or draw a whole garment, and watch it animate on a real Glitchen. Everything stays in your browser: nothing touches your live character or bags.
         </p>
       </div>
       <div class="sandbox-head-badges">
@@ -114,21 +114,94 @@
     <!-- Right column: 3-Step Zero-Setup Workbench -->
     <section class="workbench-panel" aria-label="Clothing Workbench">
       <div class="workbench-tabs" role="tablist" aria-label="Sandbox steps">
-        <button type="button" class="wb-tab is-active" role="tab" aria-selected="true" data-tab="prompt">1. Prompt &amp; Samples</button>
-        <button type="button" class="wb-tab" role="tab" aria-selected="false" data-tab="fit">2. Upload &amp; Fit</button>
-        <button type="button" class="wb-tab" role="tab" aria-selected="false" data-tab="closet">3. My Closet <span class="tab-count" id="closet-count">0</span></button>
+        <button type="button" class="wb-tab is-active" role="tab" aria-selected="true" data-tab="real">1. Start from a real piece</button>
+        <button type="button" class="wb-tab" role="tab" aria-selected="false" data-tab="prompt">Draw your own</button>
+        <button type="button" class="wb-tab" role="tab" aria-selected="false" data-tab="fit">Upload &amp; Fit</button>
+        <button type="button" class="wb-tab" role="tab" aria-selected="false" data-tab="closet">My Closet <span class="tab-count" id="closet-count">0</span></button>
       </div>
 
-      <!-- STEP 1: Prompt Kit & One-Click Samples -->
-      <div class="wb-pane is-active" id="pane-prompt" role="tabpanel">
+      <!-- Start from a real piece (#1683): a real Glitch garment in your colours and your fabric picture -->
+      <div class="wb-pane is-active" id="pane-real" role="tabpanel">
         <div class="wb-card">
           <div class="wb-card-head">
-            <h3>Try a built-in sample right now</h3>
-            <span class="wb-hint">One click to see live rigging in action</span>
+            <h3>Try a sample</h3>
+            <span class="wb-hint">Real Glitch pieces in new colours</span>
           </div>
           <div class="sample-row" id="sample-row"></div>
         </div>
+        <div class="wb-card">
+          <div class="wb-card-head">
+            <h3>Pick a real piece</h3>
+            <span class="wb-hint" id="real-count"></span>
+          </div>
+          <p class="wb-note">Every piece keeps its own shape, sleeves, back view and hat rules, so it moves like the game's clothes.</p>
+          <div class="slot-grid" id="real-slot-grid" role="group" aria-label="Kind of piece"></div>
+          <input type="search" id="real-search" class="sb-input" placeholder="Search pieces" aria-label="Search pieces" autocomplete="off" />
+          <div class="real-list" id="real-list" aria-label="Real pieces"></div>
+        </div>
+        <div class="wb-card">
+          <div class="wb-card-head">
+            <h3>Colours</h3>
+            <button type="button" class="sb-btn sm" id="real-reset-colors">Original colours</button>
+          </div>
+          <p class="wb-note">Point at a colour to see where it is: it turns pink on the Glitchen.</p>
+          <div class="real-colors" id="real-colors"></div>
+        </div>
+        <div class="wb-card">
+          <div class="wb-card-head">
+            <h3>Fabric picture <span class="wb-hint">(optional)</span></h3>
+            <button type="button" class="sb-btn sm" id="real-clear-pattern">Remove picture</button>
+          </div>
+          <p class="wb-note">Make one colour out of your own picture: a pattern from an AI image tool, or your own drawing. The piece's folds and shadows stay.</p>
+          <label class="dropzone" id="real-drop" for="real-file">
+            <input type="file" id="real-file" accept="image/png,image/webp,image/jpeg,image/svg+xml,.png,.webp,.jpg,.jpeg,.svg" hidden />
+            <div class="dropzone-preview" id="real-pattern-preview"></div>
+            <div class="dropzone-copy">
+              <strong>Drop a picture</strong>
+              <span>PNG, JPG, WebP or SVG, or click to pick</span>
+            </div>
+          </label>
+          <details class="svg-paste-box">
+            <summary>Or paste SVG code</summary>
+            <textarea id="real-svg" class="sb-textarea" rows="4" placeholder="Paste <svg ...>...</svg> here"></textarea>
+            <div class="wb-actions"><button type="button" class="sb-btn primary sm" id="real-apply-svg">Use this SVG</button></div>
+          </details>
+          <div class="real-pattern-settings" id="real-pattern-settings" hidden>
+            <label class="field-label" for="real-pattern-group">Picture goes on</label>
+            <select id="real-pattern-group" class="sb-input"></select>
+            <div class="segmented" role="group" aria-label="How the picture is laid">
+              <button type="button" class="seg-btn is-active" data-pattern-mode="repeat">Repeat as fabric</button>
+              <button type="button" class="seg-btn" data-pattern-mode="stretch">Whole picture</button>
+            </div>
+            <div class="slider-row">
+              <label for="real-pattern-scale">Picture size</label>
+              <input type="range" id="real-pattern-scale" min="0.25" max="4" step="0.05" value="1" />
+              <span class="slider-val" id="real-pattern-scale-val">1.00x</span>
+            </div>
+          </div>
+          <details class="svg-paste-box">
+            <summary>Get a fabric picture from an AI image tool</summary>
+            <label class="field-label" for="real-idea">Describe the fabric</label>
+            <input type="text" id="real-idea" class="sb-input" placeholder="e.g. plum velvet with tiny gold stars" autocomplete="off" />
+            <textarea id="real-prompt" class="sb-textarea" rows="6" readonly aria-label="AI prompt"></textarea>
+            <div class="wb-actions"><button type="button" class="sb-btn primary sm" id="real-copy-prompt">Copy AI prompt</button></div>
+          </details>
+        </div>
+        <div class="wb-card">
+          <div class="wb-card-head">
+            <h3>Save your design</h3>
+            <span class="wb-hint">Kept in this browser</span>
+          </div>
+          <div class="save-closet-row">
+            <input type="text" id="real-name" class="sb-input" placeholder="Name your design" maxlength="64" aria-label="Design name" />
+            <button type="button" class="sb-btn primary" id="real-save">Save to My Closet</button>
+          </div>
+          <p class="wb-feedback" id="real-feedback" aria-live="polite"></p>
+        </div>
+      </div>
 
+      <!-- STEP 1: Prompt Kit & One-Click Samples -->
+      <div class="wb-pane" id="pane-prompt" role="tabpanel">
         <div class="wb-card">
           <div class="wb-card-head">
             <h3>Pick a clothing slot</h3>
@@ -297,6 +370,6 @@
     </p>
   </footer>
 
-  <script type="module" src="clothing-sandbox.js?v=99c16e4b"></script>
+  <script type="module" src="clothing-sandbox.js?v=f95c6991"></script>
 </body>
 </html>

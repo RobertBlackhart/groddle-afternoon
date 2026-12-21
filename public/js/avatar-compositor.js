@@ -15,9 +15,9 @@
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { CORE_FRAMES, IDLE_FRAMES, SHEET_FRAMES } from './avatar-anims.js?v=88190182';
-import { applyCM, drawListBounds, expandRig, transformBounds, frameDrawList, lookMatrices, mergeIdleArticle, mergeIdleRig, slotAssignments } from './avatar-rig.js?v=4bcbfc6e';
-import { expandCatalog } from './avatar-looks.js?v=2ae72362';
-import { isPoseFrame, posedDrawList } from './avatar-poses.js?v=0d1f7bf8';
+import { applyCM, drawListBounds, expandRig, transformBounds, frameDrawList, lookMatrices, mergeIdleArticle, mergeIdleRig, slotAssignments } from './avatar-rig.js?v=494e9699';
+import { expandCatalog } from './avatar-looks.js?v=a827d612';
+import { isPoseFrame, posedDrawList } from './avatar-poses.js?v=41d1ae3a';
 
 export const AVATAR_DATA_DIR = 'assets/avatar/';
 /** Widest sheet row at 3x (px); taller sheets wrap into rows. */
@@ -392,6 +392,20 @@ export function articleBase(type, a) {
   return typeof a?.path === 'string' && /^team\/[a-z0-9_]+$/.test(a.path) ? a.path : `articles/${type}/${a.name}`;
 }
 
+/**
+ * A real article as a fresh copy, idle frames merged, with its bitmaps (#1683: the Clothing Sandbox builds
+ * a player's design on one and must not change the shared cached copy the game draws from).
+ */
+export async function loadArticleCopy(type, name, dir = AVATAR_DATA_DIR) {
+  const path = articleBase(type, { name });
+  const [data, idle] = await Promise.all([loadJson(`${dir}${path}.json`), loadJson(`${dir}${path}.idle.json`).catch(() => ({}))]);
+  const copy = structuredClone(data);
+  if (!copy.idleMerged) mergeIdleArticle(copy, structuredClone(idle || {}), CORE_FRAMES.length, IDLE_FRAMES.length);
+  const bitmaps = new Map();
+  await addBitmaps(bitmaps, copy.bitmaps, dir);
+  return { data: copy, bitmaps };
+}
+
 /** Article data for every part of an outfit (optional customArticles Map<name, { data, source }>). */
 export async function loadArticles(outfit, dir = AVATAR_DATA_DIR, customArticles = null) {
   const out = new Map();
@@ -425,7 +439,8 @@ export async function prepareLook(look, dir = AVATAR_DATA_DIR, opts = {}) {
   const customArticles = opts?.customArticles || null;
   const { articles, sources } = await loadArticles(look.outfit, dir, customArticles);
   sources.set('base', rig._source);
-  const allowsHair = (hat, hair) => hat?.allowsHair === true || Boolean(catalog.hatHair?.[hat.name]?.includes(hair.name));
+  // `as`: a sandbox design on a real hat reads that hat's hair list (#1683).
+  const allowsHair = (hat, hair) => hat?.allowsHair === true || Boolean(catalog.hatHair?.[hat.as || hat.name]?.includes(hair.name));
   const ctx = {
     rig,
     sources,

@@ -759,3 +759,132 @@ body.sandbox-page {
   font-size: 0.82rem;
   color: var(--muted);
 }
+
+/* #1683 Start from a real piece */
+.sample-chips {
+  display: grid;
+  grid-template-columns: repeat(3, 12px);
+  gap: 3px;
+  flex: none;
+  padding: 6px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.sample-chip {
+  width: 12px;
+  height: 28px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.real-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  max-height: 11.5rem;
+  overflow-y: auto;
+  margin-top: 0.6rem;
+  padding: 0.15rem;
+}
+
+.real-piece {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.real-piece:hover {
+  border-color: var(--accent);
+}
+
+.real-piece.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.real-colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.45rem;
+}
+
+.real-variant {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.real-variant select {
+  width: auto;
+}
+
+.real-color {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 0.55rem;
+  align-items: center;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.real-color:hover,
+.real-color:focus-within {
+  border-color: #ff2d95;
+}
+
+.real-color input[type="color"] {
+  grid-row: 1 / 3;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: none;
+  cursor: pointer;
+}
+
+.real-color-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.real-color-hint {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.real-color.is-changed .real-color-hint {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.real-pattern-settings {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.8rem;
+}
+
+.real-pattern-settings select {
+  width: auto;
+  justify-self: start;
+}
+
+#real-drop .dropzone-preview img {
+  image-rendering: auto;
+}

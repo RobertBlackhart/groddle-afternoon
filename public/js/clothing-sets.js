@@ -13,7 +13,7 @@
  * Pure rules only (no DOM). The feature slice lives in the character save at
  * systems.features['clothing-sets'] (features/clothing-sets-feature.js).
  */
-import { normalizeVectorFields } from './avatar-looks.js?v=2ae72362';
+import { normalizeVectorFields } from './avatar-looks.js?v=a827d612';
 
 /** Exact 7 clothing slots (glitch-GameServerJS config_base.js clothing_slots). */
 export const CLOTHING_TYPES = Object.freeze(['hat', 'coat', 'shirt', 'pants', 'dress', 'skirt', 'shoes']);
