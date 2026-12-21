@@ -37,7 +37,7 @@ import { ownStaffPlaque } from '../staff-plaque.js?v=7e9eb358';
 import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=0bbf2a47';
 import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=8dcb297c';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=3c14360a';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=8a0d025f';
 import { libraryJob } from '../group-hall-library.js?v=b25e96ea';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {

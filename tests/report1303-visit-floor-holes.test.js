@@ -31,8 +31,8 @@ globalThis.document = {
   querySelector: () => null,
 };
 
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=267adca0');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=ce5186d3');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=4bf70a17');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=70f65cfa');
 const { FALL_ARRIVE_ABOVE } = await import('../public/js/home-floor-holes.js?v=5341105a');
 const { INTERIOR } = await import('../public/js/home-decor.js?v=16e8833b');
 const { NORMAL_BUFF, avatarGround, stepAvatar } = await import('../public/js/avatar-step.js?v=b61c9a54');

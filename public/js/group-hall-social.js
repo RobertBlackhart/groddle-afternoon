@@ -1185,8 +1185,6 @@ export const HALL_TEXT = Object.freeze({
   solo: 'Group Halls are in the online game.',
   offline: 'The hall can\'t be reached right now. Try again in a moment.',
   // The shop (StoreBuyUI.as and bag_furniture_sdb.js words where they exist).
-  shopBox: 'Hall Shop',
-  shopBoxSub: (group) => `${String(group || '').trim() || 'A group'}'s shop`,
   shopEmpty: 'Nothing for sale here yet.',
   // hallux: an empty box offers no Buy, only this (disabled) line.
   shopEmptyVerb: 'Nothing for sale yet',

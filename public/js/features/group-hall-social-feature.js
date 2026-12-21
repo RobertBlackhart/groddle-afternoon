@@ -120,21 +120,21 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=3c14360a';
+} from '../group-hall-social.js?v=8a0d025f';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=c9d09846';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=267adca0';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=f55d6475';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=4bf70a17';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=e3f075be';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=31d675f9';
 import { loadStreetData } from '../street-loader.js?v=85f922cb';
 import { platformsScreen } from '../street-model.js?v=ddb8ecaf';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=b25e96ea';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=103428f4';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=71731431';
-import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=50836b6c';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=e5f020b4';
+import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=60f1ebe3';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=a48fc3f9';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=06711347';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=0aeac345';
 import { isHomePlaceTsid } from '../homes.js?v=dbc3d0d1';
 import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=64753264';
 import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=3902146c';
@@ -2728,7 +2728,10 @@ function drawShop(engine) {
     engine.entityLayer.addChild(box);
     const whose = shopBoxLine(b);
     const subtitle = b.selling ? `${labelOf(b.cls)} · ${HALL_TEXT.buyTip(b.price)}${whose ? ` · ${whose}` : ''}` : b.cls ? `${labelOf(b.cls)} × ${b.stock}${whose ? ` · ${whose}` : ''}` : whose;
-    const target = engine.register?.({ classId: CLASS_BOX, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: HALL_TEXT.shopBox, subtitle: `${HALL_TEXT.shopBoxSub(shop.name)} · ${subtitle}`, sprite: box, state: { uid, job: shop.job } });
+    // #1665 (The Catface): one heading, the shop's own name ("Zebra Club's shop", not "Hall Shop" over it), and
+    // an empty box's card says who stocks the boxes (#1223's words, moved here off the sign over the row).
+    const card = subtitle && b.cls ? subtitle : [HALL_TEXT.shopSignSub, subtitle].filter(Boolean).join(' · ');
+    const target = engine.register?.({ classId: CLASS_BOX, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: HALL_TEXT.shopSign(shop.name), subtitle: card, sprite: box, state: { uid, job: shop.job } });
     shop.views.push({ uid, box, target });
   }
   // hallux: the shop's sign over its row, so the row reads as the hall's shop from afar. #1223: over
@@ -2736,7 +2739,8 @@ function drawShop(engine) {
   // and in front of the trees and animals (WORLD_LABEL_Z), which hid it while it hung on the first box.
   const signX = shopSignX(xs);
   // #1255: the shop's name floats over the box, a world label: left out of a Snap.
-  const sign = makeWorldLabel(engine.PIXI, { text: `${HALL_TEXT.shopSign(shop.name)}\n${HALL_TEXT.shopSignSub}`, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6e0, align: 'center', stroke: { color: 0x3a2410, width: 4 }, wordWrap: true, breakWords: true, wordWrapWidth: LOT_SHOP_SIGN.wrap, lineHeight: LOT_SHOP_SIGN.lineH } });
+  // #1665 (The Catface): the shop's name alone; who stocks the boxes is on an empty box's card.
+  const sign = makeWorldLabel(engine.PIXI, { text: HALL_TEXT.shopSign(shop.name), style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6e0, align: 'center', stroke: { color: 0x3a2410, width: 4 }, wordWrap: true, breakWords: true, wordWrapWidth: LOT_SHOP_SIGN.wrap, lineHeight: LOT_SHOP_SIGN.lineH } });
   anchorBottomCentre(sign, 'text');
   sign.x = signX;
   sign.y = Math.min(...shop.views.map((v) => v.box.y)) - LOT_SHOP_SIGN.lift;
@@ -2758,8 +2762,7 @@ function buyFrom(engine, uid) {
   const win = { uid: b.uid, handle: null };
   storeWin = win;
   win.handle = openStoreDialog({
-    title: HALL_TEXT.shopBox,
-    sub: HALL_TEXT.shopBoxSub(shop.name),
+    title: HALL_TEXT.shopSign(shop.name),
     item: { label: labelOf(b.cls), plural: pluralOf(b.cls), icon: iconOf(b.cls), cost: b.price, count: b.stock },
     have: () => countItem(engine.inv, b.cls),
     max: () => Math.max(0, Math.min(b.stock, Math.floor((Number(engine.pc?.currants) || 0) / Math.max(1, b.price)))),
