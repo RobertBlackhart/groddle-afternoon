@@ -6729,7 +6729,7 @@ function renderModes(engine) {
   ui.modes.replaceChildren(
     ...(scene.room === 'interior'
       ? [
-        el('button', { type: 'button', id: 'homes-decorate-btn', text: 'Decorate', onclick: () => setMode(engine, 'decorate') }),
+        el('button', { type: 'button', id: 'homes-decorate-btn', text: 'Decorate', onclick: () => { tab = decorateButtonTab(inApartment(), tab); setMode(engine, 'decorate'); } }),
         // The house's back yard: cultivate it and change its style from inside (not on Tower floors).
         ...(inHouse() ? yardButtons : []),
         // Your apartment: Cultivate its balcony's bed, and Change Style its room (Austin 2026-12-01, #854):
@@ -6765,6 +6765,16 @@ function renderBar(engine) {
 /** #1572 (Austin 2026-12-19, Explainer dec-19-afternoon-check call 7): the tab an apartment's Change Style opens on. PURE. */
 export function aptStyleTabFor(bog) {
   return bog ? 'layout' : 'wall';
+}
+
+/**
+ * #1681 (Osprey): in an apartment the Decorate button and Change Style both open Decoration Mode, and
+ * the tab Change Style left (Walls or Layout) was kept, so the two buttons opened the same thing. In an
+ * apartment Decorate opens on the Furniture tab (PackDisplayManager's tab for entering Decoration
+ * Mode) and Change Style on its own tab. Elsewhere the last tab is kept. PURE.
+ */
+export function decorateButtonTab(apartment, current) {
+  return apartment ? 'furniture' : current;
 }
 
 function aptStyleTab() {
