@@ -167,7 +167,7 @@ import {
   requestLegalizeQualification,
   travelToGregarious,
 } from './js/legalize-it.js?v=b2846b90';
-import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=7acab193';
+import { HALL, HALL_BARRIERS, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=7acab193';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=132d381e';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=c5b00ea6';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=bd12ea10';
@@ -24844,6 +24844,8 @@ function drawBureaucraticHall() {
   const layer = legalizeRoomBase('legalize-bureaucratic-hall', HALL.width, HALL.height, HALL.ground);
   layer.worldW = HALL.width;
   layer.groundY = HALL.ground;
+  // #1700 (R89): one-way room end walls inside the angled glass exit door and right room edge.
+  layer.barriers = HALL_BARRIERS.map((b) => ({ ...b }));
   // The camera keeps the pack's allowance below the floor: the backdrop's dirt carries on down.
   const under = new PIXI.Graphics();
   under.rect(0, HALL.height - 2, HALL.width, 300).fill(0x5d5140);

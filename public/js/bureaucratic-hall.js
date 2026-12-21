@@ -81,6 +81,12 @@ export const HALL_LAYOUT = Object.freeze({
   arrival: Object.freeze({ x: hallX(-857), y: HALL.height - 153 }),
   /** The glass doors on the desk room's side wall (ours). */
   exitX: 72,
+  /**
+   * #1700 (R89): one-way room end walls keeping the avatar inside the hall instead of clipping
+   * into the angled left exit doorframe (door spans x 6.5..137.5) or off the right screen edge.
+   */
+  walkLeft: 132,
+  walkRight: HALL.width - 32,
   /** bureaucratic_hall_entered (ours): the desk room, left of the partition at x 625. */
   enteredBox: Object.freeze([0, 625]),
   /**
@@ -182,6 +188,15 @@ export const HALL_DECOS = Object.freeze([
 
 /** #734: the glass doors' foot, on the desk room's floor where it meets the side wall (bottom centre). */
 export const HALL_EXIT_DOOR_Y = 610;
+
+/**
+ * #1700 (R89): one-way room boundary walls for every Bureaucratic Hall (Wall.as pc_perm: 1 blocks
+ * walking left, -1 blocks walking right), matching #1696 so anyone saved past them can walk back in.
+ */
+export const HALL_BARRIERS = Object.freeze([
+  Object.freeze({ id: 'wall_bhall_left', x: HALL_LAYOUT.walkLeft, y: 0, h: HALL.height, pc_perm: 1, why: 'Bureaucratic Hall left exit door wall (#1700).' }),
+  Object.freeze({ id: 'wall_bhall_right', x: HALL_LAYOUT.walkRight, y: 0, h: HALL.height, pc_perm: -1, why: 'Bureaucratic Hall right wall (#1700).' }),
+]);
 
 /** items/npc_bureaucrat.js getLabel: titles and names (instances without a label prop). */
 export const BUREAUCRAT_TITLES = Object.freeze(['Prefect', 'Chamberlain', 'Deputy', 'Secretary', 'Assistant', 'Associate', 'Representative', 'Magister', 'Manager', 'Director', 'Overseer', 'Administrator', 'Probost']);

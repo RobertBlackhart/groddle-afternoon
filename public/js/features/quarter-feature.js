@@ -335,6 +335,9 @@ function holdingsList(engine) {
       const h = held[k];
       if (h?.lot) out.push({ street: h.street, lot: h.lot, kind: k, paid: h.paid || 0, homeHouse: k === 'lot' && h.homeHouse === true, showName: true, name: '', treeStyle: '' });
     }
+    // #1698: before quarter's askHeld resolves, include any cached treehouse holding from treehouse-feature.
+    const th = engine?.query?.('treehouseHeld');
+    if (th?.lot) out.push({ street: th.street, lot: th.lot, kind: 'treehouse', paid: th.paid || 0, homeHouse: false, showName: th.showName !== false, name: '', treeStyle: th.style || '' });
     return out;
   }
   const out = [];
@@ -1545,7 +1548,12 @@ function takeHeld(answer, engine = null) {
   }
   slots = normalizeSlots(answer.slots, holdings);
   heldAt = Date.now();
-  if (engine) syncLotHouse(engine);
+  if (engine) {
+    syncLotHouse(engine);
+    // #1698: immediately re-sync abode deed quests once online holdings arrive.
+    deedSyncAt = 0;
+    syncAbodeDeedQuests(engine, heldAt);
+  }
   // #1046: an open Customize your house window draws again, its lot card now known.
   refreshHousePicker();
   const after = `${held.apartment.street}:${held.apartment.lot}|${holdings.map((h) => `${h.kind}:${h.street}:${h.lot}`).join(',')}|${slots.bonusUnlocked}`;
@@ -1566,7 +1574,7 @@ function askHeld(engine) {
   heldAsking = Promise.resolve()
     .then(() => o.account.quarter(block.tsid))
     .then((answer) => { if (takeHeld(answer, engine)) engine.homeShortcutsChanged?.(); })
-    .catch((err) => console.warn('[quarter]', err?.message || err))
+    .catch((err) => { heldAt = 0; console.warn('[quarter]', err?.message || err); })
     .finally(() => { heldAsking = null; });
 }
 
@@ -1830,6 +1838,11 @@ function syncAbodeDeedQuests(engine, now = Date.now()) {
   const t = Number(now) || Date.now();
   if (t - deedSyncAt < 1000) return;
   deedSyncAt = t;
+  // #1698 (R6): when loading straight into Your House, onStreetEnter runs before realtimeClient attaches,
+  // so askHeld silently skipped. Pull online holdings here once realtimeClient is ready.
+  if (multiplayer(engine) && (!heldAt || (!holdings.length && (qs.active?.[REAL_ESTATE_DEED_1] || qs.active?.[REAL_ESTATE_DEED_2])))) {
+    askHeld(engine);
+  }
   const heldList = holdingsList(engine);
   const level = Math.max(0, Number(engine.pc?.level) || 0);
   const visited = (engine.visitedStreets?.() || []).length;

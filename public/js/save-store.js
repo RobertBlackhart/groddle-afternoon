@@ -447,7 +447,11 @@ export function createSaveSync({
       refused = { serverVersion: current.serverVersion, otherUpdatedAt: data?.data?.updatedAt || null, otherSavedAt: Number(data?.data?.savedAt) || 0 };
       return data?.code === 'groddle_save_elsewhere' ? 'elsewhere' : 'conflict';
     }
-    if (res.status === 403 && data?.code === 'rest_cookie_invalid_nonce' && !nonceRetried) {
+    if (
+      ((res.status === 403 && data?.code === 'rest_cookie_invalid_nonce')
+        || (res.status === 401 && data?.code === 'rest_not_logged_in'))
+      && !nonceRetried
+    ) {
       nonceRetried = true;
       return (await refreshNonce()) ? 'retry' : 'signed-out';
     }

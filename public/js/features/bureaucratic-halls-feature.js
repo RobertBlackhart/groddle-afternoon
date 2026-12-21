@@ -77,7 +77,7 @@ import { acceptOffer, ensureQuestOfferState, markOffered, questMoveNote, questSt
 import { getQuestCatalog } from '../content-catalogs.js?v=1f651285';
 import { parseQuestConversation } from '../quests.js?v=0da7bc79';
 import { CUP_CLASS, CUP_OF_WATER, WATER_COOLER, WATER_COOLER_CLASS, drinkCup, getWater, getWaterState } from '../water-cooler.js?v=1cf1b040';
-import { BUREAUCRAT_CLASS, HALL, HALL_EXIT_DOOR_Y, HALL_LAYOUT, HALL_TEXT, PLEASE_WAIT_BUFF, TALK_VERB, createHallFlow } from '../bureaucratic-hall.js?v=7acab193';
+import { BUREAUCRAT_CLASS, HALL, HALL_BARRIERS, HALL_EXIT_DOOR_Y, HALL_LAYOUT, HALL_TEXT, PLEASE_WAIT_BUFF, TALK_VERB, createHallFlow } from '../bureaucratic-hall.js?v=7acab193';
 import { closeQuestRoomConverse, questRoomConverse } from './quest-instances-feature.js?v=463f9caf';
 import { HALL_MP_TEXT, HALL_POSE_MS, clerkAt, clerkRow, poseChanged } from '../halls-mp.js?v=044b5c5a';
 import { standOnFeet } from '../sprite-feet.js?v=0355dfdf';
@@ -572,6 +572,7 @@ export function enterHall(engine, def, door = null) {
     height: ROOM.height,
     background: layer,
     platforms: layer.platformsScreen,
+    barriers: HALL_BARRIERS.map((b) => ({ ...b })),
     walls: [],
     groundY: ROOM.ground,
     spawn: { x: ROOM.spawnX, y: ROOM.spawnY },

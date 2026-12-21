@@ -56,6 +56,7 @@ export function createMinnAccount(opts = {}) {
           throw Object.assign(new Error('The Groddle site is not answering'), { status: 0, code: 'offline' });
         }
         if (r.status === 403 && r.data?.code === 'rest_cookie_invalid_nonce' && attempt === 0 && (await refreshNonce())) continue;
+        if (r.status === 401 && r.data?.code === 'rest_not_logged_in' && attempt === 0 && (await refreshNonce())) continue;
         break;
       }
       if (!r.ok || typeof r.data?.ticket !== 'string') throw failed('Asking for a realtime ticket', r);
