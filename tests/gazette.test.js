@@ -26,7 +26,7 @@ const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid.replace(/^L/, 'G')}.json`), 'utf8'));
 
 const { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } = await import('../public/js/gazette.js?v=89261f5c');
-const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=c8d8c40d');
+const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=537bae46');
 const { LISTING_SEEDS, listingDayEnds, treehouseListing } = await import('../public/js/treehouse-listing.js?v=e85e23e1');
 const { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, treehouseQuarterOf } = await import('../public/js/treehouse.js?v=fefa7a50');
 const { floorYAt } = await import('../public/js/treehouse-quarter.js?v=abe710e6');

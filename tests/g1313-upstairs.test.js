@@ -36,11 +36,11 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=d0fb1ca1');
-const { housePlace, housePlaceFloor, isHousePlace } = await import('../public/js/home-floors.js?v=5eca5789');
-const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=215dd2e8');
-const { homePlaceOf, isFloorPlace, isSharedStreet } = await import('../public/js/drops-mp.js?v=becfb5e0');
-const { visitGnomePlace } = await import('../public/js/garden-gnome.js?v=ac0aa48e');
+const { visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=f4e8503d');
+const { housePlace, housePlaceFloor, isHousePlace } = await import('../public/js/home-floors.js?v=eafd20ea');
+const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=2788d35a');
+const { homePlaceOf, isFloorPlace, isSharedStreet } = await import('../public/js/drops-mp.js?v=01e6c2c1');
+const { visitGnomePlace } = await import('../public/js/garden-gnome.js?v=8d936eba');
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -166,7 +166,7 @@ describe('a visitor walks the owner\'s floors (homes-feature visitorHomeScene)',
     assert.match(read('public/js/features/yard-verbs-mp-feature.js'), /if \(scene\.room === 'interior'\) return scene\.floor > 0 \? '' : 'yard';/);
     // A Tower floor's boxes are for everyone (Find Sellers, Austin 2026-11-29); the house's upper floors reach none.
     assert.match(read('public/js/features/home-storage-feature.js'), /if \(info\?\.room === 'interior'\) return !\(Number\(info\.floor\) > 0\);/);
-    assert.match(read('public/js/features/home-street-mp-feature.js'), /if \(!visit\?\.data \|\| where\(\) !== 'visit' \|\| visit\.floor > 0\) return;/);
+    assert.match(read('public/js/features/home-street-mp-feature.js'), /function drawVisit\(\) \{\s*if \(!visit\?\.data \|\| where\(\) !== 'visit'\) return;[\s\S]{0,420}if \(visit\.floor > 0\) return;/);
   });
 });
 

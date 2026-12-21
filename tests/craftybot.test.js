@@ -402,8 +402,8 @@ describe('delivery and wiring', () => {
 
 describe('craftybot feature: the ingredient source and the job menu', async () => {
   // The feature imports these with their browser cache tags; load the same module instances.
-  const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=837c9088');
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=d0fb1ca1');
+  const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=1a6e8639');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=f4e8503d');
   const cbMod = await import('../public/js/craftybot.js?v=779e4b2d');
   const making = await import('../public/js/making.js?v=34354cad');
 
@@ -624,7 +624,7 @@ describe('craftybot feature: the ingredient source and the job menu', async () =
       assert.match(game, /if \(!isElementClass\(classTsid\) && !DROP_HIDDEN\.has\(classTsid\) && !features\.query\('packOwnDrop', classTsid, engine\)\) rows\.push\(\{\s*attrs: 'data-pack-drop',/);
       assert.match(game, /dropPackStackAt\(classTsid, count, x, y, \{ beforeRemove = null, floor = false, beforeShare = null, into = null, merge = true, pointer = false, copy = null, on = null, bag = '' \} = \{\}\) \{[\s\S]{0,520}const own = features\.query\('packDrop', classTsid, \{ x, y, [^}]*\} : \{\}\), [^}]*\} : \{\}\) \}, engine\);\s*if \(own\?\.ok\) closePackPopover\(\);\s*if \(own\) return own;\s*if \(blocked\)/);
       // #1086 (bagid): dropPackItem names the bag it drops and answers whether it went (true or false).
-      assert.match(game, /function dropPackItem\(classTsid, requested = 1, \{ bag = '' \} = \{\}\) \{[\s\S]{0,320}const own = features\.query\('packDrop', classTsid, null, engine\);\s*if \(own\) \{[\s\S]{0,120}return Boolean\(own\.ok\);\s*\}\s*if \(blocked\) \{/);
+      assert.match(game, /function dropPackItem\(classTsid, requested = 1, \{ bag = '', float = false \} = \{\}\) \{[\s\S]{0,320}const own = features\.query\('packDrop', classTsid, null, engine\);\s*if \(own\) \{[\s\S]{0,120}return Boolean\(own\.ok\);\s*\}\s*if \(blocked\) \{/);
       // The item keeps no_drop, so storage boxes, the butler and trades still leave it alone.
       assert.match(readFileSync(join(PUBLIC, 'js/features/craftybot-feature.js'), 'utf8'), /tags: \['no_rube', 'no_trade', 'no_bag', 'no_drop'\]/);
       // The pack hint is for stacks, not for the bot.
@@ -686,7 +686,7 @@ describe('the quantity box follows the count as it is typed', () => {
 // sheet still loading draws nothing until it arrives. The original client had the whole SWF at
 // once, so the bot keeps its frame until the next sheet is in.
 describe('G538: the bot never draws a sheet that is still loading', async () => {
-  const { showClipWhenLoaded } = await import('../public/js/features/craftybot-feature.js?v=837c9088');
+  const { showClipWhenLoaded } = await import('../public/js/features/craftybot-feature.js?v=1a6e8639');
   const fakeIo = () => {
     const loaded = new Set();
     const waiting = [];

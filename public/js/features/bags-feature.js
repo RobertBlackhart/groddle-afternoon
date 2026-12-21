@@ -146,7 +146,7 @@ import {
   unitPlaces,
   unitRankAt,
   vendorRockAllowance,
-} from '../pack-slots.js?v=4517e16b';
+} from '../pack-slots.js?v=04eca9ee';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=a5835ceb';
 import { createMinnAccount } from '../minn-account.js?v=80e530dd';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=fb70e3f8';

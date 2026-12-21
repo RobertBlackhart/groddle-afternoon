@@ -12,9 +12,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { DUST_TRAP_ORGANELLES, ORGANELLE_OVERLAY, createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=d51011ce';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=e2928d13';
-import { createQuestState } from '../public/js/quests.js?v=c7af92ed';
-import { acceptOffer, isEventEmitted, routeQuestEvent } from '../public/js/quest-offers.js?v=2f5ee8ac';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a6280c54';
+import { createQuestState } from '../public/js/quests.js?v=a9457fef';
+import { acceptOffer, isEventEmitted, routeQuestEvent } from '../public/js/quest-offers.js?v=5ebae759';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');

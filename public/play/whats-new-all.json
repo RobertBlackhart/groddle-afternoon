@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.118.0",
+      "date": "2026-12-20",
+      "lines": [
+        "Earn up to three extra abode slots through two new deed quests, and sell furniture from built Tower floors.",
+        "Nudgery III floats dropped items at home (Shift+Drop), and Bog Sac Powder triples bog yields for 15 min.",
+        "The Idea List is now public under Community and Menu, and Encyclopedia adds Tower Costs and Foods by Energy.",
+        "Crafty Bot reaches every floor at home online, collection drops repeat less, and Hall Giant goals scale.",
+        "Greying hair comes in steps, Light Switch sits flat on walls, plus device-switch, armchair, and Safari fixes."
+      ]
+    },
+    {
       "version": "v0.117.0",
       "date": "2026-12-20",
       "lines": [

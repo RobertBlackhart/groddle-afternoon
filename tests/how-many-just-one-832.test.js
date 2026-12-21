@@ -259,7 +259,7 @@ describe('#832: every How many offers Just One', () => {
     }
     const game = read('public/game.js');
     // Drop, Eat more, the pack's count verbs and a vendor's Buy and Sell: each its own one-press.
-    assert.match(game, /\[data-pack-drop-one\]'\)\?\.addEventListener\('click', \(\) => dropPackItem\(classTsid, 1\)\);/);
+    assert.match(game, /\[data-pack-drop-one\]'\)\?\.addEventListener\('click', \(\) => dropPackItem\(classTsid, 1, \{ float: packDropFloat \}\)\);/);
     assert.match(game, /\[data-pack-count-one\]'\)\?\.addEventListener\('click', \(\) => runCount\(1\)\);/);
     assert.match(game, /\[data-pack-eat-one\]'\)\?\.addEventListener\('click', \(\) => \{\n\s+packEatQty = 1;/);
     assert.match(game, /justOneMarkup\(\{ max: maxQ, attr: 'data-v-one' \}\)/);

@@ -15,11 +15,11 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=a4abf1ad';
-import { restoreWireId } from '../public/js/home-street-mp.js?v=65c58128';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=e8168c92';
+import { restoreWireId } from '../public/js/home-street-mp.js?v=1e5d1e32';
 import { towerFloorProject, towerFloorWire } from '../public/js/home-tower.js?v=33f368d9';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=e2928d13';
-import { applyAchievementProgress, createAchievementState, getAchievementProgress } from '../public/js/achievements.js?v=55df1366';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a6280c54';
+import { applyAchievementProgress, createAchievementState, getAchievementProgress } from '../public/js/achievements.js?v=851c5024';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

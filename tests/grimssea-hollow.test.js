@@ -17,7 +17,7 @@ import { assertStreetGeometry } from '../public/js/street-model.js?v=ddb8ecaf';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=55ae79e6';
 import { ENCHANTED_FORESTS, hollowTreeSpots } from '../public/js/enchanted-forests.js?v=f280df86';
-import { treeScreenSpots } from '../public/js/features/enchanted-forest-feature.js?v=0a297b1a';
+import { treeScreenSpots } from '../public/js/features/enchanted-forest-feature.js?v=ef64657c';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (tsid) => JSON.parse(readFileSync(join(spike, 'public/assets/streets', `${tsid}.json`), 'utf8'));

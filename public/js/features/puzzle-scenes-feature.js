@@ -64,7 +64,7 @@ import { createStuckAsker } from '../stuck-prompt.js?v=d1917413';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=25650351';
 import { formatMoodXpReward, grantMoodXp, moodXpMultiplierFor } from '../mood-xp.js?v=ef83f02b';
 import { partySpaceForStreet } from '../party-spaces.js?v=53d849e2';
-import { anchorBottomCentre } from '../sprite-feet.js?v=c1071faf';
+import { anchorBottomCentre } from '../sprite-feet.js?v=0355dfdf';
 import { teleportWithinStreet } from '../within-street.js?v=5ce33cdf';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 

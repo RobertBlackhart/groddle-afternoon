@@ -49,13 +49,13 @@ import {
 } from '../public/js/home-styles.js?v=7a8a172f';
 import { WALLPAPER_MAPS, WALLPAPER_PIECES } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=6b81d39a';
-import { BACK_YARD_GROUND_Y, clampRowsX, homesFeature, shiftHusbandryRows, shiftInteriorRows, towerDropTsid } from '../public/js/features/homes-feature.js?v=d0fb1ca1';
+import { BACK_YARD_GROUND_Y, clampRowsX, homesFeature, shiftHusbandryRows, shiftInteriorRows, towerDropTsid } from '../public/js/features/homes-feature.js?v=f4e8503d';
 import { getGameDayKey } from '../public/js/game-day.js?v=dde59fc6';
-import { towerApi } from '../public/js/features/home-tower-feature.js?v=fb4d3ee0';
-import { shiftBotX } from '../public/js/features/craftybot-feature.js?v=837c9088';
-import { normalizeDroppedItemState } from '../public/js/world-items.js?v=84a49bd0';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=55df1366';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=e2928d13';
+import { towerApi } from '../public/js/features/home-tower-feature.js?v=79e533e9';
+import { shiftBotX } from '../public/js/features/craftybot-feature.js?v=1a6e8639';
+import { normalizeDroppedItemState } from '../public/js/world-items.js?v=62295a32';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=851c5024';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a6280c54';
 
 const spike = join(import.meta.dirname, '..');
 const pub = join(spike, 'public');
@@ -371,7 +371,10 @@ describe('G226 follow-ups', () => {
     const src = readFileSync(join(pub, 'js/features/craftybot-feature.js'), 'utf8');
     // G1249: each floor's room x 0 (the ground floor's past the back yard, an upper floor's at 0), as the bot's floor sees it.
     assert.match(src, /return floor > 0 \? 0 : homesFeature\.roomWorldX\?\.\(\) \|\| 0;/);
-    assert.match(src, /const here = floorX0\(botFloor\(\)\);[\s\S]{0,1400}x: here \+ p\.x, sdb: true/);
+    const locAt = src.indexOf('function locationRows(');
+    const locFn = src.slice(locAt, src.indexOf('\nfunction ', locAt + 10));
+    assert.match(locFn, /const here = floorX0\(botFloor\(\)\);/);
+    assert.match(locFn, /x: here \+ p\.x, sdb: true/);
     homesFeature.restore({ decor: {}, cult: {}, backYard: { yardLeft: 2 }, houseX: 1050 });
     assert.equal(homesFeature.roomWorldX(), 1050, 'the x the indoor stacks were saved against');
     homesFeature.restore(undefined);

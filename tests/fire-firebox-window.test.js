@@ -7,7 +7,7 @@
 // register, firebox-opening-drop). Fails 4/4 at the plat centre +/- 20 before (to the floor).
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FIREBOX_OPENING, INTERIOR, createHomeDecorState, extraSurfaceLines, placeFurniture, restLines, snapPlacement } from '../public/js/home-decor.js?v=9641f6f5';
+import { FIREBOX_OPENING, INTERIOR, createHomeDecorState, extraSurfaceLines, placeFurniture, restLines, snapPlacement } from '../public/js/home-decor.js?v=47f5a76b';
 
 function fireplace(style, facingRight = true) {
   const st = createHomeDecorState({ storage: { furniture_fireplace: 1 } });

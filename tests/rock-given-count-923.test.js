@@ -6,8 +6,8 @@
  */
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=597dd0a5';
-import { stackMaxOf } from '../public/js/pack-slots.js?v=4517e16b';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=5d9c3483';
+import { stackMaxOf } from '../public/js/pack-slots.js?v=04eca9ee';
 
 function fakeEngine(inv) {
   const said = [];

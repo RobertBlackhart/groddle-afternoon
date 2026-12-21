@@ -41,7 +41,7 @@ import {
   setToolRemaining,
 } from '../public/js/tools.js?v=a5835ceb';
 import { crushOre } from '../public/js/mining.js?v=66e20bd9';
-import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=84a49bd0';
+import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=62295a32';
 import { MAKE_TOOL_SHEETS } from '../public/js/make-tool-sheets.js?v=6f758e09';
 import { clearPlot, createGarden, getPlot, hasHoe, hasWateringCan, plantPlot, waterPlot } from '../public/js/garden.js?v=40904e3f';
 import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=27560991';
@@ -445,7 +445,7 @@ describe('Grinder overflow and its line (grand_ol_grinder.js onCrushComplete)', 
     // #1515: overflow is buffered per tick and flushed once on finish/cancel instead of per-tick sprite rebuilds.
     assert.match(game, /bufferGrinderRemainder\(record, result\.dropped\);\n\s+record\.made \+= 1;/);
     assert.match(game, /function finishMakeCraft[\s\S]*?flushGrinderRemainder\(record\);/);
-    assert.match(game, /dropWorldStack\(classTsid, count, x, y, points = undefined, tags = undefined, \{ merge = false \} = \{\}\)/);
+    assert.match(game, /dropWorldStack\(classTsid, count, x, y, points = undefined, tags = undefined, \{ merge = false, float = false \} = \{\}\)/);
   });
 
   it('report #257: a batch the pack cannot carry is one pile on the ground, not one per unit', () => {

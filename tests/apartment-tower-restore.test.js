@@ -437,7 +437,7 @@ describe('the feature (features/apartment-tower-restore-feature.js), switched on
     const jobs = src('public/js/features/street-jobs-feature.js');
     assert.match(jobs, /mergeTowerRestores\(catalog\);/);
     assert.match(jobs, /streetUpgradeOn\(tsid\) \{/);
-    assert.match(src('public/game.js'), /towerThumb\(apartment\?\.tower, \{ w: 72, h: 52, restored: features\.query\('apartmentTowerRestored', apartment\?\.tower\) === true \}\)/);
+    assert.match(src('public/game.js'), /towerThumb\(slot\.dataset\.picTower \|\| apartment\?\.tower, \{ w: 72, h: 52, restored: features\.query\('apartmentTowerRestored', slot\.dataset\.picTower \|\| apartment\?\.tower\) === true \}\)/);
     assert.match(src('public/js/features/home-street-mp-feature.js'), /restored: engine\.query\?\.\('apartmentTowerRestored', apt\.tower\) === true/);
     const inv = read('tools/inventions/inventions.json').entries.find((e) => e.id === 'apt-tower-restore');
     assert.equal(inv.ruling, 'Austin 2026-12-12: make restoring the tower a street project');

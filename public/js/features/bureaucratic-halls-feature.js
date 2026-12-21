@@ -68,19 +68,19 @@
  *   confirm, done, left), hallStep, hallHelper, hallBuff, hallRefusals, hallClerks.
  */
 
-import { LEGALIZE_CLERKS } from '../legalize-it.js?v=6bc859db';
+import { LEGALIZE_CLERKS } from '../legalize-it.js?v=89c9db08';
 import { qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { CARD_BADGE, STEWARD_FEE } from '../stewards-qualification.js?v=71ab04ef';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
-import { acceptOffer, ensureQuestOfferState, markOffered, questMoveNote, questStatus } from '../quest-offers.js?v=2f5ee8ac';
-import { getQuestCatalog } from '../content-catalogs.js?v=e2928d13';
-import { parseQuestConversation } from '../quests.js?v=c7af92ed';
+import { acceptOffer, ensureQuestOfferState, markOffered, questMoveNote, questStatus } from '../quest-offers.js?v=5ebae759';
+import { getQuestCatalog } from '../content-catalogs.js?v=a6280c54';
+import { parseQuestConversation } from '../quests.js?v=a9457fef';
 import { CUP_CLASS, CUP_OF_WATER, WATER_COOLER, WATER_COOLER_CLASS, drinkCup, getWater, getWaterState } from '../water-cooler.js?v=1cf1b040';
 import { BUREAUCRAT_CLASS, HALL, HALL_EXIT_DOOR_Y, HALL_LAYOUT, HALL_TEXT, PLEASE_WAIT_BUFF, TALK_VERB, createHallFlow } from '../bureaucratic-hall.js?v=7acab193';
-import { closeQuestRoomConverse, questRoomConverse } from './quest-instances-feature.js?v=73a75fd7';
+import { closeQuestRoomConverse, questRoomConverse } from './quest-instances-feature.js?v=da67d37a';
 import { HALL_MP_TEXT, HALL_POSE_MS, clerkAt, clerkRow, poseChanged } from '../halls-mp.js?v=044b5c5a';
-import { standOnFeet } from '../sprite-feet.js?v=c1071faf';
+import { standOnFeet } from '../sprite-feet.js?v=0355dfdf';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 
 export const HALLS_FEATURE_ID = 'bureaucratic-halls';

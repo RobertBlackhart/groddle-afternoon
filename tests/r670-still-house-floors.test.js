@@ -26,10 +26,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KEPT_OWN, shareReason } from '../public/js/drops-mp.js?v=becfb5e0';
+import { KEPT_OWN, shareReason } from '../public/js/drops-mp.js?v=01e6c2c1';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=r670';
 import { copyTags, createToolConditionState, keepsOwnStack } from '../public/js/tools.js?v=a5835ceb';
-import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=84a49bd0';
+import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=62295a32';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP as PHP_BIN } from './php.js';
 
@@ -286,7 +286,8 @@ describe('the game: a Still the owner picks up from the shared floor goes back i
     assert.deepEqual(down.stack.tags, [WORDS]);
     assert.equal(engine.inv.still, 0);
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
-    const fn = game.slice(game.indexOf('function dropPackItem('), game.indexOf('function dropPackItem(') + 4000);
+    const start = game.indexOf('function dropPackItem(');
+    const fn = game.slice(start, game.indexOf('\nfunction ', start + 10));
     assert.ok(fn.indexOf("features.query('sharedDrop'") < fn.indexOf('dropInventoryStack('), 'the shared drop is asked first, then the own drop');
     assert.match(fn, /tags: leavingToolTags\(classTsid, count\)/);
   });

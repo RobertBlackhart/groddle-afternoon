@@ -52,7 +52,7 @@
  * Solo is untouched.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=f2308025';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=7e838158';
 import { itemName } from '../item-names.js?v=76538c9e';
 import { priceText } from '../price.js?v=35cd2331';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=2f6c65d7';
@@ -89,12 +89,12 @@ import {
   teleporterPhase,
 } from '../party-spaces.js?v=53d849e2';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=25650351';
-import { readVisitScene } from '../neighbours-mp.js?v=215dd2e8';
+import { readVisitScene } from '../neighbours-mp.js?v=2788d35a';
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { isNeighbourSceneTsid } from '../neighbours.js?v=13f35acd';
 import { energyMax as tankEnergyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../party-spaces-mp.js?v=6ee97347';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c1071faf';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=0355dfdf';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight, setEnterCancel } from '../ui/enter-primary.js?v=722c81f9';

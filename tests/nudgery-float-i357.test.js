@@ -31,12 +31,12 @@ import {
   placeDroppedBag,
   serializeDroppedItemState,
   setDownStack,
-} from '../public/js/world-items.js?v=84a49bd0';
+} from '../public/js/world-items.js?v=62295a32';
 import { restingStackYAt } from '../public/js/walk-surface.js?v=bbb3b64d';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=d0fb1ca1';
-import { DROP_TEXT, dropRefusalText, likeSharedStack, normalizeGroundStack } from '../public/js/drops-mp.js?v=becfb5e0';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=f4e8503d';
+import { DROP_TEXT, dropRefusalText, likeSharedStack, normalizeGroundStack } from '../public/js/drops-mp.js?v=01e6c2c1';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=i357';
-import { ownerStacksFor } from '../public/js/neighbours-mp.js?v=215dd2e8';
+import { ownerStacksFor } from '../public/js/neighbours-mp.js?v=2788d35a';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

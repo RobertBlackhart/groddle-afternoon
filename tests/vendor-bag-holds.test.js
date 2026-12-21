@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=4517e16b';
-import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=60631271';
+import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=04eca9ee';
+import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=b81dd44a';
 
 const root = join(import.meta.dirname, '..');
 
@@ -125,7 +125,7 @@ describe('game.js: every sell path asks', () => {
     assert.match(src, /emptyBags: \(classTsid\) => \(isBagClass\(classTsid\) \? features\.query\('packSaleBags', classTsid, engine, vendorSellBag\)/);
   });
   it('the pack menu and a drag stage the bag they are about; tiles and the tile menu choose none', () => {
-    assert.match(src, /stageVendorSell\(classTsid, copy, place, bag\);\n  \}\);\n  pop\.querySelector\('\[data-pack-drop\]'\)/);
+    assert.match(src, /pop\.querySelector\('\[data-pack-sell\]'\)\?\.addEventListener\('click', \(\) => \{[\s\S]{0,400}stageVendorSell\(classTsid, copy, place, bag\);\n  \}\);/);
     assert.match(src, /vendorDragBag = st\.bag \|\| '';/);
     assert.ok((src.match(/vendorSellBag = '';/g) || []).length >= 4);
   });

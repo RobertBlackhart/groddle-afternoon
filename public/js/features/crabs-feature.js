@@ -52,8 +52,8 @@ import { gainMetabolic, loseMood, shiftMetabolic } from '../metabolics.js?v=48f7
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { getGameDayKey } from '../game-day.js?v=dde59fc6';
-import { cleanQuestMarkup } from '../quests.js?v=c7af92ed';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=2f5ee8ac';
+import { cleanQuestMarkup } from '../quests.js?v=a9457fef';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=5ebae759';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=73986513';
 import { followPath } from '../street-creatures.js?v=b3a1dc92';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=bbb3b64d';
@@ -90,7 +90,7 @@ import {
   normalizeCrabMemory,
   playToday,
 } from '../crabs.js?v=26e2676c';
-import { standOnFeet } from '../sprite-feet.js?v=c1071faf';
+import { standOnFeet } from '../sprite-feet.js?v=0355dfdf';
 import { placeCardBySpeaker, placeCardOverSpeaker } from '../speaker-card.js?v=1b69fa6e';
 import { measureLocationViewport } from '../familiar.js?v=3e8b85a8';
 

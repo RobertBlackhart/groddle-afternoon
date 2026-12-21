@@ -16,7 +16,7 @@ import { loadEncyclopedia } from '../tools/encyclopedia/data.mjs';
 import { pathOf } from '../tools/encyclopedia/parts.mjs';
 import { waysFromStart } from '../tools/encyclopedia/streets.mjs';
 import { GSJS_GIVER_HOW, sourcesOf } from '../tools/encyclopedia/where-to-find.mjs';
-import { VENDOR_PROFILES, selectVendorProfile } from '../public/js/vendor.js?v=60631271';
+import { VENDOR_PROFILES, selectVendorProfile } from '../public/js/vendor.js?v=b81dd44a';
 import { ecologyForStreet, populationForStreet } from '../public/js/street-ecology.js?v=eff71602';
 import { closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=a66399f8';
 
@@ -160,10 +160,11 @@ describe('encyclopedia streets', () => {
     // #749 on the card: the loading strip is drawn over its day sky (a small SVG, about 200 bytes more).
     // Encyclopedia review 12-10: badge tiles list their 48 and 96 px thumbnails in the srcset (about 140 bytes
     // a badge), so a tile loads a 2-5 KB file instead of the 180 px badge.
-    assert.ok(avg < 11700, `average street page ${Math.round(avg)} bytes`);
+    // Content-addressed data URLs (js/data-versions.js and js/data-urls.js): two script tags (~210 bytes on every page).
+    assert.ok(avg < 12000, `average street page ${Math.round(avg)} bytes`);
     // Chat 12-04: each street's project phases, linked to their pages (about 270 bytes on 690 pages).
     // I400: each street's On the map link, to its spot on its region's map (about 80 bytes on every page).
-    assert.ok(total < 16.45e6, `street pages ${total} bytes`);
+    assert.ok(total < 16.85e6, `street pages ${total} bytes`);
     assert.ok(statSync(join(pub, 'encyclopedia/streets/index.html')).size < 200e3);
   });
 });

@@ -11,12 +11,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getVerbsFor, runVerb } from '../public/content.js?v=a0b68f28';
+import { getVerbsFor, runVerb } from '../public/content.js?v=fa20be49';
 import { createInventory } from '../public/js/inventory.js?v=2f6c65d7';
 import { createMineRock, findWorkingPick, miningToolWear } from '../public/js/mining.js?v=66e20bd9';
 import { clearPlot, createGarden, gardenActionProfile, getPlot, waterPlot } from '../public/js/garden.js?v=40904e3f';
 import { BROKEN_TOOL_ICONS, TOOL_CONDITION_CATALOG, brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=a5835ceb';
-import { HIRES_ICONS } from '../public/js/icon-hires.js?v=e0b6e49a';
+import { HIRES_ICONS } from '../public/js/icon-hires.js?v=ecef7569';
 
 const root = join(import.meta.dirname, '..');
 const icons = join(root, 'public/assets/sprites/icons');

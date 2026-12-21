@@ -116,7 +116,7 @@ describe('ticket 92: what OK says follows the count as it is typed', () => {
     assert.doesNotMatch(vendor, /\[data-vq-val\]'\)\?\.addEventListener\('change'/, 'the field\'s own change redraw is gone');
     assert.match(fn(game, 'vendorGoLabel'), /`\$\{isBuy \? 'Buy' : 'Sell'\}: \$\{qty\} for \$\{priceText\(unit \* qty\)\}\$\{isBuy && slots > 1 \? ` · fills \$\{slots\} slots` : ''\}`/);
     const pack = fn(game, 'renderPackPopover');
-    assert.match(pack, /go\.textContent = `Drop \$\{packDropQty\}`;/);
+    assert.match(pack, /go\.textContent = `\$\{packDropFloat \? 'Float' : 'Drop'\} \$\{packDropQty\}`;/);
     assert.match(pack, /go\.textContent = `\$\{eatMany\.verb\} \$\{packEatQty\}`;/);
     assert.match(pack, /const \{ preview, note \} = packEatDetail\(eatMany, useInfo, packEatQty\);/);
     assert.match(game, /preview: \(n\) => setFeedPickerQty\(n, \{ typing: true \}\),/);

@@ -22,9 +22,9 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { auditQuests } from '../tools/quests/audit.mjs';
-import { createQuestState } from '../public/js/quests.js?v=c7af92ed';
-import { acceptOffer, offerOnShrineDonation, putOffOffer, questStatus, routeQuestEvent, waitingOffers, GIANT_QUEST } from '../public/js/quest-offers.js?v=2f5ee8ac';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=2097d7b6';
+import { createQuestState } from '../public/js/quests.js?v=a9457fef';
+import { acceptOffer, offerOnShrineDonation, putOffOffer, questStatus, routeQuestEvent, waitingOffers, GIANT_QUEST } from '../public/js/quest-offers.js?v=5ebae759';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=a60f5ffb';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 
@@ -68,7 +68,7 @@ before(async () => {
 
 describe('the quest audit', () => {
   it('checks every quest a player can be offered or given', () => {
-    assert.equal(result.total, 453, 'quests.json, our Tunes for Crabs, Back to Gentle Island, Keep It Fresh, the two Crafty Bot quests, Make It Yours, Hall Monitor and Finding Your Way');
+    assert.equal(result.total, 455, 'quests.json, our Tunes for Crabs, Back to Gentle Island, Keep It Fresh, the two Crafty Bot quests, Make It Yours, Hall Monitor, Finding Your Way, A Second Key and Master of Many Doors');
     assert.ok(result.checked.length >= 200, `${result.checked.length} checked`);
     assert.deepEqual(Object.keys(result.heldBack).sort(), HELD_BACK);
   });

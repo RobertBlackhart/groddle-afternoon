@@ -47,6 +47,8 @@ export const NATIVE_SELECT_ALLOW = Object.freeze({
   'public/encyclopedia/wardrobe/index.html': 'An encyclopedia page (website, encyclopedia-wardrobe): its Slot picker is themed by items/combobox.js (encyclopedia.js).',
   'public/encyclopedia/recipes/all/index.html': 'Every recipe, A to Z (website, encyplan): its filters are native selects styled by encyclopedia/planner.css .rz-filters.',
   'public/encyclopedia/recipes/planner/index.html': 'What do I need? (website, encyplan): its Make list is a native select styled by encyclopedia/planner.css .pl-form.',
+  'public/encyclopedia/foods/index.html': 'Foods by energy (website, I607): its Tier, Kind and Tool filters are native selects styled by encyclopedia/foods.css.',
+  'public/encyclopedia/how/tower-costs/index.html': 'Tower costs calculator (website, I559): its From and To floor pickers are native selects styled by encyclopedia/costs.css.',
 });
 
 /** Where the game makes a select, by file (the count of places in each). */

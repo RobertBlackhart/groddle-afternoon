@@ -8,7 +8,7 @@
  */
 import { addItem, ITEM_CATALOG, removeItem } from './inventory.js?v=2f6c65d7';
 import { canRenameBag, cleanBagName } from './bag-names.js?v=fb70e3f8';
-import { bagKeep, stackMaxOf } from './pack-slots.js?v=4517e16b';
+import { bagKeep, stackMaxOf } from './pack-slots.js?v=04eca9ee';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
 import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=a5835ceb';
 import { isWholeBag, wholeStack } from './whole-stack.js?v=48366484';

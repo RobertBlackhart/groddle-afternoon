@@ -520,7 +520,7 @@ describe('#155 #1557: no class or id the game draws is one an ad-blocking list h
 
   it('the tab row\'s buttons are .sd-tab and an Activity line\'s count .sd-count, styled in Modern and Classic', () => {
     const js = read('public/js/ui/social-drawer.js');
-    assert.match(js, /class: chats \? 'sd-tab is-chats' : 'sd-tab'/);
+    assert.match(js, /class: `\$\{chats \? 'sd-tab is-chats' : 'sd-tab'\}\$\{muted \? ' is-muted' : ''\}`/);
     assert.match(js, /el\('span', \{ class: 'sd-count' \}/);
     assert.match(read('public/style.css'), /\.social-drawer \.sd-tab \{/);
     assert.match(read('public/style.css'), /\n\.sd-count \{/);

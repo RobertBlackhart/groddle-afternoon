@@ -19,7 +19,7 @@
  * narakaDrinkLast (got:id | far:id | gone:id).
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=f2308025';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=7e838158';
 import { itemName } from '../item-names.js?v=76538c9e';
 import { addItem, ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
 import { narakaStreet } from '../hell.js?v=b28994e0';
@@ -34,7 +34,7 @@ import {
 } from '../naraka-drinks.js?v=256271e6';
 import { FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=25650351';
-import { standOnFeet } from '../sprite-feet.js?v=c1071faf';
+import { standOnFeet } from '../sprite-feet.js?v=0355dfdf';
 import { OUT_OF_REACH_LINE } from '../reach.js?v=1cb48301';
 
 export const NARAKA_DRINKS_FEATURE_ID = 'naraka-drinks';

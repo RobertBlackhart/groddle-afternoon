@@ -17,11 +17,11 @@ import { join } from 'node:path';
 
 import { Display, fakePixi } from './fake-scene.js';
 import { COMMAND_HELP, SLASH_TEXT, TEAM_COMMANDS, commandHelpLines, slashPlan, unknownLine } from '../public/js/slash-commands.js?v=b111bacb';
-import { CODE_ART, CODE_FX, CODE_SEAT_ID, codeAllowed, codeFxAt, codeFxStep, codeGlowAlpha, codePlan, codeSeat, isCodeSeat } from '../public/js/code-mode.js?v=0b5f750c';
-import { GROUND_POSE, SIT_LIE_TEXT } from '../public/js/sit-lie.js?v=966e3aa1';
-import { codeModeFeature, _resetCodeMode, _setCodeArt } from '../public/js/features/code-mode-feature.js?v=064040c9';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=8d906e11';
-import { slashContext } from '../public/js/features/slash-commands-feature.js?v=b69059bf';
+import { CODE_ART, CODE_FX, CODE_SEAT_ID, codeAllowed, codeFxAt, codeFxStep, codeGlowAlpha, codePlan, codeSeat, isCodeSeat } from '../public/js/code-mode.js?v=2e7cd923';
+import { GROUND_POSE, SIT_LIE_TEXT } from '../public/js/sit-lie.js?v=5276df22';
+import { codeModeFeature, _resetCodeMode, _setCodeArt } from '../public/js/features/code-mode-feature.js?v=83917cbb';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=e83c19bf';
+import { slashContext } from '../public/js/features/slash-commands-feature.js?v=d0c585fc';
 import { ADMIN_ONLY, guideCommands } from '../tools/encyclopedia/commands.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -221,7 +221,7 @@ describe('drawn: your laptop while you sit at it, gone when you get up', () => {
   it('game.js: walking, a jump and travel stand any seat up, the laptop sit with them (source)', () => {
     const game = read('public/game.js');
     assert.match(game, /function standFromSeat\(how = 'stand'\) \{\n  if \(!seat\.active\) return false;/);
-    assert.match(game, /playerSeat: \(\) => \(seat\.active \? \{ \.\.\.seat \} : null\)/);
+    assert.match(game, /playerSeat: \(\) => \(seat\.active \? \{ \.\.\.seat, pose: currentSeatPose\(\) \} : null\)/);
   });
 });
 

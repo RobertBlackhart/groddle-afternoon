@@ -71,8 +71,8 @@
 import { addItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { isPoisoned } from '../tree-poison.js?v=170dc4a7';
 import { GREEDY_ACTS, GREEDY_STREET_SPIRIT_QUEST_ID, canOfferGreedyFirst } from '../greedy-street-spirit.js?v=b0ce2437';
-import { questStatus } from '../quest-offers.js?v=2f5ee8ac';
-import { questDoneAt } from '../quests.js?v=c7af92ed';
+import { questStatus } from '../quest-offers.js?v=5ebae759';
+import { questDoneAt } from '../quests.js?v=a9457fef';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { CONVERSATIONS, TELLERS } from '../conversations-data.js?v=f11b7e02';
 import {

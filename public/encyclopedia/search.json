@@ -1322,6 +1322,8 @@
 {"s":"quests","id":"make_it_yours","n":"Make It Yours","g":"Other quests","st":"new_remake","ic":"assets/ui/quest-book.webp","h":"encyclopedia/quests/make_it_yours/"},
 {"s":"quests","id":"group_hall_tour","n":"Hall Monitor","g":"Other quests","st":"new_remake","ic":"assets/ui/quest-book.webp","h":"encyclopedia/quests/group_hall_tour/"},
 {"s":"quests","id":"finding_your_way","n":"Finding Your Way","g":"Other quests","st":"new_remake","ic":"assets/ui/quest-book.webp","h":"encyclopedia/quests/finding_your_way/"},
+{"s":"quests","id":"real_estate_deed_1","n":"A Second Key","g":"Other quests","st":"new_remake","ic":"assets/ui/quest-book.webp","h":"encyclopedia/quests/real_estate_deed_1/"},
+{"s":"quests","id":"real_estate_deed_2","n":"Master of Many Doors","g":"Other quests","st":"new_remake","ic":"assets/ui/quest-book.webp","h":"encyclopedia/quests/real_estate_deed_2/"},
 {"s":"skills","id":"alchemy_1","n":"Alchemy I","g":"Alchemy","st":"source","ic":"assets/imagination/cards/art_skill_alchemy.svg","cr":0,"h":"encyclopedia/skills/alchemy_1/"},
 {"s":"skills","id":"alchemy_2","n":"Alchemy II","g":"Alchemy","st":"source","ic":"assets/imagination/cards/art_skill_alchemy.svg","cr":0,"h":"encyclopedia/skills/alchemy_2/"},
 {"s":"skills","id":"animalhusbandry_1","n":"Animal Husbandry","g":"Animals","st":"source","ic":"assets/imagination/cards/art_skill_animalhusbandry.svg","cr":0,"h":"encyclopedia/skills/animalhusbandry_1/"},

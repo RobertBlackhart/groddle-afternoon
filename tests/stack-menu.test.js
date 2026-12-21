@@ -18,8 +18,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ITEM_CATALOG, isToolItem, removeItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { PACK_CAPACITY, layoutPack } from '../public/js/pack-slots.js?v=4517e16b';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=597dd0a5';
+import { PACK_CAPACITY, layoutPack } from '../public/js/pack-slots.js?v=04eca9ee';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=5d9c3483';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OPTS = { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, order: Object.keys(ITEM_CATALOG) };
@@ -178,7 +178,8 @@ describe('game.js: the menu stays on the slot it was opened from', () => {
   it('the counts are the stack\'s: header, Drop\'s chooser and its Max, Eat more', () => {
     // A bag's menu is one bag's (×1; tests/bag-rename.test.js), any other the stack's count.
     assert.match(pop, /<b>×\$\{named\?\.one \? 1 : stackCount\}<\/b>/);
-    assert.match(pop, /countStepMarkup\(\{ value: packDropQty, max: stackCount, verb: 'Drop'/);
+    assert.match(pop, /const dropVerb = packDropFloat \? 'Float' : 'Drop';/);
+    assert.match(pop, /countStepMarkup\(\{ value: packDropQty, max: stackCount, verb: dropVerb/);
     assert.match(pop, /setDropQty\(stackCount\)/);
     assert.match(pop, /packEatManyInfo\(classTsid, useInfo, stackCount\)/);
     assert.doesNotMatch(pop, /max: slot\.count|of \$\{slot\.count\}/);

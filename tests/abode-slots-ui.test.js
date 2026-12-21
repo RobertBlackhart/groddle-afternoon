@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ABODE_TEXT, abodeDeedModel, abodeId, abodeRows, abodeSlotsHtml, multiKinds } from '../public/js/ui/abode-slots.js?v=eb37e67b';
-import { ABODE_DEED_TIERS } from '../public/js/abode-deed-quests.js?v=413206fb';
+import { ABODE_DEED_TIERS } from '../public/js/abode-deed-quests.js?v=5e7b3480';
 import { abodeSlotSummary } from '../public/js/quarter.js?v=bf214ae2';
 import { homeSaleLines, homeSaleText } from '../public/js/home-sale.js?v=cd69bdce';
 

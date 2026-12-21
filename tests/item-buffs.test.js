@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import {
   loadContentCatalogsFromDir,
   resetContentCatalogs,
-} from '../public/js/content-catalogs.js?v=e2928d13';
+} from '../public/js/content-catalogs.js?v=a6280c54';
 import {
   BUFF_ITEM_CATALOG,
   createBuffState,
@@ -25,10 +25,10 @@ import {
   hasBuff,
   consumeRewardBuff,
   studyBuffBlockReason,
-} from '../public/js/buffs.js?v=40c542aa';
-import { accelerateActiveStudy, createSkillState, getStudyStatus, startSkillStudy } from '../public/js/skills.js?v=98f61b5e';
-import { applyRewards } from '../public/js/quests.js?v=c7af92ed';
-import { normalizeBuffSnapshot } from '../public/js/player-save.js?v=cb3be99d';
+} from '../public/js/buffs.js?v=375b63ea';
+import { accelerateActiveStudy, createSkillState, getStudyStatus, startSkillStudy } from '../public/js/skills.js?v=2e1a89df';
+import { applyRewards } from '../public/js/quests.js?v=a9457fef';
+import { normalizeBuffSnapshot } from '../public/js/player-save.js?v=1b8ff4b0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../public');
 

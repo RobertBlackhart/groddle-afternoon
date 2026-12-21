@@ -109,11 +109,11 @@ import { animalStatusLabel } from '../animals.js?v=ceb168a6';
 import { namedAnimalLabel } from '../animal-husbandry.js?v=b450e514';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=25650351';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=8ce83dcc';
-import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=215dd2e8';
+import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=2788d35a';
 import { savedThrough, saveStore } from '../save-store.js?v=3a87cb88';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=d0fb1ca1';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=34e79053';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=90bba4bc';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=f4e8503d';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=a4f2c834';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=e1097a74';
 import {
   BACK_YARD_STREET,
   LOCAL_ANIMAL_VERBS,
@@ -152,7 +152,7 @@ import { quoteTrantCare } from '../trant-care.js?v=27560991';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=77b83fad';
 import { singToVerbState } from '../animal-flattery.js?v=00eec4db';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=fb277ab8';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=d4802f62';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
@@ -162,7 +162,7 @@ import {
   visitorNode,
   visitorRock,
 } from '../yard-stock-mp.js?v=aeea53b0';
-import { standOnFeet } from '../sprite-feet.js?v=c1071faf';
+import { standOnFeet } from '../sprite-feet.js?v=0355dfdf';
 import { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY } from '../walk-surface.js?v=bbb3b64d';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';
 import { askHome } from '../home-route.js?v=c847a705';

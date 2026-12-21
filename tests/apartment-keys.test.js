@@ -116,6 +116,6 @@ describe('apartment keys across the repos', { skip: skipWithoutSite }, () => {
     assert.match(php, /'house_key', 'sub' => \$owner, 'to' => \$holder, 'on' => \$on \? 1 : 0, 'at' => \$place/);
     assert.match(php, /'aptKey' => \$aptKey \? 1 : 0/);
     assert.match(php, /\$apartment = PlaceAccess::opens\(\$access\[self::PLACE_APARTMENT\], \$aptKey, \$letIn === self::PLACE_APARTMENT\);/, 'an apartment key sees inside the apartment (place doors: or an open one, tests/place-doors.test.js)');
-    assert.match(readFileSync(sitePath('src/Quarter.php'), 'utf8'), /if \(\(string\) \$mine\['kind'\] === 'apartment'\) \{\s*Neighbours::dropApartmentKeys\(\$db, \$id\);/);
+    assert.match(readFileSync(sitePath('src/Quarter.php'), 'utf8'), /if \(\$mineKind === self::KIND_APARTMENT && !\$stillHasKind\) \{\s*Neighbours::dropApartmentKeys\(\$db, \$id\);/);
   });
 });

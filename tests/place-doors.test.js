@@ -32,7 +32,7 @@ import {
   placeDoorControl,
   placeDoorMarkup,
   placeLockedText,
-} from '../public/js/neighbours-mp.js?v=215dd2e8';
+} from '../public/js/neighbours-mp.js?v=2788d35a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -72,7 +72,8 @@ describe('the door control on each place\'s card (js/neighbours-mp.js, game.js r
   it('is wired into the Your places window in multiplayer only, with the house card as the house', () => {
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     assert.match(game, /const doors = engine\.mode === 'multiplayer' \? features\.query\('placeAccess', engine\) : null;/);
-    assert.match(game, /\$\{placeDoorMarkup\(p\.id === 'home' \? 'house' : p\.id, doors\)\}/);
+    assert.match(game, /const door = p\.abode \? \(p\.door \? placeDoorMarkup\(p\.door, doors\) : ''\) : placeDoorMarkup\(p\.id === 'home' \? 'house' : p\.id, doors\);/);
+    assert.match(game, /\$\{card\}\$\{door\}/);
     assert.match(game, /features\.query\('setPlaceAccess', group\.dataset\.placeDoor, button\.dataset\.doorValue, engine\)/);
     const feature = readFileSync(join(root, 'public/js/features/neighbours-mp-feature.js'), 'utf8');
     assert.match(feature, /client\.send\('home_access_tell', \{ token: answer\.told \}\)/, 'a change is told to the realtime server');
@@ -189,7 +190,7 @@ describe('place doors across the repos', { skip: !HAS_SITE && 'no groddle-aftern
   it('declares its table additively and forgets a given-up place\'s door', () => {
     const tables = JSON.parse(readFileSync(sitePath('minn.json'), 'utf8')).tables;
     assert.deepEqual(tables.groddle_place_access, ['user_id bigint(20) unsigned NOT NULL', 'place varchar(16) NOT NULL', 'access varchar(8) NOT NULL', 'updated_at datetime NOT NULL', 'PRIMARY KEY  (user_id,place)']);
-    assert.match(readFileSync(sitePath('src/Quarter.php'), 'utf8'), /PlaceAccess::forget\(\$db, \$id, \(string\) \$mine\['kind'\]\);/);
+    assert.match(readFileSync(sitePath('src/Quarter.php'), 'utf8'), /if \(!\$stillHasKind && in_array\(\$mineKind, \[Neighbours::PLACE_APARTMENT, Neighbours::PLACE_TREEHOUSE\], true\)\) \{\s*PlaceAccess::forget\(\$db, \$id, \$mineKind\);/);
     assert.match(readFileSync(sitePath('src/Extension.php'), 'utf8'), /new PlaceAccess\(\$minn\)/);
     assert.ok(existsSync(join(SITE_DIR, 'src/PlaceAccess.php')));
   });

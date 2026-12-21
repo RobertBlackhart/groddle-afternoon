@@ -49,7 +49,7 @@
  * Homesteader and the furnishings, as a lot holder sees it on the first visit after the update.
  */
 
-import { anchorBottomCentre } from '../sprite-feet.js?v=c1071faf';
+import { anchorBottomCentre } from '../sprite-feet.js?v=0355dfdf';
 import { doorSaleArt } from '../door-sign-art.js?v=4d1e9a2f';
 import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=e9af4677';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=25650351';
@@ -58,8 +58,8 @@ import { createMinnAccount } from '../minn-account.js?v=80e530dd';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=2c381365';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=d0fb1ca1';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=2249cd19';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=f4e8503d';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=04bac8fe';
 import { homeStreetLayout } from '../home-cultivation.js?v=8ce83dcc';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=85f922cb';
@@ -126,11 +126,21 @@ import {
   normalizeHoldings,
   normalizeSlots,
 } from '../quarter.js?v=bf214ae2';
-import { ABODE_DEED_TIERS } from '../abode-deed-quests.js?v=413206fb';
+import {
+  ABODE_DEED_EVENTS,
+  ABODE_DEED_TIERS,
+  REAL_ESTATE_DEED_1,
+  REAL_ESTATE_DEED_1_DEF,
+  REAL_ESTATE_DEED_2,
+  REAL_ESTATE_DEED_2_DEF,
+} from '../abode-deed-quests.js?v=5e7b3480';
+import { acceptOffer } from '../quest-offers.js?v=5ebae759';
+import { parseQuestConversation } from '../quests.js?v=a9457fef';
+import { towerApi } from './home-tower-feature.js?v=79e533e9';
 import { TREEHOUSE_STYLES, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=fefa7a50';
 import { abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=eb37e67b';
 import { homeSaleDialog } from '../home-sale.js?v=cd69bdce';
-import { buybackLine } from '../home-buyback.js?v=a58e902c';
+import { buybackLine } from '../home-buyback.js?v=b9b4ac15';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -1734,6 +1744,86 @@ export function addQuarterArm(PIXI, box, holder, heldRow, { key, verbId = 'sign_
 
 /** Solo: the arm drawn on your own home street for your Quarter lot (the slice; never your apartment, #854), { scene, key, box, target }. */
 let soloArm = null;
+let deedSyncAt = 0;
+let deedOfferAt = 0;
+let deedOfferOpen = false;
+
+function maybeOfferAbodeDeed(engine, qs, heldList, now) {
+  if (deedOfferOpen || typeof engine.offerQuestDialogue !== 'function') return;
+  if (engine.param?.('questoffer') === 'off') return;
+  if (engine.homeContext?.()?.owned !== true || !engine.homeContext?.()?.inHome) return;
+  if (engine.questOffersHeld?.() || engine.questDialogueOpen?.() || engine.query?.('homeEditMode')) return;
+  if (deedOfferAt && now < deedOfferAt) return;
+  const done = Array.isArray(qs.completed) ? qs.completed : [];
+  const active = qs.active || {};
+  let def = null;
+  if (!active[REAL_ESTATE_DEED_1] && !done.includes(REAL_ESTATE_DEED_1) && heldList.length >= 1) {
+    def = REAL_ESTATE_DEED_1_DEF;
+  } else if (done.includes(REAL_ESTATE_DEED_1) && !active[REAL_ESTATE_DEED_2] && !done.includes(REAL_ESTATE_DEED_2)) {
+    def = REAL_ESTATE_DEED_2_DEF;
+  }
+  if (!def) return;
+  deedOfferOpen = true;
+  let answered = false;
+  const finish = (accepted) => {
+    if (answered) return;
+    answered = true;
+    deedOfferOpen = false;
+    if (accepted) {
+      const res = acceptOffer(qs, def.classTsid, { inv: engine.inv, now: Date.now(), streetTsid: engine.streetTsid, pc: engine.pc });
+      if (res.ok) {
+        engine.pushActivity?.(`New quest: ${def.title}`);
+        engine.updateHud?.();
+        engine.save?.();
+      }
+    } else {
+      deedOfferAt = Date.now() + 10 * 60_000;
+    }
+  };
+  engine.offerQuestDialogue({
+    title: def.title,
+    kicker: 'Magic Rock',
+    beats: parseQuestConversation(def.offer),
+    acceptLabel: def.acceptLabel,
+    declineLabel: 'Maybe later',
+    onAccept: () => finish(true),
+    onDecline: () => finish(false),
+  });
+}
+
+function syncAbodeDeedQuests(engine, now = Date.now()) {
+  const qs = engine?.questState;
+  if (!qs) return;
+  const t = Number(now) || Date.now();
+  if (t - deedSyncAt < 1000) return;
+  deedSyncAt = t;
+  const heldList = holdingsList(engine);
+  const level = Math.max(0, Number(engine.pc?.level) || 0);
+  const visited = (engine.visitedStreets?.() || []).length;
+  if (qs.active?.[REAL_ESTATE_DEED_1]) {
+    const p = qs.active[REAL_ESTATE_DEED_1].progress || {};
+    const dLvl = Math.min(25, level) - (Number(p[ABODE_DEED_EVENTS.level25]) || 0);
+    if (dLvl > 0) engine.achievement?.(ABODE_DEED_EVENTS.level25, dLvl);
+    const dHomes = Math.min(2, heldList.length) - (Number(p[ABODE_DEED_EVENTS.twoAbodes]) || 0);
+    if (dHomes > 0) engine.achievement?.(ABODE_DEED_EVENTS.twoAbodes, dHomes);
+    const dStreets = Math.min(50, visited) - (Number(p[ABODE_DEED_EVENTS.streets50]) || 0);
+    if (dStreets > 0) engine.achievement?.(ABODE_DEED_EVENTS.streets50, dStreets);
+  }
+  if (qs.active?.[REAL_ESTATE_DEED_2]) {
+    const p = qs.active[REAL_ESTATE_DEED_2].progress || {};
+    const kinds = new Set(heldList.map((h) => h.kind)).size;
+    const tower = towerApi.state?.() || {};
+    const multiTower = tower.built === true && (Number(tower.floors) || 0) >= 2 ? 1 : 0;
+    const dLvl = Math.min(35, level) - (Number(p[ABODE_DEED_EVENTS.level35]) || 0);
+    if (dLvl > 0) engine.achievement?.(ABODE_DEED_EVENTS.level35, dLvl);
+    const dAll3 = Math.min(3, kinds) - (Number(p[ABODE_DEED_EVENTS.allThreeAbodes]) || 0);
+    if (dAll3 > 0) engine.achievement?.(ABODE_DEED_EVENTS.allThreeAbodes, dAll3);
+    if (multiTower && !(Number(p[ABODE_DEED_EVENTS.towerMultiFloor]) || 0)) engine.achievement?.(ABODE_DEED_EVENTS.towerMultiFloor, 1);
+    const dStreets = Math.min(150, visited) - (Number(p[ABODE_DEED_EVENTS.streets150]) || 0);
+    if (dStreets > 0) engine.achievement?.(ABODE_DEED_EVENTS.streets150, dStreets);
+  }
+  maybeOfferAbodeDeed(engine, qs, heldList, t);
+}
 
 function dropSoloArm(engine) {
   if (soloArm?.target) engine.unregister?.(soloArm.target);
@@ -2025,6 +2115,7 @@ export const quarterFeature = {
 
   onTick(dtMs, now, engine) {
     tickSoloArm(engine);
+    syncAbodeDeedQuests(engine, now);
     // #1031: a failed answer asked again after its wait.
     if (retryIn > 0) {
       retryIn -= Math.max(0, Number(dtMs) || 0);
@@ -2032,6 +2123,14 @@ export const quarterFeature = {
         retryIn = 0;
         refresh(engine, { force: true });
       }
+    }
+  },
+
+  onEvent(counter, amount, engine) {
+    if (!engine?.questState?.active?.[REAL_ESTATE_DEED_1]) return;
+    const c = String(counter || '');
+    if (c.startsWith('upgraded:') || /^making_recipe:(?:bag_)?furniture_/.test(c)) {
+      engine.achievement?.(ABODE_DEED_EVENTS.furnitureUpgraded, Math.max(1, Number(amount) || 1));
     }
   },
 
@@ -2149,4 +2248,7 @@ export function _resetQuarter() {
   heldAsking = null;
   pendingStreet = '';
   soloArm = null;
+  deedSyncAt = 0;
+  deedOfferAt = 0;
+  deedOfferOpen = false;
 }

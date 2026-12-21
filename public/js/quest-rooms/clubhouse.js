@@ -58,8 +58,8 @@
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { frameTexture, textureFromUrl } from '../textures.js?v=25650351';
 import { PINTURA_PROSA_FILES } from './pintura-prosa-art.js?v=b66e584b';
-import { butlerApi } from '../features/butler-feature.js?v=4de8d1ea';
-import { anchorBottomCentre } from '../sprite-feet.js?v=c1071faf';
+import { butlerApi } from '../features/butler-feature.js?v=d3f0b778';
+import { anchorBottomCentre } from '../sprite-feet.js?v=0355dfdf';
 
 // source: questInstanceLocation(..., 5*60) -> instances_schedule_exit_prompt (a prompt, not a clock).
 export const EXIT_PROMPT_MS = 5 * 60 * 1000;
@@ -1191,6 +1191,8 @@ function takeRoomQuoins(ctx) {
 
 /** The Butler's turn-in while its award is up (one at a time). */
 let butlerTurnIn = null;
+/** #1644: quests recovered from a pre-fix bypass save that still need a one-shot turn-in even if talk_to_butler was already set. */
+const recoveredTurnIn = new Set();
 
 /**
  * #1644: recover saves stuck after bypassing the shut clubhouse door before this fix (triple-jumping
@@ -1205,6 +1207,7 @@ export function recoverClubhouseSave(w) {
     if (!w.questActive(id)) continue;
     if (w.questProgress(id, 'instance_exit_via_signpost') && !w.questProgress(id, 'solved_puzzle')) {
       w.progressQuest(id, 'solved_puzzle');
+      recoveredTurnIn.add(id);
       recovered = true;
     }
   }
@@ -1348,10 +1351,14 @@ export const room = {
           .finally(() => { butlerTurnIn = null; });
         return;
       }
-      if (!w.questActive(PART_1)) return;
+      if (!w.questActive(PART_1)) {
+        recoveredTurnIn.delete(PART_1);
+        return;
+      }
       if (!w.questProgress(PART_1, 'instance_exit_via_signpost')) return;
       if (w.questProgress(PART_1, 'talk_to_butler')) {
-        if (w.questProgress(PART_1, 'solved_puzzle') && !w.engine?.busy?.({ ignoreHome: true })) {
+        if (recoveredTurnIn.has(PART_1) && w.questProgress(PART_1, 'solved_puzzle') && !w.engine?.busy?.({ ignoreHome: true })) {
+          recoveredTurnIn.delete(PART_1);
           const heard = butlerApi.owned() && butlerApi.questReady(w.engine) ? butlerApi.hearQuest(w.engine, PART_1) : null;
           butlerTurnIn = Promise.resolve(w.turnInQuest(PART_1, heard ? { payload: { iconUrl: heard.portrait } } : {}))
             .finally(() => { butlerTurnIn = null; });
@@ -1360,6 +1367,7 @@ export const room = {
       }
       const owned = butlerApi.owned();
       if (owned ? !butlerApi.questReady(w.engine) : w.engine?.busy?.({ ignoreHome: true })) return;
+      recoveredTurnIn.delete(PART_1);
       const heard = owned ? butlerApi.hearQuest(w.engine, PART_1) : null;
       w.progressQuest(PART_1, 'talk_to_butler');
       w.engine?.setData?.('clubButler', heard ? 'heard' : 'no-butler');

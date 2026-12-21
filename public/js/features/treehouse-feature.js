@@ -35,8 +35,8 @@
  * window.groddleTreehouse { buy(lot), sell(), listing(), refresh(), name(show), soloName(name) } on a local host.
  */
 
-import { loadDecoManifest } from '../street-render.js?v=2249cd19';
-import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=c76f5e65';
+import { loadDecoManifest } from '../street-render.js?v=04bac8fe';
+import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=041985f1';
 import { loadStreetData } from '../street-loader.js?v=85f922cb';
 import { createMinnAccount } from '../minn-account.js?v=80e530dd';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
@@ -66,7 +66,7 @@ import {
 } from '../treehouse.js?v=fefa7a50';
 import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=abe710e6';
 import { homeSaleDialog } from '../home-sale.js?v=cd69bdce';
-import { buybackLine } from '../home-buyback.js?v=a58e902c';
+import { buybackLine } from '../home-buyback.js?v=b9b4ac15';
 import { GAZETTE_TEXT } from '../gazette.js?v=89261f5c';
 import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=e85e23e1';
 

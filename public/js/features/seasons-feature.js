@@ -36,7 +36,7 @@
  *     pack), seasonTrophy, seasonPlaced.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=f2308025';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=7e838158';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
 import { gameNow, getGameDayKey } from '../game-day.js?v=dde59fc6';
 import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=40904e3f';
@@ -71,7 +71,7 @@ import {
 } from '../glitchmas-cards.js?v=9623e9d5';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
 import { createMinnAccount } from '../minn-account.js?v=80e530dd';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c1071faf';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=0355dfdf';
 
 /*
  * Each lit pumpkin's phrases are its own (pumpkin_lit_*.js this.phrases, 380-391, at most 3), kept
@@ -112,11 +112,11 @@ import { indoorReason } from '../indoors.js?v=93b85b8c';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=9d29daeb';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { emblemCostFor } from '../shrines.js?v=7da41608';
+import { emblemCostFor } from '../shrines.js?v=9e908c7e';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=174f3013';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=8664c2e1';
-import { payDrop } from './drops-feature.js?v=a84b8b2b';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=fb277ab8';
+import { payDrop } from './drops-feature.js?v=6568250a';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=d4802f62';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {

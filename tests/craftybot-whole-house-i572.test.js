@@ -20,8 +20,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as C from '../public/js/craftybot.js?v=779e4b2d';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=9e6edaf4';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=09108de2';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=1a6e8639';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=f4e8503d';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -201,7 +201,7 @@ namespace Minn {
 
         public function execute(string $sql, array $args = []): int {
             if (str_starts_with($sql, 'UPDATE wp_groddle_mp_saves')) {
-                $uid = (int) $args[2];
+                $uid = (int) $args[count($args) - 1];
                 $this->saves[$uid]['data'] = $args[0];
                 $this->saves[$uid]['version'] = ((int) $this->saves[$uid]['version']) + 1;
                 $this->saves[$uid]['updated_at'] = $args[1];

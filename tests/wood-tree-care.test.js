@@ -23,7 +23,7 @@ import {
 import { createToolConditionState } from '../public/js/tools.js?v=a5835ceb';
 import { applyWoodState } from '../public/js/street-objects.js?v=c245b364';
 import { applyYardAct, treeActs, treeSnapshot, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=f8e5154c';
-import { fertilizeTree } from '../public/js/powders.js?v=29f98a5b';
+import { fertilizeTree } from '../public/js/powders.js?v=277de89b';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

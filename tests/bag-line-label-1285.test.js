@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { bagLineLabel } from '../public/js/pack-slots.js?v=4517e16b';
+import { bagLineLabel } from '../public/js/pack-slots.js?v=04eca9ee';
 
 const root = join(import.meta.dirname, '..');
 

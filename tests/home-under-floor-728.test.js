@@ -24,8 +24,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { STACK_SINK_PX, underFloorRestY } from '../public/js/walk-surface.js?v=bbb3b64d';
-import { BACK_YARD_GROUND_Y, housePlatforms, settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=d0fb1ca1';
-import { createHomeDecorState, INTERIOR, interiorWidth } from '../public/js/home-decor.js?v=9641f6f5';
+import { BACK_YARD_GROUND_Y, housePlatforms, settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=f4e8503d';
+import { createHomeDecorState, INTERIOR, interiorWidth } from '../public/js/home-decor.js?v=47f5a76b';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=6b81d39a';
 import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=1cb48301';
 
@@ -90,7 +90,7 @@ describe('#728: a stack under the house floor', () => {
     // R57 (tests/r728-floor-moves.test.js): a room's stacks settle onto the floor, up or down.
     const at = game.indexOf('function restingStackY(');
     const fn = game.slice(at, game.indexOf('\nfunction ', at + 10));
-    assert.match(fn, /restingStackYAt\(streetPlatforms, x, y, \{ place: homeStackPlace\(\), on: stack\?\.on \?\? null, floats: floatsWhereDropped\(stack\?\.classTsid\) \}\)/);
+    assert.match(fn, /restingStackYAt\(streetPlatforms, x, y, \{ place: homeStackPlace\(\), on: stack\?\.on \?\? null, floats: floatsWhereDropped\(stack\?\.classTsid\) \|\| stack\?\.float === true \}\)/);
     const homes = readFileSync(join(root, 'public', 'js', 'features', 'homes-feature.js'), 'utf8');
     // #772: the room's furniture lines join the floor; they hold no items (item_perm 0), so stacks settle as before.
     assert.match(homes, /root\.platformsScreen = housePlatforms\(room, x0, width, decor\);/);

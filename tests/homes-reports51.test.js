@@ -10,8 +10,8 @@ import { END_SEAM, roomPieces } from '../public/js/home-wallpaper.js?v=6b81d39a'
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
 import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=5143be7e';
 import { filterSwatches, swatchFilters } from '../public/js/ui/home-builder.js?v=e42e6043';
-import { listTextures } from '../public/js/home-decor.js?v=9641f6f5';
-import { salePlacementKey } from '../public/js/home-street-mp.js?v=65c58128';
+import { listTextures } from '../public/js/home-decor.js?v=47f5a76b';
+import { salePlacementKey } from '../public/js/home-street-mp.js?v=1e5d1e32';
 import { beginHomeVisit, createHomeState, imagineHome } from '../public/js/homes.js?v=dbc3d0d1';
 
 const root = join(import.meta.dirname, '..');
@@ -151,8 +151,8 @@ describe('55: a price tag goes where its piece goes', () => {
   });
 
   it('the feature redraws the tags from the key on its tick', () => {
-    assert.match(street, /salePlacementKey\(st\.houseDecor\.placed, ownGeometry\(\)\.house\.roomX\) !== salesKey\) drawOwnSales\(\)/);
-    assert.match(street, /salesKey = salePlacementKey\(decor\.placed, geo\.house\.roomX\);/);
+    assert.match(street, /saleRoom && salePlacementKey\(saleRoom\.decor\.placed, saleRoom\.roomX\) !== salesKey\) drawOwnSales\(\)/);
+    assert.match(street, /salesKey = salePlacementKey\(room\.decor\.placed, room\.roomX\);/);
   });
 });
 

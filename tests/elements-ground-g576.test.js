@@ -14,10 +14,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PACK_COPY, roomFor } from '../public/js/pack-slots.js?v=4517e16b';
-import { getVerbsFor } from '../public/content.js?v=a0b68f28';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=e2928d13';
-import { itemVerbsMoreFeature, disperseGroundElements } from '../public/js/features/item-verbs-more-feature.js?v=8ad32082';
+import { PACK_COPY, roomFor } from '../public/js/pack-slots.js?v=04eca9ee';
+import { getVerbsFor } from '../public/content.js?v=fa20be49';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a6280c54';
+import { itemVerbsMoreFeature, disperseGroundElements } from '../public/js/features/item-verbs-more-feature.js?v=b8745e8b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');
@@ -47,7 +47,7 @@ describe('#139 Drop', () => {
     assert.doesNotMatch(bagRule, /packDropBlockReason\(/);
     // Drop, the drop chooser and Decoration Mode all ask packDropBlockReason first.
     // #1086 (bagid): dropPackItem names the bag it drops and answers whether it went.
-    assert.match(game, /function dropPackItem\(classTsid, requested = 1, \{ bag = '' \} = \{\}\) \{\s*if \([^)]*\) return false;\s*const blocked = packDropBlockReason\(classTsid\);/);
+    assert.match(game, /function dropPackItem\(classTsid, requested = 1, \{ bag = '', float = false \} = \{\}\) \{\s*if \([^)]*\) return false;\s*const blocked = packDropBlockReason\(classTsid\);/);
     assert.match(game, /dropPackStackAt\(classTsid, count, x, y, \{ beforeRemove = null, floor = false, beforeShare = null, into = null, merge = true, pointer = false, copy = null, on = null, bag = '' \} = \{\}\) \{[\s\S]{0,320}if \(bag\) return dropPackBagAt\(classTsid, bag, [^)]*\);\s*const blocked = packDropBlockReason\(classTsid\);/);
   });
 

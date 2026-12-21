@@ -31,13 +31,13 @@ import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c696dc0a';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=4f508ca6';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=56602b52';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=b28994e0';
-import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=5eca5789';
+import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=eafd20ea';
 import { CULTIVATION_CLASSES, FURNITURE_STARTER_KIT, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=4c14cf75';
-import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt } from '../../public/js/home-decor.js?v=9641f6f5';
+import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt } from '../../public/js/home-decor.js?v=47f5a76b';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=97efb054';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=d7daccc7';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
-import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=7da41608';
+import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=9e908c7e';
 import { esc } from './parts.mjs';
 import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=bf214ae2';
 import { HOME_STYLES } from '../../public/js/homes.js?v=dbc3d0d1';
@@ -45,7 +45,7 @@ import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?
 import { STYLE_TEXT, styleSwitchCost } from '../../public/js/home-styles.js?v=7a8a172f';
 import { HOUSE_STYLE_IDS } from '../../public/js/home-house.js?v=62a06dcb';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEVEL, TOWER_STYLES, BUILD_A_TOWER } from '../../public/js/home-tower.js?v=33f368d9';
-import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=a58e902c';
+import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=b9b4ac15';
 import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=f5aeac10';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=cd69bdce';
 import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=fefa7a50';
@@ -61,9 +61,9 @@ import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../publi
 import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=54b1ad25';
 import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, offerDefaultCount, strikeDamageFor } from '../../public/js/rook-attack.js?v=7cc71548';
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=a03f220d';
-import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=2f5ee8ac';
+import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=5ebae759';
 import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=aa186e82';
-import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=60631271';
+import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=b81dd44a';
 import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=97efb054';
 import { DEFAULT_RULES as AUCTION_RULES, listingFee, proceeds } from '../../public/js/auctions.js?v=3e60f5b3';
 import { SLOT_MAX, TRADE_SLOTS } from '../../public/js/trade.js?v=60f4b308';
@@ -72,13 +72,14 @@ import { MAIL_COMPANIONS } from '../../public/js/mailbox.js?v=8b7984f5';
 import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=d3d87fe5';
 import { RARE_VENDOR_LABEL, RARE_VENDOR_STREET } from '../../public/js/rare-vendor.js?v=9c294d23';
 import { LIGHT_STEPS, LIGHT_TEXT, UNDER_LIGHT_CLASSES } from '../../public/js/home-lights.js?v=3902146c';
-import { CABINETS } from '../../public/js/home-storage.js?v=267b7333';
+import { CABINETS } from '../../public/js/home-storage.js?v=624d74c6';
 import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=857d90c1';
 import { MAX_CASES_PER_HOME } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { commandsGuide } from './commands.mjs';
 import { homeCostsGuide, towerCostsGuide } from './cost-guides.mjs';
 import { craftyBotGuide } from './crafty-bot.mjs';
 import { FLOATING_CLASSES } from '../../public/js/item-floats-data.js?v=9e0726de';
+import { NUDGERY_FLOAT_MAX_PER_ROOM } from '../../public/js/nudgery.js?v=a48fc3f9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');
@@ -1372,7 +1373,7 @@ export const GUIDES = [
       { h: 'What stays and what falls', list: [
         `All ${FLOAT_CUBIMALS} cubimal figures stay where you drop them, on a street, on your home street and in your home.`,
         'Everything else falls to the first floor, shelf or table under it.',
-        'With [[skills:nudgery_3]], you can choose Float here (or Shift+Drop) inside your own home to leave any droppable item hanging in mid-air (up to 40 per room).',
+        `With [[skills:nudgery_3]], you can choose Float here (or Shift+Drop) inside your own home to leave any droppable item hanging in mid-air (up to ${NUDGERY_FLOAT_MAX_PER_ROOM} per room).`,
         'In your own home, a thing that lands on a piece of furniture stays with that piece.',
         'Things stay where you left them when you leave the street and come back.',
         "Online, what you drop on a public street is everyone's: anyone passing can pick it up.",
@@ -1392,6 +1393,7 @@ export const GUIDES = [
       { say: 'The cubimal goes in at your feet and stays there, in mid-air.', ok: () => says('game.js', 'const feet = Math.round(player.y - 20);', 'if (!player.onGround && floatsWhereDropped(classTsid)) return { x, y: feet, on: null };') },
       { say: `All ${FLOAT_CUBIMALS} cubimal figures stay where you drop them, on a street, on your home street and in your home.`, ok: () => FLOAT_CUBIMALS === CUBIMAL_FIGURES && FLOAT_CUBIMALS > 40 && says('js/walk-surface.js', "#764 `floats` (a class with obey_physics false, js/item-floats-data.js): anywhere, it stays where") },
       { say: 'Everything else falls to the first floor, shelf or table under it.', ok: () => !FLOATING_CLASSES.has('apple') && !FLOATING_CLASSES.has('pick') && says('game.js', 'const hit = landingSurface(streetPlatforms, x, feet);') },
+      { say: `With [[skills:nudgery_3]], you can choose Float here (or Shift+Drop) inside your own home to leave any droppable item hanging in mid-air (up to ${NUDGERY_FLOAT_MAX_PER_ROOM} per room).`, ok: () => NUDGERY_FLOAT_MAX_PER_ROOM === 40 && says('js/nudgery.js', "verb: 'Float here'") },
       { say: 'a thing that lands on a piece of furniture stays with that piece', ok: () => says('game.js', '// #1140: in your own home, landing on a furniture plat locks the stack to that piece') },
       { say: 'Things stay where you left them when you leave the street and come back.', ok: () => says('game.js', 'floats: floatsWhereDropped(stack?.classTsid) || stack?.float === true });') },
       { say: "what you drop on a public street is everyone's", ok: () => says('game.js', "in multiplayer a public street's drop (and your own floor, not furniture) is everyone's") },

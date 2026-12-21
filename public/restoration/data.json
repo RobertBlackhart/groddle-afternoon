@@ -2401,12 +2401,12 @@
   "musicTracks": 202
  },
  "recipes": {
-  "imported": 330,
+  "imported": 331,
   "skipped": 18
  },
  "icons": {
-  "items": 1158,
-  "sharp": 1155
+  "items": 1159,
+  "sharp": 1156
  },
  "imagination": {
   "total": 275,
@@ -2871,131 +2871,131 @@
   "deployed": "2026-12-20"
  },
  "git": {
-  "commits": 7294,
+  "commits": 7322,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-20",
+    "kind": "fix",
+    "text": "Clamp below-floor street arrivals (#1666), fix TP script Read text (#1667), and stop Le Miserable II retry popup nag (#1670)"
+   },
+   {
+    "date": "2026-12-20",
     "kind": "improve",
-    "text": "The stage margins read the screen through the render probe"
+    "text": "Rebalance Bog Sac Powder to craft-only Fertilidust-tier (I554)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "improve",
+    "text": "The Firebog Bottletree Coldbox is redrawn softer and mossier (#1498)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "improve",
+    "text": "The Light Switch hangs flat on the wall, and Bog Sac Powder gets its own jar (#1662, I554)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "improve",
+    "text": "Make the apartment tower elevator call button clickable to open the floor menu"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "improve",
+    "text": "The hall shop's sign is one line, and its boxes have one heading (#1665)"
    },
    {
     "date": "2026-12-20",
     "kind": "fix",
-    "text": "Skipping the tutorial at home no longer leaves home's way back on Gentle Island"
+    "text": "Narrow streets slide clear of the open Social drawer (#1660)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "fix",
+    "text": "A muted Global tab says it is muted and keeps a quiet count (#1656)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "fix",
+    "text": "Fix home-restore project_reward race (#1658), Vada Widens parallax gap (#1664), and Greeter Badge cabinet dupe"
    },
    {
     "date": "2026-12-20",
     "kind": "new",
-    "text": "The Compare page's Playing it section: phone, browser, sign-up and source code"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "improve",
-    "text": "The tutorial's way back says Return to Gentle Island, and its map stays on the island"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "fix",
-    "text": "Walking past a front-row chair no longer steps you onto its seat (#1632)"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "improve",
-    "text": "Hugs, kisses and Random Kindness show in Local chat, both ways (#1630)"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "fix",
-    "text": "The Finder finds Herb Gardens and Crop Gardens apart (#1629)"
+    "text": "Home window lists each extra abode and shows your abode slots and deeds (I502)"
    },
    {
     "date": "2026-12-20",
     "kind": "new",
-    "text": "Crafty Bot uses your house and your pack together (#1628)"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "improve",
-    "text": "Full bags wear a light sand tile, and fog streets show a no-map icon (#1618, #1612)"
+    "text": "Ship Wave 2 Neon ideas (I357 Nudgery III float, I554 Bog Sac Powder, I502 extra abode slots)"
    },
    {
     "date": "2026-12-20",
     "kind": "new",
-    "text": "The Skills sheet says how many skills your brain holds"
+    "text": "Ship Wave 1 Neon ideas (I422, I555, I572, I559, I607, I591, I595)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "new",
+    "text": "Craftybot's recipe details have an Info button (#1653)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "new",
+    "text": "Mini Me, Mini You's card shows which cubimals you've given (#1642)"
    },
    {
     "date": "2026-12-20",
     "kind": "fix",
-    "text": "Muufo, Tamila and Uralia Completist ask for Glitch's counts again (#1611)"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "improve",
-    "text": "At home the moon stays behind the trees without following you (#1627)"
+    "text": "Decoration Mode's bar no longer runs into the route card (#1639)"
    },
    {
     "date": "2026-12-20",
     "kind": "fix",
-    "text": "Bog apartment floors end where the frame's opening ends, and the greenhouse glass follows the clock"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "fix",
-    "text": "Narrow streets and house floors stop at your zoom, with margins (#1614, #1621)"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "improve",
-    "text": "Crafty Bot says it can't reach into your pack (#1628)"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "fix",
-    "text": "Things dropped in Decorate no longer land hidden behind furniture (#1625)"
+    "text": "Find's results step aside while the map's Shortcuts or Places are open (#1648)"
    },
    {
     "date": "2026-12-20",
     "kind": "improve",
-    "text": "The vendor's Buy card says when your pack is full (#1624)"
+    "text": "Greying hair comes in steps, from a touch of grey to silver (#1637)"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "improve",
+    "text": "A full bag's tile in the pack row is easier to spot again (#1637)"
    },
    {
     "date": "2026-12-20",
     "kind": "fix",
-    "text": "Your own Conch comes back up before you blow it (#1623)"
+    "text": "The Greeter's welcome note points at the Menu's Look, not a face that isn't there (#1655)"
    },
    {
-    "date": "2026-12-19",
-    "kind": "improve",
-    "text": "Pockets and Pebbles names Barnacle Talc as a crush that counts"
-   },
-   {
-    "date": "2026-12-19",
-    "kind": "improve",
-    "text": "The EZ Cooking room says what to do, step by step"
-   },
-   {
-    "date": "2026-12-19",
+    "date": "2026-12-20",
     "kind": "fix",
-    "text": "Set free and rename animals anywhere you own"
+    "text": "Books show their own cover colour when leaving them with a Butler (#1646)"
    },
    {
-    "date": "2026-12-19",
-    "kind": "improve",
-    "text": "Shift-click eats a sno cone"
-   },
-   {
-    "date": "2026-12-19",
+    "date": "2026-12-20",
     "kind": "fix",
-    "text": "Going between house floors keeps the same zoom"
+    "text": "Feat leaderboard ranks no longer lose their first digit in Safari (#1647)"
    },
    {
-    "date": "2026-12-19",
+    "date": "2026-12-20",
     "kind": "fix",
-    "text": "The greenhouse ceiling shows its glass and sky in apartments"
+    "text": "Fix device-switch spot rollback, tool repair give flush, Join the Club, armchair doze, Paradise/Beam physics, Safari double music, winter trunks, and Craftybot pack copy"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "fix",
+    "text": "Remove stray world Swoonerflies and point Encyclopedia to Gwendolyn's Task"
+   },
+   {
+    "date": "2026-12-20",
+    "kind": "new",
+    "text": "The Reports sheet and the Menu link to the Idea List"
    }
   ]
  },
- "tests": 2721,
+ "tests": 2751,
  "generatedAt": "2026-12-20"
 }

@@ -24,17 +24,17 @@ import {
   sniffNoNo,
   sprinkleHallowed,
   usePowderCharge,
-} from '../public/js/powders.js?v=29f98a5b';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=71481479';
+} from '../public/js/powders.js?v=277de89b';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=f2bb9039';
 import {
   applyAchievementProgress,
   createAchievementState,
   getAchievementProgress,
   seedAchievementNearCompletion,
-} from '../public/js/achievements.js?v=55df1366';
-import { createShrineState, donateToShrine, quoteShrineDonation } from '../public/js/shrines.js?v=7da41608';
-import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=40c542aa';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=e2928d13';
+} from '../public/js/achievements.js?v=851c5024';
+import { createShrineState, donateToShrine, quoteShrineDonation } from '../public/js/shrines.js?v=9e908c7e';
+import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=375b63ea';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a6280c54';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '../public');
 
