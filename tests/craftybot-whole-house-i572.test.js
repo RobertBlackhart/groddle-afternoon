@@ -20,8 +20,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as C from '../public/js/craftybot.js?v=779e4b2d';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=837c9088';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=d0fb1ca1';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=9e6edaf4';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=09108de2';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -418,6 +418,21 @@ namespace {
             'wCab' => $wCab, 'wDrop' => $wDrop, 'wForeign' => $wForeign,
             'dropToolPoints' => $db->drops['drop-00000000000000f2']['points'],
         ]);
+    } elseif ($scenario === 'redteam_v01180_anti_exploit') {
+        // 1. Key-holder pending cabinet deposit (+3 on rawCount 10 -> effective 13): must refuse as stale (never clamp to 0 & dupe on catchUp).
+        $db->boxOps[] = ['op' => 'cab-kh-put-1', 'owner_id' => 7, 'uid' => 21, 'kind' => 'put', 'slot' => 0, 'class_tsid' => 'plank', 'n' => 3, 'points' => null, 'tag' => null, 'created_at' => '2026-12-20 12:00:00'];
+        $db->trades['cab-kh-put-1-o'] = ['status' => 'settled', 'a_applied_at' => null];
+        $rKeyholder = CraftyStorage::take($db, $ledger, 7, CraftyStorage::parseTake(['op' => 'cb-0000000000000030', 'kind' => 'cab', 'id' => 'cab:21:0', 'cls' => 'plank', 'n' => 13, 'floor' => 0, 'pid' => 21, 'slot' => 0], 7), $now);
+
+        // 2. Taking a worn tool (ore_grinder at points [25]) from Floor 1 cabinet must preserve its wear [25] in state.systems.tools.condition instead of repairing to 100% on reload.
+        $rWorn = CraftyStorage::take($db, $ledger, 7, CraftyStorage::parseTake(['op' => 'cb-0000000000000031', 'kind' => 'cab', 'id' => 'cab:14:1@1', 'cls' => 'ore_grinder', 'n' => 1, 'floor' => 1, 'pid' => 14, 'slot' => 1], 7), $now);
+        $savedState = json_decode(SaveShape::decode($db->saves[7]['data'])->entries->playerState, true);
+        echo json_encode([
+            'rKeyholder' => $rKeyholder,
+            'rWorn' => $rWorn,
+            'packGrinderCopies' => $savedState['systems']['tools']['condition']['ore_grinder']['copies'] ?? null,
+            'packGrinderCount' => $savedState['inventory']['ore_grinder'] ?? 0,
+        ]);
     }
 }
 `;
@@ -532,6 +547,17 @@ describe('I572 server: CraftyStorage auth, whole-house listing, and atomic anti-
     assert.equal(r.dropToolPoints, 0);
     assert.equal(r.wForeign.status, 'refused');
     assert.equal(r.wForeign.why, 'place');
+  });
+
+  it('red-team v0.118.0: refuses pending key-holder cabinet put clamp-to-zero dupes and preserves worn tool points on take', (t) => {
+    if (!HAS_SITE || !HAS_PHP) return t.skip('no site checkout or php');
+    const r = runPhpHarness('redteam_v01180_anti_exploit');
+    assert.equal(r.rKeyholder.status, 'refused');
+    assert.equal(r.rKeyholder.why, 'stale', 'pending key-holder deposit refuses as stale instead of clamping to zero');
+    assert.equal(r.rWorn.status, 'settled');
+    assert.deepEqual(r.rWorn.points, [25], 'response returns exact taken tool wear');
+    assert.equal(r.packGrinderCount, 1);
+    assert.deepEqual(r.packGrinderCopies, [25], 'stored save preserves exact 25 wear so reload never repairs tool');
   });
 });
 
