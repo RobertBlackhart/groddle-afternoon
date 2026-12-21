@@ -2867,13 +2867,18 @@
   ]
  },
  "release": {
-  "game": "0.117.0",
+  "game": "0.118.0",
   "deployed": "2026-12-20"
  },
  "git": {
-  "commits": 7322,
+  "commits": 7324,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-20",
+    "kind": "fix",
+    "text": "Wait for in-flight save before Crafty Bot take and add v0.118.0 red-team anti-exploit tests"
+   },
    {
     "date": "2026-12-20",
     "kind": "fix",
@@ -2988,11 +2993,6 @@
     "date": "2026-12-20",
     "kind": "fix",
     "text": "Remove stray world Swoonerflies and point Encyclopedia to Gwendolyn's Task"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "new",
-    "text": "The Reports sheet and the Menu link to the Idea List"
    }
   ]
  },

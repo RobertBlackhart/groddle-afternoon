@@ -111,7 +111,9 @@ describe('The Idea List: the store, the Yours join and the checks (php, throwawa
 describe('The Idea List is wired into the site', { skip: skipWithoutSite }, () => {
   it('the routes are registered before the boards, and the tables are declared', () => {
     const ext = src('src/Extension.php');
-    assert.ok(ext.indexOf('new IdeaListPages($minn)') > 0 && ext.indexOf('new IdeaList($minn)') > 0);
+    assert.ok(ext.indexOf('new IdeaListPages($minn)') > 0);
+    const restLine = ext.slice(ext.indexOf('$rest = ['), ext.indexOf('$minn->rest('));
+    assert.ok(restLine.includes('new IdeaList($minn)'), 'IdeaList publish route must be mounted under $rest');
     const tables = JSON.parse(src('minn.json')).tables;
     assert.ok(tables.groddle_idea_list && tables.groddle_idea_reports);
     assert.ok(!tables.groddle_idea_list.some((c) => /\bwho\b|name/i.test(c)), 'no column for players\' names');
