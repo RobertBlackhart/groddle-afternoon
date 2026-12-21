@@ -19,7 +19,7 @@ import {
   fallbackPhantomSpot,
   phantomRegionsLine,
   phantomSpotFor,
-} from '../public/js/ghost-quest.js?v=98babb85';
+} from '../public/js/ghost-quest.js?v=d29a8e5a';
 import { PHANTOM_SPOTS } from '../public/js/phantom-spots-data.js?v=fa4fdb31';
 
 const root = join(import.meta.dirname, '..');

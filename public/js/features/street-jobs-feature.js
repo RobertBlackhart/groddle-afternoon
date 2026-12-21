@@ -129,7 +129,7 @@ import {
 import { gateTerms } from '../subway.js?v=132d381e';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=0db7e3bc';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=901bce3c';
 import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=ff2ae4b9';
 import { doorKeysHeld } from '../doors.js?v=c68aff30';
 import { openWorld } from '../open-roads.js?v=6bee342a';

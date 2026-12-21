@@ -90,7 +90,7 @@ import {
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=cfed8a12';
 import { openReportView } from '../note-view.js?v=8664c2e1';
-import { readNoteWords } from './street-furniture-feature.js?v=fcd90eb7';
+import { readNoteWords } from './street-furniture-feature.js?v=dd6ea27a';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=2e92b059';
 import { copyIcon } from '../books.js?v=24abb98e';
 

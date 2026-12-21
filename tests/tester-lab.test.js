@@ -79,7 +79,7 @@ import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../p
 import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=dbc3d0d1';
 import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=7e9eb358';
 import { codeAllowed } from '../public/js/code-mode.js?v=2e7cd923';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=1b8ff4b0';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=e549849e';
 import { bootDataFrom } from '../public/js/online-boot.js?v=ff35f525';
 import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=b8745e8b';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';

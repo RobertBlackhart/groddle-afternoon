@@ -1454,7 +1454,9 @@
   },
   "public/js/ghost-quest.js": {
     "invented: * and not within step / 2 of another spot. Ours (inventions:": "faded-heart-remember-spots",
+    "invented: * log gave no hint. '' when none are left. Ours (inventions:": "phantom-card-regions",
     "ours: * and not within step / 2 of another spot. Ours (inventions:": "faded-heart-remember-spots",
+    "ours: * log gave no hint. '' when none are left. Ours (inventions:": "phantom-card-regions",
     "stand-in: (OFFICIAL_PHANTOM_HAUNTS), plus the stand-ins": "ours-ghost-quest",
     "stand-in: * already chosen, else a reachable stand-in (opts.info); with none left it stays (the": "ours-ghost-quest",
     "stand-in: * to be built): reachable stand-ins from the haunts' own regions (opts.info,": "ours-ghost-quest"

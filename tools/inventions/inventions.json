@@ -9057,7 +9057,7 @@
   },
   {
    "id": "phantom-card-regions",
-   "title": "Notice the Unnoticeable's quest card says how many cold spots are left in each region (\"Cold spots: 2 in Chakra Phool · 1 in Bortola\")",
+   "title": "Notice the Unnoticeable's and Remember the Rememberable's quest cards say how many haunts are left in each region (\"Cold spots: 2 in Chakra Phool · 1 in Bortola\")",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -9066,12 +9066,20 @@
      "symbol": "phantomRegionsLine"
     },
     {
+     "file": "public/js/ghost-quest.js",
+     "symbol": "rememberRegionsLine"
+    },
+    {
      "file": "public/game.js",
      "symbol": "Cold spots"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "Haunts to remember"
     }
    ],
-   "why": "Glitch's quest log showed only the quest's own steps (phantom_glitch.js 229, \"Find what cannot be found.\"), no places. The remake's card listed the cold spots' street names (#145), which a player called a hard spoiler (#801); it now names only the regions and how many spots each holds.",
-   "ruling": "Austin 2026-11-29 (#801): the quest card names the region the cold spots are in, not the street names",
+   "why": "Glitch's quest log showed only the quest's own steps (phantom_glitch.js 229, \"Find what cannot be found.\"), no places. The remake's card listed the cold spots' street names (#145), which a player called a hard spoiler (#801); it now names only the regions and how many spots each holds. Remember the Rememberable had no hint at all, and a player could not tell where to start (#1685); its card now lists the regions of the haunts still to remember the same way.",
+   "ruling": "Austin 2026-11-29 (#801): the quest card names the region the cold spots are in, not the street names; Austin 2026-12-21 (#1685, Explainer dec-21-morning-calls): the same region line on Remember the Rememberable",
    "rows": []
   },
   {

@@ -380,6 +380,29 @@ export function phantomRegionsLine(tsids, info) {
     .join(' · ');
 }
 
+/**
+ * #1685 (Yen; Austin 2026-12-21, Explainer dec-21-morning-calls call 6): Remember the Rememberable's card
+ * names the regions holding haunts not yet remembered, as Notice the Unnoticeable's Cold spots line does
+ * (#801), never the streets. The haunts: the official haunting streets in the catalog (phantomHauntPool)
+ * and the player's own cold spots; when reach is known (`reachable`), only those a road reaches. Glitch's
+ * log gave no hint. '' when none are left. Ours (inventions: phantom-card-regions).
+ */
+export function rememberRegionsLine(story, availableTsids, info, reachable = null) {
+  const own = createGhostQuestState(story);
+  const remembered = new Set(own.rememberedStreets.flatMap((id) => aliasCandidates(id)));
+  const canReach = reachTest(reachable);
+  const seen = new Set();
+  const left = [];
+  for (const id of [...phantomHauntPool(availableTsids), ...own.hauntStreets]) {
+    const ids = aliasCandidates(id);
+    if (ids.some((t) => remembered.has(t) || seen.has(t))) continue;
+    if (canReach && !canReach(id)) continue;
+    ids.forEach((t) => seen.add(t));
+    left.push(id);
+  }
+  return left.length ? phantomRegionsLine(left, info) : '';
+}
+
 export function createGhostQuestState(seed = {}) {
   const hauntStreets = uniqueIds(seed.hauntStreets);
   const foundStreets = uniqueIds(seed.foundStreets).filter((id) => hauntStreets.includes(id));

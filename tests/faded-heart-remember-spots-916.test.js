@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REMEMBER_SPOT_STEP, chooseRememberSpot, rememberSpots } from '../public/js/ghost-quest.js?v=98babb85';
+import { REMEMBER_SPOT_STEP, chooseRememberSpot, rememberSpots } from '../public/js/ghost-quest.js?v=d29a8e5a';
 
 const root = join(import.meta.dirname, '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS', 'items', 'faded_heart.js');
