@@ -376,9 +376,10 @@ function setPoint(engine, id) {
   return true;
 }
 
-/** teleportation_script.js readScript: the one picked. */
+/** teleportation_script.js readScript: the one picked (#1667: reflect Teleportation I skill). */
 function readScript(engine, copy = null) {
   const script = scriptAt(engine, scriptCopy(engine, copy));
+  const hasTp1 = learned(engine).includes('teleportation_1');
   engine.prompt({
     kicker: 'Teleportation Script',
     title: script ? script.title : 'Where does it go?',
@@ -386,7 +387,9 @@ function readScript(engine, copy = null) {
       ? 'The ink on this one is too smudged to read.'
       : script.imbued
         ? 'One way, one use. Someone already paid for this ride: no energy, and no skill needed.'
-        : "One way, one use. Without Teleportation I you can't read the incantation aloud.",
+        : hasTp1
+          ? 'One way, one use. Choose Read aloud to teleport there.'
+          : "One way, one use. Without Teleportation I you can't read the incantation aloud.",
   });
 }
 

@@ -369,7 +369,11 @@ async function turnIn(engine, questId, opts = {}) {
  * failed mark (Try again), not a retry prompt.
  */
 function logRestartable(engine, questId) {
-  if (!activeQuest(engine, questId) || !getQuestCatalog()[questId]?.needsStart) return false;
+  if (!activeQuest(engine, questId)) return false;
+  const def = getQuestCatalog()[questId];
+  // #1670: quests in RETRY_PROMPT_QUESTS (e.g. le_miserable_part_2) also wait quietly in the
+  // Quest Log for Try again instead of nagging with a focus-stealing modal every 5 minutes.
+  if (!def?.needsStart && !RETRY_PROMPT_QUESTS.has(questId)) return false;
   return Boolean(ensureQuestOfferState(engine.questState).managed?.[questId]);
 }
 

@@ -516,7 +516,8 @@ export function questLogActions(engine, classTsid) {
   const qs = engine.questState;
   const offers = ensureQuestOfferState(qs);
   const def = getQuestCatalog()[classTsid];
-  if (!def?.needsStart || !qs.active?.[classTsid] || !offers.managed?.[classTsid]) return [];
+  // #1670: also show Try again when a non-needsStart room quest (e.g. le_miserable_part_2) sits failed in the log.
+  if ((!def?.needsStart && !offers.failed?.[classTsid]) || !qs.active?.[classTsid] || !offers.managed?.[classTsid]) return [];
   const failed = Boolean(offers.failed?.[classTsid]);
   const blocked = failed ? tryAgainBlockedTip(engine) : '';
   const go = document.createElement('button');

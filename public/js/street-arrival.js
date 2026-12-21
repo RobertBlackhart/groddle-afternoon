@@ -19,7 +19,7 @@
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { inUnreachedRun, unreachedFloorsFor } from './street-ecology.js?v=eff71602';
-import { isStandable, platformYAt, stuckWay } from './street-model.js?v=ddb8ecaf';
+import { isStandable, platformYAt, platformsScreen, stuckWay } from './street-model.js?v=ddb8ecaf';
 
 export const STREET_ARRIVALS_URL = 'assets/content/street-arrivals.json';
 
@@ -35,13 +35,36 @@ export function arrivalsFor(table, tsid) {
  * PURE: the spot an arrival with no spot of its own stands on: { x, y, from } with `from`
  * 'incoming' (an arrival from another street) or 'way' (the street's own signpost or door), or null.
  * `worldW` the street's width (screen space), `closed` the streets still being built (stuckWay).
+ * #1666: ignores incoming links that sit below every standable floor at their x (unplaced world
+ * (0,0) links such as Jutuan Central's [2500, 1200]), and if every incoming link is below floor
+ * level, snaps y up onto the street's ground at that x so you never spawn below the walk line.
  */
 export function defaultArrival(street, table, { worldW, closed = [] } = {}) {
   if (!street) return null;
   const mid = Number.isFinite(worldW) && worldW > 0 ? worldW / 2 : 0;
   const rows = arrivalsFor(table, street.tsid);
   if (rows.length) {
-    const [x, y] = rows.reduce((best, p) => (Math.abs(p[0] - mid) < Math.abs(best[0] - mid) ? p : best));
+    let plats = null;
+    if (Array.isArray(street.platforms) && street.platforms.length) {
+      try {
+        plats = platformsScreen(street);
+      } catch {
+        plats = null;
+      }
+    }
+    const pick = (list) => list.reduce((best, p) => (Math.abs(p[0] - mid) < Math.abs(best[0] - mid) ? p : best));
+    const onFloor = plats
+      ? rows.filter(([px, py]) => {
+          const gy = groundAt(plats, px, { tsid: street.tsid });
+          return gy != null && py <= gy + 40;
+        })
+      : rows;
+    const [x, rawY] = pick(onFloor.length ? onFloor : rows);
+    let y = rawY;
+    if (plats && !onFloor.length) {
+      const gy = groundAt(plats, x, { tsid: street.tsid });
+      if (gy != null) y = gy;
+    }
     return { x, y, from: 'incoming' };
   }
   const way = stuckWay(street, mid, closed);
