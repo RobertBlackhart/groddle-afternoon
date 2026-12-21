@@ -16,12 +16,27 @@
  * new game starts in the same place, where Glitch's teleport picked one at random). A street no
  * other street leads to takes its own way out nearest the middle, where /stuck stands you
  * (street-model.js stuckWay); with neither, null (game.js keeps the planner's spot).
+ * #1693: on a street with one-way roads only the arrivals every road can be reached from count
+ * (EVERY_ROAD_ARRIVALS), so a Map teleport to The Other Drop lands at its top.
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { inUnreachedRun, unreachedFloorsFor } from './street-ecology.js?v=f36563e2';
 import { isStandable, platformYAt, platformsScreen, stuckWay } from './street-model.js?v=ddb8ecaf';
 
 export const STREET_ARRIVALS_URL = 'assets/content/street-arrivals.json';
+
+/**
+ * #1693 (Austin 2026-12-21): the streets with one-way roads (assets/content/one-way-roads.json) and
+ * those of their incoming arrivals ([x, y], screen space) from which every road of the street can be
+ * reached. The Other Drop has no way back up, and two of its three arrivals are on its floor: its top
+ * one, from Eastern Approach, is the only one listed. Glitch picked one of the three at random.
+ * Kept here because one-way-roads.json loads later, with the Map's routes (map-routes-feature.js), and
+ * may not be in when a trip needs its spot. tests/one-way-arrival-1693.test.js works the list out from
+ * the street files and fails when it is out of date.
+ */
+export const EVERY_ROAD_ARRIVALS = Object.freeze({
+  GLI1D5DO1671QPA: Object.freeze([Object.freeze([63, 305])]),
+});
 
 /** PURE: the street's incoming arrivals ([[x, y], ...], screen space) under its tsid or its G/L alias. */
 export function arrivalsFor(table, tsid) {
@@ -42,7 +57,8 @@ export function arrivalsFor(table, tsid) {
 export function defaultArrival(street, table, { worldW, closed = [] } = {}) {
   if (!street) return null;
   const mid = Number.isFinite(worldW) && worldW > 0 ? worldW / 2 : 0;
-  const rows = arrivalsFor(table, street.tsid);
+  const everyRoad = arrivalsFor(EVERY_ROAD_ARRIVALS, street.tsid);
+  const rows = everyRoad.length ? everyRoad : arrivalsFor(table, street.tsid);
   if (rows.length) {
     let plats = null;
     if (Array.isArray(street.platforms) && street.platforms.length) {
