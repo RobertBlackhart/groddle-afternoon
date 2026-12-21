@@ -1406,7 +1406,9 @@ function adoptNew(engine) {
 function liveTicks(engine) {
   // A home location's herd is advanceYard's (see adoptNew).
   if (herdHomeKey(engine)) return;
-  const rows = piggyRows(engine);
+  // #1697: a public street's own Piggy is the server's before its snapshot comes too. An overdue
+  // hunger tick run here on arrival walked it across the street, out of the server's reach.
+  const rows = piggyRows(engine).filter((row) => !serverStreetAnimal(engine, row.target));
   if (!rows.some((row) => Number(row.state.hungerAt) <= now())) return;
   const depressing = animalPlaceIsDepressing(engine);
   handleTickEvents(engine, advancePiggies(rows, now(), { ctxFor: ctxFor(engine, depressing), rng: deathRoll(engine) }), { live: true });
@@ -1427,6 +1429,8 @@ function watchDrops(engine) {
   for (const id of [...knownStacks.keys()]) if (!seen.has(id)) knownStacks.delete(id);
   for (const row of added) {
     for (const target of livePiggies(engine)) {
+      // #1697: only the server walks a public street's own Piggies to food (as onEvent, ticket 40).
+      if (serverStreetAnimal(engine, target)) continue;
       const r = recordFor(target);
       if (!canSeek(engine, r)) continue;
       startSeek(engine, r, { kind: 'stack', id: row.id, x: row.x, y: row.y, shared: row.shared === true, classTsid: row.classTsid });
