@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=d4a7e1d1'; // the item catalog
+import '../public/js/features/index.js?v=a1ba9e40'; // the item catalog
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
 import { DISPLAY_AFTER_QUEST, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, displayWithdraw } from '../public/js/home-decor.js?v=47f5a76b';
 import { depositChoices } from '../public/js/features/home-storage-feature.js?v=50d57150';

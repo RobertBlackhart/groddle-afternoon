@@ -214,7 +214,7 @@ import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1'; FEATURES.
 // Settings that follow the character (Austin 2026-12-19): Settings' switches, Decorate's grid, list sorts.
 import { syncedPrefsFeature } from '../synced-prefs.js?v=c66647fb'; FEATURES.push(syncedPrefsFeature);
 import { zoneEffectsFeature } from './zone-effects-feature.js?v=9d0751b9'; FEATURES.push(zoneEffectsFeature);
-import { updateReadyFeature } from './update-ready-feature.js?v=3e17fc80'; FEATURES.push(updateReadyFeature);
+import { updateReadyFeature } from './update-ready-feature.js?v=a4f9b3fb'; FEATURES.push(updateReadyFeature);
 import { butlerImFeature } from './butler-im-feature.js?v=7d62b9c3'; FEATURES.push(butlerImFeature);
 import { playerImFeature } from './player-im-feature.js?v=3629af3a'; FEATURES.push(playerImFeature);
 import { chatReactionsFeature } from './chat-reactions-feature.js?v=e80233f8'; FEATURES.push(chatReactionsFeature);

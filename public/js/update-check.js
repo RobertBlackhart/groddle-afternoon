@@ -51,7 +51,8 @@ export const BUILD_PATH = 'play/build.json';
 /** The words (plain, no em dashes). */
 export const UPDATE_TEXT = Object.freeze({
   pill: 'Update ready',
-  tip: 'A new version is ready. Save your game and reload',
+  /** #1676: says the game saves itself, so nobody goes hunting for a save button first. */
+  tip: 'A new version is ready. Your game saves itself, then the page reloads.',
   saving: 'Saving…',
   activity: 'A new version is ready. Update ready at the top saves your game and reloads.',
   waiting: 'A new version is ready. Update ready at the top saves your game and reloads; it shows when nothing else is open.',
