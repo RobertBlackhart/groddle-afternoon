@@ -1014,7 +1014,7 @@ import { groundStacks } from './js/ground-stacks.js?v=22792362';
 import { holdCloseToFloor } from './js/slope-walk.js?v=d98764cc';
 import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=b61c9a54';
 import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from './js/user-path.js?v=219fb4e1';
-import { TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, installTouchControls, installTouchInput, isPhoneDevice, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=0bbc6974';
+import { TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, installTouchControls, installTouchInput, isPhoneDevice, phoneChipShift, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=0bbc6974';
 import { installPinchZoom } from './js/touch-pinch.js?v=4534ee89';
 import { FAILED_LINE, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=2e13eecb';
 import { hellBuffDesc } from './js/hell.js?v=b28994e0';
@@ -10718,27 +10718,22 @@ function promptKeepClear(arms = null) {
     }
   }
   // PHONE LAYOUT (G1194, R1 audit #5): on a phone the chip ("Tap · choose from 4") sat under Act. It
-  // keeps off Act, Jump, the stick and the pinned quest: it rises above them, or waits.
+  // keeps off Act, Jump, the stick and the pinned quest: it rises above them, or waits. Off the top
+  // row (#1687's picture: a door's name lay over Report a problem, Social and the Menu) it steps down.
   if (alpha && TOUCH_PHONE) {
     const controls = phoneControlGlobalBoxes();
     const b = prompt.getBounds();
     const chip = { left: b.x, right: b.x + b.width, top: b.y, bottom: b.y + b.height };
-    const near = (c, o) => c.left < o.right + 4 && c.right > o.left - 4 && c.top < o.bottom + 4 && c.bottom > o.top - 4;
-    const hit = controls.filter((o) => near(chip, o));
-    if (hit.length) {
-      const dy = Math.min(...hit.map((o) => o.top)) - 6 - chip.bottom;
-      const moved = { ...chip, top: chip.top + dy, bottom: chip.bottom + dy };
-      const scale = Math.abs(promptLayer?.worldTransform?.d || 1) || 1;
-      if (dy >= -220 && moved.top >= 0 && ![...boxes, ...controls].some((o) => near(moved, o))) prompt.y += dy / scale;
-      else alpha = 0;
-    }
+    const dy = phoneChipShift(chip, controls, boxes);
+    if (dy === null) alpha = 0;
+    else if (dy) prompt.y += dy / (Math.abs(promptLayer?.worldTransform?.d || 1) || 1);
   }
   if (prompt.alpha !== alpha) prompt.alpha = alpha;
   syncPromptCss(alpha);
   if (app?.canvas) app.canvas.dataset.promptZone = alpha ? (prompt.y !== prompt._baseY ? 'moved' : side !== null ? 'beside' : '') : 'waiting';
 }
 
-/** PHONE LAYOUT (G1194): the touch controls and the pinned quest card in Pixi global px, re-read every 100 ms. */
+/** PHONE LAYOUT (G1194): the touch controls, the pinned quest card, the top row and the street's name in Pixi global px, re-read every 100 ms. */
 let phoneControlCache = { at: -Infinity, boxes: [] };
 function phoneControlGlobalBoxes() {
   const now = performance.now();
@@ -10749,7 +10744,7 @@ function phoneControlGlobalBoxes() {
   if (!c?.width || !c.height) return phoneControlCache.boxes;
   const gx = (app.screen?.width || VIEW_W) / c.width;
   const gy = (app.screen?.height || VIEW_H) / c.height;
-  for (const el of document.querySelectorAll('#game-root .touch-stick, #game-root .touch-act, #game-root .touch-jump, #game-root #quest-pins')) {
+  for (const el of document.querySelectorAll('#game-root .touch-stick, #game-root .touch-act, #game-root .touch-jump, #game-root #quest-pins, .top-bar .hud-stats, .top-bar .top-actions, #street-nameplate')) {
     if (!el.checkVisibility?.({ visibilityProperty: true })) continue;
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) continue;

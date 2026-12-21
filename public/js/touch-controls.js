@@ -351,6 +351,32 @@ export function touchPrompt(want) {
 }
 
 /**
+ * PURE: how far (px, up is negative) a phone's hint chip moves to keep off the touch controls and the top
+ * row (`controls`) without landing on another of them or a notice (`notices`): 0 where it is clear,
+ * null when no spot within 220 px is, so it waits. Up first (off Act, Jump and the stick), then
+ * down (off the top row). Boxes are { left, right, top, bottom }.
+ */
+export function phoneChipShift(chip, controls = [], notices = [], { gap = 6, reach = 220 } = {}) {
+  const near = (c, o) => c.left < o.right + 4 && c.right > o.left - 4 && c.top < o.bottom + 4 && c.bottom > o.top - 4;
+  if (!controls.some((o) => near(chip, o))) return 0;
+  const all = [...controls, ...notices];
+  for (const dir of [-1, 1]) {
+    // Past what it meets, and past whatever stands there too (the street's name under the top row).
+    let dy = 0;
+    for (let i = 0; i <= all.length; i++) {
+      const at = { ...chip, top: chip.top + dy, bottom: chip.bottom + dy };
+      const hit = all.filter((o) => near(at, o));
+      if (!hit.length) {
+        if (Math.abs(dy) <= reach && at.top >= 0) return dy;
+        break;
+      }
+      dy = dir < 0 ? Math.min(...hit.map((o) => o.top)) - gap - chip.bottom : Math.max(...hit.map((o) => o.bottom)) + gap - chip.top;
+    }
+  }
+  return null;
+}
+
+/**
  * PURE: an advance or prompt line in a phone's words: "Click anywhere" (the VOG lines, the tutorial's
  * overlays, the Hall of Rejected Concepts) is a tap there. `touch` false returns the text as given.
  */
