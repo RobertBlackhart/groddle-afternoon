@@ -48,7 +48,7 @@
 
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=fb89af9a';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=4c6863fa';
-import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, copyWires, switchesReady } from './home-light-switch.js?v=48fd658e';
+import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, copyWires, switchesReady } from './home-light-switch.js?v=4822dfe0';
 import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=d540a171';
 import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from './group-hall-furniture.js?v=b729949d';
 import { HALL_STYLE, HALL_TEXTURES, LIBRARY_STYLE, LIBRARY_TEXTURES, isHallTexture, isLibraryTexture } from './group-hall-style.js?v=d0fdbcb9';

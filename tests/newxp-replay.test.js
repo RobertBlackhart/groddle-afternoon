@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { ISLAND_ARRIVAL, normalizeNewxpSave, GENTLE_ISLAND, islandPauseDue } from '../public/js/newxp.js?v=c2020e96';
 import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=a11760c2';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { FEATURES } from '../public/js/features/index.js?v=31b0de7b';
+import { FEATURES } from '../public/js/features/index.js?v=fdf5eef5';
 import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c06dea06';
 import { QUEST_MOVES_NOTE, acceptOffer, ensureQuestOfferState, listDeclinedOffers, pendingQuestOffers, questOfferCard, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=e92b82a8';
 import { addItem, countItem, removeItem } from '../public/js/inventory.js?v=2f6c65d7';

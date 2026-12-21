@@ -30,15 +30,18 @@ export const LIGHT_SWITCH_ALWAYS = 1;
 
 /**
  * The art: the apartment's own switch (Austin 2026-12-18: the wall_switch.swf lever "doesn't really match the
- * house. The apartment already has one that works."), the plate and toggle cut from Tiny Speck's
- * apartment_room.swf (CC0) for #1315: toggle down while its lights are off, up while any is on.
+ * house. The apartment already has one that works."), seen straight on. The apartment's plate (Tiny Speck's
+ * apartment_room.swf, CC0, cut for #1315) leans into that room's side wall, so on a flat wall it looked turned
+ * (#1583, #1662); this front plate is made for Groddle in its style (art queue job 36, tools/made-art/cut-dec21-art.py,
+ * tools/provenance/made-sprites.json): toggle down while its lights are off, up while any is on. The apartment's
+ * own switch keeps Tiny Speck's angled plate.
  */
 export const LIGHT_SWITCH_ART = Object.freeze({
-  path: 'assets/homes/apartment/apt_switch_off@3x.webp',
+  path: 'assets/homes/light-switch/switch_front_off@3x.webp',
   w: 28,
   h: 56,
 });
-export const LIGHT_SWITCH_ON_PATH = 'assets/homes/apartment/apt_switch_on@3x.webp';
+export const LIGHT_SWITCH_ON_PATH = 'assets/homes/light-switch/switch_front_on@3x.webp';
 export const LIGHT_SWITCH_ICON = 'assets/sprites/icons/furniture_light_switch.webp';
 
 export const LIGHT_SWITCH_TEXT = Object.freeze({
@@ -80,13 +83,13 @@ export const LIGHT_SWITCH_DECOR = Object.freeze({
   placementSet: Object.freeze(['wall']),
   slot: 'wall',
   tabletop: false,
-  // #1583 (Austin 2026-12-19, Explainer dec-19-evening-check call 10 A): the apartment plate is drawn at an
-  // angle, so Flip mirrors it to face the other way (a front-facing plate is queued art).
-  canFlip: true,
+  // #1583 (Austin 2026-12-19, Explainer dec-19-evening-check call 10 A): Flip was on while the plate was the
+  // apartment's angled one; the front plate (#1662) faces the room, so there is nothing to turn.
+  canFlip: false,
   art: LIGHT_SWITCH_ART,
   noTrade: true,
   storeCost: null,
-  source: 'ours (#1539, Austin 2026-12-18): js/home-light-switch.js; art the apartment switch (apartment_room.swf, CC0), icon tools/light-switch-art/build.py',
+  source: 'ours (#1539, Austin 2026-12-18): js/home-light-switch.js; art the apartment switch seen straight on (made, art queue job 36, after apartment_room.swf, CC0), icon tools/light-switch-art/build.py',
 });
 
 /** PURE: is this a Light Switch's row? */

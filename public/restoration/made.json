@@ -2,6 +2,121 @@
   "note": "Written by tools/made-art/build-data.mjs from the provenance lists in tools/provenance/, tools/made-art/showcase.json, tools/made-art/pieces.json and (ours) tools/made-art/compare.json. Edit those, never this file.",
   "pieces": [
     {
+      "id": "light_switch_front_off",
+      "anchor": "made-light-switch-front-plate-off",
+      "name": "Light Switch, front plate (Off)",
+      "made": "2026-12-21",
+      "madeLabel": "21 December 2026",
+      "caption": "The apartment's light switch leans into that room's side wall, so a Light Switch hung on a flat house wall looked turned. Its plate was drawn again straight on, in the same pale warm grey with its soft bevel, toggle down for Off.",
+      "display": {
+        "w": 84,
+        "h": 168
+      },
+      "image": {
+        "src": "/assets/homes/light-switch/switch_front_off@3x.webp",
+        "w": 84,
+        "h": 168,
+        "label": "Made for Groddle",
+        "alt": "A pale warm grey light switch plate seen straight on, its stubby toggle down."
+      },
+      "original": {
+        "src": "/assets/homes/apartment/apt_switch_off@3x.webp",
+        "w": 84,
+        "h": 168,
+        "kind": "original",
+        "alt": "Tiny Speck's apartment light switch plate, toggle down, leaning into the room's perspective.",
+        "label": "Tiny Speck's apartment switch, Off, drawn at an angle for the apartment's side wall"
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model (Google Gemini Images) under Austin's direction from Tiny Speck's angled apartment plate, Off and On lined up so only the toggle moves."
+        },
+        {
+          "label": "In the game",
+          "text": "The Light Switch you hang on a wall in Decorate, while the lights it is wired to are off."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it comes from."
+        }
+      ]
+    },
+    {
+      "id": "light_switch_front_on",
+      "anchor": "made-light-switch-front-plate-on",
+      "name": "Light Switch, front plate (On)",
+      "made": "2026-12-21",
+      "madeLabel": "21 December 2026",
+      "caption": "The same front plate with its toggle up, shown while any light it is wired to is on. The Light Switch's pack icon is cut from it.",
+      "display": {
+        "w": 84,
+        "h": 168
+      },
+      "image": {
+        "src": "/assets/homes/light-switch/switch_front_on@3x.webp",
+        "w": 84,
+        "h": 168,
+        "label": "Made for Groddle",
+        "alt": "A pale warm grey light switch plate seen straight on, its stubby toggle up."
+      },
+      "original": {
+        "src": "/assets/homes/apartment/apt_switch_on@3x.webp",
+        "w": 84,
+        "h": 168,
+        "kind": "original",
+        "alt": "Tiny Speck's apartment light switch plate, toggle up, leaning into the room's perspective.",
+        "label": "Tiny Speck's apartment switch, On, drawn at an angle for the apartment's side wall"
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model (Google Gemini Images) under Austin's direction beside its Off twin, so the plate does not move when the switch flips."
+        },
+        {
+          "label": "In the game",
+          "text": "The Light Switch on a wall while its lights are on, and its icon in Decorate's tray."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it comes from."
+        }
+      ]
+    },
+    {
+      "id": "bog_sac_powder",
+      "anchor": "made-bog-sac-powder",
+      "name": "Bog Sac Powder",
+      "made": "2026-12-21",
+      "madeLabel": "21 December 2026",
+      "caption": "A powder Glitch never had: dispersed on a street it makes every Mortar Barnacle and Jellisac Growth there yield three times as much for 15 minutes. Its jar is Fertilidust's hourglass apothecary jar filled with deep bog teal, and its label shows a tiny Mortar Barnacle beside a clump of Jellisac.",
+      "display": {
+        "w": 120,
+        "h": 120
+      },
+      "image": {
+        "src": "/assets/sprites/icons/bog_sac_powder@3x.webp",
+        "w": 120,
+        "h": 120,
+        "label": "Made for Groddle",
+        "alt": "An hourglass glass jar with a cream dimpled lid, full of speckled deep teal powder, its cream label showing a pale barnacle dome and a cluster of green jellisac bubbles."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model (Google Gemini Images) under Austin's direction from Tiny Speck's Fertilidust jar and its powder family, with Tiny Speck's Mortar Barnacle and Jellisac for the label."
+        },
+        {
+          "label": "In the game",
+          "text": "The Bog Sac Powder icon in your pack, at the Alchemical Goods Vendor, in recipes and on its Encyclopedia page."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it comes from."
+        }
+      ]
+    },
+    {
       "id": "hall_vault_guild_closed",
       "anchor": "made-guild-iron-bound-vault-closed",
       "name": "Guild Iron-Bound Vault (closed)",

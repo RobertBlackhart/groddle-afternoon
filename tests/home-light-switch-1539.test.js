@@ -13,10 +13,10 @@ import { LIGHT_TEXT, lightPickerRows, onlyThisLight, onlyThisWouldChange, pieceL
 import {
   LIGHT_SWITCH_ART, LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ON_PATH, LIGHT_SWITCH_TEXT, MAX_WIRES,
   canWire, cleanWires, flipSwitch, isLightSwitch, switchIsOn, switchesReady, toggleWire, wiredLights,
-} from '../public/js/home-light-switch.js?v=48fd658e';
-import { furnitureDef, listPlaceable, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=16e8833b';
+} from '../public/js/home-light-switch.js?v=4822dfe0';
+import { furnitureDef, listPlaceable, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=2e951380';
 import { tradeRefusal } from '../public/js/tradeable.js?v=66736859';
-import { canSellClass } from '../public/js/home-street-mp.js?v=1b104b55';
+import { canSellClass } from '../public/js/home-street-mp.js?v=cc7f0c8b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -127,12 +127,12 @@ describe('#1539 the Light Switch in the home', () => {
     assert.equal(furnitureDef(LIGHT_SWITCH_CLASS).noTrade, true);
   });
 
-  it("draws the apartment's own switch (Tiny Speck, CC0), off and on the same size; its icon from it", () => {
-    assert.match(LIGHT_SWITCH_ART.path, /^assets\/homes\/apartment\/apt_switch_off@3x\.webp$/);
-    assert.match(LIGHT_SWITCH_ON_PATH, /^assets\/homes\/apartment\/apt_switch_on@3x\.webp$/);
+  it("draws the apartment's switch seen straight on (#1662, made after Tiny Speck's), off and on the same size; its icon from it", () => {
+    assert.match(LIGHT_SWITCH_ART.path, /^assets\/homes\/light-switch\/switch_front_off@3x\.webp$/);
+    assert.match(LIGHT_SWITCH_ON_PATH, /^assets\/homes\/light-switch\/switch_front_on@3x\.webp$/);
     for (const path of [LIGHT_SWITCH_ART.path, LIGHT_SWITCH_ON_PATH]) assert.ok(existsSync(join(root, 'public', path)), path);
     const built = JSON.parse(readFileSync(join(root, 'tools/light-switch-art/built.json'), 'utf8'));
-    assert.match(built.sources[0], /apt_switch_on@3x\.webp \(Tiny Speck apartment_room\.swf, CC0/);
+    assert.match(built.sources[0], /switch_front_on@3x\.webp \(the front plate made for Groddle after Tiny Speck apartment_room\.swf, CC0/);
     for (const rel of Object.keys(built.files)) assert.ok(existsSync(join(root, 'public', rel)), rel);
   });
 

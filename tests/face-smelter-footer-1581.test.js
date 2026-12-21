@@ -9,7 +9,7 @@ import { before, beforeEach, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=16b5467e';
+import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=e78543a6';
 import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=32be6a21';
 import { RECIPE_CATALOG, ensureMakingItems, makingSkillAdjustments, recipeEnergyCost, setRecipeCatalog } from '../public/js/making.js?v=34354cad';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c06dea06';

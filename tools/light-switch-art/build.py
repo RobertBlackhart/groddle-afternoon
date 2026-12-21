@@ -1,7 +1,8 @@
 """The Light Switch's tray and pack icon (report #1539). The piece itself draws the apartment's own switch
 (Austin 2026-12-18: "That style of switch doesn't really match the house. The apartment already has one that
-works."): public/assets/homes/apartment/apt_switch_off@3x.webp and apt_switch_on@3x.webp, the wall plate and
-toggle cut from Tiny Speck's apartment_room.swf (CC0) for #1315. This makes only its icon, from the On plate.
+works."), seen straight on since #1662: public/assets/homes/light-switch/switch_front_off@3x.webp and
+switch_front_on@3x.webp (made for Groddle after Tiny Speck's apartment_room.swf plate, CC0; art queue job 36,
+tools/made-art/cut-dec21-art.py). This makes only its icon, from the On plate.
 
 Writes (lossless WebP):
   public/assets/sprites/icons/furniture_light_switch.webp      the icon, 40 px square (1x)
@@ -25,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 PUB = os.path.join(ROOT, 'public')
 RECORD = os.path.join(HERE, 'built.json')
-SOURCE = 'assets/homes/apartment/apt_switch_on@3x.webp'
+SOURCE = 'assets/homes/light-switch/switch_front_on@3x.webp'
 ICON = 40
 OUT = {
     1: 'assets/sprites/icons/furniture_light_switch.webp',
@@ -61,7 +62,7 @@ def build():
     plate = src.crop(src.getbbox())
     record = {
         '_doc': 'Written by tools/light-switch-art/build.py (do not edit): the Light Switch icon, from the apartment switch.',
-        'sources': [f'game:{SOURCE} (Tiny Speck apartment_room.swf, CC0; the #1315 apartment switch)'],
+        'sources': [f'game:{SOURCE} (the front plate made for Groddle after Tiny Speck apartment_room.swf, CC0; #1662, art queue job 36)'],
         'source_sha256': sha(open(os.path.join(PUB, SOURCE), 'rb').read()),
         'files': {},
     }

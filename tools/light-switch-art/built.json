@@ -1,19 +1,19 @@
 {
  "_doc": "Written by tools/light-switch-art/build.py (do not edit): the Light Switch icon, from the apartment switch.",
  "sources": [
-  "game:assets/homes/apartment/apt_switch_on@3x.webp (Tiny Speck apartment_room.swf, CC0; the #1315 apartment switch)"
+  "game:assets/homes/light-switch/switch_front_on@3x.webp (the front plate made for Groddle after Tiny Speck apartment_room.swf, CC0; #1662, art queue job 36)"
  ],
- "source_sha256": "25d10978a20565713c7695ab42b1615189b83e731a44ac6228fed664e6a4d971",
+ "source_sha256": "ab5f91132609781a88e3574d1ca2e730fef15225a2502464845a4e800125727a",
  "files": {
   "assets/sprites/icons/furniture_light_switch.webp": {
    "w": 40,
    "h": 40,
-   "sha256": "8aea3de3128bbe3d023cb82a5f82d0d0077e078b8eb69536a239592acfd5869b"
+   "sha256": "6e34f703760a6afbd3dd4e0b491976ad17a834ce7f89e01d98d58609c42bf809"
   },
   "assets/sprites/icons/furniture_light_switch@3x.webp": {
    "w": 120,
    "h": 120,
-   "sha256": "a094a7b3aa91417ee0cdbe097fb214775094f4d5a7a1247d650df4bb307e8068"
+   "sha256": "58575dea12091e291e59ef5085609589dd73c319e8c69383d5b7cac99e19cc79"
   }
  }
 }

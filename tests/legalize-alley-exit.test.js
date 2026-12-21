@@ -39,7 +39,7 @@ import {
   legalizeReloadLocation,
   legalizeWayBack,
 } from '../public/js/legalize-it.js?v=455eeb14';
-import { closeQuestRoomConverse } from '../public/js/features/quest-instances-feature.js?v=746e0064';
+import { closeQuestRoomConverse } from '../public/js/features/quest-instances-feature.js?v=24fe8499';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const game = fs.readFileSync(path.join(root, 'public/game.js'), 'utf8');

@@ -5735,6 +5735,89 @@
         "pack": "research/art-briefs/lost-icons-2026-12-09 (outside git): readme.md, prompts/, attach/, drop/C-icons.png, drop/model.txt",
         "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
       }
+    },
+    "light_switch_front_off": {
+      "file": "public/assets/homes/light-switch/switch_front_off@3x.webp",
+      "sha256": "c79fae5ef42f24238f9f4130dc01d9bd77cc0a6b10c79fa6b32b669aa73e2c07",
+      "file1": "public/assets/homes/light-switch/switch_front_off@2x.webp",
+      "sha256_1": "7f1a5b5d1977e595dc5c3535a2b23dcc5aa94a6ae49431a9fb799ea74ace3ed0",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in Gemini",
+      "tool": "Google Gemini Images",
+      "made": "2026-12-21",
+      "kept": "Austin 2026-12-20 (chat: \"artpacks are in, can you review and wire in if they look good\"): accepted art queue job 36 pictures 136-137 on review",
+      "uses": [
+        "The Light Switch's wall plate, Off (toggle down) (#1662, #1583; js/home-light-switch.js)"
+      ],
+      "prompt": "Draw a wall light switch for the video game Glitch (Tiny Speck, 2011-2012), as two separate pictures of the same switch: first OFF, then ON. It must look like the same artists drew it as the switch plate in attachments 1 and 2, but seen straight on.\n\nAttachments 1 and 2 show Tiny Speck's own apartment light switch, Off (toggle down) and On (toggle up). That one is drawn at an angle, leaning into the room. I need the same switch seen exactly from the front: flat against the wall, perfectly upright and symmetrical, no side edge or thickness showing.\n\nWhat it is: a tall rounded-rectangle wall plate, about twice as tall as it is wide, in the same pale warm grey as the attachments, with the same soft bevel (a lighter top-left edge, a slightly darker bottom-right edge) and a thin outline in a darker shade of that grey. In the middle of the plate is a small dark rectangular slot, and from it a short, chunky toggle lever in the same pale grey sticks out towards the viewer.\n- Picture 1, OFF: the toggle points DOWN, its lit top face showing, a soft shadow under it.\n- Picture 2, ON: the toggle points UP, a soft shadow under it.\nEverything else is identical in the two pictures: same plate, same size, same position, so one can be swapped for the other.\n\nStyle: flat 2D vector game art like the attachments: clean slightly rounded shapes, flat fills with a second darker flat shape for shading, thin outlines in a darker shade of each shape's own colour (never pure black), no photo texture, no 3D render look, no gradients beyond a gentle soft shade.\n\nOutput: each picture one PNG, 512 x 1024, the switch plate alone and centred, filling most of the height with a small margin all round, on a fully transparent background (if transparency is not possible, a flat pure magenta #FF00FF background with nothing else on it). No wall, no screws, no text, no cast shadow, no frame, no watermark.\n\nThe pictures of the original game are a guide to the look only: draw the switch fresh, straight on.",
+      "inputs": [
+        "sprite:Tiny Speck apartment switch plate, Off (apartment_room.swf, attach 1-glitch-apt-switch-off-angled.png; CC0)",
+        "sprite:Tiny Speck apartment switch plate, On (apartment_room.swf, attach 2-glitch-apt-switch-on-angled.png; CC0)"
+      ],
+      "source": {
+        "sheet_sha256": "6d3734b1496bc32700cac3fc932eb5ee4aaf5ffcc9689a579746e14c7f2c62ca",
+        "model": "drop/A-switch-front-off.png: drawn by Grok Bot in Gemini (art queue job 36, 2026-12-21), on flat magenta (JPEG turned PNG), 1024x2048.",
+        "cut": "tools/made-art/cut-dec21-art.py: B scaled to A's 1024x2048, both keyed off the magenta (alpha from min(R,B)-G, magenta unmixed), cut with one box so the plate stays put when it flips, fitted 150 px tall into the apartment switch's 84 x 168 frame (@3x) and 56 x 112 (@2x)",
+        "pack": "research/art-briefs/light-switch-front-2026-12-19 (outside git): README.md, prompt.txt, attach/, drop/",
+        "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
+      }
+    },
+    "light_switch_front_on": {
+      "file": "public/assets/homes/light-switch/switch_front_on@3x.webp",
+      "sha256": "ab5f91132609781a88e3574d1ca2e730fef15225a2502464845a4e800125727a",
+      "file1": "public/assets/homes/light-switch/switch_front_on@2x.webp",
+      "sha256_1": "3adb433dfc8f529a1cdc4da8b5dd73abd719ce47d23f1e435d889195bfd2b983",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in Gemini",
+      "tool": "Google Gemini Images",
+      "made": "2026-12-21",
+      "kept": "Austin 2026-12-20 (chat: \"artpacks are in, can you review and wire in if they look good\"): accepted art queue job 36 pictures 136-137 on review",
+      "uses": [
+        "The Light Switch's wall plate, On (toggle up) (#1662, #1583; js/home-light-switch.js); its pack and tray icon (tools/light-switch-art/build.py)"
+      ],
+      "prompt": "Draw a wall light switch for the video game Glitch (Tiny Speck, 2011-2012), as two separate pictures of the same switch: first OFF, then ON. It must look like the same artists drew it as the switch plate in attachments 1 and 2, but seen straight on.\n\nAttachments 1 and 2 show Tiny Speck's own apartment light switch, Off (toggle down) and On (toggle up). That one is drawn at an angle, leaning into the room. I need the same switch seen exactly from the front: flat against the wall, perfectly upright and symmetrical, no side edge or thickness showing.\n\nWhat it is: a tall rounded-rectangle wall plate, about twice as tall as it is wide, in the same pale warm grey as the attachments, with the same soft bevel (a lighter top-left edge, a slightly darker bottom-right edge) and a thin outline in a darker shade of that grey. In the middle of the plate is a small dark rectangular slot, and from it a short, chunky toggle lever in the same pale grey sticks out towards the viewer.\n- Picture 1, OFF: the toggle points DOWN, its lit top face showing, a soft shadow under it.\n- Picture 2, ON: the toggle points UP, a soft shadow under it.\nEverything else is identical in the two pictures: same plate, same size, same position, so one can be swapped for the other.\n\nStyle: flat 2D vector game art like the attachments: clean slightly rounded shapes, flat fills with a second darker flat shape for shading, thin outlines in a darker shade of each shape's own colour (never pure black), no photo texture, no 3D render look, no gradients beyond a gentle soft shade.\n\nOutput: each picture one PNG, 512 x 1024, the switch plate alone and centred, filling most of the height with a small margin all round, on a fully transparent background (if transparency is not possible, a flat pure magenta #FF00FF background with nothing else on it). No wall, no screws, no text, no cast shadow, no frame, no watermark.\n\nThe pictures of the original game are a guide to the look only: draw the switch fresh, straight on.",
+      "inputs": [
+        "sprite:Tiny Speck apartment switch plate, Off (apartment_room.swf, attach 1-glitch-apt-switch-off-angled.png; CC0)",
+        "sprite:Tiny Speck apartment switch plate, On (apartment_room.swf, attach 2-glitch-apt-switch-on-angled.png; CC0)"
+      ],
+      "source": {
+        "sheet_sha256": "ed9ef9e56d4c92818fb48c2ec3efc45f9ba9a59c8a981b7e1df86484bbfe5d84",
+        "model": "drop/B-switch-front-on.png: drawn by Grok Bot in Gemini (art queue job 36, 2026-12-21), on flat magenta (JPEG turned PNG), 1408x2816.",
+        "cut": "tools/made-art/cut-dec21-art.py: B scaled to A's 1024x2048, both keyed off the magenta (alpha from min(R,B)-G, magenta unmixed), cut with one box so the plate stays put when it flips, fitted 150 px tall into the apartment switch's 84 x 168 frame (@3x) and 56 x 112 (@2x)",
+        "pack": "research/art-briefs/light-switch-front-2026-12-19 (outside git): README.md, prompt.txt, attach/, drop/",
+        "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
+      }
+    },
+    "bog_sac_powder": {
+      "file": "public/assets/sprites/icons/bog_sac_powder@3x.webp",
+      "sha256": "f0b06125ed415f3372df54dbcdd76e8687d679e915c5ee101ed4f6da25096335",
+      "file1": "public/assets/sprites/icons/bog_sac_powder.webp",
+      "sha256_1": "d69e78618b34dfcdb2921235c8b57658afbbee5f88846a61116d52430348598b",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in Gemini",
+      "tool": "Google Gemini Images",
+      "made": "2026-12-21",
+      "kept": "Austin 2026-12-20 (chat: \"artpacks are in, can you review and wire in if they look good\"): accepted art queue job 37 picture 138 on review; replaces the interim recolour",
+      "uses": [
+        "Bog Sac Powder icon (assets/sprites/icons/bog_sac_powder.webp, @3x; idea I554)"
+      ],
+      "prompt": "Draw one item icon for the video game Glitch (Tiny Speck, 2011-2012): Bog Sac Powder. Attachment 1 is Tiny Speck's Fertilidust jar and Attachment 4 shows the full Glitch powder-jar family: curvy hourglass glass apothecary jars with a dimpled knob lid, translucent glass rim and specular highlights, speckled powder packed inside, and a scalloped cream parchment label across the front. Attachments 2 and 3 show Tiny Speck's Mortar Barnacle and Clump of Jellisac for colour and silhouette reference.\n\nDraw Bog Sac Powder in the exact same curvy hourglass jar shape, dimpled knob lid, angle, glass translucency, and proportions as Attachment 1, so it looks natively drawn by Tiny Speck right beside Fertilidust in the player's pack. Fill the jar with rich, deep bog-teal and bioluminescent jade powder (deep dark-teal shading on the right, glowing seafoam-jade mound at the top, scattered dark bog-teal and warm golden-amber sparkles suspended inside the glass) with a warm cream-tan or weathered bog-teal dimpled lid so it stands apart at a glance from both Fertilidust's bright lime green and Sparkle Powder's pale icy blue (Attachment 4).\n\nOn the scalloped cream parchment label across the front, draw a tiny, charming simplified Glitch emblem: a pale sandy-tan Mortar Barnacle blister dome with segmented cracks (Attachment 2) sitting beside a small cluster of glossy deep-forest and bright-green Jellisac bubbles (Attachment 3) on a strip of dark Firebog peat soil, with two or three tiny golden sparkles above them. Zero text, zero letters, zero numbers anywhere on the label or jar.\n\nStyle: smooth Tiny Speck 2D vector game art matching Attachments 1 and 4 exactly — clean organic curves, soft vector shading inside the powder and lid, translucent glass highlights along the left edge and bottom curve, subtle coloured edges (no heavy chunky outlines, never pure black), no photo texture, no 3D render look. It must still read crisply when shrunk to 40 x 40 pixels.\n\nOutput: one PNG, 1024 x 1024, the jar alone and centred on a fully transparent background (if transparency is not possible, a flat pure magenta #FF00FF background with nothing else on it), with breathing margin round it. No ground shadow, no text, no border, no watermark.",
+      "inputs": [
+        "sprite:Tiny Speck Fertilidust icon (attach 1-fertilidust-ref.png; CC0)",
+        "sprite:Tiny Speck Mortar Barnacle icon (attach 2-mortar-barnacle-ref.png; CC0)",
+        "sprite:Tiny Speck Clump of Jellisac icon (attach 3-jellisac-ref.png; CC0)",
+        "sprite:Tiny Speck powder jar icons (attach 4-powder-family-ref.png; CC0)"
+      ],
+      "source": {
+        "sheet_sha256": "880aeac12442ea1f5e3ed353118f6f9d1ebcc79f9a456a5718c403e8cdc6e0ea",
+        "model": "drop/A-bog-sac-powder.png: drawn by Grok Bot in Gemini (art queue job 37, 2026-12-21), 2048x2048 on flat magenta (JPEG turned PNG); the magenta showed through the glass neck.",
+        "cut": "tools/made-art/cut-dec21-art.py: keyed off the magenta (alpha from min(R,B)-G, magenta unmixed), the see-through glass inside the jar recoloured pale cyan-white at its own lightness, fitted like Fertilidust (117 px tall on the bottom of 120 x 120 @3x, 40 x 40 1x)",
+        "pack": "research/art-briefs/bog-sac-powder-2026-12-20 (outside git): readme.md, prompt.txt, attach/, drop/",
+        "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
+      }
     }
   }
 }

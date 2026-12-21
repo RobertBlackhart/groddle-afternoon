@@ -11,7 +11,7 @@ import { after, before, describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=85f922cb';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=ca9b0e6c';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=381a4fbe';
 import {
   DOOR_DRINK,
   DOOR_DRINK_COPY,
