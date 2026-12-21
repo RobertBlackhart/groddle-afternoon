@@ -53,6 +53,7 @@ import {
   TICKET_CLASS,
   WINE_CLASS,
   chainOfferDue,
+  companionMourningAllowed,
   createHellTicketsState,
   graveVisitDue,
   hellQuestAcceptedText,
@@ -181,9 +182,28 @@ function fireVisit(engine) {
   publish(engine);
 }
 
+function companionPolicy(engine, { force = false } = {}) {
+  const mp = engine?.mode === 'multiplayer';
+  const client = mp ? engine.query?.('realtimeClient') : null;
+  const othersOnline = mp ? engine.query?.('presenceCount', engine) : null;
+  const myId = Number(client?.me?.id || 0);
+  const streetOthers = Array.isArray(client?.players)
+    ? client.players.filter((p) => Number(p?.id || 0) !== myId).length
+    : 0;
+  return companionMourningAllowed({
+    mode: engine?.mode || 'solo',
+    force,
+    othersOnline,
+    streetOthers,
+    clientState: client?.state || '',
+  });
+}
+
 function planVisit(engine, hs, now) {
   const demo = engine.param('gravedemo');
   const force = Boolean(demo) && !forceUsed;
+  const policy = companionPolicy(engine, { force });
+  if (policy !== 'allow') return;
   state = { ...state, plannedVisitId: hs.visitId };
   if (!force && quiet) return;
   if (force) forceUsed = true;
@@ -385,6 +405,17 @@ export const hellTicketsFeature = {
       unanswered = null;
       if (hellQuestStatus(qs, id) === 'none' && qs.offers?.offered?.[id]) {
         presentOffer(engine, id, text);
+        return;
+      }
+    }
+    // I582: if a non-remote companion visit is pending online and another real player joins, step aside.
+    if (state.visit && !state.visit.remote) {
+      const policy = companionPolicy(engine, { force: Boolean(engine.param('gravedemo')) });
+      if (policy === 'suppress') {
+        state = { ...state, visit: null, plannedVisitId: 0 };
+        engine.save();
+        publish(engine);
+      } else if (policy === 'wait') {
         return;
       }
     }

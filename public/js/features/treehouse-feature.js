@@ -43,6 +43,8 @@ import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=899eda78';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=1563b278';
 import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=a6e867e7';
+import { HOME_TREEHOUSE_TSID } from '../homes.js?v=10159839';
+import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js';
 import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=bf2273e0';
 import {
   LEGACY_TREEHOUSE_TSID,
@@ -100,6 +102,8 @@ let last = '';
 /** I502: treehouse holdings and slot summary reported by the site. */
 let treeHoldings = [];
 let treeSlots = null;
+/** #1691: saved Ur street when arriving via treehouseShortcutGo / treehouseGoTo (cleared on walking away). */
+let shortcutReturn = null;
 
 const multiplayer = (engine) => engine?.mode === 'multiplayer';
 const body = (tsid) => String(tsid || '').slice(1);
@@ -964,6 +968,9 @@ export const treehouseFeature = {
   },
 
   onStreetEnter(street, engine) {
+    if (shortcutReturn && !abodeReturnStillValid(shortcutReturn, street?.tsid, { interiorTsid: HOME_TREEHOUSE_TSID, sameBlock: sameStreet })) {
+      shortcutReturn = null;
+    }
     if (treehouseBlockOf(street?.tsid) && multiplayer(engine)) {
       // The owners and the listing, then the doors again.
       refresh(engine);
@@ -1053,13 +1060,23 @@ export const treehouseFeature = {
       engine.toast?.(blocked.msg);
       return false;
     }
+    const prevReturn = shortcutReturn;
+    const origin = snapshotAbodeOrigin(engine, {
+      current: abodeReturnStillValid(shortcutReturn, engine?.streetTsid || engine?.street?.tsid, { interiorTsid: HOME_TREEHOUSE_TSID, sameBlock: sameStreet }) ? shortcutReturn : null,
+      targetBlock: h.street,
+      sameBlock: sameStreet,
+    });
+    shortcutReturn = origin ? { ...origin, block: h.street, placeLabel: treehouseLotName(h.lot, h.street) } : null;
     const street = streets.get(h.street) || blockStreet(h.street);
     const go = (st) => {
       const spot = st && lotDoorSpot(st, h.lot);
-      if (spot) tripTo(engine, h.street, spot);
+      if (!spot) { shortcutReturn = prevReturn; return; }
+      Promise.resolve(tripTo(engine, h.street, spot)).then((ok) => {
+        if (ok === false) shortcutReturn = prevReturn;
+      });
     };
     if (street) go(street);
-    else loadStreetData(h.street).then(go, () => {});
+    else loadStreetData(h.street).then(go, () => { shortcutReturn = prevReturn; });
     return true;
   },
 
@@ -1070,7 +1087,49 @@ export const treehouseFeature = {
     if (!street) street = await loadStreetData(h.street).catch(() => null);
     const spot = street && lotDoorSpot(street, Number(h.lot));
     if (!spot) return false;
-    return (await tripTo(engine, h.street, spot)) !== false;
+    const prevReturn = shortcutReturn;
+    const origin = snapshotAbodeOrigin(engine, {
+      current: abodeReturnStillValid(shortcutReturn, engine?.streetTsid || engine?.street?.tsid, { interiorTsid: HOME_TREEHOUSE_TSID, sameBlock: sameStreet }) ? shortcutReturn : null,
+      targetBlock: h.street,
+      sameBlock: sameStreet,
+    });
+    shortcutReturn = origin ? { ...origin, block: h.street, placeLabel: treehouseLotName(Number(h.lot), h.street) } : null;
+    const ok = (await tripTo(engine, h.street, spot)) !== false;
+    if (!ok) shortcutReturn = prevReturn;
+    return ok;
+  },
+
+  /** #1691: preserve saved Ur origin when going Home or hopping places from a shortcut-visited treehouse. */
+  placeReturnTo(engine) {
+    const tsid = engine?.streetTsid || engine?.street?.tsid || '';
+    if (!abodeReturnStillValid(shortcutReturn, tsid, { interiorTsid: HOME_TREEHOUSE_TSID, sameBlock: sameStreet })) return null;
+    return { tsid: shortcutReturn.tsid, label: shortcutReturn.label, hubName: shortcutReturn.hubName, x: shortcutReturn.x, y: shortcutReturn.y };
+  },
+
+  /** #1691: Map Shortcuts and Home panel Return to Ur from a shortcut-visited treehouse (porch or inside). */
+  abodeReturnWay(engine) {
+    const tsid = engine?.streetTsid || engine?.street?.tsid || '';
+    if (!abodeReturnStillValid(shortcutReturn, tsid, { interiorTsid: HOME_TREEHOUSE_TSID, sameBlock: sameStreet })) return null;
+    const dst = { ...shortcutReturn };
+    return {
+      tsid: dst.tsid,
+      label: dst.label || dst.tsid,
+      hubName: dst.hubName || '',
+      placeLabel: dst.placeLabel || 'Your treehouse',
+      go: async () => {
+        const spot = Number.isFinite(dst.x) && Number.isFinite(dst.y) ? { spawnX: dst.x, spawnY: dst.y } : {};
+        const ok = (await engine.enter?.(dst.tsid, { ...spot, bypassFeatureGates: true, teleport: true })) !== false;
+        if (ok) shortcutReturn = null;
+        return ok;
+      },
+    };
+  },
+
+  /** #1691: Imagination menu X -> B ("Back to world") returns to saved Ur street when arrived via shortcut. */
+  homeVisitWayOut(engine) {
+    const way = this.abodeReturnWay(engine);
+    if (!way) return null;
+    return { tsid: way.tsid, label: way.label, hubName: way.hubName, go: way.go };
   },
 
   /** I502 (W13): the Home window's Sell for one of several treehouses, the porch's own question (you are on its block). */
@@ -1171,6 +1230,7 @@ export function resetTreehouseForTests() {
   last = '';
   treeHoldings = [];
   treeSlots = null;
+  shortcutReturn = null;
 }
 
 /** Tests: a block street JSON known to the feature (the loader's fetch skipped). */

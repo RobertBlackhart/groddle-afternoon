@@ -42,8 +42,11 @@
  * Online (G1022, report #505) the grave is the street's again, as in Glitch: other players see it
  * and may mourn or celebrate it once (js/graves-mp.js, features/graves-mp-feature.js, the realtime
  * server's graves.go decides who was first). Their recognition reaches you as a remote visit
- * (remoteGraveVisit) and runs recognizeDeath as a companion's does. The companions still visit
- * online too; whichever recognizes the grave first wins.
+ * (remoteGraveVisit) and runs recognizeDeath as a companion's does.
+ *
+ * I582 (Austin 2026-12-21, Round 27 Option B): in multiplayer, AI stand-in mourning is turned off
+ * whenever other real players are online so real players handle mourning. Solo mode and an empty
+ * multiplayer server (0 other players online) keep stand-in mourning active.
  */
 
 import { HELL_QUESTS, normalizeHellState } from './hell.js?v=b28994e0';
@@ -207,6 +210,30 @@ export function ticketDue(questState, slice) {
 /** hell_hole onAccepted: the overlay, only in Hell One. */
 export function holeHintDue(questState, slice, { inHellOne = false } = {}) {
   return inHellOne && hellQuestStatus(questState, 'hell_hole') === 'todo' && !normalizeHellTicketsState(slice).holeHinted;
+}
+
+/**
+ * I582 (Austin 2026-12-21, Round 27 Option B): whether solo stand-in companions may mourn your
+ * grave. Always allowed in solo or QA-forced runs; in multiplayer, suppressed whenever another
+ * real player is online (presenceCount > 0 or on your street), and waits while online before the
+ * first presence_count arrives. Only an empty server (0 others online) keeps stand-ins active.
+ * @returns {'allow'|'suppress'|'wait'}
+ */
+export function companionMourningAllowed({
+  mode = 'solo',
+  force = false,
+  othersOnline = null,
+  streetOthers = 0,
+  clientState = '',
+} = {}) {
+  if (force) return 'allow';
+  if (mode !== 'multiplayer') return 'allow';
+  if (Number(streetOthers) > 0) return 'suppress';
+  if (othersOnline !== null && othersOnline !== undefined && Number.isFinite(Number(othersOnline))) {
+    return Number(othersOnline) > 0 ? 'suppress' : 'allow';
+  }
+  if (clientState === 'online') return 'wait';
+  return 'allow';
 }
 
 /** The three branches of recognizeDeath, for QA data and the report. */

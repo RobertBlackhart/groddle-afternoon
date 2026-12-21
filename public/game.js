@@ -31526,12 +31526,16 @@ function renderHomePanel() {
   // empty box: the visits and unread line goes to the footer. While the tutorial's way out leads back to
   // Gentle Island, Return to Ur says so (homeIslandWay).
   const islandWay = atHome ? homeIslandWay() : null;
+  const shortcutWay = !atHome ? features.query('abodeReturnWay', engine) : null;
+  const shortcutReturnBtn = shortcutWay
+    ? ` <button type="button" data-home-action="shortcut-return" title="${escapeHtml(`Return to ${shortcutWay.label}`)}">Return to Ur</button>`
+    : '';
   const actions = atHome
     ? `<button type="button" class="btn-glitch-primary" data-home-action="mail">${unread ? `Open mailbox (${unread})` : 'Open mailbox'}</button>
            <button type="button" data-home-action="${homeState.room === 'interior' ? 'outside' : 'inside'}">${homeState.room === 'interior' ? 'Go outside' : 'Enter house'}</button>
            <button type="button" data-home-action="return"${islandWay ? ` title="${escapeHtml(islandWay.tip)}"` : ''}>${islandWay ? islandWay.label : 'Return to Ur'}</button>`
-    : inApartment ? `<button type="button" data-home-action="return" title="Out by its door, to ${escapeHtml(hereApartment?.hall || 'the hall')}">Leave apartment</button>`
-      : inTreehouse ? `<button type="button" data-home-action="return" title="${escapeHtml(HOME_PLACE_TEXT.leaveTreehouseTip)}">${HOME_PLACE_TEXT.leaveTreehouseVerb}</button>` : '';
+    : inApartment ? `<button type="button" data-home-action="return" title="Out by its door, to ${escapeHtml(hereApartment?.hall || 'the hall')}">Leave apartment</button>${shortcutReturnBtn}`
+      : inTreehouse ? `<button type="button" data-home-action="return" title="${escapeHtml(HOME_PLACE_TEXT.leaveTreehouseTip)}">${HOME_PLACE_TEXT.leaveTreehouseVerb}</button>${shortcutReturnBtn}` : '';
   // The home's visits and unread mail, by the home's actions (its mailbox); none in your apartment,
   // which has no mailbox (an old leftover of #865: "2 unread" beside Leave apartment).
   const metaLine = inApartment || inTreehouse ? '' : `${homeState.visits} visit${homeState.visits === 1 ? '' : 's'} · ${unread} unread`;
@@ -31631,6 +31635,7 @@ function renderHomePanel() {
       closeHomePanel();
       if (action === 'teleport') await teleportHome();
       else if (action === 'return') await returnFromHome();
+      else if (action === 'shortcut-return') await features.query('abodeReturnWay', engine)?.go?.();
       else if (action === 'inside') await switchHomeRoom('interior');
       else if (action === 'outside') await switchHomeRoom('street');
       else if (action === 'mail') openMailboxPanel();
@@ -32564,11 +32569,14 @@ async function teleportHome({ room = 'street', door = '' } = {}) {
     return { ok: false, reason: 'not_owned' };
   }
   // #865: your apartment is not home: the trip home starts there too, the apartment its way back.
-  if (homePlaceHere() === 'apartment') return teleportHomeFromApartment({ room });
+  // #1691: unless you arrived via shortcut from Ur (placeReturnTo), in which case keep that Ur street.
+  const placeBack = features.query('placeReturnTo', engine);
+  if (homePlaceHere() === 'apartment' && !placeBack?.tsid) return teleportHomeFromApartment({ room });
+  const fromApartmentShortcut = homePlaceHere() === 'apartment' && Boolean(placeBack?.tsid);
   // Your treehouse (js/treehouse.js, solo test) is a place of its own too, but never a way back: the trip
   // home leaves by its door, the street there its way back (homeState.returnLocation, set going in).
   const fromTreehouse = homePlaceHere() === 'treehouse' && homeState.returnLocation?.tsid;
-  if (!fromTreehouse && homeIsInstanced()) return { ok: false, reason: 'already_home' };
+  if (!fromTreehouse && !fromApartmentShortcut && homeIsInstanced()) return { ok: false, reason: 'already_home' };
   const blocked = homeTripBlock();
   if (blocked) {
     toast(blocked.msg);
@@ -32578,6 +32586,7 @@ async function teleportHome({ room = 'street', door = '' } = {}) {
   if (!(await confirmIncubationLeave(targetTsid))) return { ok: false, reason: 'cancelled' };
   const source = homeTripSource();
   if (fromTreehouse) features.query('leaveTreehouseForHome', engine);
+  if (fromApartmentShortcut) features.query('leaveApartmentForHome', engine);
   // Ticket 57: a stay at home a scene left behind (it leads back home) is over once you teleport.
   if (homeState.inHome) homeState.inHome = false;
   const result = beginHomeVisit(homeState, source);
@@ -32703,8 +32712,11 @@ function homeTripSource() {
 async function switchHomeRoom(room) {
   if (!homeIsInstanced()) return false;
   // #865: from your apartment the house and the home street are a trip home (its Go outside led to
-  // the home street and left the apartment's way back behind).
-  if (homePlaceHere() === 'apartment') return (await teleportHomeFromApartment({ room }))?.ok === true;
+  // the home street and left the apartment's way back behind). #1691: preserve Ur origin if shortcutted.
+  if (homePlaceHere() === 'apartment') {
+    const placeBack = features.query('placeReturnTo', engine);
+    return (await (placeBack?.tsid ? teleportHome({ room }) : teleportHomeFromApartment({ room })))?.ok === true;
+  }
   // Your treehouse likewise (teleportHome leaves by its door's street).
   if (homePlaceHere() === 'treehouse') return (await teleportHome({ room }))?.ok === true;
   const targetTsid = room === 'interior' ? HOME_INTERIOR_TSID : HOME_STREET_TSID;
@@ -34232,16 +34244,27 @@ function renderHomeMapCallout(panel) {
   const atHome = homeState.owned && atHomeProper(place);
   const inApartment = homeState.owned && place === 'apartment';
   const inTreehouse = homeState.owned && place === 'treehouse';
+  const shortcutWay = !atHome ? features.query('abodeReturnWay', engine) : null;
   if (atHome) {
     box.classList.add('map-home-return');
     title.textContent = 'You are at home';
     detail.textContent = `Return to Ur takes you back to ${homeReturnDestination().label}.`;
   } else if (inApartment) {
+    if (shortcutWay) box.classList.add('map-home-return');
     title.textContent = 'You are in your apartment';
-    detail.textContent = 'Teleport home, or leave by its door.';
+    detail.textContent = shortcutWay
+      ? `Return to Ur takes you back to ${shortcutWay.label}, or teleport home.`
+      : 'Teleport home, or leave by its door.';
   } else if (inTreehouse) {
+    if (shortcutWay) box.classList.add('map-home-return');
     title.textContent = 'You are in your treehouse';
-    detail.textContent = 'Teleport home, or leave by its door.';
+    detail.textContent = shortcutWay
+      ? `Return to Ur takes you back to ${shortcutWay.label}, or teleport home.`
+      : 'Teleport home, or leave by its door.';
+  } else if (shortcutWay) {
+    box.classList.add('map-home-return');
+    title.textContent = shortcutWay.placeLabel || 'Your place';
+    detail.textContent = `Return to Ur takes you back to ${shortcutWay.label}, or teleport home.`;
   } else if (homeState.owned) {
     const style = HOME_STYLES[homeState.style] || HOME_STYLES.meadow;
     title.textContent = `Your ${style.label} home`;
@@ -34271,6 +34294,21 @@ function renderHomeMapCallout(panel) {
   // #918: never the place you are in (no House in the house, no Home on the home street).
   const actions = document.createElement('div');
   actions.className = 'map-home-actions';
+  if (shortcutWay) {
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'content-action-btn';
+    backBtn.textContent = 'Return to Ur';
+    backBtn.title = shortcutWay.hubName && shortcutWay.hubName !== shortcutWay.label
+      ? `Return to ${shortcutWay.label}, ${shortcutWay.hubName}`
+      : `Return to ${shortcutWay.label}`;
+    backBtn.dataset.mapShortcutReturn = '1';
+    backBtn.addEventListener('click', () => {
+      closeMap();
+      shortcutWay.go();
+    });
+    actions.append(backBtn);
+  }
   actions.append(button);
   for (const shortcut of features.query('mapHomeShortcuts', engine) || []) {
     const extra = document.createElement('button');

@@ -118,4 +118,10 @@ export const presenceMpFeature = {
     const s = ensure(engine);
     return s ? { off: s.off, setOff: (v) => s.setOff(v), onChange: (fn) => s.onChange(fn) } : null;
   },
+
+  /** I582: how many other real players are online (0 = empty server, null = not yet known / solo). */
+  presenceCount(engine) {
+    const s = ensure(engine);
+    return s ? s.count : null;
+  },
 };

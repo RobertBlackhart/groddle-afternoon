@@ -57,6 +57,8 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=80e530dd';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=a6e867e7';
+import { HOME_APARTMENT_TSID } from '../homes.js?v=10159839';
+import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
 import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=11555407';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=b3555492';
@@ -1507,6 +1509,16 @@ const APARTMENT_SHORTCUT_TEXT = Object.freeze({
 const HELD_GAP_MS = 60000;
 let heldAt = 0;
 let heldAsking = null;
+/** #1691: saved Ur street when arriving at an apartment via shortcut (cleared on walking away). */
+let shortcutReturn = null;
+
+const sameQuarterBlock = (a, b) => {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const ba = blockOf(a)?.tsid || a;
+  const bb = blockOf(b)?.tsid || b;
+  return ba === bb;
+};
 
 /** A holding as the site sends it ({ street, lot, paid }), checked: noHolding() when it is none. */
 function heldRowFrom(r) {
@@ -1610,7 +1622,16 @@ function apartmentShortcutGo(engine) {
     engine.toast?.(blocked.msg);
     return false;
   }
-  goToLot(engine, { street: apt.street, lot: apt.lot });
+  const prevReturn = shortcutReturn;
+  const origin = snapshotAbodeOrigin(engine, {
+    current: abodeReturnStillValid(shortcutReturn, engine?.streetTsid || engine?.street?.tsid, { interiorTsid: HOME_APARTMENT_TSID, sameBlock: sameQuarterBlock }) ? shortcutReturn : null,
+    targetBlock: apt.street,
+    sameBlock: sameQuarterBlock,
+  });
+  shortcutReturn = origin ? { ...origin, block: apt.street, placeLabel: apt.label } : null;
+  Promise.resolve(goToLot(engine, { street: apt.street, lot: apt.lot })).then((ok) => {
+    if (ok === false) shortcutReturn = prevReturn;
+  });
   return true;
 }
 
@@ -1663,6 +1684,18 @@ async function abodeTrip(engine, row) {
     return false;
   }
   if (row.kind === 'treehouse') return (await engine.query?.('treehouseGoTo', { street: row.street, lot: row.lot }, engine)) === true;
+  if (row.kind === 'apartment') {
+    const prevReturn = shortcutReturn;
+    const origin = snapshotAbodeOrigin(engine, {
+      current: abodeReturnStillValid(shortcutReturn, engine?.streetTsid || engine?.street?.tsid, { interiorTsid: HOME_APARTMENT_TSID, sameBlock: sameQuarterBlock }) ? shortcutReturn : null,
+      targetBlock: row.street,
+      sameBlock: sameQuarterBlock,
+    });
+    shortcutReturn = origin ? { ...origin, block: row.street, placeLabel: row.label || lotName(row.lot, row.street) } : null;
+    const ok = (await goToLot(engine, { street: row.street, lot: row.lot })) !== false;
+    if (!ok) shortcutReturn = prevReturn;
+    return ok;
+  }
   return (await goToLot(engine, { street: row.street, lot: row.lot })) !== false;
 }
 
@@ -1916,6 +1949,39 @@ export const quarterFeature = {
     return apartmentShortcutGo(engine);
   },
 
+  /** #1691: preserve saved Ur origin when going Home or hopping places from a shortcut-visited apartment. */
+  placeReturnTo(engine) {
+    const tsid = engine?.streetTsid || engine?.street?.tsid || '';
+    if (!abodeReturnStillValid(shortcutReturn, tsid, { interiorTsid: HOME_APARTMENT_TSID, sameBlock: sameQuarterBlock })) return null;
+    return { tsid: shortcutReturn.tsid, label: shortcutReturn.label, hubName: shortcutReturn.hubName, x: shortcutReturn.x, y: shortcutReturn.y };
+  },
+
+  /** #1691: Map Shortcuts and Home panel Return to Ur from a shortcut-visited apartment (floor or inside). */
+  abodeReturnWay(engine) {
+    const tsid = engine?.streetTsid || engine?.street?.tsid || '';
+    if (!abodeReturnStillValid(shortcutReturn, tsid, { interiorTsid: HOME_APARTMENT_TSID, sameBlock: sameQuarterBlock })) return null;
+    const dst = { ...shortcutReturn };
+    return {
+      tsid: dst.tsid,
+      label: dst.label || dst.tsid,
+      hubName: dst.hubName || '',
+      placeLabel: dst.placeLabel || 'Your apartment',
+      go: async () => {
+        const spot = Number.isFinite(dst.x) && Number.isFinite(dst.y) ? { spawnX: dst.x, spawnY: dst.y } : {};
+        const ok = (await engine.enter?.(dst.tsid, { ...spot, bypassFeatureGates: true, teleport: true })) !== false;
+        if (ok) shortcutReturn = null;
+        return ok;
+      },
+    };
+  },
+
+  /** #1691: Imagination menu X -> B ("Back to world") returns to saved Ur street when arrived via shortcut. */
+  homeVisitWayOut(engine) {
+    const way = this.abodeReturnWay(engine);
+    if (!way) return null;
+    return { tsid: way.tsid, label: way.label, hubName: way.hubName, go: way.go };
+  },
+
   /** home-street-mp-feature's quarter arm: go to the owner's lot ({ street, lot }). */
   quarterGo(heldRow, engine) {
     if (!homeArm(heldRow)) return null;
@@ -2015,6 +2081,9 @@ export const quarterFeature = {
   },
 
   onStreetEnter(street, engine) {
+    if (shortcutReturn && !abodeReturnStillValid(shortcutReturn, street?.tsid, { interiorTsid: HOME_APARTMENT_TSID, sameBlock: sameQuarterBlock })) {
+      shortcutReturn = null;
+    }
     generation += 1;
     clearViews(engine);
     pending = '';
@@ -2246,6 +2315,7 @@ export function _resetQuarter() {
   slots = abodeSlotSummary([], 0);
   heldAt = 0;
   heldAsking = null;
+  shortcutReturn = null;
   pendingStreet = '';
   soloArm = null;
   deedSyncAt = 0;
