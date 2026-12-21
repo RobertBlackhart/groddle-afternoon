@@ -12,8 +12,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { flamingGrinderFreeCrushes, smeltItDealtItFreeSmelts } from '../public/js/buff-triggers.js?v=161df41b';
-import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=4df4ddb0';
-import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=27ba5bd0';
+import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=d39e2ae5';
+import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=7e68bdf2';
 import { smeltEnergyEach } from '../public/js/imagination-effects.js?v=97efb054';
 import {
   RECIPE_CATALOG,
@@ -23,7 +23,7 @@ import {
   makingSkillAdjustments,
   setRecipeCatalog,
 } from '../public/js/making.js?v=c8c098ff';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=15fed593';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=1f651285';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const T0 = 1_800_000_000_000;

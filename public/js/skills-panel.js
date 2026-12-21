@@ -15,12 +15,12 @@ import {
   filterSkillTree,
   skillTreeCounts,
   skillTitle,
-} from './skill-tree.js?v=6051f7ae';
-import { formatStudyTime, listStudyQueue } from './skills.js?v=346634c4';
-import { getSkillCatalog } from './content-catalogs.js?v=15fed593';
+} from './skill-tree.js?v=5191a924';
+import { formatStudyTime, listStudyQueue } from './skills.js?v=36b6bd79';
+import { getSkillCatalog } from './content-catalogs.js?v=1f651285';
 import { learningTimeModifier } from './imagination-effects.js?v=97efb054';
 import { BRAIN_CAPACITY_LIMIT } from './imagination.js?v=d7daccc7';
-import { cardBadgeLine } from './upgrade-badge-locks.js?v=b6065c22';
+import { cardBadgeLine } from './upgrade-badge-locks.js?v=a24f876e';
 import { markOff } from './ui/why-off.js?v=98613a13';
 
 const ui = {

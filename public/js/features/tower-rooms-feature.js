@@ -47,7 +47,7 @@ import { DOOR_TEXT, doorKeyClass, insideBottomRect } from '../doors.js?v=c68aff3
 import { textureFromUrl } from '../textures.js?v=25650351';
 import { ROOM_15_TSID, TOWER_ROOM_HUB } from '../tower-rooms.js?v=4f1f6af7';
 import { anyTowerRoomByTsid as baseRoomByTsid } from '../tower-challenge-rooms.js?v=e415c8ca';
-import { midTowerRoomByTsid } from '../tower-mid-rooms.js?v=a550d8ac';
+import { midTowerRoomByTsid } from '../tower-mid-rooms.js?v=64a7b8cb';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=0355dfdf';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 

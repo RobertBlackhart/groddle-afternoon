@@ -739,7 +739,8 @@
     "ours: * coding happening\"; ours, inventions code-command): the team's laptop": "code-command"
   },
   "public/js/features/crabs-feature.js": {
-    "ours: * G1245 (ours, Austin 2026-11-24): every tune a crab hears": "ours-vine-radio"
+    "ours: * G1245 (ours, Austin 2026-11-24): every tune a crab hears": "ours-vine-radio",
+    "remake-own: // I668 (Austin 2026-12-21; the remake's own, Glitch's menu gave no hint): the tunes this": "crab-heard-tunes"
   },
   "public/js/features/craftybot-feature.js": {
     "glitch-had-none: Explainer dec-19-crafty-bot-polish call 3 (ours: Glitch had no quest for the": "crafty-bot-polish-dec19",
@@ -1657,7 +1658,11 @@
   },
   "public/js/hell-tickets.js": {
     "stand-in: * was the live population walking past. The solo stand-ins": "solo-stand-ins",
-    "stand-in: The solo stand-ins who walk past graves.": "solo-stand-ins"
+    "stand-in: 2026-12-21, Round 27 Option B): whether solo stand-in companions may mourn": "solo-stand-ins",
+    "stand-in: Only an empty server (0 others online) keeps stand-ins": "solo-stand-ins",
+    "stand-in: Round 27 Option B): in multiplayer, AI stand-in mourning is turned": "solo-stand-ins",
+    "stand-in: The solo stand-ins who walk past graves.": "solo-stand-ins",
+    "stand-in: multiplayer server (0 other players online) keep stand-in mourning": "solo-stand-ins"
   },
   "public/js/hell.js": {
     "remake-own: // #151 (Austin 2026-11-19): the remake's own line while Beelzebooze waits on the drink;": "wine-beelzebooze-hint"
@@ -3388,6 +3393,9 @@
   },
   "tools/build-mail.mjs": {
     "ours: * - R70 (ours): refused as unobtainable, the no_trade classes": "mail-refuses-unobtainable"
+  },
+  "tools/build-map-icons.mjs": {
+    "remake-own: * the tip \"Fox Ranger\" (I655, the remake's own: Glitch's map left its Rangers": "map-fox-rangers"
   },
   "tools/build-pack-slots.mjs": {
     "ours: // I554 (ours): Bog Sac Powder stacks to 50 and sorts with": "bog-sac-powder"

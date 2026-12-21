@@ -79,7 +79,7 @@ const {
   bogStampRects,
   bogStampTargetAt,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=11555407');
+} = await import('../public/js/features/homes-feature.js?v=b3e04f8a');
 
 after(() => {
   setBogApartment(false);

@@ -77,7 +77,7 @@ import { sourceFromUrl } from '../textures.js?v=25650351';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { rainbowSound, showRainbow } from '../overlays.js?v=9b15e8ed';
 import { moodScaledXp } from '../mood-xp.js?v=ef83f02b';
-import { TOUCH_JUMP_EVENT, isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
+import { TOUCH_JUMP_EVENT, isPhoneDevice } from '../touch-controls.js?v=2ffcb543';
 import { createMinnAccount } from '../minn-account.js?v=80e530dd';
 import { getSkillPackageOverride } from '../skill-packages.js?v=bfb87281';
 import {

@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
-import { ACT_CHOOSE_LABEL, ACT_LOCKED_LABEL, actMenuLook } from '../public/js/touch-controls.js?v=0bbc6974';
+import { ACT_CHOOSE_LABEL, ACT_LOCKED_LABEL, actMenuLook } from '../public/js/touch-controls.js?v=2ffcb543';
 import { actVerbMenu, verbMenuLocked } from '../public/js/ui/verb-menu.js?v=dc6f6622';
 import { fakeControls } from './touch-fake-dom.js';
 

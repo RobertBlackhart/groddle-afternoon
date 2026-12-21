@@ -65,8 +65,8 @@
  * Canvas data: hiMpLast, hiBoard (sign:count,...), hiBoardOpen, hiYesterday.
  */
 
-import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
-import { butlerApi } from './butler-feature.js?v=cfe1bad7';
+import { isPhoneDevice } from '../touch-controls.js?v=2ffcb543';
+import { butlerApi } from './butler-feature.js?v=c11c3287';
 import { gainMetabolic, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=25650351';
 import { offlineLine } from '../online-request.js?v=5fa7a635';

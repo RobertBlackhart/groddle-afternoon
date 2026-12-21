@@ -16694,6 +16694,44 @@
    "why": "Idea I502 (W12): keeps 1 Quarter lot + 1 apartment + 1 treehouse as base and adds two hard-earned server-authoritative deed unlocks (+1 slot after real_estate_deed_1 + 25,000 currants; +2 more slots after real_estate_deed_2 + 75,000 currants).",
    "ruling": "Austin 2026-12-15 & 2026-12-20 (I502, Option A): hard-earned progression path combining challenging quests and major currant deed purchases.",
    "rows": []
+  },
+  {
+   "id": "crab-heard-tunes",
+   "title": "A crab's Pick a tune list marks the Musicblocks that crab has heard before with Heard (never which came last, nor the best order)",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/crabs-feature.js",
+     "symbol": "openPick"
+    }
+   ],
+   "why": "Idea I668: Glitch's menu gave no hint, so players kept their own lists of what each crab had heard.",
+   "ruling": "Austin 2026-12-21 (Explainer dec-21-v0119-release-extras, call 7, Option A).",
+   "rows": []
+  },
+  {
+   "id": "map-fox-rangers",
+   "title": "Fox preserves show the vendor icon on the Map with the tip Fox Ranger, and the Map's region box says Search a region or street before it is clicked",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "tools/build-map-icons.mjs",
+     "symbol": "iconFields"
+    },
+    {
+     "file": "public/js/map-graph.js",
+     "symbol": "mapIconTip"
+    },
+    {
+     "file": "public/js/combobox.js",
+     "symbol": "configure"
+    }
+   ],
+   "why": "Ideas I655 and I562: Glitch's map left its Rangers off though each runs a shop, and players took the region box for a plain list.",
+   "ruling": "Austin 2026-12-21 (Explainer dec-21-v0119-release-extras, call 9, Option A).",
+   "rows": []
   }
  ]
 }

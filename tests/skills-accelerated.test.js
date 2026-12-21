@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import {
   loadContentCatalogsFromDir,
   resetContentCatalogs,
-} from '../public/js/content-catalogs.js?v=15fed593';
+} from '../public/js/content-catalogs.js?v=1f651285';
 import {
   accelerateActiveStudy,
   createSkillState,
@@ -25,9 +25,9 @@ import {
   pauseSkillStudy,
   startSkillStudy,
   tickSkillStudy,
-} from '../public/js/skills.js?v=346634c4';
-import { switchStudyNote } from '../public/js/skills-panel.js?v=f75bf8cd';
-import { createUnlearnState, startUnlearning } from '../public/js/unlearning.js?v=2a6d240e';
+} from '../public/js/skills.js?v=36b6bd79';
+import { switchStudyNote } from '../public/js/skills-panel.js?v=4bf03a45';
+import { createUnlearnState, startUnlearning } from '../public/js/unlearning.js?v=129386a4';
 
 const root = join(import.meta.dirname, '..', 'public');
 const CTX = { level: 99 };

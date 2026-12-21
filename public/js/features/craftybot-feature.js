@@ -60,7 +60,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=4d3578e7';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=c8c098ff';
 import { listDroppedStacks } from '../world-items.js?v=5980c48c';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=11555407';
+import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=b3e04f8a';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=efc4a2e6';
 import {
   CRAFTYBOT,
@@ -111,8 +111,8 @@ import { markOff } from '../ui/why-off.js?v=98613a13';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=0355dfdf';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { CRAFTY_QUESTS, CRAFTY_QUEST_EVENTS, craftyQuestToOffer } from '../crafty-bot-quests.js?v=a19b0212';
-import { acceptOffer } from '../quest-offers.js?v=976cf57e';
-import { parseQuestConversation } from '../quests.js?v=9fd7d68f';
+import { acceptOffer } from '../quest-offers.js?v=61e0ec37';
+import { parseQuestConversation } from '../quests.js?v=0da7bc79';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=e1319399';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { saveStore, savedThrough } from '../save-store.js?v=3a87cb88';

@@ -32,12 +32,12 @@ import {
   upkeepRunning,
 } from '../public/js/upkeep.js?v=c66a910b';
 import { applyTowerLobbyLook, TOWER_RESTORE_CLASSES, TOWER_RESTORES } from '../public/js/apartment-tower-restore.js?v=f0ef2589';
-import { featuredTitle } from '../public/js/featured-project.js?v=f3646407';
+import { featuredTitle } from '../public/js/featured-project.js?v=f3a3df78';
 import { isSharedJob } from '../public/js/street-jobs-mp.js?v=fcfbe28f';
 import { boardStreets, projectEntry } from '../public/js/projects-tracker.js?v=9cf0e64b';
 import { jobRewardsText, normalizeStreetJobState, PHASE_WINNER_COUNTER } from '../public/js/street-jobs.js?v=a66399f8';
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=7ca25f6f';
-import { upkeepFeature } from '../public/js/features/upkeep-feature.js?v=83dda230';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=1b7a7577';
+import { upkeepFeature } from '../public/js/features/upkeep-feature.js?v=ef2af18c';
 import { createToolConditionState } from '../public/js/tools.js?v=4d3578e7';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

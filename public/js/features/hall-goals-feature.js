@@ -33,7 +33,7 @@ import { textureFromUrl } from '../textures.js?v=25650351';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { floorYAt } from '../group-hall-lot.js?v=69600f67';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { mountNoteView, closeNoteView } from '../note-view.js?v=8664c2e1';
+import { mountNoteView, closeNoteView } from '../note-view.js?v=309ed2ae';
 import { SNAP_TEXT, appendSnapRichText } from '../snap-links.js?v=413ce5e8';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { greyWaitingVerbs } from '../street-objects.js?v=6627d1fb';
@@ -89,7 +89,7 @@ import {
   setHallGoals,
   stageTended,
   tendsLeft,
-} from '../hall-goals.js?v=616362e3';
+} from '../hall-goals.js?v=f8d55f2f';
 
 export const HALL_GOALS_FEATURE_ID = 'hall-goals';
 const BOARD_CLASS = 'hall_request_board';
