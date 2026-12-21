@@ -49,6 +49,8 @@ export const NATIVE_SELECT_ALLOW = Object.freeze({
   'public/encyclopedia/recipes/planner/index.html': 'What do I need? (website, encyplan): its Make list is a native select styled by encyclopedia/planner.css .pl-form.',
   'public/encyclopedia/foods/index.html': 'Foods by energy (website, I607): its Tier, Kind and Tool filters are native selects styled by encyclopedia/foods.css.',
   'public/encyclopedia/how/tower-costs/index.html': 'Tower costs calculator (website, I559): its From and To floor pickers are native selects styled by encyclopedia/costs.css.',
+  'public/clothing-sandbox/index.html': 'The Clothing Sandbox (its own page): its pattern group list has the sandbox\'s look (.sb-input).',
+  'public/clothing-sandbox/reskin-panel.js': 'The Clothing Sandbox\'s Reskin panel: its lists have the sandbox\'s look (.sb-input).',
 });
 
 /** Where the game makes a select, by file (the count of places in each). */
@@ -70,6 +72,7 @@ const GAME_SELECTS = {
   'public/js/features/climb-lab-feature.js': 3, // the climb lab panel (?climblab=, solo): Tier, Look, and Go to
   'public/js/features/calendar-feature.js': 2, // the Ur calendar's reminder month and day pickers
   'public/js/features/hall-goals-feature.js': 1, // the Group Hall board motion's duration picker
+  'public/js/features/clothing-sets-feature.js': 1, // the clothing sets' Dress picker
   'public/js/note-view.js': 1, // the safety/report dialog's Reason category picker
 };
 /** The level builder's selects (its own page, /console/builder/, js/builder/editor.js). */
