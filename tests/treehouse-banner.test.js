@@ -57,7 +57,7 @@ after(() => {
 });
 
 const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=fefa7a50');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=09a55933');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=cf91d8ae');
 const { LISTING_DAY_MS, LISTING_EPOCH_MS } = await import('../public/js/treehouse-listing.js?v=e85e23e1');
 
 const BLOCK = TREEHOUSE_BLOCKS[0].tsid;

@@ -109,10 +109,10 @@ import { koulatoJarsFeature } from './koulato-jars-feature.js?v=8492d6ad'; FEATU
 // #927: a street script's trade with the player (Unnu Slight's dragon eats 80 Broccoli for a Ruby).
 import { streetRewardsFeature } from './street-rewards-feature.js?v=c03bcd44'; FEATURES.push(streetRewardsFeature);
 import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=677ac754'; FEATURES.push(rebuiltRoomsFeature);
-import { quarterFeature } from './quarter-feature.js?v=dad4e585'; FEATURES.push(quarterFeature);
+import { quarterFeature } from './quarter-feature.js?v=0e94b9d8'; FEATURES.push(quarterFeature);
 // #1536: Housing Style Showroom sandbox (inert outside ?showroom= practice copy; before treehouse-feature for treehouseHeld).
 import { housingShowroomFeature } from './housing-showroom-feature.js?v=872e4534'; FEATURES.push(housingShowroomFeature);
-import { treehouseFeature } from './treehouse-feature.js?v=09a55933'; FEATURES.push(treehouseFeature);
+import { treehouseFeature } from './treehouse-feature.js?v=cf91d8ae'; FEATURES.push(treehouseFeature);
 // Lane treehome1206: the Groddle Gazette, today's copy on one street, needed to buy a treehouse.
 import { gazetteFeature } from './gazette-feature.js?v=c8d8c40d'; FEATURES.push(gazetteFeature);
 import { deadEndsFeature } from './dead-ends-feature.js?v=af6e42b9'; FEATURES.push(deadEndsFeature);
@@ -188,7 +188,7 @@ import { boardsMpFeature } from './boards-mp-feature.js?v=880a721b'; FEATURES.pu
 import { bugReportFeature } from './bug-report-feature.js?v=5fc95483'; FEATURES.push(bugReportFeature);
 import { playerVerbsMpFeature } from './player-verbs-mp-feature.js?v=4c48a7a0'; FEATURES.push(playerVerbsMpFeature);
 import { snapsFeature } from './snaps-feature.js?v=67975e7c'; FEATURES.push(snapsFeature);
-import { homeStreetMpFeature } from './home-street-mp-feature.js?v=df61032a'; FEATURES.push(homeStreetMpFeature);
+import { homeStreetMpFeature } from './home-street-mp-feature.js?v=76865352'; FEATURES.push(homeStreetMpFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=eda3419c'; FEATURES.push(homePoolMpFeature);
 import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=5a0316bd'; FEATURES.push(yardVerbsMpFeature);
 import { homeMachinesFeature } from './home-machines-feature.js?v=808ad9ea'; FEATURES.push(homeMachinesFeature);

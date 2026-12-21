@@ -127,8 +127,9 @@ import {
   normalizeSlots,
 } from '../quarter.js?v=bf214ae2';
 import { ABODE_DEED_TIERS } from '../abode-deed-quests.js?v=413206fb';
-import { isTreehouseBlock } from '../treehouse.js?v=fefa7a50';
-import { homeSaleDialog } from '../home-sale.js?v=8bf363ee';
+import { TREEHOUSE_STYLES, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=fefa7a50';
+import { abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=eb37e67b';
+import { homeSaleDialog } from '../home-sale.js?v=cd69bdce';
 import { buybackLine } from '../home-buyback.js?v=2632476f';
 
 export const QUARTER_FEATURE_ID = 'quarter';
@@ -1053,7 +1054,12 @@ function askSell(engine, targetLot = 0) {
   // #1123: it names what goes with the home, and its Sell is red, apart from Keep it and slow to arm (js/home-sale.js).
   if (typeof engine.scriptedDialogue !== 'function') return release(engine, lot);
   const label = lotName(lot, engine.street?.tsid);
-  engine.scriptedDialogue(homeSaleDialog({ kind: kindHere(engine), label, back: sellBack(paid), title: `${paid > 0 ? T.sellVerb : T.giveUpVerb}?`, onYes: () => release(engine, lot) }));
+  // I502 (W13): one of several apartments: its room stays with the one you keep (release skips the give-back).
+  const kind = kindHere(engine);
+  const blockTsid = blockOf(engine.street?.tsid)?.tsid || engine.street?.tsid;
+  const other = kind === 'apartment' ? holdingsOfKind(engine, kind).find((h) => !(h.lot === lot && (blockOf(h.street)?.tsid || h.street) === blockTsid)) : null;
+  const keep = other ? lotName(other.lot, other.street) : '';
+  engine.scriptedDialogue(homeSaleDialog({ kind, label, back: sellBack(paid), title: `${paid > 0 ? T.sellVerb : T.giveUpVerb}?`, onYes: () => release(engine, lot), keep }));
   return true;
 }
 
@@ -1564,6 +1570,12 @@ function holdQaApartment(engine) {
   if (!multiplayer(engine) && engine?.param?.('homeapt') && !slice.apartment.lot) {
     slice = { ...slice, apartment: { street: bogDemo ? 'GQF0100000001' : 'GDOBRNDMU2V2Q34', lot: bogDemo ? 303 : 240, paid: Math.max(0, Math.floor(Number(engine.param('homeaptpaid')) || 0)) } };
   }
+  // QA (solo) W13 &abodedemo=1: with &homeapt=1, a second apartment (303 Froughtful Villa Apartments, 4,000 paid)
+  // on the first deed (+1 slot): the Home window's two apartment rows, their Sell, and the slot fold.
+  if (!multiplayer(engine) && engine?.param?.('abodedemo') && slice.apartment.lot && !soloExtra.length) {
+    soloExtra = [{ street: 'GQF0100000001', lot: 303, kind: 'apartment', paid: 4000, homeHouse: false, showName: true, name: '', treeStyle: '' }];
+    soloBonusUnlocked = Math.max(soloBonusUnlocked, 1);
+  }
 }
 
 /** The button, once you have a home street (as Teleport home) and hold an apartment: away or at home. */
@@ -1590,6 +1602,101 @@ function apartmentShortcutGo(engine) {
   }
   goToLot(engine, { street: apt.street, lot: apt.lot });
   return true;
+}
+
+/* ------------------------------------------------------------------ */
+/* I502 (W13): the Home window's extra abodes and slot cards           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Austin 2026-12-20 (I502, Neon's backend): with two or more abodes of a kind the Home window lists each one
+ * (js/ui/abode-slots.js abodeRows), with Teleport (Teleport home's rules, to its door) and Sell. Sell goes to the
+ * door first and asks the door's own sale question there, so the sale keeps every check it has at the door
+ * (which lot, what it paid, the room's census) and the player sees the one being sold.
+ */
+function abodeHoldingsLabelled(engine) {
+  return holdingsList(engine).map((h) => ({ ...h, label: h.kind === 'treehouse' ? treehouseLotName(h.lot, h.street) : lotName(h.lot, h.street) }));
+}
+
+function abodeHere(engine) {
+  const apt = engine.query?.('apartmentHere', engine);
+  if (apt?.street && apt.lot) return { kind: 'apartment', street: apt.street, lot: apt.lot };
+  const tree = engine.query?.('treehouseHere', engine);
+  if (tree?.street) return { kind: 'treehouse', street: tree.street, label: tree.label || '' };
+  return null;
+}
+
+function abodePlaces(engine) {
+  if (engine.homeContext?.()?.owned !== true) return [];
+  if (multiplayer(engine)) askHeld(engine);
+  return abodeRows(abodeHoldingsLabelled(engine), abodeHere(engine)).map((r) => ({
+    ...r,
+    // Its picture: an apartment's tower (js/tower-floors.js), a treehouse's own house (Tiny Speck's door_asset_treehouse_0N).
+    tower: r.kind === 'apartment' ? quarterOfStreet(blockOf(r.street)?.tsid || r.street)?.tower || '' : '',
+    sprite: r.kind === 'treehouse' ? treeSprite(holdingAt(engine, r.street, r.lot)?.treeStyle) : '',
+  }));
+}
+
+function treeSprite(style) {
+  return TREEHOUSE_STYLES[style]?.sprite || '';
+}
+
+function abodeRowById(engine, id) {
+  return abodePlaces(engine).find((r) => r.id === id) || null;
+}
+
+/** To an abode's door (Teleport home's checks first). Resolves true once there, false when refused. */
+async function abodeTrip(engine, row) {
+  const blocked = engine.homeTripBlock?.();
+  if (blocked) {
+    engine.toast?.(blocked.msg);
+    return false;
+  }
+  if (row.kind === 'treehouse') return (await engine.query?.('treehouseGoTo', { street: row.street, lot: row.lot }, engine)) === true;
+  return (await goToLot(engine, { street: row.street, lot: row.lot })) !== false;
+}
+
+async function abodePlaceGo(engine, id) {
+  const row = abodeRowById(engine, id);
+  if (!row) return null;
+  return abodeTrip(engine, row);
+}
+
+/** Sell: on its block already, the door's question at once; else to its door, then the question. */
+async function abodePlaceSell(engine, id) {
+  const row = abodeRowById(engine, id);
+  if (!row) return null;
+  const onIt = blockOf(engine.street?.tsid)?.tsid === (blockOf(row.street)?.tsid || row.street) || engine.street?.tsid === row.street;
+  if (!onIt && !(await abodeTrip(engine, row))) return false;
+  if (row.kind === 'treehouse') return engine.query?.('treehouseAskSell', row.lot, engine) ?? false;
+  return askSell(engine, row.lot);
+}
+
+/** The slot fold's model (js/ui/abode-slots.js abodeDeedModel). */
+function abodeSlotCards(engine) {
+  if (engine.homeContext?.()?.owned !== true) return null;
+  const completed = engine?.pc?.quests?.completed || engine?.query?.('completedQuests') || [];
+  return abodeDeedModel(getAbodeSlots(engine), ABODE_DEED_TIERS, { completed, level: engine?.pc?.level, currants: purse(engine) });
+}
+
+const ABODE_DEED_TEXT = Object.freeze({
+  ask: (title, slots, price) => `Buy the ${title} deed for ${price.toLocaleString('en-US')} currants? It adds ${slots === 1 ? 'one more abode' : `${slots} more abodes`} of any kind: a Quarter lot, an apartment or a treehouse.`,
+  yes: 'Buy deed',
+  no: 'Not now',
+  done: (slots) => `Deed bought: you can hold ${slots === 1 ? 'one more abode' : `${slots} more abodes`} now.`,
+});
+
+/** Buy a deed from the slot fold: asked first, then quarter-feature unlockAbodeSlot (the site's rules online). */
+function abodeDeedBuy(engine, tier) {
+  const def = ABODE_DEED_TIERS.find((d) => d.tier === Number(tier));
+  if (!def) return false;
+  const go = async () => {
+    const res = await unlockAbodeSlot(engine, def.tier);
+    tell(engine, res?.ok ? ABODE_DEED_TEXT.done(def.slots) : res?.text || QUARTER_TEXT.off);
+    engine.homeShortcutsChanged?.();
+    return res;
+  };
+  return ask(engine, { title: def.title, kicker: ABODE_DEED_TEXT.yes, text: ABODE_DEED_TEXT.ask(def.title, def.slots, def.price), yes: ABODE_DEED_TEXT.yes, no: ABODE_DEED_TEXT.no, onYes: go });
 }
 
 /** Tiny Speck's signpost arm (TSEngineAssets signpost_arm.png), as every home street arm. */
@@ -1760,6 +1867,31 @@ export const quarterFeature = {
   /** I502: purchase a hard-earned extra abode slot deed (tier 1 or 2). */
   unlockAbodeSlot(tier, engine) {
     return unlockAbodeSlot(engine, tier);
+  },
+
+  /** W13: the Home window's rows for kinds held twice or more (js/ui/abode-slots.js abodeRows). */
+  abodePlaces(engine) {
+    return abodePlaces(engine);
+  },
+
+  /** W13: a row's Teleport, to that abode's door. */
+  abodePlaceGo(id, engine) {
+    return abodePlaceGo(engine, id);
+  },
+
+  /** W13: a row's Sell, asked at that abode's door. */
+  abodePlaceSell(id, engine) {
+    return abodePlaceSell(engine, id);
+  },
+
+  /** W13: the Home window's slot fold (base 1+1+1 and the two deeds). */
+  abodeSlotCards(engine) {
+    return abodeSlotCards(engine);
+  },
+
+  /** W13: the fold's Buy deed, asked first. */
+  abodeDeedBuy(tier, engine) {
+    return abodeDeedBuy(engine, tier);
   },
 
   /** Solo only: online the lot is the site's (restore leaves the slice empty there). */

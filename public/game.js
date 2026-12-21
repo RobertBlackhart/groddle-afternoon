@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=a0b68f28';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=76538c9e';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=42b42875';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b1c3a3ba';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ff8c9fcf';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -23,7 +23,7 @@ import { createPromptStack } from './js/prompt-stack.js?v=d1b953d7';
 import { createWindowStack } from './js/window-stack.js?v=f9167166';
 import { installCanvasPointerGate } from './js/canvas-pointer-gate.js?v=77fe3b74';
 import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, enterCardSummary, installEnterPrimary, questCardEnter, resetEnterHighlight, setEnterCancel } from './js/ui/enter-primary.js?v=722c81f9';
-import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=8bf363ee';
+import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=cd69bdce';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
 import { installWhyOff, markOff } from './js/ui/why-off.js?v=98613a13';
 import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=c2ff1101';
@@ -647,6 +647,7 @@ import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ti
 import { houseLabel, shownHouse } from './js/home-house.js?v=62a06dcb';
 import { houseThumb } from './js/ui/house-picker.js?v=abdc7b26';
 import { towerThumb } from './js/apartment-tower-look.js?v=c322be53';
+import { ABODE_TEXT, abodeSlotsHtml, multiKinds } from './js/ui/abode-slots.js?v=eb37e67b';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
 import { placeDoorMarkup } from './js/neighbours-mp.js?v=00c1e31b';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
@@ -31236,7 +31237,11 @@ function homePlaceCount() {
   // Lane hallsocial1203: your groups' halls are places too (features/group-hall-social-feature.js hallPlaces).
   const halls = features.query('hallPlaces', engine);
   // Lane treehome1206: and your treehouse (features/treehouse-feature.js treehouseShortcut).
-  return 1 + (features.query('apartmentShortcut', engine) ? 1 : 0) + (features.query('treehouseShortcut', engine) ? 1 : 0) + (Array.isArray(halls) ? halls.length : 0);
+  // I502 (W13): with two or more of a kind, each abode of that kind is a place (abodePlaces) in place of its one row.
+  const abodes = features.query('abodePlaces', engine) || [];
+  const multi = multiKinds(abodes);
+  return 1 + (features.query('apartmentShortcut', engine) && !multi.has('apartment') ? 1 : 0) + (features.query('treehouseShortcut', engine) && !multi.has('treehouse') ? 1 : 0)
+    + abodes.length + (Array.isArray(halls) ? halls.length : 0);
 }
 
 /** #865: in your home proper (its street, the house, a Tower floor), not your apartment. */
@@ -31363,11 +31368,15 @@ function renderHomePanel() {
   // #865 (Austin 2026-12-01): your places in one list, each a picture of it (your house as it stands on
   // your home street, houseThumb; the tower your apartment is in, towerThumb) with a click to go there
   // (Teleport home; the apartment shortcut). The place you are in is marked, not a button.
+  // I502 (W13): two or more abodes of a kind are listed one row each (features/quarter-feature.js abodePlaces,
+  // js/ui/abode-slots.js), with Teleport and Sell; one of a kind keeps its own row as before.
+  const abodes = features.query('abodePlaces', engine) || [];
+  const multiAbodes = multiKinds(abodes);
   const places = [{
     id: 'home', pic: 'house', name: `Your ${style.label} home`, sub: houseLabel(shownHouse(homeState.house, homeState.lotHouse, homeState.style)),
     here: atHome, action: 'teleport', go: 'Teleport home', tip: 'Teleport to your home street',
   }];
-  if (apartment || inApartment) {
+  if ((apartment || inApartment) && !multiAbodes.has('apartment')) {
     places.push({
       id: 'apartment', pic: 'tower', name: (inApartment && hereApartment?.label) || apartment?.label || 'Your apartment', sub: apartment?.towerLabel || 'Your apartment',
       here: inApartment, action: 'apartment', go: 'Teleport', tip: apartment?.tip || '',
@@ -31375,12 +31384,23 @@ function renderHomePanel() {
   }
   // Lane treehome1206 (three homes): your treehouse, a picture of its house, its porch one click away.
   const treehouse = features.query('treehouseShortcut', engine);
-  if (treehouse || inTreehouse) {
+  if ((treehouse || inTreehouse) && !multiAbodes.has('treehouse')) {
     places.push({
       id: 'treehouse', pic: 'treehouse', name: treehouse?.label || HOME_PLACE_TEXT.yourTreehouse, sub: treehouse?.sub || '',
       here: inTreehouse, action: 'treehouse', go: 'Teleport', tip: treehouse?.tip || '',
     });
   }
+  const doorKinds = new Set();
+  abodes.forEach((r, i) => {
+    // A kind's door (Open, Knock, Locked) is one setting for all of that kind: on its first row only.
+    const door = r.kind !== 'lot' && !doorKinds.has(r.kind) ? r.kind : '';
+    if (door) doorKinds.add(door);
+    places.push({
+      id: `abode-${i}`, abode: r.id, kind: r.kind, door, tower: r.tower || '', sprite: r.sprite || '',
+      pic: r.kind === 'apartment' ? 'tower' : r.kind === 'treehouse' ? 'treehouse' : 'house',
+      name: r.label, sub: r.sub, here: r.here, action: 'abode', go: 'Teleport', tip: ABODE_TEXT.goTip(r.label), sell: ABODE_TEXT.sellTip(r.label),
+    });
+  });
   // Lane hallsocial1203 (inventions group-hall-social): Go to my hall, your groups' halls online (Teleport home's rules).
   const halls = features.query('hallPlaces', engine);
   for (const h of Array.isArray(halls) ? halls : []) {
@@ -31432,17 +31452,36 @@ function renderHomePanel() {
   // The row you are in says where you are and holds that place's actions.
   const placeRow = (p, i) => {
     const sub = !p.here ? p.sub : HOME_PLACE_TEXT[place] || [p.sub, HOME_PLACE_TEXT.here].filter(Boolean).join(' · ');
-    const inner = `<span class="home-place-pic" data-home-place-pic="${p.pic}"></span>
+    const inner = `<span class="home-place-pic" data-home-place-pic="${p.pic}"${p.tower ? ` data-pic-tower="${escapeHtml(p.tower)}"` : ''}${p.sprite ? ` data-pic-sprite="${escapeHtml(p.sprite)}"` : ''}></span>
         <span class="home-place-words"><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(sub)}</small></span>
         ${p.here ? '' : `<span class="home-place-go">${escapeHtml(p.go)}</span>`}${picker && !p.here ? `<span class="kcap home-place-key" aria-hidden="true">${i + 1}</span>` : ''}`;
     const card = p.here
       ? `<div class="home-place is-here" aria-current="location" data-home-place="${p.id}">${inner}</div>`
-      : `<button type="button" class="home-place" data-home-place="${p.id}" data-home-action="${p.action}"${p.job ? ` data-home-hall="${escapeHtml(p.job)}"` : ''} title="${escapeHtml(p.tip)}"${picker ? ` aria-keyshortcuts="${i + 1}"` : ''}>${inner}</button>`;
-    return `<div class="home-place-row${p.here ? ' is-here' : ''}" role="listitem">${card}${placeDoorMarkup(p.id === 'home' ? 'house' : p.id, doors)}${p.here ? actionsBox : ''}</div>`;
+      : `<button type="button" class="home-place" data-home-place="${p.id}" data-home-action="${p.action}"${p.job ? ` data-home-hall="${escapeHtml(p.job)}"` : ''}${p.abode ? ` data-home-abode="${escapeHtml(p.abode)}"` : ''} title="${escapeHtml(p.tip)}"${picker ? ` aria-keyshortcuts="${i + 1}"` : ''}>${inner}</button>`;
+    const door = p.abode ? (p.door ? placeDoorMarkup(p.door, doors) : '') : placeDoorMarkup(p.id === 'home' ? 'house' : p.id, doors);
+    const sell = p.abode ? `<button type="button" class="home-place-sell" data-abode-sell="${escapeHtml(p.abode)}" title="${escapeHtml(p.sell)}">${escapeHtml(ABODE_TEXT.sell)}</button>` : '';
+    return `<div class="home-place-row${p.here ? ' is-here' : ''}${p.abode ? ' is-abode' : ''}" role="listitem">${card}${door}${sell}${p.here ? actionsBox : ''}</div>`;
   };
+  // I502 (W13): the slot fold (base 1+1+1, the +1 and +2 deeds), once you hold an abode or a deed.
+  const slotCards = features.query('abodeSlotCards', engine);
+  const slotFold = slotCards && (slotCards.totalHeld > 0 || slotCards.bonusUnlocked > 0) ? abodeSlotsHtml(slotCards) : '';
   body.innerHTML = `
     <div class="home-places" role="list" aria-label="Your places" data-places="${places.length}" style="--home-accent:${style.accent}">${places.map(placeRow).join('')}</div>
+    ${slotFold}
   `;
+  body.querySelectorAll('[data-abode-sell]').forEach((button) => {
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeHomePanel();
+      features.query('abodePlaceSell', button.dataset.abodeSell, engine);
+    });
+  });
+  body.querySelectorAll('[data-abode-deed]').forEach((button) => {
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();
+      features.query('abodeDeedBuy', Number(button.dataset.abodeDeed), engine);
+    });
+  });
   body.querySelectorAll('[data-home-place-pic]').forEach((slot) => {
     // Lane hallsocial1203: a hall's card shows its hut (Tiny Speck's community_machine_room_ext); lane halldoorsign:
     // as the hall street draws it, its board reading GROUP HALL (group-hall-upgrades.js HALL_HUT_ART.card).
@@ -31459,7 +31498,7 @@ function renderHomePanel() {
     // Lane treehome1206: the treehouse's card shows its house as it hangs on the block (Tiny Speck's door_asset_treehouse_0N).
     if (slot.dataset.homePlacePic === 'treehouse') {
       const img = document.createElement('img');
-      img.src = `assets/decos/groddle/${treehouse?.sprite || 'door_asset_treehouse_02'}.webp`;
+      img.src = `assets/decos/groddle/${slot.dataset.picSprite || treehouse?.sprite || 'door_asset_treehouse_02'}.webp`;
       img.alt = '';
       img.width = 72;
       img.height = 52;
@@ -31478,7 +31517,7 @@ function renderHomePanel() {
       slot.append(img);
       return;
     }
-    slot.append(slot.dataset.homePlacePic === 'tower' ? towerThumb(apartment?.tower, { w: 72, h: 52, restored: features.query('apartmentTowerRestored', apartment?.tower) === true }) : houseThumb(shownHouse(homeState.house, homeState.lotHouse, homeState.style), { w: 72, h: 52 }));
+    slot.append(slot.dataset.homePlacePic === 'tower' ? towerThumb(slot.dataset.picTower || apartment?.tower, { w: 72, h: 52, restored: features.query('apartmentTowerRestored', slot.dataset.picTower || apartment?.tower) === true }) : houseThumb(shownHouse(homeState.house, homeState.lotHouse, homeState.style), { w: 72, h: 52 }));
   });
   // Place doors: a pick saves at once; the window shows the site's answer.
   body.querySelectorAll('[data-place-door]').forEach((group) => {
@@ -31505,6 +31544,7 @@ function renderHomePanel() {
       else if (action === 'mail') openMailboxPanel();
       else if (action === 'apartment') features.query('apartmentShortcutGo', engine);
       else if (action === 'treehouse') features.query('treehouseShortcutGo', engine);
+      else if (action === 'abode') features.query('abodePlaceGo', button.dataset.homeAbode, engine);
       else if (action === 'hall') features.query('hallPlaceGo', button.dataset.homeHall, engine);
       else if (action === 'testerlab') features.query('enterTesterLab', engine);
     });

@@ -26,7 +26,7 @@ function sixPlaces() {
     src = src.replace(from, () => to);
   };
   swap("const apartment = features.query('apartmentShortcut', engine);\n  const hereApartment", "const apartment = { label: '360 Gregarious Towers', towerLabel: 'Gregarious Towers', tower: 'gregarious', tip: '' };\n  const hereApartment");
-  swap("const treehouse = features.query('treehouseShortcut', engine);\n  if (treehouse", "const treehouse = { label: '1215 Doon Way Treehouses', sub: 'Your treehouse', tip: '' };\n  if (treehouse");
+  swap("const treehouse = features.query('treehouseShortcut', engine);\n  if ((treehouse", "const treehouse = { label: '1215 Doon Way Treehouses', sub: 'Your treehouse', tip: '' };\n  if ((treehouse");
   swap("const halls = features.query('hallPlaces', engine);\n  for (const h", "const halls = [{ id: 'h1', name: \"Bureau of Imagination's Group Hall\", sub: 'Estevan Hummock', tip: '', job: 'a' }, { id: 'h2', name: \"Doon-Doon-Doon's Group Hall\", sub: 'Doon Way', tip: '', job: 'b' }];\n  for (const h");
   swap('if (testerLabAllowed(engine)) {\n    places', 'if (true) {\n    places');
   swap("engine.mode === 'multiplayer' ? features.query('placeAccess', engine) : null", "{ access: { house: 'knock', apartment: 'knock', treehouse: 'open' }, places: { house: true, apartment: true, treehouse: true } }");
@@ -35,8 +35,9 @@ function sixPlaces() {
 
 it('renderHomePanel draws one row a place, the actions in the row you are in, and no second heading', () => {
   const panel = game.slice(game.indexOf('function renderHomePanel() {'), game.indexOf('\n}\n', game.indexOf('function renderHomePanel() {')));
-  assert.match(panel, /<div class="home-place-row\$\{p\.here \? ' is-here' : ''\}" role="listitem">/);
-  assert.match(panel, /\$\{p\.here \? actionsBox : ''\}<\/div>/);
+  assert.match(panel, /<div class="home-place-row\$\{p\.here \? ' is-here' : ''\}\$\{p\.abode \? ' is-abode' : ''\}" role="listitem">/);
+  // I502 (W13): an abode row's door (its kind's, on the first row only) and Sell, after the card.
+  assert.match(panel, /\$\{card\}\$\{door\}\$\{sell\}\$\{p\.here \? actionsBox : ''\}<\/div>/);
   assert.doesNotMatch(panel, /home-owned-hero/);
 });
 

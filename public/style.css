@@ -10291,6 +10291,163 @@ header.top-bar + .sub { display: none; }
   background: none;
 }
 
+/* I502 (W13): with two or more abodes of a kind, each one's row has Sell under its name (asked at its door). */
+.home-place-row > .home-place-sell {
+  grid-row: 2;
+  justify-self: start;
+  margin: calc(-1 * var(--sp-3)) 0 var(--sp-4) calc(var(--home-place-pic) + var(--home-place-gap) + var(--sp-6));
+  padding: var(--sp-1) var(--sp-4);
+  border: 2px solid var(--c-gold-83);
+  border-radius: var(--radius-pill);
+  background: var(--surface-bright);
+  color: var(--text-danger);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.home-place-row > .home-place-sell:hover,
+.home-place-row > .home-place-sell:focus-visible {
+  border-color: var(--text-danger);
+  outline: none;
+}
+
+/* The slot fold under the places: everyone's 1 + 1 + 1, the two deeds, what is used. */
+.abode-slots {
+  margin-top: var(--sp-5);
+  border: 2px solid var(--c-gold-83);
+  border-radius: var(--radius-2xl);
+  background: var(--surface-bright);
+  color: var(--c-mauve-39);
+}
+
+.abode-slots > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-6);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.abode-slots-count {
+  color: var(--c-mauve-53);
+  font-size: var(--fs-sm);
+}
+
+.abode-base {
+  display: grid;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-6) var(--sp-4);
+}
+
+.abode-base-head small {
+  color: var(--c-mauve-53);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+.abode-kinds,
+.abode-deeds {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.abode-kinds {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.abode-kind {
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-4);
+  border: 2px dashed var(--c-gold-83);
+  border-radius: var(--radius-lg);
+  font-size: var(--fs-sm);
+}
+
+.abode-kind.is-held {
+  border-style: solid;
+  border-color: var(--home-accent, var(--c-lime-68b));
+}
+
+.abode-kind b small {
+  color: var(--home-accent, var(--c-lime-68b));
+}
+
+.abode-deeds {
+  padding: 0 var(--sp-6) var(--sp-5);
+}
+
+.abode-deed {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-5);
+  padding: var(--sp-4) var(--sp-5);
+  border: 2px solid var(--c-gold-83);
+  border-radius: var(--radius-xl);
+}
+
+.abode-deed.is-locked,
+.abode-deed.is-short {
+  border-style: dashed;
+}
+
+.abode-deed.is-locked .abode-deed-plus {
+  opacity: 0.55;
+}
+
+.abode-deed-plus {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-pill);
+  background: var(--home-accent, var(--c-lime-68b));
+  color: var(--c-white);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+
+.abode-deed-words {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.abode-deed-words small {
+  color: var(--c-mauve-53);
+  font-size: var(--fs-sm);
+}
+
+.abode-deed-needs {
+  margin: var(--sp-1) 0 0;
+  padding-left: var(--sp-6);
+  font-size: var(--fs-sm);
+}
+
+.abode-deed-badge {
+  padding: var(--sp-1) var(--sp-4);
+  border-radius: var(--radius-pill);
+  background: var(--home-accent, var(--c-lime-68b));
+  color: var(--c-white);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.abode-bonus {
+  margin: 0;
+  padding: 0 var(--sp-6) var(--sp-5);
+  color: var(--c-mauve-53);
+  font-size: var(--fs-sm);
+}
+
 /* Narrow: the door goes under the name, the width of the row. */
 @media (max-width: 680px) {
   .home-places {
@@ -10310,7 +10467,28 @@ header.top-bar + .sub { display: none; }
   }
 
   .home-place-row > .home-owned-actions {
+    grid-row: 4;
     padding-left: var(--sp-6);
+  }
+
+  .home-place-row > .home-place-sell {
+    grid-row: 3;
+    margin-top: 0;
+  }
+
+  .abode-deed {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .abode-deed-plus {
+    width: 40px;
+    height: 40px;
+  }
+
+  .abode-deed > .abode-deed-buy,
+  .abode-deed > .abode-deed-badge {
+    grid-column: 2;
+    justify-self: start;
   }
 }
 
@@ -15496,7 +15674,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   border-radius: var(--radius-xs);
 }
 /* The buttons inside: the shell's pills (primary in the accent, the rest raised). */
-[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):not(.home-door-opt) {
+[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):not(.home-door-opt):not(.home-place-sell) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -15514,7 +15692,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   cursor: pointer;
 }
 [data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button.btn-glitch-primary:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):not(.home-door-opt) { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
-[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):not(.home-door-opt):hover:not(:disabled, [aria-disabled="true"]) { background: var(--surface-hover); }
+[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):not(.home-door-opt):not(.home-place-sell):hover:not(:disabled, [aria-disabled="true"]) { background: var(--surface-hover); }
 [data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button.btn-glitch-primary:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):not(.home-door-opt):hover:not(:disabled, [aria-disabled="true"]) { background: var(--accent-hover); }
 [data-ui="modern"] :is(#home-panel, #mail-panel) button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 [data-ui="modern"] :is(#home-panel, #mail-panel) button:is(:disabled, [aria-disabled="true"]) { border-color: var(--border); background: var(--surface-sunken); color: var(--text-muted); cursor: not-allowed; }

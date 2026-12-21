@@ -131,7 +131,7 @@ describe('#873: selling an apartment keeps each bag whole (contents and name)', 
 
 describe('#1123: what the sale question says of the walls is what the sale does', () => {
   it('an apartment sold keeps its walls, floor and ceiling for the next one (js/home-sale.js homeSaleLines)', async () => {
-    const { homeSaleLines } = await import('../public/js/home-sale.js?v=8bf363ee');
+    const { homeSaleLines } = await import('../public/js/home-sale.js?v=cd69bdce');
     assert.ok(homeSaleLines('apartment').includes('Your walls, floor and ceiling stay as you chose them, for your next apartment.'));
     const eng = homeEngine();
     eng.droppedItems = createDroppedItemState();

@@ -65,7 +65,7 @@ import {
   treehouseSliceSave,
 } from '../treehouse.js?v=fefa7a50';
 import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=abe710e6';
-import { homeSaleDialog } from '../home-sale.js?v=8bf363ee';
+import { homeSaleDialog } from '../home-sale.js?v=cd69bdce';
 import { buybackLine } from '../home-buyback.js?v=2632476f';
 import { GAZETTE_TEXT } from '../gazette.js?v=89261f5c';
 import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=e85e23e1';
@@ -617,7 +617,10 @@ function askSell(engine, targetLot = 0) {
   const label = treehouseLotName(h.lot, h.street);
   // #1123: the question names what goes with it; its Sell is red, apart from Keep it and slow to arm (js/home-sale.js).
   if (typeof engine.scriptedDialogue !== 'function') return sell(engine, targetLot);
-  engine.scriptedDialogue(homeSaleDialog({ kind: 'treehouse', label, back: Math.floor((paid * 4) / 5), title: `${TREEHOUSE_TEXT.sellVerb}?`, onYes: () => sell(engine, targetLot) }));
+  // I502 (W13): one of several treehouses: its room stays with the one you keep (sell skips the give-back).
+  const other = treeHoldings.length > 1 ? treeHoldings.find((x) => !(x.lot === h.lot && sameStreet(x.street, h.street))) : null;
+  const keep = other ? treehouseLotName(other.lot, other.street) : '';
+  engine.scriptedDialogue(homeSaleDialog({ kind: 'treehouse', label, back: Math.floor((paid * 4) / 5), title: `${TREEHOUSE_TEXT.sellVerb}?`, onYes: () => sell(engine, targetLot), keep }));
   return true;
 }
 
@@ -1058,6 +1061,25 @@ export const treehouseFeature = {
     if (street) go(street);
     else loadStreetData(h.street).then(go, () => {});
     return true;
+  },
+
+  /** I502 (W13): the Home window's Teleport for one of several treehouses ({ street, lot }), to its porch. */
+  async treehouseGoTo(h, engine) {
+    if (!h?.street || !(Number(h.lot) > 0)) return false;
+    let street = streets.get(h.street) || blockStreet(h.street);
+    if (!street) street = await loadStreetData(h.street).catch(() => null);
+    const spot = street && lotDoorSpot(street, Number(h.lot));
+    if (!spot) return false;
+    return (await tripTo(engine, h.street, spot)) !== false;
+  },
+
+  /** I502 (W13): the Home window's Sell for one of several treehouses, the porch's own question (you are on its block). */
+  treehouseAskSell(lot, engine) {
+    const n = Number(lot) || 0;
+    const here = (h) => h && h.lot === n && sameStreet(h.street, engine.street?.tsid);
+    // Only the treehouse named: askSell falls back to the one you hold, never a different one here.
+    if (!treeHoldings.some(here) && !here(slice.held)) return tell(engine, TREEHOUSE_TEXT.none);
+    return askSell(engine, n);
   },
 
   /** homes-feature, game.js and the Home window: the treehouse you hold ({ street, lot, style, ... }), or null. */

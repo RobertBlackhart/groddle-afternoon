@@ -9,7 +9,7 @@
  *
  * Run: node --test tests/treehouse.test.js
  */
-import { homeSaleText } from '../public/js/home-sale.js?v=8bf363ee';
+import { homeSaleText } from '../public/js/home-sale.js?v=cd69bdce';
 import assert from 'node:assert/strict';
 import { after, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -76,7 +76,7 @@ const {
   setTreehouseGround,
 } = await import('../public/js/treehouse.js?v=fefa7a50');
 const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=dbc3d0d1');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=09a55933');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=cf91d8ae');
 const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=cd8c3d08');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=bb256f6a');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=11747086');
@@ -1030,7 +1030,7 @@ describe('Three homes (lane treehome1206): the Home window and the Map list your
   it('game.js: a treehouse place card, its picture and trip, counted; the Map card button', () => {
     const read = (rel) => readFileSync(join(root, rel), 'utf8');
     const game = read('public/game.js');
-    assert.match(game, /features\.query\('treehouseShortcut', engine\) \? 1 : 0/);
+    assert.match(game, /features\.query\('treehouseShortcut', engine\) && !multi\.has\('treehouse'\) \? 1 : 0/);
     assert.match(game, /id: 'treehouse', pic: 'treehouse'/);
     assert.match(game, /else if \(action === 'treehouse'\) features\.query\('treehouseShortcutGo', engine\);/);
     assert.match(game, /if \(treehouse && !inTreehouse\) actions\.append\(mapTreehouseButton\(treehouse\)\);/);
