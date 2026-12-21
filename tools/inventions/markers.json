@@ -2618,6 +2618,9 @@
   "public/js/screen-queue.js": {
     "remake-own: * The remake's own gates, after the client's (UI audit 2026-10-29,": "ours-screen-queue"
   },
+  "public/js/screen-wake.js": {
+    "ours: hid the page and stopped the session's ticks. Ours: Glitch": "screen-wake-lock"
+  },
   "public/js/seam-teleporters.js": {
     "ours: their mirror images. Where exactly you land is OUR OWN reading of the footage (a": "ours-seam-teleporters"
   },

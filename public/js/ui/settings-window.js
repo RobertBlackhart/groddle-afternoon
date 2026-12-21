@@ -18,6 +18,7 @@ import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=a19c3e32';
 import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=e593a487';
 import { NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
+import { KEEP_AWAKE_LABEL, KEEP_AWAKE_UNSUPPORTED, screenWake } from '../screen-wake.js?v=3fc6397e';
 import { SKY_ORB_LABEL, skyOrbSetting } from '../sky-orb-setting.js?v=85bf37d6';
 import { STREET_MAP_LABEL } from './street-minimap.js?v=ae466eee';
 import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_LABEL, LITE_GRAPHICS_SHORT_HINT, liteGraphics } from '../lite-memory.js?v=6519a96d';
@@ -59,6 +60,7 @@ export const SETTINGS_HINTS = Object.freeze({
   interface: 'Classic is the 2012 look.',
   nightTint: 'Darker at dusk and night.',
   skyOrb: 'They cross the sky with the game clock.',
+  keepAwake: 'The screen stays on. It always does while meditating.',
   needBubbles: 'What the nearest animals and trees need, without pointing.',
   streetMap: 'A small map in the corner. Shift+M.',
   zoomKeys: 'The - = and 0 keys zoom the world.',
@@ -258,6 +260,20 @@ export function createSettingsWindow(doc, opts = {}) {
       const s = switchInput(doc, 'settings-sky-orb', SKY_ORB_LABEL, opts.skyOrb || skyOrbSetting);
       draws.push(s.draw);
       box.append(settingRow(doc, { title: SKY_ORB_LABEL, hint: SETTINGS_HINTS.skyOrb, control: s.input, data: { skyOrbControl: 'settings' } }));
+    }
+    // #1684 KEEP SCREEN AWAKE (Austin 2026-12-21): the screen wake lock for any play (js/screen-wake.js); a
+    // meditation holds it anyway. A browser without the lock shows the row switched off with a note.
+    {
+      const setting = opts.keepAwake || screenWake;
+      const s = switchInput(doc, 'settings-keep-awake', KEEP_AWAKE_LABEL, setting);
+      const row = settingRow(doc, { title: KEEP_AWAKE_LABEL, hint: SETTINGS_HINTS.keepAwake, control: s.input, data: { keepAwakeControl: 'settings' } });
+      const supported = typeof setting.supported === 'function' ? setting.supported() : true;
+      if (!supported) {
+        s.input.disabled = true;
+        row.append(el(doc, 'small', { class: 'set-note' }, KEEP_AWAKE_UNSUPPORTED));
+      }
+      draws.push(s.draw);
+      box.append(row);
     }
     // #963: the 2011 rule on a computer (a phone already shows them nearby): js/need-bubbles.js.
     if (!phone) {

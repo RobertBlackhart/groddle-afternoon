@@ -9083,6 +9083,29 @@
    "rows": []
   },
   {
+   "id": "screen-wake-lock",
+   "title": "The screen stays awake while you meditate, and a Keep screen awake setting holds it for any play",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/screen-wake.js",
+     "symbol": "createScreenWake"
+    },
+    {
+     "file": "public/js/features/meditation-feature.js",
+     "symbol": "screenWake.hold"
+    },
+    {
+     "file": "public/js/ui/settings-window.js",
+     "symbol": "settings-keep-awake"
+    }
+   ],
+   "why": "Glitch ran in Flash on computers and never kept a screen awake. On a phone the screen dimmed and locked during a meditation, which hid the page and stopped the session (#1684). The browser's Screen Wake Lock keeps it on while the page shows.",
+   "ruling": "Austin 2026-12-21 (#1684, Explainer dec-21-morning-calls call 5): automatic while meditating, plus an opt-in Display setting",
+   "rows": []
+  },
+  {
    "id": "bean-regions-card",
    "title": "The Unbearable Lightness of Bean's quest card names the regions already planted (\"Done: Groddle Meadow · Bortola\") and where each Seasoned Bean grows",
    "kind": "UI",

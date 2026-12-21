@@ -41,6 +41,7 @@
  * radianceStatus, meditationTogether, meditatorsHere.
  */
 
+import { screenWake } from '../screen-wake.js?v=3fc6397e';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { getGameDayKey } from '../game-day.js?v=dde59fc6';
 import { legacyStationPending } from '../meditation-station.js?v=0fa61e10';
@@ -118,6 +119,7 @@ let state = normalizeMeditationState();
 let legacyStation = null;
 let session = null; // transient: { kind, focus, startedAt, durationMs, x, ticks, stopMusic, streetTsid, streetLabel }
 let fx = null; // Pixi container + parts while meditating
+let wakeHeld = false; // #1684: the screen wake lock is held for this session
 let levFx = null;
 let orbFrames = null;
 let engineRef = null;
@@ -1042,6 +1044,13 @@ export const meditationFeature = {
 
   onTick(dtMs, now, engine) {
     if (!engine.started || !engine.player) return;
+    // #1684 (Austin 2026-12-21): a phone's screen stays on while a meditation runs (js/screen-wake.js); every way a
+    // session ends clears `session`, so this one check lets go of it too.
+    if (Boolean(session) !== wakeHeld) {
+      wakeHeld = Boolean(session);
+      if (wakeHeld) screenWake.hold('meditation');
+      else screenWake.release('meditation');
+    }
     if (autoplayAt && now >= autoplayAt && !engine.busy()) {
       autoplayAt = 0;
       const verb = engine.param('meditateautoplay');
