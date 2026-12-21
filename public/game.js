@@ -34502,7 +34502,7 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
     // Themed type-to-search picker in front of the (hidden) select.
     // Ticket 21: the box shows the region on show, with a magnifier; a click empties it for a search
     // (the client's LocationSearchMap: its magnifier and "Search" text, HubMapDialog.as 197-202).
-    hubCombobox ||= createCombobox(hubSelect, { placeholder: 'Search a region or street', label: 'Regions and streets', search: true });
+    hubCombobox ||= createCombobox(hubSelect, { placeholder: 'Search a region or street', label: 'Regions and streets', search: true, hint: 'Search a region or street' });
     hubCombobox.refresh();
   }
 

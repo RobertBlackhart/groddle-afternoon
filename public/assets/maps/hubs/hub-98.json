@@ -16,7 +16,8 @@
       "x1": 501,
       "y1": 31,
       "x2": 621,
-      "y2": 34
+      "y2": 34,
+      "store": "Fox Ranger"
     },
     {
       "tsid": "LA9NRNJSB792OG4",
@@ -93,7 +94,8 @@
       "x1": 179,
       "y1": 139,
       "x2": 282,
-      "y2": 178
+      "y2": 178,
+      "store": "Fox Ranger"
     },
     {
       "tsid": "LA9I4JIPBE92B8M",
@@ -149,7 +151,8 @@
       "x1": 572,
       "y1": 373,
       "x2": 647,
-      "y2": 308
+      "y2": 308,
+      "store": "Fox Ranger"
     },
     {
       "tsid": "LHVBSCOFMDT2VE0",
@@ -157,7 +160,8 @@
       "x1": 635,
       "y1": 104,
       "x2": 730,
-      "y2": 160
+      "y2": 160,
+      "store": "Fox Ranger"
     },
     {
       "tsid": "LA9FDN44SG92SDQ",

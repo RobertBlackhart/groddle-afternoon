@@ -538,6 +538,15 @@ export function createCombobox(select, opts = {}) {
       mag.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14"><circle cx="6.8" cy="6.8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M10.3 10.3l3.9 3.9" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
       wrap.prepend(mag);
     }
+    // I562: a search box shows its value, not its placeholder, until it is clicked, so players took the
+    // Map's for a plain list. `hint` stays on its top edge, always in sight.
+    if (opts.hint && !wrap.querySelector('.combo-hint')) {
+      const hint = document.createElement('span');
+      hint.className = 'combo-hint';
+      hint.setAttribute('aria-hidden', 'true');
+      hint.textContent = opts.hint;
+      wrap.append(hint);
+    }
     input.placeholder = opts.placeholder || select.dataset.comboPlaceholder || (select.options.length > 12 ? 'Search…' : '');
     if (!opts.minListWidth && select.dataset.comboWidth) opts.minListWidth = Number(select.dataset.comboWidth) || 0;
     combo.setLabel(opts.label || select.getAttribute('aria-label') || select.title || labelWords(select));

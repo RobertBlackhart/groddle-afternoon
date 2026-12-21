@@ -576,6 +576,8 @@ const capitalizeFirst = (s) => {
  * @param {string} [value] the store name or the Giant's id
  */
 export function mapIconTip(kind, value = '') {
+  // I655: a fox preserve's Ranger goes by its own name, not "Fox Ranger Vendor" (tools/build-map-icons.mjs).
+  if (kind === 'store' && value === 'Fox Ranger') return value;
   if (kind === 'store') return `${capitalizeFirst(value)} Vendor`;
   if (kind === 'shrine') return `Shrine to ${capitalizeFirst(value === 'ti' ? 'tii' : value)}`;
   return 'Subway Station';

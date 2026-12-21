@@ -51,11 +51,12 @@ describe('map icon data (tools/build-map-icons.mjs)', () => {
     execFileSync(process.execPath, [join(root, 'tools/build-map-icons.mjs'), '--check'], { stdio: 'pipe' });
   });
 
-  it('every hub with the data has its icons: 891 vendors, 861 shrines, 12 subway stations', () => {
+  it('every hub with the data has its icons: 942 vendors, 861 shrines, 12 subway stations', () => {
     const n = { store: 0, shrine: 0, has_subway: 0 };
     for (const h of HUBS) for (const s of h.streets || []) for (const k of Object.keys(n)) if (s[k]) n[k] += 1;
     // #784: 891 since the vendor NPCs' streets count (the Tool Vendor, Meal Vendor, Helga, scarecrows).
-    assert.deepEqual(n, { store: 891, shrine: 861, has_subway: 12 });
+    // I655: and 51 fox preserves, for their Rangers.
+    assert.deepEqual(n, { store: 942, shrine: 861, has_subway: 12 });
     const withIcons = HUBS.filter((h) => (h.streets || []).some((s) => s.store || s.shrine || s.has_subway));
     assert.ok(withIcons.length >= 39, `${withIcons.length} hubs`);
     // The legacy Groddle Forest copy matches its hub file.
@@ -89,6 +90,18 @@ describe('map icon data (tools/build-map-icons.mjs)', () => {
     assert.deepEqual(iconFields('LSUB', { stores, ecology, subway }), { has_subway: true });
   });
 
+  it('I655: a fox preserve shows its Ranger, unless a named vendor stands there', () => {
+    const wildlife = { GFOX: { npc_fox_ranger: 1 }, GNONE: { npc_fox_ranger: 0 } };
+    const src = { stores: {}, ecology: {}, subway: new Set(), wildlife };
+    assert.deepEqual(iconFields('LFOX', src), { store: 'Fox Ranger' });
+    assert.deepEqual(iconFields('LNONE', src), {});
+    assert.deepEqual(iconFields('LFOX', { ...src, stores: { LFOX: 'Toys' }, vendors: new Map([['GFOX', []]]) }), { store: 'Toys' });
+    const { wildlife: real } = JSON.parse(read('public/assets/content/street-ecology.json'));
+    const rangers = Object.keys(real).filter((t) => real[t].npc_fox_ranger > 0).map((t) => `L${t.slice(1)}`).sort();
+    const shown = HUBS.flatMap((h) => h.streets || []).filter((s) => s.store === 'Fox Ranger').map((s) => s.tsid).sort();
+    assert.deepEqual(shown, rangers, 'every Ranger, and only them');
+  });
+
   it('the vendor overrides agree with js/vendor.js', () => {
     for (const [tsid, store] of Object.entries(VENDOR_OVERRIDES)) {
       assert.equal(selectVendorProfile(`G${tsid.slice(1)}`).label, `${store} Vendor`);
@@ -115,6 +128,7 @@ describe('map icon placement and render (js/map-graph.js)', () => {
   it('tips read as the client\'s', () => {
     assert.equal(mapIconTip('store', 'Hardware'), 'Hardware Vendor');
     assert.equal(mapIconTip('store', 'animal Goods'), 'Animal Goods Vendor');
+    assert.equal(mapIconTip('store', 'Fox Ranger'), 'Fox Ranger', 'I655: its own name');
     assert.equal(mapIconTip('shrine', 'cosma'), 'Shrine to Cosma');
     assert.equal(mapIconTip('shrine', 'ti'), 'Shrine to Tii', 'Street.as: ti -> tii');
     assert.equal(mapIconTip('subway'), 'Subway Station');

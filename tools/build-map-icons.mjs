@@ -26,6 +26,9 @@
  *               a street map_stores doesn't name (Community Gardens' scarecrow, Wintry Place's
  *               Sno Cone machine) gets none either, as on Glitch's map. Hechey Track's vendor
  *               sells Groceries in the remake (js/vendor.js selectVendorProfile), so its icon says so.
+ *               A fox preserve's Fox Ranger runs a shop too (npc_fox_ranger.js, store 22) and stands at
+ *               its entrance (street-ecology.json `wildlife`), so a preserve shows the vendor icon with
+ *               the tip "Fox Ranger" (I655, the remake's own: Glitch's map left its Rangers off).
  *   has_subway  public/js/subway-line.js (tools/build-subway.mjs): the 12 stations' connects_to.
  * Published zones' own hubs (tools/builder/build-zone-maps.mjs) are left alone.
  *
@@ -59,6 +62,10 @@ export function readMapExtras(gsjs = GSJS) {
 /** Streets whose remake vendor is not their map_stores one (js/vendor.js selectVendorProfile). */
 export const VENDOR_OVERRIDES = Object.freeze({ LLI2V0UN7RD1T2J: 'Groceries' });
 
+/** A preserve's `store` on the map: the Ranger's own name, which its tip reads as it is (map-graph.js mapIconTip). */
+export const FOX_RANGER_STORE = 'Fox Ranger';
+const FOX_RANGER_ID = 'npc_fox_ranger';
+
 /** The remake's tsid for a map street (L -> G). */
 const g = (tsid) => `G${String(tsid).slice(1)}`;
 
@@ -67,13 +74,14 @@ const g = (tsid) => `G${String(tsid).slice(1)}`;
  * @param {string} tsid  the map's L-tsid
  * @param {{ stores: object, ecology: object, subway: Set<string>, vendors?: Map<string, object[]> }} src
  *   `ecology` is street-ecology.json's `streets`; `vendors` is js/street-vendors.js streetVendors
- *   (by default the street spirits of `ecology` alone).
+ *   (by default the street spirits of `ecology` alone); `wildlife` is street-ecology.json's, for the Fox Rangers.
  */
-export function iconFields(tsid, { stores, ecology, subway, vendors = streetVendors({ streets: ecology }) }) {
+export function iconFields(tsid, { stores, ecology, subway, vendors = streetVendors({ streets: ecology }), wildlife = {} }) {
   const row = ecology[g(tsid)] || null;
   const out = {};
   const store = VENDOR_OVERRIDES[tsid] || stores[tsid];
   if (store && vendors.has(g(tsid))) out.store = store;
+  else if (Number(wildlife[g(tsid)]?.[FOX_RANGER_ID]) > 0) out.store = FOX_RANGER_STORE;
   if (row?.giantId) out.shrine = row.giantId;
   if (subway.has(tsid)) out.has_subway = true;
   return out;
@@ -98,7 +106,7 @@ export async function sources() {
   const vendors = streetVendors(eco, JSON.parse(readFileSync(STREET_INDEX, 'utf8')));
   const { SUBWAY_LINE } = await import(pathToFileURL(join(root, 'public/js/subway-line.js')).href);
   const subway = new Set(SUBWAY_LINE.stations.map((s) => s.connects_to).filter(Boolean));
-  return { stores, shrines, ecology: eco.streets, subway, vendors };
+  return { stores, shrines, ecology: eco.streets, subway, vendors, wildlife: eco.wildlife || {} };
 }
 
 export function hubFiles() {
