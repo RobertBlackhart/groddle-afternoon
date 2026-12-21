@@ -92,7 +92,7 @@ import {
   normalizeFixedMachine,
 } from '../machine-rooms.js?v=6e0154e9';
 import { FUEL_CELL, FUEL_PER_CELL, FRESH_FUEL, refuelMachine, MAX_FUEL } from '../machines.js?v=6b591562';
-import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=edb9b060';
+import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=fac6e489';
 import { RECIPE_CATALOG } from '../making.js?v=34354cad';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { saveStore } from '../save-store.js?v=3a87cb88';

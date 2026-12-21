@@ -132,7 +132,7 @@ import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=a66399f8';
 import { hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=22ed396c';
 import { HALL_UPGRADES, hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { partyEcologyEntry, partyExitSignpost, partySpaceForStreet } from '../public/js/party-spaces.js?v=53d849e2';
-import { applyStreetFixes } from '../public/js/street-fixes.js?v=da3de16a';
+import { applyStreetFixes } from '../public/js/street-fixes.js?v=0a7bc798';
 import { FIRST_SKILLS } from '../public/js/newxp.js?v=c2020e96';
 import { EZ_COOKIN_TSID, SOIL_TSID } from '../public/js/practice-streets.js?v=35465121';
 

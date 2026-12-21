@@ -24,12 +24,12 @@
  */
 import { addItem, countItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=f2308025';
-import { readVisitScene } from '../neighbours-mp.js?v=00c1e31b';
+import { readVisitScene } from '../neighbours-mp.js?v=237bdd86';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=25650351';
 import { GNOME_ART, GNOME_ART_DIR } from '../garden-gnome-art.js?v=994b7c76';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=dbc3d0d1';
-import { homesFeature } from './homes-feature.js?v=cd8c3d08';
+import { homesFeature } from './homes-feature.js?v=267adca0';
 import {
   GNOME_CLASS,
   GNOME_PHRASE_MAX,
@@ -52,7 +52,7 @@ import {
   shiftGnomes,
   teachMenu,
   tickGnome,
-} from '../garden-gnome.js?v=0939e78f';
+} from '../garden-gnome.js?v=877ab219';
 
 export const GARDEN_GNOME_ID = 'garden-gnome';
 /** #1074: how far over your feet Place lets a gnome down in a room (the Giant Icons' PLACE_HAND_UP). */

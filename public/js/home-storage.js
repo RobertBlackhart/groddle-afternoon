@@ -361,15 +361,24 @@ export function slotsUsed(slots) {
 }
 
 /**
+ * Soulbound / untakeable Greeter items that stay with the player (W14: bag_greeter_badge has no
+ * takeable include so Glitch's bag_furniture_cabinet.js:441 refused it, and storing it in a cabinet
+ * while greeters-feature syncBadge only checked the pack minted a duplicate 16-slot badge;
+ * greeter_twig is soulbound to the player's pack).
+ */
+const CABINET_LOCKED_CLASSES = new Set(['bag_greeter_badge', 'greeter_twig']);
+
+/**
  * canContain 437-444 (bag_furniture_cabinet.js; the same in every bag_cabinet_*): why a class can't go
  * in a cabinet, or null. `meta` says what the remake knows of the class: element, noSlot (furniture and
- * trophies, js/pack-slots.js takesNoSlot), blocked (no_drop: the House Radio, the Glitchmas keepsakes and hall pieces), noBag.
+ * trophies, js/pack-slots.js takesNoSlot), blocked (no_drop: the House Radio, the Glitchmas keepsakes and hall pieces),
+ * noBag, noCabinet (soulbound/untakeable items such as Greeter Badge and Greeter Twig).
  * Glitch's quest items go in (its canContain has no quest-item test); `held` is the line for one a quest
  * of it may still want from the pack (js/keepsakes.js questHoldReason).
  */
 export function cabinetRefusal(cls, meta = {}, cabinetCls = '') {
   const c = cleanKey(cls);
-  if (!c || c === 'contraband' || meta.element || meta.noSlot || meta.trophy || meta.blocked || meta.noBag) {
+  if (!c || c === 'contraband' || CABINET_LOCKED_CLASSES.has(c) || meta.element || meta.noSlot || meta.trophy || meta.blocked || meta.noBag || meta.noCabinet) {
     return { reason: 'cant', msg: STORAGE_TEXT.cantGoIn };
   }
   if (isFoodOnlyCabinet(cabinetCls) && !isFridgeFood(c)) {

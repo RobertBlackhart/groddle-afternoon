@@ -66,7 +66,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=c06dea06';
 import { listRecipesProducing } from '../making.js?v=34354cad';
 import { GIANTS } from '../shrines.js?v=ca863182';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=d9e55ec5';
+import { teleportationFeature } from './teleportation-feature.js?v=0487e69d';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -175,10 +175,10 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=25650351';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=2c293f09';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_SIGNPOST, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, walkFloorAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotSignpostDestinations, lotSignpostHitArm, lotSignpostKey, lotSignpostLayout, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=39c307d6';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=a6392cf9';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=c9d09846';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=22ed396c';
-import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=fdd40769';
-import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=57d17a04';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=676f097a';
+import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=e3f075be';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=557e507f';
 import { signWords } from '../deco-sign.js?v=9fc97969';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=a6232259';
@@ -201,6 +201,8 @@ import { sitePageWhere } from '../site-pages.js?v=639cc988';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 import { mergeTowerRestores, onTowerProjects, restoreForJob, setTowerProjects, towerBoardSpot } from '../apartment-tower-restore.js?v=f0ef2589';
 import { isUpkeepJob, mergeUpkeep, onUpkeep, setUpkeepRunning, UPKEEP_CLASSES, UPKEEP_JOBS, upkeepJob, upkeepRunning } from '../upkeep.js?v=c66a910b';
+import { readWireId } from '../home-street-mp.js?v=1b104b55';
+import { readTowerFloorWire, towerFloorClass, towerFloorProject } from '../home-tower.js?v=33f368d9';
 
 export const STREET_JOBS_FEATURE_ID = 'street-jobs';
 const BOARD_CLASS = 'street_job_board';
@@ -1912,15 +1914,15 @@ function finishHall(engine, jobId, job, contributions, note) {
  */
 function finishRestore(engine, jobId, job, def, out) {
   const hooks = external.get(jobId);
-  finishedHere.add(jobId);
-  const where = hooks?.place || 'on your home street';
+  if (hooks) finishedHere.add(jobId);
+  const where = hooks?.place || job.place || 'on your home street';
   const name = phaseTitle(job, job.phases[0], def);
   const xp = Number(out?.rewards?.xp) || 0;
   const cls = job.phases[0]?.classTsid;
   // quest.js 1652-1656: the player whose contribution finished a restoration (not the Door, the Tower or a
   // Tower floor) counts one cultivation_projects_restored (Cultivation Nurturer, Restorer of Stuff, Make Do
   // and Mender). Online the server names that player (finisher).
-  const byMe = !shared(jobId) || out?.finisher === true;
+  const byMe = !(shared(jobId) || out?.shared === true) || out?.finisher === true;
   if (!NOT_A_RESTORATION(cls) && byMe) engine.achievement(`cultivation_projects_restored:${jobId}`, 1);
   const text = `The ${name} restoration project ${where} has completed.${xp ? ` Since you contributed, you got ${xp.toLocaleString()} imagination.` : ''}`;
   // quest.js 1734: the Door's Build a New Floor sends no completion line.
@@ -3486,6 +3488,57 @@ function createMp(engine, client) {
     if (ok) client.send('project_ack', { id });
   }
 
+  /**
+   * #1658: online home restorations (`h<owner>-<item>-<cycle>` / `y…`) and Tower floors (`t<owner>-<floor>`)
+   * can be unregistered before `project_reward` arrives — `home_restored` / `home_tower_floor` arrive ahead
+   * of the async ledger payout, a visitor can leave the home first, or an unacked reward drains on reconnect.
+   * Reconstruct the type-5 job and phase class from the wire id and `msg.cls` rather than dropping the reward.
+   */
+  function fallbackHomeRewardJob(wire, msg, index, meId) {
+    const tower = readTowerFloorWire(wire);
+    if (tower) {
+      const built = towerFloorProject(tower.floor - 1, wire);
+      const phase = built?.phases?.[index] || null;
+      const cls = phase?.classTsid || (typeof msg?.cls === 'string' ? msg.cls : '');
+      const def = (cls && (catalog?.classes?.[cls] || built?.classes?.[cls] || towerFloorClass(cls))) || null;
+      if (!built || !def) return null;
+      const owner = n0(msg?.owner) || tower.owner;
+      const place = meId > 0 && owner !== meId ? "in a friend's Tower" : 'in your Tower';
+      const { classes: _own, ...rest } = built;
+      return {
+        job: { ...rest, place },
+        pc: { phase: phase || { classTsid: cls, order: index + 1, delaySeconds: 0, label: def.title }, def },
+      };
+    }
+    const home = readWireId(wire);
+    if (!home) return null;
+    const cls = typeof msg?.cls === 'string' ? msg.cls : '';
+    const def = (cls && catalog?.classes?.[cls]) || null;
+    if (!def) return null;
+    const rest = Object.values(catalog?.restorations || {}).find((r) => r?.phases?.some((p) => p.classTsid === cls)) || null;
+    if (!rest && def.type !== 5) return null;
+    const phase = rest?.phases?.[index] || { classTsid: cls, order: index + 1, delaySeconds: 0, label: def.title || cls };
+    const owner = n0(msg?.owner) || home.owner;
+    const back = home.yard === 'back' || msg?.yard === 'back';
+    const place = meId > 0 && owner !== meId
+      ? (back ? "in a friend's yard" : "on a friend's home street")
+      : (back ? 'in your yard' : 'on your home street');
+    return {
+      job: {
+        kind: 'restore',
+        title: def.title || rest?.label || phase.label,
+        label: def.title || rest?.label || phase.label,
+        desc: def.desc || '',
+        phases: rest?.phases?.length ? rest.phases : [phase],
+        divisor: 1,
+        rewardMultiplier: 1,
+        wire,
+        place,
+      },
+      pc: { phase, def },
+    };
+  }
+
   /** project_reward: the server's share for this phase (players/inc_jobs.js); its currants and items are in the ledger already. */
   async function applyReward(msg) {
     const id = String(msg.id || '');
@@ -3496,7 +3549,8 @@ function createMp(engine, client) {
       return;
     }
     s.applying.add(id);
-    const jobId = localOf(msg.job);
+    const wire = String(msg.job || '');
+    const jobId = localOf(wire);
     const index = n0(msg.phase);
     let job = jobDef(catalog, jobId);
     let pc = job ? phaseClass(catalog, jobId, index) : null;
@@ -3508,6 +3562,10 @@ function createMp(engine, client) {
       const cls = phase?.classTsid || (typeof msg.cls === 'string' ? msg.cls : '');
       const def = (cls && (catalog?.classes?.[cls] || UPKEEP_CLASSES[cls])) || null;
       if (job && def) pc = { phase: phase || { classTsid: cls, order: index + 1, label: def.title }, def };
+    }
+    if (!job || !pc?.def) {
+      const recovered = fallbackHomeRewardJob(wire, msg, index, n0(client.me?.id));
+      if (recovered) ({ job, pc } = recovered);
     }
     if (!job || !pc?.def) {
       s.applying.delete(id);

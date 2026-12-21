@@ -23,7 +23,7 @@ import { join } from 'node:path';
 import { phaseName, soloNeed } from '../public/js/street-jobs.js?v=a66399f8';
 import { createEncyclopedia } from '../public/js/encyclopedia-links.js?v=dd527830';
 import { JOB_ASK_TEXT, phasePageSubject } from '../public/js/street-job-asks.js?v=f960cf80';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=a4c61d3d';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=8b05027f';
 import { createToolConditionState } from '../public/js/tools.js?v=a5835ceb';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { addFacts, createIndex, search } from '../public/encyclopedia/search-core.js?v=54fc9d8f';

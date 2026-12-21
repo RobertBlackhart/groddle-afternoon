@@ -49,9 +49,9 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=2f6c65d7';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=11747086';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=16e8833b';
 import { copyNote } from '../copy-picks.js?v=465b9a41';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=465b3108';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=c2dadfa2';
 import { pieceLabel } from '../furniture-upgrades.js?v=abc74120';
 import { animateStyleImg } from '../furniture-anim-img.js?v=56c314c2';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=25650351';
@@ -60,8 +60,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=a5835ceb';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=788186de';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=3d5b8aa9';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=00c1e31b';
-import { homesFeature } from './homes-feature.js?v=cd8c3d08';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=237bdd86';
+import { homesFeature } from './homes-feature.js?v=267adca0';
 import { saveStore, savedThrough } from '../save-store.js?v=3a87cb88';
 import {
   SDB_PRICE_MAX,
@@ -99,7 +99,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=220753b2';
+} from '../home-storage.js?v=c400a711';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -185,7 +185,10 @@ export function metaOf(cls, engine = engineRef) {
   // test; #1106 the Ancestral Paperweight, then every one): `held` says so while a quest may still want
   // one from the pack (js/keepsakes.js QUEST_ITEM_HOLDS). `questItem` keeps the display box's rule.
   const held = questHoldReason(cls, engine?.questState, ITEM_CATALOG[cls]?.label || '');
-  return { element: ELEMENT_CLASSES.has(cls), noSlot: NO_SLOT_CLASSES.has(cls) || isFurniture(cls), blocked: tags.includes('no_drop'), questItem: tags.includes('quest-item'), held, noBag: NO_BAG_CLASSES.has(cls) };
+  // W14: bag_greeter_badge has no takeable include (bag_furniture_cabinet.js:441) and greeter_twig is
+  // soulbound to the pack; keep both out of cabinets without changing Storage Display Box display-only (#996).
+  const noCabinet = tags.includes('greeter') || cls === 'bag_greeter_badge' || cls === 'greeter_twig';
+  return { element: ELEMENT_CLASSES.has(cls), noSlot: NO_SLOT_CLASSES.has(cls) || isFurniture(cls), blocked: tags.includes('no_drop'), questItem: tags.includes('quest-item'), held, noBag: NO_BAG_CLASSES.has(cls), noCabinet };
 }
 const isTool = (cls) => Boolean(TOOL_CONDITION_CATALOG[cls]);
 /**
@@ -922,6 +925,10 @@ function cabinetPutFromPack(engine, cls, count, { slot = null, copy = null, bag 
   if (held && (held.box.slots?.length || held.box.name || held.box.sort)) {
     if (win.owner) {
       win.handle.note(T.ownerBags, true);
+      return 0;
+    }
+    if ((held.box.slots || []).some((s) => s?.cls && metaOf(s.cls).noCabinet)) {
+      win.handle.note(T.cantGoIn, true);
       return 0;
     }
     const row = ownRow(win.uid);

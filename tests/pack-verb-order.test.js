@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c06dea06';
-import { FEATURES } from '../public/js/features/index.js?v=b1c3a3ba';
+import { FEATURES } from '../public/js/features/index.js?v=37ea4fa9';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { packRowSortOn, sortPackRows, verbSortName, verbSortOn } from '../public/js/pack-verb-order.js?v=00cf5b34';
 import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=a5835ceb';

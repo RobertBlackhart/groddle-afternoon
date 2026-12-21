@@ -41,18 +41,18 @@ import {
   hallVaultY,
   moveHallFixture,
   stepHallFixture,
-} from '../public/js/group-hall-social.js?v=60a9602a';
-import { DOOR_KEEP_CLEAR } from '../public/js/group-hall-social.js?v=60a9602a';
-import { PLAT_DEPTH } from '../public/js/home-decor.js?v=11747086';
-import { arrangeOnlyChange } from '../public/js/home-steward.js?v=ed405e22';
-import { createHallArrange, hallDiff, hallSnapshot } from '../public/js/hall-arrange.js?v=67494df5';
+} from '../public/js/group-hall-social.js?v=3c14360a';
+import { DOOR_KEEP_CLEAR } from '../public/js/group-hall-social.js?v=3c14360a';
+import { PLAT_DEPTH } from '../public/js/home-decor.js?v=16e8833b';
+import { arrangeOnlyChange } from '../public/js/home-steward.js?v=06711347';
+import { createHallArrange, hallDiff, hallSnapshot } from '../public/js/hall-arrange.js?v=71731431';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { setHallDemo } from '../public/js/hall-demo.js?v=a6392cf9';
+import { setHallDemo } from '../public/js/hall-demo.js?v=c9d09846';
 import { setHallExtras } from '../public/js/hall-extras.js?v=bfdfd946';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=2317ed38';
-import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=57d17a04';
-import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=6a455b35';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=5bf0cdc5';
+import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=e3f075be';
+import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=5e8ad51d';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const JOB = '692';

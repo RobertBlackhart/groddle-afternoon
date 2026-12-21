@@ -5,10 +5,11 @@
  * a re-import changes nothing here) and listed with what the source has, what was changed and who
  * asked.
  *
- * A fix adds decos to a street's middleground, patches ladders, and/or adds standable bridge
- * platforms on the street when it loads (features/street-fixes-feature.js prepareStreet). Rows are
- * in the street file's own world space: x the deco's middle, y its bottom edge, and platform
- * endpoints x1/y1..x2/y2 in world px.
+ * A fix adds decos to a street's middleground (or a named `layer`, in that layer's local coords),
+ * patches ladders, and/or adds standable bridge platforms on the street when it loads
+ * (features/street-fixes-feature.js prepareStreet). Middleground rows are in the street file's own
+ * world space: x the deco's middle, y its bottom edge, and platform endpoints x1/y1..x2/y2 in
+ * world px.
  *
  * The missing steps of loose-piece ladders on every street (#381, G826) are found and written by
  * tools/ladder-gaps.mjs into js/ladder-gap-fixes.js; this table keeps the fixes made by hand.
@@ -53,6 +54,33 @@ export const STREET_FIXES = Object.freeze({
       Object.freeze({ id: 'fix_1434_gap_2', x1: 2654, y1: -90, x2: 2735, y2: -114, pc_perm: -1, item_perm: -1 }),
     ]),
   }),
+
+  // Vada Widens (live report #1664, flask, Root R22): in the 1x layers (`new asset mg` z=-1 +
+  // `middleplus` z=1), the curved top-left corner of `z=17 dirt_horizon` (x=3518, y=931, 1080x97)
+  // leaves a transparent ground wedge at x=[3020..3097], y=[838..851] right at flask's feet
+  // (x=3053, y=836), plus an adjacent thin seam crack along y=837..842. Behind it, `bg_1` (w=5400,
+  // z=-3) has an empty 63 px horizontal strip across y=759..822 and nothing left of `z=26
+  // dirt_horizon` (x=2643..3555, y=822..904) down to y=907. At Glitch's 1000 px viewport width the
+  // wedge had already scrolled off the left edge before `bg_1` slid past it; on wide viewports
+  // (vpW >= 1280, e.g. 1660) bright yellow sky (#FFDE59) showed through the dirt. Place one
+  // native-size `dirt_horizon` (1080x97) at z=-1 in `new asset mg` (`T_1308589170049`, a 1x layer
+  // that never parallax-slides off the wedge and shares the surrounding dirt's colour filter).
+  GHV140E5N352BGF: Object.freeze({
+    why: 'wide-viewport parallax uncovered yellow sky through a transparent dirt wedge at x 3020..3097, y 838..851',
+    decos: Object.freeze([
+      Object.freeze({
+        id: 'fix_1664_vada_ground_backing',
+        layer: 'T_1308589170049',
+        sprite: 'dirt_horizon',
+        x: 3250,
+        y: 895,
+        w: 1080,
+        h: 97,
+        z: -1,
+        r: 0,
+      }),
+    ]),
+  }),
 });
 
 /** The fix for a street (by its G tsid), or null. */
@@ -87,13 +115,15 @@ export function applyStreetFixes(street) {
   let applied = 0;
   const decos = streetFixDecos(street.tsid);
   if (decos.length) {
-    const mg = (street.layers || []).find((layer) => layer.id === 'middleground');
-    if (mg && Array.isArray(mg.decos)) {
-      for (const deco of decos) {
-        if (mg.decos.some((d) => d.id === deco.id)) continue;
-        mg.decos.push({ ...deco });
-        applied += 1;
-      }
+    for (const deco of decos) {
+      const layerId = deco.layer || 'middleground';
+      const target = (street.layers || []).find((layer) => layer.id === layerId);
+      if (!target || !Array.isArray(target.decos)) continue;
+      if (target.decos.some((d) => d.id === deco.id)) continue;
+      const row = { ...deco };
+      delete row.layer;
+      target.decos.push(row);
+      applied += 1;
     }
   }
   const ladders = streetFixLadders(street.tsid);

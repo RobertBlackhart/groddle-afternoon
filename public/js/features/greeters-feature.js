@@ -60,9 +60,9 @@ import {
 } from '../greeters.js?v=4e79254e';
 import { createMinnAccount } from '../minn-account.js?v=80e530dd';
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
-import { readHomeStreet } from '../neighbours-mp.js?v=00c1e31b';
+import { readHomeStreet } from '../neighbours-mp.js?v=237bdd86';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { giveCarriedNote } from './street-furniture-feature.js?v=eb4e317f';
+import { giveCarriedNote } from './street-furniture-feature.js?v=44758124';
 import { peopleWindow, swBtn, swIcon, swRow } from '../ui/social-window.js?v=2e92b059';
 
 export const GREETERS_FEATURE_ID = 'greeters';
@@ -78,6 +78,34 @@ let session = null;
 
 function isMp(engine) {
   return engine?.mode === 'multiplayer' && Boolean(engine.query?.('realtimeClient'));
+}
+
+/**
+ * W14: count of `cls` held outside the pack (any home cabinet, stored bag, display box via
+ * homes-feature storedStacksOf / homeItemsHeld, or packed Moving Box via moving-box-feature
+ * storedStacksOf), so a legacy Greeter Badge stashed in a cabinet never causes syncBadge to mint
+ * a duplicate 16-slot bag.
+ */
+function storedCount(engine, cls) {
+  const countRows = (rows, depth = 0) => {
+    let n = 0;
+    for (const r of Array.isArray(rows) ? rows : []) {
+      if (!r || typeof r !== 'object') continue;
+      const c = r.count == null ? 1 : Math.floor(Number(r.count));
+      if ((r.classTsid ?? r.cls) === cls && c > 0) n += c;
+      if (depth < 3 && Array.isArray(r.contents)) n += countRows(r.contents, depth + 1);
+    }
+    return n;
+  };
+  let fromStacks = 0;
+  if (typeof engine?.collect === 'function') {
+    fromStacks = countRows(engine.collect('storedStacksOf', cls, engine));
+  } else {
+    const stacks = engine?.query?.('storedStacksOf', cls, engine);
+    if (Array.isArray(stacks)) fromStacks = countRows(stacks);
+  }
+  const held = Math.max(0, Math.floor(Number(engine?.query?.('homeItemsHeld')?.[cls]) || 0));
+  return Math.max(fromStacks, held);
 }
 
 function streetLabel(engine, tsid) {
@@ -161,6 +189,10 @@ function createSession(engine, client, { account = null } = {}) {
   function giveTwigBack() {
     if (!slice.twigOwed) return;
     slice.twigOwed = false;
+    if (countItem(engine.inv, TWIG) + storedCount(engine, TWIG) > 0) {
+      save();
+      return;
+    }
     addItem(engine.inv, TWIG, 1);
     engine.refreshPack?.();
     save();
@@ -400,15 +432,16 @@ function createSession(engine, client, { account = null } = {}) {
 
   // —— The badge ——
   function syncBadge(next) {
-    const has = countItem(engine.inv, BADGE) > 0;
-    if (next?.opted && !has) {
+    const inPack = countItem(engine.inv, BADGE);
+    const stored = storedCount(engine, BADGE);
+    if (next?.opted && inPack + stored === 0) {
       addItem(engine.inv, BADGE, 1);
       engine.refreshPack?.();
       save();
       return 'given';
     }
-    if (!next?.opted && has) {
-      removeItem(engine.inv, BADGE, countItem(engine.inv, BADGE));
+    if (!next?.opted && inPack > 0) {
+      removeItem(engine.inv, BADGE, inPack);
       engine.refreshPack?.();
       save();
       return 'taken';
@@ -582,6 +615,7 @@ function createSession(engine, client, { account = null } = {}) {
     backup,
     section,
     online,
+    syncBadge: () => (state ? syncBadge(state) : ''),
     /** main.js 3661: a free Summon <name> on another online greeter, standing in a greeting location. */
     summonFree(id) {
       return Boolean(gr) && greeting && roster.has(Number(id)) && Number(id) !== Number(client.me?.id || 0);
@@ -661,7 +695,10 @@ export const greetersFeature = {
 
   onTick(dtMs, now, engine) {
     if (engine.mode !== 'multiplayer' || !engine.started) return;
-    ensure(engine);
+    const s = ensure(engine);
+    // W14: if an opted-out player takes a legacy Greeter Badge back out of a cabinet into their pack,
+    // remove the stale badge once its contents are safely in engine.inv.
+    if (s?.state && !s.state.opted && countItem(engine.inv, BADGE) > 0) s.syncBadge();
   },
 
   packVerbs(classTsid, engine) {
