@@ -9,7 +9,9 @@
  * --notes prints).
  *
  *   node tools/release/whats-new.mjs                    print the draft for the next release, write nothing
- *   node tools/release/whats-new.mjs --release=vX.Y.Z   add the release's entry (today's date, the first
+ *   node tools/release/whats-new.mjs --release=vX.Y.Z   add the release's entry (today's date, and the lines
+ *                                                       research/release/whats-new-next.json holds for that
+ *                                                       version, previewed at /explainer/release; else the first
  *                                                       MAX_LINES drafted lines, NEW first) and print it;
  *                                                       then trim it in whats-new-all.json to what players
  *                                                       will notice most, in short plain words, rerun with
@@ -41,6 +43,16 @@ import {
 
 export const FILE = join(GAME_DIR, 'public', WHATS_NEW_PATH);
 export const ALL_FILE = join(GAME_DIR, 'public', WHATS_NEW_ALL_PATH);
+/** The next release's lines as they are written, previewed at /explainer/release: research, outside git. */
+export const NEXT_FILE = join(GAME_DIR, '../research/release/whats-new-next.json');
+
+/** The hand-written lines for `version` ({ version, lines: [{ text }] }), or null when the draft is for another release. */
+export function handWritten(version, file = NEXT_FILE) {
+  if (!existsSync(file)) return null;
+  const draft = JSON.parse(readFileSync(file, 'utf8'));
+  const lines = draft.version === version ? (draft.lines || []).map((l) => String(l?.text || '').trim()).filter(Boolean) : [];
+  return lines.length ? lines : null;
+}
 
 const ABOUT = 'What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.';
 const ABOUT_ALL = "Every release's few player-facing lines, newest first, for the What's new window's All versions list (#745). whats-new.json is its newest releases. Written by tools/release/whats-new.mjs.";
@@ -254,9 +266,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(2);
   }
   const date = opt('date') || today();
+  const written = handWritten(version);
   let next;
   try {
-    next = withRelease(readFile(), { version, date, lines, force: args.includes('--force') });
+    next = withRelease(readFile(), { version, date, lines: written || lines, force: args.includes('--force') });
   } catch (err) {
     console.error(`whats-new: ${err.message}`);
     process.exit(1);
@@ -264,7 +277,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   writeFiles(next);
   console.log(`whats-new: wrote ${version} (${date}) to ${WHATS_NEW_ALL_PATH} and ${WHATS_NEW_PATH}:`);
   for (const l of next.releases.find((r) => r.version === version).lines) console.log(`  - ${l}`);
-  console.log(`Trim these in ${WHATS_NEW_ALL_PATH} to the ${MAX_LINES} players will notice most (short, plain words, at most ${MAX_LINE} characters), then --sync, --check and node tools/data-versions/build.mjs.`);
+  if (written) console.log(`Lines from ${NEXT_FILE}. Next: --check and node tools/data-versions/build.mjs.`);
+  else console.log(`Trim these in ${WHATS_NEW_ALL_PATH} to the ${MAX_LINES} players will notice most (short, plain words, at most ${MAX_LINE} characters), then --sync, --check and node tools/data-versions/build.mjs.`);
   const problems = checkFile();
   for (const p of problems) console.log(`  still to fix: ${p}`);
 }

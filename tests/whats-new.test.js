@@ -12,13 +12,14 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   KEEP_RELEASES, MAX_LINE, MAX_LINES, ROLL_UP_MS, SEEN_KEY, SHOW_LINES, WHATS_NEW_ALL_PATH, WHATS_NEW_PATH, compareVersions, nextSeen, startWhatsNew, validateWhatsNew, whatsNewFor,
 } from '../public/js/whats-new.js?v=1b0e7bb9';
 import {
-  ALL_FILE, FILE as RECENT_FILE, checkFile, draftFromBody, draftLines, highlightOf, publishedDay, recentOf, tagsAt, withBackfill, withRelease,
+  ALL_FILE, FILE as RECENT_FILE, checkFile, draftFromBody, draftLines, handWritten, highlightOf, publishedDay, recentOf, tagsAt, withBackfill, withRelease,
 } from '../tools/release/whats-new.mjs';
 import { WHATS_NEW_MENU, installWhatsNewWindow, releaseDate, versionRows } from '../public/js/ui/whats-new-window.js?v=6fd04698';
 import { menuRowFor } from '../public/js/ui/topbar.js?v=f8219479';
@@ -476,5 +477,20 @@ describe('#745: the What\'s new window, opened only when asked', () => {
     assert.match(css, /\.prefs-shade, \.wn-shade\)/, 'the phone safe areas (PHONEPANELS)');
     assert.match(css, /\.prefs-window, \.wn-window\) \{\n  max-height: calc\(100dvh/);
     assert.match(read('public/css/classic.css'), /:root\[data-ui="classic"\] \.wn-window \{/);
+  });
+});
+
+describe('the next release ships the lines its preview shows (/explainer/release)', () => {
+  it('reads the hand-written lines for that version only', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'whats-new-'));
+    const file = join(dir, 'next.json');
+    try {
+      assert.equal(handWritten('v0.119.0', file), null, 'no draft yet');
+      writeFileSync(file, JSON.stringify({ version: 'v0.119.0', lines: [{ text: ' One. ', covers: ['#1'] }, { text: '' }, { text: 'Two.' }] }));
+      assert.deepEqual(handWritten('v0.119.0', file), ['One.', 'Two.']);
+      assert.equal(handWritten('v0.120.0', file), null, 'a shipped draft is never reused');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
