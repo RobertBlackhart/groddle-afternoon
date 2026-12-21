@@ -467,7 +467,7 @@ export const HALL_GOALS_TEXT = Object.freeze({
   motionsDurationLabel: 'Deadline',
   motionsDurationOption: (h) => ({ 0: 'No deadline', 24: '24 hours', 72: '3 days', 168: '7 days', 336: '14 days' })[Number(h)] || 'No deadline',
   motionsStartVote: 'Start vote',
-  motionsCloseVote: 'Close vote',
+  motionsCloseVote: 'End vote', // #1694: "Close vote" read as the window's own Close
   motionsDelete: 'Delete',
   motionsCreated: 'Motion posted for group voting.',
   motionsVoted: 'Your vote has been recorded.',

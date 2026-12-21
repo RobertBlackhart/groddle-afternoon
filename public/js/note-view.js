@@ -151,10 +151,24 @@ function mount(card, { label = 'Note', onClose } = {}) {
 /**
  * Another window in the note card's look and shell (js/book-view.js: a Book's binding, a Bookcase,
  * a charter wall): one at a time with the notes' own, Escape and a click outside close it.
+ * #1694: a card that comes without a Close or Cancel gets a Close row at its foot, which the CSS above
+ * keeps in sight (#1589). It hangs on the card itself, so what the window redraws inside leaves it alone.
  */
 export function mountNoteView(card, opts = {}) {
   if (typeof document === 'undefined') return null;
+  if (!hasWayOut(card)) {
+    const actions = el('div', { className: 'note-actions', 'data-note-close-row': '' });
+    actions.appendChild(button('Close', () => closeNoteView()));
+    card.appendChild(actions);
+  }
   return mount(card, opts);
+}
+
+/** Whether a card shows a Close or Cancel button of its own. A hidden part (a tab not picked) does not count. */
+function hasWayOut(node) {
+  if (!node || node.hidden) return false;
+  if (String(node.tagName || '').toUpperCase() === 'BUTTON') return /^(Close|Cancel)$/.test(String(node.textContent || '').trim());
+  return Array.from(node.children || []).some(hasWayOut);
 }
 
 export function noteViewOpen() {
