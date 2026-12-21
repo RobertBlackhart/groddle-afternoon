@@ -281,6 +281,13 @@ export function isWeirdRoomTsid(tsid) {
 /** Extensible catalog of unreleased/experimental features testers can launch from the Prototype Teleporter. */
 export const TESTER_LAB_PROTOTYPES = Object.freeze([
   Object.freeze({
+    id: 'clothing-sandbox',
+    name: 'Clothing Sandbox',
+    desc: 'Generate or draw custom dresses, shirts, skirts, coats, hats, and shoes with your own AI tool, drop in the PNG or paste SVG, and preview them live on an animated Glitchen. Runs completely in your browser with zero effect on live saves.',
+    href: '/clothing-sandbox/',
+    tag: 'Sandbox',
+  }),
+  Object.freeze({
     id: 'housing-showroom',
     name: 'Housing Style Showroom',
     desc: 'Try out every House, Street, Yard, Cross-Section Frame, Tower Apartment, Firebog Bog Apartment, and Treehouse style with stocked furniture in a full sandbox. Nothing saves to your character or bags.',

@@ -30,9 +30,9 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { HOUSE_ROOF_CAMERA_REACH, floorAbove, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop } = await import('../public/js/features/homes-feature.js?v=6998a636');
-const { INTERIOR, createHomeDecorState, floorRestY } = await import('../public/js/home-decor.js?v=a8faf18b');
-const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=98bc5936');
+const { HOUSE_ROOF_CAMERA_REACH, floorAbove, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop } = await import('../public/js/features/homes-feature.js?v=764e5e0b');
+const { INTERIOR, createHomeDecorState, floorRestY } = await import('../public/js/home-decor.js?v=91bd1535');
+const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=59e2af71');
 const { roomPieces, HOUSE_ROOF_INSET } = await import('../public/js/home-wallpaper.js?v=6b81d39a');
 const { ROOF_HATCH, houseHasRoofWalk, houseHatchLeadsInside, houseHatchX, interiorRoofExit, roofHatchExit } = await import('../public/js/roof-hatch.js?v=c87497b4');
 const { houseLines } = await import('../public/js/home-house.js?v=62a06dcb');

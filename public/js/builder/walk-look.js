@@ -17,7 +17,7 @@
  *   readWalkLook({ look, storage }) -> { from: 'online' | 'solo' | 'default', fields, patchHoodie }
  *   bakeWalkLook(PIXI, pick, { scale }) -> { from, textures: { base, jump, climb }, defs } | null (the default)
  */
-import { avatarBakeScaleFor, bakeLook, loadCatalog, prepareLook } from '../avatar-compositor.js?v=b7c524ae';
+import { avatarBakeScaleFor, bakeLook, loadCatalog, prepareLook } from '../avatar-compositor.js?v=18d7e14a';
 import { lookKey, resolveLook } from '../avatar-looks.js?v=2ae72362';
 import { withPatchHoodie } from '../patch-hoodie.js?v=e7d132ae';
 

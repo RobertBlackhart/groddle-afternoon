@@ -29,9 +29,9 @@ import {
   riders,
   snapPlacement,
   toggleForegroundFurniture,
-} from '../public/js/home-decor.js?v=a8faf18b';
-import { nudgeFurniture } from '../public/js/home-arrange.js?v=7e278f0f';
-import { saveLayout, useLayout } from '../public/js/home-steward.js?v=a43c713e';
+} from '../public/js/home-decor.js?v=91bd1535';
+import { nudgeFurniture } from '../public/js/home-arrange.js?v=ecbae97a';
+import { saveLayout, useLayout } from '../public/js/home-steward.js?v=c68adced';
 import { bogAllPodBounds, bogPodAt } from '../public/js/bog-apartment.js?v=384a61e7';
 
 const pub = join(import.meta.dirname, '../public');

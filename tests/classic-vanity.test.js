@@ -15,7 +15,7 @@ import { FakeEl } from './social-fake-dom.js';
 import { FACE_DIMS, normalizeVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=2ae72362';
 import { ANIMS, CORE_FRAMES } from '../public/js/avatar-anims.js?v=88190182';
 import { EMOTE_TESTS, LEAVING_TEXT, leavingDialogOpen, renderEmoteTests, renderFaceDims, showLeavingDialog } from '../public/js/avatar-builder-ui.js?v=646ecdc8';
-import { appearanceToJson, loadAppearance, migrateAppearance, normalizeAppearance, saveAppearance } from '../public/js/character-builder.js?v=033cb128';
+import { appearanceToJson, loadAppearance, migrateAppearance, normalizeAppearance, saveAppearance } from '../public/js/character-builder.js?v=565dc534';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

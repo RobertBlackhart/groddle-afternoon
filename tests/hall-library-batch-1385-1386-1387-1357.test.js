@@ -21,13 +21,13 @@ import {
   LIBRARY_STARTER,
   libraryDoorClearX,
   libraryRoomDecor,
-} from '../public/js/group-hall-library.js?v=b1de4d8c';
+} from '../public/js/group-hall-library.js?v=0f36c7c6';
 import {
   HALL_TEXT,
   hallDragSnap,
   hallPiecesAt,
   hallRoomDecor,
-} from '../public/js/group-hall-social.js?v=60ba8cf5';
+} from '../public/js/group-hall-social.js?v=c1fa9002';
 import {
   INTERIOR,
   PLACED_NORMALLY,
@@ -41,7 +41,7 @@ import {
   restLines,
   restY,
   snapPlacement,
-} from '../public/js/home-decor.js?v=a8faf18b';
+} from '../public/js/home-decor.js?v=91bd1535';
 import { EXTRAS_TEXT } from '../public/js/hall-extras.js?v=bfdfd946';
 import {
   HALL_BOARD_NOTES_MAX,
@@ -54,7 +54,7 @@ import {
 } from '../public/js/hall-goals.js?v=616362e3';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=4fb6232f';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=12465482';
 import {
   CARD_CATALOG_FEATURE_ID,
   CARD_CATALOG_FLAG_KEY,
@@ -67,11 +67,11 @@ import {
   searchCardCatalog,
   setCardCatalogFlag,
   shelfRowForIndex,
-} from '../public/js/library-card-catalog.js?v=97a0180f';
+} from '../public/js/library-card-catalog.js?v=0d850b0a';
 import { libraryRows } from '../public/js/group-hall-books.js?v=103428f4';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=64753264';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=299039d4';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=57ef33c9';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=cf3ec037';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=f0e591c5';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=43d10ea6';
 import { closeNoteView } from '../public/js/note-view.js?v=8664c2e1';
 import { SITE_DIR } from '../tools/repos.mjs';
 

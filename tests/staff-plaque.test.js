@@ -27,15 +27,15 @@ import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { Display, fakePixi } from './fake-scene.js';
 import { HOME_PLAQUE, HOUSE_PLAQUES } from '../public/js/house-plaque-art.js?v=7610fb65';
-import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../public/js/staff-plaque.js?v=7e9eb358';
+import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../public/js/staff-plaque.js?v=4cfe5bbd';
 import { QUARTER_HOUSES, lotHouseArt } from '../public/js/lot-houses.js?v=e9af4677';
 import { normalizeLots } from '../public/js/quarter.js?v=822c79e6';
-import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=e12446e8';
-import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=9c771429';
+import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=144acadc';
+import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=18beee7e';
 import { bootDataFrom } from '../public/js/online-boot.js?v=ff35f525';
 import { HOUSE_STYLE_IDS, composeHouse, houseBounds, lotHouse, randomHouseConfig } from '../public/js/home-house.js?v=62a06dcb';
-import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=6998a636';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=4d1d6473';
+import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=764e5e0b';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=fde5d498';
 
 const root = join(import.meta.dirname, '..');
 const TSID = 'GQRMM1200BLOCK1'; // Marylpole Mount Quarter, 1200 block (Austin's lot 1205: door_asset_house_large_01)

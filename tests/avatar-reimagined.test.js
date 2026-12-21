@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expandCatalog } from '../public/js/avatar-looks.js?v=2ae72362';
-import { REIMAGINED_TAG, decorateWardrobe, installReimaginedTags, isReimagined, reimaginedNote } from '../public/js/avatar-reimagined.js?v=5e3e9c8c';
+import { REIMAGINED_TAG, decorateWardrobe, installReimaginedTags, isReimagined, reimaginedNote } from '../public/js/avatar-reimagined.js?v=733e1670';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = expandCatalog(JSON.parse(readFileSync(join(root, 'public/assets/avatar/catalog.json'), 'utf8')));

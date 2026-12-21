@@ -66,7 +66,7 @@ import {
 } from '../treehouse.js?v=8901d460';
 import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=f8771519';
 import { homeSaleDialog } from '../home-sale.js?v=cd69bdce';
-import { buybackLine } from '../home-buyback.js?v=57e2ca87';
+import { buybackLine } from '../home-buyback.js?v=deb5b4a3';
 import { GAZETTE_TEXT } from '../gazette.js?v=27475124';
 import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=1a891f29';
 

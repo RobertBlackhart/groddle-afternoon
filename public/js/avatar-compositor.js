@@ -224,9 +224,9 @@ function resolveFill(ctx, p, cm, itemAlpha, src, srcName) {
   if (f.t === 'b') {
     const img = src.bitmaps?.get(f.id);
     if (!img) return null;
-    const pat = ctx.createPattern(tintedBitmap(img, cm, `${srcName}:${f.id}`), 'repeat');
+    const pat = ctx.createPattern(tintedBitmap(img, cm, `${srcName}:${f.id}`), f.repeat === false ? 'no-repeat' : 'repeat');
     pat.setTransform(new DOMMatrix([f.m[0], f.m[1], f.m[2], f.m[3], f.m[4], f.m[5]]));
-    const opaque = !p.s && itemAlpha >= SEAM_OPAQUE_ALPHA && (!cm || (cm[18] + cm[19] / 255) * itemAlpha >= SEAM_OPAQUE_ALPHA);
+    const opaque = !p.s && f.repeat !== false && itemAlpha >= SEAM_OPAQUE_ALPHA && (!cm || (cm[18] + cm[19] / 255) * itemAlpha >= SEAM_OPAQUE_ALPHA);
     return { kind: 'bitmap', style: pat, seal: opaque ? pat : null };
   }
   return null;
@@ -392,12 +392,18 @@ export function articleBase(type, a) {
   return typeof a?.path === 'string' && /^team\/[a-z0-9_]+$/.test(a.path) ? a.path : `articles/${type}/${a.name}`;
 }
 
-/** Article data for every part of an outfit. */
-export async function loadArticles(outfit, dir = AVATAR_DATA_DIR) {
+/** Article data for every part of an outfit (optional customArticles Map<name, { data, source }>). */
+export async function loadArticles(outfit, dir = AVATAR_DATA_DIR, customArticles = null) {
   const out = new Map();
   const sources = new Map();
   await Promise.all(Object.entries(outfit || {}).map(async ([type, a]) => {
     if (!a || !a.name || a.name === 'none') return;
+    const custom = customArticles?.get?.(a.name);
+    if (custom?.data && custom?.source) {
+      out.set(a.name, custom.data);
+      sources.set(a.name, custom.source);
+      return;
+    }
     const data = await loadJson(`${dir}${articleBase(type, a)}.json`);
     out.set(a.name, data);
     sources.set(a.name, await sourceFrom(data, dir));
@@ -412,12 +418,14 @@ export async function loadArticles(outfit, dir = AVATAR_DATA_DIR) {
 /**
  * Everything frameDrawList needs for a look:
  * look = { outfit: { type: { name, colors } }, colors: { skin: {color_1}, hair: {color_1, color_10} }, face }
+ * opts.customArticles: optional Map<articleName, { data, source }> for client-side sandbox garments.
  */
-export async function prepareLook(look, dir = AVATAR_DATA_DIR) {
+export async function prepareLook(look, dir = AVATAR_DATA_DIR, opts = {}) {
   const [rig, catalog] = await Promise.all([loadRig(dir), loadCatalog(dir)]);
-  const { articles, sources } = await loadArticles(look.outfit, dir);
+  const customArticles = opts?.customArticles || null;
+  const { articles, sources } = await loadArticles(look.outfit, dir, customArticles);
   sources.set('base', rig._source);
-  const allowsHair = (hat, hair) => Boolean(catalog.hatHair?.[hat.name]?.includes(hair.name));
+  const allowsHair = (hat, hair) => hat?.allowsHair === true || Boolean(catalog.hatHair?.[hat.name]?.includes(hair.name));
   const ctx = {
     rig,
     sources,
@@ -443,7 +451,7 @@ export async function prepareIdle(prep) {
   await Promise.all(Object.entries(prep.outfit || {}).map(async ([type, a]) => {
     if (!a || !a.name || a.name === 'none') return;
     const data = prep.look.articles.get(a.name);
-    if (!data) return;
+    if (!data || data.custom === true) return;
     const more = await loadJson(`${dir}${articleBase(type, a)}.idle.json`);
     if (!data.idleMerged) mergeIdleArticle(data, more, CORE_FRAMES.length, IDLE_FRAMES.length);
     const src = prep.sources.get(a.name);
