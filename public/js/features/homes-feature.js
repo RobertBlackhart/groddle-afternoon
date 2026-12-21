@@ -365,7 +365,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=921a2bfe';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=47050434';
 import { fadeInNewNear } from '../poof-fade.js?v=f92909ff';
-import { projectApi } from './street-jobs-feature.js?v=15c27a09';
+import { projectApi } from './street-jobs-feature.js?v=3b8a117d';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=33f368d9';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=c87497b4';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=5651edef';
@@ -513,7 +513,7 @@ import {
 } from '../bog-apartment.js?v=384a61e7';
 import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=c35531e7';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=8901d460';
-import { readVisitScene } from '../neighbours-mp.js?v=18beee7e';
+import { readVisitScene } from '../neighbours-mp.js?v=81991ebe';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
 import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=deb5b4a3';
 import { copyIcon } from '../books.js?v=24abb98e';

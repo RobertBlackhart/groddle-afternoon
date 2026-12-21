@@ -278,7 +278,7 @@ describe('gut tubes', () => {
 });
 
 describe('lost puzzle levels (scenes)', async () => {
-  const scenes = await import('../public/js/puzzle-scenes.js?v=b77161aa');
+  const scenes = await import('../public/js/puzzle-scenes.js?v=ad2657a6');
   const { CONSTELLATION, BEAM_ME_DOWN } = scenes;
 
   test('Constellation: stars connect only in order, and the first star closes the piggy', () => {
@@ -323,7 +323,7 @@ describe('lost puzzle levels (scenes)', async () => {
     assert.match(body, /beamConeTexture\(PIXI, scene\)/);
     assert.match(body, /beamLanding\(PIXI, root, scene\)/);
     assert.match(body, /ufo_1\.webp/);
-    const { BEAM_ART } = await import('../public/js/features/puzzle-scenes-feature.js?v=72a93f0a');
+    const { BEAM_ART } = await import('../public/js/features/puzzle-scenes-feature.js?v=1917f930');
     for (const n of BEAM_ART.clouds) assert.ok(existsSync(join(root, `public/assets/decos/groddle/${n}.webp`)), n);
     assert.ok(existsSync(join(root, 'public', BEAM_ART.door)));
     assert.ok(existsSync(join(root, `public/assets/decos/groddle/${BEAM_ART.plank}.webp`)));

@@ -86,7 +86,7 @@ import { saveStore, savedThrough } from '../save-store.js?v=3a87cb88';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { pileMaxOf } from '../world-items.js?v=62295a32';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf } from '../drops-mp.js?v=01e6c2c1';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf } from '../drops-mp.js?v=25423c46';
 import { greyPickup, rarePickupRule } from '../ground-rules.js?v=751858ae';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
@@ -498,7 +498,7 @@ function createSession(engine, client) {
    * is the trade table's (include/food.js, what the original's Piggies ate from the ground).
    */
   function reasonAt(p, c) {
-    return shareReason(c, table, { street: p.street, ownHome: p.ownHome, herdFood: p.ownHome && table?.items?.[c]?.food === true, notes: notesShared });
+    return shareReason(c, table, { street: p.street, ownHome: p.ownHome, notes: notesShared });
   }
 
   /** A stack of the server's, where this game draws it. */
@@ -1500,6 +1500,41 @@ function createSession(engine, client) {
     }
   });
 
+  /**
+   * Austin 2026-12-21: shared food stacks on the owner's own home street/yard that their hungry
+   * home piggies may seek and eat (in street coordinates via stackAt(s, p.ox), marked shared: true).
+   */
+  function foodStacks(tsid) {
+    const p = here();
+    if (!p?.ownHome || frozen || String(tsid || '') !== p.key || street !== p.street) return [];
+    const out = [];
+    for (const s of stacks.values()) {
+      if (!(s.count > 0) || !table?.items?.[s.classTsid]?.food) continue;
+      if (claims.some((q) => !q.done && q.sid === s.id) || moving?.id === s.id) continue;
+      out.push({ ...stackAt(s, p.ox), shared: true });
+    }
+    return out;
+  }
+
+  /**
+   * Austin 2026-12-21: the owner's home-street Piggy eats one from a shared food stack via
+   * drops.go ground_eat. Optimistically decrements here; server broadcasts authoritative ground_eaten.
+   */
+  function eatFood(id, pig = '') {
+    const p = here();
+    const sid = String(id || '');
+    const s = stacks.get(sid);
+    if (!p?.ownHome || frozen || !s || !(s.count > 0) || client.state !== 'online') return false;
+    if (!table?.items?.[s.classTsid]?.food) return false;
+    if (!client.send('ground_eat', { id: sid, ...(pig ? { pig: String(pig) } : {}) })) return false;
+    const left = eatenStack(s, s.count - 1);
+    if (left) stacks.set(sid, left);
+    else stacks.delete(sid);
+    redraw();
+    publish();
+    return true;
+  }
+
   /** Whether a pack stack of this class would be dropped for everyone here now. */
   function wouldShare(classTsid) {
     const p = here();
@@ -1566,6 +1601,8 @@ function createSession(engine, client) {
     move,
     list,
     botStacks,
+    foodStacks,
+    eatFood,
     prepareShot,
     shotStacks,
     botTake,
@@ -1803,6 +1840,19 @@ export const dropsMpFeature = {
     if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
     const out = session.botStacks(String(tsid || ''));
     return out.length ? out : null;
+  },
+
+  /** Austin 2026-12-21 (animal-mood-feature): shared food stacks at `tsid` that the owner's home piggies may eat. */
+  sharedFoodStacks(tsid, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    const out = session.foodStacks(String(tsid || ''));
+    return out.length ? out : null;
+  },
+
+  /** Austin 2026-12-21 (animal-mood-feature): ask the server (ground_eat) to consume one from a shared home food stack. */
+  sharedHomePiggyEat(id, pig, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    return session.eatFood(id, pig) ? true : null;
   },
 
   /** G1316 (craftybot-feature world.take): the bot's take of a shared stack, the owner's pickup; true when asked. */

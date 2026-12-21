@@ -26,7 +26,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KEPT_OWN, shareReason } from '../public/js/drops-mp.js?v=01e6c2c1';
+import { KEPT_OWN, shareReason } from '../public/js/drops-mp.js?v=25423c46';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=r670';
 import { copyTags, createToolConditionState, keepsOwnStack } from '../public/js/tools.js?v=a5835ceb';
 import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=62295a32';

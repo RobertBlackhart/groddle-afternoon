@@ -231,12 +231,15 @@ const SAUCERS = [
  * each with the saucer it hangs under and the type its face shows. The snap's fifth is a favor quoin;
  * Beam Me Down's quoins pay through creditQuoinStat, which has no Giant to favour, so it is an iMG
  * one here (ours).
+ * #1688 (I713, Austin 2026-12-21 Option A): scaled progressively across saucers 1-4 plus a big 18x
+ * finale quoin on saucer 4 (40 base units total) so clearing Beam Me Down rewards comparably to
+ * Starlit Night (~41 base units) and Slip 'N Slide (~52 base units) for the same Paradise ticket cost.
  */
 const SNAP_QUOINS = [
-  [0, 490, 1010, 'xp'], [0, 600, 1215, 'xp'],
-  [1, 250, 2260, 'xp'], [1, 383, 2414, 'currants'], [1, 516, 2663, 'xp'],
-  [2, 650, 3260, 'xp'], [2, 510, 3425, 'currants'],
-  [3, 460, 4010, 'xp'], [3, 341, 4188, 'mood'], [3, 465, 4340, 'xp'],
+  [0, 490, 1010, 'xp', 1], [0, 600, 1215, 'xp', 2],
+  [1, 250, 2260, 'xp', 2], [1, 383, 2414, 'currants', 2], [1, 516, 2663, 'xp', 3],
+  [2, 650, 3260, 'xp', 3], [2, 510, 3425, 'currants', 3],
+  [3, 460, 4010, 'xp', 4], [3, 341, 4188, 'mood', 2], [3, 465, 4340, 'xp', 18],
 ];
 
 export const BEAM_ME_DOWN = Object.freeze({
@@ -270,10 +273,10 @@ export const BEAM_ME_DOWN = Object.freeze({
   beamTop: 200,
   beamBottom: 400,
   saucers: SAUCERS.map(([x, y]) => Object.freeze({ x, y })),
-  quoins: SNAP_QUOINS.map(([saucer, x, y, type]) => Object.freeze({ saucer, x, y, type })),
+  quoins: SNAP_QUOINS.map(([saucer, x, y, type, benefit]) => Object.freeze({ saucer, x, y, type, benefit })),
   quoinTypes: Object.freeze(['xp', 'mood', 'energy', 'currants']),
-  // #560: Paradise quoins are benefit 1 ('paradise iMG' / 'paradise currants', items/quoin.js 575-590),
-  // paid times the player's own multiplier (171-174); the video's +4 was a x4 player's.
+  // #560 / #1688: fallback benefit for synthetic courses without per-quoin benefits; paid times the
+  // player's own multiplier (items/quoin.js 171-174).
   quoinBenefit: 1,
   objective: 'Drop through the saucers’ beams and gather what they hold',
   completion: 'Bravo! You made it!',
@@ -300,7 +303,8 @@ export function beamQuoins(scene = BEAM_ME_DOWN) {
     return scene.quoins.map((q) => {
       const k = (seen.get(q.saucer) || 0) + 1;
       seen.set(q.saucer, k);
-      return { id: `b${q.saucer + 1}_${k}`, x: q.x, y: q.y, type: q.type, benefit: scene.quoinBenefit };
+      const benefit = Number.isFinite(Number(q.benefit)) && Number(q.benefit) > 0 ? Number(q.benefit) : scene.quoinBenefit;
+      return { id: `b${q.saucer + 1}_${k}`, x: q.x, y: q.y, type: q.type, benefit };
     });
   }
   const out = [];

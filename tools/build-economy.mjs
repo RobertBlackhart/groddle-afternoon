@@ -135,7 +135,7 @@ import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=d3d87fe5';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 // #927: the trades street scripts make with the player (Unnu Slight's dragon).
 import { streetRewardTransforms } from '../public/js/street-rewards.js?v=7fed7a86';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=01e6c2c1';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=25423c46';
 import { BOOK_CLASS, BOOK_LIMITS } from '../public/js/books.js?v=24abb98e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

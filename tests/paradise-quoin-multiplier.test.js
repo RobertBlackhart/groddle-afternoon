@@ -19,7 +19,7 @@ import {
   passParadiseRing,
 } from '../public/js/paradise-flight.js?v=6b144529';
 import { recordedBenefit } from '../public/js/paradise-courses.js?v=198e1c31';
-import { BEAM_ME_DOWN, beamQuoins } from '../public/js/puzzle-scenes.js?v=b77161aa';
+import { BEAM_ME_DOWN, beamQuoins } from '../public/js/puzzle-scenes.js?v=ad2657a6';
 import { moodScaledXp } from '../public/js/mood-xp.js?v=ef83f02b';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -87,10 +87,14 @@ describe('#560 Paradise quoins pay the quoin multiplier', () => {
     assert.match(game, /finishParadiseRun\(paradiseRun\);/, '#131: leaving grants nothing, so it takes no multiplier');
   });
 
-  it('Beam Me Down quoins are benefit 1 and pay through quoinPay with the multiplier', () => {
+  it('Beam Me Down quoins use stepped benefits (#1688 / I713) and pay through quoinPay with the multiplier', () => {
     const quoins = beamQuoins(BEAM_ME_DOWN);
     assert.equal(quoins.length, 10); // #987: the street snap's ten
-    assert.ok(quoins.every((q) => q.benefit === 1 && q.amount === undefined));
+    assert.ok(quoins.every((q) => Number.isFinite(q.benefit) && q.benefit >= 1 && q.amount === undefined));
+    const totalBenefit = quoins.reduce((sum, q) => sum + q.benefit, 0);
+    assert.ok(totalBenefit >= 40, `expected >= 40 total base quoin units, got ${totalBenefit}`);
+    const finale = quoins.find((q) => q.id === 'b4_3');
+    assert.ok(finale && finale.benefit >= 15, 'saucer 4 finale quoin pays a large bonus');
     const feature = read('public/js/features/puzzle-scenes-feature.js');
     assert.match(feature, /const pay = quoinPay\(q\.benefit, engine\.quoinState\?\.multiplier\);/);
     assert.doesNotMatch(feature, /grantMoodXp\(pc, q\.amount\)|creditQuoinStat\(pc, q\.type, q\.amount\)/);

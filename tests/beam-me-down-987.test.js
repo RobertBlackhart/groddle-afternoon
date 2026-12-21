@@ -46,9 +46,9 @@ globalThis.document = { createElement: () => stub() };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
-const scenes = await import('../public/js/puzzle-scenes.js?v=b77161aa');
+const scenes = await import('../public/js/puzzle-scenes.js?v=ad2657a6');
 const { BEAM_ME_DOWN, beamAt, beamQuoins } = scenes;
-const { puzzleScenesFeature } = await import('../public/js/features/puzzle-scenes-feature.js?v=72a93f0a');
+const { puzzleScenesFeature } = await import('../public/js/features/puzzle-scenes-feature.js?v=1917f930');
 const { getVerbsFor } = await import('../public/content.js?v=2443c2a7');
 const { GLITCH_ONE_CLICK_DOORS, oneClickChoice } = await import('../public/js/world-context-menu.js?v=6a9160cd');
 

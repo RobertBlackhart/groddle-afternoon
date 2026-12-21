@@ -19,10 +19,10 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { homeStreetOwner, isPublicStreet, isSharedStreet, normalizeGroundStack, shareReason, stackAt } from '../public/js/drops-mp.js?v=01e6c2c1';
+import { homeStreetOwner, isPublicStreet, isSharedStreet, normalizeGroundStack, shareReason, stackAt } from '../public/js/drops-mp.js?v=25423c46';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=homedrops';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=a5668559';
-import { sharedHomeStreet } from '../public/js/neighbours-mp.js?v=18beee7e';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=4182cb77';
+import { sharedHomeStreet } from '../public/js/neighbours-mp.js?v=81991ebe';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -55,7 +55,7 @@ describe('where a drop is everyone\'s', () => {
 
   it('keeps the owner\'s own food on their own home street for their animals', () => {
     const own = { street: 'HOME_7', sceneKey: 'RH_HOME_EXT', dropKey: 'RH_HOME_EXT', ownHome: true };
-    assert.equal(shareReason('cherry', TABLE, { ...own, herdFood: true }), 'herd');
+    assert.equal(shareReason('cherry', TABLE, { ...own, herdFood: true }), '', 'Austin 2026-12-21 Option B: owner food drops on HOME_<owner> are shared online');
     assert.equal(shareReason('cherry', TABLE, { ...own, herdFood: false }), '');
     assert.equal(shareReason('cherry', TABLE, { street: 'HOME_7', sceneKey: 'MPH_7', dropKey: 'MPH_7', herdFood: true }), '', 'a visitor\'s food is shared');
     assert.equal(shareReason('cherry', TABLE, { street: 'LA5101HF7F429V', ownHome: true, herdFood: true }), '', 'a public street is as it was');
@@ -192,15 +192,27 @@ describe('the feature on a home street', () => {
     assert.deepEqual(own.at(-1), { c: 'musicblock_d_green_01', n: 1, x: 800, y: 850 });
   });
 
-  it('the owner\'s drops are shared on their own home street, but their own food stays for their animals', async () => {
+  it('the owner\'s drops (including food) are shared on their own home street (Austin 2026-12-21 Option B)', async () => {
     engine.streetTsid = 'RH_HOME_EXT';
     engine.dropTsid = 'RH_HOME_EXT';
     origin = { owner: 7, houseX: 640, own: true };
+    engine.inv.cherry = 2;
     engine.inv.musicblock_d_green_01 = 1;
-    const before = client.sent.length;
-    assert.equal(dropsMpFeature.sharedDrop({ classTsid: 'cherry', count: 2, x: 700, y: 850 }, engine), null, 'game.js drops it as the owner\'s own');
-    assert.equal(dropsMpFeature.sharedDropPrompt('cherry', engine), null);
-    assert.equal(client.sent.length, before);
+    assert.equal(dropsMpFeature.sharedDrop({ classTsid: 'cherry', count: 2, x: 700, y: 850 }, engine), true, 'owner food drop is shared online');
+    await tick();
+    const cherryDrop = client.sent.at(-1);
+    assert.equal(cherryDrop[0], 'ground_drop');
+    assert.equal(cherryDrop[1].item.c, 'cherry');
+    assert.equal(cherryDrop[1].ox, 640);
+    // Settle cherry drop so queue clears before next drop
+    client.emit('msg:ground_dropped', { ref: cherryDrop[1].ref, op: 'drop-aaaaaaaaaaaaaaaa', status: 'settled', stack: { id: 'drop-aaaaaaaaaaaaaaaa', c: 'cherry', n: 2, x: 60, y: 850, by: { id: 7, name: 'Ada' }, at: 1 } });
+    // Owner's piggy can eat from the shared cherry stack via ground_eat
+    const foods = dropsMpFeature.sharedFoodStacks('RH_HOME_EXT', engine);
+    assert.equal(foods?.some((s) => s.id === 'drop-aaaaaaaaaaaaaaaa' && s.shared === true), true);
+    assert.equal(dropsMpFeature.sharedHomePiggyEat('drop-aaaaaaaaaaaaaaaa', 'pig:1', engine), true);
+    assert.equal(client.sent.at(-1)[0], 'ground_eat');
+    assert.equal(client.sent.at(-1)[1].id, 'drop-aaaaaaaaaaaaaaaa');
+
     assert.equal(dropsMpFeature.sharedDrop({ classTsid: 'musicblock_d_green_01', count: 1, x: 700, y: 850 }, engine), true);
     await tick();
     assert.equal(client.sent.at(-1)[0], 'ground_drop');

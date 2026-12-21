@@ -18,7 +18,7 @@ import { CAMERA_OFFER } from '../public/js/snaps.js?v=a3731bb5';
 import { ISLAND_CURRANTS, ISLAND_FLAGS, normalizeNewxpSave } from '../public/js/newxp.js?v=c2020e96';
 import { createIconState, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=7b84c655';
 import { GNOME_CLASS } from '../public/js/garden-gnome.js?v=002e0114';
-import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=70a07ae5';
+import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=8ffdeb7f';
 import { FUNPICKLE } from '../public/js/funpickle.js?v=95796317';
 import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=d55144f1';
 import { HAS_PHP, PHP } from './php.js';

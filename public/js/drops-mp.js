@@ -297,7 +297,8 @@ export function shareReason(classTsid, table, { street = '', ownHome = false, he
   if (c === NOTE_CLASS && notes) return '';
   // A note on a server from before (its words would not travel), and a Still (#285), stay the player's own (KEPT_OWN).
   if (Object.hasOwn(KEPT_OWN, c)) return KEPT_OWN[c];
-  if (ownHome && herdFood && homeStreetOwner(street) > 0) return 'herd'; // the owner's animals eat it from the owner's own stacks
+  // Austin 2026-12-21 (Option B): owner food drops on HOME_<owner> are shared online so visitors
+  // see and can pick up dropped food alongside tools; home-street piggies nibble them via ground_eat.
   return '';
 }
 

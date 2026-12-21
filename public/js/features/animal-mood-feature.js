@@ -590,8 +590,14 @@ function streetStacks(engine) {
   return ownGroundRows(engine, groundKey(engine));
 }
 
+function allStacks(engine) {
+  const own = streetStacks(engine);
+  const shared = engine.query?.('sharedFoodStacks', groundKey(engine), engine);
+  return Array.isArray(shared) && shared.length ? [...own, ...shared] : own;
+}
+
 function foodStacks(engine) {
-  return streetStacks(engine).filter((row) => row && row.count > 0 && isFoodItem(row.classTsid));
+  return allStacks(engine).filter((row) => row && row.count > 0 && isFoodItem(row.classTsid));
 }
 
 function fruitingTrants(engine) {
@@ -626,7 +632,7 @@ function findFoodFor(engine, target) {
   const food = foodStacks(engine)
     .filter((row) => reachable(spr, row.x, row.y, engine))
     .filter((row) => insideStick(engine, target, row.x))
-    .map((row) => ({ kind: 'stack', id: row.id, x: row.x, y: row.y }))
+    .map((row) => ({ kind: 'stack', id: row.id, x: row.x, y: row.y, shared: row.shared === true, classTsid: row.classTsid }))
     .sort(byDist)[0];
   if (food) return food;
   return fruitingTrants(engine)
@@ -664,6 +670,12 @@ function eatNearby(engine, target) {
   const stack = foodStacks(engine).find((row) => near(row.x, row.y));
   if (stack) {
     const cls = stack.classTsid;
+    if (stack.shared === true) {
+      if (engine.query?.('sharedHomePiggyEat', stack.id, target?.animalKey || '', engine) === true) {
+        return { kind: 'stack', classTsid: cls };
+      }
+      return null;
+    }
     consumeStack(engine, stack);
     return { kind: 'stack', classTsid: cls };
   }
@@ -676,8 +688,16 @@ function eatNearby(engine, target) {
 }
 
 /** The food it walked to: the stack (by id) or the tree it stopped beside. */
-function eatFood(engine, food) {
+function eatFood(engine, food, target = null) {
   if (food?.kind === 'stack') {
+    if (food.shared === true) {
+      const row = foodStacks(engine).find((x) => x.shared === true && x.id === food.id && x.count > 0);
+      if (!row) return null;
+      if (engine.query?.('sharedHomePiggyEat', row.id, target?.animalKey || '', engine) === true) {
+        return { kind: 'stack', classTsid: row.classTsid };
+      }
+      return null;
+    }
     const row = streetStacks(engine).find((x) => x.id === food.id && x.count > 0);
     if (!row) return null;
     const cls = row.classTsid;
@@ -791,7 +811,7 @@ function arrive(engine, r) {
     arriveShared(engine, r);
     return;
   }
-  const ate = Number(target.state.hunger) > 0 ? eatFood(engine, r.food) || eatNearby(engine, target) : null;
+  const ate = Number(target.state.hunger) > 0 ? eatFood(engine, r.food, target) || eatNearby(engine, target) : null;
   if (ate) {
     satePiggy(target.state);
     playClip(engine, r, PIGGY_MOOD_SHEETS.chew);
@@ -1396,7 +1416,7 @@ function liveTicks(engine) {
 function watchDrops(engine) {
   const seen = new Set();
   const added = [];
-  for (const row of streetStacks(engine)) {
+  for (const row of allStacks(engine)) {
     seen.add(row.id);
     const before = knownStacks.get(row.id);
     if (before === undefined || row.count > before) {
@@ -1409,13 +1429,13 @@ function watchDrops(engine) {
     for (const target of livePiggies(engine)) {
       const r = recordFor(target);
       if (!canSeek(engine, r)) continue;
-      startSeek(engine, r, { kind: 'stack', id: row.id, x: row.x, y: row.y });
+      startSeek(engine, r, { kind: 'stack', id: row.id, x: row.x, y: row.y, shared: row.shared === true, classTsid: row.classTsid });
     }
   }
 }
 
 function snapshotStacks(engine) {
-  knownStacks = new Map(streetStacks(engine).map((row) => [row.id, row.count]));
+  knownStacks = new Map(allStacks(engine).map((row) => [row.id, row.count]));
 }
 
 // —— QA ————————————————————————————————————————————————————————————————
