@@ -334,6 +334,7 @@ const CSS = `
 #crab-talk .ct-choices { display: flex; flex-wrap: wrap; gap: var(--sp-3); justify-content: flex-end; padding: 0 var(--sp-6) var(--sp-5); max-height: 40vh; overflow: auto; }
 #crab-talk .ct-btn { font: inherit; border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-5); background: var(--surface-bright); cursor: pointer; display: inline-flex; align-items: center; gap: var(--sp-3); color: inherit; }
 #crab-talk .ct-btn img { width: 22px; height: 22px; object-fit: contain; }
+#crab-talk .ct-note { margin-left: auto; padding: 1px var(--sp-4); border: 1px solid currentColor; border-radius: var(--radius-pill); line-height: var(--lh-snug); font-size: 0.8em; font-weight: 600; opacity: 0.75; }
 #crab-talk .ct-btn:hover, #crab-talk .ct-btn:focus-visible { background: var(--surface-parchment); }
 #crab-talk .ct-btn.primary { border-color: var(--c-red-75); background: var(--surface-parchment); font-weight: 700; }
 /* Report #262: a list (three choices or more) is one choice a row, full width, "Never mind" last as it is sent. */
@@ -436,6 +437,9 @@ function placeTalk(engine) {
   engine.setData('crabTalkPlace', `${how}:${spot.x},${spot.y}`);
 }
 
+/** I668: beside a tune this crab has heard before. */
+const CRAB_HEARD_LABEL = 'Heard';
+
 function renderTalk(engine, text, choices) {
   const el = ensureTalk();
   if (!el) return;
@@ -454,6 +458,12 @@ function renderTalk(engine, text, choices) {
       b.appendChild(img);
     }
     b.appendChild(document.createTextNode(c.txt));
+    if (c.note) {
+      const note = document.createElement('span');
+      note.className = 'ct-note';
+      note.textContent = c.note;
+      b.append(' ', note);
+    }
     b.addEventListener('click', () => answer(engine, c.value));
     box.appendChild(b);
   }
@@ -491,10 +501,13 @@ function openOffer(engine, crab) {
 
 function openPick(engine) {
   const blocks = musicblocksInPack(engine.inv);
+  // I668 (Austin 2026-12-21; the remake's own, Glitch's menu gave no hint): the tunes this crab
+  // remembers read "Heard". Which one came last, and the best order, stay the player's to work out.
+  const heard = talk.crab.memory?.blocksPlayed || {};
   talk.step = 'pick';
   talk.timeoutAt = Infinity; // play-music-yes cancels timeoutRequest
   renderTalk(engine, CRAB_COPY.pick, [
-    ...blocks.map((b) => ({ value: b.classTsid, txt: b.label, icon: MUSICBLOCK_CATALOG[b.classTsid]?.icon })),
+    ...blocks.map((b) => ({ value: b.classTsid, txt: b.label, icon: MUSICBLOCK_CATALOG[b.classTsid]?.icon, note: heard[b.classTsid] ? CRAB_HEARD_LABEL : '' })),
     { value: 'play-music-no', txt: CRAB_COPY.neverMind },
   ]);
   last = 'pick';
