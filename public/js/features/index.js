@@ -208,8 +208,8 @@ import { homeLiveFeature } from './home-live-feature.js?v=bc927804'; FEATURES.pu
 import { findSellersFeature } from './find-sellers-feature.js?v=123b8751'; FEATURES.push(findSellersFeature);
 import { questVerbsFeature } from './quest-verbs-feature.js?v=e15439f5'; FEATURES.push(questVerbsFeature);
 import { itemVerbsMoreFeature } from './item-verbs-more-feature.js?v=b8745e8b'; FEATURES.push(itemVerbsMoreFeature);
-import { yourLooksFeature } from './your-looks-feature.js?v=e3e8628c'; FEATURES.push(yourLooksFeature);
-import { clothingSetsFeature } from './clothing-sets-feature.js?v=36a6d24e'; FEATURES.push(clothingSetsFeature);
+import { yourLooksFeature } from './your-looks-feature.js?v=8ecc3720'; FEATURES.push(yourLooksFeature);
+import { clothingSetsFeature } from './clothing-sets-feature.js?v=d227ecc4'; FEATURES.push(clothingSetsFeature);
 import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1'; FEATURES.push(questPinsFeature);
 // Settings that follow the character (Austin 2026-12-19): Settings' switches, Decorate's grid, list sorts.
 import { syncedPrefsFeature } from '../synced-prefs.js?v=c66647fb'; FEATURES.push(syncedPrefsFeature);

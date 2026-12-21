@@ -49,6 +49,10 @@ const STYLE = `
 .your-looks[hidden], .your-looks [hidden] { display: none !important; }
 .your-looks-head { display: flex; align-items: baseline; gap: var(--sp-4); flex-wrap: wrap; }
 .your-looks-title { margin: 0; font-size: var(--fs-md); font-weight: 800; }
+.your-looks-toggle { display: inline-flex; align-items: center; gap: var(--sp-2); margin: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.your-looks-toggle::before { content: '▸'; color: var(--text-muted); font-size: var(--fs-sm); transition: transform 0.15s ease; }
+.your-looks-toggle[aria-expanded="true"]::before { transform: rotate(90deg); }
+.your-looks-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .your-looks-total { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
 .your-looks-row { display: flex; gap: var(--sp-4); margin: var(--sp-4) 0 0; padding: var(--sp-2) var(--sp-1) var(--sp-4); overflow-x: auto; scroll-snap-type: x proximity; list-style: none; }
 .your-look { flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); scroll-snap-align: start; }
@@ -110,9 +114,17 @@ function mount(engine) {
   box.setAttribute('aria-labelledby', 'your-looks-title');
   box.dataset.yourLooks = '';
   const head = el('div', 'your-looks-head');
-  const title = el('h3', 'your-looks-title', YOUR_LOOKS_TEXT.title);
+  // I706 (#1677, Austin's pick B, 2026-12-21): the worn-look history folds away under the saved looks and
+  // outfits, closed until asked for (Shift+L or its heading), so it never shifts under them as you try outfits.
+  const title = el('h3', 'your-looks-title');
   title.id = 'your-looks-title';
-  title.tabIndex = -1;
+  const toggle = el('button', 'your-looks-toggle', YOUR_LOOKS_TEXT.title);
+  toggle.type = 'button';
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', 'your-looks-body');
+  toggle.dataset.yourLooksToggle = '';
+  toggle.addEventListener('click', () => setOpen(engine, toggle.getAttribute('aria-expanded') !== 'true'));
+  title.append(toggle);
   const total = el('p', 'your-looks-total');
   total.dataset.yourLooksTotal = '';
   head.append(title, total);
@@ -126,7 +138,11 @@ function mount(engine) {
   confirm.setAttribute('aria-labelledby', 'your-looks-confirm-title');
   confirm.setAttribute('aria-describedby', 'your-looks-confirm-text');
   confirm.dataset.yourLooksConfirm = '';
-  box.append(head, row, note, confirm);
+  const body = el('div', 'your-looks-body');
+  body.id = 'your-looks-body';
+  body.hidden = true;
+  body.append(row, note, confirm);
+  box.append(head, body);
   const layout = card.querySelector('.avatar-builder-layout');
   if (layout) layout.after(box);
   else card.append(box);
@@ -140,10 +156,18 @@ function mount(engine) {
     // A focused picture's Enter or Space is its own, never the street's verbs or a jump.
     if ((e.key === 'Enter' || e.key === ' ') && e.target?.closest?.('button')) e.stopPropagation();
   });
-  ui = { box, title, total, row, confirm, pending: null };
+  ui = { box, title, toggle, body, total, row, confirm, pending: null };
   // Drawn again whenever the builder opens.
   new MutationObserver(() => { if (panelOpen()) render(engine); }).observe(host, { attributes: true, attributeFilter: ['hidden'] });
   return ui;
+}
+
+/** I706: open or fold the history; its pictures are drawn only once it is open. */
+function setOpen(engine, open) {
+  if (!mount(engine)) return;
+  ui.toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  ui.body.hidden = !open;
+  if (open) render(engine);
 }
 
 /** Pictures one after another, so opening the builder never stalls on 36 drawings. */
@@ -164,6 +188,10 @@ function render(engine) {
   ui.total.textContent = totalLine(past.length);
   ui.row.replaceChildren();
   ui.row.hidden = past.length === 0;
+  if (ui.body.hidden) {
+    publish(engine);
+    return;
+  }
   past.forEach((entry, i) => {
     const li = el('li', 'your-look');
     li.dataset.yourLook = String(i);
@@ -238,7 +266,7 @@ function askRemove(engine, i, picture = '') {
     c.hidden = true;
     engine.save?.();
     render(engine);
-    (ui.row.querySelector(`[data-your-look-wear="${Math.min(i, ui.row.children.length - 1)}"]`) || ui.title).focus({ preventScroll: true });
+    (ui.row.querySelector(`[data-your-look-wear="${Math.min(i, ui.row.children.length - 1)}"]`) || ui.toggle).focus({ preventScroll: true });
   });
   actions.append(no, yes);
   c.append(img, h, p, actions);
@@ -258,7 +286,7 @@ function closeConfirm(focusBack) {
   if (focusBack && was) {
     const past = pastLooks(state, engineRef?.wornLook || {});
     const i = past.findIndex((e) => JSON.stringify(e.look) === was);
-    (ui.row.querySelector(`[data-your-look-remove="${i}"]`) || ui.title).focus({ preventScroll: true });
+    (ui.row.querySelector(`[data-your-look-remove="${i}"]`) || ui.toggle).focus({ preventScroll: true });
   }
 }
 
@@ -334,9 +362,9 @@ export const yourLooksFeature = {
   /** Shift+L (game.js clientShortcutKey): the builder at Your looks. */
   showYourLooks(engine) {
     if (!mount(engine) || !panelOpen()) return null;
-    render(engine);
+    setOpen(engine, true);
     const first = ui.row.querySelector('.your-look-wear');
-    (first || ui.title).focus({ preventScroll: true });
+    (first || ui.toggle).focus({ preventScroll: true });
     ui.box.scrollIntoView?.({ block: 'nearest' });
     return true;
   },

@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=fa20be49';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=76538c9e';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e9f9d094';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=7de0552e';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ff8c9fcf';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -16002,12 +16002,17 @@ function askCloseAvatarPanel() {
 }
 
 /**
- * #1582 (Austin 2026-12-19): the header says where Save look keeps the look. Solo it is this
+ * #1582 (Austin 2026-12-19): the header says where Wear (once Save look, I706) keeps the look. Solo it is this
  * browser's store; online it goes with the character's save on the player's account
  * (js/character-builder.js saveAppearance, js/save-store.js), so "on this device" was wrong there.
  */
 const AVATAR_PANEL_META = `Pick hair, face, clothes and colours from the original wardrobe. ${isSolo() ? 'Saved on this device.' : 'Saved with this character on your account.'}`;
 
+/**
+ * I706 (#1677, Austin's pick B 2026-12-21): the parts in two groups, the Look (the Glitch itself: hair,
+ * face, skin) and the Outfit (what it wears), each named over its tabs.
+ */
+const VECTOR_TAB_GROUPS = Object.freeze({ hair: 'Look', top: 'Outfit' });
 /** Builder tabs: Tiny Speck's starter picker, then the vector Glitch's parts. */
 const VECTOR_BUILDER_TABS = [['fresh', 'Start fresh'], ['hair', 'Hair'], ['face', 'Face'], ['skin', 'Skin'], ['top', 'Top'], ['coat', 'Coat'], ['bottom', 'Bottom'], ['shoes', 'Shoes'], ['hat', 'Hat']];
 /** Which article types each vector tab edits, with section titles. */
@@ -16039,14 +16044,28 @@ function renderAvatarBuilder() {
   if (tabsEl && tabsEl.dataset.set !== 'vector') {
     tabsEl.dataset.set = 'vector';
     tabsEl.innerHTML = '';
+    let into = tabsEl;
     for (const [slot, label] of tabs) {
+      if (VECTOR_TAB_GROUPS[slot]) {
+        // The group's tabs together, its name over them (no wider than the tabs were).
+        const group = document.createElement('span');
+        group.className = 'avatar-tab-group';
+        group.dataset.tabGroup = VECTOR_TAB_GROUPS[slot].toLowerCase();
+        const name = document.createElement('span');
+        name.className = 'avatar-tab-group-name';
+        name.setAttribute('aria-hidden', 'true');
+        name.textContent = VECTOR_TAB_GROUPS[slot];
+        group.appendChild(name);
+        tabsEl.appendChild(group);
+        into = group;
+      }
       const tab = document.createElement('button');
       tab.type = 'button';
       tab.className = 'avatar-tab';
       tab.dataset.slot = slot;
       tab.setAttribute('role', 'tab');
       tab.textContent = label;
-      tabsEl.appendChild(tab);
+      into.appendChild(tab);
     }
   }
   document.querySelectorAll('.avatar-tab').forEach((tab) => {
@@ -17856,7 +17875,7 @@ const engine = {
   get wornLook() {
     return wornAppearance?.vector || {};
   },
-  /** Ticket 59 (Your looks): wear a look's fields now, as the builder's Save look does. */
+  /** Ticket 59 (Your looks): wear a look's fields now, as the builder's Wear (once Save look) does. */
   wearLook(vector) {
     playerAppearance = normalizeAppearance({ ...createDefaultAppearance(), vector: vector && typeof vector === 'object' ? vector : {} });
     wornAppearance = playerAppearance;

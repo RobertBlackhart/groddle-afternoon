@@ -44,7 +44,7 @@ import {
 } from '../public/js/avatar-looks.js?v=2ae72362';
 import { lookMatrices } from '../public/js/avatar-rig.js?v=4bcbfc6e';
 import { normalizeAppearance } from '../public/js/character-builder.js?v=033cb128';
-import { applyFaceLook, extractFaceLook } from '../public/js/clothing-sets.js?v=346017b7';
+import { applyFaceLook, extractFaceLook } from '../public/js/clothing-sets.js?v=668d93f1';
 import { tileJob } from '../public/js/avatar-tiles.js?v=d276c887';
 
 import {

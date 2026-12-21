@@ -22,8 +22,14 @@ import {
   CLOTHING_SET_NAME_MAX,
   FACE_LOOKS_MAX,
   FACE_LOOKS_TEXT,
-  applyClothing,
   applyFaceLook,
+  applyOutfit,
+  lookPreview,
+  outfitPreview,
+  setLookDress,
+  setOutfitHair,
+  setShownLook,
+  shownLook,
   clothingKey,
   clothingListLines,
   createClothingSets,
@@ -43,7 +49,7 @@ import {
   renameFaceLook,
   saveClothingSet,
   saveFaceLook,
-} from '../clothing-sets.js?v=346017b7';
+} from '../clothing-sets.js?v=668d93f1';
 import { APPEARANCE_PRESETS } from '../character-builder.js?v=033cb128';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { markOff } from '../ui/why-off.js?v=98613a13';
@@ -62,19 +68,26 @@ let activeTab = 'outfits';
 const STYLE = `
 .clothing-sets { margin: var(--sp-6) 0 0; padding: var(--sp-5) 0 0; border-top: 1px solid var(--border-strong); }
 .clothing-sets[hidden], .clothing-sets [hidden] { display: none !important; }
-.clothing-sets-tabs { display: flex; gap: var(--sp-2); margin: 0 0 var(--sp-4); flex-wrap: wrap; }
-.clothing-sets-tab { margin: 0; padding: var(--sp-2) var(--sp-4); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-card); color: var(--text); font: inherit; font-size: var(--fs-xs); font-weight: 800; cursor: pointer; }
-.clothing-sets-tab:hover { border-color: var(--status-good); }
-.clothing-sets-tab[aria-selected="true"] { background: var(--status-good); border-color: var(--status-good); color: var(--text-inverse); }
-.clothing-sets-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.clothing-sets-section + .clothing-sets-section { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px dashed var(--border-strong); }
+.clothing-sets-dress { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--text-muted); font-size: var(--fs-xs); font-weight: 700; }
+.clothing-sets-dress > :not(span) { flex: none; width: 190px; max-width: 100%; }
+.clothing-sets-dress .combo-input { font-size: var(--fs-xs); }
+.clothing-sets-dress-select { padding: var(--sp-1) var(--sp-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-card); color: var(--text); font: inherit; font-size: var(--fs-xs); }
+.clothing-sets-dress-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+#avatar-panel .btn-glitch-secondary { border: 1px solid var(--c-blue-63); background: var(--surface-card); color: var(--c-blue-51); font: inherit; font-weight: 700; border-radius: var(--radius-sm); padding: 0.4rem var(--sp-5); cursor: pointer; }
+#avatar-panel .btn-glitch-secondary:hover:not(:disabled) { background: var(--surface-parchment); }
+:root.touch-phone #avatar-panel .btn-glitch-secondary { font-size: var(--fs-sm); padding-inline: var(--sp-3); }
+#avatar-panel .btn-glitch-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+#avatar-panel .btn-glitch-secondary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.clothing-set.is-showing .clothing-set-wear { border-color: var(--c-blue-63); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-blue-63) 30%, transparent); }
+.clothing-set-badge.is-showing { background: var(--c-blue-63); }
+.clothing-set-hair-badge { position: absolute; top: 5px; right: 5px; padding: 1px 6px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--c-grey-20) 78%, transparent); color: var(--text-inverse); font-size: var(--fs-2xs); font-weight: 800; line-height: 1.4; pointer-events: none; }
+.clothing-set-btn[aria-pressed="true"] { background: var(--surface-moss); border-color: var(--status-good); }
+.clothing-set-btn.is-wear { border-color: var(--c-blue-63); color: var(--c-blue-51); }
 .clothing-sets-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap; }
 .clothing-sets-title-wrap { display: flex; align-items: baseline; gap: var(--sp-3); }
 .clothing-sets-title { margin: 0; font-size: var(--fs-md); font-weight: 800; }
 .clothing-sets-count { margin: 0; color: var(--text-muted); font-size: var(--fs-xs); font-weight: 700; }
-.clothing-sets-form { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
-.clothing-sets-input { width: 175px; max-width: 100%; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-card); color: var(--text); font: inherit; font-size: var(--fs-xs); }
-.clothing-sets-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-.clothing-sets-save { padding: var(--sp-2) var(--sp-4); font-size: var(--fs-xs); }
 .clothing-sets-sub { margin: var(--sp-2) 0 0; color: var(--text-muted); font-size: var(--fs-xs); }
 .clothing-sets-empty { margin: var(--sp-3) 0 0; color: var(--text-muted); font-size: var(--fs-sm); }
 .clothing-sets-row { display: flex; gap: var(--sp-4); margin: var(--sp-4) 0 0; padding: var(--sp-2) var(--sp-1) var(--sp-4); overflow-x: auto; scroll-snap-type: x proximity; list-style: none; }
@@ -151,59 +164,45 @@ function mount(engine) {
   }
   const box = el('section', 'clothing-sets');
   box.id = 'avatar-clothing-sets';
-  box.setAttribute('aria-labelledby', 'clothing-sets-title');
+  box.setAttribute('aria-label', `${CLOTHING_SETS_TEXT.title} and ${FACE_LOOKS_TEXT.title.toLowerCase()}`);
   box.dataset.clothingSets = '';
 
-  // #1383: tab bar switching between Saved outfits (clothes only) and Saved looks (face, hair & makeup only).
-  const tabs = el('div', 'clothing-sets-tabs');
-  tabs.setAttribute('role', 'tablist');
-  tabs.setAttribute('aria-label', 'Saved outfits and saved looks');
-  const outfitsTab = el('button', 'clothing-sets-tab', FACE_LOOKS_TEXT.tabOutfits);
-  outfitsTab.type = 'button';
-  outfitsTab.setAttribute('role', 'tab');
-  outfitsTab.dataset.savedTab = 'outfits';
-  outfitsTab.setAttribute('aria-selected', 'true');
-  outfitsTab.addEventListener('click', () => setTab(engine, 'outfits'));
-  const looksTab = el('button', 'clothing-sets-tab', FACE_LOOKS_TEXT.tabLooks);
-  looksTab.type = 'button';
-  looksTab.setAttribute('role', 'tab');
-  looksTab.dataset.savedTab = 'looks';
-  looksTab.setAttribute('aria-selected', 'false');
-  looksTab.addEventListener('click', () => setTab(engine, 'looks'));
-  tabs.append(outfitsTab, looksTab);
+  // I706 (#1677, Austin's pick B 2026-12-21): two rows, both in view: the saved outfits, each shown with
+  // one look (the saved look picked below, else your current one), and the saved looks, each shown in one
+  // outfit (the "Shown in" choice). Neither row changes as you try things on; saving, picking a look and
+  // that choice do. Save look and Save outfit sit with the builder's own buttons.
+  const section = (kind) => {
+    const T = kind === 'looks' ? FACE_LOOKS_TEXT : CLOTHING_SETS_TEXT;
+    const wrap = el('div', 'clothing-sets-section');
+    wrap.dataset.savedSection = kind;
+    const head = el('div', 'clothing-sets-head');
+    const titleWrap = el('div', 'clothing-sets-title-wrap');
+    const title = el('h3', 'clothing-sets-title', T.title);
+    title.id = `clothing-sets-title-${kind}`;
+    title.tabIndex = -1;
+    const count = el('p', 'clothing-sets-count');
+    count.dataset.clothingSetsCount = kind;
+    titleWrap.append(title, count);
+    head.append(titleWrap);
+    const sub = el('p', 'clothing-sets-sub', T.subtitle);
+    const empty = el('p', 'clothing-sets-empty', T.empty);
+    const row = el('ul', 'clothing-sets-row');
+    row.dataset.clothingSetsRow = kind;
+    row.setAttribute('aria-labelledby', title.id);
+    wrap.append(head, sub, empty, row);
+    return { wrap, head, title, count, sub, empty, row };
+  };
+  const outfits = section('outfits');
+  const looks = section('looks');
 
-  const head = el('div', 'clothing-sets-head');
-  const titleWrap = el('div', 'clothing-sets-title-wrap');
-  const title = el('h3', 'clothing-sets-title', CLOTHING_SETS_TEXT.title);
-  title.id = 'clothing-sets-title';
-  title.tabIndex = -1;
-  const count = el('p', 'clothing-sets-count');
-  count.dataset.clothingSetsCount = '';
-  titleWrap.append(title, count);
-
-  const form = el('form', 'clothing-sets-form');
-  const input = el('input', 'clothing-sets-input');
-  input.type = 'text';
-  input.maxLength = CLOTHING_SET_NAME_MAX;
-  input.placeholder = CLOTHING_SETS_TEXT.namePlaceholder;
-  input.setAttribute('aria-label', CLOTHING_SETS_TEXT.namePlaceholder);
-  input.dataset.clothingSetsName = '';
-  const saveBtn = el('button', 'btn-glitch-primary clothing-sets-save', CLOTHING_SETS_TEXT.saveButton);
-  saveBtn.type = 'submit';
-  saveBtn.dataset.clothingSetsSave = '';
-  form.append(input, saveBtn);
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const res = activeTab === 'looks' ? saveCurrentLook(engine, input.value) : saveCurrent(engine, input.value);
-    if (res.ok) input.value = '';
-  });
-  head.append(titleWrap, form);
-
-  const sub = el('p', 'clothing-sets-sub', CLOTHING_SETS_TEXT.subtitle);
-  const empty = el('p', 'clothing-sets-empty', CLOTHING_SETS_TEXT.empty);
-  const row = el('ul', 'clothing-sets-row');
-  row.dataset.clothingSetsRow = '';
-  row.setAttribute('aria-label', CLOTHING_SETS_TEXT.title);
+  // The looks' outfit: what you have on, no outfit, or one saved outfit.
+  const dressWrap = el('label', 'clothing-sets-dress');
+  const dressText = el('span', '', FACE_LOOKS_TEXT.dressLabel);
+  const dress = el('select', 'clothing-sets-dress-select');
+  dress.dataset.savedLookDress = '';
+  dress.addEventListener('change', () => setDress(engine, dress.value));
+  dressWrap.append(dressText, dress);
+  looks.head.append(dressWrap);
 
   const confirm = el('div', 'clothing-sets-confirm');
   confirm.hidden = true;
@@ -212,7 +211,7 @@ function mount(engine) {
   confirm.setAttribute('aria-describedby', 'clothing-sets-confirm-text');
   confirm.dataset.clothingSetsConfirm = '';
 
-  box.append(tabs, head, sub, empty, row, confirm);
+  box.append(outfits.wrap, looks.wrap, confirm);
 
   // Place cleanly right above Your looks (or right after the builder layout).
   const yourLooks = card.querySelector('#avatar-your-looks');
@@ -220,6 +219,24 @@ function mount(engine) {
   if (yourLooks) yourLooks.before(box);
   else if (layout) layout.after(box);
   else card.append(box);
+
+  // Save look and Save outfit, before the builder's Wear (Osprey's "Save Look and Save Outfit buttons" up top).
+  const actions = card.querySelector('.avatar-actions') || host.querySelector('.avatar-actions');
+  const apply = actions?.querySelector('#avatar-apply');
+  const saveLookBtn = el('button', 'btn-glitch-secondary clothing-sets-save', FACE_LOOKS_TEXT.saveButton);
+  saveLookBtn.type = 'button';
+  saveLookBtn.dataset.savedLookSave = '';
+  saveLookBtn.title = 'Keep this face, hair and skin in your saved looks';
+  saveLookBtn.addEventListener('click', () => saveCurrentLook(engine));
+  const saveOutfitBtn = el('button', 'btn-glitch-secondary clothing-sets-save', CLOTHING_SETS_TEXT.saveButton);
+  saveOutfitBtn.type = 'button';
+  saveOutfitBtn.dataset.clothingSetsSave = '';
+  saveOutfitBtn.title = 'Keep these clothes in your saved outfits';
+  saveOutfitBtn.addEventListener('click', () => saveCurrent(engine));
+  if (actions) {
+    if (apply) apply.before(saveLookBtn, saveOutfitBtn);
+    else actions.append(saveLookBtn, saveOutfitBtn);
+  }
 
   box.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !confirm.hidden) {
@@ -235,11 +252,11 @@ function mount(engine) {
       render(engine);
       return;
     }
-    if (e.target?.closest?.('input')) e.stopPropagation();
+    if (e.target?.closest?.('input, select')) e.stopPropagation();
     if ((e.key === 'Enter' || e.key === ' ') && e.target?.closest?.('button')) e.stopPropagation();
   });
 
-  ui = { box, outfitsTab, looksTab, title, count, input, saveBtn, sub, empty, row, confirm, pendingId: null, pendingKind: null, renamingId: null };
+  ui = { box, outfits, looks, dress, confirm, saveLookBtn, saveOutfitBtn, pendingId: null, pendingKind: null, renamingId: null };
   new MutationObserver(() => {
     if (panelOpen()) render(engine);
   }).observe(host, { attributes: true, attributeFilter: ['hidden'] });
@@ -250,35 +267,41 @@ function mount(engine) {
   return ui;
 }
 
+/** QA (and Shift+L-like jumps): bring one row into view. */
 function setTab(engine, nextTab) {
   activeTab = nextTab === 'looks' ? 'looks' : 'outfits';
-  if (ui) {
-    ui.pendingId = null;
-    ui.pendingKind = null;
-    ui.renamingId = null;
-    ui.confirm.hidden = true;
-  }
+  if (!ui) return;
+  ui.pendingId = null;
+  ui.pendingKind = null;
+  ui.renamingId = null;
+  ui.confirm.hidden = true;
   if (panelOpen()) render(engine);
+  ui[activeTab].wrap.scrollIntoView?.({ block: 'nearest' });
 }
 
-/** Lightweight update of the Wearing/Active highlight when browsing swatches or sliders in the builder. */
+/** Lightweight update of the Wearing highlight when browsing swatches or sliders in the builder. */
 function syncWearingBadges(engine) {
   if (!ui || !panelOpen()) return;
   const base = activeVector(engine);
-  const isLooks = activeTab === 'looks';
-  const currentKey = isLooks ? faceLookKey(base) : clothingKey(base);
-  const badgeText = isLooks ? FACE_LOOKS_TEXT.wearingBadge : CLOTHING_SETS_TEXT.wearingBadge;
-  ui.row.querySelectorAll('.clothing-set').forEach((li) => {
-    const idx = Number(isLooks ? li.dataset.savedLook : li.dataset.clothingSet);
-    const item = isLooks ? state.looks?.[idx] : state.sets[idx];
-    if (!item) return;
-    const wearing = (isLooks ? faceLookKey(item.look) : clothingKey(item.clothes)) === currentKey;
-    li.classList.toggle('is-wearing', wearing);
-    const btn = li.querySelector('.clothing-set-wear');
-    const badge = btn?.querySelector('.clothing-set-badge');
-    if (wearing && btn && !badge) btn.append(el('span', 'clothing-set-badge', badgeText));
-    else if (!wearing && badge) badge.remove();
-  });
+  for (const kind of ['outfits', 'looks']) {
+    const isLooks = kind === 'looks';
+    const currentKey = isLooks ? faceLookKey(base) : clothingKey(base);
+    const badgeText = isLooks ? FACE_LOOKS_TEXT.wearingBadge : CLOTHING_SETS_TEXT.wearingBadge;
+    ui[kind].row.querySelectorAll('.clothing-set').forEach((li) => {
+      const idx = Number(isLooks ? li.dataset.savedLook : li.dataset.clothingSet);
+      const item = isLooks ? state.looks?.[idx] : state.sets[idx];
+      if (!item) return;
+      const wearing = (isLooks ? faceLookKey(item.look) : clothingKey(item.clothes)) === currentKey;
+      li.classList.toggle('is-wearing', wearing);
+      const btn = li.querySelector('.clothing-set-wear');
+      const badge = btn?.querySelector('.clothing-set-badge[data-badge="wearing"]');
+      if (wearing && btn && !badge) {
+        const b = el('span', 'clothing-set-badge', badgeText);
+        b.dataset.badge = 'wearing';
+        btn.append(b);
+      } else if (!wearing && badge) badge.remove();
+    });
+  }
 }
 
 let drawQueue = Promise.resolve();
@@ -294,40 +317,55 @@ function drawInto(engine, img, button, look) {
 
 function render(engine) {
   if (!mount(engine)) return;
-  const isLooks = activeTab === 'looks';
+  const base = activeVector(engine);
+  ui.saveOutfitBtn.disabled = state.sets.length >= CLOTHING_SETS_MAX;
+  ui.saveLookBtn.disabled = (state.looks || []).length >= FACE_LOOKS_MAX;
+  // The looks' outfit choice.
+  const dressNow = state.show?.dress || '';
+  ui.dress.replaceChildren();
+  const opt = (value, text) => {
+    const o = el('option', '', text);
+    o.value = value;
+    if (value === dressNow) o.selected = true;
+    ui.dress.append(o);
+  };
+  opt('', FACE_LOOKS_TEXT.dressWorn);
+  opt('none', FACE_LOOKS_TEXT.dressNone);
+  state.sets.forEach((set, i) => opt(set.id, outfitDisplayName(set, i)));
+  renderRow(engine, 'outfits', base);
+  renderRow(engine, 'looks', base);
+  if (ui.pendingId) {
+    const list = ui.pendingKind === 'looks' ? (state.looks || []) : state.sets;
+    if (!list.some((s) => s.id === ui.pendingId)) closeConfirm(false);
+  }
+  publish(engine);
+}
+
+function renderRow(engine, kind, base) {
+  const isLooks = kind === 'looks';
   const T = isLooks ? FACE_LOOKS_TEXT : CLOTHING_SETS_TEXT;
   const max = isLooks ? FACE_LOOKS_MAX : CLOTHING_SETS_MAX;
   const items = isLooks ? (state.looks || []) : state.sets;
-  const base = activeVector(engine);
+  const part = ui[kind];
   const currentKey = isLooks ? faceLookKey(base) : clothingKey(base);
+  const shownId = state.show?.look || '';
   const n = items.length;
 
-  ui.box.dataset.activeTab = activeTab;
-  ui.outfitsTab.textContent = `${FACE_LOOKS_TEXT.tabOutfits} (${state.sets.length})`;
-  ui.outfitsTab.setAttribute('aria-selected', String(!isLooks));
-  ui.looksTab.textContent = `${FACE_LOOKS_TEXT.tabLooks} (${(state.looks || []).length})`;
-  ui.looksTab.setAttribute('aria-selected', String(isLooks));
-
-  ui.title.textContent = T.title;
-  ui.count.textContent = T.count(n, max);
-  ui.input.placeholder = T.namePlaceholder;
-  ui.input.setAttribute('aria-label', T.namePlaceholder);
-  ui.saveBtn.textContent = T.saveButton;
-  ui.saveBtn.disabled = n >= max;
-  ui.sub.textContent = T.subtitle;
-  ui.empty.textContent = T.empty;
-  ui.empty.hidden = n > 0;
-  ui.row.hidden = n === 0;
-  ui.row.setAttribute('aria-label', T.title);
-  ui.row.replaceChildren();
+  part.count.textContent = T.count(n, max);
+  part.empty.hidden = n > 0;
+  part.row.hidden = n === 0;
+  part.row.replaceChildren();
 
   items.forEach((entry, i) => {
     const label = isLooks ? faceLookDisplayName(entry, i) : outfitDisplayName(entry, i);
     const num = i + 1;
     const wearing = (isLooks ? faceLookKey(entry.look) : clothingKey(entry.clothes)) === currentKey;
-    const previewLook = isLooks ? applyFaceLook(base, entry.look) : applyClothing(base, entry.clothes);
+    const showing = isLooks && entry.id === shownId;
+    const previewLook = isLooks ? lookPreview(state, entry, base) : outfitPreview(state, entry, base);
 
-    const li = el('li', wearing ? 'clothing-set is-wearing' : 'clothing-set');
+    const li = el('li', 'clothing-set');
+    li.classList.toggle('is-wearing', wearing);
+    li.classList.toggle('is-showing', showing);
     if (isLooks) {
       li.dataset.savedLook = String(i);
       li.dataset.savedLookId = entry.id;
@@ -336,12 +374,16 @@ function render(engine) {
       li.dataset.clothingSetId = entry.id;
     }
 
+    // An outfit's picture wears it (with the look shown); a look's picture shows it on every outfit.
     const wearBtn = el('button', 'clothing-set-wear');
     wearBtn.type = 'button';
-    wearBtn.title = T.wearTip(label, num);
-    wearBtn.setAttribute('aria-label', T.wearTip(label, num));
-    if (isLooks) wearBtn.dataset.savedLookWear = String(i);
-    else wearBtn.dataset.clothingSetWear = String(i);
+    const tip = isLooks ? (showing ? T.hideTip(label) : T.showTip(label)) : T.wearTip(label, num);
+    wearBtn.title = tip;
+    wearBtn.setAttribute('aria-label', tip);
+    if (isLooks) {
+      wearBtn.dataset.savedLookShow = String(i);
+      wearBtn.setAttribute('aria-pressed', showing ? 'true' : 'false');
+    } else wearBtn.dataset.clothingSetWear = String(i);
 
     const img = el('img');
     img.alt = '';
@@ -351,8 +393,17 @@ function render(engine) {
 
     const numBadge = el('span', 'clothing-set-num', String(num));
     wearBtn.append(img, numBadge);
-    if (wearing) wearBtn.append(el('span', 'clothing-set-badge', T.wearingBadge));
-    wearBtn.addEventListener('click', () => (isLooks ? applyLookAt(engine, i) : wearAt(engine, i)));
+    if (showing) {
+      const b = el('span', 'clothing-set-badge is-showing', T.showingBadge);
+      b.dataset.badge = 'showing';
+      wearBtn.append(b);
+    } else if (wearing) {
+      const b = el('span', 'clothing-set-badge', T.wearingBadge);
+      b.dataset.badge = 'wearing';
+      wearBtn.append(b);
+    }
+    if (!isLooks && entry.withHair) wearBtn.append(el('span', 'clothing-set-hair-badge', CLOTHING_SETS_TEXT.hairBadge));
+    wearBtn.addEventListener('click', () => (isLooks ? showLookAt(engine, i) : wearAt(engine, i)));
 
     li.append(wearBtn);
 
@@ -390,6 +441,26 @@ function render(engine) {
       li.append(nameEl);
 
       const actions = el('div', 'clothing-set-actions');
+      if (isLooks) {
+        const wearLook = el('button', 'clothing-set-btn is-wear', T.wearButton);
+        wearLook.type = 'button';
+        wearLook.title = T.wearButtonTip(label);
+        wearLook.setAttribute('aria-label', T.wearButtonTip(label));
+        wearLook.dataset.savedLookWear = String(i);
+        wearLook.addEventListener('click', () => applyLookAt(engine, i));
+        actions.append(wearLook);
+      } else {
+        const hair = el('button', 'clothing-set-btn', CLOTHING_SETS_TEXT.hairButton);
+        hair.type = 'button';
+        const on = Boolean(entry.withHair);
+        hair.setAttribute('aria-pressed', on ? 'true' : 'false');
+        hair.title = on ? CLOTHING_SETS_TEXT.hairTipOn(label) : CLOTHING_SETS_TEXT.hairTipOff(label);
+        hair.setAttribute('aria-label', hair.title);
+        hair.dataset.clothingSetHair = String(i);
+        markOff(hair, entry.hair ? '' : 'Update this outfit to keep its hair');
+        hair.addEventListener('click', () => toggleHairAt(engine, i));
+        actions.append(hair);
+      }
       if (n > 1) {
         const left = el('button', 'clothing-set-btn', '←');
         left.type = 'button';
@@ -447,15 +518,44 @@ function render(engine) {
       li.append(actions);
     }
 
-    ui.row.append(li);
+    part.row.append(li);
     drawInto(engine, img, wearBtn, previewLook);
   });
+}
 
-  if (ui.pendingId) {
-    const list = ui.pendingKind === 'looks' ? (state.looks || []) : state.sets;
-    if (!list.some((s) => s.id === ui.pendingId)) closeConfirm(false);
-  }
-  publish(engine);
+/** I706: show saved look `i` on every outfit (again: back to your current look). */
+function showLookAt(engine, i) {
+  const entry = state.looks?.[i];
+  if (!entry) return false;
+  setShownLook(state, state.show?.look === entry.id ? '' : entry.id);
+  last = `look:show:${state.show.look ? i + 1 : 0}`;
+  engine.save?.();
+  if (panelOpen()) render(engine);
+  else publish(engine);
+  return true;
+}
+
+/** I706: the looks' outfit ('' what you have on, 'none', or a saved outfit's id). */
+function setDress(engine, id) {
+  setLookDress(state, id);
+  last = `look:dress:${state.show.dress || 'worn'}`;
+  engine.save?.();
+  if (panelOpen()) render(engine);
+  else publish(engine);
+  return state.show.dress;
+}
+
+/** I706: saved outfit `i` wears the hair it was saved with, or the look's. */
+function toggleHairAt(engine, i) {
+  const set = state.sets[i];
+  if (!set) return false;
+  const res = setOutfitHair(state, i, !set.withHair);
+  if (!res.ok) return false;
+  last = `hair:${i + 1}:${set.withHair ? 'own' : 'look'}`;
+  engine.save?.();
+  if (panelOpen()) render(engine);
+  else publish(engine);
+  return true;
 }
 
 function saveCurrent(engine, name = '', { silent = false } = {}) {
@@ -480,10 +580,14 @@ function saveCurrent(engine, name = '', { silent = false } = {}) {
 function wearAt(engine, i, { silent = false } = {}) {
   const set = state.sets[i];
   if (!set) return { ok: false, line: '' };
-  const merged = applyClothing(activeVector(engine), set.clothes);
+  // I706: in the builder an outfit goes on with the look shown on it (Osprey: "load that outfit with its
+  // current look into the game"); /clothing keeps your own look, as before.
+  const look = panelOpen() ? shownLook(state) : null;
+  const merged = applyOutfit(look ? applyFaceLook(activeVector(engine), look.look) : activeVector(engine), set);
   engine.wearLook?.(merged);
   const label = outfitDisplayName(set, i);
-  const line = CLOTHING_SETS_TEXT.worn(label);
+  const lookIndex = look ? state.looks.indexOf(look) : -1;
+  const line = look ? CLOTHING_SETS_TEXT.wornWith(label, faceLookDisplayName(look, lookIndex)) : CLOTHING_SETS_TEXT.worn(label);
   last = `wear:${i + 1}`;
   engine.save?.();
   if (!silent) engine.toast?.(line, 2200);

@@ -33,9 +33,9 @@ export const CLOTHING_SETS_VERSION = 1;
 
 export const CLOTHING_SETS_TEXT = Object.freeze({
   title: 'Saved outfits',
-  subtitle: 'Changes only your clothes (hat, coat, shirt, dress, skirt, pants, shoes), keeping your current face, hair, and skin. Type /clothing 1 in chat to switch anytime.',
+  subtitle: 'Your clothes (hat, coat, top, bottom, shoes), each shown with the look picked below. Click one to wear it. Type /clothing 1 in chat to switch anytime.',
   count: (n, max = CLOTHING_SETS_MAX) => `${n} / ${max}`,
-  empty: 'No saved outfits yet. Put together an outfit above and click Save outfit, or type /clothing save in chat.',
+  empty: 'No saved outfits yet. Put together an outfit and click Save outfit at the top, or type /clothing save in chat.',
   namePlaceholder: 'Outfit name (optional)',
   saveButton: 'Save outfit',
   wearingBadge: 'Wearing',
@@ -62,6 +62,13 @@ export const CLOTHING_SETS_TEXT = Object.freeze({
   listEmpty: 'You have no saved outfits yet. Save one in the Character builder (L) or type /clothing save [name].',
   listHead: 'Your saved outfits (type /clothing <number or name> to wear):',
   listFooter: 'Type /clothing save [name] to save what you are wearing.',
+  // I706 (Austin 2026-12-21: "some parts need to be in both. Like hair"): an outfit may keep its own hair.
+  hairButton: 'Hair',
+  hairTipOn: (label) => `${label} keeps the hair it was saved with. Click to use the look's hair instead`,
+  hairTipOff: (label) => `Keep the hair ${label} was saved with`,
+  hairBadge: 'Own hair',
+  wornWith: (label, look) => `Changed into ${label} with ${look}.`,
+  noLook: 'your current look',
 });
 
 /** #1383 (I508): copy for Saved Looks (Face, Hair & Makeup) beside Saved Outfits. */
@@ -69,9 +76,9 @@ export const FACE_LOOKS_TEXT = Object.freeze({
   tabOutfits: 'Saved outfits',
   tabLooks: 'Saved looks',
   title: 'Saved looks',
-  subtitle: 'Changes only your face, hair, skin, and makeup (eyes, mouth, nose, ears, hair, colors, and proportions), keeping your current clothes.',
+  subtitle: 'Your face, hair and skin. Click one to see it on every outfit above, or Wear to put it on now.',
   count: (n, max = FACE_LOOKS_MAX) => `${n} / ${max}`,
-  empty: 'No saved looks yet. Save your base face first so you can try makeup or alternate styles and switch back in one click.',
+  empty: 'No saved looks yet. Make a face, hair and skin you like and click Save look at the top.',
   namePlaceholder: 'Look name (e.g. Base face)',
   saveButton: 'Save look',
   wearingBadge: 'Active',
@@ -94,6 +101,15 @@ export const FACE_LOOKS_TEXT = Object.freeze({
   renamed: (label, num) => `Renamed look #${num} to ${label}.`,
   removed: (label) => `Removed look: ${label}.`,
   worn: (label) => `Switched look to ${label}.`,
+  // I706: a look picked is shown on every outfit; Wear puts it on.
+  showTip: (label) => `Show ${label} on every outfit above`,
+  hideTip: (label) => `${label} is shown on the outfits. Click to show your current look instead`,
+  showingBadge: 'Showing',
+  wearButton: 'Wear',
+  wearButtonTip: (label) => `Wear ${label} now (face, hair and skin only)`,
+  dressLabel: 'Shown in',
+  dressNone: 'No outfit',
+  dressWorn: 'What you have on',
 });
 
 function finite(v, fallback = 0) {
@@ -159,6 +175,46 @@ export function applyClothing(baseVector, clothes) {
   }
   const next = { ...base, outfit, variant, tint };
   return normalizeVectorFields(next);
+}
+
+/** I706: the hair an outfit may keep (its style, colourway and tint, and the hair colour). */
+export function extractOutfitHair(vector) {
+  const norm = normalizeVectorFields(vector && typeof vector === 'object' ? vector : {});
+  const out = { outfit: {} };
+  if (norm.outfit.hair !== undefined) out.outfit.hair = norm.outfit.hair;
+  if (norm.variant.hair !== undefined) out.variant = { hair: norm.variant.hair };
+  if (norm.tint.hair !== undefined) out.tint = { hair: norm.tint.hair };
+  if (norm.hairColor !== undefined) out.hairColor = norm.hairColor;
+  if (norm.hairTint !== undefined) out.hairTint = norm.hairTint;
+  return sorted(out);
+}
+
+/** PURE (I706): `baseVector` with the hair of `hair` (extractOutfitHair's fields) in place of its own. */
+export function applyOutfitHair(baseVector, hair) {
+  const base = normalizeVectorFields(baseVector && typeof baseVector === 'object' ? baseVector : {});
+  if (!hair || typeof hair !== 'object') return base;
+  const h = extractOutfitHair(hair);
+  const next = { ...base, outfit: { ...base.outfit }, variant: { ...base.variant }, tint: { ...base.tint } };
+  delete next.outfit.hair;
+  delete next.variant.hair;
+  delete next.tint.hair;
+  delete next.hairColor;
+  delete next.hairTint;
+  if (h.outfit.hair !== undefined) next.outfit.hair = h.outfit.hair;
+  if (h.variant?.hair !== undefined) next.variant.hair = h.variant.hair;
+  if (h.tint?.hair !== undefined) next.tint.hair = h.tint.hair;
+  if (h.hairColor !== undefined) next.hairColor = h.hairColor;
+  if (h.hairTint !== undefined) next.hairTint = h.hairTint;
+  return normalizeVectorFields(next);
+}
+
+/**
+ * PURE (I706): wear a saved outfit over `baseVector`: its clothes, and its own hair when it keeps it
+ * (withHair; Austin 2026-12-21: "some parts need to be in both. Like hair might need to change").
+ */
+export function applyOutfit(baseVector, set) {
+  const v = applyClothing(baseVector, set?.clothes || {});
+  return set?.withHair && set.hair ? applyOutfitHair(v, set.hair) : v;
 }
 
 /** PURE: display name for slot `index` (0-based). */
@@ -233,7 +289,7 @@ export function faceLookDisplayName(entry, index) {
 
 /** PURE: an empty record (saved outfits + saved looks). */
 export function createClothingSets() {
-  return { v: CLOTHING_SETS_VERSION, sets: [], looks: [] };
+  return { v: CLOTHING_SETS_VERSION, sets: [], looks: [], show: { look: '', dress: '' } };
 }
 
 /** PURE: normalize a saved record safely (outfits + facial/hair/makeup looks). */
@@ -251,12 +307,18 @@ export function normalizeClothingSets(seed) {
     let id = typeof entry.id === 'string' && entry.id.trim() ? entry.id.trim().slice(0, 32) : '';
     while (!id || seenIds.has(id)) id = `s${seq++}`;
     seenIds.add(id);
-    out.sets.push({
+    const set = {
       id,
       name: sanitizeOutfitName(entry.name),
       clothes,
       at: Math.max(0, Math.floor(finite(entry.at, 0))),
-    });
+    };
+    // I706: the hair it was saved with, and whether it wears it.
+    if (entry.hair && typeof entry.hair === 'object') {
+      set.hair = extractOutfitHair(entry.hair);
+      if (entry.withHair === true) set.withHair = true;
+    }
+    out.sets.push(set);
   }
   const rawLooks = Array.isArray(seed.looks) ? seed.looks : [];
   let lseq = 1;
@@ -276,7 +338,61 @@ export function normalizeClothingSets(seed) {
       at: Math.max(0, Math.floor(finite(entry.at, 0))),
     });
   }
+  // I706: which saved look the outfits are shown with ('' your current look), and which saved outfit the
+  // looks are shown in ('' the clothes you have on, 'none' no outfit).
+  const show = seed.show && typeof seed.show === 'object' ? seed.show : {};
+  if (typeof show.look === 'string' && out.looks.some((l) => l.id === show.look)) out.show.look = show.look;
+  if (show.dress === 'none' || (typeof show.dress === 'string' && out.sets.some((x) => x.id === show.dress))) out.show.dress = show.dress;
   return out;
+}
+
+/** PURE (I706): the saved look shown on the outfits, or null for your current look. */
+export function shownLook(state) {
+  const id = state?.show?.look || '';
+  return (state?.looks || []).find((l) => l.id === id) || null;
+}
+
+/** I706: show the saved look `id` on every outfit ('' or an unknown id: your current look). */
+export function setShownLook(state, id) {
+  if (!state.show) state.show = { look: '', dress: '' };
+  state.show.look = (state.looks || []).some((l) => l.id === id) ? id : '';
+  return state.show.look;
+}
+
+/** I706: dress every saved look in the saved outfit `id` ('none': no outfit; '': the clothes you have on). */
+export function setLookDress(state, id) {
+  if (!state.show) state.show = { look: '', dress: '' };
+  state.show.dress = id === 'none' || state.sets.some((x) => x.id === id) ? id : '';
+  return state.show.dress;
+}
+
+/**
+ * PURE (I706): the picture of saved outfit `set` (the shown look's face, hair and skin, else `current`'s)
+ * and of saved look `entry` (dressed as setLookDress says), so neither row changes as you try things on.
+ */
+export function outfitPreview(state, set, current) {
+  const look = shownLook(state);
+  return applyOutfit(look ? applyFaceLook(current, look.look) : current, set);
+}
+
+export function lookPreview(state, entry, current) {
+  const dress = state?.show?.dress || '';
+  const set = dress && dress !== 'none' ? state.sets.find((x) => x.id === dress) : null;
+  let base = current;
+  if (dress === 'none') base = applyClothing(current, {});
+  else if (set) base = applyClothing(current, set.clothes);
+  // The look's own hair wins here, even under an outfit that keeps its own.
+  return applyFaceLook(base, entry.look);
+}
+
+/** I706: an outfit wears the hair it was saved with (on), or the look's (off). */
+export function setOutfitHair(state, index, on) {
+  if (!Number.isInteger(index) || index < 0 || index >= state.sets.length) return { ok: false, reason: 'missing' };
+  const set = state.sets[index];
+  if (on && !set.hair) return { ok: false, reason: 'no-hair' };
+  if (on) set.withHair = true;
+  else delete set.withHair;
+  return { ok: true, index, set };
 }
 
 function nextId(state, now) {
@@ -297,6 +413,8 @@ export function saveClothingSet(state, vector, name = '', now = Date.now()) {
     id: nextId(state, Math.max(0, Math.floor(finite(now, 0)))),
     name: sanitizeOutfitName(name),
     clothes: extractClothing(vector),
+    // I706: kept for an outfit that wears its own hair (setOutfitHair).
+    hair: extractOutfitHair(vector),
     at: Math.max(0, Math.floor(finite(now, 0))),
   };
   state.sets.push(set);
@@ -308,6 +426,7 @@ export function overwriteClothingSet(state, index, vector, now = Date.now()) {
   if (!Number.isInteger(index) || index < 0 || index >= state.sets.length) return { ok: false, reason: 'missing' };
   const set = state.sets[index];
   set.clothes = extractClothing(vector);
+  set.hair = extractOutfitHair(vector);
   set.at = Math.max(0, Math.floor(finite(now, 0)));
   return { ok: true, index, set };
 }
@@ -333,7 +452,9 @@ export function moveClothingSet(state, fromIndex, toIndex) {
 /** Remove the set at 0-based `index`. */
 export function removeClothingSet(state, index) {
   if (!Number.isInteger(index) || index < 0 || index >= state.sets.length) return null;
-  return state.sets.splice(index, 1)[0] || null;
+  const gone = state.sets.splice(index, 1)[0] || null;
+  if (gone && state.show?.dress === gone.id) state.show.dress = '';
+  return gone;
 }
 
 function ensureLooksList(state) {
@@ -402,7 +523,9 @@ export function moveFaceLook(state, fromIndex, toIndex) {
 export function removeFaceLook(state, index) {
   const looks = ensureLooksList(state);
   if (!Number.isInteger(index) || index < 0 || index >= looks.length) return null;
-  return looks.splice(index, 1)[0] || null;
+  const gone = looks.splice(index, 1)[0] || null;
+  if (gone && state.show?.look === gone.id) state.show.look = '';
+  return gone;
 }
 
 /** Find a saved look by 1-based slot number or name (exact then prefix) (#1383). */
