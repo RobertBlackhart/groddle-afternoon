@@ -38,7 +38,7 @@ import { fileURLToPath } from 'node:url';
 import { requireSite, sitePath } from './repos.mjs';
 import { readItemTags, readItems } from './inventory/gsjs-data.mjs';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
-import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=ded2cfc6';
+import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=80989f10';
 import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=29f98a5b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

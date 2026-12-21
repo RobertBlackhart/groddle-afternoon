@@ -16,16 +16,16 @@ import {
   applyUpgrade,
   listUpgrades,
   pieceOwns,
-} from '../public/js/furniture-upgrades.js?v=abc74120';
+} from '../public/js/furniture-upgrades.js?v=857d90c1';
 import {
   closeUpgradePicker,
   openUpgradePicker,
-} from '../public/js/furniture-upgrade-picker.js?v=a851e47d';
+} from '../public/js/furniture-upgrade-picker.js?v=5143be7e';
 import { stylesSection } from '../tools/catalog/styles.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 
 import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=64753264';
-import '../public/js/features/tester-lab-feature.js?v=7cee908b';
+import '../public/js/features/tester-lab-feature.js?v=d9ddc7eb';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
 import { itemInfoCard } from '../public/js/item-info.js?v=17a7b9a1';
 

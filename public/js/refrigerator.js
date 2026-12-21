@@ -83,7 +83,7 @@ export const REFRIGERATOR_DECOR = Object.freeze({
 export const REFRIGERATOR_STYLES = Object.freeze([
   Object.freeze({ id: '9401', name: 'Cottage Cream & Sky Refrigerator', credits: 0, w: 116, h: 187, top: 0, foot: -18 }),
   Object.freeze({ id: '9402', name: 'Wooden Oak Icebox', credits: 15, w: 111, h: 189, top: 0, foot: -20 }),
-  Object.freeze({ id: '9403', name: 'Firebog Bottletree Coldbox', credits: 25, w: 118, h: 187, top: 0, foot: -18 }),
+  Object.freeze({ id: '9403', name: 'Firebog Bottletree Coldbox', credits: 25, w: 117, h: 187, top: 0, foot: -18 }),
   Object.freeze({ id: '9404', name: 'Brass & Pipe Workshop Coldbox', credits: 40, w: 130, h: 187, top: 0, foot: -18 }),
 ]);
 

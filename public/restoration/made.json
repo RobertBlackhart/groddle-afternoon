@@ -2,6 +2,47 @@
   "note": "Written by tools/made-art/build-data.mjs from the provenance lists in tools/provenance/, tools/made-art/showcase.json, tools/made-art/pieces.json and (ours) tools/made-art/compare.json. Edit those, never this file.",
   "pieces": [
     {
+      "id": "refrigerator_bottletree",
+      "anchor": "made-firebog-bottletree-coldbox",
+      "name": "Firebog Bottletree Coldbox",
+      "made": "2026-12-21",
+      "madeLabel": "21 December 2026",
+      "caption": "A Firebog style for the Refrigerator, in soft carved bottletree wood with a mossy olive tint, crooked twig handles and a little creeping moss at its feet. It was first drawn in a warmer orange wood; a player noticed that stood out beside Glitch's greener, softer Firebog furniture, so it was drawn again to match.",
+      "display": {
+        "w": 117,
+        "h": 187
+      },
+      "image": {
+        "src": "/assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9403@3x.webp",
+        "w": 351,
+        "h": 561,
+        "label": "Made for Groddle",
+        "alt": "A rounded olive-green bottletree coldbox with a small top door and a large lower door, twig handles, a brass vent and moss at its feet."
+      },
+      "original": {
+        "src": "/assets/sprites/furniture/bag_furniture_cabinet@3x.webp",
+        "w": 426,
+        "h": 561,
+        "kind": "original",
+        "alt": "Tiny Speck's plain wooden Cabinet.",
+        "label": "Tiny Speck's plain Cabinet, for scale and look"
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model (Google Gemini Images) under Austin's direction in the look of Tiny Speck's Firebog Cabinet, Green Table and Counter, sized to the Refrigerator's height."
+        },
+        {
+          "label": "In the game",
+          "text": "A style for the Refrigerator in your house (25,000 currants), chosen with Upgrade or Change Style in Decorate."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it comes from."
+        }
+      ]
+    },
+    {
       "id": "light_switch_front_off",
       "anchor": "made-light-switch-front-plate-off",
       "name": "Light Switch, front plate (Off)",
@@ -603,47 +644,6 @@
         {
           "label": "In the game",
           "text": "A style for the Refrigerator in your house (15,000 currants), chosen with Upgrade or Change Style in Decorate."
-        },
-        {
-          "label": "Licence",
-          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it comes from."
-        }
-      ]
-    },
-    {
-      "id": "refrigerator_bottletree",
-      "anchor": "made-firebog-bottletree-coldbox",
-      "name": "Firebog Bottletree Coldbox",
-      "made": "2026-12-14",
-      "madeLabel": "14 December 2026",
-      "caption": "A Firebog Bottletree style for the Refrigerator, shaped from carved pale bog-wood with teal accents and crooked natural handles.",
-      "display": {
-        "w": 118,
-        "h": 187
-      },
-      "image": {
-        "src": "/assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9403@3x.webp",
-        "w": 354,
-        "h": 561,
-        "label": "Made for Groddle",
-        "alt": "A whimsical Firebog bottletree coldbox with gnarled bog-wood panels, pale teal trim and carved twig handles."
-      },
-      "original": {
-        "src": "/assets/sprites/furniture/bag_furniture_cabinet@3x.webp",
-        "w": 426,
-        "h": 561,
-        "kind": "original",
-        "alt": "Tiny Speck's plain wooden Cabinet.",
-        "label": "Tiny Speck's plain Cabinet, for scale and look"
-      },
-      "facts": [
-        {
-          "label": "How it was made",
-          "text": "Drawn by an image model (Google Gemini Hydrogen (Nano Banana 3, native RGBA transparency, 2048 x 2048)) under Austin's direction in the look of Tiny Speck's Firebog furniture, sized to the Refrigerator's height."
-        },
-        {
-          "label": "In the game",
-          "text": "A style for the Refrigerator in your house (25,000 currants), chosen with Upgrade or Change Style in Decorate."
         },
         {
           "label": "Licence",

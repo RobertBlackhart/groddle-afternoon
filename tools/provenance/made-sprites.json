@@ -5125,30 +5125,32 @@
     },
     "refrigerator_bottletree": {
       "file": "public/assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9403@3x.webp",
-      "sha256": "a908c066842f7d56f414aa57e974775bb9a4a71cc67d3d9c6bdd426b58f30054",
+      "sha256": "fdeb351633f4b7b480171894c6f4b4497f14464fdcbddee1542b6308a482f489",
       "file1": "public/assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9403.webp",
-      "sha256_1": "8f61a52aa39a94faf3c4138fd3f74ed67f37546c91cc4336066699212f8be946",
+      "sha256_1": "b0399bff617e57a93f424121aeb9beaf42300f6036c1525d7cbb999037207e5e",
       "licence": "ai-generated",
       "generated": true,
-      "author": "Austin Ginder (directed), Grok Bot in Google Gemini",
-      "tool": "Google Gemini Hydrogen (Nano Banana 3, native RGBA transparency, 2048 x 2048)",
-      "made": "2026-12-14",
+      "author": "Austin Ginder (directed), Grok Bot in Gemini",
+      "tool": "Google Gemini Images",
+      "made": "2026-12-21",
       "uses": [
         "the Firebog Bottletree Coldbox (bag_furniture_refrigerator upgrade 9403, js/refrigerator.js)"
       ],
-      "prompt": "Draw one new upgraded Refrigerator furniture piece for the video game Glitch (Tiny Speck, 2011-2012): a Firebog Bottletree Coldbox. It must look like the same artists drew it as the standing cabinets in attachments 1, 2, and 3 (drawing especially on attachment 2's organic curves, carved wood palette, branch handles, and brass feet).\n\nDesign: a whimsical, organic Firebog-styled carved wooden refrigerator, roughly the same tall standing-cabinet proportions as attachments 1 and 2 (~3:4 width to height). Its outer body is sculpted from rich dark-bark and warm amber bottletree wood with gently curved sides that still meet a clean, level flat wooden top ledge so players can place small items on top. It has a smaller upper freezer door and taller lower main door both completely CLOSED, curved carved-branch handles, a small recessed decorative frost-blue vent slit near the top seam giving a subtle hint of chilly air, and two chunky brass-capped feet sitting level on one horizontal baseline. No text, no stickers, no open doors.\n\nStyle: flat 2D vector game art matching attachments 1 and 2: clean whimsical slightly rounded shapes, flat warm wood and deep bark fills with simple darker shadow bands and subtle wood grain lines, thin outlines in a darker shade of each shape's own colour (never pure black), no photo texture, no 3D render look.\n\nOutput: one PNG, 1024 x 1024, the coldbox alone and centred with small breathing room, seen straight on, on a fully transparent background (if transparency is not possible, a flat pure magenta #FF00FF background with nothing else on it). Closed doors only, no text, no letters, no wall, no floor, no cast shadow, no border.\n",
+      "prompt": "Draw a single 2D flat-vector game furniture sprite in the exact hand-drawn cartoon style of Tiny Speck's Glitch (matching attachments 2, 3, and 4): a cozy organic bottletree-wood coldbox/refrigerator with a flat usable top surface (~111 x 189 proportion). Softly tapered, slightly rounded swampy timber body in cool earthy moss-brown (desaturated olive-taupe rather than warm orange), gentle hand-drawn line weight, two inset wood doors with curved branch pulls, and tiny delicate Firebog moss tufts tucked along the lower side joints (leaving the top completely flat for tabletop items). Flat vector fills, subtle tonal shadow bands, no harsh outlines, no photorealism. Standalone object on a clean transparent background, no room, no shadow, no text.",
       "inputs": [
-        "sprite:furniture/furniture_base/bag_furniture_cabinet/bag_furniture_cabinet.swf rendered at 3x (Tiny Speck, glitch-items, CC0) (attach 1-glitch-base-cabinet.png)",
-        "sprite:furniture/bag_furniture_cabinet/bag_furniture_cabinet_327.swf rendered at 3x (Tiny Speck, glitch-items, CC0) (attach 2-glitch-rounded-cabinet.png)",
-        "sprite:furniture/bag_furniture_cabinet/bag_furniture_cabinet_307.swf rendered at 3x (Tiny Speck, glitch-items, CC0) (attach 3-glitch-metal-cabinet.png)"
+        "made:the first Firebog Bottletree Coldbox (job 32 D, attach 1-current-firebog-coldbox-9403.png)",
+        "sprite:Tiny Speck Firebog Cabinet, furniture upgrade 327 (attach 2-glitch-firebog-cabinet-327.png; CC0)",
+        "sprite:Tiny Speck Firebog Green Table, furniture upgrade 335 (attach 3-glitch-firebog-green-table-335.png; CC0)",
+        "sprite:Tiny Speck Firebog Counter, furniture upgrade 408 (attach 4-glitch-firebog-counter-408.png; CC0)"
       ],
       "source": {
-        "sheet_sha256": "79e1b5eec49f0424710b1d30fd2e6b1caf6e91d230b9e567bb977c70ccc0eced",
-        "model": "D-bottletree-coldbox.png: Google Gemini Hydrogen (2048 x 2048 RGBA), attachments 1-3 in order, prompt-D.txt; art queue job 32, picture 124.",
-        "cut": "tools/refrigerator-styles/build.py: haze cleared (<26), body opacity lifted (>=220), trimmed to [386, 12, 1662, 2028], scaled to 187 px solid height (118 x 187 at 1x and @3x, lossless WebP; top 0, foot -18; tools/refrigerator-styles/built.json)",
-        "pack": "research/art-briefs/refrigerator-styles-2026-12-15 (outside git): readme.md, prompt-A..E.txt, grok-message.txt, attach/, drop/model.txt",
+        "sheet_sha256": "33e7a0117228920afdcc17d764e34dc44eda93f95114f583008b1bad100896c7",
+        "model": "C-firebog-coldbox-vine-soft.png: drawn by Grok Bot in Gemini (art queue job 35, 2026-12-21), 2480x3312 RGBA, transparent; one of three explorations (A moss wood, B sage bark, C vine soft) for #1498.",
+        "cut": "tools/refrigerator-styles/build.py: haze cleared (<26), body opacity lifted (>=220), trimmed to [247, 80, 2230, 3238], scaled to 187 px solid height (117 x 187 at 1x and @3x, lossless WebP; top 0, foot -18; tools/refrigerator-styles/built.json)",
+        "pack": "research/art-briefs/firebog-fridge-explore-2026-12-17 (outside git): readme.md, prompt-A..C.txt, grok-message.txt, attach/, drop/; the first coldbox's pack is research/art-briefs/refrigerator-styles-2026-12-15",
         "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
-      }
+      },
+      "kept": "Austin 2026-12-20 (chat: \"Firebog Coldbox, let's go with C.\"): art queue job 35 picture 135, the softer, mossier redraw asked for in #1498, replaces job 32's D"
     },
     "refrigerator_brass_pipe": {
       "file": "public/assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9404@3x.webp",

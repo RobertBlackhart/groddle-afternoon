@@ -34,7 +34,7 @@ import {
   useToolCondition,
 } from '../public/js/tools.js?v=a5835ceb';
 import { ITEM_CATALOG, addItem, createInventory, ensureItem, isToolItem, removeItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=b3798bed';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=cb3be99d';
 import { layoutPack, unitPlaces } from '../public/js/pack-slots.js?v=4517e16b';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=597dd0a5';
 import { VENDOR_PROFILES, vendorBuy, vendorSell } from '../public/js/vendor.js?v=60631271';
@@ -44,8 +44,8 @@ import {
   fireflyJarInUse,
   resourceNodesFeature,
   setFireflyJar,
-} from '../public/js/features/resource-nodes-feature.js?v=b959db0b';
-import { toolBreakEvents } from '../public/js/quest-offers.js?v=e92b82a8';
+} from '../public/js/features/resource-nodes-feature.js?v=fb277ab8';
+import { toolBreakEvents } from '../public/js/quest-offers.js?v=2f5ee8ac';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

@@ -74,7 +74,7 @@ import { NOTE_PICKUP_CLASSES } from '../public/js/ground-rules.js?v=751858ae';
 import { GREETING_LOCATIONS } from '../public/js/exploration.js?v=7dd8c1ab';
 import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=c2020e96';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
-import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=ded2cfc6';
+import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=80989f10';
 import { BOOK_CLASS, BOOK_ITEM } from '../public/js/books.js?v=24abb98e';
 import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=29f98a5b';
 

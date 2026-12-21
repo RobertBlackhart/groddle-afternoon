@@ -67,11 +67,11 @@ import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=e6979e59';
 import { Display, fakePixi } from './fake-scene.js';
 import { GAME_DAY_MS, getGameDayKey, getGameDayStartMs } from '../public/js/game-day.js?v=dde59fc6';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c06dea06';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=e2928d13';
 import {
   applyAchievementProgress,
   createAchievementState,
-} from '../public/js/achievements.js?v=58d84750';
+} from '../public/js/achievements.js?v=55df1366';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

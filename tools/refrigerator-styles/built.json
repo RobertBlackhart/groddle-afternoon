@@ -4,9 +4,9 @@
   "drop/A-retro-mint-refrigerator.png": "f7f5173be3db79cc7eee8066eccc2aafac123e4fc590d92c1d3e847fb74b9a59",
   "drop/B-cottage-cream-refrigerator.png": "01ab01e3c1895d47a3ec540360e563924cf8840a9e0bb42a2f4146b27203058c",
   "drop/C-wooden-oak-icebox.png": "ea8b6b9908271427ff36c4e96e406e571f12609f4dfacb6841ed53227265fcb5",
-  "drop/D-bottletree-coldbox.png": "79e1b5eec49f0424710b1d30fd2e6b1caf6e91d230b9e567bb977c70ccc0eced",
+  "drop/../../firebog-fridge-explore-2026-12-17/drop/C-firebog-coldbox-vine-soft.png": "33e7a0117228920afdcc17d764e34dc44eda93f95114f583008b1bad100896c7",
   "drop/E-brass-pipe-coldbox.png": "d764450e533332278224e3d2fb11a31ea066d26eb913777f699034d44bdcae65",
-  "tool": "a2eb7821f5a7b71ea96c4aced19b77d2f64468a93405f62eb99a9bb4c2dfe458"
+  "tool": "a40d70da6b9fab0a86f91acece61edfd67824efd681b22b3f62a6054f57901b7"
  },
  "files": {
   "assets/sprites/furniture/bag_furniture_refrigerator.webp": {
@@ -53,17 +53,17 @@
   },
   "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9403.webp": {
    "size": [
-    118,
+    117,
     187
    ],
-   "sha256": "8f61a52aa39a94faf3c4138fd3f74ed67f37546c91cc4336066699212f8be946"
+   "sha256": "b0399bff617e57a93f424121aeb9beaf42300f6036c1525d7cbb999037207e5e"
   },
   "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9403@3x.webp": {
    "size": [
-    354,
+    351,
     561
    ],
-   "sha256": "a908c066842f7d56f414aa57e974775bb9a4a71cc67d3d9c6bdd426b58f30054"
+   "sha256": "fdeb351633f4b7b480171894c6f4b4497f14464fdcbddee1542b6308a482f489"
   },
   "assets/sprites/furniture/upgrades/bag_furniture_refrigerator/9404.webp": {
    "size": [
@@ -153,14 +153,14 @@
    ]
   },
   "9403": {
-   "drop": "drop/D-bottletree-coldbox.png",
+   "drop": "drop/../../firebog-fridge-explore-2026-12-17/drop/C-firebog-coldbox-vine-soft.png",
    "srcBox": [
-    386,
-    12,
-    1662,
-    2028
+    247,
+    80,
+    2230,
+    3238
    ],
-   "w": 118,
+   "w": 117,
    "h": 187,
    "top": 0,
    "foot": -18,

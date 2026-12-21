@@ -20,11 +20,11 @@ import { join } from 'node:path';
 import { addItem, countItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { bindToolInventory, copyTag, copyTags, createToolConditionState, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=a5835ceb';
 import { dropInventoryStack, createDroppedItemState, pickupDroppedStack } from '../public/js/world-items.js?v=84a49bd0';
-import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=c400a711';
+import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=267b7333';
 import { normalizeMovingBox, packMovingBox } from '../public/js/old-house-storage.js?v=f5aeac10';
 import { wholeStack } from '../public/js/whole-stack.js?v=48366484';
 import { NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=4f508ca6';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=b44085d6';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=75f2113a';
 import { KEPT_OWN } from '../public/js/drops-mp.js?v=becfb5e0';
 import { cleanCopyTag } from '../public/js/tools.js?v=a5835ceb';
 

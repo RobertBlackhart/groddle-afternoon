@@ -20,7 +20,7 @@ import {
   pickUpFurniture,
   placeFurniture,
   snapPlacement,
-} from '../public/js/home-decor.js?v=2e951380';
+} from '../public/js/home-decor.js?v=9641f6f5';
 import { furniturePane } from '../public/js/ui/home-builder.js?v=e42e6043';
 import { layoutPack, stackMaxOf, takesNoSlot } from '../public/js/pack-slots.js?v=4517e16b';
 import { vendorBuy } from '../public/js/vendor.js?v=60631271';

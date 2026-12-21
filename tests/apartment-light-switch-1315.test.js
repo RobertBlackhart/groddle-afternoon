@@ -22,9 +22,9 @@ const hfSrc = readFileSync(fileURLToPath(new URL('../public/js/features/homes-fe
 const homeNightSpec = hfSrc.match(/from '\.\.\/(home-night\.js[^']*)'/)?.[1] || 'home-night.js';
 const { APT_LOOK } = await import('../public/js/apartment-style.js?v=c35531e7');
 const { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, apartmentDecorSeed } = await import('../public/js/apartment.js?v=10f4a0d8');
-const { createHomeDecorState, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=2e951380');
+const { createHomeDecorState, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=9641f6f5');
 const { enableHomeNight } = await import(`../public/js/${homeNightSpec}`);
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=aa9c2dc3');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=d0fb1ca1');
 
 after(() => {
   enableHomeNight(false);

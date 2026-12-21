@@ -58,7 +58,7 @@ import { canBeTraded } from './tradeable.js?v=66736859';
 import { ITEM_CATALOG } from './inventory.js?v=2f6c65d7';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
 import { FRIDGE_FOOD_CLASSES } from './pack-slots-data.js?v=dc3a19f0';
-import { REFRIGERATOR_CLASS, REFRIGERATOR_SLOTS } from './refrigerator.js?v=ded2cfc6';
+import { REFRIGERATOR_CLASS, REFRIGERATOR_SLOTS } from './refrigerator.js?v=80989f10';
 
 /**
  * classProps width (cols), height (rows) and rows_display of each cabinet class: the 2012 four,

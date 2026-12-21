@@ -48,7 +48,9 @@ BASE_FILE = 'A-retro-mint-refrigerator.png'
 STYLES = (
     ('9401', 'B-cottage-cream-refrigerator.png'),
     ('9402', 'C-wooden-oak-icebox.png'),
-    ('9403', 'D-bottletree-coldbox.png'),
+    # #1498 (flask: its warm orange wood and crisp lines stood out from Glitch's Firebog furniture): Austin 2026-12-20
+    # picked concept C of the softer, mossier explorations (art queue job 35), in place of job 32's D.
+    ('9403', '../../firebog-fridge-explore-2026-12-17/drop/C-firebog-coldbox-vine-soft.png'),
     ('9404', 'E-brass-pipe-coldbox.png'),
 )
 

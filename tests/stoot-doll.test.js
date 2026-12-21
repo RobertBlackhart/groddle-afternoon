@@ -31,7 +31,7 @@ import {
   createShrineState,
   listShrineDonationOptions,
   quoteShrineDonation,
-} from '../public/js/shrines.js?v=ca863182';
+} from '../public/js/shrines.js?v=7da41608';
 import {
   createVendorSellQuote,
   listSellOffers,
