@@ -4621,8 +4621,9 @@
 :root[data-ui="classic"] #game-root #map-panel .map-route-planner { border-radius: calc(6 * var(--cu)); border: 2px solid var(--c-classic-rule); background: var(--c-classic-panel); color: var(--c-classic-text); font-family: var(--font-classic-body); }
 :root[data-ui="classic"] #game-root #map-panel .map-rp-row { border-radius: calc(4 * var(--cu)); border-color: var(--c-classic-rule); background: var(--c-classic-well); }
 :root[data-ui="classic"] #game-root #map-panel .map-rp-form input { border-radius: calc(4 * var(--cu)); border-color: var(--c-classic-rule); background: var(--c-classic-panel); color: var(--c-classic-text); }
-/* Preferences: the Street map switch in its own well under Night tint; Need bubbles nearby (#963) and
+/* Preferences: Sun and moon in the sky and the Street map switch in wells of their own under Night tint; Need bubbles nearby (#963) and
    the background sound switch in wells of their own under it. */
+:root[data-ui="classic"] .prefs-window .prefs-choice.prefs-sky-orb,
 :root[data-ui="classic"] .prefs-window .prefs-choice.prefs-street-map,
 :root[data-ui="classic"] .prefs-window .prefs-choice.prefs-need-bubbles,
 :root[data-ui="classic"] .prefs-window .prefs-choice.prefs-background-sound {

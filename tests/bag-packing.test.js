@@ -20,9 +20,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { layoutPack, moveStack, takeBag } from '../public/js/pack-slots.js?v=2ce5fcf1';
+import { layoutPack, moveStack, takeBag } from '../public/js/pack-slots.js?v=96767d14';
 import * as packing from '../public/js/bag-packing.js?v=96fcfb56';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=cd0dcc6a';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=3f9bffa0';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -279,6 +279,14 @@ describe('Bag packing in Chrome at 1669x953', { skip: !chromium && 'no playwrigh
         await page.waitForTimeout(1200);
         await page.evaluate(() => { for (const b of document.querySelectorAll('button')) if (/^(Got it|OK|Close)$/.test(b.textContent.trim()) && b.offsetParent) b.click(); });
       };
+      // The page is drawn a little before the key opens anything, so it is pressed until the window is up.
+      const openPrefs = async () => {
+        const win = page.locator('#prefs-window');
+        for (let i = 0; i < 10 && !(await win.isVisible()); i += 1) {
+          await page.keyboard.press(',');
+          await win.waitFor({ timeout: 2000 }).catch(() => {});
+        }
+      };
       const choose = async (value) => {
         // A new item's discovery card (#item-info, its OK! button) can come up late under load and take the click.
         await page.evaluate(() => document.querySelector('#item-info:not([hidden]) [data-item-info-close]')?.click());
@@ -291,7 +299,7 @@ describe('Bag packing in Chrome at 1669x953', { skip: !chromium && 'no playwrigh
           await page.keyboard.press('Escape');
         } else {
           await page.mouse.click(5, 5);
-          await page.keyboard.press(',');
+          await openPrefs();
           await page.locator(`[data-bag-packing-control="prefs"] input[value="${value}"]`).check();
           await page.locator('#prefs-window .prefs-done').click();
         }
@@ -307,7 +315,7 @@ describe('Bag packing in Chrome at 1669x953', { skip: !chromium && 'no playwrigh
           await page.keyboard.press('Escape');
         } else {
           await page.mouse.click(5, 5);
-          await page.keyboard.press(',');
+          await openPrefs();
           value = await page.locator('[data-bag-packing-control="prefs"] input:checked').getAttribute('value');
           await page.screenshot({ path: join(shots, `bag-packing-${ui}-prefs-${value}.png`) }).catch(() => {});
           await page.locator('#prefs-window .prefs-done').click();
