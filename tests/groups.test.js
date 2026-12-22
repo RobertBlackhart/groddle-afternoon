@@ -36,8 +36,8 @@ import {
 } from '../public/js/groups.js?v=6ddec40a';
 import { createMinnAccount } from '../public/js/minn-account.js?v=88468360';
 import { groupsFeature } from '../public/js/features/groups-feature.js?v=411299db';
-import { FEATURES } from '../public/js/features/index.js?v=882aa131';
-import { moreButtonAriaLabel } from '../public/js/ui/topbar.js?v=4a87a16a';
+import { FEATURES } from '../public/js/features/index.js?v=c1a650e6';
+import { moreButtonAriaLabel } from '../public/js/ui/topbar.js?v=8b126a4b';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -711,7 +711,7 @@ describe('Trade Channelling in multiplayer (imagination-feature)', () => {
   it('is dealt in multiplayer only', async () => {
     const src = read('public/js/features/imagination-feature.js');
     assert.match(src, /offerable: engine\?\.mode === 'multiplayer' \? offeredInMultiplayer : isOfferedInRemake/);
-    const { remakeStatus, isOfferedInRemake, isOfferedOnline } = await import('../public/js/imagination-remake.js?v=99997003');
+    const { remakeStatus, isOfferedInRemake, isOfferedOnline } = await import('../public/js/imagination-remake.js?v=da30679f');
     assert.equal(remakeStatus('trade_channel').status, 'online');
     assert.equal(isOfferedInRemake('trade_channel'), false);
     assert.equal(isOfferedOnline('trade_channel'), true);

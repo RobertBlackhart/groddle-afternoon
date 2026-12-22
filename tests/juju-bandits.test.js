@@ -32,10 +32,10 @@ import {
   withinReach,
 } from '../public/js/juju-bandits.js?v=c350ebba';
 import { DROP_TABLES } from '../public/js/drop-tables.js?v=174f3013';
-import { REMAKE_QUEST_NPCS } from '../public/js/quest-offers.js?v=fa9762fd';
+import { REMAKE_QUEST_NPCS } from '../public/js/quest-offers.js?v=d0493ee3';
 import { OFFER_OVERRIDES } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { FEATURES } from '../public/js/features/index.js?v=882aa131';
-import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
+import { FEATURES } from '../public/js/features/index.js?v=c1a650e6';
+import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(spike, '../glitch-GameServerJS');

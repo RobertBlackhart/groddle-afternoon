@@ -32,19 +32,19 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 import { streetsData } from './build-realtime-streets.mjs';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=cfc2c01c';
-import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=f3758573';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=33c6b093';
+import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=7bf48e52';
 import { HOME_LIVE_STACK_PLACES } from '../public/js/home-live.js?v=56885e86';
 import { TOWER_HERD } from '../public/js/animal-husbandry.js?v=0265fccd';
-import { homeStreetFor } from '../public/js/neighbours-mp.js?v=5a027ae2';
-import { hallRoomTsid } from '../public/js/group-hall-social.js?v=3ce91d62';
-import { libraryTsid } from '../public/js/group-hall-library.js?v=22e3b1b6';
+import { homeStreetFor } from '../public/js/neighbours-mp.js?v=692660ee';
+import { hallRoomTsid } from '../public/js/group-hall-social.js?v=17e2ba06';
+import { libraryTsid } from '../public/js/group-hall-library.js?v=a23bf262';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=bd836a40';
-import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=9d7c22ee';
+import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=e20be273';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=dda5848f';
-import { QUARTERS } from '../public/js/quarter.js?v=d3b6fb3b';
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=98df48bf';
+import { QUARTERS } from '../public/js/quarter.js?v=b4a82798';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=dfcafb09';
 
 const outPath = serverPath('testdata', 'game-street-ids.json');
 

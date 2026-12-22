@@ -41,7 +41,7 @@ import { displayTopOf } from '../overlay-art.js?v=ac91a050';
 import { TEND_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { CROWD_SAD_REASONS } from '../animal-crowding.js?v=748586dd';
 import { PIGGY_LINES } from '../animal-mood.js?v=c8cc8797';
-import { highestAnimalKinshipRank } from '../animal-kinship.js?v=65a4168b';
+import { highestAnimalKinshipRank } from '../animal-kinship.js?v=94a3f8c1';
 import { needBubblesOn } from '../need-bubbles.js?v=e593a487';
 import { isPhoneDevice } from '../touch-controls.js?v=2ffcb543';
 import {
@@ -57,7 +57,7 @@ import {
   tendBubbleTextX,
   tendBubbleWidth,
 } from '../tend-status.js?v=38a12db3';
-import { homesFeature } from './homes-feature.js?v=7fb0592a';
+import { homesFeature } from './homes-feature.js?v=63637a44';
 
 export const TEND_BUBBLES_FEATURE_ID = 'tend-bubbles';
 

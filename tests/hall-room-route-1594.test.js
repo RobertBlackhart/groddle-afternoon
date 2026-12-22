@@ -10,11 +10,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=f526ea45';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=e4eb758a';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=85f922cb';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { offMapStreet, hallRoomMapStreet } from '../public/js/map-graph.js?v=f2344386';
+import { offMapStreet, hallRoomMapStreet } from '../public/js/map-graph.js?v=f58ba7bb';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const readJson = (rel) => JSON.parse(readFileSync(join(PUBLIC, rel), 'utf8'));

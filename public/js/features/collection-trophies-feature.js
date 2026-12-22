@@ -9,7 +9,7 @@
  *   one of each thing the badge asks for. Canvas: collectionTrophies (the badges settled).
  */
 import { addItem, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
-import { getAchievementCatalog } from '../content-catalogs.js?v=6680143b';
+import { getAchievementCatalog } from '../content-catalogs.js?v=a233528e';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=fb89af9a';
 import { COLLECTION_TROPHIES, COUNTED_ON_ARRIVAL, HELD_AT_ONCE, collectionClasses, heldChanges, planCollectionTrophies } from '../collection-trophies.js?v=a67c4657';
 

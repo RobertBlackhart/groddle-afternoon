@@ -1031,6 +1031,7 @@
   },
   "public/js/features/index.js": {
     "ours: #1173 (ours): Light the fire / Put out the fire on a": "fireplace-light",
+    "ours: #1710 (ours, idea I722): the Quoin Focus upgrade card:": "quoin-focus",
     "ours: Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka": "naraka-ledge-drinks",
     "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
     "ours: Lane apttower (Austin 2026-12-12, ours): a restored apartment tower's street and lobby": "apt-tower-restore",
@@ -1896,9 +1897,13 @@
     "invented: * #1081 (ours, inventions house-roof-walk): the roof top a one-floor": "house-roof-walk",
     "ours: * #1081 (ours, inventions house-roof-walk): the roof top a": "house-roof-walk"
   },
+  "public/js/imagination-remake-cards.js": {
+    "remake-own: * Upgrade cards of the remake's own, beside the 275 of js/imagination-data.js": "quoin-focus"
+  },
   "public/js/imagination.js": {
     "ours: * #1172 (ours: Glitch's Your upgrades had no sort): the orders": "ours-upgrades-sort",
-    "remake-own: * Remake choices (documented in the skill doc): the tutorial is": "ours-imagination"
+    "remake-own: * Remake choices (documented in the skill doc): the tutorial is": "ours-imagination",
+    "remake-own: Every card: Tiny Speck's 275, then the remake's own (js/imagination-remake-cards.js).": "quoin-focus"
   },
   "public/js/interrogation-room.js": {
     "ours: * Ours": "ours-interrogation-room",

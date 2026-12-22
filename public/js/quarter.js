@@ -76,7 +76,7 @@ import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=61c9a363';
 import {
   BOG_APARTMENT_BUILDINGS,
   BOTTLETREE_APARTMENT_DOOR,
-} from './bog-apartments.js?v=e7c58904';
+} from './bog-apartments.js?v=6451e660';
 
 /**
  * Apartments (Austin 2026-11-29, his four picks): two of the five abandoned towers (js/tower-floors.js,

@@ -20,7 +20,7 @@ import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=e593a487';
 import { NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
 import { KEEP_AWAKE_LABEL, KEEP_AWAKE_UNSUPPORTED, screenWake } from '../screen-wake.js?v=3fc6397e';
 import { SKY_ORB_LABEL, skyOrbSetting } from '../sky-orb-setting.js?v=85bf37d6';
-import { STREET_MAP_LABEL } from './street-minimap.js?v=ae466eee';
+import { STREET_MAP_LABEL } from './street-minimap.js?v=663d5d6e';
 import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_LABEL, LITE_GRAPHICS_SHORT_HINT, liteGraphics } from '../lite-memory.js?v=6519a96d';
 import {
   SAFE_GRAPHICS_LABEL,

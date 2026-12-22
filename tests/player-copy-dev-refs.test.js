@@ -34,9 +34,9 @@ import { ensureHellItems } from '../public/js/hell.js?v=23c094d6';
 import { ensureFoxItems } from '../public/js/foxes.js?v=058cf5c3';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
-import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
+import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=6a7438b1';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=4df38d44';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=bdb19301';
 
 /**
  * Strings the AST scan finds that no player reads, each with why. Keep this

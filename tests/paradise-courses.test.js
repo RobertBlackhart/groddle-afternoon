@@ -41,7 +41,7 @@ import {
   resolveParadiseReward,
 } from '../public/js/paradise-flight.js?v=1cf12264';
 import { QURAZY_REWARDS } from '../public/js/quoins.js?v=34876cac';
-import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
+import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, '..', 'public');

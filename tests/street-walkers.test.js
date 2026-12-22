@@ -26,7 +26,7 @@ import {
 import { KITTY_MOTION, KITTY_PAUSE_CHOICES, KITTY_PET } from '../public/js/heli-kitties.js?v=741e5bfd';
 import { CRAB_WALK } from '../public/js/crabs.js?v=25e21eec';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=6a8d27b7';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=fea913f6';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=733c3b4c';
 import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=bb1cfb3f';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

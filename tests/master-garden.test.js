@@ -18,7 +18,7 @@ import {
   potionTendGarden,
   usePotion,
 } from '../public/js/master-garden.js?v=b74cbe1f';
-import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
+import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 
 const MG = ['croppery_1', 'mastergardener_1'];
 

@@ -27,16 +27,16 @@ import {
   sharedTreeReady,
   sharedTreeSkill,
   TRANTSFORM_VERB,
-} from '../public/js/shared-patches.js?v=2c8518ee';
-import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=81ecd1ee';
-import { patchesFeature } from '../public/js/features/patches-feature.js?v=5c3e1e43';
-import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=c218bf7a';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=4228db88';
-import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=46d6d61f';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=fea913f6';
+} from '../public/js/shared-patches.js?v=e9c845e3';
+import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=3a708ed9';
+import { patchesFeature } from '../public/js/features/patches-feature.js?v=2e01227a';
+import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=23f65ee3';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=352f23d4';
+import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=ff2c60a8';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=733c3b4c';
 import { rookKeyFor } from '../public/js/rook-attack.js?v=7cc71548';
 import { rookedFromServer, syncKeys } from '../public/js/rook-mp.js?v=a03f220d';
-import { runVerb } from '../public/content.js?v=f789cd47';
+import { runVerb } from '../public/content.js?v=cd647213';
 import { isPoisoned, POISON_DURATION_MS, TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=ef140a9a';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=1825cba8';
 

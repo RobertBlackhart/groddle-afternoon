@@ -25,7 +25,7 @@ import {
   streetCanHostRube,
   tradeablePack,
 } from '../public/js/rube.js?v=a09bd964';
-import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
+import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const CATALOG = JSON.parse(readFileSync(join(root, 'assets/content/rube-catalog.json'), 'utf8')).items;

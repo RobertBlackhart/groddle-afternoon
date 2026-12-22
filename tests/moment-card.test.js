@@ -20,8 +20,8 @@ import {
   rewardIcon,
 } from '../public/js/ui/moment-card.js?v=017e2302';
 import { awardRewardTokens, awardTokens } from '../public/js/screen-fx.js?v=6286c524';
-import { questRewardSummary } from '../public/js/quests.js?v=450f987b';
-import { questAwardPayload } from '../public/js/quest-offers.js?v=fa9762fd';
+import { questRewardSummary } from '../public/js/quests.js?v=92abe4b6';
+import { questAwardPayload } from '../public/js/quest-offers.js?v=d0493ee3';
 import { readTokens } from '../tools/tokens/css-sources.mjs';
 import { statIconUrl } from '../public/js/stat-icons.js?v=bda12122';
 

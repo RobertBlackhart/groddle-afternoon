@@ -11,7 +11,7 @@ import {
   BOG_STYLE_META,
   bogLayoutPreview,
   bogStyleSpec,
-} from '../public/js/bog-apartment.js?v=bd79b557';
+} from '../public/js/bog-apartment.js?v=4c72dd2b';
 
 describe('#1572 Bog Layout tab swatches', () => {
   it('every layout preview is an image URL safe inside an unquoted CSS url()', () => {

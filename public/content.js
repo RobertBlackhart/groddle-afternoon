@@ -62,13 +62,13 @@ import {
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=aaa6355e';
+} from './js/animals.js?v=fba62826';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
   performAnimalKinship,
   highestAnimalKinshipRank,
-} from './js/animal-kinship.js?v=65a4168b';
+} from './js/animal-kinship.js?v=94a3f8c1';
 import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=32a5ee5d';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {

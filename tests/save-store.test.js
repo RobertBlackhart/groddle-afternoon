@@ -36,20 +36,20 @@ import { HANDOFF_KEY, claimCharacter, leaveHandoff, listenForClaims, takeHandoff
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { spawnSync } from 'node:child_process';
 import { persist as persistGarden } from '../public/js/features/shared-gardens-feature.js?v=5dddfdfb';
-import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=81ecd1ee';
+import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=3a708ed9';
 import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=22fbd3cc';
-import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=73f6087c';
+import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=24406285';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=d6505c29';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=831b4a91';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=c2aac24e';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=68a9c621';
-import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=ff2fb596';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=37d0f229';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=b5d7a202';
+import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=759a05f9';
 import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=043a3c97';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';
 import { STORAGE_KEY as APPEARANCE_KEY, APPEARANCE_PRESETS, appearanceToJson, loadAppearance, saveAppearance } from '../public/js/character-builder.js?v=948e52c0';
 import { getGameDayKey, getLastNewDayKey, getLastNewDayTs, resetGameDayClock, setLastNewDayTs } from '../public/js/game-day.js?v=6a8d27b7';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=956c35b4';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=c52c2af5';
 import { HAS_PHP, PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');

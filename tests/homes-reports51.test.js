@@ -10,9 +10,9 @@ import { END_SEAM, roomPieces } from '../public/js/home-wallpaper.js?v=6b81d39a'
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
 import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=44615d63';
 import { filterSwatches, swatchFilters } from '../public/js/ui/home-builder.js?v=e42e6043';
-import { listTextures } from '../public/js/home-decor.js?v=cf297de1';
-import { salePlacementKey } from '../public/js/home-street-mp.js?v=f00cbc67';
-import { beginHomeVisit, createHomeState, imagineHome } from '../public/js/homes.js?v=cfc2c01c';
+import { listTextures } from '../public/js/home-decor.js?v=2a0a2ce2';
+import { salePlacementKey } from '../public/js/home-street-mp.js?v=674b9902';
+import { beginHomeVisit, createHomeState, imagineHome } from '../public/js/homes.js?v=33c6b093';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

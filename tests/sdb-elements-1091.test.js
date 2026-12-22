@@ -12,10 +12,10 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import '../public/js/features/index.js?v=882aa131'; // the item catalog
+import '../public/js/features/index.js?v=c1a650e6'; // the item catalog
 import { ensureMiningItems } from '../public/js/mining.js?v=e6629669';
-import { displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=cf297de1';
-import { depositChoices } from '../public/js/features/home-storage-feature.js?v=68a9c621';
+import { displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=2a0a2ce2';
+import { depositChoices } from '../public/js/features/home-storage-feature.js?v=b5d7a202';
 
 // The game registers the elements at boot (game.js ensureMiningItems).
 ensureMiningItems();

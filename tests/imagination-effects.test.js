@@ -17,20 +17,20 @@ import {
   skillTimeFactor,
   toolWearMultiplier,
 } from '../public/js/imagination-effects.js?v=97efb054';
-import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=d7daccc7';
-import { REMAKE_STATUS_RULES, isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
-import { applyRewards } from '../public/js/quests.js?v=450f987b';
+import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=d9a7d880';
+import { REMAKE_STATUS_RULES, isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
+import { applyRewards } from '../public/js/quests.js?v=92abe4b6';
 import { createInventory, countItem, ensureItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { createMineRock, miningProfile, mineRock, smeltMetalRocks } from '../public/js/mining.js?v=e6629669';
 import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=b3db2102';
 import { createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=4d3578e7';
 import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=043f49ec';
-import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=65a4168b';
+import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=94a3f8c1';
 import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=5c31dc98';
 import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=63902312';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=956c35b4';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=6680143b';
-import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=6f3e5252';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=c52c2af5';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=a233528e';
+import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=ebce69a8';
 
 const root = join(import.meta.dirname, '..', 'public');
 const ALL_AK = ['animalkinship_1', 'animalkinship_2', 'animalkinship_3', 'animalkinship_4', 'animalkinship_5', 'animalkinship_6', 'animalkinship_7'];

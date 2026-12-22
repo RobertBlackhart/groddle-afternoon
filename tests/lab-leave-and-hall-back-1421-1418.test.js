@@ -142,26 +142,26 @@ const {
   enterWeirdRoom,
   leaveTesterLab,
   testerLabFeature,
-} = await import('../public/js/features/tester-lab-feature.js?v=0eac38a8');
-const { teleportationFeature } = await import('../public/js/features/teleportation-feature.js?v=04017a27');
+} = await import('../public/js/features/tester-lab-feature.js?v=0d767b11');
+const { teleportationFeature } = await import('../public/js/features/teleportation-feature.js?v=31a8df09');
 const { SLASH_TEXT, slashPlan } = await import('../public/js/slash-commands.js?v=b111bacb');
-const { runSlashCommand, slashCommandsFeature, slashContext } = await import('../public/js/features/slash-commands-feature.js?v=3a1ebb16');
+const { runSlashCommand, slashCommandsFeature, slashContext } = await import('../public/js/features/slash-commands-feature.js?v=8ba62c38');
 const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=22ed396c');
-const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=3ce91d62');
+const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=17e2ba06');
 const { hallRoomTsid: machineRoomTsid } = await import('../public/js/group-hall-room.js?v=bd836a40');
-const { libraryTsid } = await import('../public/js/group-hall-library.js?v=22e3b1b6');
+const { libraryTsid } = await import('../public/js/group-hall-library.js?v=a23bf262');
 const { setHallFeatures } = await import('../public/js/group-hall-lot.js?v=69600f67');
-const { HOME_STREET_TSID } = await import('../public/js/homes.js?v=cfc2c01c');
+const { HOME_STREET_TSID } = await import('../public/js/homes.js?v=33c6b093');
 const {
   groupHallSocialFeature,
   hallSocialState,
   resetHallSocial,
-} = await import('../public/js/features/group-hall-social-feature.js?v=6c9f53fb');
+} = await import('../public/js/features/group-hall-social-feature.js?v=45c26027');
 const {
   enterHall,
   groupHallStreetFeature,
   resetGroupHallStreet,
-} = await import('../public/js/features/group-hall-street-feature.js?v=7427f010');
+} = await import('../public/js/features/group-hall-street-feature.js?v=52226b9a');
 
 const ORIGIN = { tsid: 'GLI2V0UN7RD1T2J', label: 'Groddle Meadow', hubName: 'Groddle Forest', x: 420, y: 710 };
 const WEIRD_TSID = TESTER_LAB_WEIRD_ROOMS[0].tsid;

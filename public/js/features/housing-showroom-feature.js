@@ -28,7 +28,7 @@ import {
   showroomFurnitureClasses,
   showroomParams,
   showroomTreeStyleFor,
-} from '../housing-showroom.js?v=7ace13ca';
+} from '../housing-showroom.js?v=e30af098';
 
 const STYLE = `
 .showroom-hud {
