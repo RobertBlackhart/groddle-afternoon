@@ -6,10 +6,12 @@
  */
 
 import { ANIMS } from '../js/avatar-anims.js?v=88190182';
-import { drawListFor, loadCatalog, paintItems, paintPreview, prepareIdle, prepareLook } from '../js/avatar-compositor.js?v=6a2db531';
-import { createReskinPanel } from './reskin-panel.js?v=d4f452f5';
-import { defaultVectorFields, randomVectorFields, resolveLook } from '../js/avatar-looks.js?v=a827d612';
-import { drawListBounds } from '../js/avatar-rig.js?v=494e9699';
+import { drawListFor, loadCatalog, paintItems, paintPreview, prepareIdle, prepareLook } from '../js/avatar-compositor.js?v=2e909519';
+import { createClaudePanel } from './claude-panel.js?v=a7b06de7';
+import { OUTFIT_SLOTS } from '../js/outfit-svg.js?v=e5044d1d';
+import { createReskinPanel } from './reskin-panel.js?v=7645cd37';
+import { defaultVectorFields, randomVectorFields, resolveLook } from '../js/avatar-looks.js?v=db1e17c1';
+import { drawListBounds } from '../js/avatar-rig.js?v=e61ce361';
 import { createMinnAccountCore } from '../js/minn-account-core.js?v=aa712f25';
 import {
   DEFAULT_CLEAN,
@@ -27,7 +29,7 @@ import {
   sandboxSlot,
   sanitizePastedSvg,
   serializeDesignPack,
-} from '../js/clothing-sandbox.js?v=620f3567';
+} from '../js/clothing-sandbox.js?v=8a173606';
 
 const AVATAR_DIR = '../assets/avatar/';
 const SOLO_APPEARANCE_KEY = 'groddle.avatar.appearance.v1';
@@ -93,6 +95,7 @@ const state = {
 };
 
 let reskin = null;
+let claude = null;
 
 /* ------------------------------------------------------------------ */
 /* Image & SVG helpers                                                */
@@ -249,6 +252,10 @@ function collectWornCustomEntries() {
       if (entry) bySlot.set(item.slot, { label: item.name, article: entry.article });
       continue;
     }
+    if (item.kind === 'drawn') {
+      if (claude) bySlot.set(item.slot, claude.entryFor(item));
+      continue;
+    }
     const canvases = state.closetCanvases.get(item.id);
     if (!canvases?.sideCanvas) continue;
     const rev = ++state.articleRev;
@@ -328,7 +335,7 @@ function renderWornPills(wornEntries) {
   for (const w of wornEntries) {
     const pill = document.createElement('span');
     pill.className = 'worn-pill';
-    const slotLabel = w.article.type === 'pants' ? 'Pants' : sandboxSlot(w.article.type).shortLabel;
+    const slotLabel = OUTFIT_SLOTS[w.article.type]?.label || sandboxSlot(w.article.type).shortLabel;
     pill.textContent = `${slotLabel}: ${w.label}`;
     bar.appendChild(pill);
   }
@@ -653,7 +660,7 @@ async function hydrateClosetFromStorage() {
 async function rebuildClosetCanvases() {
   state.closetCanvases.clear();
   for (const item of state.closet) {
-    if (item.kind === 'reskin') continue;
+    if (item.kind === 'reskin' || item.kind === 'drawn') continue;
     try {
       const sideCanvas = await processRawDataUrl(item.sideDataUrl, item.clean);
       const backCanvas = item.backDataUrl ? await processRawDataUrl(item.backDataUrl, item.clean) : null;
@@ -687,7 +694,7 @@ function renderClosetList() {
 
     const img = document.createElement('img');
     img.className = 'closet-thumb';
-    if (item.kind === 'reskin') {
+    if (item.kind === 'reskin' || item.kind === 'drawn') {
       img.alt = item.name;
       reskinThumb(item).then((url) => { if (url) img.src = url; });
     } else {
@@ -701,7 +708,7 @@ function renderClosetList() {
     const title = document.createElement('strong');
     title.textContent = item.name;
     const sub = document.createElement('span');
-    const kindLabel = item.kind === 'reskin' ? `Real ${item.base.replace(/_/g, ' ')}` : sandboxSlot(item.slot).label;
+    const kindLabel = item.kind === 'drawn' ? `${OUTFIT_SLOTS[item.slot].label}${item.outfit ? `, ${item.outfit}` : ''}` : item.kind === 'reskin' ? `Real ${item.base.replace(/_/g, ' ')}` : sandboxSlot(item.slot).label;
     sub.textContent = `${kindLabel}${item.worn ? ' · Wearing' : ''}`;
     meta.append(title, sub);
 
@@ -772,7 +779,9 @@ function renderClosetList() {
       rebuildAvatar();
     });
 
-    actions.append(wearBtn, editBtn, delBtn);
+    // A drawing is changed by asking for it again, not with the fit sliders.
+    if (item.kind === 'drawn') actions.append(wearBtn, delBtn);
+    else actions.append(wearBtn, editBtn, delBtn);
     row.append(img, meta, actions);
     list.appendChild(row);
   }
@@ -1158,11 +1167,11 @@ function wireEvents() {
 /* Boot                                                               */
 /* ------------------------------------------------------------------ */
 
-/** A closet thumbnail for a real-piece design: the Glitchen wearing it. */
+/** A closet thumbnail for a real-piece design or a drawn one: the Glitchen wearing it. */
 async function reskinThumb(item) {
   try {
-    await reskin.ensure([item]);
-    const entry = reskin.entryFor(item);
+    if (item.kind === 'reskin') await reskin.ensure([item]);
+    const entry = item.kind === 'drawn' ? claude.entryFor(item) : reskin.entryFor(item);
     if (!entry || !state.activeFields) return null;
     const { look, customArticles } = applyCustomArticlesToLook(resolveLook(state.activeFields, state.catalog), [entry.article], { clearConflicts: state.clearUnder });
     const prep = await prepareLook(look, AVATAR_DIR, { customArticles });
@@ -1198,8 +1207,20 @@ async function init() {
     feedback: (msg) => { const f = $('#real-feedback'); if (f) f.textContent = msg; },
   });
   reskin.init();
+  claude = createClaudePanel({
+    state,
+    rebuild: rebuildAvatar,
+    persist: persistCloset,
+    renderCloset: renderClosetList,
+    clearDrafts(slots) {
+      // slots null: every draft.
+      for (const slot of slots || Object.keys(OUTFIT_SLOTS)) reskin?.clearDraft(slot);
+      if (state.sideCanvas && (!slots || slots.includes(state.slot))) { state.sideRawDataUrl = null; state.backRawDataUrl = null; state.sideCanvas = null; state.backCanvas = null; }
+    },
+  });
   await hydrateClosetFromStorage();
   await rebuildAvatar();
+  claude.init();
   requestAnimationFrame(tickAnimation);
 }
 

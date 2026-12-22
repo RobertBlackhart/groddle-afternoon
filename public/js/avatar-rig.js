@@ -227,6 +227,7 @@ export const SKIN_NODES = Object.freeze([
   'backLegLowerLeft_mc', 'backLegLowerRight_mc', 'backFootLeft_mc', 'backFootRight_mc',
 ]);
 
+const FOOT_NODES = Object.freeze(['sideFootClose_mc', 'sideFootOffside_mc', 'backFootLeft_mc', 'backFootRight_mc']);
 const none = (a) => !a || !a.name || a.name === 'none';
 /** The piece an entry's rules follow: its own name, or `as` for a Clothing Sandbox design on a real piece (#1683). */
 const ruleName = (a) => a?.as || a?.name;
@@ -263,7 +264,10 @@ export function slotAssignments(outfit, { hatAllowsHair } = {}) {
   for (const type of ['gloves', 'ring', 'necklace', 'bracelet']) if (!none(o[type])) add(type, SLOT_PARTS[type], o[type]);
   const hidden = new Set();
   if (!none(o.coat) && !COATS_THAT_ALLOW_SLEEVES.includes(ruleName(o.coat))) for (const c of SHIRT_AND_DRESS_SLEEVES) hidden.add(c);
-  return { map, hidden, hatAndHair: hatOn && hairOn && together, boots: !none(o.shoes) && isBoot(ruleName(o.shoes)) };
+  // A drawn shoe covers the bare foot: toes would show past a toecap drawn to another shape (js/outfit-svg.js).
+  const bare = o.shoes?.drawn && !none(o.shoes) ? FOOT_NODES : null;
+  return { map, hidden, bare, hatAndHair: hatOn && hairOn && together, // Trousers tuck into boots, except where one drawing made both (js/outfit-svg.js): it drew how they meet.
+    boots: !none(o.shoes) && isBoot(ruleName(o.shoes)) && !(o.shoes.drawn && o.pants?.drawn) };
 }
 
 // ---------------------------------------------------------------------------
@@ -440,6 +444,7 @@ export function frameDrawList(rig, look, frameIndex, opts = null) {
   for (const row of rows) {
     if (row.n !== undefined) {
       const node = rig.nodes[row.n];
+      if (assign.bare?.includes(node.name)) continue;
       const cm = SKIN_NODES.includes(node.name) ? skin : null;
       for (const o of node.ops) out.push({ src: 'base', s: o.s, m: mulM(row.m, o.m), a: (row.a ?? 1) * (o.a ?? 1), cm });
       continue;

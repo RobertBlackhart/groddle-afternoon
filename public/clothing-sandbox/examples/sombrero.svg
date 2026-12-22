@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1480" data-groddle-outfit="1" data-name="Fiesta sombrero">
+<defs>
+  <linearGradient id="straw" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fbe3a2"/><stop offset=".55" stop-color="#ecc470"/><stop offset="1" stop-color="#c99643"/></linearGradient>
+  <linearGradient id="brimTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9aa55"/><stop offset=".6" stop-color="#f0cc7c"/><stop offset="1" stop-color="#d9a950"/></linearGradient>
+  <linearGradient id="under" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f6426"/><stop offset="1" stop-color="#b98538"/></linearGradient>
+  <linearGradient id="velvet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d1f35"/><stop offset=".4" stop-color="#c2364f"/><stop offset="1" stop-color="#8d1f35"/></linearGradient>
+  <g id="flower"><g fill="#ff7a5c"><circle cx="0" cy="-15" r="11"/><circle cx="14" cy="-5" r="11"/><circle cx="9" cy="12" r="11"/><circle cx="-9" cy="12" r="11"/><circle cx="-14" cy="-5" r="11"/></g><circle r="9" fill="#ffe08a"/></g>
+  <g id="leafs"><path d="M0 0C14 -18 34 -18 44 -4C30 8 12 10 0 0ZM0 0C-14 -18 -34 -18 -44 -4C-30 8 -12 10 0 0Z" fill="#3f9a63"/></g>
+</defs>
+<g data-piece="hat" data-name="Fiesta sombrero" data-hair="below 470">
+  <g data-part="hat" transform="translate(0 -40)">
+    <!-- the far side of the great brim, curling up behind the crown -->
+    <path d="M-10 372C40 300 210 330 450 330C700 330 880 290 936 354C900 440 700 480 460 484C220 488 40 460 -10 372Z" fill="url(#under)" stroke="#7d5519" stroke-width="6"/>
+    <path d="M20 372C90 332 250 356 450 356C660 356 830 322 906 356" fill="none" stroke="#6d4814" stroke-width="5" opacity=".6"/>
+    <!-- crown -->
+    <path d="M262 470C262 350 330 90 444 62C470 56 492 62 508 78C604 160 652 350 660 462C540 506 380 508 262 470Z" fill="url(#straw)" stroke="#a97a2c" stroke-width="6"/>
+    <path d="M352 220C372 160 404 112 440 96C410 170 384 270 372 372C340 372 336 280 352 220Z" fill="#fff3cc" opacity=".8"/>
+    <path d="M306 300C400 330 540 326 620 290M328 230C410 256 510 252 592 222M364 160C420 180 490 178 548 152" stroke="#c2933f" stroke-width="6" fill="none"/>
+    <!-- embroidered band -->
+    <path d="M270 372C390 412 548 408 648 364C656 398 660 432 660 462C540 506 380 508 262 470C262 440 264 404 270 372Z" fill="url(#velvet)" stroke="#5f1222" stroke-width="5"/>
+    <path d="M272 386C392 424 548 420 650 378M264 456C384 492 540 490 658 448" stroke="#ffd66b" stroke-width="6" fill="none"/>
+    <use href="#leafs" x="352" y="440"/><use href="#leafs" x="466" y="448"/><use href="#leafs" x="580" y="434"/><use href="#flower" x="352" y="438"/><use href="#flower" x="466" y="446"/><use href="#flower" x="580" y="432"/>
+    <!-- near side of the brim: a deep dish, rolled up at front and back -->
+    <path d="M-22 340C-16 448 120 520 300 540C420 552 540 550 660 530C830 500 950 430 952 318C920 396 800 440 650 462C520 480 390 482 270 470C120 454 14 412 -22 340Z" fill="url(#brimTop)" stroke="#a97a2c" stroke-width="7"/>
+    <path d="M20 432C80 484 190 512 304 522C420 532 540 530 656 512C780 490 880 450 922 396" fill="none" stroke="#c2364f" stroke-width="22"/>
+    <path d="M20 432C80 484 190 512 304 522C420 532 540 530 656 512C780 490 880 450 922 396" fill="none" stroke="#ffd66b" stroke-width="7" stroke-dasharray="3 20" stroke-linecap="round"/>
+    <path d="M6 392C70 446 180 474 290 484C410 496 540 492 656 476C780 456 880 420 934 362" fill="none" stroke="#3f9a63" stroke-width="7"/>
+    <!-- pompoms along the rim -->
+    <g stroke-width="4"><g fill="#fff3cc" stroke="#cfae6a"><circle cx="40" cy="482" r="15"/><circle cx="208" cy="546" r="15"/><circle cx="392" cy="566" r="15"/><circle cx="580" cy="560" r="15"/><circle cx="760" cy="520" r="15"/><circle cx="900" cy="440" r="15"/></g><g fill="#ff7a5c" stroke="#c24f35"><circle cx="118" cy="522" r="15"/><circle cx="300" cy="560" r="15"/><circle cx="486" cy="568" r="15"/><circle cx="672" cy="546" r="15"/><circle cx="834" cy="486" r="15"/></g></g>
+  </g>
+  <g data-part="hat-back" transform="translate(0 -16)">
+    <path d="M968 330C1060 262 1240 330 1460 330C1690 330 1860 262 1914 330C1880 450 1700 500 1450 500C1200 500 1010 450 968 330Z" fill="url(#under)" stroke="#7d5519" stroke-width="6"/>
+    <path d="M1252 490C1256 340 1330 90 1424 64C1450 56 1478 58 1502 66C1596 98 1664 340 1668 490C1550 536 1370 536 1252 490Z" fill="url(#straw)" stroke="#a97a2c" stroke-width="6"/>
+    <path d="M1334 240C1354 170 1386 120 1420 104C1390 180 1368 280 1356 386C1324 380 1318 300 1334 240Z" fill="#fff3cc" opacity=".8"/>
+    <path d="M1290 320C1390 350 1530 350 1630 320M1312 246C1400 272 1520 272 1608 246M1346 168C1420 190 1500 190 1574 168" stroke="#c2933f" stroke-width="6" fill="none"/>
+    <path d="M1262 396C1380 436 1540 436 1658 396L1668 490C1550 536 1370 536 1252 490Z" fill="url(#velvet)" stroke="#5f1222" stroke-width="5"/><path d="M1262 410C1380 450 1540 450 1660 410M1254 476C1370 520 1550 520 1666 476" stroke="#ffd66b" stroke-width="6" fill="none"/>
+    <use href="#leafs" x="1340" y="466"/><use href="#leafs" x="1460" y="476"/><use href="#leafs" x="1580" y="466"/><use href="#flower" x="1340" y="464"/><use href="#flower" x="1460" y="474"/><use href="#flower" x="1580" y="464"/>
+    <path d="M962 318C980 450 1180 560 1450 560C1720 560 1908 450 1918 318C1870 430 1690 500 1450 500C1210 500 1020 430 962 318Z" fill="url(#brimTop)" stroke="#a97a2c" stroke-width="7"/>
+    <path d="M984 404C1060 494 1240 540 1450 540C1660 540 1830 494 1896 404" fill="none" stroke="#c2364f" stroke-width="22"/><path d="M984 404C1060 494 1240 540 1450 540C1660 540 1830 494 1896 404" fill="none" stroke="#ffd66b" stroke-width="7" stroke-dasharray="3 20" stroke-linecap="round"/>
+    <g stroke-width="4"><g fill="#fff3cc" stroke="#cfae6a"><circle cx="1010" cy="462" r="15"/><circle cx="1170" cy="546" r="15"/><circle cx="1356" cy="576" r="15"/><circle cx="1546" cy="576" r="15"/><circle cx="1732" cy="544" r="15"/><circle cx="1872" cy="462" r="15"/></g><g fill="#ff7a5c" stroke="#c24f35"><circle cx="1086" cy="510" r="15"/><circle cx="1262" cy="566" r="15"/><circle cx="1450" cy="580" r="15"/><circle cx="1640" cy="564" r="15"/><circle cx="1806" cy="508" r="15"/></g></g>
+  </g>
+</g>
+</svg>

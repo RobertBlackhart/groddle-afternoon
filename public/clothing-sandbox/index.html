@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="clothing-sandbox.css" />
   <link rel="stylesheet" href="../site/site-nav.css?v=7f244915" />
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
-  <script src="../js/data-versions.js?v=61049872"></script>
+  <script src="../js/data-versions.js?v=6d0712a8"></script>
   <script src="../js/data-urls.js?v=679ebe7e"></script>
   <script src="../site/theme.js?v=5b9a3977"></script>
   <link rel="icon" href="../favicon.svg?v=41afad3f" type="image/svg+xml" />
@@ -38,8 +38,7 @@
         <p class="kicker">Groddle Afternoon · Experimental Wardrobe Lab</p>
         <h1>Clothing Sandbox</h1>
         <p class="lead">
-          Start from a real Glitch piece and make it yours with new colours and your own fabric picture (from an AI image tool or your own drawing), or draw a whole garment, and watch it animate on a real Glitchen. Everything stays in your browser: nothing touches your live character or bags.
-        </p>
+          Describe something to wear and let your own Claude draw it, or start from a real Glitch piece in new colours. Watch it walk, jump and climb on a real Glitchen. </p>
       </div>
       <div class="sandbox-head-badges">
         <span class="sandbox-pill is-safe" id="glitchen-source-pill">Loading Glitchen...</span>
@@ -66,8 +65,9 @@
 
         <div class="stage-canvas-wrap backdrop-meadow" id="stage-canvas-wrap">
           <canvas id="stage-canvas" width="520" height="520" aria-label="Animated Glitch avatar wearing custom clothing"></canvas>
-          <div class="stage-worn-bar" id="stage-worn-bar" aria-live="polite"></div>
         </div>
+
+        <div class="stage-worn-bar" id="stage-worn-bar" aria-live="polite"></div>
 
         <div class="stage-anim-strip" role="group" aria-label="Avatar animations">
           <button type="button" class="anim-chip is-active" data-anim="idle4">Idle</button>
@@ -114,14 +114,56 @@
     <!-- Right column: 3-Step Zero-Setup Workbench -->
     <section class="workbench-panel" aria-label="Clothing Workbench">
       <div class="workbench-tabs" role="tablist" aria-label="Sandbox steps">
-        <button type="button" class="wb-tab is-active" role="tab" aria-selected="true" data-tab="real">1. Start from a real piece</button>
+        <button type="button" class="wb-tab is-active" role="tab" aria-selected="true" data-tab="claude">Ask Claude</button>
+        <button type="button" class="wb-tab" role="tab" aria-selected="false" data-tab="real">Start from a real piece</button>
         <button type="button" class="wb-tab" role="tab" aria-selected="false" data-tab="prompt">Draw your own</button>
         <button type="button" class="wb-tab" role="tab" aria-selected="false" data-tab="fit">Upload &amp; Fit</button>
         <button type="button" class="wb-tab" role="tab" aria-selected="false" data-tab="closet">My Closet <span class="tab-count" id="closet-count">0</span></button>
       </div>
 
       <!-- Start from a real piece (#1683): a real Glitch garment in your colours and your fabric picture -->
-      <div class="wb-pane is-active" id="pane-real" role="tabpanel">
+      <div class="wb-pane is-active" id="pane-claude" role="tabpanel">
+        <div class="wb-card">
+          <div class="wb-card-head">
+            <h3>What would you like to wear?</h3>
+            <span class="wb-hint">Uses your own Claude</span>
+          </div>
+          <label class="field-label" for="claude-wish">Describe a hat, a coat or a whole outfit</label>
+          <input type="text" id="claude-wish" class="sb-input" maxlength="300" placeholder="e.g. a beekeeper's suit with a hat like a hive" autocomplete="off" />
+          <label class="field-label" for="claude-line">Give this to Claude</label>
+          <textarea id="claude-line" class="sb-textarea" rows="4" readonly></textarea>
+          <div class="wb-actions">
+            <button type="button" class="sb-btn primary" id="claude-copy">Copy for Claude</button>
+            <button type="button" class="sb-btn" id="claude-undo" hidden>Undo</button>
+          </div>
+          <p class="wb-note" id="claude-link" aria-live="polite"></p>
+          <p class="wb-feedback" id="claude-feedback" aria-live="polite"></p>
+          <ul class="claude-fixes" id="claude-fixes" hidden></ul>
+        </div>
+        <div class="wb-card">
+          <div class="wb-card-head">
+            <h3>Paste what Claude gave you</h3>
+            <span class="wb-hint">From claude.ai or any chat</span>
+          </div>
+          <label class="field-label" for="claude-svg">The outfit's SVG</label>
+          <textarea id="claude-svg" class="sb-textarea" rows="4" placeholder="Paste the &lt;svg ...&gt; here, or drop the file" spellcheck="false"></textarea>
+          <div class="wb-actions">
+            <button type="button" class="sb-btn primary" id="claude-wear">Put it on</button>
+            <label class="sb-btn" for="claude-file">Open an SVG file<input type="file" id="claude-file" accept="image/svg+xml,.svg" hidden /></label>
+          </div>
+        </div>
+        <div class="wb-card">
+          <div class="wb-card-head">
+            <h3>Try one Claude drew</h3>
+            <span class="wb-hint">Whole outfits, front and back</span>
+          </div>
+          <div class="wb-actions" id="claude-examples"></div>
+          <p class="wb-note">Every piece is drawn on the avatar's own bones, so sleeves bend at the elbow, trousers at the knee, and there is a back to see on ladders. How it works, for Claude and for people: <a href="claude.md">claude.md</a> and <a href="guide.svg?v=8ac931a7">the figure to draw on</a>.</p>
+          <p class="wb-note">Making a <a href="../maps/make/">community map</a>? The outfits you make here are in its Wardrobe, ready to lend to visitors.</p>
+        </div>
+      </div>
+
+      <div class="wb-pane" id="pane-real" role="tabpanel">
         <div class="wb-card">
           <div class="wb-card-head">
             <h3>Try a sample</h3>
@@ -374,6 +416,6 @@
     </p>
   </footer>
 
-  <script type="module" src="clothing-sandbox.js?v=790b9608"></script>
+  <script type="module" src="clothing-sandbox.js?v=04c4180d"></script>
 </body>
 </html>

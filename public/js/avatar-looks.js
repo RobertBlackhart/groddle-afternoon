@@ -12,7 +12,7 @@
  *   face:    { eye_scale, eye_dist, eye_height, ... } (AvatarConfig numbers)
  */
 
-import { applyCM, colorMatrixFor } from './avatar-rig.js?v=494e9699';
+import { applyCM, colorMatrixFor } from './avatar-rig.js?v=e61ce361';
 
 /** Article types the builder offers, in tab order. */
 export const LOOK_TYPES = Object.freeze(['hair', 'hat', 'eyes', 'mouth', 'nose', 'ears', 'shirt', 'coat', 'dress', 'pants', 'skirt', 'shoes']);
@@ -353,7 +353,8 @@ export function resolveLook(fields, catalog) {
 /** Stable key for a resolved look (texture cache). */
 export function lookKey(look) {
   const parts = [];
-  for (const type of LOOK_TYPES) {
+  // Gloves and neckwear only ever come from an outfit drawing (js/outfit-svg.js).
+  for (const type of [...LOOK_TYPES, 'gloves', 'necklace']) {
     const a = look.outfit?.[type];
     if (!a) continue;
     parts.push(`${type}=${a.name}:${JSON.stringify(a.colors)}`);

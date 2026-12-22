@@ -13,7 +13,8 @@
  */
 
 import { CORE_FRAMES, IDLE_FRAMES } from './avatar-anims.js?v=88190182';
-import { normalizeReskinRecord } from './clothing-reskin.js?v=14044522';
+import { normalizeDrawnRecord } from './outfit-svg.js?v=e5044d1d';
+import { normalizeReskinRecord } from './clothing-reskin.js?v=97387970';
 
 export const SANDBOX_PACK_KIND = 'groddle-clothing-sandbox-pack';
 export const SANDBOX_PACK_FORMAT = 1;
@@ -606,6 +607,9 @@ export function serializeDesignPack(items = []) {
     // #1683: designs on a real piece (colours and a picture, no garment image).
     const reskin = normalizeReskinRecord(raw);
     if (reskin) { cleanItems.push(reskin); continue; }
+    // A piece of an outfit drawing (js/outfit-svg.js).
+    const drawn = normalizeDrawnRecord(raw);
+    if (drawn) { cleanItems.push(drawn); continue; }
     if (!raw || !SANDBOX_SLOT_BY_ID[raw.slot] || !isSafeImageDataUrl(raw.sideDataUrl)) continue;
     cleanItems.push({
       id: String(raw.id || `item_${cleanItems.length + 1}`).slice(0, 48),
@@ -644,9 +648,11 @@ export function parseDesignPack(input) {
     return { ok: false, error: 'The design pack has no items list.' };
   }
   const items = [];
-  for (const raw of obj.items.slice(0, 30)) {
+  for (const raw of obj.items.slice(0, 60)) {
     const reskin = normalizeReskinRecord(raw);
     if (reskin) { items.push(reskin); continue; }
+    const drawn = normalizeDrawnRecord(raw);
+    if (drawn) { items.push(drawn); continue; }
     if (!raw || !SANDBOX_SLOT_BY_ID[raw.slot] || !isSafeImageDataUrl(raw.sideDataUrl)) continue;
     items.push({
       id: String(raw.id || `pack_${items.length + 1}`).slice(0, 48),

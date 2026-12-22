@@ -15,9 +15,9 @@
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { CORE_FRAMES, IDLE_FRAMES, SHEET_FRAMES } from './avatar-anims.js?v=88190182';
-import { applyCM, drawListBounds, expandRig, transformBounds, frameDrawList, lookMatrices, mergeIdleArticle, mergeIdleRig, slotAssignments } from './avatar-rig.js?v=494e9699';
-import { expandCatalog } from './avatar-looks.js?v=a827d612';
-import { isPoseFrame, posedDrawList } from './avatar-poses.js?v=41d1ae3a';
+import { applyCM, drawListBounds, expandRig, transformBounds, frameDrawList, lookMatrices, mergeIdleArticle, mergeIdleRig, slotAssignments } from './avatar-rig.js?v=e61ce361';
+import { expandCatalog } from './avatar-looks.js?v=db1e17c1';
+import { isPoseFrame, posedDrawList } from './avatar-poses.js?v=32163e0a';
 
 export const AVATAR_DATA_DIR = 'assets/avatar/';
 /** Widest sheet row at 3x (px); taller sheets wrap into rows. */
@@ -406,13 +406,19 @@ export async function loadArticleCopy(type, name, dir = AVATAR_DATA_DIR) {
   return { data: copy, bitmaps };
 }
 
+/** Drawn garments the page may wear by name (js/map-wardrobe.js): name -> { data, source }. */
+const customByName = new Map();
+export function registerCustomArticle(name, article) {
+  customByName.set(name, article);
+}
+
 /** Article data for every part of an outfit (optional customArticles Map<name, { data, source }>). */
 export async function loadArticles(outfit, dir = AVATAR_DATA_DIR, customArticles = null) {
   const out = new Map();
   const sources = new Map();
   await Promise.all(Object.entries(outfit || {}).map(async ([type, a]) => {
     if (!a || !a.name || a.name === 'none') return;
-    const custom = customArticles?.get?.(a.name);
+    const custom = customArticles?.get?.(a.name) || customByName.get(a.name);
     if (custom?.data && custom?.source) {
       out.set(a.name, custom.data);
       sources.set(a.name, custom.source);

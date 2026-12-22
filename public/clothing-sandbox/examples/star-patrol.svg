@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1480" data-groddle-outfit="1" data-name="Star Patrol armour">
+<defs>
+  <linearGradient id="shell" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef0ef"/><stop offset="1" stop-color="#c3c9ce"/></linearGradient>
+  <linearGradient id="shell2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9ced3"/><stop offset=".35" stop-color="#fbfbf8"/><stop offset="1" stop-color="#dfe3e4"/></linearGradient>
+  <linearGradient id="suit" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#20252c"/><stop offset=".5" stop-color="#3b434d"/><stop offset="1" stop-color="#262c34"/></linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#2f6f86"/><stop offset=".5" stop-color="#153746"/><stop offset="1" stop-color="#0b1c26"/></linearGradient>
+  <linearGradient id="teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46b7a8"/><stop offset="1" stop-color="#23877d"/></linearGradient>
+</defs>
+
+<g data-piece="hat" data-name="Star Patrol helmet" data-hair="hide">
+  <g data-part="hat">
+    <!-- crest, behind the dome -->
+    <path d="M240 330C330 205 560 180 690 300L664 340C560 262 380 262 286 352Z" fill="url(#teal)" stroke="#1b6d65" stroke-width="5"/>
+    <!-- dome and jaw -->
+    <path d="M152 640C120 470 190 330 320 270C470 212 640 262 706 372C748 446 768 540 756 640C748 716 722 770 690 806C664 842 596 866 520 872C400 880 292 862 236 812C190 772 164 710 152 640Z" fill="url(#shell)" stroke="#a3abb3" stroke-width="6"/>
+    <path d="M176 660C196 770 300 838 460 846C570 850 660 830 700 790C672 838 600 866 520 872C400 880 292 862 236 812C200 780 184 724 176 660Z" fill="#b4bbc2" opacity=".75"/>
+    <path d="M262 356C330 292 440 268 540 290C450 296 350 330 290 408C262 440 236 420 262 356Z" fill="#ffffff"/>
+    <!-- brow, then the wide visor -->
+    <path d="M356 486C470 440 640 430 748 470L760 540C640 500 480 506 360 552Z" fill="#dfe3e5" stroke="#a3abb3" stroke-width="4"/>
+    <path d="M364 516C480 470 650 466 754 506C768 560 764 612 750 650C640 684 500 684 396 648C366 624 356 566 364 516Z" fill="url(#glass)" stroke="#0a1820" stroke-width="7"/>
+    <path d="M392 530C470 496 570 486 640 492C560 508 470 534 410 580C392 580 386 552 392 530Z" fill="#8fd3df" opacity=".75"/>
+    <path d="M690 502L722 506C734 550 732 600 722 636L700 640C712 592 710 546 690 502Z" fill="#8fd3df" opacity=".35"/>
+    <!-- cheek stripe, chin vents -->
+    <path d="M330 690C430 730 600 738 742 700L734 728C600 764 430 756 322 718Z" fill="url(#teal)"/>
+    <path d="M560 772h110M566 796h92M578 820h62" stroke="#59636d" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <circle cx="500" cy="794" r="17" fill="#59636d"/><circle cx="496" cy="790" r="7" fill="#aab3ba"/>
+    <!-- the listening disc over the ear, with its aerial -->
+    <path d="M196 560L176 392" stroke="#79838c" stroke-width="12" stroke-linecap="round"/><circle cx="174" cy="384" r="17" fill="#f0b43c" stroke="#b9801c" stroke-width="4"/>
+    <circle cx="220" cy="654" r="112" fill="url(#shell2)" stroke="#a3abb3" stroke-width="6"/>
+    <circle cx="220" cy="654" r="76" fill="#d5dadd" stroke="#a3abb3" stroke-width="4"/>
+    <circle cx="220" cy="654" r="50" fill="url(#teal)" stroke="#1b6d65" stroke-width="4"/>
+    <path d="M220 616l11 26 28 2-21 18 7 27-25-15-25 15 7-27-21-18 28-2z" fill="#fff"/>
+  </g>
+  <g data-part="hat-back">
+    <path d="M1390 330C1400 190 1520 190 1530 330L1512 420H1408Z" fill="url(#teal)" stroke="#1b6d65" stroke-width="5"/>
+    <path d="M1186 600C1176 420 1290 276 1460 276C1632 276 1746 420 1736 600C1730 730 1670 830 1560 862C1490 880 1430 880 1362 862C1252 830 1192 730 1186 600Z" fill="url(#shell)" stroke="#a3abb3" stroke-width="6"/>
+    <path d="M1444 286C1424 420 1424 640 1440 800H1480C1496 640 1496 420 1476 286Z" fill="url(#teal)"/>
+    <path d="M1262 762C1360 812 1562 812 1660 762L1642 806C1560 850 1362 850 1280 806Z" fill="#b4bbc2"/>
+    <path d="M1330 700h70M1330 726h70M1520 700h70M1520 726h70" stroke="#59636d" stroke-width="11" stroke-linecap="round"/>
+    <path d="M1272 420C1312 350 1370 316 1420 306C1360 350 1320 410 1300 490C1280 510 1256 480 1272 420Z" fill="#fff"/>
+    <path d="M1146 560L1130 410" stroke="#79838c" stroke-width="12" stroke-linecap="round"/><circle cx="1128" cy="402" r="17" fill="#f0b43c" stroke="#b9801c" stroke-width="4"/>
+    <rect x="1112" y="556" width="86" height="196" rx="42" fill="url(#shell2)" stroke="#a3abb3" stroke-width="6"/><rect x="1124" y="596" width="30" height="116" rx="15" fill="url(#teal)"/>
+    <rect x="1724" y="556" width="86" height="196" rx="42" fill="url(#shell2)" stroke="#a3abb3" stroke-width="6"/><rect x="1768" y="596" width="30" height="116" rx="15" fill="url(#teal)"/>
+  </g>
+</g>
+
+<g data-piece="shirt" data-name="Star Patrol chest plate">
+  <g data-part="torso">
+    <path d="M384 806C420 794 452 796 474 812C520 860 548 960 546 1060C546 1100 540 1126 530 1142H336C322 1050 330 900 356 842Z" fill="url(#suit)"/>
+    <path d="M380 806C412 838 452 838 478 812L484 838C450 866 406 866 374 838Z" fill="#59636d"/>
+    <!-- breast plate -->
+    <path d="M352 868C400 838 470 836 504 866C534 906 550 952 550 992C500 1016 410 1020 338 1002C334 950 338 900 352 868Z" fill="url(#shell)" stroke="#a3abb3" stroke-width="5"/>
+    <path d="M338 976C410 994 500 990 550 968V992C500 1016 410 1020 338 1002Z" fill="#b4bbc2" opacity=".8"/>
+    <path d="M362 884C392 862 430 858 452 862C420 874 390 900 376 944C362 950 354 912 362 884Z" fill="#fff"/>
+    <circle cx="486" cy="920" r="25" fill="url(#teal)" stroke="#1b6d65" stroke-width="4"/><path d="M486 902l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z" fill="#fff"/>
+    <!-- middle plates -->
+    <path d="M340 1016C410 1034 500 1030 550 1008C552 1030 550 1048 547 1064C490 1080 410 1082 338 1068Z" fill="url(#shell)" stroke="#a3abb3" stroke-width="4"/>
+    <path d="M460 1036h54M464 1054h46" stroke="#79838c" stroke-width="8" stroke-linecap="round"/>
+    <!-- belt -->
+    <path d="M334 1086C400 1102 490 1100 546 1082L540 1132C480 1148 400 1150 334 1138Z" fill="#59636d" stroke="#363e47" stroke-width="4"/>
+    <rect x="352" y="1088" width="40" height="52" rx="8" fill="url(#shell)" stroke="#a3abb3" stroke-width="4"/><rect x="402" y="1090" width="40" height="52" rx="8" fill="url(#shell)" stroke="#a3abb3" stroke-width="4"/>
+    <rect x="462" y="1084" width="62" height="54" rx="12" fill="#f0b43c" stroke="#b9801c" stroke-width="4"/><circle cx="493" cy="1111" r="12" fill="#fff3cf"/>
+  </g>
+  <g data-part="torso-back">
+    <path d="M1412 800C1444 790 1486 790 1514 802C1560 850 1580 960 1574 1062C1572 1090 1568 1108 1562 1122H1346C1336 1040 1340 890 1372 836Z" fill="url(#suit)"/>
+    <path d="M1376 846C1420 826 1500 826 1540 848C1566 900 1576 960 1574 1000C1510 1020 1412 1020 1344 1002C1344 950 1354 890 1376 846Z" fill="url(#shell)" stroke="#a3abb3" stroke-width="5"/>
+    <!-- air pack -->
+    <rect x="1398" y="862" width="118" height="140" rx="26" fill="#dfe3e5" stroke="#a3abb3" stroke-width="5"/><rect x="1414" y="878" width="38" height="106" rx="18" fill="url(#teal)" stroke="#1b6d65" stroke-width="4"/><rect x="1462" y="878" width="38" height="106" rx="18" fill="url(#teal)" stroke="#1b6d65" stroke-width="4"/>
+    <path d="M1344 1018C1412 1036 1510 1036 1574 1016L1572 1062C1510 1078 1410 1078 1344 1062Z" fill="url(#shell)" stroke="#a3abb3" stroke-width="4"/>
+    <path d="M1344 1074C1412 1092 1510 1092 1572 1074L1564 1122H1346Z" fill="#59636d" stroke="#363e47" stroke-width="4"/><rect x="1400" y="1078" width="46" height="44" rx="8" fill="url(#shell)" stroke="#a3abb3" stroke-width="4"/><rect x="1468" y="1078" width="46" height="44" rx="8" fill="url(#shell)" stroke="#a3abb3" stroke-width="4"/>
+  </g>
+  <g data-part="arm-upper">
+    <path d="M330 860C336 824 392 820 410 858C420 900 412 960 398 1004H322C314 960 318 900 330 860Z" fill="url(#suit)"/>
+    <path d="M314 884C316 822 412 806 424 870C430 904 424 934 414 950C382 962 344 962 318 948C310 930 312 906 314 884Z" fill="url(#shell)" stroke="#a3abb3" stroke-width="5"/>
+    <path d="M318 928C346 942 386 942 420 926L414 950C382 962 344 962 318 948Z" fill="url(#teal)"/>
+    <path d="M334 868C346 848 370 842 386 846C366 856 350 874 344 896C334 900 328 884 334 868Z" fill="#fff"/>
+  </g>
+  <g data-part="arm-lower">
+    <path d="M318 944H398L388 1100H316Z" fill="url(#suit)"/>
+    <path d="M306 978C334 964 380 966 404 980C408 1020 402 1062 392 1092C366 1102 336 1102 312 1092C302 1056 300 1016 306 978Z" fill="url(#shell2)" stroke="#a3abb3" stroke-width="5"/>
+    <path d="M324 1010h46M326 1030h40" stroke="#79838c" stroke-width="8" stroke-linecap="round"/><circle cx="380" cy="1062" r="9" fill="#f0b43c"/>
+  </g>
+</g>
+
+<g data-piece="gloves" data-name="Star Patrol gloves">
+  <g data-part="glove">
+    <path d="M318 1070C340 1056 380 1058 396 1074C416 1092 424 1118 412 1140C400 1170 364 1182 338 1170C312 1156 304 1100 318 1070Z" fill="url(#suit)"/>
+    <path d="M322 1078C342 1066 366 1070 376 1084C382 1106 372 1126 354 1130C334 1130 318 1104 322 1078Z" fill="url(#shell)" stroke="#a3abb3" stroke-width="4"/>
+    <path d="M388 1112C402 1108 416 1118 412 1132M372 1146L380 1164M350 1150L354 1170" stroke="#1a1f25" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+</g>
+
+<g data-piece="pants" data-name="Star Patrol leg plates">
+  <g data-part="hips">
+    <path d="M330 1078H542C546 1120 540 1156 524 1180H350C334 1150 326 1112 330 1078Z" fill="url(#suit)"/>
+    <path d="M452 1126C486 1118 516 1122 536 1132C534 1154 526 1172 516 1184C492 1186 470 1180 456 1170Z" fill="url(#shell)" stroke="#a3abb3" stroke-width="4"/>
+  </g>
+  <g data-part="leg-upper">
+    <path d="M344 1120C370 1106 424 1106 448 1124C456 1180 452 1240 444 1296H350C338 1240 336 1176 344 1120Z" fill="url(#suit)"/>
+    <path d="M338 1152C368 1140 426 1142 452 1156C456 1194 452 1228 444 1254C414 1264 376 1264 346 1254C336 1224 334 1186 338 1152Z" fill="url(#shell2)" stroke="#a3abb3" stroke-width="5"/>
+    <path d="M340 1226C372 1238 420 1238 450 1226L444 1254C414 1264 376 1264 346 1254Z" fill="url(#teal)"/>
+  </g>
+  <g data-part="leg-lower"><path d="M344 1232H446C452 1280 448 1330 440 1370H350C340 1330 338 1280 344 1232Z" fill="url(#suit)"/></g>
+</g>
+
+<g data-piece="shoes" data-name="Star Patrol boots">
+  <g data-part="boot">
+    <path d="M336 1262C366 1250 424 1250 454 1264C458 1300 454 1340 446 1366H342C334 1334 332 1296 336 1262Z" fill="url(#shell2)" stroke="#a3abb3" stroke-width="5"/>
+    <path d="M372 1240C396 1232 424 1234 442 1244C450 1268 444 1294 426 1304C402 1306 380 1294 374 1276Z" fill="url(#shell)" stroke="#a3abb3" stroke-width="4"/><circle cx="410" cy="1268" r="12" fill="url(#teal)"/>
+  </g>
+  <g data-part="shoe">
+    <path d="M334 1346C370 1332 424 1334 448 1350C494 1360 536 1384 546 1416L544 1432H338C328 1404 326 1370 334 1346Z" fill="url(#shell)" stroke="#a3abb3" stroke-width="5"/>
+    <path d="M334 1412H546C550 1426 548 1438 542 1444H342C334 1436 332 1424 334 1412Z" fill="#4a535d"/>
+    <path d="M458 1360C492 1368 524 1386 538 1406C508 1408 470 1398 452 1380Z" fill="url(#teal)"/>
+  </g>
+  <g data-part="shoe-back">
+    <path d="M1344 1340C1372 1328 1424 1328 1450 1340C1462 1380 1462 1420 1456 1452H1342C1334 1420 1334 1376 1344 1340Z" fill="url(#shell2)" stroke="#a3abb3" stroke-width="5"/>
+    <path d="M1338 1432H1460C1462 1448 1460 1462 1454 1468H1346C1338 1462 1336 1448 1338 1432Z" fill="#4a535d"/><rect x="1380" y="1356" width="36" height="58" rx="14" fill="url(#teal)"/>
+  </g>
+</g>
+</svg>

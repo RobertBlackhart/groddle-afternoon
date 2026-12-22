@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1480" data-groddle-outfit="1" data-name="Beekeeper suit">
+<defs>
+  <linearGradient id="straw" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#f6d771"/><stop offset=".6" stop-color="#e0a936"/><stop offset="1" stop-color="#b57a1c"/></linearGradient>
+  <linearGradient id="band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eebd48"/><stop offset="1" stop-color="#b9801f"/></linearGradient>
+  <linearGradient id="suit" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9d6cc"/><stop offset=".45" stop-color="#fbf9f2"/><stop offset="1" stop-color="#dedacd"/></linearGradient>
+  <linearGradient id="suitv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfbf5"/><stop offset="1" stop-color="#d6d2c4"/></linearGradient>
+  <linearGradient id="leather" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4a26"/><stop offset=".5" stop-color="#a8703a"/><stop offset="1" stop-color="#7d4d28"/></linearGradient>
+  <radialGradient id="hole" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#2b1708"/><stop offset="1" stop-color="#4d2c0e"/></radialGradient>
+  <symbol id="bee" viewBox="-40 -30 80 60"><ellipse cx="-14" cy="-14" rx="16" ry="9" fill="#fff" opacity=".8" stroke="#9fb2bd" stroke-width="2"/><ellipse cx="6" cy="-17" rx="16" ry="9" fill="#fff" opacity=".8" stroke="#9fb2bd" stroke-width="2"/><ellipse cx="0" cy="4" rx="26" ry="16" fill="#f2b92d" stroke="#3a2a10" stroke-width="3"/><path d="M-8 -11V19M6 -12V20" stroke="#3a2a10" stroke-width="7"/><circle cx="24" cy="2" r="9" fill="#3a2a10"/></symbol>
+</defs>
+
+<g data-piece="hat" data-name="Skep hive hat" data-hair="below 490">
+  <g data-part="hat">
+    <path d="M196 500C176 330 236 130 450 80C664 130 736 330 716 500C560 534 350 534 196 500Z" fill="url(#straw)" stroke="#8a5a14" stroke-width="6"/>
+    <path d="M214 410C380 450 540 450 706 400M204 330C380 372 560 370 716 318M226 250C390 290 540 288 700 238M270 170C400 204 520 200 640 160" fill="none" stroke="#b57a1c" stroke-width="9" stroke-linecap="round"/>
+    <path d="M214 410C380 440 540 440 706 392M204 330C380 362 560 360 716 310M226 250C390 280 540 278 700 230M270 170C400 194 520 190 640 152" fill="none" stroke="#fbe49a" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    <path d="M232 220C246 160 300 112 360 96C320 150 290 230 284 330C250 330 226 280 232 220Z" fill="#fff6cc" opacity=".5"/>
+    <path d="M620 140C690 230 716 360 708 470C690 480 676 480 664 474C676 370 660 250 620 140Z" fill="#7a4a10" opacity=".3"/>
+    <ellipse cx="610" cy="360" rx="52" ry="40" fill="url(#hole)" stroke="#6b410f" stroke-width="6"/>
+    <path d="M214 478C360 512 540 512 700 470L704 500C550 540 350 538 196 500Z" fill="url(#band)" stroke="#8a5a14" stroke-width="5"/>
+    <path d="M410 84C410 60 440 48 470 58C480 72 470 86 450 92Z" fill="#b57a1c" stroke="#8a5a14" stroke-width="4"/>
+    <use href="#bee" x="350" y="70" width="80" height="60"/>
+    <use href="#bee" x="590" y="296" width="64" height="48"/>
+  </g>
+  <g data-part="hat-back">
+    <path d="M1200 500C1180 330 1240 130 1460 80C1680 130 1744 330 1724 500C1570 534 1356 534 1200 500Z" fill="url(#straw)" stroke="#8a5a14" stroke-width="6"/>
+    <path d="M1216 410C1390 440 1540 440 1712 400M1208 330C1390 362 1560 360 1722 318M1230 250C1400 280 1540 278 1706 238M1280 170C1410 194 1520 190 1650 160" fill="none" stroke="#b57a1c" stroke-width="9" stroke-linecap="round"/>
+    <path d="M1216 404C1390 434 1540 434 1712 394M1208 324C1390 356 1560 354 1722 312M1230 244C1400 274 1540 272 1706 232M1280 164C1410 188 1520 184 1650 154" fill="none" stroke="#fbe49a" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    <path d="M1236 220C1250 160 1304 112 1364 96C1324 150 1294 230 1288 330C1254 330 1230 280 1236 220Z" fill="#fff6cc" opacity=".5"/>
+    <path d="M1218 478C1370 512 1550 512 1708 470L1712 500C1560 540 1360 538 1204 500Z" fill="url(#band)" stroke="#8a5a14" stroke-width="5"/>
+    <path d="M1420 84C1420 60 1450 48 1480 58C1490 72 1480 86 1460 92Z" fill="#b57a1c" stroke="#8a5a14" stroke-width="4"/>
+    <use href="#bee" x="1420" y="200" width="80" height="60"/>
+  </g>
+</g>
+
+<g data-piece="coat" data-name="White bee suit">
+  <g data-part="body">
+    <path d="M376 800C420 790 462 792 482 808C526 856 552 960 550 1060C549 1110 544 1160 538 1186H326C312 1100 318 940 346 848C356 820 366 806 376 800Z" fill="url(#suit)" stroke="#a9a595" stroke-width="5"/>
+    <path d="M396 806C430 830 466 830 480 810" fill="none" stroke="#a9a595" stroke-width="5"/>
+    <path d="M498 826C522 910 530 1030 520 1180" fill="none" stroke="#b8b4a4" stroke-width="5"/>
+    <g fill="#e8a921" stroke="#7a5210" stroke-width="3"><circle cx="508" cy="880" r="9"/><circle cx="512" cy="950" r="9"/><circle cx="514" cy="1020" r="9"/><circle cx="515" cy="1090" r="9"/></g>
+    <path d="M404 1000H470V1060H404Z" fill="#cfc9b4" stroke="#a9a595" stroke-width="4"/>
+    <path d="M404 1000H470" stroke="#a9a595" stroke-width="4"/>
+    <path d="M336 1130C400 1150 480 1150 546 1126" fill="none" stroke="#a9a595" stroke-width="5"/>
+    <path d="M334 880C326 960 326 1060 336 1170C344 1100 346 960 360 860Z" fill="#8f8a78" opacity=".25"/>
+    <path d="M380 818C366 900 366 1000 372 1100C340 1100 330 960 350 860Z" fill="#fff" opacity=".5"/>
+    <path d="M394 800C400 780 440 780 470 800L478 826C440 850 410 850 388 826Z" fill="#f2efe3" stroke="#a9a595" stroke-width="5"/>
+    <ellipse cx="462" cy="1070" rx="14" ry="10" fill="#e8a921" stroke="#7a5210" stroke-width="3" transform="translate(0 0)" opacity="0"/>
+  </g>
+  <g data-part="body-far">
+    <path d="M380 810C420 800 470 800 490 820C530 880 540 1000 530 1170H340C340 1000 350 870 380 810Z" fill="#c4c0b0"/>
+  </g>
+  <g data-part="arm-upper">
+    <path d="M326 868C332 818 398 814 416 858C428 900 424 966 408 1018C380 1028 340 1028 312 1018C306 960 312 900 326 868Z" fill="url(#suit)" stroke="#a9a595" stroke-width="5"/>
+    <path d="M338 880C340 940 340 980 340 1006" fill="none" stroke="#fff" stroke-width="8" opacity=".6" stroke-linecap="round"/>
+  </g>
+  <g data-part="arm-lower">
+    <path d="M308 976C332 960 384 960 402 976C412 1030 408 1090 394 1128C370 1136 330 1136 308 1128C298 1080 298 1020 308 976Z" fill="url(#suit)" stroke="#a9a595" stroke-width="5"/>
+    <path d="M304 1096C330 1112 372 1112 398 1096L396 1130C370 1142 334 1142 306 1130Z" fill="#cfc9b4" stroke="#a9a595" stroke-width="4"/>
+    <path d="M324 990C322 1040 322 1080 326 1100" fill="none" stroke="#fff" stroke-width="7" opacity=".6" stroke-linecap="round"/>
+  </g>
+  <g data-part="body-back">
+    <path d="M1404 798C1444 788 1492 790 1520 802C1566 850 1584 960 1578 1060C1576 1100 1572 1150 1568 1186H1342C1330 1100 1334 940 1364 846C1376 818 1390 804 1404 798Z" fill="url(#suit)" stroke="#a9a595" stroke-width="5"/>
+    <path d="M1462 810C1462 900 1462 1040 1462 1182" fill="none" stroke="#a9a595" stroke-width="5"/>
+    <path d="M1346 1132C1420 1152 1500 1152 1570 1130" fill="none" stroke="#a9a595" stroke-width="5"/>
+    <path d="M1400 826C1430 850 1500 850 1526 826" fill="none" stroke="#a9a595" stroke-width="5"/>
+    <path d="M1360 880C1350 960 1350 1060 1358 1170C1330 1100 1334 960 1364 860Z" fill="#8f8a78" opacity=".25"/>
+    <!-- patch on the back: a honeycomb with a bee, seen on ladders -->
+    <g transform="translate(1462 960)" stroke="#8a5a14" stroke-width="5" fill="#f2b92d">
+      <path d="M-30 -52L30 -52L60 0L30 52L-30 52L-60 0Z"/>
+      <path d="M-30 -52L-10 0L-30 52M30 -52L10 0L30 52M-60 0H-10M60 0H10" fill="none" stroke-width="4"/>
+      <circle cx="0" cy="0" r="14" fill="#fff6cc" stroke-width="3"/>
+    </g>
+    <path d="M1404 798C1410 780 1480 780 1514 800L1520 824C1480 846 1430 846 1396 824Z" fill="#f2efe3" stroke="#a9a595" stroke-width="5"/>
+  </g>
+  <g data-part="arm-upper-back">
+    <path d="M1300 870C1308 826 1396 818 1424 860C1440 920 1436 990 1420 1050C1380 1062 1320 1062 1292 1050C1286 980 1290 910 1300 870Z" fill="url(#suit)" stroke="#a9a595" stroke-width="5"/>
+  </g>
+  <g data-part="arm-lower-back">
+    <path d="M1262 1004C1290 990 1396 990 1432 1004C1444 1060 1440 1120 1428 1166C1390 1176 1300 1176 1262 1166C1252 1110 1254 1050 1262 1004Z" fill="url(#suit)" stroke="#a9a595" stroke-width="5"/>
+    <path d="M1258 1126C1300 1146 1396 1146 1434 1126L1432 1164C1390 1180 1300 1180 1262 1164Z" fill="#cfc9b4" stroke="#a9a595" stroke-width="4"/>
+  </g>
+</g>
+
+<g data-piece="pants" data-name="Bee suit trousers">
+  <g data-part="hips">
+    <path d="M322 1040C400 1030 480 1030 550 1040C556 1100 552 1150 540 1190H330C318 1150 316 1090 322 1040Z" fill="url(#suit)" stroke="#a9a595" stroke-width="5"/>
+  </g>
+  <g data-part="leg-upper">
+    <path d="M338 1130C340 1100 440 1096 450 1130C454 1190 452 1250 446 1310H342C334 1250 334 1190 338 1130Z" fill="url(#suit)" stroke="#a9a595" stroke-width="5"/>
+    <path d="M360 1150C358 1210 358 1260 362 1296" fill="none" stroke="#fff" stroke-width="8" opacity=".6" stroke-linecap="round"/>
+  </g>
+  <g data-part="leg-lower">
+    <path d="M340 1264C350 1250 436 1250 446 1264C450 1300 448 1340 444 1372H344C338 1340 336 1300 340 1264Z" fill="url(#suit)" stroke="#a9a595" stroke-width="5"/>
+    <path d="M338 1330C380 1344 410 1344 450 1330" fill="none" stroke="#a9a595" stroke-width="4"/>
+  </g>
+</g>
+
+<g data-piece="gloves" data-name="Leather gauntlets">
+  <g data-part="glove">
+    <path d="M312 1070C330 1056 396 1056 412 1072C422 1120 416 1160 396 1176C370 1186 340 1186 320 1174C308 1150 304 1100 312 1070Z" fill="url(#leather)" stroke="#4f2e14" stroke-width="5"/>
+    <path d="M330 1100C328 1130 332 1150 338 1166" fill="none" stroke="#d9a366" stroke-width="6" opacity=".7" stroke-linecap="round"/>
+  </g>
+  <g data-part="cuff">
+    <path d="M304 1052C334 1040 386 1040 414 1052L418 1100C386 1112 332 1112 300 1100Z" fill="url(#leather)" stroke="#4f2e14" stroke-width="5"/>
+    <path d="M312 1070C340 1082 380 1082 408 1070" fill="none" stroke="#d9a366" stroke-width="4" stroke-dasharray="10 8"/>
+  </g>
+</g>
+
+<g data-piece="shoes" data-name="Leather boots">
+  <g data-part="shoe">
+    <path d="M338 1340C342 1322 440 1320 448 1340C456 1370 500 1380 524 1406C536 1424 530 1446 510 1448H350C336 1446 332 1420 336 1398Z" fill="url(#leather)" stroke="#4f2e14" stroke-width="5"/>
+    <path d="M336 1430H524" stroke="#3a210f" stroke-width="12" stroke-linecap="round"/>
+    <path d="M356 1350C354 1380 356 1400 362 1416" fill="none" stroke="#d9a366" stroke-width="6" opacity=".7" stroke-linecap="round"/>
+  </g>
+  <g data-part="boot">
+    <path d="M336 1250C350 1236 438 1236 450 1250L448 1350H340Z" fill="url(#leather)" stroke="#4f2e14" stroke-width="5"/>
+    <path d="M336 1262H450" stroke="#4f2e14" stroke-width="5"/>
+  </g>
+  <g data-part="shoe-back">
+    <path d="M1336 1360C1340 1340 1450 1338 1458 1360C1464 1410 1462 1450 1450 1466H1346C1334 1450 1332 1400 1336 1360Z" fill="url(#leather)" stroke="#4f2e14" stroke-width="5"/>
+    <path d="M1338 1452H1456" stroke="#3a210f" stroke-width="12" stroke-linecap="round"/>
+  </g>
+  <g data-part="boot-back">
+    <path d="M1324 1240C1340 1226 1456 1226 1470 1240L1466 1370H1328Z" fill="url(#leather)" stroke="#4f2e14" stroke-width="5"/>
+    <path d="M1324 1252H1470" stroke="#4f2e14" stroke-width="5"/>
+  </g>
+</g>
+</svg>
