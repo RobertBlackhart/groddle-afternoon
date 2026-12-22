@@ -54,14 +54,14 @@ import { doorSaleArt } from '../door-sign-art.js?v=4d1e9a2f';
 import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=e9af4677';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=25650351';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { createMinnAccount } from '../minn-account.js?v=80e530dd';
+import { createMinnAccount } from '../minn-account.js?v=88468360';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=a6e867e7';
 import { HOME_APARTMENT_TSID } from '../homes.js?v=10159839';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=b3e04f8a';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=b3555492';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=8102e218';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=475cf9ed';
 import { homeStreetLayout } from '../home-cultivation.js?v=c30a6e1c';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=85f922cb';
@@ -136,13 +136,13 @@ import {
   REAL_ESTATE_DEED_2,
   REAL_ESTATE_DEED_2_DEF,
 } from '../abode-deed-quests.js?v=5e7b3480';
-import { acceptOffer } from '../quest-offers.js?v=61e0ec37';
-import { parseQuestConversation } from '../quests.js?v=0da7bc79';
-import { towerApi } from './home-tower-feature.js?v=7de3643e';
+import { acceptOffer } from '../quest-offers.js?v=3dde617a';
+import { parseQuestConversation } from '../quests.js?v=4db96158';
+import { towerApi } from './home-tower-feature.js?v=9be5e13b';
 import { TREEHOUSE_STYLES, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=8901d460';
 import { abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=eb37e67b';
-import { homeSaleDialog } from '../home-sale.js?v=cd69bdce';
-import { buybackLine } from '../home-buyback.js?v=4a3471e5';
+import { homeSaleDialog } from '../home-sale.js?v=dd477149';
+import { buybackLine } from '../home-buyback.js?v=3f4df5ba';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -1512,6 +1512,10 @@ const APARTMENT_SHORTCUT_TEXT = Object.freeze({
 const HELD_GAP_MS = 60000;
 let heldAt = 0;
 let heldAsking = null;
+/** After a failed ask (askHeld is called every second until one lands): the wait before the next, longer each time. */
+const HELD_RETRY_MS = [5000, 15000, HELD_GAP_MS];
+let heldFails = 0;
+let heldRetryAt = 0;
 /** #1691: saved Ur street when arriving at an apartment via shortcut (cleared on walking away). */
 let shortcutReturn = null;
 
@@ -1566,15 +1570,24 @@ function takeHeld(answer, engine = null) {
  * Home window and the Map draw again (engine.homeShortcutsChanged).
  */
 function askHeld(engine) {
-  if (!multiplayer(engine) || heldAsking || (heldAt && Date.now() - heldAt < HELD_GAP_MS)) return;
+  if (!multiplayer(engine) || heldAsking || (heldAt && Date.now() - heldAt < HELD_GAP_MS) || Date.now() < heldRetryAt) return;
   const o = ensureOnline(engine);
   const block = QUARTERS.find((q) => q.style === 'apartment')?.blocks[0];
   if (!o || !block) return;
   heldAt = Date.now();
   heldAsking = Promise.resolve()
     .then(() => o.account.quarter(block.tsid))
-    .then((answer) => { if (takeHeld(answer, engine)) engine.homeShortcutsChanged?.(); })
-    .catch((err) => { heldAt = 0; console.warn('[quarter]', err?.message || err); })
+    .then((answer) => {
+      heldFails = 0;
+      heldRetryAt = 0;
+      if (takeHeld(answer, engine)) engine.homeShortcutsChanged?.();
+    })
+    .catch((err) => {
+      heldAt = 0;
+      heldRetryAt = Date.now() + HELD_RETRY_MS[Math.min(heldFails, HELD_RETRY_MS.length - 1)];
+      heldFails += 1;
+      console.warn('[quarter]', err?.message || err);
+    })
     .finally(() => { heldAsking = null; });
 }
 
@@ -2328,6 +2341,8 @@ export function _resetQuarter() {
   slots = abodeSlotSummary([], 0);
   heldAt = 0;
   heldAsking = null;
+  heldFails = 0;
+  heldRetryAt = 0;
   shortcutReturn = null;
   pendingStreet = '';
   soloArm = null;
