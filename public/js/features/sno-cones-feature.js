@@ -41,6 +41,16 @@ import {
 } from '../sno-cones.js?v=926481c9';
 import { ownGroundRows, ownGroundState, ownGroundPlaces, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 
+import {
+  COLORS_BUFF,
+  COLORS_CONE,
+  COLORS_LINE,
+  COLORS_MS,
+  colorsMs,
+  createColorLift,
+  greyedHere,
+} from '../brillah-color.js?v=00000000';
+
 export const SNO_CONES_FEATURE_ID = 'sno-cones';
 export const BEMOAN_VERB = 'sno_cone_bemoan';
 const MELT_CHECK_MS = 5000;
@@ -49,6 +59,78 @@ let daily = { day: '', eaten: 0 };
 let last = '';
 let meltCheckAt = 0;
 let demoDone = false;
+
+/* #1714 (ours): the colors a Rainbo Sno Cone shows in Brillah (js/brillah-color.js; online: the server's colors.go). */
+let mpc = null; // the realtime client, once there is one
+let lift = null; // createColorLift
+let toldUntil = 0; // when the server was told our colors end (0: none)
+const others = new Map(); // player id -> when their colors end
+
+/** The ms left on our own colors (0 none). */
+function colorsLeft(engine, now = Date.now()) {
+  if (!engine?.hasBuff?.(COLORS_BUFF)) return 0;
+  return colorsMs(Number(engine.buffRow?.(COLORS_BUFF)?.expiresAt) - now);
+}
+
+/** The server hears how long our colors last: on each connect, on a cone, and when they end early. */
+function tellColors(engine) {
+  const ms = colorsLeft(engine);
+  if (mpc?.state !== 'online') return;
+  if (!ms && !toldUntil) return;
+  toldUntil = ms ? Date.now() + ms : 0;
+  mpc.send('colors_set', { ms });
+}
+
+function attachMp(engine) {
+  if (mpc || engine?.mode !== 'multiplayer') return;
+  const c = engine.query?.('realtimeClient');
+  if (!c?.on) return;
+  mpc = c;
+  const heard = (row) => {
+    const id = Number(row?.id);
+    if (!(id > 0) || id === Number(mpc?.me?.id)) return;
+    const ms = colorsMs(row.ms);
+    if (ms) others.set(id, Date.now() + ms);
+    else others.delete(id);
+  };
+  c.on('msg:colors', heard);
+  c.on('msg:colors_state', (m) => { for (const row of Array.isArray(m?.players) ? m.players : []) heard(row); });
+  c.on('left', (p) => others.delete(Number(p?.id)));
+  c.on('state', ({ state } = {}) => {
+    if (state !== 'online') return;
+    toldUntil = 0; // a new connection knows nothing yet
+    tellColors(engine);
+  });
+  tellColors(engine);
+}
+
+/** A Rainbo Sno Cone's ten minutes, from now: a second one starts them again. */
+function showColors(engine) {
+  const left = colorsLeft(engine);
+  const res = left
+    ? engine.applyBuff?.(COLORS_BUFF, { extendMs: Math.max(1, COLORS_MS - left) })
+    : engine.applyBuff?.(COLORS_BUFF, { quiet: true });
+  if (!res?.ok) return;
+  if (greyedHere(engine.street, engine.entityLayer?.filters)) say(engine, COLORS_LINE);
+  tellColors(engine);
+}
+
+/** Each frame on a Brillah street: whoever has their colors is drawn in them. */
+function drawColors(engine, now) {
+  const mine = colorsLeft(engine, now) > 0;
+  if (toldUntil && !mine) tellColors(engine);
+  const avatars = [];
+  if (greyedHere(engine.street, engine.entityLayer?.filters)) {
+    for (const [id, until] of others) {
+      if (until <= now) others.delete(id);
+      else avatars.push(engine.query?.('remoteAvatar', id));
+    }
+    if (mine) avatars.push(engine.player);
+  }
+  if (!avatars.length && !lift?.size) return;
+  lift ||= createColorLift(engine.PIXI);
+  engine.setData?.('colorsShown', String(lift.sync(engine.entityLayer, avatars)));
+}
 
 const dayKey = (now) => getGameDayKey(now);
 
@@ -97,6 +179,7 @@ export function eatPackedSnoCone(engine, classTsid, rng = Math.random, stock = n
   say(engine, snoConeVerbLine(classTsid, { msgs: out.msgs, xp: out.xp, moodLost: out.moodLost }), !out.froze);
   if (out.xp && engine.player) engine.floatText?.(engine.player.x, engine.player.y - 90, `+${out.xp} iMG`, 0xb388ff);
   last = `${classTsid}:${out.froze ? 'froze' : 'ate'}:${out.eatenToday}`;
+  if (classTsid === COLORS_CONE) showColors(engine);
   engine.updateHud?.();
   engine.refreshPack?.();
   engine.save?.();
@@ -216,7 +299,14 @@ export const snoConesFeature = {
     publish(engine);
   },
 
+  /** The street goes: nothing of it stays lifted (js/brillah-color.js). */
+  onStreetClear() {
+    lift?.clear();
+  },
+
   onTick(dtMs, now, engine) {
+    attachMp(engine);
+    drawColors(engine, now);
     if (now - meltCheckAt < MELT_CHECK_MS) return;
     meltCheckAt = now;
     meltSnoCones(engine, now);
@@ -319,5 +409,9 @@ export const snoConesFeature = {
     last = '';
     meltCheckAt = 0;
     demoDone = false;
+    mpc = null;
+    lift = null;
+    toldUntil = 0;
+    others.clear();
   },
 };

@@ -13,6 +13,7 @@ import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { BUFF_ICONS, CONSUME_BUFFS, GANDLEVERY_MUNCH, SYSTEM_BUFF_ITEMS } from './buff-triggers.js?v=161df41b';
 import { ITEM_VERBS } from './item-verbs.js?v=d503a7dd';
 import { SEASON_FOOD_BUFFS } from './seasons.js?v=f56d18d5';
+import { REMAKE_BUFFS } from './brillah-color.js?v=00000000';
 import { CRABATO_JUICE, CRABATO_JUICE_USE, CRAB_STATE_OF_MIND } from './crabs.js?v=25e21eec';
 
 const SECOND = 1000;
@@ -196,6 +197,11 @@ export function createBuffState(seed = {}) {
   };
 }
 
+/** A buff's row: the catalog's, or one of the remake's own (brillah-color.js REMAKE_BUFFS). */
+export function buffDef(classTsid) {
+  return getBuffCatalog()[classTsid] || REMAKE_BUFFS[classTsid] || null;
+}
+
 export function listBuffCatalog() {
   return Object.values(getBuffCatalog()).sort((a, b) =>
     String(a.name).localeCompare(String(b.name))
@@ -325,7 +331,7 @@ function applyStartEffects(classTsid, pc) {
  * @param {ReturnType<typeof createBuffState>} state
  */
 export function applyBuff(state, classTsid, pc = null, now = Date.now(), opts = {}) {
-  const def = getBuffCatalog()[classTsid];
+  const def = buffDef(classTsid);
   if (!def) return { ok: false, reason: 'unknown' };
   if (hasBuff(state, classTsid, now)) return { ok: false, reason: 'already_active', buff: state.active[classTsid] };
   const delayMs = Math.max(0, Number(opts.delayMs) || 0);
@@ -567,11 +573,10 @@ export function extendBuff(state, classTsid, ms, now = Date.now()) {
  * events.
  */
 export function resumeBuffsAfterAway(state, pc, now = Date.now()) {
-  const catalog = getBuffCatalog();
   const seenAt = Number(state?.seenAt);
   const away = Number.isFinite(seenAt) && seenAt > 0 ? Math.max(0, now - seenAt) : 0;
   for (const [classTsid, row] of Object.entries(activeRows(state))) {
-    const def = catalog[classTsid];
+    const def = buffDef(classTsid);
     if (!def) continue;
     const tickMs = (Number(def.tickDuration) || 0) * SECOND;
     if (!def.isOffline) {
@@ -594,7 +599,7 @@ export function tickBuffs(state, pc, now = Date.now(), opts = {}) {
   if (Object.keys(activeRows(state)).length) state.seenAt = now;
   const events = [];
   for (const [classTsid, row] of Object.entries(activeRows(state))) {
-    const def = row.def || getBuffCatalog()[classTsid];
+    const def = row.def || buffDef(classTsid);
     if (!def) {
       delete state.active[classTsid];
       continue;
