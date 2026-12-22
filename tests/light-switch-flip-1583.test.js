@@ -11,8 +11,8 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR } from '../public/js/home-light-switch.js?v=b6408346';
-import { flipFurniture, furnitureDef, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=6506550f';
+import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR } from '../public/js/home-light-switch.js?v=59b88ab8';
+import { flipFurniture, furnitureDef, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=41d385c0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

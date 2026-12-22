@@ -46,7 +46,7 @@ const {
 } = await import('../public/js/treehouse.js?v=dfcafb09');
 const { GROUND_ART, GROUND_ROOTS, floorYAt, lotDoorSpot, lotStyled } = await import('../public/js/treehouse-quarter.js?v=aef753b0');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=945a97ac');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=0d80e074');
 const { LISTING_DAY_MS, LISTING_EPOCH_MS, heldKey, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=abda27e9');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=85f922cb');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=ddb8ecaf');

@@ -62,7 +62,7 @@ import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
 import { rescaleStudiesForLearningModifier } from '../skills.js?v=ebce69a8';
 import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination-remake.js?v=da30679f';
-import { hellFeature } from './hell-feature.js?v=3d5b2bce';
+import { hellFeature } from './hell-feature.js?v=dfbae0bc';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=72b4f344';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { cardBadgeLine, cardQuestLine, lockedBadgeCards, lockedQuestCards } from '../upgrade-badge-locks.js?v=b81a92de';

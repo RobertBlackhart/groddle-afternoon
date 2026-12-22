@@ -92,7 +92,7 @@ import {
   normalizeFixedMachine,
 } from '../machine-rooms.js?v=c8dedfc9';
 import { FUEL_CELL, FUEL_PER_CELL, FRESH_FUEL, refuelMachine, MAX_FUEL } from '../machines.js?v=16b45b06';
-import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=522031ef';
+import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=4de73a94';
 import { RECIPE_CATALOG } from '../making.js?v=b3db2102';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { saveStore } from '../save-store.js?v=e9b89017';
@@ -104,8 +104,8 @@ import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { getSkillCatalog } from '../content-catalogs.js?v=a233528e';
 import { worldToScreen } from '../street-model.js?v=ddb8ecaf';
 import { nearestSurfaceY } from '../walk-surface.js?v=7b735c25';
-import { textureFromUrl } from '../textures.js?v=75a7e677';
-import { createSheetLoader } from '../sprite-sheets.js?v=7cd1a530';
+import { textureFromUrl } from '../textures.js?v=70e1b100';
+import { createSheetLoader } from '../sprite-sheets.js?v=1a21bab1';
 import {
   LOW_FUEL_BUBBLE_MS,
   LOW_FUEL_LINE,
@@ -115,11 +115,11 @@ import {
   machineFrame,
   machineSheetDef,
   roomMachineState,
-} from '../machine-art.js?v=c6651ca2';
+} from '../machine-art.js?v=074bc9de';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { standOnFeet } from '../sprite-feet.js?v=0935d3f9';
+import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { hallRoomJob } from '../group-hall-room.js?v=bd836a40';
-import { markStreetEntity } from '../street-render.js?v=4da2d5d5';
+import { markStreetEntity } from '../street-render.js?v=fcc53a45';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
 const MUSIC_CARD = 'metalmaking_music';

@@ -34,10 +34,10 @@
  * still on its first frame until a player asks something of it.
  */
 import { OUTFIT_ID } from './outfit-rules.js?v=d0f70f5b';
-import { anchorBottomCentre } from './sprite-feet.js?v=0935d3f9';
+import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
 import { worldToScreen } from './street-model.js?v=ddb8ecaf';
-import { holdTexture, releaseTexture, frameTexture, isLoaded, isFailed, onLoaded } from './textures.js?v=75a7e677';
-import { seededRandom, prefersReducedMotion } from './street-effects.js?v=1c7b234d';
+import { holdTexture, releaseTexture, frameTexture, isLoaded, isFailed, onLoaded } from './textures.js?v=70e1b100';
+import { seededRandom, prefersReducedMotion } from './street-effects.js?v=0f183d76';
 
 export const MOVE_KINDS = Object.freeze(['walk', 'float', 'pass']);
 export const MOVE_WORDS = Object.freeze({ walk: 'Strolls and rests', float: 'Swims or flies', pass: 'Passes by, again and again' });

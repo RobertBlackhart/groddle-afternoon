@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TOWER_CONFIG, TOWER_FLOOR_DIALOG, expandCosts, towerFloorCountText, towerFloorView } from '../public/js/home-tower.js?v=13dbe860';
+import { TOWER_CONFIG, TOWER_FLOOR_DIALOG, expandCosts, towerFloorCountText, towerFloorView } from '../public/js/home-tower.js?v=6b066e49';
 import { FINE_TOUCH_TEACHES } from '../public/js/nudgery.js?v=a48fc3f9';
 
 const root = join(import.meta.dirname, '..');

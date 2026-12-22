@@ -13,11 +13,11 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 
-import { homePlaceAt } from '../public/js/sky-clock.js?v=f3bea57b';
-import { indoorReason } from '../public/js/indoors.js?v=dfec4dda';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=b8b106f2';
+import { homePlaceAt } from '../public/js/sky-clock.js?v=ba41bb20';
+import { indoorReason } from '../public/js/indoors.js?v=e803ecda';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=7cae7c75';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=6b81d39a';
-import { INTERIOR } from '../public/js/home-decor.js?v=6506550f';
+import { INTERIOR } from '../public/js/home-decor.js?v=41d385c0';
 import { TREEHOUSE } from '../public/js/treehouse.js?v=dfcafb09';
 
 const root = join(import.meta.dirname, '..');

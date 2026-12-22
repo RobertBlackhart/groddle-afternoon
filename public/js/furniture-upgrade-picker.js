@@ -27,7 +27,7 @@
 
 import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=857d90c1';
 import { animateStyleImg } from './furniture-anim-img.js?v=56c314c2';
-import { hiresSpriteUrl } from './sprite-hires.js?v=71278fbb';
+import { hiresSpriteUrl } from './sprite-hires.js?v=3d11e1e4';
 
 /** The in-place column's width (FurnUpgradeDialog.as 643-646: 572 - 250 - 10 - 20). */
 export const DOCK_W = 292;
@@ -236,13 +236,14 @@ function artPath(option) {
 }
 
 /**
- * An <img>'s src, with a density srcset for a style's `@3x` file (G448), so it
- * lays out at `zoom` times the piece's 1x size whatever the file's density.
- * The preview draws styles at zoom 2, as it did when they were `@2x` files.
+ * #1553 (Femke, iPhone Safari): never attach a density `srcset` (`3x` / `1.5x`) to a style's `@3x`
+ * `<img>` in the picker. WebKit caches that srcset density on the URL's shared `CachedImage`, so
+ * Pixi's subsequent `new Image()` load of the same URL reads `naturalWidth` at 1/3 or 1/2 scale
+ * permanently (drawing only the top-left corner at 1/3 or 1/2 size). CSS (`width: 64px` on tiles,
+ * `max-width: 138px` on the preview, `object-fit: contain`) already sizes the picker images.
  */
-export function artImgAttrs(src, zoom = 1) {
-  const m = /@(\d+(?:\.\d+)?)x\.[a-z0-9]+$/i.exec(String(src || '').split('?')[0]);
-  return m ? { src, srcset: `${src} ${+(Number(m[1]) / zoom).toFixed(3)}x` } : { src };
+export function artImgAttrs(src) {
+  return { src: src || '' };
 }
 
 function render() {

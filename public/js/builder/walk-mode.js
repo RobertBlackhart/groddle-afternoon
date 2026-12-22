@@ -28,7 +28,7 @@ import { createJumpState, queueJump, resolveQueuedJump, noteGrounded, ladderMoun
 import { findClimbWallNear, ladderTopDeck, platformsScreen, isStandable, streetWidth, streetHeight } from '../street-model.js?v=ddb8ecaf';
 import { VECTOR_AVATAR } from '../avatar-vector-sheets.js?v=79e10294';
 import { SHEET_FRAMES, ANIMS } from '../avatar-anims.js?v=88190182';
-import { sourceFromUrl, frameTexture } from '../textures.js?v=75a7e677';
+import { sourceFromUrl, frameTexture } from '../textures.js?v=70e1b100';
 import { floorUnder } from './zone.js?v=7e2fc46a';
 
 /** Where the feet sit in the view while walking: a little under the middle, as the game frames them. */
@@ -226,7 +226,7 @@ export function createWalkMode(ctx) {
     if (!s) return null;
     const key = `${ctx.streetId()}|${ctx.version()}`;
     if (world && worldFor === key) return world;
-    if (!reach) reach = await import('./reach-graph.js?v=6ef47e4d');
+    if (!reach) reach = await import('./reach-graph.js?v=e9c9c2e2');
     world = reach.streetWorld(s);
     worldFor = key;
     return world;

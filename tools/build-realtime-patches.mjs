@@ -80,7 +80,7 @@ import {
 import { ARBOROLOGY_HARVEST, TRANT_META } from '../public/js/trants.js?v=b9577da7';
 import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=3cba8e38';
 import { WOOD_TREE_HARVEST } from '../public/js/woodcutting.js?v=cf12dd35';
-import { soilCountsForStreet, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=88f69403';
+import { soilCountsForStreet, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=4d9084bd';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { creatureRequests, setCreatureEcology } from './build-realtime-objects.mjs';
 

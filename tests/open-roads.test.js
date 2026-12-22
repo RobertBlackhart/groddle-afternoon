@@ -19,8 +19,8 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { builtForEveryone, closedForEveryone, exemptForEveryone, freeWays, keptForYou, openWorld, projectReachable } from '../public/js/open-roads.js?v=47e24943';
-import { closedStreets, isJobBuilt, jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=f2f9c108';
-import { projectEntry, PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=6654a600';
+import { closedStreets, isJobBuilt, jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=d68a5a92';
+import { projectEntry, PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=b56875c0';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=b1c7b6cb';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';

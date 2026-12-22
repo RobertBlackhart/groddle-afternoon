@@ -261,3 +261,25 @@ export function starField(w, h, seed = 7) {
   }
   return out;
 }
+
+/**
+ * PURE (#1717): width of a night star field that drifts horizontally at `depth` (matching the sky orb's
+ * horizontal parallax so the moon and stars never slide past each other as you walk), wide enough to cover
+ * the viewport across the entire street `[0, streetW - vpW]`.
+ */
+export function starFieldWidth(vpW, streetW = 0, depth = 0, minW = 2048) {
+  const vw = Math.max(0, Number(vpW) || 0);
+  const sw = Math.max(0, Number(streetW) || 0);
+  const d = Math.max(0, Math.min(1, Number(depth) || 0));
+  const run = d > 0 && sw > vw ? Math.ceil((sw - vw) * d) : 0;
+  return Math.max(minW, Math.ceil(vw) + run);
+}
+
+/**
+ * PURE (#1717): horizontal offset (px left of `camX`) for a star field drifting at `depth`, matching
+ * `orbInSky`'s `-camX * depth` horizontal parallax so stars stay locked to the moon's distant sky plane.
+ */
+export function starFieldOffsetX(camX, depth = 0) {
+  const d = Math.max(0, Math.min(1, Number(depth) || 0));
+  return d > 0 ? Math.round(Math.max(0, Number(camX) || 0) * d) : 0;
+}

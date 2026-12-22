@@ -47,7 +47,7 @@ import { itemName as nameOfItem } from './item-names.js?v=76538c9e';
 import { TOWER_ROOM_SPOTS } from './tower-rooms.js?v=4f1f6af7';
 import { TOWER_PART_CHOICES, TOWER_VARIANT_ART } from './home-tower-art.js?v=2e0b10e4';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
-import { noWorkingToolMsg } from './street-jobs.js?v=f2f9c108';
+import { acceptedWorkTools, noWorkingToolMsg } from './street-jobs.js?v=d68a5a92';
 import { filterText } from './word-filter.js?v=bbb92ee0';
 import { cleanObjectName } from './object-names.js?v=7bf96d88';
 
@@ -797,7 +797,7 @@ export function workCheck(jobId, got, rid, ctx = {}) {
   const req = projectRequirements(jobId, got).find((r) => r.id === rid && r.type === 'work');
   if (!req) return { ok: false, msg: 'There is no such work.' };
   if (!req.open) return { ok: false, req, msg: req.done ? "There's no more work left to do." : 'Finish the earlier steps first.' };
-  const tools = req.classIds?.length ? req.classIds : [req.classId];
+  const tools = acceptedWorkTools(req);
   const held = tools.filter((t) => whole(ctx.inv?.[t]) > 0);
   const tool = held.find((t) => (ctx.toolOk ? ctx.toolOk(t, req.wear) : true)) || null;
   // quest.js get_status 966-970: "You don't have a working <tool>." (ctx.itemName names it); a unit while

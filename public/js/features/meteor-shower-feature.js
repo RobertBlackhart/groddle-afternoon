@@ -42,7 +42,7 @@ import {
   meteorSchedule,
   meteorStrength,
   meteorStreaksAt,
-} from '../meteor-shower.js?v=c85b7a0f';
+} from '../meteor-shower.js?v=22bcf011';
 
 export const METEOR_FEATURE_ID = 'meteor-shower';
 

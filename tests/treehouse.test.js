@@ -76,10 +76,10 @@ const {
   setTreehouseGround,
 } = await import('../public/js/treehouse.js?v=dfcafb09');
 const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=33c6b093');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=945a97ac');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=a13f35c1');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=0d80e074');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=fca3aaad');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=bb256f6a');
-const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=6506550f');
+const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=41d385c0');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=4d1e9a2f');
 const { groundYAt } = await import('../public/js/quarter.js?v=b4a82798');
 
@@ -88,7 +88,7 @@ const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter
 const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=abda27e9');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=ddb8ecaf');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
-const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=2c12e2a1');
+const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=868c1a47');
 const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=ebd1a775');
 const { QUARTERS } = await import('../public/js/quarter.js?v=b4a82798');
 

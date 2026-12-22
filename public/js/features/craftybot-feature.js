@@ -60,7 +60,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=4d3578e7';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=b3db2102';
 import { listDroppedStacks } from '../world-items.js?v=b4f66554';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=a13f35c1';
+import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=fca3aaad';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=20aca1da';
 import {
   CRAFTYBOT,
@@ -101,14 +101,14 @@ import {
   setLocked,
   setPaused,
 } from '../craftybot.js?v=779e4b2d';
-import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=75a7e677';
+import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=ac91a050';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b5d26d9a';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=88a6c9da';
 import { countFromField, typedCount } from '../ui/count-chooser.js?v=b8570511';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=0935d3f9';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { CRAFTY_QUESTS, CRAFTY_QUEST_EVENTS, craftyQuestToOffer } from '../crafty-bot-quests.js?v=a19b0212';
 import { acceptOffer } from '../quest-offers.js?v=d0493ee3';
@@ -282,7 +282,8 @@ async function syncHouseStorage(engine, { force = false } = {}) {
         const world = makeWorld(engine);
         rebuildAll(bot, world);
         world.flush();
-        renderPanel(engine, true);
+        // #1723: never force-rebuild over an active search/qty input during background storage sync.
+        renderPanel(engine);
       }
       publish(engine);
     }
@@ -1317,7 +1318,8 @@ function act(engine, fn) {
   after.flush();
   engine.save?.();
   lastSaveAt = performance.now();
-  renderPanel(engine, true);
+  // #1723: preserve an active search/qty input across background bot ticks.
+  renderPanel(engine);
   publish(engine);
   return out;
 }
@@ -1946,13 +1948,24 @@ function ensurePanel(engine) {
     if (e.target === panel || e.target.closest('[data-cb-close]')) closePanel(engine);
     else if (e.target.closest('[data-cb-back]')) back(engine);
   });
+  panel.addEventListener('keydown', (e) => {
+    // #1723: never let letter shortcuts (e.g. L / Shift+L for Looks) bubble out of Craftybot's modal to world hotkeys.
+    if (e.key !== 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey && e.key?.length === 1) e.stopPropagation();
+  });
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && panel && !panel.hidden) {
+    if (!panel || panel.hidden) return;
+    if (e.key === 'Escape') {
       e.stopPropagation();
       if (panelState.confirm) {
         panelState.confirm = null;
         renderPanel(engine, true);
       } else closePanel(engine);
+      return;
+    }
+    // #1723: even if focus is outside an input (e.g. document.body) while Craftybot's modal is open, keep
+    // letter shortcuts from opening Looks or other panels on top of Craftybot.
+    if (!e.target?.matches?.('input, textarea, select, [contenteditable="true"]') && !e.ctrlKey && !e.metaKey && !e.altKey && e.key?.length === 1) {
+      e.stopPropagation();
     }
   }, true);
   return panel;

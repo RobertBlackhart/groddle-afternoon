@@ -30,7 +30,7 @@
  * where the avatar stands in a split home scene; the weather preview's weatherPlace asks with the same.
  */
 
-import { CAVE_NAME, HOME_PLACES, NO_SKY_HUBS } from './sky-clock.js?v=f3bea57b';
+import { CAVE_NAME, HOME_PLACES, NO_SKY_HUBS } from './sky-clock.js?v=ba41bb20';
 import { apartmentQuarterAt } from './quarter.js?v=b4a82798';
 import { isEnchantedForest } from './enchanted-forests.js?v=f280df86';
 import { isCarTsid, stationByTsid } from './subway.js?v=132d381e';

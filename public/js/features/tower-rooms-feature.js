@@ -44,11 +44,11 @@ import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-roo
 import { addItem, countItem } from '../inventory.js?v=2f6c65d7';
 import { getGameDayKey } from '../game-day.js?v=6a8d27b7';
 import { DOOR_TEXT, doorKeyClass, insideBottomRect } from '../doors.js?v=c68aff30';
-import { textureFromUrl } from '../textures.js?v=75a7e677';
+import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { ROOM_15_TSID, TOWER_ROOM_HUB } from '../tower-rooms.js?v=4f1f6af7';
 import { anyTowerRoomByTsid as baseRoomByTsid } from '../tower-challenge-rooms.js?v=e415c8ca';
 import { midTowerRoomByTsid } from '../tower-mid-rooms.js?v=64a7b8cb';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=0935d3f9';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 const anyTowerRoomByTsid = (tsid) => baseRoomByTsid(tsid) || midTowerRoomByTsid(tsid);

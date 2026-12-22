@@ -12,8 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { HIRES_DECOS, HIRES_DECOS_BIG } from '../public/js/deco-hires-list.js?v=97f5a0ae';
 import { decoTextureLimit, decoUrl, installHiresDecos, setDecoTextureLimit, wantsHiresDecos } from '../public/js/deco-hires.js?v=fc68b987';
 import { SMALL_GPU_DECOS } from '../public/js/deco-small-list.js?v=5d29e2f1';
-import { resolutionOfUrl } from '../public/js/textures.js?v=75a7e677';
-import { recolourBudgetBytes } from '../public/js/street-render.js?v=4da2d5d5';
+import { resolutionOfUrl } from '../public/js/textures.js?v=70e1b100';
+import { recolourBudgetBytes } from '../public/js/street-render.js?v=fcc53a45';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const decoDir = join(root, 'public/assets/decos/groddle');

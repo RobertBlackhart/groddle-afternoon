@@ -49,9 +49,9 @@ const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v
 const { setBogApartment, apartmentDecorSeed } = await import('../public/js/apartment.js?v=5ffb955c');
 const { APT_LOOK, apartmentRoom } = await import('../public/js/apartment-style.js?v=c35531e7');
 const { BOG_GLASS_SKY, bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=53f8b434');
-const { BOG_APARTMENT_LAYOUTS, createHomeDecorState, normalizeHomeDecorState, setBogPodTexture, setHomeTexture } = await import('../public/js/home-decor.js?v=6506550f');
-const { greenhouseSkyPalette, isGreenhouseCeiling, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=a13f35c1');
-const { skyLook } = await import('../public/js/sky-clock.js?v=f3bea57b');
+const { BOG_APARTMENT_LAYOUTS, createHomeDecorState, normalizeHomeDecorState, setBogPodTexture, setHomeTexture } = await import('../public/js/home-decor.js?v=41d385c0');
+const { greenhouseSkyPalette, isGreenhouseCeiling, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=fca3aaad');
+const { skyLook } = await import('../public/js/sky-clock.js?v=ba41bb20');
 
 after(() => {
   setBogApartment(false);

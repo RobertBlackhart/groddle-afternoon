@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CAR_TSID, STATIONS, createRide, nextStation, rideTiming } from '../public/js/subway.js?v=132d381e';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=b43b7a01';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=350cda6e';
 import { PROMPT_STACK_CSS, createPromptStack, normalizePrompt, promptParts } from '../public/js/prompt-stack.js?v=be22c1b3';
 import { page } from './social-fake-dom.js';
 

@@ -693,13 +693,48 @@ export function contributeCurrants(state, catalog, jobId, amount, pc, now = Date
 }
 
 /**
- * What a work requirement asks of you, held or not: the tools it takes, the ones in your pack, the
- * first of those that still works (ctx.toolOk), and whether its skill is missing. workCheck's own
- * rule, also read by the Projects panel (ticket 81) for a step that is not open yet.
+ * #1719 (Austin 2026-12-22, Explainer dec-22-morning-calls call 1 A): upgraded tools that always
+ * satisfy a basic-tool project work step (basic -> upgraded). Upgraded-only steps still refuse the
+ * basic tool so tool progression keeps its meaning.
+ */
+export const BASIC_TO_UPGRADED_TOOL = Object.freeze({
+  pick: 'fancy_pick',
+  hoe: 'high_class_hoe',
+  watering_can: 'irrigator_9000',
+  shovel: 'ace_of_spades',
+  hatchet: 'class_axe',
+  scraper: 'super_scraper',
+  ore_grinder: 'grand_ol_grinder',
+});
+
+/**
+ * PURE (#1719): the tool classes accepted for a work requirement (or list of tool classes): every
+ * listed class plus the upgraded twin of any listed basic tool (deduplicated, listed order first).
+ */
+export function acceptedWorkTools(reqOrTools) {
+  const base = Array.isArray(reqOrTools)
+    ? reqOrTools
+    : reqOrTools?.classIds?.length ? reqOrTools.classIds : reqOrTools?.classId ? [reqOrTools.classId] : [];
+  const out = [];
+  for (const t of base) {
+    if (t && !out.includes(t)) out.push(t);
+  }
+  for (const t of base) {
+    const up = BASIC_TO_UPGRADED_TOOL[t];
+    if (up && !out.includes(up)) out.push(up);
+  }
+  return out;
+}
+
+/**
+ * What a work requirement asks of you, held or not: the tools it takes (including upgraded twins
+ * for basic-tool steps, #1719), the ones in your pack, the first of those that still works
+ * (ctx.toolOk), and whether its skill is missing. workCheck's own rule, also read by the Projects
+ * panel (ticket 81) for a step that is not open yet.
  * ctx: { inv, learned: string[], toolOk(classTsid, wear) -> bool }
  */
 export function workGear(req, ctx = {}) {
-  const tools = req.classIds?.length ? req.classIds : [req.classId];
+  const tools = acceptedWorkTools(req);
   const held = tools.filter((tool) => whole(ctx.inv?.[tool]) > 0);
   const tool = held.find((t) => (ctx.toolOk ? ctx.toolOk(t, req.wear) : true)) || null;
   const missingSkill = req.skill && !(ctx.learned || []).includes(req.skill);
@@ -707,9 +742,9 @@ export function workGear(req, ctx = {}) {
 }
 
 /**
- * G1191: tools a player can take for one another, the plain tool and its upgrade (items/*.js). A
- * work step takes only the classes it lists (quest.js get_status 950-974, as G1089 found), so a
- * Fancy Pick will not do where a step lists only the Pick, and the other way round.
+ * G1191: tools a player can take for one another, the plain tool and its upgrade (items/*.js).
+ * Since #1719 upgraded tools satisfy basic-tool work steps, while upgraded-only steps still refuse
+ * the plain tool with this helpful kin line ("Your Pick won't do: this step takes a Fancy Pick.").
  */
 export const TOOL_KIN = Object.freeze({
   pick: 'fancy_pick', fancy_pick: 'pick',
@@ -727,7 +762,7 @@ const article = (name) => (/^[aeiou]/i.test(name) ? 'an' : 'a');
  * The refusal when no listed tool works. quest.js get_status 973 names the step's class_id: "You
  * don't have a working Pick." (kept as it was for one tool). G1191, a help line beside it: a step
  * that lists two tools names both, and when you hold a kin tool the step does not take, it says
- * that tool won't do and what the step takes ("Your Fancy Pick won't do: this step takes a Pick.").
+ * that tool won't do and what the step takes ("Your Pick won't do: this step takes a Fancy Pick.").
  */
 export function noWorkingToolMsg(tools, inv = {}, itemName = nameOfItem) {
   const names = tools.map((t) => itemName(t));
@@ -739,12 +774,12 @@ export function noWorkingToolMsg(tools, inv = {}, itemName = nameOfItem) {
 
 /**
  * The first open work requirement of the current phase that takes `tool` (quest.js find_work
- * 1501-1514: work runs with a tool, and each unit goes to the first requirement still open for it).
- * Returns its id, or ''.
+ * 1501-1514: work runs with a tool, and each unit goes to the first requirement still open for it;
+ * #1719 includes upgraded twins for basic-tool steps). Returns its id, or ''.
  */
 export function findWork(state, catalog, jobId, tool, except = '') {
   const req = phaseRequirements(state, catalog, jobId).find(
-    (r) => r.type === 'work' && r.open && r.id !== except && (r.classIds?.length ? r.classIds.includes(tool) : r.classId === tool),
+    (r) => r.type === 'work' && r.open && r.id !== except && acceptedWorkTools(r).includes(tool),
   );
   return req ? req.id : '';
 }

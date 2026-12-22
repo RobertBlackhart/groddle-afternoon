@@ -22,7 +22,7 @@ import { learnTimeReductions } from '../public/js/imagination.js?v=0ac9a0f1';
 import { emblemUnlockSkillFor, skillRemakeNote, skillTitle, skillTreeEntry, spendEmblemForSkill } from '../public/js/skill-tree.js?v=e7f7aa21';
 import { acceptOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=d0493ee3';
 import { createQuestState } from '../public/js/quests.js?v=92abe4b6';
-import { normalizeStreetJobState, phaseRequirements, workCheck } from '../public/js/street-jobs.js?v=f2f9c108';
+import { normalizeStreetJobState, phaseRequirements, workCheck } from '../public/js/street-jobs.js?v=d68a5a92';
 import { skillArtFor } from '../public/js/familiar.js?v=3e8b85a8';
 import { CARD_ART_LAYERS } from '../public/js/imagination-data.js?v=97e742bd';
 

@@ -78,9 +78,9 @@ import { getQuestCatalog } from '../content-catalogs.js?v=a233528e';
 import { parseQuestConversation } from '../quests.js?v=92abe4b6';
 import { CUP_CLASS, CUP_OF_WATER, WATER_COOLER, WATER_COOLER_CLASS, drinkCup, getWater, getWaterState } from '../water-cooler.js?v=1cf1b040';
 import { BUREAUCRAT_CLASS, HALL, HALL_BARRIERS, HALL_EXIT_DOOR_Y, HALL_LAYOUT, HALL_TEXT, PLEASE_WAIT_BUFF, TALK_VERB, createHallFlow } from '../bureaucratic-hall.js?v=5778cf8a';
-import { closeQuestRoomConverse, questRoomConverse } from './quest-instances-feature.js?v=b0b970a8';
+import { closeQuestRoomConverse, questRoomConverse } from './quest-instances-feature.js?v=99518ecc';
 import { HALL_MP_TEXT, HALL_POSE_MS, clerkAt, clerkRow, poseChanged } from '../halls-mp.js?v=044b5c5a';
-import { standOnFeet } from '../sprite-feet.js?v=0935d3f9';
+import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 
 export const HALLS_FEATURE_ID = 'bureaucratic-halls';

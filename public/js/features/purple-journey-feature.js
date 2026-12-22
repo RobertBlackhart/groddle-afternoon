@@ -48,9 +48,9 @@
 import { addItem, countItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=2f6c65d7';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES, quoinTouches } from '../quoins.js?v=34876cac';
-import { frameTexture, holdSource, releaseTexture, sourceFromUrl } from '../textures.js?v=75a7e677';
+import { frameTexture, holdSource, releaseTexture, sourceFromUrl } from '../textures.js?v=70e1b100';
 import { createOnscreenSharp, ktx2Loader, maxTextureSizeOf, rendererCompressedFormats, sharpAllowed, textureBytes } from '../onscreen-sharp.js?v=75b8a30d';
-import { playPoofIn } from '../overlay-art.js?v=ac91a050';
+import { playPoofIn } from '../overlay-art.js?v=b5d26d9a';
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { getAchievementCatalog } from '../content-catalogs.js?v=a233528e';
 import { POTION_ART } from '../potion-art.js?v=9d731b38';
@@ -73,8 +73,8 @@ import {
   purpleTimeline,
   scionWords,
 } from '../purple-journey.js?v=5e078ed8';
-import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../purple-journey-scene.js?v=43d98b8c';
-import { homesFeature } from './homes-feature.js?v=a13f35c1';
+import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../purple-journey-scene.js?v=136f142d';
+import { homesFeature } from './homes-feature.js?v=fca3aaad';
 
 export const PURPLE_FEATURE_ID = 'purple-journey';
 /** The scene's own TSID (the template is LNVV4OTMAUG2PQV). */

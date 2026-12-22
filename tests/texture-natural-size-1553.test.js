@@ -65,7 +65,7 @@ before(async () => {
   globalThis.PIXI = { ImageSource, Texture };
   globalThis.Image = FakeImage;
   globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-  T = await import('../public/js/textures.js?v=75a7e677');
+  T = await import('../public/js/textures.js?v=70e1b100');
 });
 after(() => {
   for (const [k, v] of Object.entries(saved)) globalThis[k] = v;
@@ -118,5 +118,30 @@ describe('#1553: a picture whose natural size was read short', () => {
     t.source.resource.h = 0;
     T.textureFromUrl(url);
     assert.deepEqual([t.source.pixelWidth, t.source.pixelHeight], [90, 60]);
+  });
+
+  it('heals a permanently short WebKit <img> via createImageBitmap when verifyTextureSize names the true logical size', async () => {
+    const savedFetch = globalThis.fetch;
+    const savedBmp = globalThis.createImageBitmap;
+    try {
+      globalThis.fetch = async () => ({ ok: true, blob: async () => ({ size: 1234 }) });
+      globalThis.createImageBitmap = async () => ({ width: 408, height: 654, close() {} });
+      T.resetImageFailures();
+      const url = 'assets/tetromino_408x654@3x.webp';
+      // WebKit permanently reports 1/3 natural size (136x218) while CachedImage holds 3x srcset density.
+      short.set(url, [136, 218]);
+      const t = await T.loadTexture(url);
+      assert.deepEqual([t.source.pixelWidth, t.source.pixelHeight], [136, 218]);
+      // Caller (homes-feature furnitureView) passes the known 1x logical dimensions (136x218 -> expects 408x654 @3x).
+      assert.equal(T.verifyTextureSize(t, 136, 218), true);
+      await wait(15);
+      assert.deepEqual([t.source.pixelWidth, t.source.pixelHeight], [408, 654]);
+      assert.deepEqual([t.source.width, t.source.height, t.source.resolution], [136, 218, 3]);
+      assert.match(T.imageFailureLine(), /image size changed: assets\/tetromino_408x654@3x\.webp 136x218 then 408x654/);
+    } finally {
+      short.delete('assets/tetromino_408x654@3x.webp');
+      globalThis.fetch = savedFetch;
+      globalThis.createImageBitmap = savedBmp;
+    }
   });
 });

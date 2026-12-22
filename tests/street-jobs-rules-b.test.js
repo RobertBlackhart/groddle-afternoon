@@ -16,7 +16,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=f0ecab21';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=6bb187e1';
 import {
   findWork,
   jobRewardsText,
@@ -34,9 +34,9 @@ import {
   workCheck,
   contributeItems,
   noWorkingToolMsg,
-} from '../public/js/street-jobs.js?v=f2f9c108';
+} from '../public/js/street-jobs.js?v=d68a5a92';
 import { createToolConditionState } from '../public/js/tools.js?v=4d3578e7';
-import { floorJobClass } from '../public/js/home-floors.js?v=10cbc7bb';
+import { floorJobClass } from '../public/js/home-floors.js?v=397a3e87';
 import { soloTerms } from '../public/js/street-jobs-solo.js?v=60465b24';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
@@ -121,22 +121,26 @@ describe('street project rules (pure)', () => {
     assert.equal(jobRewardsText({ ...job, kind: 'restore' }, def), null);
   });
 
-  it('a work step you cannot do says what Glitch said', () => {
+  it('a work step you cannot do says what Glitch said (naming upgraded twins accepted since #1719)', () => {
     const state = fresh();
     state.jobs[JOB] = { phase: 0, got: gotBefore(Number(WORK.group)), mine: {}, hired: {}, startedAt: 1, readyAt: 0, doneAt: 0, option: null };
-    const names = { itemName: (c) => (c === 'hatchet' ? 'Hatchet' : c), skillName: (s) => s };
-    assert.equal(workCheck(state, catalog, JOB, WORK.id, { inv: {}, energy: 100, ...names }, NOW).msg, "You don't have a working Hatchet.");
+    const names = { itemName: (c) => ({ hatchet: 'Hatchet', class_axe: 'Class Axe' })[c] || c, skillName: (s) => s };
+    assert.equal(workCheck(state, catalog, JOB, WORK.id, { inv: {}, energy: 100, ...names }, NOW).msg, "You don't have a working Hatchet or Class Axe.");
     assert.equal(workCheck(state, catalog, JOB, WORK.id, { inv: { hatchet: 1 }, toolOk: () => false, energy: 100, tick: true, ...names }, NOW).msg, "You don't have the necessary working tool.");
     assert.equal(contributeItems(fresh(), catalog, JOB, 'ginger', 3, {}, NOW).msg, "You don't have any.");
   });
 
-  it('G1191: holding the kin tool a step does not take says that tool won\'t do and what the step takes', () => {
-    const name = (c) => ({ pick: 'Pick', fancy_pick: 'Fancy Pick', hatchet: 'Hatchet', class_axe: 'Class Axe', shovel: 'Shovel', ace_of_spades: 'Ace of Spades', irrigator_9000: 'Irrigator 9000', watering_can: 'Watering Can' })[c] || c;
+  it('#1719 & G1191: upgraded tools satisfy basic-tool work steps, while upgraded-only steps still refuse plain tools', () => {
+    const name = (c) => ({ pick: 'Pick', fancy_pick: 'Fancy Pick', hatchet: 'Hatchet', class_axe: 'Class Axe', shovel: 'Shovel', ace_of_spades: 'Ace of Spades', irrigator_9000: 'Irrigator 9000', watering_can: 'Watering Can', hoe: 'Hoe', high_class_hoe: 'High Class Hoe', scraper: 'Scraper', super_scraper: 'Super Scraper', ore_grinder: 'Grinder', grand_ol_grinder: "Grand Ol' Grinder" })[c] || c;
     assert.deepEqual(WORK.classIds, ['hatchet']);
     const state = fresh();
     state.jobs[JOB] = { phase: 0, got: gotBefore(Number(WORK.group)), mine: {}, hired: {}, startedAt: 1, readyAt: 0, doneAt: 0, option: null };
-    assert.equal(workCheck(state, catalog, JOB, WORK.id, { inv: { class_axe: 1 }, energy: 100, itemName: name }, NOW).msg, "You don't have a working Hatchet. Your Class Axe won't do: this step takes a Hatchet.");
-    assert.equal(noWorkingToolMsg(['pick'], { fancy_pick: 1 }, name), "You don't have a working Pick. Your Fancy Pick won't do: this step takes a Pick.");
+    // #1719: carrying only the upgraded Class Axe satisfies a Hatchet work step and chains via findWork.
+    const ok = workCheck(state, catalog, JOB, WORK.id, { inv: { class_axe: 1 }, energy: 100, itemName: name }, NOW);
+    assert.equal(ok.ok, true);
+    assert.equal(ok.tool, 'class_axe');
+    assert.equal(findWork(state, catalog, JOB, 'class_axe'), WORK.id);
+    // Upgraded-only steps still refuse the basic tool with G1191's helpful kin line.
     assert.equal(noWorkingToolMsg(['fancy_pick'], { pick: 1 }, name), "You don't have a working Fancy Pick. Your Pick won't do: this step takes a Fancy Pick.");
     assert.equal(noWorkingToolMsg(['irrigator_9000'], { watering_can: 1 }, name), "You don't have a working Irrigator 9000. Your Watering Can won't do: this step takes an Irrigator 9000.");
     assert.equal(noWorkingToolMsg(['pick'], {}, name), "You don't have a working Pick.", 'Glitch\'s words when there is no kin tool');

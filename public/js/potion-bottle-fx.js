@@ -9,8 +9,8 @@
  * Canvas: potionBottle (<class>:<frame>:<self|target>, the frame last drawn).
  */
 
-import { displayTopOf, itemstackOverlayPoint } from './overlay-art.js?v=ac91a050';
-import { pcOverlayPoint, playItemOverlay } from './item-overlay.js?v=bc480b76';
+import { displayTopOf, itemstackOverlayPoint } from './overlay-art.js?v=b5d26d9a';
+import { pcOverlayPoint, playItemOverlay } from './item-overlay.js?v=49e32bef';
 import { POTION_POUR_MS, POTION_SELF_OVERLAY, POTION_TARGET_OVERLAY, potionBottleSheet, potionPourSide } from './potion-bottles.js?v=17925871';
 
 /** A garden's display top is 35 px over its art (LocationItemstackView.as 640-642). */

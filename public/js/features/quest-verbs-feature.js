@@ -28,8 +28,8 @@
  */
 
 import { addItem, removeItem, countItem } from '../inventory.js?v=2f6c65d7';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=90e57303';
-import { displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=ac91a050';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=7c8cc032';
+import { displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=b5d26d9a';
 
 export const QUEST_VERB_PREFIX = 'questverb_';
 export const SLATHER_QUEST = 'jellisachands_donate_jellisacs';

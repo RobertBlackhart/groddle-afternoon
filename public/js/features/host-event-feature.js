@@ -6,10 +6,10 @@
  * Wired into The Testers' Lab (never exposed in public main menu or What's New during beta).
  */
 
-import { onLoaded, textureFromUrl } from '../textures.js?v=75a7e677';
+import { onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=88468360';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=0935d3f9';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=53d849e2';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';

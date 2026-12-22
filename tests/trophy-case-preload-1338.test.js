@@ -165,12 +165,12 @@ before(async () => {
   globalThis.PIXI = { ImageSource, Texture, Container, Graphics, Sprite };
   globalThis.Image = ControlledImage;
   globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-  T = await import('../public/js/textures.js?v=75a7e677');
+  T = await import('../public/js/textures.js?v=70e1b100');
   // Mirror icon-hires.js: rewrite trophy icons to @3x so textures.js gives them resolution 3.
   T.addUrlRoute('test-3x', (url) => (url.includes('trophy_') && !url.includes('@3x') ? url.replace(/(\.[a-z0-9]+)$/i, '@3x$1') : null));
   ({ itemIcon } = await import('../public/js/inventory.js?v=2f6c65d7'));
-  ({ homesFeature } = await import('../public/js/features/homes-feature.js?v=a13f35c1'));
-  ({ homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=6c6898c8'));
+  ({ homesFeature } = await import('../public/js/features/homes-feature.js?v=fca3aaad'));
+  ({ homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=2bb50e02'));
   origHomesState = homesFeature._state;
 });
 

@@ -40,7 +40,7 @@ globalThis.document = {
 };
 globalThis.requestAnimationFrame ||= () => 0;
 
-const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=b8b106f2');
+const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=7cae7c75');
 const { createInventory, addItem, countItem } = await import('../public/js/inventory.js?v=2f6c65d7');
 const { SEASON_DATA } = await import('../public/js/seasons-data.js?v=b5174bc9');
 const { bindToolInventory, cleanCopyTag, copyTags, createToolConditionState, leavingCopyTag, normalizeToolConditionState, receiveToolCopies, receiveToolCopy, takeToolCopy } = await import('../public/js/tools.js?v=4d3578e7');

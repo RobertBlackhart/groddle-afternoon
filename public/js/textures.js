@@ -573,6 +573,17 @@ export const NATURAL_RECHECK_MS = 1000;
 /** #1553: natural sizes that changed after a load, by path: { from, to, count }. */
 const sizeChanges = new Map();
 
+/** #1553: record a recovered natural-size change for the bug report's image line. */
+function noteSizeChange(state, fromW, fromH, toW, toH) {
+  const path = failurePath(state.asked || state.url);
+  const row = sizeChanges.get(path) || { from: `${fromW}x${fromH}`, to: '', count: 0 };
+  row.to = `${toW}x${toH}`;
+  row.count += 1;
+  sizeChanges.delete(path);
+  sizeChanges.set(path, row);
+  if (sizeChanges.size > MAX_FAILURE_PATHS) sizeChanges.delete(sizeChanges.keys().next().value);
+}
+
 /** #1553: true when the source took a new natural size. */
 function checkNaturalSize(source, state) {
   // Only a state this module made (test doubles may answer every key), filled from an <img>.
@@ -585,15 +596,53 @@ function checkNaturalSize(source, state) {
   // Past the GPU's side limit the picture keeps its size (#583 sizes such a picture on load only).
   if (fitTextureSide(w, h).k !== 1) return false;
   state.natural = { w, h };
-  const path = failurePath(state.asked || state.url);
-  const row = sizeChanges.get(path) || { from: `${was.w}x${was.h}`, to: '', count: 0 };
-  row.to = `${w}x${h}`;
-  row.count += 1;
-  sizeChanges.delete(path);
-  sizeChanges.set(path, row);
-  if (sizeChanges.size > MAX_FAILURE_PATHS) sizeChanges.delete(sizeChanges.keys().next().value);
+  noteSizeChange(state, was.w, was.h, w, h);
   if (!source.resize(w / state.resolution, h / state.resolution, state.resolution)) source.update();
   return true;
+}
+
+/**
+ * #1553 (Femke, iPhone Safari: Tetromino Cabinet 689@3x.webp drawn at 1/3 size & top-left 1/3 crop):
+ * if WebKit's `CachedImage` hands Pixi an `<img>` whose `naturalWidth` / `naturalHeight` is permanently
+ * shorter than the known logical art size (`expectedW * resolution`), re-decode the URL via
+ * `fetch` + `createImageBitmap` (bypassing HTMLImageElement's cache) and resize the TextureSource in place.
+ */
+function healShortExpected(source, state) {
+  const exp = state?.expected;
+  const was = state?.natural;
+  if (!exp || !was || state.loaded !== true || state.bitmapHealing || source?.destroyed === true) return false;
+  const wantW = Math.round(exp.w * state.resolution);
+  const wantH = Math.round(exp.h * state.resolution);
+  if (!(wantW > 0 && wantH > 0) || fitTextureSide(wantW, wantH).k !== 1) return false;
+  if (was.w >= wantW * 0.85 && was.h >= wantH * 0.85) return false;
+  if (typeof globalThis.createImageBitmap !== 'function' || typeof globalThis.fetch !== 'function') return false;
+  state.bitmapHealing = true;
+  decodeBitmap(state.url, null).then((bmp) => {
+    if (source.destroyed) { bmp?.close?.(); return; }
+    const bw = Number(bmp?.naturalWidth || bmp?.width) || 0;
+    const bh = Number(bmp?.naturalHeight || bmp?.height) || 0;
+    if (!(bw > was.w || bh > was.h) || fitTextureSide(bw, bh).k !== 1) return;
+    source.resource = bmp;
+    state.natural = null;
+    noteSizeChange(state, was.w, was.h, bw, bh);
+    if (!source.resize(bw / state.resolution, bh / state.resolution, state.resolution)) source.update();
+  }, () => { /* keep existing image on fetch/bitmap error */ });
+  return true;
+}
+
+/**
+ * #1553: register the known 1x logical size of a cached texture (e.g. furniture upgrade art `{ w, h }`)
+ * so a WebKit-shrunk `<img>` heals automatically through `createImageBitmap`. No-op for unknown sizes.
+ */
+export function verifyTextureSize(textureOrSource, expectedW, expectedH) {
+  const w = Number(expectedW) || 0;
+  const h = Number(expectedH) || 0;
+  if (!(w > 0 && h > 0)) return false;
+  const source = sourceOf(textureOrSource);
+  const state = source?.[LOAD];
+  if (!state || typeof state.attempts !== 'number' || source.destroyed) return false;
+  state.expected = { w, h };
+  return healShortExpected(source, state);
 }
 
 function createSource(url, opts) {
@@ -726,13 +775,14 @@ function startLoad(source, state) {
     const h = (decoded.naturalHeight || decoded.height) / resolution;
     const res = image === decoded ? resolution : resolution * ((image.width || 1) / (decoded.naturalWidth || decoded.width || 1));
     if (!source.resize(w, h, res)) source.update();
-    // #1553: the <img>'s natural size as read now, read again later (checkNaturalSize).
+    // #1553: the <img>'s natural size as read now, read again later (checkNaturalSize), or healed via
+    // createImageBitmap right away if a caller registered the art's known logical size (verifyTextureSize).
     state.natural = image === decoded && decoded.naturalWidth > 0 ? { w: decoded.naturalWidth, h: decoded.naturalHeight } : null;
-    if (state.natural) {
+    state.loaded = true;
+    if (state.natural && !healShortExpected(source, state)) {
       const t = setTimeout(() => checkNaturalSize(source, state), NATURAL_RECHECK_MS);
       t?.unref?.();
     }
-    state.loaded = true;
     if (state.attempts > 1) noteImageRecovered(state);
     // #1045: a street's art goes to the GPU now, a few MB a frame, not all in its first frame.
     if (pipeline.preUpload?.(url)) uploadSource(source);

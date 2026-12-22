@@ -14,7 +14,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { dress, streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=1c9c89d6';
+import { dress, streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=bcb1fb76';
 import { spiritCell, spiritForStreet } from '../public/js/street-spirits.js?v=bef2d999';
 import { rimArtParts } from '../public/js/enter-chooser.js?v=6324ebd5';
 

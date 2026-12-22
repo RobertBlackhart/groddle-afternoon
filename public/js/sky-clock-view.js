@@ -20,8 +20,8 @@
  *     are drawn without parallax (no far layer to ride), so they offer none.
  * game.js applySkyClock does the rest (the look once a game minute, the world tint, meteors).
  */
-import { starField } from './sky-clock.js?v=f3bea57b';
-import { ORB_SKY_H, homeOrbDepth } from './sky-orb.js?v=e576c424';
+import { gradientColourAt, starField, starFieldOffsetX, starFieldWidth } from './sky-clock.js?v=ba41bb20';
+import { ORB_DEPTH, ORB_SKY_H, homeOrbDepth } from './sky-orb.js?v=e576c424';
 
 /** Static offset (world px) above a home landscape's fieldTop (`horizonY`) where the distant hills' horizon sits. */
 export const HOME_HORIZON_LIFT = 140;
@@ -63,6 +63,10 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
   let stars = null;
   let meteors = null;
   let orbs = null;
+  let lastSkyH = 1;
+  // #1717: stars share the landscape's sky-orb horizontal parallax depth (0 on non-parallax scenes like balconies).
+  const starDepth = far ? (far.orb || ORB_DEPTH) : 0;
+  const skyColourAt = (viewY) => (now ? gradientColourAt(now.stops, now.at, (Number(viewY) || 0) / Math.max(1, lastSkyH)) : null);
   const drawStars = (w, h) => {
     if (!stars) {
       stars = new PIXI.Graphics();
@@ -114,6 +118,8 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
         streetW,
         // #1627: the landscape's own drift (farOrbLayer `orb`), read by sky-orb-feature.js (sceneOrbDepth).
         orbDepth: far?.orb || 0,
+        // #1717: night sky gradient colour at view y, for the moon's dark-disk star occluder.
+        skyColourAt,
       });
       parent.addChild(orbs);
     }
@@ -137,6 +143,7 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
     return true;
   };
   const place = (camX, camY, vpW, skyH, vpH = skyH) => {
+    lastSkyH = Math.max(1, Number(skyH) || 1);
     if (meteors) Object.assign(meteors, { x: camX, y: camY, viewW: vpW, viewH: skyH });
     if (orbs) {
       // #1402: anchor to a static world-Y band above static `skyHorizon` (`layerY = -camY`), never scaling viewH
@@ -157,8 +164,10 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
       }
     }
     if (stars?.visible) {
-      if (vpW > stars.fieldW || skyH > stars.fieldH) drawStars(Math.max(stars.fieldW, Math.ceil(vpW)), Math.max(stars.fieldH, Math.ceil(skyH)));
-      stars.x = camX;
+      const needW = starFieldWidth(vpW, streetW, starDepth, field.w);
+      const needH = Math.max(field.h, Math.ceil(skyH));
+      if (needW > stars.fieldW || needH > stars.fieldH) drawStars(Math.max(stars.fieldW, needW), Math.max(stars.fieldH, needH));
+      stars.x = camX - starFieldOffsetX(camX, starDepth);
       stars.y = camY;
     }
   };

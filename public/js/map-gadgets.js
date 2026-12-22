@@ -24,10 +24,10 @@
  * editor. Under prefers-reduced-motion the pictures hold still; the rafts still go, because the way
  * across depends on them.
  */
-import { anchorBottomCentre } from './sprite-feet.js?v=0935d3f9';
-import { frameBox, sheetFrames } from './map-creatures.js?v=a9a0b7b9';
-import { holdTexture, releaseTexture, frameTexture, isLoaded, onLoaded } from './textures.js?v=75a7e677';
-import { prefersReducedMotion } from './street-effects.js?v=1c7b234d';
+import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
+import { frameBox, sheetFrames } from './map-creatures.js?v=108a02cb';
+import { holdTexture, releaseTexture, frameTexture, isLoaded, onLoaded } from './textures.js?v=70e1b100';
+import { prefersReducedMotion } from './street-effects.js?v=0f183d76';
 
 export const GADGET_KINDS = Object.freeze(['pool', 'vent', 'mover']);
 /** Plain words for each kind (inspector, CLI, guide). */

@@ -79,11 +79,11 @@ import { ensureQuestOfferState } from '../quest-offers.js?v=d0493ee3';
 import { MEDITATION_MUSIC, ORB_TOOL_SHEET } from '../meditation.js?v=424ebee6';
 import { gainMetabolic, loseMood } from '../metabolics.js?v=48f784bf';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=75a7e677';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=ac91a050';
+import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b5d26d9a';
 import { GWENDOLYN_INNER_FILES } from './gwendolyn-inner-art.js?v=c2506968';
 import { GWENDOLYN_OUTER_FILES } from './gwendolyn-outer-art.js?v=9acd1e7f';
-import { standOnFeet } from '../sprite-feet.js?v=0935d3f9';
+import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 
 export const ROOM_ID = 'gwendolyn';
 const ART = `assets/sprites/quest-rooms/${ROOM_ID}/`;

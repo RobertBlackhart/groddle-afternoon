@@ -29,8 +29,8 @@ import {
   hallStreetJob,
 } from '../public/js/group-hall-street.js?v=22ed396c';
 import { OPEN_HALL_STREETS, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=e33f9e2a';
-import { enterHall, enterVerb, groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=0444ac47';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=1577ec61';
+import { enterHall, enterVerb, groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=ae7f8e95';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { ladderTopDeck } from '../public/js/street-model.js?v=ddb8ecaf';
 

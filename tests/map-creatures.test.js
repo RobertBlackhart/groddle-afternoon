@@ -18,10 +18,10 @@ import { execFileSync } from 'node:child_process';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import {
   CREATURE_LIMITS, HELLO_VERB, clipFrame, createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, frameBox, normaliseCreature, sheetFrames,
-} from '../public/js/map-creatures.js?v=a9a0b7b9';
+} from '../public/js/map-creatures.js?v=108a02cb';
 import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=6620b3f2';
-import { lampShare } from '../public/js/features/map-creatures-feature.js?v=6f982cbd';
-import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=8d84a57f';
+import { lampShare } from '../public/js/features/map-creatures-feature.js?v=dbdfb0da';
+import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=9360f801';
 import { playerRefusal } from '../public/js/builder/player-mode.js?v=696941b3';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -58,12 +58,16 @@ export const GLITCH_ONE_CLICK = Object.freeze({
   wall_switch: Object.freeze({ verb: 'press', glitch: 'press' }),
 });
 
-/** Remake's own one-click storage items (kept separate from GLITCH_ONE_CLICK so G661 parity stays exact). */
+/** Remake's own one-click items (kept separate from GLITCH_ONE_CLICK so G661 parity stays exact). */
 export const OWN_ONE_CLICK = Object.freeze({
   bag_furniture_refrigerator: Object.freeze({ verb: 'cabinet_open' }),
   // #1544: Glitch's tower elevator was a signpost with quarter_info; a click opened the floor chooser at once
   // (GSJS locations/tower.js tower_build_elevator; TSFrontController.as 3586-3592, LocationSelectorDialog); Enter too (ENTER_ONE_CLICK).
   tower_elevator: Object.freeze({ verb: 'ride' }),
+  // #1716: built-in apartment switches (Fen & Bog) and placed Light Switches flip on a single click outside
+  // Decorate mode; right-click / long-press / Enter still opens the verb menu.
+  apartment_switch: Object.freeze({ verb: 'apartment_light_toggle' }),
+  home_light_switch: Object.freeze({ verb: 'home_switch_flip' }),
 });
 
 /**

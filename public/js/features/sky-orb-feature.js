@@ -22,7 +22,7 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { textureFromUrl } from '../textures.js?v=75a7e677';
+import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { dametimeParts } from '../game-day.js?v=6a8d27b7';
 import { onSkyOrbChange, skyOrbOn } from '../sky-orb-setting.js?v=85bf37d6';
 import {
@@ -184,6 +184,16 @@ function buildBody(PIXI, style, body, phase, size) {
   c.label = `sky-orb-${body}`;
   c.spec = spec;
   const r = spec.px / 2;
+  if (body === 'moon' && phase !== 'full') {
+    // #1717: opaque sky-tinted occulting disc behind a half or crescent moon so night stars never shine through
+    // the dark portion of the moon's disk. Radius stays slightly inside `r` (`0.96r`) behind the lit rim.
+    const occult = new PIXI.Graphics();
+    occult.label = 'sky-orb-moon-occult';
+    occult.circle(0, 0, r * 0.96).fill({ color: 0xffffff, alpha: 1 });
+    occult.visible = false;
+    c.addChild(occult);
+    c.occult = occult;
+  }
   if (body === 'moon' && spec.glow) {
     // The moon's soft light: Tiny Speck's glowing sun picture, cooled and faint.
     const glow = artSprite(PIXI, 'sun_01a_newxp');
@@ -233,7 +243,7 @@ function buildBody(PIXI, style, body, phase, size) {
 function clearBodies() {
   if (run.bodies) {
     for (const b of Object.values(run.bodies)) {
-      if (!b.destroyed) b.destroy({ children: true });
+      if (b && !b.destroyed) b.destroy({ children: true });
     }
   }
   run.bodies = null;
@@ -285,6 +295,15 @@ function hide() {
     run.bodies.moon.visible = false;
   }
   if (run.shown.length) run.shown = [];
+}
+
+/** #1717: tint the moon's dark-disk star occluder to match the sky gradient directly behind it. */
+function syncMoonOccult(layer, moon, at) {
+  const occ = moon?.occult;
+  if (!occ) return;
+  const skyCol = moon.visible && at && typeof layer?.skyColourAt === 'function' ? layer.skyColourAt(moon.y) : null;
+  occ.visible = Number.isFinite(skyCol);
+  if (occ.visible) occ.tint = skyCol;
 }
 
 function publish(engine, options) {
@@ -346,6 +365,7 @@ function settle(layer) {
     c.y = Math.round(px.y);
     shown.push({ ...at, px: c.x, py: c.y });
   }
+  syncMoonOccult(layer, run.bodies.moon, run.at.moon);
   run.shown = shown;
 }
 
@@ -361,6 +381,7 @@ function follow(layer) {
     c.x = Math.round(px.x);
     c.y = Math.round(px.y);
   }
+  syncMoonOccult(layer, run.bodies.moon, run.at.moon);
 }
 
 /* ------------------------------------------------------------ the panel (?skyorbpanel=1) */

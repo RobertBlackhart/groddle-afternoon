@@ -13,8 +13,8 @@
 import { communityMap } from '../community-map.js?v=d728dc81';
 import { GATE_TEXT, gateHref, loadMapGates, markGateReturn } from '../map-gates.js?v=729cdf1c';
 import { ownBuild, saveThenReload } from '../update-check.js?v=64b2f702';
-import { loadTexture } from '../textures.js?v=75a7e677';
-import { anchorBottomCentre } from '../sprite-feet.js?v=0935d3f9';
+import { loadTexture } from '../textures.js?v=70e1b100';
+import { anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
 import { saveStore } from '../save-store.js?v=e9b89017';
 
 export const MAP_GATE_FEATURE_ID = 'map-gate';

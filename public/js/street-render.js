@@ -12,19 +12,19 @@ import {
   pickConnection,
 } from './street-model.js?v=ddb8ecaf';
 import { availableStreetTsids } from './street-loader.js?v=85f922cb';
-import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=75a7e677';
+import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=70e1b100';
 import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDeco, NEW_DECOS } from './deco-hires.js?v=fc68b987';
 import { LADDER_TILE_Z, ladderTilePieces } from './ladder-tiling.js?v=4f9e07fa';
-import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } from './deco-anim.js?v=8a938465';
-import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js?v=13cea2c1';
+import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } from './deco-anim.js?v=083e06ce';
+import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js?v=af386ed8';
 import { drawnLayerOffset, layerScreenDir } from './camera-feel.js?v=b4da5b89';
 import { ensureDepthStencil, readbackPixels } from './render-probe.js?v=b5d787b4';
 import { QUAD_SPAN, quadSpans, wideRect } from './wide-quads.js?v=f34556e6';
-import { anchorBottomCentre, standOnFeet } from './sprite-feet.js?v=0935d3f9';
+import { anchorBottomCentre, standOnFeet } from './sprite-feet.js?v=457393b9';
 import { blurFix, blurredDecoCanvas } from './deco-blur.js?v=4f5d88ea';
 import { signWords } from './deco-sign.js?v=9fc97969';
 import { loadWorldFont, makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
-import { buildDoorSprite } from './door-view.js?v=e90d6dff';
+import { buildDoorSprite } from './door-view.js?v=1beebc9d';
 import { visibleDoors } from './doors.js?v=c68aff30';
 import { machineRoomLayout } from './machine-rooms.js?v=c8dedfc9';
 import { MACHINE_ART_SHEETS } from './machine-art-sheets.js?v=3d207dc3';
@@ -33,8 +33,8 @@ import { HOPPER_ART, HOPPER_WORLD_X } from './hall-extras.js?v=bf550dfb';
 import { hallRoomJob } from './group-hall-room.js?v=bd836a40';
 import { nearestSurfaceY } from './walk-surface.js?v=7b735c25';
 import { itemZ } from './item-bands.js?v=ef8603a4';
-import { farLayerTint, gradientColourAt, starField } from './sky-clock.js?v=f3bea57b';
-import { ORB_SKY_H, streetSkyHorizon } from './sky-orb.js?v=e576c424';
+import { farLayerTint, gradientColourAt, starField, starFieldOffsetX, starFieldWidth } from './sky-clock.js?v=ba41bb20';
+import { ORB_DEPTH, ORB_SKY_H, streetSkyHorizon } from './sky-orb.js?v=e576c424';
 import { extCutsLayer, extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=fcaea409';
 import { edgeReachCap } from './edge-reach-caps.js?v=8088107e';
 import { repaintOnRestore } from './canvas-restore.js?v=8da7a52e';
@@ -5228,7 +5228,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
   let skyStars = null;
   /** The stars, drawn once a street (again only for a wider view), over the sky's top colour and the layer's upper part. */
   const drawStars = (vpW) => {
-    const w = Math.max(STAR_FIELD_W, Math.ceil(vpW || 0));
+    const w = starFieldWidth(vpW, W, ORB_DEPTH, STAR_FIELD_W);
     const h = STAR_CAP_PX + Math.round((skyLc ? skyLc.parallaxLayer.h : sourceH) * 0.7);
     if (!skyStars) {
       skyStars = new PIXI.Graphics();
@@ -5277,13 +5277,23 @@ export function buildStreetView(street, PIXI, opts = {}) {
   const skyHorizonY = streetSkyHorizon(skyLayer, skyLayerH, { local: skyLayerLocal, topOffset: street.bounds?.t || 0 });
   const skyBandH = Math.min(skyLayerH, ORB_SKY_H);
   let skyOrbs = null;
+  let lastSkyGradY = 0;
+  let lastSkyGradH = 1;
+  let lastSkyCamY = 0;
+  /** #1717: sky gradient colour at view y (used to tint the moon's dark-disk star occluder seamlessly). */
+  const skyColourAtViewY = (viewY) => {
+    const worldY = lastSkyCamY + (Number(viewY) || 0);
+    return skyLookNow
+      ? gradientColourAt(skyLookNow.stops, skyLookNow.at, (worldY - lastSkyGradY) / Math.max(1, lastSkyGradH))
+      : skyColourAt(street.gradient.top, street.gradient.bottom, lastSkyGradY, lastSkyGradH, worldY);
+  };
   /** The sky orb's layer (made on first ask), its 0,0 the view's top-left; null with no sky. */
   root.skyOrbLayer = () => {
     if (!skyParts) return null;
     if (!skyOrbs) {
       skyOrbs = new PIXI.Container();
       skyOrbs.label = 'sky-orbs';
-      Object.assign(skyOrbs, { viewW: 0, viewH: 0, camX: 0, camY: 0, layerX: 0, layerY: 0, layerW: 0, layerH: 0, horizonY: skyHorizonY, skyBandH });
+      Object.assign(skyOrbs, { viewW: 0, viewH: 0, camX: 0, camY: 0, layerX: 0, layerY: 0, layerW: 0, layerH: 0, horizonY: skyHorizonY, skyBandH, skyColourAt: skyColourAtViewY });
       skyView.addChildAt(skyOrbs, skyView.children.indexOf(skyStars || skyParts.gradient) + 1);
     }
     return skyOrbs;
@@ -5295,6 +5305,9 @@ export function buildStreetView(street, PIXI, opts = {}) {
   root.placeSky = (camX, camY, vpW, skyH) => {
     if (!skyParts) return;
     const at = skyGradientPlacement(skyLc ? skyLc.y : 0, skyLc ? skyLc.parallaxLayer.h : sourceH, camY, skyH, vpW / 16);
+    lastSkyGradY = at.gradient.y;
+    lastSkyGradH = at.gradient.h;
+    lastSkyCamY = camY;
     const put = (spr, span) => {
       spr.x = camX;
       spr.y = span.y;
@@ -5309,10 +5322,11 @@ export function buildStreetView(street, PIXI, opts = {}) {
       ? gradientColourAt(skyLookNow.stops, skyLookNow.at, (camY - at.gradient.y) / Math.max(1, at.gradient.h))
       : skyColourAt(street.gradient.top, street.gradient.bottom, at.gradient.y, at.gradient.h, camY);
     if (skyStars?.visible) {
-      // The stars hold still across the view (they are as far as the sky goes) and ride up and
-      // down with the gradient's layer; a view wider than the field draws it again, wider.
-      if (vpW > skyStars.fieldW) drawStars(vpW);
-      skyStars.x = camX;
+      // #1717: stars drift horizontally at ORB_DEPTH, matching the sun and moon so stars never slide past the moon
+      // as you walk, while riding up and down with the gradient's layer.
+      const needW = starFieldWidth(vpW, W, ORB_DEPTH, STAR_FIELD_W);
+      if (needW > skyStars.fieldW) drawStars(vpW);
+      skyStars.x = camX - starFieldOffsetX(camX, ORB_DEPTH);
       skyStars.y = at.gradient.y - STAR_CAP_PX;
     }
     if (skyOrbs) {

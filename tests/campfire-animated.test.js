@@ -11,10 +11,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isAnimatedDeco } from '../public/js/deco-anim.js?v=8a938465';
+import { isAnimatedDeco } from '../public/js/deco-anim.js?v=083e06ce';
 import { SNOWED_IN_TSID } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
 import { WINTER_WALK_TSID } from '../public/js/winter-walk-streets.js?v=bd12ea10';
-import { ANIMATED_CAMP_PIECES, CAMP_PIECES } from '../public/js/quest-rooms/juju-camp.js?v=161af368';
+import { ANIMATED_CAMP_PIECES, CAMP_PIECES } from '../public/js/quest-rooms/juju-camp.js?v=1081ca84';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const FIRE = 'juju_grandma_campfire_01a_al1';
