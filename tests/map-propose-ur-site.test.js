@@ -211,6 +211,26 @@ describe('#1551 Propose for Ur and the look on a throwaway database', { skip: sk
     assert.deepEqual(w.gone, []);
   });
 
+  it('clothes players submit wait for a look, then hang beside the maps, voted on by the maps\' own rules', () => {
+    const m = r.made;
+    assert.deepEqual(m.off, [[404, 'clothes_disabled'], false], 'closed: the maps page is as it was');
+    assert.deepEqual([m.guest, m.sam, m.noCc0, m.rude, m.script, m.again], [[401, 'rest_not_logged_in'], [403, 'clothes_suspended'], [400, 'clothes_cc0'], [422, 'clothes_name'], [422, 'clothes_refused'], [409, 'clothes_again']]);
+    assert.deepEqual(m.waits, [201, 'waiting', [404, 'clothes_not_found'], 200, false, true, true], 'only its maker and administrators see it');
+    assert.deepEqual(m.notYours, [403, 'rest_forbidden']);
+    assert.equal(m.letIn, 'live');
+    assert.deepEqual([m.own, m.untried, m.low], [[403, 'maps_vote_own'], [403, 'maps_vote_not_played'], [200, [403, 'maps_vote_minimum']]]);
+    assert.equal(m.worn.canVote, true);
+    assert.deepEqual(m.voted.slice(0, 3), [200, null, 1]);
+    assert.deepEqual(m.sibling.slice(0, 3), [200, null, 1], 'one a login');
+    assert.deepEqual(m.missing, [404, 'maps_not_found']);
+    assert.deepEqual(m.page, [true, true, true, true, 0, false], 'one page, most votes first, and each filter keeps to its own');
+    assert.equal(m.back[2], 0);
+    assert.equal(m.reported, 'waiting', 'three reports put it back');
+    assert.deepEqual(m.taken, [[404, 'clothes_not_found'], 200, [404, 'clothes_not_found']]);
+    assert.equal(m.after, 'live');
+    assert.deepEqual(m.many, [429, 'clothes_rate']);
+  });
+
   it('the Clothing Sandbox\'s inbox: off by default; a code takes drawings for a day and only shapes, and an address is held to its limit', () => {
     const c = r.clothes;
     assert.deepEqual(c.off, [404, 'clothing_inbox_off']);

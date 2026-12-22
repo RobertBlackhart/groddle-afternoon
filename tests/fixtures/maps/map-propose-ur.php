@@ -32,6 +32,7 @@ use Groddle\Minn\BuilderStore;
 use Groddle\Minn\Characters;
 use Groddle\Minn\Logins;
 use Groddle\Minn\ClothingInbox;
+use Groddle\Minn\CommunityClothes;
 use Groddle\Minn\MapGates;
 use Groddle\Minn\MapVotes;
 use Groddle\Minn\MapsArt;
@@ -397,6 +398,55 @@ try {
         'out' => $wear(ADA, null, $rev())['status'],
         'gone' => $play(0, $c)['body']['wardrobe'] ?? null,
     ];
+
+    // == Clothes players submit, beside the maps and voted on by the maps' own rules (CommunityClothes, MapVotes) ==
+    $hat = static fn (int $r): string => str_replace('r="9"', 'r="' . $r . '"', $svg);
+    $rail = static function (string $fn, int $as, array $args = [], mixed $body = null) use ($request, $seams, $answer): array {
+        $r = $request($fn === 'show' ? Method::Get : Method::Post, '/groddle/v1/clothes', $body);
+        return $answer(static fn (): Response => (new CommunityClothes($seams($as, $r)))->{$fn}($r, ...$args));
+    };
+    $give = static fn (int $as, int $n, string $name, array $more = []): array => $rail('submit', $as, [], $more + ['name' => $name, 'svg' => $hat($n), 'cc0' => true]);
+    $listed = static fn (int $as, string $show, array $query = []): string => (string) ($answer(static function () use ($request, $seams, $as, $show, $query): Response {
+        $r = $request(Method::Get, "/{$show}/", null, [], $query);
+        $pages = new MapsPages($seams($as, $r));
+        return $show === 'maps' ? $pages->listing($r) : $pages->made($r, $show);
+    })['html'] ?? '');
+    $out['made'] = ['off' => [$short($give(BEA, 1, 'Hat')), str_contains($listed(0, 'maps'), 'maps-filters')]];
+    $site->setOption(CommunityClothes::ENABLED, '1');
+    $first = $give(BEA, 1, 'Bea hat');
+    $h = (string) ($first['body']['item']['id'] ?? 0);
+    $out['made'] += [
+        'guest' => $short($give(0, 2, 'Hat')),
+        'sam' => $short($give(SAM, 2, 'Hat')),
+        'noCc0' => $short($rail('submit', BEA, [], ['name' => 'Hat', 'svg' => $hat(2)])),
+        'rude' => $short($give(BEA, 2, 'Glitch hat')),
+        'script' => $short($give(BEA, 2, 'Hat', ['svg' => str_replace('<circle', '<script/><circle', $svg)])),
+        'again' => $short($give(CY, 1, 'Mine now')),
+        'waits' => [$first['status'], $first['body']['item']['state'] ?? null, $short($rail('show', CY, [$h])), $rail('show', BEA, [$h])['status'], str_contains($listed(CY, 'clothes'), 'Bea hat'), str_contains($listed(BEA, 'clothes'), 'Yours, not up yet'), str_contains($listed(ROOT, 'creations'), 'Waiting for you')],
+        'notYours' => $short($rail('decide', CY, [$h], ['state' => 'live'])),
+        'letIn' => $rail('decide', ROOT, [$h], ['state' => 'live'])['body']['item']['state'] ?? null,
+        'own' => $short($vote(BEA, "c-{$h}")),
+        'untried' => $short($vote(CY, "c-{$h}")),
+        'low' => [$rail('worn', LOW, [$h])['status'], $short($vote(LOW, "c-{$h}"))],
+        'worn' => $rail('worn', CY, [$h])['body']['mine'] ?? null,
+        'voted' => $votes($vote(CY, "c-{$h}")),
+        'sibling' => $votes($vote(CY2, "c-{$h}")),
+        'missing' => $short($vote(CY, 'c-999')),
+    ];
+    $page = $listed(CY, 'creations', ['sort' => 'top']);
+    $out['made']['page'] = [str_contains($page, '<h1>Made by players</h1>'), strpos($page, 'Bea hat') < strpos($page, 'id="map-' . $c . '"'), str_contains($page, 'href="/clothing-sandbox/?wear=' . $h . '"'), str_contains($page, 'action="/maps/c-' . $h . '/vote/"'), substr_count($listed(0, 'maps'), 'clothes-card'), str_contains($listed(0, 'clothes'), 'id="map-' . $c . '"')];
+    $out['made']['back'] = $votes($vote(CY, "c-{$h}", false));
+    foreach ([ADA, CY, LOW] as $who) {
+        $rail('change', $who, [$h, 'report']);
+    }
+    $out['made']['reported'] = $db->value('SELECT state FROM ' . $db->table(CommunityClothes::TABLE) . ' WHERE id = ?', [$h]);
+    $out['made']['taken'] = [$short($rail('change', CY, [$h, 'withdraw'])), $rail('change', BEA, [$h, 'withdraw'])['status'], $short($rail('show', BEA, [$h]))];
+    $site->setOption(CommunityClothes::REVIEW, 'after');
+    $out['made']['after'] = $give(FRESH, 7, 'Quick hat')['body']['item']['state'] ?? null;
+    for ($i = 0; $i < CommunityClothes::PER_DAY; $i++) {
+        $last = $give(FRESH, 20 + $i, "Hat {$i}");
+    }
+    $out['made']['many'] = $short($last);
 
     // == The Clothing Sandbox's inbox (ClothingInbox): a code, a drawing sent to it, the page that reads it ==
     $inbox = static function (string $fn, string $code = '', mixed $body = null, array $query = []) use ($request, $seams, $answer): array {

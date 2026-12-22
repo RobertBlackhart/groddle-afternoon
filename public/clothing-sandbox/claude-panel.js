@@ -6,6 +6,7 @@
  * dropped here. A drawing is read by outfit-svg.js, never put on the page as markup.
  */
 import { DRAWINGS_KEY, keptDrawings } from '../js/builder/editor-wardrobe.js?v=83c70403';
+import { createBuilderApi } from '../js/builder/api.js?v=9fb80f80';
 import { OUTFIT_SLOTS, drawnArticle, normalizeDrawnRecord, readOutfit } from '../js/outfit-svg.js?v=e5044d1d';
 
 const API = '../wp-json/groddle/v1/clothing/inbox';
@@ -34,6 +35,12 @@ export function outfitRecords(got, { now = Date.now() } = {}) {
   return got.pieces.map((p, i) => normalizeDrawnRecord({ ...p, id: `d_${now.toString(36)}_${i}`, outfit: got.name, worn: true, createdAt: now })).filter(Boolean);
 }
 
+/** PURE: ?wear=<id>, the community piece the page was opened to try on, or 0. */
+export function wearParam(search) {
+  const id = new URLSearchParams(String(search || '')).get('wear') || '';
+  return /^\d{1,18}$/.test(id) ? Number(id) : 0;
+}
+
 export function createClaudePanel({ state, rebuild, persist, renderCloset, clearDrafts, fetch: fetchFn = (...a) => globalThis.fetch(...a) }) {
   const $ = (id) => document.getElementById(id);
   let code = '';
@@ -41,6 +48,8 @@ export function createClaudePanel({ state, rebuild, persist, renderCloset, clear
   let timer = 0;
   let lastNews = Date.now();
   let undo = null;
+  let current = null; // the drawing put on last: { name, svg }, what Submit sends
+  const site = createBuilderApi();
   // Articles are made once a design (the compositor keeps a path cache by name).
   const made = new Map();
   const entryFor = (rec) => { if (!made.has(rec.id)) made.set(rec.id, drawnArticle(rec)); return { label: rec.name, article: made.get(rec.id) }; };
@@ -66,6 +75,8 @@ export function createClaudePanel({ state, rebuild, persist, renderCloset, clear
       const kept = keptDrawings(localStorage.getItem(DRAWINGS_KEY)).filter((d) => d.svg !== svg && d.name !== got.name);
       localStorage.setItem(DRAWINGS_KEY, JSON.stringify([{ name: got.name, svg }, ...kept].slice(0, DRAWINGS_KEPT)));
     } catch { /* storage is full: the outfit is worn all the same */ }
+    current = from === 'community' || from === 'example' ? null : { name: got.name, svg: text.match(/<svg[\s\S]*<\/svg>/i)[0] };
+    renderSubmit();
     clearDrafts(recs.length > 1 ? null : [...slots]);
     persist(); renderCloset(); await rebuild();
     say(`${got.name} is on: ${recs.map((r) => r.name).join(', ')}. It is in your closet too. Try Walk, Jump and Climb.`);
@@ -108,6 +119,60 @@ export function createClaudePanel({ state, rebuild, persist, renderCloset, clear
     schedule();
   }
 
+  // —— Submit it to be voted on (the site's CommunityClothes; the listing at /clothes/) ——
+  function renderSubmit() {
+    const card = $('claude-submit');
+    if (!card) return;
+    card.hidden = !current;
+    if (!current) return;
+    $('claude-submit-name').value = current.name;
+    $('claude-submit-cc0').checked = false;
+    $('claude-submit-said').textContent = '';
+    $('claude-submit-go').disabled = false;
+  }
+  async function submit() {
+    const said = $('claude-submit-said');
+    if (!$('claude-submit-cc0').checked) { said.textContent = 'Tick the box first: it has to be yours to give.'; return; }
+    $('claude-submit-go').disabled = true;
+    try {
+      const { item } = await site.call('clothes', { method: 'POST', body: { name: $('claude-submit-name').value.trim(), svg: current.svg, cc0: true } });
+      said.textContent = item.state === 'live' ? `${item.name} is up. Anyone can try it on and vote.` : `Thank you! ${item.name} is waiting for a quick look, then anyone can try it on and vote.`;
+    } catch (err) {
+      $('claude-submit-go').disabled = false;
+      said.textContent = err?.status === 401 ? 'Sign in on the Play page first, then come back: your outfit stays in your closet.' : err?.message || 'That did not work. Try again in a moment.';
+    }
+  }
+
+  /** Opened from a card's Try it on: wear it, tell the site (which is what lets you vote), and offer the vote. */
+  async function tryOn(id) {
+    const bar = $('claude-community');
+    try {
+      const { item } = await site.call(`clothes/${id}`);
+      if (!(await wear(item.svg, 'community'))) return;
+      let mine = item.mine;
+      try { mine = (await site.call(`clothes/${id}/worn`, { method: 'POST' })).mine; } catch { /* signed out: worn all the same */ }
+      let votes = item.votes;
+      const words = $('claude-community-words');
+      const b = $('claude-community-vote');
+      const draw = () => {
+        words.textContent = `${item.name} by ${item.author}. ${votes === 1 ? '1 vote' : `${votes} votes`}.${mine?.voted || mine?.canVote ? '' : ` ${mine?.words || ''}`}`;
+        b.hidden = !(mine?.voted || mine?.canVote);
+        b.textContent = mine?.voted ? 'You voted' : 'Vote for it';
+        b.setAttribute('aria-pressed', String(Boolean(mine?.voted)));
+      };
+      b.onclick = async () => {
+        b.disabled = true;
+        try { const r = await site.call(`maps/c-${id}/vote`, { method: mine.voted ? 'DELETE' : 'POST' }); votes = r.votes; mine = { ...r.mine, words: '' }; } catch (err) { say(err?.message || 'That did not work. Try again in a moment.', true); }
+        b.disabled = false;
+        draw();
+      };
+      bar.hidden = false;
+      draw();
+    } catch (err) {
+      say(err?.message || 'That one is not on the rail any more.', true);
+    }
+  }
+
   async function example(file) {
     const r = await fetchFn(new URL(`examples/${file}.svg`, document.baseURI).href);
     if (r.ok) await wear(await r.text(), 'example'); else say('That example did not load. Try again in a moment.', true);
@@ -144,8 +209,11 @@ export function createClaudePanel({ state, rebuild, persist, renderCloset, clear
         say('Back to what you wore before. The outfit is still in your closet.');
       });
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { lastNews = Date.now(); clearTimeout(timer); if (code) poll(); } });
+      $('claude-submit-go')?.addEventListener('click', submit);
       line();
       openInbox();
+      const id = wearParam(location.search);
+      if (id) tryOn(id);
     },
   };
 }

@@ -7,7 +7,7 @@
 
 import { ANIMS } from '../js/avatar-anims.js?v=88190182';
 import { drawListFor, loadCatalog, paintItems, paintPreview, prepareIdle, prepareLook } from '../js/avatar-compositor.js?v=2e909519';
-import { createClaudePanel } from './claude-panel.js?v=a7b06de7';
+import { createClaudePanel } from './claude-panel.js?v=900e6075';
 import { OUTFIT_SLOTS } from '../js/outfit-svg.js?v=e5044d1d';
 import { createReskinPanel } from './reskin-panel.js?v=7645cd37';
 import { defaultVectorFields, randomVectorFields, resolveLook } from '../js/avatar-looks.js?v=db1e17c1';
