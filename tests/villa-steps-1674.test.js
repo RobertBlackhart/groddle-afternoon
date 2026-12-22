@@ -1,46 +1,52 @@
 /**
  * #1674 (The Catface; Austin 2026-12-21, Explainer dec-21-morning-calls call 3): Tiny Speck's log-slice steps
  * up to pod 201 in Froughtful Villa Apartments (js/bog-apartments.js VILLA_STEPS).
+ * 2026-12-22 (the same player's follow-up): two pieces, one unbroken line, walked all the way up with no hop.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FROUGHTFUL_VILLA_SPOTS, VILLA_STEPS } from '../public/js/bog-apartments.js?v=e7c58904';
-import { JUMP_SPEED, GRAVITY } from '../public/js/avatar-step.js?v=b61c9a54';
+import { VILLA_STEPS } from '../public/js/bog-apartments.js?v=e7c58904';
+import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=b61c9a54';
+import { walk } from './jump-sweep.js';
 
 const root = join(import.meta.dirname, '..');
-const street = JSON.parse(readFileSync(join(root, 'public/assets/streets/GQF0100000001.json'), 'utf8'));
-const apex = (JUMP_SPEED * JUMP_SPEED) / (2 * GRAVITY);
-const yAt = (p, x) => p.y1 + ((p.y2 - p.y1) * (x - p.x1)) / (p.x2 - p.x1);
+const VILLAS = ['GQF0100000001', 'GQF0200000001', 'GQF0300000001', 'GQF0400000001'];
+const streetOf = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
 
-test('the built villa carries the steps: Tiny Speck art, its tier platforms, the lip wall swapped', () => {
-  const mg = street.layers.find((l) => l.name === 'middleground');
-  const deco = mg.decos.find((d) => d.id === VILLA_STEPS.deco.id);
-  assert.equal(deco?.sprite, 'wood_steps_1');
-  assert.ok(existsSync(join(root, 'public/assets/decos/groddle/wood_steps_1.webp')));
-  for (const p of VILLA_STEPS.platforms) assert.ok(street.platforms.some((q) => q.id === p.id && q.pc_perm === -1), p.id);
-  assert.ok(!street.barriers.some((b) => b.id === 'wall_1297896859095'));
-  assert.ok(street.barriers.some((b) => b.id === 'wall_villa_steps_201'));
-});
+for (const tsid of VILLAS) {
+  const street = streetOf(tsid);
+  const scene = () => ({ platforms: street.platforms.map((p) => ({ ...p })), barriers: street.barriers, bounds: street.bounds });
 
-test('every hop on the way up is well under a plain jump (the basket was at the limit)', () => {
-  const lobby = street.platforms.find((p) => p.id === 'plat_1297896859064');
-  const basket = street.platforms.find((p) => p.id === 'plat_1299267037063');
-  const [high, , low] = VILLA_STEPS.platforms;
-  const pod = street.platforms.find((p) => p.id === 'plat_1297896859092'); // the pod floor's last run, 430..504
-  const lobbyY = yAt(lobby, 640); // the floor under the basket's top
-  assert.ok(lobbyY - basket.y1 > apex - 5, 'the basket was a full-height jump');
-  assert.ok(lobbyY - Math.min(low.y1, low.y2) < apex * 0.6);
-  assert.ok(Math.max(low.y1, low.y2) - Math.min(high.y1, high.y2) < apex * 0.6);
-  assert.ok(high.y1 - yAt(pod, 490) < apex * 0.75, 'up through the pod floor from the high tier');
-  assert.ok(high.x1 <= 500, 'the high tier reaches under the pod\'s edge');
-});
+  test(`${tsid}: Tiny Speck's steps twice, at their own size, and the lip wall gone`, () => {
+    const mg = street.layers.find((l) => l.name === 'middleground');
+    const steps = mg.decos.filter((d) => d.sprite === 'wood_steps_1');
+    assert.deepEqual(steps.map((d) => d.id).sort(), VILLA_STEPS.decos.map((d) => d.id).sort());
+    for (const d of steps) assert.deepEqual([d.w, d.h], [262, 118]);
+    assert.ok(existsSync(join(root, 'public/assets/decos/groddle/wood_steps_1.webp')));
+    assert.ok(!street.barriers.some((b) => b.id === 'wall_1297896859095' || b.id === 'wall_villa_steps_201'));
+  });
 
-test('the wall stops a walk off the steps but not a walk off the pod', () => {
-  const wall = street.barriers.find((b) => b.id === 'wall_villa_steps_201');
-  const pod = street.platforms.find((p) => p.id === 'plat_1297896859092'); // the pod floor's last run, 430..504
-  assert.ok(wall.y > yAt(pod, wall.x), 'starts under the pod floor');
-  assert.equal(wall.y + wall.h, VILLA_STEPS.platforms[0].y1);
-  assert.equal(FROUGHTFUL_VILLA_SPOTS.find((s) => s.lot === 201).ground, 651);
-});
+  test(`${tsid}: one unbroken line, pod floor to lobby floor`, () => {
+    const line = VILLA_STEPS.platforms.map((p) => street.platforms.find((q) => q.id === p.id));
+    assert.ok(line.every(Boolean));
+    line.slice(1).forEach((p, i) => assert.deepEqual([p.x1, p.y1], [line[i].x2, line[i].y2], `${p.id} starts where the last ended`));
+    const pod = street.platforms.find((p) => p.id === 'plat_1297896859092');
+    assert.deepEqual([line[0].x1, line[0].y1], [pod.x2, pod.y2]);
+    const lobby = street.platforms.find((p) => p.id === 'plat_1297896859064');
+    const end = line.at(-1);
+    const floor = lobby.y1 + ((lobby.y2 - lobby.y1) * (end.x2 - lobby.x1)) / (lobby.x2 - lobby.x1);
+    assert.ok(Math.abs(end.y2 - floor) < 1.5, `ends on the lobby floor (${end.y2} on ${floor})`);
+  });
+
+  for (const speed of [1, 1.21, 1.5]) {
+    test(`${tsid}: walked up and down without a jump at ${speed}x`, () => {
+      const buff = { ...NORMAL_BUFF, speed };
+      const up = walk(scene(), { start: { x: 850, y: 897 }, dir: -1, buff, frames: 300 });
+      assert.ok(up.x < 500 && up.y < 725, `up to the pod: ${JSON.stringify(up)}`);
+      const down = walk(scene(), { start: { x: 400, y: 667 }, dir: 1, buff, frames: 300 });
+      assert.ok(down.x > 775 && down.y > 880, `down to the lobby: ${JSON.stringify(down)}`);
+    });
+  }
+}

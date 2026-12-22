@@ -261,30 +261,36 @@ const BOG_STEPS_Z = 12;
  * the lobby basket (its top 135 px over the lobby floor; a plain jump peaks at about 136) and a leap over the
  * chute down to 101. The villa players remember had Tiny Speck's Firebog log-slice steps there; that template
  * (sm_apartment_02..04) is lost. Ours: Tiny Speck's own `wood_steps_1` (CC0, used on Amerran Huddles and
- * Paijanne Feign) set over the top of the chute, its two tiers each a short hop: lobby floor, low tier, high
- * tier, then up through pod 201's floor (a floor you can jump up through, pc_perm -1). The high tier runs left
- * to the pod's edge, so the template's lip wall there (wall_1297896859095, 53 px, which made the last jump
- * a full-height one) goes: stepping off the pod's end now lands on the steps. A wall at the high tier's left
- * end, from just under the pod's floor down to the tier, keeps a walk along the steps from going on down the
- * chute to 101: the way on is a hop up through the pod's floor.
- * The platforms follow the art's tiers as Paijanne Feign lays them (scaled from its 262 x 118).
+ * Paijanne Feign), set over the top of the chute.
+ *
+ * 2026-12-22 (the same player's follow-up): you walk the whole way up now, with no hop. Two of the piece at Tiny Speck's own
+ * size, the upper one's log ends tucked behind the pod's trunk wall and the lower one clear of the column, so
+ * four treads climb from the lobby floor to pod 201's. One unbroken line runs up them (each tread as Paijanne
+ * Feign lays it, a short slope between two), its top end on the pod's own floor, so there is no drop to the
+ * chute and nothing to jump. The template's lip wall there (wall_1297896859095, 53 px) stays out. The line is
+ * pc_perm -1: from below you still jump up through it, and the basket stands behind the steps.
  */
 export const VILLA_STEPS = Object.freeze((() => {
-  const x = 662;
-  const y = 935;
-  const k = 340 / 262;
-  const seg = (id, a, b) => Object.freeze({ id, x1: Math.round(x + a[0] * k), y1: Math.round(y + a[1] * k), x2: Math.round(x + b[0] * k), y2: Math.round(y + b[1] * k), pc_perm: -1, item_perm: -1 });
+  const w = 262;
+  const h = 118;
+  const top = { x: 469, y: 824 };
+  const low = { x: 643, y: 910 };
+  const line = [
+    ['r4', 504, 720], // pod 201's floor ends here
+    ['t4', top.x + 51, top.y - 64],
+    ['r3', top.x + 95, top.y - 52],
+    ['t2', top.x + 124, low.y - 101],
+    ['r2', low.x + 4, low.y - 98],
+    ['t1', low.x + 36, low.y - 68],
+    ['r1', low.x + 95, low.y - 52],
+    ['', low.x + 132, 904], // the lobby floor (924 to 894 over 559 to 880)
+  ];
+  const deco = (id, at, z) => Object.freeze({ sprite: 'wood_steps_1', x: at.x, y: at.y, w, h, z, r: 0, id });
   return {
     removeWalls: Object.freeze(['wall_1297896859095']),
-    // The pod's floor (673 at 430 to 720 at 504) is 714 at x 495; the wall starts 2 px under it, so walking off the pod onto the steps still passes.
-    walls: Object.freeze([Object.freeze({ id: 'wall_villa_steps_201', x: 495, y: 716, h: 84, pc_perm: null })]),
-    deco: Object.freeze({ sprite: 'wood_steps_1', x, y, w: 340, h: Math.round(118 * k), z: BOG_STEPS_Z, r: 0, id: 'villa_steps_201' }),
-    platforms: Object.freeze([
-      seg('plat_villa_steps_high', [-129, -104], [4, -98]),
-      seg('plat_villa_steps_riser_1', [4, -98], [36, -68]),
-      seg('plat_villa_steps_low', [36, -68], [95, -52]),
-      seg('plat_villa_steps_riser_2', [95, -52], [124, -21]),
-    ]),
+    decos: Object.freeze([deco('villa_steps_201_top', top, BOG_STEPS_Z - 1), deco('villa_steps_201', low, BOG_STEPS_Z)]),
+    platforms: Object.freeze(line.slice(0, -1).map(([id, x1, y1], i) =>
+      Object.freeze({ id: `plat_villa_steps_${id}`, x1, y1, x2: line[i + 1][1], y2: line[i + 1][2], pc_perm: -1, item_perm: -1 }))),
   };
 })());
 
@@ -332,11 +338,11 @@ export function bogVillaStreet(building, template, { parentArrive, quarter, door
   const existing = (mg.decos || [])
     .filter((d) => !String(d.id || '').startsWith('apt_'))
     .map((d) => ({ ...d, z: (Number(d.z) || 0) >= BOG_DOOR_Z_BASE ? (Number(d.z) || 0) + BOG_PROP_Z_SHIFT : (Number(d.z) || 0) }));
-  mg.decos = [...existing.filter((d) => d.id !== VILLA_STEPS.deco.id), { ...VILLA_STEPS.deco }, ...doorDecos];
+  const stepDecos = new Set(VILLA_STEPS.decos.map((d) => d.id));
+  mg.decos = [...existing.filter((d) => !stepDecos.has(d.id)), ...VILLA_STEPS.decos.map((d) => ({ ...d })), ...doorDecos];
   const stepIds = new Set(VILLA_STEPS.platforms.map((p) => p.id));
   street.platforms = [...(street.platforms || []).filter((p) => !stepIds.has(p.id)), ...VILLA_STEPS.platforms.map((p) => ({ ...p }))];
-  const stepWalls = new Set(VILLA_STEPS.walls.map((w) => w.id));
-  street.barriers = [...(street.barriers || []).filter((b) => !VILLA_STEPS.removeWalls.includes(b.id) && !stepWalls.has(b.id)), ...VILLA_STEPS.walls.map((w) => ({ ...w }))];
+  street.barriers = (street.barriers || []).filter((b) => !VILLA_STEPS.removeWalls.includes(b.id));
 
   const exitDoor = (street.doors || []).find((d) => d.id === FROUGHTFUL_VILLA_EXIT_DOOR_ID) || street.doors?.[0];
   if (!exitDoor) throw new Error('SM Apartment 01 template has no exit door');
