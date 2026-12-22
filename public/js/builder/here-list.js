@@ -48,7 +48,7 @@ export function hereList(layers, { hit, geo = [], hidden = new Set(), locked = n
   return out;
 }
 
-const GEO_NAMES = Object.freeze({ platform: 'Line', barrier: 'Wall', ladder: 'Ladder', signpost: 'Signpost', emitter: 'Effect' });
+const GEO_NAMES = Object.freeze({ platform: 'Line', barrier: 'Wall', ladder: 'Ladder', signpost: 'Signpost', emitter: 'Effect', creature: 'Creature' });
 
 /** PURE: an entry's words in the list: its name, then where it is. */
 export function hereWords(entry) {

@@ -163,7 +163,7 @@ describe('players\' art, sharing and the import on a throwaway database', { skip
     assert.deepEqual(r.list.names, { gz_u920_ember: false, gz_u920_lava_rock: true });
     assert.deepEqual(r.list.labels.sort(), ['ember', 'lava_rock']);
     assert.equal(r.list.usage.pieces, 2);
-    assert.deepEqual(r.list.caps, [40, 16]);
+    assert.deepEqual(r.list.caps, [100, 32]);
     assert.match(r.list.url, /^\/maps-art\/m920-[0-9a-f]{6}\/[0-9a-f]{64}$/);
     assert.deepEqual(r.list.bea, [404, 'maps_not_found']);
     const id = r.play.draft.id;
@@ -206,9 +206,9 @@ describe('players\' art, sharing and the import on a throwaway database', { skip
     assert.deepEqual(s.disabled, [[404, 'maps_disabled'], miss]);
   });
 
-  it('the quotas: 40 pieces and 16 MB of kept art a map; 10 uploads a minute', () => {
-    assert.deepEqual(r.quota.pieces, [413, 'maps_art_quota', 40, 40]);
-    assert.deepEqual(r.quota.megs, [413, 'maps_art_quota', 16]);
+  it('the quotas: 100 pieces and 32 MB of kept art a map; 10 uploads a minute', () => {
+    assert.deepEqual(r.quota.pieces, [413, 'maps_art_quota', 100, 100]);
+    assert.deepEqual(r.quota.megs, [413, 'maps_art_quota', 32]);
     // Bea's one upload earlier in the minute counts: nine more, then refused.
     assert.deepEqual(r.quota.rate, [...Array(9).fill(201), 429, 429]);
     assert.equal(r.quota.rateCode, 'maps_rate');
@@ -254,7 +254,7 @@ describe('players\' art, sharing and the import on a throwaway database', { skip
     assert.deepEqual(i.badName, [400, 'maps_import_bad', 'art/1/name']);
     assert.deepEqual(i.unknownSprite, [403, 'maps_op_not_allowed', 'new_art']);
     assert.deepEqual(i.badArt, [422, 'builder_asset_refused', 1]);
-    assert.deepEqual(i.fiveStreets, [422, 'builder_invalid', 'At most 4 streets in a zone.']);
+    assert.deepEqual(i.fiveStreets, [422, 'builder_invalid', 'At most 6 streets in a zone.']);
     assert.deepEqual(i.missingPiece, [403, 'maps_op_not_allowed', 'new_art', 'assets/gz_u924_glow'], 'a gz_ name with no piece sent ahead');
     assert.deepEqual(i.tooBig, [413, 'builder_too_large', 7000000]);
     assert.equal(i.nothingKept, true);

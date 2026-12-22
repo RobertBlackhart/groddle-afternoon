@@ -27,7 +27,7 @@ import { join } from 'node:path';
 import {
   INTERIOR, createHomeDecorState, displayRefusal, furniturePlatforms, isFurnitureLine,
   moveFurniture, pickUpFurniture, placeFurniture, settleStacks, surfaceHeight,
-} from '../public/js/home-decor.js?v=124b61eb';
+} from '../public/js/home-decor.js?v=cf297de1';
 import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=c15fdb7d';
 import * as walkSurface from '../public/js/walk-surface.js?v=7b735c25';
 const { landingY, restingStackYAt } = walkSurface;

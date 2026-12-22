@@ -20,12 +20,12 @@ import {
 import {
   closeUpgradePicker,
   openUpgradePicker,
-} from '../public/js/furniture-upgrade-picker.js?v=5143be7e';
+} from '../public/js/furniture-upgrade-picker.js?v=44615d63';
 import { stylesSection } from '../tools/catalog/styles.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 
 import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=64753264';
-import '../public/js/features/tester-lab-feature.js?v=305d75ac';
+import '../public/js/features/tester-lab-feature.js?v=ae0b3f71';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
 import { itemInfoCard } from '../public/js/item-info.js?v=e1319399';
 
@@ -59,7 +59,7 @@ import {
   normalizeEventDecor,
   validateEventPlan,
 } from '../public/js/host-event.js?v=0e2881d8';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=7e4ecca8';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=d879076a';
 import { page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

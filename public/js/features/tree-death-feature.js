@@ -77,9 +77,9 @@ import { migrateClassValue } from '../tools.js?v=4d3578e7';
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { moodMax, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { plantChoices } from '../patches.js?v=3d75b042';
-import { textureFromUrl } from '../textures.js?v=25650351';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=eb8bdc87';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=51da23e2';
+import { textureFromUrl } from '../textures.js?v=75a7e677';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=fd727420';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=ac91a050';
 import {
   GUILT_BUFF,
   POISON_COPY,
@@ -106,7 +106,7 @@ import {
   quotePoisonVerb,
   treeDeathOutcome,
 } from '../tree-poison.js?v=ef140a9a';
-import { patchesFeature } from './patches-feature.js?v=e5c39ce6';
+import { patchesFeature } from './patches-feature.js?v=5c3e1e43';
 
 export const TREE_DEATH_FEATURE_ID = 'tree-death';
 const VERB_PREFIX = 'treepoison:';

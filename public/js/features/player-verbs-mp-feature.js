@@ -56,8 +56,8 @@ import { ensureQuestOfferState } from '../quest-offers.js?v=66b0ff49';
 import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=32a5ee5d';
 import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { GAME_DAY_MS } from '../game-day.js?v=6a8d27b7';
-import { playSheetOverlay } from '../overlay-art.js?v=51da23e2';
-import { showRainbow, rainbowSound } from '../overlays.js?v=9b15e8ed';
+import { playSheetOverlay } from '../overlay-art.js?v=ac91a050';
+import { showRainbow, rainbowSound } from '../overlays.js?v=90e57303';
 import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=3de9f317';
 import {
   BEAR,

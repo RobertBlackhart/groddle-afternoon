@@ -12,8 +12,8 @@ import { join } from 'node:path';
 import { GAME_DIR, SERVER_DIR, skipWithoutServer, serverPath } from '../tools/repos.mjs';
 import { crackerData } from '../tools/build-realtime-cracker.mjs';
 import { CRACKER_HELP_TEXT, CRACKER_LIFT, CRACKER_PULL_MS, crackerOwnerId, crackerRole, crackerWho } from '../public/js/cracker-mp.js?v=57cf4496';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=7f0c1d81';
-import { crackerMpFeature } from '../public/js/features/cracker-mp-feature.js?v=8c227c11';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=1b16ed38';
+import { crackerMpFeature } from '../public/js/features/cracker-mp-feature.js?v=9c162cf4';
 import { createInventory, addItem, countItem } from '../public/js/inventory.js?v=2f6c65d7';
 
 const GSJS = join(GAME_DIR, '..', 'glitch-GameServerJS', 'items', 'glitchmas_cracker.js');

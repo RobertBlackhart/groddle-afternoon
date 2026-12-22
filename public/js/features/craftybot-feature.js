@@ -60,7 +60,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=4d3578e7';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=b3db2102';
 import { listDroppedStacks } from '../world-items.js?v=5980c48c';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=4463f42f';
+import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=514e14f8';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=638fa8ef';
 import {
   CRAFTYBOT,
@@ -101,14 +101,14 @@ import {
   setLocked,
   setPaused,
 } from '../craftybot.js?v=779e4b2d';
-import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=25650351';
+import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=75a7e677';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=51da23e2';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=ac91a050';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=a8c14f3f';
 import { countFromField, typedCount } from '../ui/count-chooser.js?v=b8570511';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=0355dfdf';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=0935d3f9';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { CRAFTY_QUESTS, CRAFTY_QUEST_EVENTS, craftyQuestToOffer } from '../crafty-bot-quests.js?v=a19b0212';
 import { acceptOffer } from '../quest-offers.js?v=66b0ff49';

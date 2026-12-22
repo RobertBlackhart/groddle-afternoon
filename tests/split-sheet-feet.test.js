@@ -37,9 +37,9 @@ async function setup() {
     return existsSync(join(PUBLIC, path)) ? new Response(new Uint8Array(1)) : new Response('', { status: 404 });
   };
   globalThis.createImageBitmap = async () => ({ close() {} });
-  const textures = await import('../public/js/textures.js?v=25650351');
-  const hires = await import('../public/js/sprite-hires.js?v=6356524a');
-  const feet = await import('../public/js/sprite-feet.js?v=0355dfdf');
+  const textures = await import('../public/js/textures.js?v=75a7e677');
+  const hires = await import('../public/js/sprite-hires.js?v=71278fbb');
+  const feet = await import('../public/js/sprite-feet.js?v=0935d3f9');
   // A 1352 px wide window at 2 device pixels draws the 3x sheets.
   hires.installHiresSprites(textures, { dpr: 2, viewWidth: 1352 });
   return { textures, hires, feet };

@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=f8eb9de1';
+import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=ae8c03c1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let chromium = null;

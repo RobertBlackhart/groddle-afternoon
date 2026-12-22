@@ -36,7 +36,8 @@ function restCaller(fetchImpl) {
       method,
       credentials: 'same-origin',
       cache: 'no-store',
-      headers: { 'X-WP-Nonce': nonce, ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
+      // Signed out there is no nonce, and an empty one is refused (403) where none at all is a guest: a guest plays shared maps.
+      headers: { ...(nonce ? { 'X-WP-Nonce': nonce } : {}), ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
     if (r.status === 304) return { notModified: true, etag: r.headers.get('ETag') };

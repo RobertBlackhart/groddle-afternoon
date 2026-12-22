@@ -43,6 +43,9 @@
  * Zone ambient effects (spec 4, 15 Q12; js/street-effects.js) ride the same two shapes:
  *   emitter.add / .remove / .set              a steam vent, lava squirt or embers (emitters[],
  *                                             fx_<n>), as the geometry kinds above
+ *   creature.add / .remove / .set             a map maker's own animal or moving thing (creatures[],
+ *                                             creature_<n>; js/map-creatures.js)
+ *   street.set { set: { ownLight: true } }    indoors: never tinted by the night
  *   street.set { set: { rumble: {every, duration, strength, sound?} } }   the street's rumble
  *
  * A failing op throws an OpError with a code; a batch (applyOps) is all or nothing.
@@ -64,14 +67,15 @@ export const OP_NAMES = Object.freeze([
   'platform.add', 'platform.remove', 'platform.set', 'barrier.add', 'barrier.remove', 'barrier.set',
   'ladder.add', 'ladder.remove', 'ladder.set', 'signpost.add', 'signpost.remove', 'signpost.set',
   'emitter.add', 'emitter.remove', 'emitter.set',
+  'creature.add', 'creature.remove', 'creature.set',
   'connect.add', 'connect.remove', 'connect.set',
   'population.set', 'hubmap.set', 'edit.add', 'edit.remove',
 ]);
 
 /** Top-level street fields street.set may change (geometry, layers and ids have their own ops). */
-export const STREET_FIELDS = Object.freeze(['label', 'internalLabel', 'hubId', 'hubName', 'gradient', 'musicFile', 'noMap', 'fogMap', 'bounds', 'rumble']);
+export const STREET_FIELDS = Object.freeze(['label', 'internalLabel', 'hubId', 'hubName', 'gradient', 'musicFile', 'noMap', 'fogMap', 'bounds', 'rumble', 'ownLight']);
 export const LAYER_FIELDS = Object.freeze(['name', 'z', 'w', 'h', 'hidden', 'filters']);
-export const DECO_FIELDS = Object.freeze(['sprite', 'name', 'signText', 'x', 'y', 'w', 'h', 'z', 'r', 'flip', 'hidden', 'animated']);
+export const DECO_FIELDS = Object.freeze(['sprite', 'name', 'signText', 'x', 'y', 'w', 'h', 'z', 'r', 'flip', 'hidden', 'animated', 'alpha', 'frame']);
 const ZONE_FIELDS = Object.freeze(['title', 'notes', 'ledges']);
 
 /** Geometry kinds: the street list each lives in, its id prefix and the fields an op may set. */
@@ -82,6 +86,8 @@ export const GEOMETRY = Object.freeze({
   signpost: Object.freeze({ list: 'signposts', prefix: 'signpost_', fields: Object.freeze(['x', 'y', 'w', 'h']) }),
   // Zone ambient effects (js/street-effects.js): steam vents, lava squirts, embers.
   emitter: Object.freeze({ list: 'emitters', prefix: 'fx_', fields: Object.freeze(['kind', 'layer', 'x', 'y', 'sprite', 'rate', 'size', 'height', 'spread', 'period', 'burst', 'hidden']) }),
+  // A map maker's own animals and moving things (js/map-creatures.js).
+  creature: Object.freeze({ list: 'creatures', prefix: 'creature_', fields: Object.freeze(['sprite', 'layer', 'x', 'y', 'w', 'h', 'z', 'flip', 'alpha', 'sheet', 'clips', 'move', 'rest', 'habits', 'name', 'about', 'says', 'verbs', 'guide', 'glow', 'hidden']) }),
 });
 export const CONNECT_FIELDS = Object.freeze(['tsid', 'label', 'hub_id', 'hidden', 'arrive']);
 /** A zone edit's fields (schema $defs/streetEdit) and its two kinds. */
@@ -401,7 +407,7 @@ export function applyOp(zone, op) {
   }
 }
 
-/** platform.*, barrier.*, ladder.*, signpost.* and emitter.* (see the header). */
+/** platform.*, barrier.*, ladder.*, signpost.*, emitter.* and creature.* (see the header). */
 function applyGeometryOp(zone, op, kind, verb) {
   const g = GEOMETRY[kind];
   const street = streetRow(zone, op.street).street;

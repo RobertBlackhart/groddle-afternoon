@@ -64,7 +64,7 @@ import { _useStreetGraph, loadStreetGraph, roadsFor, routeDistances, streetGraph
 import { STREET_SPIRIT_VARIANTS, portraitFit, portraitSheet, spiritForStreet } from '../street-spirits.js?v=bef2d999';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { denseFrame, denseSprite } from '../sprite-dense.js?v=67101472';
-import { loadVectorFrames, overlayAlpha, overlayFrameAt, overlayLifeMs, overlayPlacement, trackOverlay } from '../overlay-art.js?v=51da23e2';
+import { loadVectorFrames, overlayAlpha, overlayFrameAt, overlayLifeMs, overlayPlacement, trackOverlay } from '../overlay-art.js?v=ac91a050';
 import {
   INVITE_ART,
   LONELY_RULES,

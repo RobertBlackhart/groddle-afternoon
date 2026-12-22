@@ -26,7 +26,7 @@ describe('#372 Camera Mode drag on a phone with touch events', async () => {
   const win = fakeWindow();
   globalThis.window = win;
   globalThis.GRODDLE_DEVICE = 'phone';
-  const { cameraModeFeature, cameraTouchMode } = await import('../public/js/features/camera-mode-feature.js?v=023631a0');
+  const { cameraModeFeature, cameraTouchMode } = await import('../public/js/features/camera-mode-feature.js?v=d5b116a6');
   const canvas = { getBoundingClientRect: () => ({ width: 400, height: 600 }) };
   const data = {};
   const looks = [];

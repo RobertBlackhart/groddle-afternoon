@@ -29,7 +29,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { streetStats, editsOn } from '../../public/js/builder/zone.js?v=7e2fc46a';
-import { arriveFor } from '../../public/js/builder/geometry-handles.js?v=21dc9acd';
+import { arriveFor } from '../../public/js/builder/geometry-handles.js?v=9ea1ea58';
 import { isZoneTsid, withoutZoneConnects } from '../../public/js/zone-streets.js?v=b40010d5';
 
 export const ZONES_DIR = 'public/assets/zones';
@@ -358,7 +358,7 @@ export function spritesUsed(zone) {
   const used = new Set();
   for (const row of zone.streets || []) {
     for (const l of row.street?.layers || []) for (const d of l.decos || []) used.add(d.sprite);
-    for (const e of row.street?.emitters || []) if (typeof e?.sprite === 'string' && e.sprite) used.add(e.sprite);
+    for (const e of [...(row.street?.emitters || []), ...(row.street?.creatures || [])]) if (typeof e?.sprite === 'string' && e.sprite) used.add(e.sprite);
   }
   return used;
 }

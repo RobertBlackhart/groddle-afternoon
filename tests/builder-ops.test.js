@@ -10,10 +10,10 @@ import { describe, it } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GEOMETRY, OP_NAMES, OpError, applyOp, applyOps, nextDecoId, nextGeometryId, opsSummary } from '../public/js/builder/ops.js?v=27c7796f';
+import { GEOMETRY, OP_NAMES, OpError, applyOp, applyOps, nextDecoId, nextGeometryId, opsSummary } from '../public/js/builder/ops.js?v=a2178edc';
 import { DEFAULT_GRADIENT, forkOps, forkStreet, newTsid, relayerPosition, streetKeyFrom } from '../public/js/builder/zone.js?v=7e2fc46a';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
-import { DECO_TWINS } from '../public/js/street-render.js?v=475cf9ed';
+import { DECO_TWINS } from '../public/js/street-render.js?v=dfda1eb4';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -80,6 +80,12 @@ function randomOps(zone, n, seed = 7) {
       keep({ op: 'emitter.set', street: 'lane', id: fx, set: { period: [4, 8], burst: 2, layer: 'middleground' } });
       keep({ op: 'emitter.set', street: 'lane', id: fx, set: { rate: 3 }, unset: ['period', 'burst'] });
       keep({ op: 'emitter.add', street: 'lane', emitter: { id: 'fx_77', kind: 'lava', x: 40, y: -60, sprite: 'bush_3' }, at: 0 });
+      // A map maker's creature: on a street without any (its inverse prunes), given a walk, then without.
+      const pet = nextGeometryId(street, 'creature');
+      keep({ op: 'creature.add', street: 'lane', creature: { sprite: 'bush_3', x: 20, y: -60, w: 80, h: 40, z: 25, sheet: { cols: 4, rows: 1 }, clips: { idle: { from: 0, count: 4, fps: 8 } }, name: 'Bo', says: ['Hm.'] } });
+      keep({ op: 'creature.set', street: 'lane', id: pet, set: { move: { kind: 'walk', from: -40, to: 90 }, verbs: [{ label: 'Feed', clip: 'idle', says: 'Crunch.' }] } });
+      keep({ op: 'creature.set', street: 'lane', id: pet, set: { about: 'Bush' }, unset: ['move', 'says'] });
+      if (i !== 7) for (const c of [...(street.creatures || [])]) keep({ op: 'creature.remove', street: 'lane', id: c.id, prune: true });
       const ladder = (street.ladders || [])[0];
       if (ladder) keep({ op: 'ladder.set', street: 'lane', id: ladder.id, set: { h: 140 } });
       const rung = nextGeometryId(street, 'ladder');
@@ -246,7 +252,7 @@ describe('ops (js/builder/ops.js)', () => {
   it('a batch undoes in one step, and a failing batch leaves nothing behind', () => {
     const zone = forkedZone();
     const start = bytes(zone);
-    const script = randomOps(structuredClone(zone), 220, 31);
+    const script = randomOps(structuredClone(zone), 220, 37);
     const { inverses, changed } = applyOps(zone, script);
     assert.ok(changed.length > 0);
     applyOps(zone, inverses);
@@ -374,7 +380,7 @@ describe('the site applies the same ops (groddle-afternoon-site src/BuilderOps.p
 
   it('the same script gives the same zone and the same inverses, byte for byte', () => {
     const zone = forkedZone();
-    const script = randomOps(structuredClone(zone), 220, 31);
+    const script = randomOps(structuredClone(zone), 220, 37);
     assertP2(zone, script);
     assertP3(zone, script);
     const post = zone.streets[0].street.signposts[0].id;

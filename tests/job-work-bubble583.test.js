@@ -17,8 +17,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, jobWorkBubbleY, jobWorkFloatPoint, jobWorkToolSheet } from '../public/js/job-work-fx.js?v=dc156fb2';
-import { fitTextureSide, resolutionOfUrl } from '../public/js/textures.js?v=25650351';
+import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, jobWorkBubbleY, jobWorkFloatPoint, jobWorkToolSheet } from '../public/js/job-work-fx.js?v=bdac6b6c';
+import { fitTextureSide, resolutionOfUrl } from '../public/js/textures.js?v=75a7e677';
 
 const pub = join(import.meta.dirname, '../public');
 const read = (f) => readFileSync(join(pub, f), 'utf8');

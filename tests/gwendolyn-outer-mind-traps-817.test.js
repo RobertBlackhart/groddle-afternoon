@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 
 import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=55ae79e6';
 import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS } from '../public/js/avatar-step.js?v=b61c9a54';
-import * as kit from '../public/js/quest-rooms/kit.js?v=7ec90e9e';
-import { OUTER, room } from '../public/js/quest-rooms/gwendolyn.js?v=067c2a5b';
+import * as kit from '../public/js/quest-rooms/kit.js?v=ef40469e';
+import { OUTER, room } from '../public/js/quest-rooms/gwendolyn.js?v=771c3801';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 const BUFF = { ...NORMAL_BUFF, jump: REMAKE_ROOM_PHYSICS.jump, gravity: REMAKE_ROOM_PHYSICS.gravity, airFriction: REMAKE_ROOM_PHYSICS.airFriction };

@@ -30,3 +30,18 @@ export function travelAllowed(map, tsid) {
   if (!map) return true;
   return Boolean(tsid) && map.tsids.includes(String(tsid));
 }
+
+let guide = null;
+
+/**
+ * The field guide of the map or draft being played (js/map-creatures.js fieldGuide): { title, groups }, or
+ * null when nobody on it has a name. js/builder/draft-play.js sets it; features/map-creatures-feature.js reads it.
+ */
+export function setMapGuide(book) {
+  guide = book && Array.isArray(book.groups) && book.groups.length ? Object.freeze({ title: String(book.title || ''), groups: book.groups }) : null;
+  return guide;
+}
+
+export function mapGuide() {
+  return guide;
+}

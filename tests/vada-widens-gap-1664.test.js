@@ -22,7 +22,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyStreetFixes, streetFixFor } from '../public/js/street-fixes.js?v=0a7bc798';
 import { streetFixesFeature } from '../public/js/features/street-fixes-feature.js?v=af2e1219';
-import { parallaxLayerOffset } from '../public/js/street-render.js?v=475cf9ed';
+import { parallaxLayerOffset } from '../public/js/street-render.js?v=dfda1eb4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TSID = 'GHV140E5N352BGF';

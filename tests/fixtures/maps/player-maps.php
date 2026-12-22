@@ -244,7 +244,7 @@ try {
     ];
     $rev = $revOf($id);
     $four = $ops(ADA, $id, [['op' => 'street.add', 'street' => 'two', 'draftStreet' => street('two', 'GZTWO0000000001')], ['op' => 'street.add', 'street' => 'three', 'draftStreet' => street('three', 'GZTHREE00000001')], ['op' => 'street.add', 'street' => 'four', 'draftStreet' => street('four', 'GZFOUR000000001')]], $rev);
-    $five = $ops(ADA, $id, [['op' => 'street.add', 'street' => 'five', 'draftStreet' => street('five', 'GZFIVE000000001')]], $rev + 1);
+    $five = $ops(ADA, $id, [['op' => 'street.add', 'street' => 'five', 'draftStreet' => street('five', 'GZFIVE000000001')], ['op' => 'street.add', 'street' => 'six', 'draftStreet' => street('six', 'GZSIX0000000001')], ['op' => 'street.add', 'street' => 'seven', 'draftStreet' => street('seven', 'GZSEVEN00000001')]], $rev + 1);
     $out['limits']['fourStreets'] = $short($four);
     $out['limits']['fiveStreets'] = [$five['status'], $five['code'] ?? null, $five['message'] ?? null];
 

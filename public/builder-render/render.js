@@ -19,15 +19,16 @@
  * with every emitter puffing (2.2 s in); the `effects` overlay marks each emitter (its id, kind and
  * plume height) and names the rumble. The output is at most 4096 px a side (the scale shrinks to fit).
  */
-import { buildStreetView, loadDecoManifest, loadSignpostTextures } from '../js/street-render.js?v=475cf9ed';
+import { buildStreetView, loadDecoManifest, loadSignpostTextures } from '../js/street-render.js?v=dfda1eb4';
 import { navigableSignposts, streetWidth, streetHeight, worldToScreen } from '../js/street-model.js?v=ddb8ecaf';
-import * as textureUrls from '../js/textures.js?v=25650351';
+import * as textureUrls from '../js/textures.js?v=75a7e677';
 import { installPixiFixes } from '../js/pixi-fixes.js?v=61fd7b8a';
 import { installHiresDecos } from '../js/deco-hires.js?v=557e507f';
-import { installNewArt, withNewArt } from '../js/builder/new-art.js?v=e13c0169';
+import { installNewArt, withNewArt } from '../js/builder/new-art.js?v=c200c455';
 import { spotGroup } from '../js/builder/editor-zone.js?v=3180b11e';
-import { drawGeometryOverlay, drawReachOverlay, drawArrivals, OVERLAY_COLOURS } from '../js/builder/overlays.js?v=313a41ad';
-import { createStreetEffects, normaliseEmitter, emitterAnchor, EFFECT_WORDS } from '../js/street-effects.js?v=3856fe4b';
+import { drawGeometryOverlay, drawReachOverlay, drawArrivals, OVERLAY_COLOURS } from '../js/builder/overlays.js?v=7419bf33';
+import { createMapCreatures } from '../js/map-creatures.js?v=b8b0ff7b';
+import { createStreetEffects, normaliseEmitter, emitterAnchor, EFFECT_WORDS } from '../js/street-effects.js?v=1c7b234d';
 
 export const MAX_SIDE = 4096;
 export const WIDE = Object.freeze({ w: 960, h: 408 });
@@ -144,6 +145,9 @@ async function render({ street, assets = null, params = {}, reach = null, findin
   if (view.frontView) world.addChild(view.frontView);
   const fx = data.emitters?.length ? createStreetEffects(data, PIXI, view, { available: withNewArt(available, assets), reduced: false, always: true }) : null;
   fx?.simulate(2.2);
+  // A map maker's creatures, standing on their first frame (js/map-creatures.js).
+  const creatures = data.creatures?.length ? createMapCreatures(data, PIXI, view, { available: withNewArt(available, assets), still: true }) : null;
+  creatures?.stand();
   const g = new PIXI.Graphics();
   const px = (n) => n / frame.scale;
   world.addChild(g);
@@ -211,10 +215,13 @@ async function render({ street, assets = null, params = {}, reach = null, findin
   view.cullDecos?.(frame.cam.x, frame.cam.y, frame.vw, frame.vh, true);
   const missing = await settle(view);
   for (let i = 0; fx && fx.pending() && i < 40; i += 1) await new Promise((r) => setTimeout(r, 80));
-  if (fx) app.renderer.render(app.stage);
+  for (let i = 0; creatures && creatures.pending() && i < 60; i += 1) await new Promise((r) => setTimeout(r, 80));
+  creatures?.stand();
+  if (fx || creatures) app.renderer.render(app.stage);
   const rect = new PIXI.Rectangle(0, 0, frame.width, frame.height);
   const dataUrl = await app.renderer.extract.base64({ target: app.stage, frame: rect, resolution: 1, format: 'png' });
   fx?.destroy();
+  creatures?.destroy();
   view.destroy({ children: true });
   return { png: String(dataUrl).replace(/^data:image\/png;base64,/, ''), width: frame.width, height: frame.height, scale: frame.scale, view: frame.view, missing };
 }

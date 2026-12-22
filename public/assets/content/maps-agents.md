@@ -35,17 +35,18 @@ A **map** (the routes call it a draft, or a zone) is one JSON document:
 | `title` | the map's name, 1 to 48 characters |
 | `rev` | the revision, one higher after every saved batch of ops |
 | `hub` | the region the streets sit in: always hub `899`, named after the map (the site keeps it so) |
-| `streets[]` | up to 4 streets: `{key, street, population}` |
+| `streets[]` | up to 6 streets: `{key, street, population}` |
 | `assets{}` | one provenance row for every picture the map uses |
 
 A **street** is a wide picture you walk through from left to right (or climb up), made of:
 
 - **layers**: `sky`, `bg_1`, `bg_2` (far back), `middleground` (where you walk), `middleplus` and `foreground` (in front). Back layers move slower than the middleground when the camera moves (parallax).
-- **decos**: the pictures placed on a layer. Each has a `sprite` (the picture's name), `x`, `y`, `w`, `h`, `z` (stacking order within the layer), `r` (degrees) and optionally `flip`.
+- **decos**: the pictures placed on a layer. Each has a `sprite` (the picture's name), `x`, `y`, `w`, `h`, `z` (stacking order within the layer), `r` (degrees) and optionally `flip`, `alpha` (how solid, 0.05 to 1) and `frame` (`[x, y, w, h]`: the part of the picture it shows, in the picture's own px, so one uploaded sheet can hold many pieces; pack small pieces together and a street loads one file instead of forty).
 - **platforms**: the lines you stand on. A platform is a line from `x1,y1` to `x2,y2`. Decos are only pictures: without a platform under it, a ledge you can see is not a ledge you can stand on.
 - **barriers** (walls) that stop you walking through, and **ladders** you climb with Up.
 - **signposts**: the only way between streets. Each arm of a signpost is a **connect** that names another street of the same map by its `tsid`, and where you `arrive` there.
 - **population**: what lives there (`npc_piggy`, `trant_fruit`, `rock_metal_1` and more) and how many quoins (the coins that float about). The game places them on the floors at play time.
+- **creatures**: your own animals and moving things, drawn as a sheet of frames, that stand, stroll, swim or pass by, and answer a click with a trick and a line.
 - **emitters** (steam, lava, embers) and a **rumble** (the camera shakes now and then), if you want them.
 
 Coordinates:
@@ -120,7 +121,7 @@ curl -s "$API/me" -H "$AUTH"
 
 ```json
 {"enabled": true, "allowed": true, "reason": null, "drafts": [], "maxDrafts": 5,
- "limits": {"streets": 4, "boundsW": 6000, "boundsH": 3000, "opsPerBatch": 200, "...": "..."},
+ "limits": {"streets": 6, "boundsW": 6000, "boundsH": 3000, "opsPerBatch": 200, "...": "..."},
  "hubId": "899", "key": {"id": "0123456789abcdef"}}
 ```
 
@@ -243,6 +244,8 @@ Body fields: `name` (lowercase words joined by `_`; the site stores it as `gz_u<
 
 Sending `"dedicateCC0": true` says, for the player: "I made this art, or it is already CC0, and I dedicate it to the public domain (CC0)." Only send it when that is true (section 9).
 
+A picture named `cover` (or ending in `_cover`) is the map's picture on its card at `/maps/`: 1280 by 544 px, no words needed. It does not have to stand on a street.
+
 The upload keeps the picture but does not put it in the map yet: send the answer's `op` through the ops route, then name `gz_u7_mossy_stump` as a deco's sprite.
 
 | Status and code | Meaning |
@@ -252,7 +255,7 @@ The upload keeps the picture but does not put it in the map yet: send the answer
 | 422 `builder_asset_refused` | a check failed: `data.report` says which and why |
 | 409 `builder_asset_name_taken` | that name holds another picture |
 | 409 `maps_art_removed` | a moderator removed that picture |
-| 413 `maps_art_quota` | the map has 40 pieces or 16 MB of its own art |
+| 413 `maps_art_quota` | the map has 100 pieces or 32 MB of its own art |
 | 413 `builder_too_large` | the request is over 7,000,000 bytes (keep a file under about 5 MB) |
 | 429 `maps_rate` | more than 10 uploads a minute, or 20 an hour through a key |
 
@@ -462,6 +465,29 @@ CLI: `cli populate --street lane npc_piggy=2 trant_fruit=1 --quoins 6`
 
 CLI: `cli effect --street lane --kind steam --x 800 --y -60`, `cli rumble --street lane`.
 
+**Creatures** (your own animals and moving things). Upload a picture first: one drawing, or a sheet of frames in an even grid, read left to right and down, every frame the same size with the feet at its bottom middle. Then place it:
+
+```json
+{"op": "creature.add", "street": "lane", "creature": {
+  "sprite": "gz_u7_goat", "x": 300, "y": -70, "w": 120, "h": 90, "z": 25,
+  "sheet": {"cols": 8, "rows": 4},
+  "clips": {"idle": {"from": 0, "count": 8, "fps": 6}, "walk": {"from": 8, "count": 8, "fps": 12},
+            "hello": {"from": 16, "count": 8, "fps": 10}, "eat": {"from": 24, "count": 8, "fps": 8}},
+  "move": {"kind": "walk", "from": 180, "to": 420, "speed": 36}, "rest": [4, 10], "habits": ["eat"],
+  "name": "Trousers", "about": "Goat, ate the sign", "says": ["There was a sign. It was delicious."],
+  "verbs": [{"label": "Offer your map", "clip": "eat", "says": "Tastes like Tuesday."}]}}
+```
+
+- `w`, `h` is the size one whole frame is drawn at; draw it facing right. `z` is its place among the layer's decos: a fence at `z` 30 stands in front of a goat at 25, which stands in front of a shed at 12.
+- Clips: `idle` loops while it stands, `walk` while it moves, `hello` plays when a player says hello; any other name is a trick for `habits` (now and then, by itself) and `verbs`.
+- `move.kind`: `walk` strolls between two x's and rests; `float` swims or flies to and fro, bobbing `rise` px; `pass` crosses from `from` to `to`, waits, and comes round again (a train, a cloud). Leave `move` out and it stays put.
+- A `name` makes it someone: a click opens its menu, and the map gets a **field guide** that counts who the player has met (`"guide": false` leaves a named thing, a fountain say, out of it). Without a name it is scenery.
+- `"glow": true` makes it a light: hidden by day, it comes up as the sky darkens (a lamp's glow, drawn on black or transparent).
+- To save space pack the frames yourself: `"sheet": {"w": 300, "h": 220, "rects": [[x, y, w, h, ox, oy], ...]}`, each frame's box in the picture and where it sits in the whole `w` by `h` frame, all in the picture's own pixels.
+- Its verbs play and talk. Nothing on a map gives or takes anything. The words follow the same rules as titles.
+- Where players start: `{"op": "editor.set", "street": "lane", "editor": {"spawn": {"x": 700, "y": 940}}}` (screen space, on a floor, as an arrival). The first street of the map is the one that opens.
+- Indoors: `{"op": "street.set", "street": "lane", "set": {"ownLight": true}}` keeps a street out of the night.
+
 The full op list is in `GET maps/guide` (`ops`). `cli ops batch.json` sends a file of ops (`{"ops": [...]}`), filling in ids and library asset rows for you.
 
 ## 6. Limits and the allowlist
@@ -471,7 +497,7 @@ A map is held to these limits on every write:
 | Limit | Value |
 |---|---|
 | maps a player may have | 5 |
-| streets in a map | 4 |
+| streets in a map | 6 |
 | a street's size | 6000 wide, 3000 high at most (the shipped streets are mostly 2500 to 6000 wide, 1000 high; a climb about 2400 high) |
 | layers, decos, platforms on a street | 12, 800, 200 |
 | decos a street copied from the game may keep | 1500 |
@@ -480,9 +506,10 @@ A map is held to these limits on every write:
 | ops in one batch | 200 |
 | population on a street | 12 of one class, 40 in all, 30 quoins |
 | effects on a street | 10 emitters, 150 particles alive |
+| creatures on a street | 48, each up to 240 frames |
 | rumble | 8 px of shake |
-| texture memory on a street | 120 MB (your own art counts) |
-| your own art in a map | 40 pieces, 16 MB kept |
+| texture memory on a street | 160 MB (your own art counts) |
+| your own art in a map | 100 pieces, 32 MB kept |
 
 The allowlist (the site refuses anything else with 403 `maps_op_not_allowed`):
 

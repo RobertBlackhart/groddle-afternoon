@@ -20,7 +20,7 @@ import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=ae6f7b1d';
 import { EXTERIOR_STYLES, streetLook } from '../public/js/home-styles.js?v=7a8a172f';
 import { NEIGHBOURS, neighbourLayout } from '../public/js/neighbours.js?v=13f35acd';
-import { SCENE_STYLES, propPlan } from '../public/js/features/neighbour-scene.js?v=2206bd6b';
+import { SCENE_STYLES, propPlan } from '../public/js/features/neighbour-scene.js?v=02f10ec2';
 import {
   DOORWAY_GAP,
   HOUSE_STYLE_KEYS,
@@ -31,7 +31,7 @@ import {
   streetNearSkip,
   streetTrimSpots,
   towerDoorway,
-} from '../public/js/features/homes-feature.js?v=4463f42f';
+} from '../public/js/features/homes-feature.js?v=514e14f8';
 
 const read = (rel) => readFileSync(join(import.meta.dirname, '..', 'public', 'js', rel), 'utf8');
 const maxLeft = HOME_LIMITS.MAX_FRONTYARD_LEFT_SEGMENTS - HOME_LIMITS.START_FRONTYARD_LEFT_SEGMENTS;

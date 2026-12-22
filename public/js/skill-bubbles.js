@@ -35,11 +35,11 @@
  * items' art is Tiny Speck's own tool_animation sheets, already shipped for the actor.
  */
 
-import { OVERLAY_BUBBLE_URL, loadMoreOverlays, overlayBubbleBox, playOverlay } from './overlays.js?v=9b15e8ed';
-import { loadTexture, textureFromUrl } from './textures.js?v=25650351';
+import { OVERLAY_BUBBLE_URL, loadMoreOverlays, overlayBubbleBox, playOverlay } from './overlays.js?v=90e57303';
+import { loadTexture, textureFromUrl } from './textures.js?v=75a7e677';
 import { SPEECH_BUBBLE_Z } from './fx-z.js?v=913488da';
-import { playItemOverlay } from './item-overlay.js?v=fd6a0b32';
-import { jobWorkToolSheet } from './job-work-fx.js?v=dc156fb2';
+import { playItemOverlay } from './item-overlay.js?v=bc480b76';
+import { jobWorkToolSheet } from './job-work-fx.js?v=bdac6b6c';
 import { MAKE_TOOL_SHEETS } from './make-tool-sheets.js?v=6f758e09';
 import { ROCK_CATALOG } from './mining.js?v=e6629669';
 import { PICK_SHEETS, nodeToolSheet } from './node-tools.js?v=47a93d54';
@@ -49,7 +49,7 @@ import { potionBottleClasses, potionBottleSheet } from './potion-bottles.js?v=17
 import { powderShakerSheet } from './powder-shakers.js?v=eb433855';
 import { WOTD_TOOL } from './wine-pour-fx.js?v=364e22d2';
 import { firstWorkingTool } from './tools.js?v=4d3578e7';
-import { anchorBottomCentre } from './sprite-feet.js?v=0355dfdf';
+import { anchorBottomCentre } from './sprite-feet.js?v=0935d3f9';
 
 /** inc_skill_packages.js 294-305: the bubble the others see. */
 export const SKILL_BUBBLE = Object.freeze({ wh: 40, dy: -110, src: 'players/inc_skill_packages.js 294-314' });

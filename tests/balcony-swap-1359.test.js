@@ -108,9 +108,9 @@ const {
   ARRANGE_TEXT,
   cultivationUnder,
   swapCultivations,
-} = await import('../public/js/home-arrange.js?v=30f870e3');
+} = await import('../public/js/home-arrange.js?v=63b8d722');
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=8cc887dc');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=4463f42f');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=514e14f8');
 const { createGarden } = await import('../public/js/garden.js?v=5c31dc98');
 
 after(() => {

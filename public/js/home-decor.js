@@ -48,7 +48,7 @@
 
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=fb89af9a';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=4c6863fa';
-import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, copyWires, switchesReady } from './home-light-switch.js?v=4822dfe0';
+import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, copyWires, switchesReady } from './home-light-switch.js?v=b6408346';
 import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=d540a171';
 import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from './group-hall-furniture.js?v=b729949d';
 import { HALL_STYLE, HALL_TEXTURES, LIBRARY_STYLE, LIBRARY_TEXTURES, isHallTexture, isLibraryTexture } from './group-hall-style.js?v=d0fdbcb9';
@@ -72,7 +72,7 @@ import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=06defa9c';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=e005f10d';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=c35531e7';
 import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOrientation, snapFrameGeometry } from './snap-frame.js?v=c0ad0a82';
-import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=3902146c';
+import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=b1994da0';
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=b862b70d';
 import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodLook, bogStyleSpec } from './bog-apartment.js?v=bd79b557';

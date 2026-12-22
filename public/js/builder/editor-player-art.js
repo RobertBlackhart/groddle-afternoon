@@ -18,8 +18,8 @@
  *        upload(body): Promise<{report, asset, op, usage?}>, limits(): object|null,
  *        art(id): Promise<{usage}> (GET maps/drafts/{id}/art, the site's count), onUploaded(answer) }
  */
-import { ROLES } from './deco-search.js?v=b4e73dd8';
-import { CC0_TICK, maxUploadBytes, artQuota, artQuotaWords, mapArtUsage, partMax, partName, shownArtName, uploadBody, uploadRefusal } from './player-art.js?v=f7426e2d';
+import { ROLES } from './deco-search.js?v=8e807b50';
+import { CC0_TICK, maxUploadBytes, artQuota, artQuotaWords, mapArtUsage, partMax, partName, shownArtName, uploadBody, uploadRefusal } from './player-art.js?v=489fc3b0';
 
 const ROLE_WORDS = Object.freeze({ sky: 'Sky', bg: 'Back layers', middleground: 'Middleground (where you walk)', middleplus: 'Near (in front of the walk line)', foreground: 'Foreground' });
 const SEVERITY_WORDS = Object.freeze({ refuse: 'Refused', warn: 'Warning', info: 'Note' });

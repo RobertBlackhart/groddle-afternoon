@@ -17,8 +17,8 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { communityMapZone, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
-import { applyOps } from '../public/js/builder/ops.js?v=27c7796f';
-import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=f8eb9de1';
+import { applyOps } from '../public/js/builder/ops.js?v=a2178edc';
+import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=ae8c03c1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let chromium = null;

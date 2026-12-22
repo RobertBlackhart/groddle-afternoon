@@ -47,7 +47,7 @@ import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToo
 import { noteTitleOf } from '../copy-tags.js?v=0824b483';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=dcd92e9e';
 import { saveStore, savedThrough } from '../save-store.js?v=e9b89017';
-import { playOverlay } from '../overlays.js?v=9b15e8ed';
+import { playOverlay } from '../overlays.js?v=90e57303';
 import {
   APPLIED_KEEP,
   TRADE_SLOTS,

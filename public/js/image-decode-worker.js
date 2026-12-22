@@ -27,8 +27,10 @@ export async function decodeRequest({ id, url, opts } = {}, { fetchFn = globalTh
   }
 }
 
+// Only in a worker started from this file: the map maker's validator worker imports it too (through js/textures.js),
+// and answering there broke every check ("could not load undefined").
 const inWorker = typeof globalThis.WorkerGlobalScope !== 'undefined' && globalThis instanceof globalThis.WorkerGlobalScope;
-if (inWorker) {
+if (inWorker && globalThis.location?.href === import.meta.url) {
   globalThis.onmessage = async (event) => {
     const answer = await decodeRequest(event.data);
     if (answer.bitmap) globalThis.postMessage(answer, [answer.bitmap]);

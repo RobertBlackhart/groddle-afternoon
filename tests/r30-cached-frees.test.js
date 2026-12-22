@@ -150,7 +150,7 @@ before(async () => {
     }
     get src() { return this._src; }
   };
-  T = await import('../public/js/textures.js?v=25650351');
+  T = await import('../public/js/textures.js?v=75a7e677');
 });
 
 const url = (name) => `assets/test/r30-${name}.webp`;

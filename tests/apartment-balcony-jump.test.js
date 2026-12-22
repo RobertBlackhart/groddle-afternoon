@@ -38,11 +38,11 @@ const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
 const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=8cc887dc');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=8126f02d');
 const { QUARTERS } = await import('../public/js/quarter.js?v=d3b6fb3b');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=4463f42f');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=514e14f8');
 const { applyStreetIndex } = await import('../public/js/street-loader.js?v=85f922cb');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=b61c9a54');
 const jump = await import('../public/js/balcony-jump.js?v=627f115b');
-const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=4d2c37ee');
+const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=306e42e2');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

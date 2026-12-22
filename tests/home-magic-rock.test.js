@@ -156,11 +156,11 @@ describe('source wording', { skip: !existsSync(ROCK_JS) }, () => {
  * shiftCKeyHandler 816-828; HouseManager.as startCultivation 102-118).
  */
 describe('the home street rock (G231)', async () => {
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=4463f42f');
-  const { towerApi } = await import('../public/js/features/home-tower-feature.js?v=08d07d18');
-  const { shiftButlerRuntime } = await import('../public/js/features/butler-feature.js?v=846050e9');
-  const { homeEditing } = await import('../public/js/features/camera-mode-feature.js?v=023631a0');
-  const { newxpFeature, __newxpTest } = await import('../public/js/features/newxp-feature.js?v=c6d8e80e');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=514e14f8');
+  const { towerApi } = await import('../public/js/features/home-tower-feature.js?v=9bc1cf52');
+  const { shiftButlerRuntime } = await import('../public/js/features/butler-feature.js?v=4ea18773');
+  const { homeEditing } = await import('../public/js/features/camera-mode-feature.js?v=d5b116a6');
+  const { newxpFeature, __newxpTest } = await import('../public/js/features/newxp-feature.js?v=d087df28');
   const street = { classId: 'magic_rock', state: { room: 'street' } };
   const yard = { classId: 'magic_rock', state: { room: 'yard' } };
   const towerQuest = { active: { build_a_tower: { started: 1 } }, completed: [], offers: {} };
@@ -286,7 +286,7 @@ describe('the home street rock (G231)', async () => {
  * (NCMsgHandler.as 3093-3096). Solo: no visitors, so only the stipend.
  */
 describe('the rock’s daily iMG and the house sign (G232)', async () => {
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=4463f42f');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=514e14f8');
   const street = { classId: 'magic_rock', state: { room: 'street' } };
   const yard = { classId: 'magic_rock', state: { room: 'yard' } };
   const quiet = { active: {}, completed: [], offers: {} };

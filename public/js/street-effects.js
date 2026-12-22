@@ -29,7 +29,7 @@
  * render page (/builder-render/).
  */
 import { worldToScreen } from './street-model.js?v=ddb8ecaf';
-import { textureFromUrl, isLoaded, isFailed, onLoaded } from './textures.js?v=25650351';
+import { textureFromUrl, isLoaded, isFailed, onLoaded } from './textures.js?v=75a7e677';
 
 export const EFFECT_KINDS = Object.freeze(['steam', 'lava', 'embers']);
 /** Plain words for each kind (inspector, CLI, guide). */

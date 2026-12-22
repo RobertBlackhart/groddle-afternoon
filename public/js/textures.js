@@ -42,7 +42,7 @@
 import { isLoadTimeout, loadTimeoutFor, retryUrl, RETRY_WAITS_MS, timeLimit } from './load-retry.js?v=477aa7a7';
 import { createErrorOnce, reportPageError } from './feature-host.js?v=b970334f';
 import { onGpu as hasGpuCopy, queueUpload, uploadSource, whenUploadsDrained } from './upload-pump.js?v=93c3c2ff';
-import { DECODE_WORKER_URL } from './image-decode-worker.js?v=df699637';
+import { DECODE_WORKER_URL } from './image-decode-worker.js?v=ea18ca62';
 import { createByteLru } from './byte-lru.js?v=3c09d03e';
 import { createKeptCache } from './late-art.js?v=4b9015ba';
 

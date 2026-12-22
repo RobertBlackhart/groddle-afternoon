@@ -1,0 +1,203 @@
+/**
+ * COMMUNITY MAPS: a map maker's creatures (public/js/map-creatures.js) and the map's field guide
+ * (js/map-field-guide.js): their own animals and moving things on a builder street.
+ *
+ * - The pure half: fields filled in and kept in range, a sheet's frames (an even grid or packed), the
+ *   clips' clock, how each kind of creature moves (never past its range), what a verb answers.
+ * - The view on a stand-in Pixi: placed among its layer's decos at its own z, off screen not drawn, a
+ *   lamp's light only as the night comes, its sheet given back when the street goes.
+ * - The editor's lines of text for clips and verbs, both ways.
+ * - The site refuses what the game would not draw or a player should not read (BuilderOps::check).
+ * - Nothing in the feature gives, takes or saves anything.
+ */
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
+import {
+  CREATURE_LIMITS, HELLO_VERB, clipFrame, createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, frameBox, normaliseCreature, sheetFrames,
+} from '../public/js/map-creatures.js?v=b8b0ff7b';
+import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=6620b3f2';
+import { lampShare } from '../public/js/features/map-creatures-feature.js?v=39e207fe';
+import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=bb43d625';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=87d2a0b3';
+import { HAS_PHP, PHP } from './php.js';
+
+const goat = (extra = {}) => ({
+  id: 'creature_1', sprite: 'gz_u7_goat', x: 300, y: -70, w: 120, h: 90, z: 25, sheet: { cols: 8, rows: 4 },
+  clips: { idle: { from: 0, count: 8, fps: 6 }, walk: { from: 8, count: 8, fps: 12 }, hello: { from: 16, count: 8, fps: 8 }, eat: { from: 24, count: 8, fps: 8 } },
+  name: 'Trousers', about: 'Goat', says: ['One.', 'Two.'], verbs: [{ label: 'Feed', clip: 'eat', says: 'Crunch.' }, { label: 'Look', says: 'It looks back.' }], ...extra,
+});
+const run = (mind, seconds, each) => { for (let i = 0; i < seconds * 30; i += 1) each?.(mind.step(1 / 30)); };
+
+describe('a creature (js/map-creatures.js)', () => {
+  it('fills in its fields, keeps them in range and drops what does not belong', () => {
+    const n = normaliseCreature(goat({ w: 99999, alpha: 7, rest: [9, 2], move: { kind: 'walk', from: 0, to: 500, speed: 9999 }, habits: ['eat', 'nope'], clips: { ...goat().clips, 'Bad Name': { from: 0, count: 1 }, long: { from: 30, count: 50, fps: 99 } } }));
+    assert.deepEqual([n.w, n.alpha, n.rest, n.move.speed, n.habits, n.frames], [2400, 1, [2, 9], 600, ['eat'], 32]);
+    assert.deepEqual(n.clips.long, { from: 30, count: 2, fps: 30 });
+    assert.equal(n.clips['Bad Name'], undefined);
+    assert.deepEqual(normaliseCreature({}).clips, { idle: { from: 0, count: 1, fps: 10 } });
+    assert.equal(normaliseCreature({ move: { kind: 'teleport', from: 0, to: 9 } }).move, null);
+    assert.equal(sheetFrames({ cols: 3, rows: 2 }), 6);
+    assert.equal(sheetFrames(null), 1);
+  });
+
+  it('cuts frames from an even grid and from a packed sheet', () => {
+    const n = normaliseCreature(goat());
+    assert.deepEqual(frameBox(n, 9, { w: 800, h: 400 }), { x: 100, y: 100, w: 100, h: 100, ox: 0, oy: 0, cw: 100, ch: 100 });
+    const p = normaliseCreature(goat({ sheet: { w: 200, h: 150, rects: [[1, 1, 40, 60, 80, 90], [50, 1, 90, 30, 10, 20]] } }));
+    assert.deepEqual(frameBox(p, 1, { w: 999, h: 999 }), { x: 50, y: 1, w: 90, h: 30, ox: 10, oy: 20, cw: 200, ch: 150 });
+  });
+
+  it('a clip loops, and a trick played once stops on its last frame', () => {
+    const c = { from: 4, count: 3, fps: 10 };
+    assert.deepEqual([0, 0.1, 0.2, 0.3, 0.45].map((t) => clipFrame(c, t)), [4, 5, 6, 4, 5]);
+    assert.deepEqual([0, 0.25, 3].map((t) => clipFrame(c, t, false)), [4, 6, 6]);
+  });
+
+  it('a walker strolls and rests inside its range, facing the way it goes', () => {
+    const mind = createCreatureMind(normaliseCreature(goat({ move: { kind: 'walk', from: 180, to: 420, speed: 60 }, rest: [0.5, 1] })), 'seed');
+    const seen = new Set();
+    let last = 300;
+    let [lo, hi] = [300, 300];
+    run(mind, 60, (o) => {
+      assert.ok(o.x >= 180 && o.x <= 420, `x ${o.x}`);
+      if (o.x !== last) assert.equal(Math.sign(o.x - last), o.face);
+      [lo, hi, last] = [Math.min(lo, o.x), Math.max(hi, o.x), o.x];
+      seen.add(mind.mode);
+    });
+    assert.ok(hi - lo > 100, `it goes somewhere (${lo}..${hi})`);
+    assert.deepEqual([...seen].sort(), ['rest', 'walk']);
+  });
+
+  it('a swimmer never stops short of its ends, and a train comes round again', () => {
+    const fish = createCreatureMind(normaliseCreature(goat({ move: { kind: 'float', from: 0, to: 200, speed: 80, rise: 20 }, x: 100 })), 's');
+    const dirs = new Set();
+    run(fish, 20, (o) => { assert.ok(o.x >= 0 && o.x <= 200 && Math.abs(o.dy) <= 20); dirs.add(o.face); });
+    assert.equal(dirs.size, 2);
+    const train = createCreatureMind(normaliseCreature(goat({ move: { kind: 'pass', from: -100, to: 300, speed: 200 }, rest: [1, 1] })), 's');
+    let gone = 0;
+    let back = 0;
+    let shown = true;
+    run(train, 15, (o) => { if (shown && !o.shown) gone += 1; if (!shown && o.shown) back += 1; shown = o.shown; if (o.shown) assert.equal(o.face, 1); });
+    assert.ok(gone >= 2 && back >= 2, `${gone} gone, ${back} back`);
+  });
+
+  it('under reduced motion it stands on its first frame until asked', () => {
+    const mind = createCreatureMind(normaliseCreature(goat({ move: { kind: 'walk', from: 0, to: 900 }, habits: ['eat'] })), 's', { calm: true });
+    run(mind, 30, (o) => assert.deepEqual([o.x, o.frame], [300, 0]));
+    mind.play('eat');
+    assert.equal(mind.step(0.2).frame, 25);
+  });
+
+  it('answers a hello with its lines in turn, and a verb with its clip and its line', () => {
+    const n = normaliseCreature(goat());
+    assert.deepEqual(creatureVerbs(n).map((v) => [v.id, v.label]), [[HELLO_VERB.id, 'Say hello'], ['creature_0', 'Feed'], ['creature_1', 'Look']]);
+    assert.deepEqual([0, 1, 2].map((t) => creatureAnswer(n, HELLO_VERB.id, t).says), ['One.', 'Two.', 'One.']);
+    assert.deepEqual(creatureAnswer(n, 'creature_0'), { clip: 'eat', says: 'Crunch.' });
+    assert.deepEqual(creatureAnswer(n, 'creature_1'), { clip: null, says: 'It looks back.' });
+    assert.equal(creatureAnswer(n, 'creature_9'), null);
+    assert.deepEqual(creatureVerbs(normaliseCreature(goat({ name: undefined }))), [], 'without a name it is scenery');
+    assert.deepEqual(creatureVerbs(normaliseCreature(goat({ guide: false, says: [], clips: {} }))).map((v) => v.label), ['Feed', 'Look']);
+  });
+});
+
+describe('the field guide (js/map-field-guide.js)', () => {
+  const streets = [
+    { tsid: 'GZA', label: 'Lane', creatures: [goat(), goat({ id: 'creature_2', name: 'Socks' }), goat({ id: 'creature_3', name: undefined }), goat({ id: 'creature_4', name: 'Fountain', guide: false })] },
+    { tsid: 'GZB', label: 'End', creatures: [goat({ name: 'Doris' })] },
+    { tsid: 'GZC', label: 'Empty' },
+  ];
+  it('lists everyone with a name, street by street', () => {
+    assert.deepEqual(fieldGuide(streets).map((g) => [g.label, g.who.map((w) => w.name)]), [['Lane', ['Trousers', 'Socks']], ['End', ['Doris']]]);
+    assert.equal(createFieldGuide(null, []), null, 'a map with nobody in it has no guide');
+  });
+  it('counts each meeting once, and says when a street and the map are done', () => {
+    const g = createFieldGuide(null, fieldGuide(streets), { title: 'Mossy' });
+    assert.deepEqual([g.meet('GZA/creature_1').fresh, g.meet('GZA/creature_1').fresh, g.met], [true, false, 1]);
+    assert.equal(g.meet('GZA/creature_9').fresh, false);
+    assert.deepEqual([g.meet('GZA/creature_2').street, g.met], ['Lane', 2]);
+    const end = g.meet('GZB/creature_1');
+    assert.deepEqual([end.done, end.met, end.all, GUIDE_COPY.all(end.title)], [true, 3, 3, 'Field guide complete! You\'ve met everyone in Mossy.']);
+  });
+  it('its words have no dashes and never the word the name filter stops', () => {
+    for (const f of Object.values(GUIDE_COPY)) assert.doesNotMatch(typeof f === 'function' ? f('x', 9) : f, /[–—]|glitch/i);
+  });
+});
+
+describe('in the game and the editor', () => {
+  it('lamps are out by day, lit at night, and always lit indoors', () => {
+    assert.deepEqual([lampShare(0), lampShare(0.035), lampShare(0.3), lampShare(0, true)], [0, 0, 1, 1]);
+    assert.ok(lampShare(0.16) > 0.3 && lampShare(0.16) < 0.8);
+  });
+  it('the feature gives nothing, takes nothing and saves nothing', () => {
+    const src = readFileSync(join(GAME_DIR, 'public/js/features/map-creatures-feature.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.doesNotMatch(src, /engine\.(save|inv|pc|grant|achievement|shiftMetabolic|streetSlot|giveItem)|fetch\(|innerHTML/);
+    assert.doesNotMatch(readFileSync(join(GAME_DIR, 'public/js/map-field-guide.js'), 'utf8'), /innerHTML|localStorage|fetch\(/);
+  });
+  it('clips and verbs as lines of text, both ways, with a line it cannot read named', () => {
+    const { clips } = goat();
+    assert.deepEqual(parseClips(clipLines(clips), 32), { clips });
+    assert.deepEqual(parseClips('blink 3', 32), { clips: { blink: { from: 3, count: 1, fps: 10 } } });
+    assert.match(parseClips('walk 8-40 @12', 32).error, /frames 0 to 31/);
+    assert.match(parseClips('walk fast', 32).error, /not a clip/);
+    const verbs = goat().verbs;
+    assert.deepEqual(parseVerbs(verbLines(verbs)), verbs);
+    assert.deepEqual(parseVerbs('Wave\n\nFeed | eat'), [{ label: 'Wave' }, { label: 'Feed', clip: 'eat' }]);
+    assert.deepEqual(frameSize({ w: 1600, h: 720 }, 8, 4), { w: 100, h: 90 });
+  });
+  it('a map uses only its own pictures for creatures', () => {
+    const zone = { assets: { gz_u7_goat: { origin: 'player' } }, streets: [] };
+    const add = (sprite) => playerRefusal([{ op: 'creature.add', street: 'lane', creature: goat({ sprite }) }], zone);
+    assert.equal(add('gz_u7_goat'), '');
+    assert.equal(add('bush_3'), '');
+    assert.match(add('gz_u9_goat'), /uploaded into this map/);
+  });
+});
+
+describe('what the zoo turned up', () => {
+  it('a guest asks for a shared map with no nonce at all: an empty one was refused, so nobody signed out could play', async () => {
+    const { createBuilderApi } = await import('../public/js/builder/api.js?fresh=guest');
+    const seen = [];
+    const api = createBuilderApi({ fetchImpl: async (url, o = {}) => { seen.push([String(url), o.headers || {}]); return /rest-nonce/.test(url) ? { ok: false, status: 400, text: async () => '0' } : { ok: true, status: 200, headers: new Map(), json: async () => ({ streets: {} }) }; } });
+    await api.call('maps/drafts/m1-abc123/play');
+    const [, headers] = seen.at(-1);
+    assert.equal('X-WP-Nonce' in headers, false);
+  });
+  it('the picture decoder answers only in its own worker, never in the validator\'s', () => {
+    assert.match(readFileSync(join(GAME_DIR, 'public/js/image-decode-worker.js'), 'utf8'), /inWorker && globalThis\.location\?\.href === import\.meta\.url/);
+  });
+});
+
+describe('the site (BuilderOps::check)', { skip: skipWithoutSite || (!HAS_PHP && 'no php') }, () => {
+  const check = (list) => {
+    const code = `spl_autoload_register(static function ($c) { $f = ${JSON.stringify(join(SITE_DIR, 'src/'))} . str_replace('Groddle\\\\Minn\\\\', '', $c) . '.php'; if (is_file($f)) { require $f; } });
+      $m = new ReflectionMethod('Groddle\\\\Minn\\\\BuilderOps', 'creatureProblems'); $in = json_decode(stream_get_contents(STDIN));
+      echo json_encode(array_map(static fn ($l) => $m->invoke(null, $l, 40), $in));`;
+    return JSON.parse(execFileSync(PHP, ['-r', code], { input: JSON.stringify(list) }).toString());
+  };
+  it('takes a good creature, and names what is wrong with a bad one', () => {
+    const [good, none, many, words, dash, frames, move, verbs, rects] = check([
+      [goat({ move: { kind: 'walk', from: 0, to: 9 } })], null, Array.from({ length: 41 }, () => goat()),
+      [goat({ says: ['This is a glitch.'] })], [goat({ about: 'Goat — loud' })], [goat({ sheet: { cols: 60, rows: 60 } })],
+      [goat({ move: { kind: 'teleport', from: 0, to: 1 } })], [goat({ verbs: Array.from({ length: 5 }, () => ({ label: 'x' })) })], [goat({ sheet: { w: 9, h: 9, rects: [[1, 2]] } })],
+    ]);
+    assert.deepEqual([good, none], [[], []]);
+    assert.match(many[0][1], /At most 40 creatures/);
+    for (const bad of [words, dash]) assert.match(bad[0][1], /no rude words/);
+    assert.match(frames[0][1], new RegExp(`1 to ${CREATURE_LIMITS.frames} frames`));
+    assert.match(move[0][1], /walk, float or pass/);
+    assert.match(verbs[0][1], /at most 4 verbs/);
+    assert.match(rects[0][1], /\[x, y, w, h, ox, oy\]/);
+  });
+  it('a map\'s card shows its own cover, and only a player\'s kept picture of that name', () => {
+    const code = `spl_autoload_register(static function ($c) { $f = ${JSON.stringify(join(SITE_DIR, 'src/'))} . str_replace('Groddle\\\\Minn\\\\', '', $c) . '.php'; if (is_file($f)) { require $f; } });
+      echo json_encode(array_map(static fn ($z) => Groddle\\Minn\\BuilderStore::cover('m7-abc123', $z), json_decode(stream_get_contents(STDIN))));`;
+    const sha = 'a'.repeat(64);
+    const zone = (name, row) => ({ assets: { [name]: { origin: 'player', sha256: sha, ...row } } });
+    const got = JSON.parse(execFileSync(PHP, ['-r', code], { input: JSON.stringify([zone('gz_u7_cover'), zone('gz_u7_zoo_cover'), zone('gz_u7_covers'), zone('gz_u7_cover', { origin: 'new' }), zone('gz_u7_cover', { sha256: 'x"' }), {}]) }).toString());
+    assert.deepEqual(got, [`/maps-art/m7-abc123/${sha}`, `/maps-art/m7-abc123/${sha}`, null, null, null, null]);
+  });
+});

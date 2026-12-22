@@ -15,10 +15,10 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { createResourceNode, getResourceNodeDef, resourceNodeFrame, tickResourceNode } from '../public/js/resource-nodes.js?v=1197ae05';
 import { setTrantTables, TRANT_META } from '../public/js/trants.js?v=cf0fe1a3';
-import { treeFrameUrl } from '../public/js/features/patches-feature.js?v=e5c39ce6';
-import { trantLook, trantLookFiles } from '../public/js/trant-looks.js?v=bafd01a0';
+import { treeFrameUrl } from '../public/js/features/patches-feature.js?v=5c3e1e43';
+import { trantLook, trantLookFiles } from '../public/js/trant-looks.js?v=3fe3f72c';
 import { soilSpritePaths, DEAD_TRANT_CLASSES } from '../public/js/patches.js?v=3d75b042';
-import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=6356524a';
+import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=71278fbb';
 import { ENCHANTED_TREE_SHEETS } from '../public/js/enchanted-forests.js?v=f280df86';
 
 const pub = join(import.meta.dirname, '../public');

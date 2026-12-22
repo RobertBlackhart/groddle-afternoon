@@ -12,19 +12,19 @@ import {
   pickConnection,
 } from './street-model.js?v=ddb8ecaf';
 import { availableStreetTsids } from './street-loader.js?v=85f922cb';
-import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=25650351';
+import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=75a7e677';
 import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDeco, NEW_DECOS } from './deco-hires.js?v=557e507f';
 import { LADDER_TILE_Z, ladderTilePieces } from './ladder-tiling.js?v=4f9e07fa';
-import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } from './deco-anim.js?v=0497252b';
-import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js?v=bca8297c';
+import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } from './deco-anim.js?v=092315d7';
+import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js?v=7da730c7';
 import { drawnLayerOffset, layerScreenDir } from './camera-feel.js?v=b4da5b89';
 import { ensureDepthStencil, readbackPixels } from './render-probe.js?v=b5d787b4';
 import { QUAD_SPAN, quadSpans, wideRect } from './wide-quads.js?v=f34556e6';
-import { anchorBottomCentre, standOnFeet } from './sprite-feet.js?v=0355dfdf';
+import { anchorBottomCentre, standOnFeet } from './sprite-feet.js?v=0935d3f9';
 import { blurFix, blurredDecoCanvas } from './deco-blur.js?v=4f5d88ea';
 import { signWords } from './deco-sign.js?v=9fc97969';
 import { loadWorldFont, makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
-import { buildDoorSprite } from './door-view.js?v=041985f1';
+import { buildDoorSprite } from './door-view.js?v=e90d6dff';
 import { visibleDoors } from './doors.js?v=c68aff30';
 import { machineRoomLayout } from './machine-rooms.js?v=c8dedfc9';
 import { MACHINE_ART_SHEETS } from './machine-art-sheets.js?v=3d207dc3';
@@ -4529,7 +4529,8 @@ function cullLayer(lc, camX, camY, vpW, vpH, rebake, now) {
       if (out) culled += 1;
       continue;
     }
-    if (!child.texture) continue;
+    // A map's creatures move, so they cull themselves (js/map-creatures.js).
+    if (!child.texture || child.ownCull) continue;
     const b = decoBoxCached(child);
     if (!b) continue;
     const out = b.x1 < x0 || b.x0 > x1 || b.y1 < y0 || b.y0 > y1;
@@ -4978,7 +4979,9 @@ export function buildStreetView(street, PIXI, opts = {}) {
       if (pick && (far || blur) && !farAdmitted.has(pick.url)) pick = null;
       pick = liteSharp(pick, deco);
       let tex = pick ? sharpTexture(pick) : farUrl ? textureFromUrl(farUrl, { raw: true }) : textureFromUrl(url);
-      if (own && deco.frame) tex = frameTexture(tex, new PIXI.Rectangle(...deco.frame));
+      // A map's own picture may hold many pieces, each deco showing its part (`frame`, the picture's own px).
+      const part = Array.isArray(deco.frame) && deco.frame.length === 4 && (own || String(sprite).startsWith('gz_'));
+      if (part) tex = frameTexture(tex, new PIXI.Rectangle(...deco.frame));
       const spr = animated ? new PIXI.AnimatedSprite([tex]) : new PIXI.Sprite(tex);
       anchorBottomCentre(spr, 'deco');
       // h_flip mirrors the deco about its registration point.

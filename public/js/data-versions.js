@@ -23,7 +23,7 @@
       "assets/content/street-ecology.json": "be6ac213",
       "assets/content/style-profiles.json": "8cacc842",
       "assets/content/trade-items.json": "b191872f",
-      "assets/content/zone.schema.json": "d0ed94b1",
+      "assets/content/zone.schema.json": "e932db91",
       "assets/decos/door-plates/door_asset_bottletree_apartment__digit0@3x.webp": "43604a87",
       "assets/decos/door-plates/door_asset_bottletree_apartment__digit1@3x.webp": "0d7bfc20",
       "assets/decos/door-plates/door_asset_bottletree_apartment__digit2@3x.webp": "4868d122",

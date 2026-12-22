@@ -326,10 +326,10 @@ try {
         }
     };
     $full = (string) ($create(BEA, ['title' => 'Full Lane'])['body']['id'] ?? '');
-    $fill($full, BEA, 40, 10);
+    $fill($full, BEA, 100, 10);
     $pieces = $upload(BEA, $full, $art('one_more', 7));
     $heavy = (string) ($create(DEE, ['title' => 'Heavy Lane'])['body']['id'] ?? '');
-    $fill($heavy, DEE, 1, 16 * 1048576 - 100);
+    $fill($heavy, DEE, 1, 32 * 1048576 - 100);
     $megs = $upload(DEE, $heavy, $art('one_more', 8));
     $statuses = [];
     $last = null;
@@ -417,7 +417,7 @@ try {
     $badArt = $pack();
     $badArt['art'][1]['file2'] = base64_encode('not a picture');
     $fiveStreets = $pack();
-    foreach (['a', 'b', 'c'] as $k) {
+    foreach (['a', 'b', 'c', 'd', 'e'] as $k) {
         $fiveStreets['zone']['streets'][] = $packStreet("x{$k}", 'GZX' . strtoupper($k) . '00000000001', []);
     }
     $otherHub = $pack();

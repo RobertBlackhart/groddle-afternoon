@@ -18,10 +18,10 @@
  *
  *   mountTools(ctx) -> { readout, inspectorSection(), duplicate(), here(p), openHere(p, at), state() }
  */
-import { nextDecoId } from './ops.js?v=27c7796f';
+import { nextDecoId } from './ops.js?v=a2178edc';
 import { relayerPosition } from './zone.js?v=7e2fc46a';
-import { thumbUrl, NEW_ART_BUNDLE } from './deco-search.js?v=b4e73dd8';
-import { hereList, hereWords, readoutWords, worldPoint } from './here-list.js?v=08f7a839';
+import { thumbUrl, NEW_ART_BUNDLE } from './deco-search.js?v=8e807b50';
+import { hereList, hereWords, readoutWords, worldPoint } from './here-list.js?v=0e3723d0';
 
 /** How far a duplicate lands from its original (street px, right and down), as LocoDeco's clone did beside it. */
 export const DUPLICATE_OFFSET = 16;

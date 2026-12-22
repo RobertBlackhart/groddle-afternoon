@@ -214,6 +214,36 @@
         "sound": { "type": "boolean" }
       }
     },
+    "creature": {
+      "description": "A map maker's own animal or moving thing (public/js/map-creatures.js). x, y is its feet, as a deco's anchor; w, h the size one whole frame is drawn at; z its place among its layer's decos. sheet is an even grid (cols, rows) or packed frames (w, h and rects [x, y, w, h, ox, oy], in the sheet's own px); without one the picture is a single frame. clips are runs of frames: idle, walk, hello and its tricks. move: walk (strolls between two x's), float (swims or flies, bobbing rise px) or pass (crosses, waits, comes round again). A name makes it someone a player can click, with says (its answers to a hello, in turn) and verbs (a clip, a line); the map's field guide counts it unless guide is false. glow: a light that comes up as the night darkens. Builder streets only.",
+      "type": "object",
+      "required": ["id", "sprite", "x", "y", "w", "h"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^creature_[0-9]{1,6}$" },
+        "sprite": { "$ref": "#/$defs/spriteName" },
+        "layer": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "w": { "type": "number", "minimum": 4, "maximum": 2400 },
+        "h": { "type": "number", "minimum": 4, "maximum": 2400 },
+        "z": { "type": "number" },
+        "flip": { "type": "boolean" },
+        "alpha": { "type": "number", "minimum": 0.05, "maximum": 1 },
+        "sheet": { "type": "object", "additionalProperties": false, "properties": { "cols": { "type": "integer", "minimum": 1, "maximum": 240 }, "rows": { "type": "integer", "minimum": 1, "maximum": 240 }, "w": { "type": "number", "minimum": 1, "maximum": 4096 }, "h": { "type": "number", "minimum": 1, "maximum": 4096 }, "rects": { "type": "array", "minItems": 1, "maxItems": 240, "items": { "type": "array", "minItems": 4, "maxItems": 6, "items": { "type": "number" } } } } },
+        "clips": { "type": "object", "additionalProperties": { "type": "object", "required": ["from", "count"], "additionalProperties": false, "properties": { "from": { "type": "integer", "minimum": 0, "maximum": 239 }, "count": { "type": "integer", "minimum": 1, "maximum": 240 }, "fps": { "type": "number", "minimum": 1, "maximum": 30 } } } },
+        "move": { "type": "object", "required": ["kind", "from", "to"], "additionalProperties": false, "properties": { "kind": { "enum": ["walk", "float", "pass"] }, "from": { "type": "number" }, "to": { "type": "number" }, "speed": { "type": "number", "minimum": 2, "maximum": 600 }, "rise": { "type": "number", "minimum": 0, "maximum": 200 } } },
+        "rest": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0.5, "maximum": 120 } },
+        "habits": { "type": "array", "maxItems": 8, "items": { "type": "string", "minLength": 1, "maxLength": 24 } },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "about": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "says": { "type": "array", "maxItems": 8, "items": { "type": "string", "minLength": 1, "maxLength": 160 } },
+        "verbs": { "type": "array", "maxItems": 4, "items": { "type": "object", "required": ["label"], "additionalProperties": false, "properties": { "label": { "type": "string", "minLength": 1, "maxLength": 24 }, "clip": { "type": "string", "minLength": 1, "maxLength": 24 }, "says": { "type": "string", "minLength": 1, "maxLength": 160 } } } },
+        "guide": { "type": "boolean" },
+        "glow": { "type": "boolean" },
+        "hidden": { "type": "boolean" }
+      }
+    },
     "connect": {
       "description": "One signpost arm: where it leads. tsid may be the L or G form (street-loader.js resolveIndexTsid). arrive is the arrival point in the target's screen space, on a platform.",
       "type": "object",
@@ -365,6 +395,8 @@
         "flip": { "type": "boolean" },
         "hidden": { "type": "boolean" },
         "animated": { "type": "boolean" },
+        "alpha": { "type": "number", "minimum": 0.05, "maximum": 1, "description": "How solid it is drawn (left out: fully). Builder streets." },
+        "frame": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number", "minimum": 0, "maximum": 4096 }, "description": "The part of its picture it shows: [x, y, w, h] in the picture's own px, so one picture can hold many pieces. Builder streets." },
         "src": {
           "description": "#482: the deco's own file, outside the deco library: the subway's stations and car (js/subway.js stationDecos / carDecos), and an apartment door's For Sale plaque and number digits (js/quarter.js apartmentDoorDecos: door-signs' and door-plates' files), drawn as it is (street-render.js). Only that shipped CC0 art; the builder never writes one.",
           "type": "string",
@@ -556,7 +588,7 @@
         "ownEnds": { "type": "boolean", "description": "Feature-owned (lane aptedge): the street's own decos run on past its ends (js/tower-floors.js endFillDecos), so street-render draws no edge mirror and no END SHADE there." },
         "why": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Feature-owned: sources for a rebuilt street." },
         "template": { "type": "string", "description": "Feature-owned." },
-        "ownLight": { "type": "boolean", "description": "Feature-owned." },
+        "ownLight": { "type": "boolean", "description": "Indoors: never tinted by the night. Feature-owned on shipped streets; a builder street may set it." },
         "subway": { "type": "object", "description": "Feature-owned (tools/build-subway.mjs)." },
         "enchantedForest": { "type": "string", "description": "Feature-owned (tools/build-enchanted-forests.mjs)." },
         "starJinglers": { "type": "object", "description": "Feature-owned." },
@@ -621,6 +653,7 @@
         },
 
         "emitters": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/emitter" }, "description": "Zone ambient effects (builder streets; no shipped street has them)." },
+        "creatures": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/creature" }, "description": "A map maker's own animals and moving things (builder streets; no shipped street has them)." },
         "rumble": { "$ref": "#/$defs/rumble" }
       }
     },
@@ -651,7 +684,6 @@
                 "reconstructed": false,
                 "why": false,
                 "template": false,
-                "ownLight": false,
                 "subway": false,
                 "enchantedForest": false,
                 "starJinglers": false,

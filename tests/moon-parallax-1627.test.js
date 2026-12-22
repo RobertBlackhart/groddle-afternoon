@@ -22,8 +22,8 @@ import {
 import { clockSkyView, farOrbLayer } from '../public/js/sky-clock-view.js?v=94a1bec2';
 import { EXTERIOR_STYLES, INTERIOR_STYLES } from '../public/js/home-styles-data.js?v=3059a358';
 import { streetLook, yardLook } from '../public/js/home-styles.js?v=7a8a172f';
-import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=2206bd6b';
-import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=8e7ce58a';
+import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=02f10ec2';
+import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=fb6d7403';
 
 const SUNSET_STRIP = 'forest_sunset_ext_1_high';
 const midnightMoon = () => skyOrbsAt(0).find((b) => b.body === 'moon');

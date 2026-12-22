@@ -8,8 +8,8 @@
  * has_mail, announce_sound_stop otherwise): HAS_MAIL repeats while mail waits at your own home street's
  * Mailbox, once a wobble, and stops when it is read, the Mailbox is open, or you leave the street.
  */
-import { createSheetLoader, pixiSpeed } from './sprite-sheets.js?v=921a2bfe';
-import { standOnFeet } from './sprite-feet.js?v=0355dfdf';
+import { createSheetLoader, pixiSpeed } from './sprite-sheets.js?v=7cd1a530';
+import { standOnFeet } from './sprite-feet.js?v=0935d3f9';
 import { MAILBOX_SHEETS, mailboxClip } from './street-furniture.js?v=c7ffdb87';
 
 /** The wobble plays at 30 fps (the street's), so a has_mail loop is 73 / 30 s long. */

@@ -53,12 +53,13 @@ import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rock
 import { jumpApex } from '../avatar-step.js?v=b61c9a54';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
-import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=3856fe4b';
-import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=e13c0169';
-import { postOffFloor, offFloorWords } from './posts.js?v=9d764a97';
-import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=4d834189';
-import { PLAYER_LIMITS } from './limits.js?v=f8eb9de1';
-import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=f7426e2d';
+import { normaliseCreature } from '../map-creatures.js?v=b8b0ff7b';
+import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=1c7b234d';
+import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=c200c455';
+import { postOffFloor, offFloorWords } from './posts.js?v=f6cf84e6';
+import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=dba5507e';
+import { PLAYER_LIMITS } from './limits.js?v=ae8c03c1';
+import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=489fc3b0';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';
 
 export const RULES = Object.freeze({
@@ -107,6 +108,10 @@ export const RULES = Object.freeze({
   'FX-002': ['warn', 'Effect off its layer'],
   'FX-003': ['warn', 'Rumble too often or too strong'],
   'FX-004': ['info', 'Burst trimmed to its period'],
+  // A map maker's creatures (js/map-creatures.js).
+  'CRT-001': ['error', 'Creature on a missing layer'],
+  'CRT-002': ['warn', 'Creature off its layer'],
+  'CRT-003': ['warn', 'Creature asks for a clip it has not'],
   // Art that stands on the ground (js/builder/ground.js, lane GROUNDED).
   'ART-001': ['warn', 'Floats'],
   // P5's style rules (js/builder/style-rules.js), run here with the rest.
@@ -118,6 +123,7 @@ export const LIMITS = Object.freeze({
   streets: 40, width: 8000, height: 6000, layers: 24, decos: 1500, platforms: 600,
   connects: 8, connectsWarn: 5, zoneBytes: 4 * 1024 * 1024, textureWarn: 150 * 1024 * 1024, textureError: 192 * 1024 * 1024,
   emitters: EFFECT_LIMITS.emitters, particles: EFFECT_LIMITS.particles, overdraw: EFFECT_LIMITS.overdraw,
+  creatures: 60,
 });
 /** The 2012 view (world-zoom.js), the smallest a builder street may be. */
 export const MIN_VIEW = Object.freeze({ w: 1000, h: 600 });
@@ -130,7 +136,7 @@ export const COMMUNITY_LIMITS = Object.freeze({
   layers: PLAYER_LIMITS.layers, decos: PLAYER_LIMITS.decos, platforms: PLAYER_LIMITS.platforms,
   connects: PLAYER_LIMITS.connects, connectsWarn: PLAYER_LIMITS.connects, zoneBytes: PLAYER_LIMITS.zoneBytes,
   textureWarn: PLAYER_LIMITS.textureMB * 1024 * 1024, textureError: PLAYER_LIMITS.textureMB * 1024 * 1024,
-  emitters: PLAYER_LIMITS.emitters, particles: PLAYER_LIMITS.particles,
+  emitters: PLAYER_LIMITS.emitters, particles: PLAYER_LIMITS.particles, creatures: PLAYER_LIMITS.creatures,
 });
 /** The game's wide view: a parallax layer narrower than this shows its edges. */
 export const PARALLAX_VIEW = Object.freeze({ w: 960, h: 600 });
@@ -484,6 +490,7 @@ export function validateZone(zone, ctx = {}) {
     dup('ladders', s.ladders);
     dup('signposts', s.signposts);
     dup('effects', s.emitters);
+    dup('creatures', s.creatures);
     dup('doors', s.doors);
     dup('layers', s.layers);
     dup('decos', (s.layers || []).flatMap((l) => l.decos || []));
@@ -537,7 +544,7 @@ export function validateZone(zone, ctx = {}) {
     if (ctx.catalog) {
       let tex = 0;
       const seen = new Set();
-      for (const l of s.layers || []) for (const d of l.decos || []) {
+      for (const d of [...(s.layers || []).flatMap((l) => l.decos || []), ...(s.creatures || [])]) {
         if (seen.has(d.sprite)) continue;
         seen.add(d.sprite);
         // A zone's own art (new art, a player's art) counts by its kept file's size.
@@ -575,6 +582,34 @@ export function validateZone(zone, ctx = {}) {
         const lh = n.layer === 'middleground' ? H : Number(layer.h) || H;
         if (a.x < 0 || a.x > lw || a.y < 0 || a.y > lh) f('FX-002', e.id, `Effect ${e.id} sits at ${n.x}, ${n.y}, outside its layer (${n.layer}, ${lw} by ${lh}), so nobody will see it.`, n.layer === 'middleground' ? pt(a.x, a.y) : null, { x: n.x, y: n.y }, 'Move it onto the layer.');
         if (Array.isArray(e.period) && Number(e.burst) > Math.min(...e.period.map(Number))) f('FX-004', e.id, `Effect ${e.id} bursts for ${e.burst} s but restarts every ${e.period.join(' to ')} s; the burst is trimmed to ${n.burst} s.`, null, { burst: e.burst, period: e.period }, 'Shorten the burst, or leave out the period to keep it going.');
+      }
+    }
+    // A map maker's creatures: CRT-001..003, PRF-001 (how many), TXT-001 and TXT-003 (what they say).
+    if (Array.isArray(s.creatures) && s.creatures.length) {
+      if (s.creatures.length > L.creatures) f('PRF-001', 'creatures', `The street has ${s.creatures.length} creatures (at most ${L.creatures}).`, null, { n: s.creatures.length, max: L.creatures });
+      for (const c of s.creatures) {
+        if (!c || typeof c !== 'object') continue;
+        const n = normaliseCreature(c);
+        const who = n.name ? `${n.name} (${c.id})` : `Creature ${c.id}`;
+        const layer = (s.layers || []).find((l) => l.id === n.layer);
+        if (!layer) {
+          f('CRT-001', c.id, `${who} is on layer "${n.layer}", which this street does not have.`, null, { layer: n.layer }, `Put it on one of the street's layers: ${(s.layers || []).map((l) => l.id).join(', ')}.`);
+          continue;
+        }
+        const mid = n.layer === 'middleground';
+        const at = mid ? { x: n.x - s.bounds.l, y: n.y - s.bounds.t } : { x: n.x, y: n.y };
+        const lw = mid ? W : Number(layer.w) || W;
+        const lh = mid ? H : Number(layer.h) || H;
+        if (n.move?.kind !== 'pass' && (at.x < 0 || at.x > lw || at.y < 0 || at.y > lh + 200)) f('CRT-002', c.id, `${who} stands at ${n.x}, ${n.y}, outside its layer (${n.layer}, ${lw} by ${lh}), so nobody will see it.`, mid ? pt(at.x, at.y) : null, { x: n.x, y: n.y }, 'Move it onto the layer.');
+        const asked = [...(Array.isArray(c.habits) ? c.habits : []), ...(Array.isArray(c.verbs) ? c.verbs.map((v) => v?.clip).filter(Boolean) : [])];
+        const missing = asked.filter((k) => !c.clips?.[k]);
+        if (missing.length) f('CRT-003', c.id, `${who} plays ${missing.join(' and ')}, which is not one of its clips.`, null, { missing }, 'Name a clip it has, or add the clip.');
+        const said = [c.name, c.about, ...(c.says || []), ...(c.verbs || []).flatMap((v) => [v?.label, v?.says])].filter((t) => typeof t === 'string');
+        for (const t of said) {
+          const bad = badWords(t);
+          if (bad.length) f('TXT-001', c.id, `${who} says "${t}", which uses ${bad.join(' and ')}.`, null, { words: bad }, 'Reword it.');
+          else if (community && hasBadWord(t)) f('TXT-003', c.id, `${who} says "${t}", which has a word the filter catches.`, null, {}, 'Pick different words.');
+        }
       }
     }
     if (s.rumble && typeof s.rumble === 'object') {
@@ -694,6 +729,9 @@ export function validateZone(zone, ctx = {}) {
       }
       if (d.animated && ctx.animated && !ctx.animated.has(art)) f('AST-006', d.id, `Deco ${d.id} is marked animated, but ${d.sprite} has no frames.`, null, { sprite: d.sprite }, 'Clear its animated box.');
     }
+    for (const c of s.creatures || []) {
+      if (typeof c?.sprite === 'string' && ctx.library && !ctx.library.has(c.sprite) && !ctx.library.has(ctx.twins?.[c.sprite]) && !zone.assets?.[c.sprite]) f('AST-001', c.id, `Creature ${c.id} uses ${c.sprite}, which is neither in the library nor in this zone's art.`, null, { sprite: c.sprite }, 'Upload its picture first, then name it here.');
+    }
     for (const e of s.emitters || []) {
       if (typeof e?.sprite !== 'string' || !e.sprite || !ctx.library) continue;
       const art = ctx.twins?.[e.sprite] || e.sprite;
@@ -703,10 +741,11 @@ export function validateZone(zone, ctx = {}) {
     }
   }
 
-  // Assets: AST-002, AST-003, AST-004 (decos' sprites and effects' particle sprites).
+  // Assets: AST-002, AST-003, AST-004 (decos' sprites, creatures' sheets and effects' particle sprites).
   const used = new Set();
   for (const row of streets) for (const l of row.street?.layers || []) for (const d of l.decos || []) used.add(d.sprite);
   for (const row of streets) for (const e of row.street?.emitters || []) if (typeof e?.sprite === 'string' && e.sprite) used.add(e.sprite);
+  for (const row of streets) for (const c of row.street?.creatures || []) if (typeof c?.sprite === 'string' && c.sprite) used.add(c.sprite);
   for (const name of used) {
     const a = zone.assets?.[name];
     if (!a) {

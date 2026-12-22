@@ -10,8 +10,8 @@
  *
  * No DOM; Pixi only through the Graphics handed in.
  */
-import { geoShape, permName, dashes, wallSides, shapeBounds } from './geometry-handles.js?v=21dc9acd';
-import { normaliseEmitter } from '../street-effects.js?v=3856fe4b';
+import { geoShape, permName, dashes, wallSides, shapeBounds } from './geometry-handles.js?v=9ea1ea58';
+import { normaliseEmitter } from '../street-effects.js?v=1c7b234d';
 
 export const OVERLAY_COLOURS = Object.freeze({
   Floor: 0x3ddc84, Roof: 0xffb020, Soft: 0x7cc4ff, Hard: 0xff5a5a, wall: 0xe879f9, ladder: 0x22d3ee, post: 0xfde047,
@@ -35,6 +35,27 @@ export function drawEffectMarkers(g, s, { px = (n) => n, shown = (kind, item) =>
     else g.circle(sh.x, sh.y2, r).stroke({ width: px(4), color: 0x000000, alpha: 0.5 }).circle(sh.x, sh.y2, r).stroke({ width: px(2.5), color: colour });
     g.moveTo(sh.x, sh.y2 - r).lineTo(sh.x, sh.y2 - n.height).stroke({ width: px(1.5), color: colour, alpha: 0.45 });
     g.poly([sh.x, sh.y2 - r - px(10), sh.x - px(5), sh.y2 - r - px(2), sh.x + px(5), sh.y2 - r - px(2)]).fill({ color: colour });
+  }
+}
+
+/**
+ * A map maker's creatures (js/map-creatures.js): a dashed box round each, a dot at its feet and a line
+ * along how far it walks.
+ */
+export function drawCreatureMarkers(g, s, { px = (n) => n, shown = (kind, item) => item } = {}) {
+  const colour = 0xffc46b;
+  for (const c of s.creatures || []) {
+    const item = shown('creature', c);
+    const sh = geoShape(s, 'creature', item);
+    const [x1, x2] = [sh.x - sh.w / 2, sh.x + sh.w / 2];
+    const on = px(5);
+    strokeSegs(g, [...dashes(x1, sh.y1, x2, sh.y1, on, on), ...dashes(x2, sh.y1, x2, sh.y2, on, on), ...dashes(x2, sh.y2, x1, sh.y2, on, on), ...dashes(x1, sh.y2, x1, sh.y1, on, on)], { width: px(1.5), color: colour, alpha: item.hidden ? 0.4 : 0.9 });
+    g.circle(sh.x, sh.y2, px(4)).fill({ color: colour });
+    if (item.move) {
+      const a = sh.x + item.move.from - item.x;
+      const b = sh.x + item.move.to - item.x;
+      g.moveTo(a, sh.y2).lineTo(b, sh.y2).moveTo(a, sh.y2 - px(6)).lineTo(a, sh.y2 + px(6)).moveTo(b, sh.y2 - px(6)).lineTo(b, sh.y2 + px(6)).stroke({ width: px(2), color: colour });
+    }
   }
 }
 

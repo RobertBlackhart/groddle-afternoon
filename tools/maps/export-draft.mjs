@@ -18,7 +18,7 @@
  * - `edits` dropped (a player's map adds no way in on a shipped street), and every arm or door
  *   that leads out of the map dropped with them (a signpost left with no arm goes too);
  * - its new art renamed into the owner's namespace, gz_<name> to gz_u<owner>_<name> (a gz_ai_
- *   piece keeps its ai_ word), in assets{} and in every deco's and effect's sprite; each row
+ *   piece keeps its ai_ word), in assets{} and in every deco's, effect's and creature's sprite; each row
  *   becomes a player's piece: origin player, licence CC0-1.0, its author, tool and prompt kept
  *   (the site sets the author to the owner's display name and fills the kept file's sha256 when it
  *   takes the art through intake again);
@@ -26,17 +26,16 @@
  *
  * On disk: <out>/map.json {format, title, owner, from, zone, art: {<name>: {from, file, file3?,
  * bytes, w, h, licence, author, tool?, prompt?}}} and <out>/art/<name>.webp (+ @1.5x.webp). The
- * pack is checked here with the validator's community profile and the player limits (4 streets,
- * 40 pieces, 16 MB); exit 1 when it has an error a site would refuse, 2 on wrong usage.
+ * pack is checked here with the validator's community profile and the player limits (js/builder/limits.js); exit 1 when it has an error a site would refuse, 2 on wrong usage.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { PLAYER_HUB_ID, PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=f8eb9de1';
-import { validateZone } from '../../public/js/builder/validate.js?v=d9f2cb72';
-import { PLAYER_ART_LICENCE, PLAYER_ART_ORIGIN, isPlayerArtName } from '../../public/js/builder/player-art.js?v=f7426e2d';
+import { PLAYER_HUB_ID, PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=ae8c03c1';
+import { validateZone } from '../../public/js/builder/validate.js?v=e029380d';
+import { PLAYER_ART_LICENCE, PLAYER_ART_ORIGIN, isPlayerArtName } from '../../public/js/builder/player-art.js?v=489fc3b0';
 
 export const PACK_FORMAT = 'groddle-map-pack/1';
 
@@ -55,6 +54,7 @@ function spriteSlots(street) {
   const out = [];
   for (const l of street?.layers || []) for (const d of l?.decos || []) if (typeof d?.sprite === 'string') out.push(d);
   for (const e of street?.emitters || []) if (typeof e?.sprite === 'string') out.push(e);
+  for (const c of street?.creatures || []) if (typeof c?.sprite === 'string') out.push(c);
   return out;
 }
 

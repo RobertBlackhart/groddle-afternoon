@@ -4,18 +4,19 @@
  * module the validator and the game use (avatar-step.js, reach-graph.js, validate.js, ops.js, the
  * style profiles), so the card cannot drift from what is checked.
  */
+import { CREATURE_LIMITS, CREATURE_RANGES, MOVE_WORDS } from '../../public/js/map-creatures.js?v=b8b0ff7b';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME_DIR } from '../repos.mjs';
 import { GRAVITY, JUMP_SPEED, WALK_MAX, FLOOR_ACCEL, AIR_ACCEL_ADD, FRICTION_THRESH, STREET_PHYSICS_TERMINAL_VY, AVATAR_BODY_H, GROUND_SNAP, NORMAL_BUFF } from '../../public/js/avatar-step.js?v=b61c9a54';
-import { FLOAT_REACH, FLOAT_OPEN, FLOOR_SKIRT } from '../../public/js/builder/ground.js?v=4d834189';
-import { RULES, LIMITS, MIN_VIEW, PARALLAX_VIEW, LICENCES, plainApex, LEDGE_RISE } from '../../public/js/builder/validate.js?v=d9f2cb72';
+import { FLOAT_REACH, FLOAT_OPEN, FLOOR_SKIRT } from '../../public/js/builder/ground.js?v=dba5507e';
+import { RULES, LIMITS, MIN_VIEW, PARALLAX_VIEW, LICENCES, plainApex, LEDGE_RISE } from '../../public/js/builder/validate.js?v=e029380d';
 import { REACH_LIMITS, POST_REACH_X, POST_BELOW, DOOR_REACH_X, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetWorld, jumpArc } from '../../public/js/builder/reach-graph.js?v=55ae79e6';
-import { OP_NAMES } from '../../public/js/builder/ops.js?v=27c7796f';
+import { OP_NAMES } from '../../public/js/builder/ops.js?v=a2178edc';
 import { LAYER_ROLES } from '../../public/js/builder/layer-role.js?v=e585f610';
 import { POPULATION_CLASSES } from '../../public/js/builder/zone.js?v=7e2fc46a';
 import { SCOPES, RATES, RENDER } from './limits.mjs';
-import { EFFECT_KINDS, EFFECT_WORDS, EFFECT_DEFAULTS, EFFECT_RANGES, EFFECT_LIMITS, RUMBLE_RANGES, RUMBLE_DEFAULTS, RUMBLE_SOUND } from '../../public/js/street-effects.js?v=3856fe4b';
+import { EFFECT_KINDS, EFFECT_WORDS, EFFECT_DEFAULTS, EFFECT_RANGES, EFFECT_LIMITS, RUMBLE_RANGES, RUMBLE_DEFAULTS, RUMBLE_SOUND } from '../../public/js/street-effects.js?v=1c7b234d';
 
 /** Spec 2.1: where each kind of thing is measured. */
 export const SPACES = Object.freeze([
@@ -98,6 +99,14 @@ export function builderGuide() {
       limits: EFFECT_LIMITS,
       cli: ['effect --street k --kind steam --x 0 --y -60', 'set <street>/fx_1 rate=4 period=[5,9]', 'rm <street>/fx_1', 'rumble --street k --every 14,30 --duration 1.6 --strength 6', 'effects --street k'],
       ops: 'emitter.add {street, emitter: {kind, layer, x, y, ...}}, emitter.set {street, id, set}, emitter.remove {street, id}; street.set {street, set: {rumble}}',
+    },
+    creatures: {
+      what: 'A map maker\'s own animals and moving things (js/map-creatures.js): a sheet of frames placed among a layer\'s decos, that stands, strolls, swims or passes by, and answers a click with a clip and a line. Zone streets only, solo only. They never give or take anything.',
+      moves: MOVE_WORDS,
+      fields: { sprite: 'its picture (your upload, or a library deco)', 'x, y': 'its feet, as a deco\'s anchor', 'w, h': 'the size one whole frame is drawn at', z: 'its place among the layer\'s decos: a fence at a higher z stands in front', sheet: '{cols, rows} an even grid, or {w, h, rects: [[x, y, w, h, ox, oy]]} packed frames, in the sheet\'s px', clips: '{idle: {from, count, fps}, walk, hello, and its tricks}', move: '{kind, from, to, speed, rise}', rest: '[min, max] seconds between walks and habits', habits: 'clips it plays by itself', name: 'makes it someone to click', about: 'the line under the name', says: 'its answers to a hello, in turn', verbs: '[{label, clip, says}]', guide: 'false leaves it out of the map\'s field guide', glow: 'a light: comes up over the night as the sky darkens' },
+      ranges: CREATURE_RANGES,
+      limits: CREATURE_LIMITS,
+      ops: 'creature.add {street, creature: {...}}, creature.set {street, id, set, unset}, creature.remove {street, id}; street.set {street, set: {ownLight: true}} keeps a place indoors its own light',
     },
     ground: {
       what: "Standing a street on the ground (lane GROUNDED): the floor's art runs past the street's bottom edge, a low ledge (the surface below within `reach` px) stands on something, a high one sits against a wall or floats (the zone's choice). ART-001 warns about a low ledge whose art has more than `open` px of open space under it, unless the zone's ledges are floating.",

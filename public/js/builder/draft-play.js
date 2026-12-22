@@ -49,15 +49,16 @@
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { streetWithEdits, editsOn } from './zone.js?v=7e2fc46a';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=1825cba8';
-import { createBuilderApi } from './api.js?v=e0ece735';
-import { installNewArt } from './new-art.js?v=e13c0169';
-import { loadDecoManifest } from '../street-render.js?v=475cf9ed';
-import * as textureUrls from '../textures.js?v=25650351';
-import { setCommunityMap } from '../community-map.js?v=b19fffb9';
-import { isPlayerArtName, playerArtUrl } from './player-art.js?v=f7426e2d';
+import { createBuilderApi } from './api.js?v=84b18d5b';
+import { installNewArt } from './new-art.js?v=c200c455';
+import { loadDecoManifest } from '../street-render.js?v=dfda1eb4';
+import * as textureUrls from '../textures.js?v=75a7e677';
+import { setCommunityMap, setMapGuide } from '../community-map.js?v=c36431b0';
+import { fieldGuide } from '../map-creatures.js?v=b8b0ff7b';
+import { isPlayerArtName, playerArtUrl } from './player-art.js?v=489fc3b0';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
 import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=9647755f';
-import { voteButton, voteOffer } from '../map-vote.js?v=c6bc19a8';
+import { voteButton, voteOffer } from '../map-vote.js?v=7e84f991';
 
 export const DRAFT_REFUSED = 'That draft is not available.';
 export const MAP_REFUSED = 'That map is not available.';
@@ -182,6 +183,11 @@ export async function startDraftPlay(search, { mode = 'solo', api = null } = {})
   const key = want.street && keys[want.street] ? want.street : Object.keys(keys)[0];
   const tsid = keys[key] || tsids[0];
   const info = { id: want.draft, rev: bundle.draft?.rev ?? 0, tsid, key, label: streets[tsid]?.label || tsid, title: bundle.draft?.title || want.draft };
+  // Where its maker has players start on this street (editor.spawn, screen space); an address with its own spot wins.
+  const at = bundle?.spawns?.[tsid];
+  if (at && Number.isFinite(at.x) && Number.isFinite(at.y)) info.spawn = { x: at.x, y: at.y };
+  // Everyone with a name on its streets, for the banner's field guide (js/map-field-guide.js).
+  setMapGuide({ title: info.title, groups: fieldGuide(tsids.map((t) => ({ ...streets[t], tsid: t }))) });
   if (!map) return info;
   // Another tester's shared map: its author, and the way back is the map maker's list.
   const author = sharedAuthor(bundle.draft);

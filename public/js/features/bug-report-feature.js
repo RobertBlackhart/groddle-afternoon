@@ -88,7 +88,7 @@ import { mountReportsSheet } from '../ui/reports-sheet.js?v=7c2400aa';
 import { PICTURE_TEXT } from '../report-pictures.js?v=218dabbb';
 import { canvasTransparent } from '../render-probe.js?v=b5d787b4';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
-import { imageFailureLine } from '../textures.js?v=25650351';
+import { imageFailureLine } from '../textures.js?v=75a7e677';
 import { mapVisit } from '../map-visit.js?v=9647755f';
 import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=64753264';
 

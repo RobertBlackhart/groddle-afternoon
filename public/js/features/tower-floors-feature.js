@@ -22,8 +22,8 @@ import { QUARTERS } from '../quarter.js?v=d3b6fb3b';
 import { SOUND_FILES } from '../sound-keys.js?v=fc6ed0dd';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { aptPieceUrl } from '../apartment-style.js?v=c35531e7';
-import { markHomeLight } from '../home-night.js?v=351ac1d4';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=25650351';
+import { markHomeLight } from '../home-night.js?v=f94daf62';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=75a7e677';
 
 export const TOWER_FLOORS_FEATURE_ID = 'tower-floors';
 
