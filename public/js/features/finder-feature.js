@@ -1101,9 +1101,9 @@ function paintMapPins(engine, rankedIn = null) {
     layer.appendChild(g);
   });
 
-  // Insert pin layer before the red player location star (.map-you) and hub exit buttons
-  // (g.map-hub-go) so finder pins never cover where the player stands on the map.
-  const before = svg.querySelector('.map-you') || svg.querySelector('g.map-hub-go') || null;
+  // Insert pin layer before the hub exit buttons (g.map-hub-go) and the red player location star
+  // (.map-you, drawn over them) so finder pins never cover where the player stands on the map.
+  const before = svg.querySelector('g.map-hub-go') || svg.querySelector('.map-you') || null;
   if (before && before.parentNode === svg) svg.insertBefore(layer, before);
   else svg.appendChild(layer);
 }

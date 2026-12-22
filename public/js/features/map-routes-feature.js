@@ -2167,7 +2167,7 @@ function decorateMap(engine) {
   // Under the labels, the "you" star and the GO rings, over the streets.
   const before = svg.querySelector('text.map-label') || svg.querySelector('.map-you') || null;
   svg.insertBefore(group, before);
-  // The destination pin sits over the labels and the "you" star.
+  // The destination pin sits over the labels, under the GO rings and the "you" star (#1706).
   if (pinGroup.childNodes.length) svg.insertBefore(pinGroup, svg.querySelector('g.map-hub-go'));
   engine.setData?.('routeMapLines', String(draw.lines.length));
   engine.setData?.('routeMapExit', draw.exitHub);

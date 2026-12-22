@@ -1289,13 +1289,16 @@ export function renderHubMapSvg(view) {
     parts.push(`</g>`);
   }
 
+  // #1706: the red star, over the GO circles as Glitch had it (MapHub.as 103, 109, 763): a street's
+  // end can lie under one, and "Go to my location" then showed nobody.
+  let star = '';
   const you = (view.streets || []).find((s) => s.current);
   if (you) {
     // G935: where you stand along it when the caller knows (view.youAt, youOnStreet), else the midpoint.
     const at = view.youAt && Number.isFinite(view.youAt.x) && Number.isFinite(view.youAt.y) ? view.youAt : null;
     const cx = at ? Math.round(at.x * 10) / 10 : you.mx;
     const cy = at ? Math.round(at.y * 10) / 10 : you.my;
-    parts.push(`<polygon class="map-you" points="${hubYouPoints(cx, cy)}" />`);
+    star = `<polygon class="map-you" points="${hubYouPoints(cx, cy)}" />`;
   }
 
   for (const h of view.hubs || []) {
@@ -1308,6 +1311,7 @@ export function renderHubMapSvg(view) {
         `</g>`
     );
   }
+  if (star) parts.push(star);
 
   // The frame would grow to take in a GO button, street name or line past the painting's edge (ticket 21:
   // Rushlane Steading's name ran past Groddle Meadow's top). MAPFRAME (Austin 2026-11-04): it no longer

@@ -41,6 +41,12 @@ describe('the You star on the region map (G935, #467)', () => {
     assert.match(game, /mapYouSeg = youSeg && findCurrentStreet\(currentStreetTsid, \[youSeg\]\) \? youSeg : null;/, 'only on the street you stand on');
   });
 
+  it('#1706: over the GO circles, as Glitch had it: a street\'s end can lie under one', () => {
+    const svg = renderHubMapSvg({ mapW: 760, mapH: 460, hubName: 'Test', streets: [{ tsid: 'A', name: 'A', x1: 100, y1: 100, x2: 300, y2: 100, mx: 200, my: 100, loaded: true, current: true, label: 'A' }], hubs: [{ id: '1', hubId: '1', name: 'Next', label: 'Next', x: 300, y: 100, known: true }], youAt: { x: 300, y: 100 } });
+    assert.ok(svg.includes('map-hub-go'), 'a GO circle is drawn');
+    assert.ok(svg.indexOf('class="map-you"') > svg.lastIndexOf('map-hub-go'), 'the star comes after every GO circle');
+  });
+
   it('the streets you are not on at 0.7, 0.85 under the pointer, the one you are on whole', () => {
     const css = read('public/style.css');
     assert.match(css, /\.map-seg\.travelable \{\n  stroke: var\(--c-yellow-91\);\n  stroke-width: calc\(7px \* var\(--map-line-k, 1\)\);\n  opacity: 0\.7;\n\}/);

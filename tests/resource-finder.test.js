@@ -99,9 +99,9 @@ describe('Resource Finder catalog & pure rules', () => {
     }
   });
 
-  it('inserts .rf-pin-layer before .map-you so finder pins never cover the red player star (#1392)', () => {
+  it('inserts .rf-pin-layer before the GO circles and .map-you so finder pins never cover the red player star (#1392, #1706)', () => {
     const featSrc = readFileSync(join(pub, 'js/features/finder-feature.js'), 'utf8');
-    assert.match(featSrc, /svg\.querySelector\('\.map-you'\)\s*\|\|\s*svg\.querySelector\('g\.map-hub-go'\)/);
+    assert.match(featSrc, /svg\.querySelector\('g\.map-hub-go'\)\s*\|\|\s*svg\.querySelector\('\.map-you'\)/);
     assert.match(featSrc, /svg\.insertBefore\(layer,\s*before\)/);
   });
 
