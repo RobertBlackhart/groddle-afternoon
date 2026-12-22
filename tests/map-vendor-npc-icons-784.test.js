@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { iconFields, readMapExtras, VENDOR_OVERRIDES } from '../tools/build-map-icons.mjs';
+import { FOX_RANGER_STORE, iconFields, readMapExtras, VENDOR_OVERRIDES } from '../tools/build-map-icons.mjs';
 import { streetVendors } from '../public/js/street-vendors.js?v=dd6cbcb2';
 import { vendorKinds } from '../public/js/vendor-finder.js?v=8319a1d2';
 
@@ -57,8 +57,9 @@ describe('#784: the map shows a vendor icon for every vendor, not only Street Sp
       if (s && (s.store || '') !== (stores[L(g)] || '')) wrong.push(`${s.name}: map ${s.store} vs map_stores ${stores[L(g)]}`);
     }
     assert.deepEqual(wrong, []);
-    // Every store icon on the map is Glitch's own name for that street (or the remake's Hechey override).
-    for (const [tsid, s] of mapStreets) if (s.store) assert.equal(s.store, VENDOR_OVERRIDES[tsid] || stores[tsid], s.name);
+    // Every store icon on the map is Glitch's own name for that street (or the remake's Hechey override, or a
+    // fox preserve's Ranger, the remake's own icon: I655).
+    for (const [tsid, s] of mapStreets) if (s.store && s.store !== FOX_RANGER_STORE) assert.equal(s.store, VENDOR_OVERRIDES[tsid] || stores[tsid], s.name);
   });
 
   it('the map and the vendor finder read one answer: every street with an icon is one the finder sends you to', () => {
@@ -67,6 +68,10 @@ describe('#784: the map shows a vendor icon for every vendor, not only Street Sp
     for (const [tsid, s] of mapStreets) {
       if (!s.store) continue;
       const g = `G${tsid.slice(1)}`;
+      if (s.store === FOX_RANGER_STORE) {
+        assert.ok(eco.wildlife[g]?.npc_fox_ranger > 0, `${s.name}: its Fox Ranger stands there`);
+        continue;
+      }
       assert.ok(vendors.has(g), `${s.name}: the map's vendor stands there`);
       assert.ok(finder.has(g), `${s.name}: the finder knows it`);
     }

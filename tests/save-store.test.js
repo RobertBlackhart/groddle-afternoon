@@ -1174,7 +1174,13 @@ describe('every save read and write goes through the store', () => {
     'js/map-routes.js',
     // js/synced-prefs.js copies the settings that follow the character (Austin 2026-12-19: Settings' switches, the interface,
     // Decorate's grid, the list sorts and Make filters) between their localStorage keys and the save slice 'synced-prefs'.
-    'js/synced-prefs.js']);
+    'js/synced-prefs.js',
+    // js/map-gates.js notes for this tab (sessionStorage) which community map gate you came through, so leaving puts you back at it.
+    'js/map-gates.js',
+    // js/screen-wake.js keeps Settings' Keep the screen on choice (groddle.keepAwake) for this device, never a save.
+    'js/screen-wake.js',
+    // js/builder/editor-wardrobe.js reads the drawings the Clothing Sandbox kept in this browser, to lend from a map.
+    'js/builder/editor-wardrobe.js']);
 
   it('game.js and js/ make no direct localStorage or sessionStorage calls', () => {
     const offenders = [];

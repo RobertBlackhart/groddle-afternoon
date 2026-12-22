@@ -53,7 +53,7 @@ async function pictureToPngDataUrl(src) {
   const c = document.createElement('canvas');
   c.width = size.w;
   c.height = size.h;
-  c.getContext('2d').drawImage(img, 0, 0, size.w, size.h);
+  c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, size.w, size.h);
   return c.toDataURL('image/png');
 }
 
@@ -124,7 +124,7 @@ export function createReskinPanel(ctx) {
             const s = shadeRgb([d[i], d[i + 1], d[i + 2]], k, v0);
             d[i] = s[0]; d[i + 1] = s[1]; d[i + 2] = s[2];
           }
-          c.getContext('2d').putImageData(out, 0, 0);
+          c.getContext('2d', { willReadFrequently: true }).putImageData(out, 0, 0);
           toneCache.set(tk, c);
           return c;
         };

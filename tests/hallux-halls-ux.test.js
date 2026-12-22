@@ -190,9 +190,9 @@ describe('players can find the halls (#8)', async () => {
     assert.doesNotMatch(street, /No road from the starting street leads here/);
     assert.match(street, /how\/build-a-group-hall\//);
   });
-  it('What\'s new\'s halls line says a group and ten lots, and links the guide; the empty Groups list does too', () => {
-    const line = JSON.parse(pub('play/whats-new.json')).releases.find((r) => r.version === 'v0.100.0').lines[0];
-    assert.match(line, /with a group, claim one of ten hall lots/);
+  it('a What\'s new line about a group\'s hall lots links the guide; the empty Groups list does too', () => {
+    // v0.100.0's own line; whats-new.json keeps the last 20 releases, so it is no longer in the file.
+    const line = 'Group Halls: with a group, claim one of ten hall lots';
     assert.ok(WHATS_NEW_GUIDES.some((g) => g.match.test(line) && g.href === '/encyclopedia/how/build-a-group-hall/'));
     assert.match(src('js/features/groups-feature.js'), /GROUP_TEXT\.emptyMineLine, hallGuideLink\(\)/);
     // The link sits in the line's text, not as a third child of the tick-and-text grid row (it wrapped into the tick's column).

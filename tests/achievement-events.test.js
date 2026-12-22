@@ -412,7 +412,8 @@ describe('G117 badges GSJS grants outright', () => {
     assert.match(game, /makingOutputAchievementCounters\(record\.recipe\.tool, record\.recipe\.outputs, spin\)/);
     assert.match(game, /consumeAchievementCounters\(classTsid, \{ kind: ordinaryInfo\.kind/);
     assert.match(game, /'coin_count:days_maxed', 1, pc[\s\S]{0,80}resetAchievementCounter\(achieveState, 'coin_count:days_maxed'\)/);
-    assert.equal((game.match(/countPlayerJump\(\);/g) || []).length, 2);
+    // Each jump once: a jump or triple jump, a push off a ladder, and Paradise's own two (one or the other, never both).
+    assert.equal((game.match(/countPlayerJump\(\);/g) || []).length, 4);
     assert.match(game, /achievements\.js\?v=[0-9a-f]{8}/);
   });
 });

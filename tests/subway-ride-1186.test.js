@@ -308,10 +308,11 @@ describe('#1186 (I426) the subway car\'s benches are seats', () => {
     assert.equal(lie.y, y);
   });
 
-  it('riders sit side by side on one bench; one lying fills it (the home rule)', () => {
+  it('riders sit side by side on one bench, or beside one lying where there is room (the home rule since W18); two lying at most', () => {
     assert.equal(seatTaken(SUBWAY_BENCH, 'sit', ['sit_sofa', 'sit_sofa']), false);
-    assert.equal(seatTaken(SUBWAY_BENCH, 'sit', ['lie_sofa']), true);
-    assert.equal(seatTaken(SUBWAY_BENCH, 'lie', ['sit_sofa']), true);
+    assert.equal(seatTaken(SUBWAY_BENCH, 'sit', ['lie_sofa']), false);
+    assert.equal(seatTaken(SUBWAY_BENCH, 'lie', ['sit_sofa']), false);
+    assert.equal(seatTaken(SUBWAY_BENCH, 'lie', ['lie_sofa', 'lie_sofa']), true);
   });
 
   it('in the car the benches are targets with Sit and Lie down; Sit seats you on the bench', () => {

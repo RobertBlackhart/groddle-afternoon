@@ -164,7 +164,7 @@ async function fitPictureDataUrl(dataUrl) {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(w0 * k));
   c.height = Math.max(1, Math.round(h0 * k));
-  const g = c.getContext('2d');
+  const g = c.getContext('2d', { willReadFrequently: true });
   g.imageSmoothingQuality = 'high';
   g.drawImage(img, 0, 0, c.width, c.height);
   const png = c.toDataURL('image/png');
@@ -496,7 +496,7 @@ async function downloadSilhouetteGuidePng() {
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 600;
-  const ctx = c.getContext('2d');
+  const ctx = c.getContext('2d', { willReadFrequently: true });
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, c.width, c.height);
   const stand = drawListBounds(drawListFor(prep, 801), prep.shapeOf) || [-42, -125, 42, 4];

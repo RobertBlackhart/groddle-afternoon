@@ -40,6 +40,9 @@ const NOT_STACKS = {
   'js/builder/editor.js': "the level builder's art picker onto its canvas",
   // G683 (sys-trophy): TrophyCaseDialog.as moves a case's own trophies inside its window (its own drag type), never a pack stack.
   'js/ui/storage-windows.js': "a trophy case's trophies moved between its shelf and its private storage",
+  'clothing-sandbox/clothing-sandbox.js': 'a drawing file dropped from the desktop onto the Clothing Sandbox (its own page, no pack)',
+  'clothing-sandbox/claude-panel.js': "a Claude's answer dropped as a file onto the Clothing Sandbox",
+  'clothing-sandbox/reskin-panel.js': 'a pattern picture dropped from the desktop onto the Clothing Sandbox',
 };
 
 describe('one registry (R9, G967)', () => {
