@@ -15,19 +15,31 @@ describe('Community creations in the header menu (tools/site-nav/add-creations-l
   const boards = '<!-- wp:navigation-link {"label":"Community boards","url":"/chat/","kind":"custom"} /-->';
   const menu = ['<!-- wp:navigation-submenu {"label":"Multiplayer","url":"/players/","kind":"custom"} -->', '<!-- wp:navigation-link {"label":"Players","url":"/players/","kind":"custom"} /-->', '', boards, '', '<!-- wp:navigation-link {"label":"Map maker","url":"/map-maker/","kind":"custom"} /-->', '<!-- /wp:navigation-submenu -->'].join('\n');
 
-  it('adds it after Community boards, every other byte kept, and is idempotent', () => {
+  const made = '<!-- wp:navigation-submenu {"label":"Community Creations","url":"/creations/","kind":"custom"} -->\n<!-- wp:navigation-link {"label":"Map maker","url":"/map-maker/","kind":"custom"} /-->\n\n<!-- wp:navigation-link {"label":"Clothing maker","url":"/clothing-sandbox/","kind":"custom"} /-->\n<!-- /wp:navigation-submenu -->';
+  const maker = '<!-- wp:navigation-link {"label":"Map maker","url":"/map-maker/","kind":"custom"} /-->';
+
+  it('takes the Map maker link in, every other byte kept, and is idempotent', () => {
     const out = addCreationsLink(menu);
     assert.equal(out.changed, true);
-    assert.equal(out.markup, menu.replace(boards, `${boards}\n\n<!-- wp:navigation-link {"label":"Community creations","url":"/creations/","kind":"custom"} /-->`));
-    assert.deepEqual(parseMenu(out.markup)[0].children.map((l) => l.href), ['/players/', '/chat/', CREATIONS.url, '/map-maker/']);
+    assert.equal(out.markup, menu.replace(maker, made));
+    const [multi] = parseMenu(out.markup);
+    assert.deepEqual(multi.children.map((l) => l.href), ['/players/', '/chat/', CREATIONS.url]);
+    assert.deepEqual(multi.children[2].children.map((l) => l.label), ['Map maker', 'Clothing maker']);
     const again = addCreationsLink(out.markup);
     assert.equal(again.changed, false);
     assert.equal(again.markup, out.markup);
   });
 
+  it('stands after Community boards in a menu with no Map maker link, and takes in a plain link of its own', () => {
+    const bare = menu.replace(`\n\n${maker}`, '');
+    assert.equal(addCreationsLink(bare).markup, bare.replace(boards, `${boards}\n\n${made}`));
+    const plain = bare.replace(boards, `${boards}\n\n<!-- wp:navigation-link {"label":"Community creations","url":"/creations/","kind":"custom"} /-->\n\n${maker}`);
+    assert.equal(addCreationsLink(plain).markup, bare.replace(boards, `${boards}\n\n${made}`));
+  });
+
   it('refuses a menu of any other shape', () => {
     assert.throws(() => addCreationsLink(''), /one top-level Multiplayer submenu/);
-    assert.throws(() => addCreationsLink(menu.replace('/chat/', '/talk/')), /no Community boards link/);
+    assert.throws(() => addCreationsLink(menu.replace('/chat/', '/talk/').replace(`\n\n${maker}`, '')), /to stand by/);
     assert.throws(() => addCreationsLink(`${menu}\n<!-- wp:navigation-link {"label":"Made","url":"/creations/","kind":"custom"} /-->`), /somewhere else/);
     assert.ok(readFileSync(join(GAME_DIR, 'tools/site-nav/add-creations-link.mjs'), 'utf8').includes('--live'));
   });

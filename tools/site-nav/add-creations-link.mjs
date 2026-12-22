@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
- * Puts the players' own maps and clothes (/creations/) in the header menu (Austin 2026-12-22: community
- * clothes go live with voting, and What's New leads with Community Creations): a Community creations link
- * after Community boards in the Multiplayer submenu. Nothing else changes. A release step, run after
- * groddle_clothes_enabled is on: until then /creations/ is not there.
+ * Puts what players make in the header menu (Austin 2026-12-22: "When we do cut the release we should add a
+ * new menu item for "Community Creations" to the multiplayer dropdown [...] Maybe put the Map maker and
+ * Clothing maker under that?"): in the Multiplayer submenu, Community Creations (/creations/) with Map maker
+ * and Clothing maker under it, the third level the site draws indented (SiteNav::panel, apply.mjs, as
+ * Restoration's). It stands where the Map maker link stood, or after Community boards; the old Map maker link
+ * moves in. A release step, run after groddle_clothes_enabled is on: until then /creations/ is not there.
  *
- * It changes only that one block, keeping every other byte of the menu, and it is idempotent. A menu of
- * any other shape is refused and nothing is written.
+ * It changes only those links, keeping every other byte of the menu, and it is idempotent. A menu of any
+ * other shape is refused and nothing is written.
  *
  *   node tools/site-nav/add-creations-link.mjs --menu=<file>                    print the changed markup
  *   node tools/site-nav/add-creations-link.mjs --site=<webroot> [--write]       the local site, through WP-CLI
@@ -19,26 +21,39 @@ import { readFileSync } from 'node:fs';
 
 import { blocks, runner } from './add-gaps-link.mjs';
 
-export const CREATIONS = { label: 'Community creations', url: '/creations/' };
+export const CREATIONS = { label: 'Community Creations', url: '/creations/' };
+export const MAKERS = [{ label: 'Map maker', url: '/map-maker/' }, { label: 'Clothing maker', url: '/clothing-sandbox/' }];
 
 const LINK = 'core/navigation-link';
 const SUBMENU = 'core/navigation-submenu';
 const urlOf = (n) => String(n.attrs.url || '').replace(/\/?$/, '/');
-const line = () => `<!-- wp:navigation-link ${JSON.stringify({ label: CREATIONS.label, url: CREATIONS.url, kind: 'custom' })} /-->`;
+const attrs = ({ label, url }) => JSON.stringify({ label, url, kind: 'custom' });
+const group = () => `<!-- wp:navigation-submenu ${attrs(CREATIONS)} -->\n${MAKERS.map((m) => `<!-- wp:navigation-link ${attrs(m)} /-->`).join('\n\n')}\n<!-- /wp:navigation-submenu -->`;
 
 /** The menu with the change made: { markup, changed, note }. Throws (writing nothing) when the menu is not the shape it expects. */
 export function addCreationsLink(markup) {
   markup = String(markup);
   const all = blocks(markup);
   const walk = (list) => list.flatMap((n) => [n, ...walk(n.inner)]);
-  const there = walk(all).filter((n) => (n.name === LINK || n.name === SUBMENU) && urlOf(n) === CREATIONS.url);
+  const ours = [CREATIONS.url, ...MAKERS.map((m) => m.url)];
   const multi = all.filter((n) => n.name === SUBMENU && n.attrs.label === 'Multiplayer');
   if (multi.length !== 1) throw new Error(`expected one top-level Multiplayer submenu, found ${multi.length}`);
-  if (there.length === 1 && multi[0].inner.includes(there[0])) return { markup, changed: false, note: 'the menu already has Community creations under Multiplayer' };
-  if (there.length) throw new Error('the menu already links to /creations/ somewhere else: change it in Minn Admin');
-  const boards = multi[0].inner.find((n) => n.name === LINK && urlOf(n) === '/chat/');
-  if (!boards) throw new Error('the Multiplayer submenu has no Community boards link to stand after');
-  return { markup: `${markup.slice(0, boards.end)}\n\n${line()}${markup.slice(boards.end)}`, changed: true, note: 'added Community creations after Community boards under Multiplayer' };
+  const inner = multi[0].inner;
+  const done = inner.find((n) => n.name === SUBMENU && urlOf(n) === CREATIONS.url);
+  const found = walk(all).filter((n) => (n.name === LINK || n.name === SUBMENU) && ours.includes(urlOf(n)));
+  if (done && found.length === ours.length && MAKERS.every((m) => done.inner.some((n) => urlOf(n) === m.url))) return { markup, changed: false, note: 'the menu already has Community Creations under Multiplayer' };
+  if (done || found.some((n) => !(n.name === LINK && inner.includes(n)))) throw new Error('the menu already links to these pages somewhere else: change it in Minn Admin');
+  const boards = inner.find((n) => n.name === LINK && urlOf(n) === '/chat/');
+  if (!found.length && !boards) throw new Error('the Multiplayer submenu has no Map maker or Community boards link to stand by');
+  let out = markup;
+  if (!found.length) out = `${markup.slice(0, boards.end)}\n\n${group()}${markup.slice(boards.end)}`;
+  else {
+    // The first of the old links gives its place; any other goes, with the blank line before it.
+    const [first, ...rest] = [...found].sort((a, b) => a.start - b.start);
+    for (const n of rest.reverse()) out = out.slice(0, n.start).replace(/\n+$/, '') + out.slice(n.end);
+    out = out.slice(0, first.start) + group() + out.slice(first.end);
+  }
+  return { markup: out, changed: true, note: `added Community Creations under Multiplayer, with ${MAKERS.map((m) => m.label).join(' and ')} in it` };
 }
 
 function main() {

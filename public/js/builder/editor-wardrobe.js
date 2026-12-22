@@ -37,7 +37,7 @@ export function wardrobeDialog(ctx) {
   const { el, btn, field } = ctx;
   const list = el('ul', { class: 'builder-wardrobe', 'aria-label': 'Outfits this map lends' });
   const mine = el('div', { class: 'builder-row builder-wrap' });
-  const mineHead = el('h3', { class: 'builder-h3', text: 'From my Clothing Sandbox' });
+  const mineHead = el('h3', { class: 'builder-h3', text: 'From my Clothing maker' });
   const box = el('textarea', { name: 'wardrobe-svg', rows: '4', spellcheck: 'false', placeholder: 'Paste the <svg ...> here' });
   const file = el('input', { type: 'file', name: 'wardrobe-file', accept: 'image/svg+xml,.svg' });
   const words = el('p', { class: 'builder-sub', role: 'status', 'aria-live': 'polite' });

@@ -13,7 +13,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createMapsApi } from '../public/js/builder/api.js?v=9fb80f80';
 import { createDemoMapsApi, playerFork, demoRefusal, DEMO_WORDS, DEMO_MAX_DRAFTS } from '../public/js/builder/maker-demo-api.js?v=02a9f2a3';
-import { DEMO_STREET, DEMO_CONTROLS, narrowScreen, demoControl, memoryStorage } from '../public/js/builder/maker-demo.js?v=93b10066';
+import { DEMO_STREET, DEMO_CONTROLS, narrowScreen, demoControl, memoryStorage } from '../public/js/builder/maker-demo.js?v=1f9d60c8';
 import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=6c7f996d';
 import { DECO_TWINS } from '../public/js/street-render.js?v=d9f9f021';
 import { makerContent, makerLinks, SHOTS, SLUG } from '../tools/map-maker/to-minn.mjs';

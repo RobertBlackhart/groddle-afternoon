@@ -69,7 +69,7 @@ const code = opt('send');
 if (code && got.ok) {
   const r = await fetch(`${site}/wp-json/groddle/v1/clothing/inbox/${encodeURIComponent(code)}`, { method: 'POST', headers: { 'Content-Type': 'image/svg+xml' }, body: text });
   const j = await r.json().catch(() => ({}));
-  console.log(r.ok ? '  sent  It is on in the Clothing Sandbox now.' : `  FIX   Not sent: ${j.message || r.status}`);
+  console.log(r.ok ? '  sent  It is on in the Clothing maker now.' : `  FIX   Not sent: ${j.message || r.status}`);
   if (!r.ok) process.exitCode = 1;
 }
 if (!got.ok || got.problems.length) process.exitCode = 1;

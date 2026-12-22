@@ -5,7 +5,7 @@
  * ClothingInbox, asked every few seconds while this page is showing); any other Claude's answer is pasted or
  * dropped here. A drawing is read by outfit-svg.js, never put on the page as markup.
  */
-import { DRAWINGS_KEY, keptDrawings } from '../js/builder/editor-wardrobe.js?v=83c70403';
+import { DRAWINGS_KEY, keptDrawings } from '../js/builder/editor-wardrobe.js?v=849bbb11';
 import { createBuilderApi } from '../js/builder/api.js?v=9fb80f80';
 import { OUTFIT_SLOTS, drawnArticle, normalizeDrawnRecord, readOutfit } from '../js/outfit-svg.js?v=e5044d1d';
 

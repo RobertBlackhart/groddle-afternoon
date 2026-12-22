@@ -1,5 +1,5 @@
 /**
- * The clothes on "Made by players" (/creations/ and /clothes/, groddle-afternoon-site src/MapsPages.php): each card's
+ * The clothes on Community Creations (/creations/ and /clothes/, groddle-afternoon-site src/MapsPages.php): each card's
  * flat drawing becomes the reader's own Glitchen wearing it, from the side and from behind. Without
  * this script the card shows the drawing itself. Read only: the look comes from me/look (the same the map
  * maker's Walk uses), else this browser's solo look, else the default.

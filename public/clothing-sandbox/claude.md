@@ -1,6 +1,6 @@
 # Drawing clothes for Groddle Afternoon
 
-You are making something for a player to wear in Groddle Afternoon, a cartoon browser game. You draw it as **one SVG** over a guide figure. The Clothing Sandbox pins each part of your drawing to a bone of the game's avatar, so it walks, jumps and climbs. No image generator is needed: shapes and gradients are how the game's own clothes are made.
+You are making something for a player to wear in Groddle Afternoon, a cartoon browser game. You draw it as **one SVG** over a guide figure. The Clothing maker pins each part of your drawing to a bone of the game's avatar, so it walks, jumps and climbs. No image generator is needed: shapes and gradients are how the game's own clothes are made.
 
 Work in this order:
 
