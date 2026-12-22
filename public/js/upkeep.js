@@ -6,18 +6,18 @@
  * current tower project." And the look: "dirty but not completely run down".
  *
  * Pure data and rules (no Pixi, no DOM). The realtime server runs the schedule (groddle-afternoon-server upkeep.go:
- * 9 AM Eastern on Mon, Wed, Fri, Sat (a tower) and Sun, skipping Tuesday and Thursday rest days; nothing new while
+ * 9 AM Eastern every day: Saturday a restored apartment tower, Sunday to Friday a random street; nothing new while
  * the featured project is unfinished) and says which cleanup runs (hello `upkeep`, then {"t":"upkeep","job":id});
  * features/upkeep-feature.js draws the dirt and street-jobs-feature offers the running one on its board (mergeUpkeep).
  *
  * - The jobs: `clean-gregarious` and `clean-sabudana` (each tower's front and lobby, three stages 8 hours apart
- *   online, as its restoration), and `clean-s01`..`clean-s24`, one stage on one street each. Ids stay within the
- *   16 characters a project message carries. kind 'upkeep': no road, no vote, no street look changes; done, it
- *   stays done until the server runs it again.
+ *   online, as its restoration), and `clean-s01`..`clean-s24`, two stages 6 hours apart online on one street each.
+ *   Ids stay within the 16 characters a project message carries. kind 'upkeep': no road, no vote, no street look
+ *   changes; done, it stays done until the server runs it again.
  * - The size: each stage is about as big as a stage of a tower restoration (js/apartment-tower-restore.js, about
- *   27,000 base cost at the source, divisor 10 online), and the share cap is the towers' 15% (projects.go), so
- *   about seven players fill a stage before the cap lifts after 12 hours. Every tool is one a new player can
- *   carry without a skill (shovel, hoe, watering can, hatchet, construction tool).
+ *   27,000 base cost at the source, divisor 10 online). Tower cleanups use the towers' 15% share cap (~7 players a
+ *   stage); street cleanups use a tighter 8% share cap (~13 players a stage) before the cap lifts after 12 hours.
+ *   Every tool is one a new player can carry without a skill (shovel, hoe, watering can, hatchet, construction tool).
  * - The streets: the 24 outdoor streets most players talked on in local chat (2026-11-18 to 2026-12-17), at most a
  *   few a region; never the tower streets (their cleanup is the tower's), halls, machine rooms, Quarters, Louise
  *   Pasture (kept as it is: a player asked, 2026-12-17) or Groddle Forest Junction (the Glitchmas Tree).
@@ -30,9 +30,10 @@ import { TOWER_RESTORES, restoreForLobby, restoreForStreet, restoredTowerPieces 
 
 export const UPKEEP_KIND = 'upkeep';
 export const UPKEEP_MADE = 'upkeep';
-/** Online, as a tower restoration (TOWER_RESTORE_ONLINE_DIVISOR, _DELAY_SECONDS). */
+/** Online, as a tower restoration (TOWER_RESTORE_ONLINE_DIVISOR, _DELAY_SECONDS); streets pace two stages 6 hours apart. */
 export const UPKEEP_ONLINE_DIVISOR = 10;
 export const UPKEEP_ONLINE_DELAY_SECONDS = 8 * 60 * 60;
+export const UPKEEP_STREET_ONLINE_DELAY_SECONDS = 6 * 60 * 60;
 /** A cleanup's deco ids start so (features/upkeep-feature.js finds its pieces by them). */
 export const DIRT_PREFIX = 'upkeep_dirt_';
 
@@ -162,13 +163,24 @@ export const UPKEEP_CLASSES = Object.freeze({
     work('us4', TOOL, 500, 11, 9, 'scrape', 'scraped', 'Scrape off the old posters'),
     item('us5', 'earth', 1500, 3, 'Contribute Lumps of Earth to fill the potholes - 1500 needed!'),
   ]),
+  // 6,000 + 4,800 + 4,200 + 5,000 + 5,000 = 25,000.
+  job_upkeep_street_2: phaseClass('Tidy Up the Street', STREET_DESC, [
+    work('us6', HATCHET, 600, 10, 7, 'trim', 'trimmed', 'Trim back the overgrown weeds'),
+    work('us7', CAN, 600, 8, 6, 'scrub', 'scrubbed', 'Scrub the flagstones'),
+    work('us8', HOE, 600, 7, 5, 'smooth', 'smoothed', 'Smooth out the path'),
+    item('us9', 'plank', 1000, 5, 'Contribute Planks to patch the borders - 1000 needed!'),
+    item('us10', 'loam', 500, 10, 'Contribute Lumps of Loam for the verge - 500 needed!'),
+  ]),
 });
 export const UPKEEP_TOWER_PHASES = Object.freeze([
   Object.freeze({ classTsid: 'job_upkeep_tower_1', order: 1, delaySeconds: 0, label: 'Sweep the Floors' }),
   Object.freeze({ classTsid: 'job_upkeep_tower_2', order: 2, delaySeconds: 600, label: 'Scrub the Walls' }),
   Object.freeze({ classTsid: 'job_upkeep_tower_3', order: 3, delaySeconds: 600, label: 'Tidy Up' }),
 ]);
-export const UPKEEP_STREET_PHASES = Object.freeze([Object.freeze({ classTsid: 'job_upkeep_street_1', order: 1, delaySeconds: 0, label: 'Clean Up the Street' })]);
+export const UPKEEP_STREET_PHASES = Object.freeze([
+  Object.freeze({ classTsid: 'job_upkeep_street_1', order: 1, delaySeconds: 0, label: 'Clean Up the Street' }),
+  Object.freeze({ classTsid: 'job_upkeep_street_2', order: 2, delaySeconds: 600, label: 'Tidy Up the Street' }),
+]);
 
 const isMultiplayerPage = () => globalThis?.GRODDLE_MODE === 'multiplayer';
 
@@ -178,6 +190,7 @@ export function upkeepJob(id, opts = {}) {
   if (!u) return null;
   const online = opts?.online ?? isMultiplayerPage();
   const phases = u.kind === 'tower' ? UPKEEP_TOWER_PHASES : UPKEEP_STREET_PHASES;
+  const onlineDelay = u.kind === 'tower' ? UPKEEP_ONLINE_DELAY_SECONDS : UPKEEP_STREET_ONLINE_DELAY_SECONDS;
   return {
     kind: UPKEEP_KIND,
     street: u.tsid,
@@ -187,7 +200,7 @@ export function upkeepJob(id, opts = {}) {
     connecting: [],
     title: `Clean Up ${u.label}`,
     desc: u.kind === 'tower' ? TOWER_DESC : STREET_DESC,
-    phases: phases.map((p, i) => ({ ...p, ...(online && i > 0 ? { delaySeconds: UPKEEP_ONLINE_DELAY_SECONDS } : {}) })),
+    phases: phases.map((p, i) => ({ ...p, ...(online && i > 0 ? { delaySeconds: onlineDelay } : {}) })),
     ...(online ? { divisor: UPKEEP_ONLINE_DIVISOR } : {}),
     made: UPKEEP_MADE,
     upkeep: u.kind,
@@ -282,12 +295,12 @@ export function upkeepProgress(status, perc, phases) {
   return Math.max(0, Math.min(1, (phase + p) / n));
 }
 
-/** QA (solo only): `?upkeepdemo=<id>` and `&upkeepstage=0|1|2|3` (a tower's stages done) or a fraction 0..1. */
+/** QA (solo only): `?upkeepdemo=<id>` and `&upkeepstage=0|1|2|3` (stages done: 0..3 towers, 0..2 streets) or a fraction 0..1. */
 export function qaUpkeep(demo, stage) {
   const id = String(demo || '').trim();
   if (!isUpkeepJob(id)) return null;
   const s = String(stage ?? '').trim();
-  const phases = UPKEEP_JOBS[id].kind === 'tower' ? 3 : 1;
+  const phases = UPKEEP_JOBS[id].kind === 'tower' ? UPKEEP_TOWER_PHASES.length : UPKEEP_STREET_PHASES.length;
   let progress = 0;
   if (/^\d+$/.test(s) && Number(s) <= phases && !s.includes('.')) progress = Number(s) / phases;
   else if (s !== '' && Number.isFinite(Number(s))) progress = Math.max(0, Math.min(1, Number(s)));
@@ -425,7 +438,7 @@ export function spreadClear(pieces, lo, hi, seed) {
 
 const middleground = (street) => (street?.layers || []).find((l) => l.id === 'middleground') || null;
 
-/** An ordinary street's dirt: the ground from end to end (one stage, so one spread). */
+/** An ordinary street's dirt: the ground from end to end (spread smoothly across its two stages). */
 export function streetDirt(street, u) {
   const mg = middleground(street);
   if (!mg) return [];

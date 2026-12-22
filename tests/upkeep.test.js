@@ -102,7 +102,10 @@ test('each stage is a tower restoration stage in size, with tools anyone can use
   const rwText = jobRewardsText(tower, UPKEEP_CLASSES.job_upkeep_tower_1);
   assert.match(rwText.top, /The top 10 players \(at least 3% share\) will also get:/);
   assert.doesNotMatch(rwText.top, /[—–]/);
-  assert.equal(upkeepJob('clean-s01').phases.length, 1);
+  const streetOnline = upkeepJob('clean-s01', { online: true });
+  assert.equal(streetOnline.phases.length, 2);
+  assert.deepEqual(streetOnline.phases.map((p) => p.delaySeconds), [0, 21600]);
+  assert.equal(upkeepJob('clean-s01', { online: false }).phases.length, 2);
   assert.deepEqual(upkeepOffer('clean-gregarious'), ['GLI32G3NUTD100I', 'GA5134UPLRU29OH']);
 });
 
@@ -132,6 +135,7 @@ test('the running cleanup follows the server (or QA), and only known ids', () =>
   assert.equal(upkeepRunning(), '');
   assert.ok(isUpkeepJob('clean-sabudana') && !isUpkeepJob('apt-sabudana'));
   assert.deepEqual(qaUpkeep('clean-gregarious', '2'), { id: 'clean-gregarious', progress: 2 / 3 });
+  assert.deepEqual(qaUpkeep('clean-s01', '1'), { id: 'clean-s01', progress: 0.5 });
   assert.deepEqual(qaUpkeep('clean-s01', '0.5'), { id: 'clean-s01', progress: 0.5 });
   assert.equal(qaUpkeep('clean-zz', '1'), null);
 });
@@ -544,11 +548,11 @@ describe("the console's Daily cleanups card: admin status, pause/resume, start/f
 
   it('the card words, schedule note, and Activity log line are plain with zero em/en-dashes', async () => {
     const card = await import(pathToFileURL(sitePath('console/upkeep.js')).href);
-    assert.equal(card.SCHEDULE_NOTE, 'Mon, Wed, Fri, Sat (towers), Sun; Tue & Thu off');
+    assert.equal(card.SCHEDULE_NOTE, 'Daily: Sat (towers), Sun to Fri (streets)');
     assert.equal(card.UPKEEP_CHOICES.length, 27, 'auto + 2 towers + 24 streets');
     assert.match(card.upkeepWords(null), /not answering/);
-    assert.match(card.upkeepWords({ server: 'up', job: '', paused: false, note: 'rest day', next: 0 }), /No cleanup is running right now\. Last morning: rest day\./);
-    assert.match(card.upkeepWords({ server: 'up', job: 'clean-s05', label: 'Doon Way', phase: 1, phases: 1, percent: 65, done: false, paused: true, next: 0 }), /Clean Up Doon Way \(clean-s05\): 65% done\. Automatic mornings are paused\./);
+    assert.match(card.upkeepWords({ server: 'up', job: '', paused: false, note: 'paused', next: 0 }), /No cleanup is running right now\. Last morning: paused\./);
+    assert.match(card.upkeepWords({ server: 'up', job: 'clean-s05', label: 'Doon Way', phase: 1, phases: 2, percent: 32, done: false, paused: true, next: 0 }), /Clean Up Doon Way \(clean-s05\): phase 1 of 2, 32% done\. Automatic mornings are paused\./);
     assert.match(card.upkeepWords({ server: 'up', job: 'clean-gregarious', label: 'Gregarious Towers', phase: 2, phases: 3, percent: 40, done: false, paused: false, next: 0 }), /phase 2 of 3, 40% done/);
     assert.match(card.pressWords('pause', false, { delivery: 'live' }), /paused/);
     assert.match(card.pressWords('resume', false, { delivery: 'live' }), /resumed/);
