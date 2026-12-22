@@ -2,7 +2,7 @@
 // window) should show the tip on every step over the icon's box; today it flickers off in the coin's gaps.
 // Ticket #1002 (a player, map view 1687x967). The shrine and subway icons share the ring, so one of each
 // is swept too. Glitch: MapHub.as 680-698 took the icon's whole Bitmap rectangle for the pointer.
-import { it } from 'node:test';
+import { before, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,8 +15,12 @@ const hub = JSON.parse(readFileSync(`${S}/public/assets/maps/hubs/hub-58.json`, 
 const STREETS = JSON.parse(readFileSync(`${S}/public/assets/streets/index.json`, 'utf8')).streets;
 const svg = renderHubMapSvg(buildHubMapView(hub, '', STREETS));
 
+// Taken before the test's clock starts: the wait for a browser another run holds is not this test's time.
+let chrome;
+before(async () => { chrome = await openBrowser({ label: 'tr1002 map icon hover' }); });
+
 it('a vendor, shrine or subway icon tip stays on across the icon (no flicker)', { timeout: 55000 }, async () => {
-  const { browser, close } = await openBrowser({ label: 'tr1002 map icon hover' });
+  const { browser, close } = chrome;
   const kill = setTimeout(() => close(), 50000);
   try {
     const page = await browser.newPage({ viewport: { width: 1687, height: 967 }, deviceScaleFactor: 2 });
