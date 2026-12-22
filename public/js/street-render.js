@@ -2052,7 +2052,9 @@ function bakeLayerColour(PIXI, renderer, lc, colour, cache) {
     if (lc.destroyed) return;
     // #940: the end clip (extEndClip), added after this call, is no deco. A deco drawn from its
     // vector timeline (js/deco-vector.js) takes the layer's colour as it is drawn.
-    const decos = sprites.filter((child) => !child.edgeClip && !child.decoVector?.ready);
+    // A map maker's creatures and gadgets (ownCull) join the layer later and swap their own frames: no
+    // decos either, nor is the outline round the one pointed at (not a sprite at all).
+    const decos = sprites.filter((child) => child instanceof PIXI.Sprite && !child.destroyed && !child.ownCull && !child.edgeClip && !child.decoVector?.ready);
     let bytes = 0;
     const fresh = new Set();
     for (const spr of decos) {

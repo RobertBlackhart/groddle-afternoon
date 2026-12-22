@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateZone, RULES, COMMUNITY_RULES, hash16, healOps, plainApex, badWords, zoneArrivals } from '../public/js/builder/validate.js?v=8a9a85fb';
-import { streetWorld, jumpArc, jumpArcs, reachStreet } from '../public/js/builder/reach-graph.js?v=e9c9c2e2';
+import { validateZone, RULES, COMMUNITY_RULES, hash16, healOps, plainApex, badWords, zoneArrivals } from '../public/js/builder/validate.js?v=71516549';
+import { streetWorld, jumpArc, jumpArcs, reachStreet } from '../public/js/builder/reach-graph.js?v=420752f2';
 import { GRAVITY, stepAvatar, avatarGround, steerBody, coastX, NORMAL_BUFF } from '../public/js/avatar-step.js?v=b61c9a54';
 import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';
@@ -172,6 +172,9 @@ describe('the validator (js/builder/validate.js): one fixture per rule', () => {
     ['CRT-001', (z) => { lane(z).creatures = [{ id: 'creature_1', sprite: 'bush_3', layer: 'no_such_layer', x: 0, y: -60, w: 80, h: 40 }]; }],
     ['CRT-002', (z) => { lane(z).creatures = [{ id: 'creature_1', sprite: 'bush_3', x: lane(z).bounds.r + 400, y: -60, w: 80, h: 40 }]; }],
     ['CRT-003', (z) => { lane(z).creatures = [{ id: 'creature_1', sprite: 'bush_3', x: 0, y: -60, w: 80, h: 40, habits: ['dance'] }]; }],
+    ['CRT-004', (z) => { lane(z).creatures = [{ id: 'creature_1', sprite: 'bush_3', x: 0, y: -60, w: 80, h: 40, name: 'Trousers', verbs: [{ label: 'Feed', takes: 'bun' }] }]; }],
+    ['CRT-005', (z) => { lane(z).creatures = [{ id: 'creature_1', sprite: 'bush_3', x: 0, y: -60, w: 80, h: 40, name: 'Trousers', verbs: [{ label: 'Nibble', needs: ['petted'] }] }]; }],
+    ['CRT-006', (z) => { lane(z).creatures = [{ id: 'creature_1', sprite: 'bush_3', x: 0, y: -60, w: 80, h: 40, name: 'Trousers', verbs: [{ label: 'Nibble', needs: ['met', '!met'] }] }]; }],
     // Lava, steam lifts and rafts (js/map-gadgets.js).
     ['GDG-001', (z) => { lane(z).gadgets = [{ id: 'gadget_1', kind: 'pool', x: lane(z).bounds.r + 400, y: -60, w: 200 }]; }],
     ['GDG-002', (z) => { lane(z).gadgets = [{ id: 'gadget_1', kind: 'mover', x: 0, y: -60, w: 160 }]; }],
@@ -286,7 +289,7 @@ describe('ART-001: art that floats (js/builder/ground.js, lane GROUNDED)', () =>
   const rock = { id: 'd_5', sprite: 'gz_rock', x: 0, y: -40, w: 300, h: 120, z: 0, r: 0 };
 
   it('a low ledge with open space under it floats; the floor past the bottom edge does not; a high one may float', async () => {
-    const { floatingLines, FLOAT_REACH, FLOAT_OPEN } = await import('../public/js/builder/ground.js?v=bf604ba7');
+    const { floatingLines, FLOAT_REACH, FLOAT_OPEN } = await import('../public/js/builder/ground.js?v=2cd66dfd');
     assert.equal(FLOAT_REACH, 450);
     assert.equal(FLOAT_OPEN, 24);
     const f = floatingLines(street());

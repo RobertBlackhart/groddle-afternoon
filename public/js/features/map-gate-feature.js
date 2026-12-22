@@ -10,7 +10,7 @@
  *
  * QA: canvas data mapGates ("<map>@<x>,<y>" for each drawn, or "wayout@<x>,<y>").
  */
-import { communityMap } from '../community-map.js?v=d728dc81';
+import { communityMap } from '../community-map.js?v=2356251f';
 import { GATE_TEXT, gateHref, loadMapGates, markGateReturn } from '../map-gates.js?v=729cdf1c';
 import { ownBuild, saveThenReload } from '../update-check.js?v=64b2f702';
 import { loadTexture } from '../textures.js?v=70e1b100';

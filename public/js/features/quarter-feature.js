@@ -60,8 +60,8 @@ import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadTe
 import { HOME_APARTMENT_TSID } from '../homes.js?v=33c6b093';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=fca3aaad';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=fcc53a45';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=fd2789c8';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=2fec9af1';
 import { homeStreetLayout } from '../home-cultivation.js?v=01bc9ccf';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=85f922cb';

@@ -18,11 +18,11 @@ import { execFileSync } from 'node:child_process';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import {
   CREATURE_LIMITS, HELLO_VERB, clipFrame, createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, frameBox, normaliseCreature, sheetFrames,
-} from '../public/js/map-creatures.js?v=108a02cb';
-import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=6620b3f2';
-import { lampShare } from '../public/js/features/map-creatures-feature.js?v=dbdfb0da';
-import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=9360f801';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=696941b3';
+} from '../public/js/map-creatures.js?v=956f93d8';
+import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=67df3af5';
+import { lampShare } from '../public/js/features/map-creatures-feature.js?v=b7084a0d';
+import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=cfd23269';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=52964d22';
 import { HAS_PHP, PHP } from './php.js';
 
 const goat = (extra = {}) => ({
@@ -182,14 +182,14 @@ describe('the site (BuilderOps::check)', { skip: skipWithoutSite || (!HAS_PHP &&
     const [good, none, many, words, dash, frames, move, verbs, rects] = check([
       [goat({ move: { kind: 'walk', from: 0, to: 9 } })], null, Array.from({ length: 41 }, () => goat()),
       [goat({ says: ['This is a glitch.'] })], [goat({ about: 'Goat — loud' })], [goat({ sheet: { cols: 60, rows: 60 } })],
-      [goat({ move: { kind: 'teleport', from: 0, to: 1 } })], [goat({ verbs: Array.from({ length: 5 }, () => ({ label: 'x' })) })], [goat({ sheet: { w: 9, h: 9, rects: [[1, 2]] } })],
+      [goat({ move: { kind: 'teleport', from: 0, to: 1 } })], [goat({ verbs: Array.from({ length: 7 }, () => ({ label: 'x' })) })], [goat({ sheet: { w: 9, h: 9, rects: [[1, 2]] } })],
     ]);
     assert.deepEqual([good, none], [[], []]);
     assert.match(many[0][1], /At most 40 creatures/);
     for (const bad of [words, dash]) assert.match(bad[0][1], /no rude words/);
     assert.match(frames[0][1], new RegExp(`1 to ${CREATURE_LIMITS.frames} frames`));
     assert.match(move[0][1], /walk, float or pass/);
-    assert.match(verbs[0][1], /at most 4 verbs/);
+    assert.match(verbs[0][1], /at most 6 verbs/);
     assert.match(rects[0][1], /\[x, y, w, h, ox, oy\]/);
   });
   it('a map\'s card shows its own cover, and only a player\'s kept picture of that name', () => {
@@ -199,5 +199,14 @@ describe('the site (BuilderOps::check)', { skip: skipWithoutSite || (!HAS_PHP &&
     const zone = (name, row) => ({ assets: { [name]: { origin: 'player', sha256: sha, ...row } } });
     const got = JSON.parse(execFileSync(PHP, ['-r', code], { input: JSON.stringify([zone('gz_u7_cover'), zone('gz_u7_zoo_cover'), zone('gz_u7_covers'), zone('gz_u7_cover', { origin: 'new' }), zone('gz_u7_cover', { sha256: 'x"' }), {}]) }).toString());
     assert.deepEqual(got, [`/maps-art/m7-abc123/${sha}`, `/maps-art/m7-abc123/${sha}`, null, null, null, null]);
+  });
+});
+
+describe('on a tinted layer', () => {
+  it('a layer\'s colour is baked into its decos only, never into a creature or gadget, the outline round one, nor one that has gone', () => {
+    const src = readFileSync(join(GAME_DIR, 'public/js/street-render.js'), 'utf8');
+    const bake = src.slice(src.indexOf('function bakeLayerColour('), src.indexOf('function lookOf('));
+    assert.match(bake, /const decos = sprites\.filter\(\(child\) => child instanceof PIXI\.Sprite && !child\.destroyed && !child\.ownCull && /);
+    for (const f of ['map-creatures.js', 'map-gadgets.js']) assert.match(readFileSync(join(GAME_DIR, 'public/js', f), 'utf8'), /\.ownCull = true/);
   });
 });

@@ -12,9 +12,13 @@
  *   clips   idle 0-11 @8        frames 0 to 11 of the sheet, 8 a second
  *   verbs   Feed | eat | Crunch.   a label, the clip it plays, the line it says (clip and line may be left out)
  *
+ * What a verb wants first, hands over and remembers, and the creature's moods and manners, are folded away
+ * under them in plain words (js/builder/editor-routine.js); the short lines keep them.
+ *
  * Every change is an op (creature.set), so undo, autosave and an agent's edits work as for all else.
  */
-import { CLIP_NAME, CREATURE_LIMITS, CREATURE_RANGES, MOVE_DEFAULTS, MOVE_KINDS, MOVE_WORDS, normaliseCreature, sheetFrames } from '../map-creatures.js?v=108a02cb';
+import { manners, verbRoutines } from './editor-routine.js?v=82efc961';
+import { CLIP_NAME, CREATURE_LIMITS, CREATURE_RANGES, MOVE_DEFAULTS, MOVE_KINDS, MOVE_WORDS, normaliseCreature, sheetFrames } from '../map-creatures.js?v=956f93d8';
 
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
 
@@ -62,7 +66,7 @@ export function frameSize(row, cols = 1, rows = 1) {
 
 /**
  * ctx: { el, field, numberInput, item, id, layers (front first), dis, arts ([{ name, words, w, h }] the
- * map's own pictures), words(name), set(patch, label), unset(keys, label), say(text, tone) }.
+ * map's own pictures), things (what is handed over on the map: zoneThings), words(name), set(patch, label), unset(keys, label), say(text, tone) }.
  */
 export function creatureInspector(ctx) {
   const { el, field, numberInput, item, dis } = ctx;
@@ -139,6 +143,7 @@ export function creatureInspector(ctx) {
       num('to', 'To x', n.move.to, (v) => setMove({ to: Math.round(v) })),
       num('speed', 'Speed (px a second)', n.move.speed, (v) => setMove({ speed: clamp(v, CREATURE_RANGES.speed) }), { min: '2' }),
       n.move.kind === 'float' ? num('rise', 'Bobs (px)', n.move.rise, (v) => setMove({ rise: clamp(v, CREATURE_RANGES.rise) }), { min: '0' }) : null) : null,
+    n.move?.kind === 'walk' ? check('ground', n.move.ground, 'Goes up and down with the ground, and turns back at a drop', (on) => { const { ground: _, ...rest } = item.move; ctx.set({ move: on ? { ...rest, ground: true } : rest }, 'move'); }) : null,
     el('div', { class: 'builder-grid' },
       num('rest-min', 'Rests (from, s)', n.rest[0], (v) => ctx.set({ rest: [clamp(v, CREATURE_RANGES.rest), Math.max(v, n.rest[1])] }, 'rest'), { step: '0.5' }),
       num('rest-max', 'Rests (to, s)', n.rest[1], (v) => ctx.set({ rest: [Math.min(v, n.rest[0]), clamp(v, CREATURE_RANGES.rest)] }, 'rest'), { step: '0.5' })),
@@ -151,12 +156,14 @@ export function creatureInspector(ctx) {
       orUnset('says', 'says')(says.length ? says : null);
     }),
     area('verbs', 'Things to do (name | clip | what it says)', verbLines(item.verbs), 3, (v) => {
-      // The one that lends an outfit keeps it, by its place or its name.
+      // Each keeps the rest of what it has (an outfit it lends, its routine), by its place or its name.
       const was = item.verbs || [];
       const verbs = parseVerbs(v);
-      for (const [i, x] of verbs.entries()) { const o = verbs.length === was.length ? was[i] : was.find((w) => w.label === x.label); if (o?.wear) x.wear = o.wear; }
+      for (const [i, x] of verbs.entries()) { const o = verbs.length === was.length ? was[i] : was.find((w) => w.label === x.label); for (const [k, val] of Object.entries(o || {})) if (!['label', 'clip', 'says'].includes(k)) x[k] = val; }
       orUnset('verbs', 'verbs')(verbs.length ? verbs : null);
     }, 'Feed | eat | Crunch.'),
+    ...verbRoutines(ctx, { text, pick, check, num, area }),
+    manners(ctx, { text, pick, check, num, area }),
     ctx.outfits ? pick('lends', 'Lends (from the map\'s wardrobe)', [['', ctx.outfits.length ? 'Nothing' : 'Nothing: the wardrobe is empty'], ...ctx.outfits.map((o) => [o.id, o.name])], (item.verbs || []).find((v) => v.wear)?.wear || '', (id) => {
       const verbs = (item.verbs || []).filter((v) => !v.wear);
       const o = ctx.outfits.find((x) => x.id === id);
@@ -166,5 +173,5 @@ export function creatureInspector(ctx) {
     check('guide', n.guide || (!n.name && item.guide !== false), 'In the map\'s field guide', (on) => (on ? ctx.unset(['guide'], 'guide') : ctx.set({ guide: false }, 'guide'))),
     check('glow', item.glow, 'A light: it glows once the sky darkens', (on) => (on ? ctx.set({ glow: true }, 'glow') : ctx.unset(['glow'], 'glow'))),
     check('hidden', item.hidden, 'Hidden in the game', (on) => (on ? ctx.set({ hidden: true }, 'hidden') : ctx.unset(['hidden'], 'hidden'))),
-    el('p', { class: 'builder-sub', text: 'Drag its feet to move it; the two arrows are how far it walks. Its verbs only play and talk: nothing on a map gives or takes anything.' }));
+    el('p', { class: 'builder-sub', text: 'Drag its feet to move it; the two arrows are how far it walks. What it hands over is for the visit only: nothing on a map reaches a player\'s pack.' }));
 }

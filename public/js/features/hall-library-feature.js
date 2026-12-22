@@ -63,7 +63,7 @@ import {
   mayNameBays,
   shelfBookUrl,
 } from '../group-hall-library.js?v=ee00b593';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=2a20d217';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=d9004001';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';

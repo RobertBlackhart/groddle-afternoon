@@ -32,14 +32,14 @@ import { GAME_DIR } from '../repos.mjs';
 import { signKey, parseKey, parseEnv, configDir, canonicalQuery } from './sign.mjs';
 import { catalog, searchDecos, styleProfile, styleProfiles } from './catalog.mjs';
 import { builderGuide } from './guide.mjs';
-import { applyOps, applyOp, nextDecoId, nextGeometryId, findGeometry, findDeco, GEOMETRY, OpError, OP_NAMES } from '../../public/js/builder/ops.js?v=298385c4';
+import { applyOps, applyOp, nextDecoId, nextGeometryId, findGeometry, findDeco, GEOMETRY, OpError, OP_NAMES } from '../../public/js/builder/ops.js?v=f311eb3f';
 import { forkStreet, forkGapList, forkOps, newTsid, libraryAsset, linkEdit, editsOn } from '../../public/js/builder/zone.js?v=7e2fc46a';
 import { newStreet, newStreetOps, newHub, nextHubId, mapWithStreet, mapWithoutStreet, TEMPLATES, DEFAULT_MAP_COLOURS } from '../../public/js/builder/templates.js?v=17498565';
-import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=59e1329a';
-import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=c95a7419';
+import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=bad0b78e';
+import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=2b2ec56b';
 import { platformsScreen, isStandable } from '../../public/js/street-model.js?v=ddb8ecaf';
-import { DECO_TWINS } from '../../public/js/street-render.js?v=fcc53a45';
-import { groundOps, floatingLines, FLOAT_REACH } from '../../public/js/builder/ground.js?v=bf604ba7';
+import { DECO_TWINS } from '../../public/js/street-render.js?v=2fec9af1';
+import { groundOps, floatingLines, FLOAT_REACH } from '../../public/js/builder/ground.js?v=2cd66dfd';
 import { EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_DEFAULTS, effectsCost, normaliseEmitter, rumbleShare } from '../../public/js/street-effects.js?v=0f183d76';
 import { mapsSettings, createMapsClient } from './maps-client.mjs';
 import { runMaps, mapsTarget, rememberMap, rememberedMap, MAPS_HELP } from './cli-maps.mjs';
@@ -1194,7 +1194,7 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
       let report;
       let rev;
       if (local()) {
-        const { validateZone } = await import('../../public/js/builder/validate.js?v=8a9a85fb');
+        const { validateZone } = await import('../../public/js/builder/validate.js?v=71516549');
         const { loadValidatorContext } = await import('./validator-context.mjs');
         const zone = readJson(resolve(flags.file));
         rev = zone.rev;

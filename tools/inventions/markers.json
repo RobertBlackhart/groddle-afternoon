@@ -2069,6 +2069,10 @@
     "remake-own: /** The remake's own (Austin 2026-11-25): the way in needs Your": "region-way-in",
     "remake-own: /** The remake's own (check 2026-11-25, regionWayIn): the Map card's": "region-way-in"
   },
+  "public/js/map-versions.js": {
+    "glitch-had-none: to try out any version they'd like\"). Ours: Glitch had no": "map-versions",
+    "ours: for users to try out any version they'd like\"). Ours: Glitch had no": "map-versions"
+  },
   "public/js/map-view-panel.js": {
     "glitch-had-none: * ever sees it. Glitch had no such panel (it had no weather at all, and one": "map-view-799",
     "ours: * TIME AND WEATHER on a community map (#799, ours; Austin 2026-11-30: \"Maybe anyone playing on": "map-view-799"
@@ -3313,7 +3317,7 @@
   },
   "public/js/world-context-menu.js": {
     "ours: went the same way (TSFrontController.as 3686). Ours: a click or": "right-click-menus",
-    "remake-own: Remake's own one-click storage items (kept separate from": "refrigerator"
+    "remake-own: Remake's own one-click items (kept separate from": "refrigerator"
   },
   "public/js/world-drop.js": {
     "ours: // G982 (ours): a Pot Luck Day costume dropped on a street": "pot-luck-costumes",

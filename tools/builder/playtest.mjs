@@ -33,8 +33,8 @@ import { existsSync, mkdirSync, statSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { reachRoutes } from '../../public/js/builder/reach-graph.js?v=e9c9c2e2';
-import { zoneArrivals } from '../../public/js/builder/validate.js?v=8a9a85fb';
+import { reachRoutes } from '../../public/js/builder/reach-graph.js?v=420752f2';
+import { zoneArrivals } from '../../public/js/builder/validate.js?v=71516549';
 
 const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.html': 'text/html', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.jpg': 'image/jpeg', '.atlas': 'text/plain', '.xml': 'text/xml' };
 const SITE_ONLY = /^\/(wp-json|wp-admin|wp-login\.php|console|minn-admin|wp-content|minn|builder-art)(\/|$)/;
@@ -189,7 +189,7 @@ export async function openPlaytest({ browser, url, cookie, draft, street, game =
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message || e)));
   await page.goto(map
-    ? `${url}/play/?autostart=1&questoffer=off&mapdraft=${encodeURIComponent(draft)}&street=${encodeURIComponent(street)}`
+    ? `${url}/play/?autostart=1&questoffer=off&mapdraft=${encodeURIComponent(draft)}&v=draft&street=${encodeURIComponent(street)}`
     : `${url}/play/?practice=1&autostart=1&questoffer=off&draft=${encodeURIComponent(draft)}&street=${encodeURIComponent(street)}`);
   await page.waitForFunction(() => window.groddleQA?.snapshot?.()?.street?.tsid, null, { timeout: 60000 });
   await page.waitForTimeout(2000);

@@ -196,7 +196,7 @@ try {
             return '';
         }
         $from = strrpos(substr($page, 0, $at), '<li class="map-card">');
-        $to = strpos($page, '</li>', $at);
+        $to = strpos($page, '</article></li>', $at);
         return substr($page, (int) $from, (int) $to - (int) $from);
     };
 

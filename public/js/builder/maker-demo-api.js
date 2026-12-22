@@ -13,10 +13,10 @@
  *
  * Pure but for the fetches it is given (fetchJson), so tests run it in Node.
  */
-import { applyOps } from './ops.js?v=298385c4';
-import { playerRefusal, PLAYER_HUB_ID, TITLE_MAX } from './player-mode.js?v=696941b3';
+import { applyOps } from './ops.js?v=f311eb3f';
+import { playerRefusal, PLAYER_HUB_ID, TITLE_MAX } from './player-mode.js?v=52964d22';
 import { PLAYER_LIMITS } from './limits.js?v=6c7f996d';
-import { streetRows } from './api.js?v=9fb80f80';
+import { streetRows } from './api.js?v=a1f7bb3f';
 import { forkStreet, newTsid, streetKeyFrom } from './zone.js?v=7e2fc46a';
 
 /** The maps one player may have (site PlayerMaps::MAX_DRAFTS). */
@@ -29,6 +29,7 @@ export const DEMO_WORDS = Object.freeze({
   save: 'In the real map maker this saves to your account. Here your map stays in this tab until you close it.',
   upload: 'In the real map maker this uploads your own CC0 art into your map. The demo keeps to Tiny Speck\'s art library.',
   share: 'In the real map maker this shares your map with the testers, so they can play it.',
+  versions: 'In the real map maker you can keep your map as v1, v2 and so on. Players can play any of them while you carry on in private.',
   play: 'In the real map maker, Play opens your map in the game as your own character. Here, try Walk instead.',
   keys: 'In the real map maker this makes a key for your AI agent, tied to your account.',
   archive: 'In the real map maker this puts the map away and makes room for another.',
@@ -208,6 +209,9 @@ export function createDemoMapsApi({ fetchJson, streetIndex = null, twins = {}, m
       return { art: [], usage: { pieces: 0, bytes: 0 }, artPieces: PLAYER_LIMITS.artPieces, artMB: PLAYER_LIMITS.artMB };
     },
     async share() { throw demoRefusal('share'); },
+    async versions() { throw demoRefusal('versions'); },
+    async keepVersion() { throw demoRefusal('versions'); },
+    async changeVersion() { throw demoRefusal('versions'); },
     /** Propose for Ur (#1551) is for a shared map, which the demo never has. */
     async propose() { throw demoRefusal('share'); },
     /** Entrances on Ur's streets are an administrator's (editor-entrance.js). */

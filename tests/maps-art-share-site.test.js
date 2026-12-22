@@ -190,7 +190,7 @@ describe('players\' art, sharing and the import on a throwaway database', { skip
     assert.equal(s.meShared, true);
     assert.equal(s.listed.length, 1);
     const m = s.listed[0];
-    assert.deepEqual(Object.keys(m), ['id', 'title', 'author', 'basedOn', 'streets', 'updatedAt', 'votes', 'mine']);
+    assert.deepEqual(Object.keys(m), ['id', 'title', 'author', 'basedOn', 'streets', 'updatedAt', 'votes', 'facts', 'mine']);
     assert.equal(m.votes, 0);
     assert.deepEqual([m.title, m.author, m.basedOn, m.streets], ['Lava Lane', { id: 920, name: 'Zz Ada' }, null, [{ key: 'lane', tsid: 'GZLANE000000001', label: 'Lane' }]]);
     assert.equal(s.beaPlay[0], 200);

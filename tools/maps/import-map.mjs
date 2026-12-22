@@ -4,6 +4,13 @@
  * tools/maps/export-draft.mjs) into a player's name on a site, as one call:
  *
  *   node tools/maps/import-map.mjs --site <url> --owner <user id> <pack dir> [--share] [--webroot <dir>] [--dry-run] [--json]
+ *   node tools/maps/import-map.mjs --site <url> --owner <user id> <pack dir> --into <map id> --note "..." [--first-note "..."]
+ *
+ * --into makes the pack that map's next version (site MapVersions) instead of a new map: a map with no
+ * versions first keeps its draft as v1 (--first-note), then the draft becomes the pack and is kept with
+ * --note. Its address, votes, plays, sharing and entrance stay. A piece the map holds already under the
+ * same name is used again when it is the same picture; another picture needs a name of its own (v1 still
+ * draws the old one), which the site refuses with builder_asset_name_taken.
  *
  * In pieces (site src/AdminMapImport.php, documented in PlayerMaps' header), so every request stays
  * under the site's 7,000,000 byte body cap (live PHP takes 8 MB a request):
@@ -41,13 +48,13 @@ export const MAX_BODY = 7_000_000;
  * zone's streets and assets, no art inline). Throws on a pack meant for another owner, a pack the
  * site would refuse, or a piece too big for one request.
  */
-export function importRequests(pack, { owner, share = false, readFile }) {
+export function importRequests(pack, { owner, share = false, into = '', note = '', firstNote = '', readFile }) {
   if (pack?.format !== PACK_FORMAT) throw new UsageError(`Not a map pack (format ${JSON.stringify(pack?.format ?? null)}, want ${PACK_FORMAT}).`);
   if (Number(pack.owner) !== Number(owner)) throw new UsageError(`The pack's art is named for user ${pack.owner}; export it again with --owner ${owner}.`);
   const problems = packProblems(pack);
   if (problems.length) throw new UsageError(`The pack would be refused:\n  ${problems.join('\n  ')}`);
   const art = Object.entries(pack.art || {}).map(([name, r]) => {
-    const row = { owner: Number(owner), name, file2: readFile(r.file).toString('base64') };
+    const row = { owner: Number(owner), name, ...(into ? { into } : {}), file2: readFile(r.file).toString('base64') };
     if (r.file3) row.file3 = readFile(r.file3).toString('base64');
     for (const k of ['tool', 'prompt']) if (typeof r[k] === 'string' && r[k]) row[k] = r[k];
     if (Array.isArray(r.inputs) && r.inputs.length) row.inputs = r.inputs;
@@ -58,6 +65,7 @@ export function importRequests(pack, { owner, share = false, readFile }) {
   });
   const map = { owner: Number(owner), title: pack.title, zone: { ...(pack.zone.hub?.map ? { hub: { map: pack.zone.hub.map } } : {}), ...(pack.zone.wardrobe?.length ? { wardrobe: pack.zone.wardrobe } : {}), streets: pack.zone.streets, assets: pack.zone.assets } };
   if (share) map.share = true;
+  if (into) Object.assign(map, { into, note, ...(firstNote ? { firstNote } : {}) });
   if (JSON.stringify(map).length > MAX_BODY) throw new UsageError('The zone alone is past the site\'s 7 MB a request.');
   return { art, map };
 }
@@ -92,16 +100,20 @@ async function poster(url, { webroot }) {
 export async function main(argv = process.argv.slice(2)) {
   const site = String(arg(argv, 'site') || '').replace(/\/+$/, '');
   const owner = Number(arg(argv, 'owner'));
-  const flagged = new Set(['--site', '--owner', '--webroot']);
+  const flagged = new Set(['--site', '--owner', '--webroot', '--into', '--note', '--first-note']);
   const dir = argv.find((a, i) => !a.startsWith('--') && !flagged.has(argv[i - 1]));
-  if (!site || !Number.isInteger(owner) || owner <= 0 || !dir) throw new UsageError('Usage: import-map.mjs --site <url> --owner <user id> <pack dir> [--share] [--dry-run]');
+  if (!site || !Number.isInteger(owner) || owner <= 0 || !dir) throw new UsageError('Usage: import-map.mjs --site <url> --owner <user id> <pack dir> [--share | --into <map id> --note "..." [--first-note "..."]] [--dry-run]');
+  const into = argv.includes('--into') ? String(arg(argv, 'into') || '') : '';
+  if (argv.includes('--into') && !/^m\d+-[0-9a-f]{4,12}$/.test(into)) throw new UsageError('--into wants a map\'s id, like m7-3fa2c1.');
+  if (into && argv.includes('--share')) throw new UsageError('--into keeps the map shared or not as it is: leave --share out.');
+  if (!into && (argv.includes('--note') || argv.includes('--first-note'))) throw new UsageError('--note and --first-note go with --into.');
   const packDir = resolve(dir);
   const file = join(packDir, 'map.json');
   if (!existsSync(file)) throw new UsageError(`No map.json in ${packDir}.`);
   const pack = JSON.parse(readFileSync(file, 'utf8'));
-  const { art, map } = importRequests(pack, { owner, share: argv.includes('--share'), readFile: (rel) => readFileSync(join(packDir, rel)) });
+  const { art, map } = importRequests(pack, { owner, share: argv.includes('--share'), into, note: String(arg(argv, 'note') || ''), firstNote: String(arg(argv, 'first-note') || ''), readFile: (rel) => readFileSync(join(packDir, rel)) });
   const biggest = Math.max(0, ...art.map((r) => JSON.stringify(r).length));
-  const summary = { site, owner, title: map.title, streets: map.zone.streets.length, art: art.length, biggestMB: Math.round((biggest / 1048576) * 10) / 10, share: Boolean(map.share) };
+  const summary = { site, owner, title: map.title, streets: map.zone.streets.length, art: art.length, biggestMB: Math.round((biggest / 1048576) * 10) / 10, share: Boolean(map.share), ...(into ? { into } : {}) };
   if (argv.includes('--dry-run')) return { summary: { ...summary, dryRun: true }, exit: 0 };
   const send = await poster(site, { webroot: arg(argv, 'webroot') });
   const sent = [];
@@ -119,6 +131,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   main().then(({ summary, exit }) => {
     if (process.argv.includes('--json') || exit) process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`);
     else if (summary.dryRun) process.stdout.write(`${summary.title}: ${summary.streets} streets, ${summary.art} pieces of art (the biggest request ${summary.biggestMB} MB) for user ${summary.owner} on ${summary.site} (dry run, nothing sent)\n`);
+    else if (summary.into) process.stdout.write(`${summary.map.title} (${summary.map.id}) has v${summary.map.made.join(' and v')} now; Play opens v${summary.map.version}. ${summary.sent} pieces of art, ${summary.map.art?.length ?? 0} of them new\n`);
     else process.stdout.write(`${summary.map.title} is ${summary.map.id} (rev ${summary.map.rev}) for ${summary.map.owner?.name || `user ${summary.owner}`}${summary.map.shared ? ', shared with testers' : ''}: ${summary.map.art?.length ?? 0} pieces of art kept\n`);
     process.exitCode = exit;
   }).catch((e) => {

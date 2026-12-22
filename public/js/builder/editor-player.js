@@ -21,17 +21,19 @@
  *   (maps/me's drafts carry `ur`). The site checks it is the player's own, shared map and keeps the
  *   pace (PlayerMaps propose, withdraw); the decision is the administrators', and linking a map into
  *   the world stays theirs too.
+ * - Versions (js/builder/editor-versions.js): keep the map as v1, v2 ..., what players then get.
  * - Play as <character> (scratchpad maps-visit, Austin 2026-11-29: visit only): the bar's Play and
  *   each shared map's Play open the map as the signed-in player's online character
  *   (&as=online, js/map-visit.js: nothing there saves back), with "Fresh character" beside them for
  *   a fresh practice copy. The name comes from groddle/v1/me; with none, Play stays a fresh copy.
  *
  * ctx: { el, btn, field, root, bar, api, say, failed, searchStreets, streetGroups, session(), drafts(), setDrafts(list),
- *   openDraft(id, key), commitZone(ops, label), closeDraft(), newStreet(), saveNow(), hide: [elements],
+ *   openDraft(id, key), reloadDraft(id), commitZone(ops, label), closeDraft(), newStreet(), saveNow(), hide: [elements],
  *   playBtn, playTest({ fresh }) }.
  */
-import { TITLE_MAX, draftCount, quotaFull, quotaWords, titleRefusal } from './player-mode.js?v=696941b3';
-import { sharedMapRows, sharedPlayUrl } from './shared-maps.js?v=20af8b93';
+import { TITLE_MAX, draftCount, quotaFull, quotaWords, titleRefusal } from './player-mode.js?v=52964d22';
+import { sharedMapRows, sharedPlayUrl } from './shared-maps.js?v=55c66404';
+import { versionsDialog } from './editor-versions.js?v=959262d5';
 
 /** PURE: the quota bar's fill, 0 to 1. */
 export function quotaShare(me) {
@@ -94,6 +96,7 @@ export function mountPlayerMode(ctx) {
   const archiveBtn = btn('Archive map', { 'data-builder-archive': '', hidden: true, title: 'Put this map away. It no longer counts toward your maps.' });
   const shareBtn = btn('Shared with testers', { class: 'builder-btn builder-share', 'data-builder-share': '', hidden: true, 'aria-pressed': 'false', title: 'When this is on, the other testers can play this map (never change it). Archiving a map stops sharing it.' });
   const proposeBtn = btn('Propose for Ur', { class: 'builder-btn builder-share builder-propose', 'data-builder-propose': '', hidden: true, 'aria-pressed': 'false' });
+  const versionsBtn = btn('Versions', { 'data-builder-versions': '', hidden: true, 'aria-haspopup': 'dialog', title: 'Keep this map as it is now for players, and carry on in private' });
   const sharedBtn = btn('Shared maps', { 'data-builder-shared-open': '', 'aria-haspopup': 'dialog', title: 'Maps the testers shared: play them' });
   saveBtn.addEventListener('click', async () => {
     if (!ctx.session()) return say('Open one of your maps first.');
@@ -116,7 +119,7 @@ export function mountPlayerMode(ctx) {
   const first = ctx.bar.querySelector('.builder-bar-group');
   first?.prepend(newMapBtn);
   first?.append(quota, sharedBtn);
-  ctx.bar.querySelectorAll('.builder-bar-group')[1]?.append(saveBtn, renameBtn, shareBtn, proposeBtn, archiveBtn);
+  ctx.bar.querySelectorAll('.builder-bar-group')[1]?.append(saveBtn, renameBtn, shareBtn, versionsBtn, proposeBtn, archiveBtn);
 
   // —— Play as your character (a visit) or with a fresh one ——
   let character = '';
@@ -147,6 +150,9 @@ export function mountPlayerMode(ctx) {
 
   // —— Shared with testers (the open map) ——
   const draftRow = () => (ctx.drafts?.() || []).find((d) => d.id === ctx.session()?.id) || null;
+  // —— Versions (the open map) ——
+  const versions = versionsDialog({ el, btn, field, root, api, session: ctx.session, shared: () => Boolean(draftRow()?.shared), saveNow: ctx.saveNow, refresh, reload: ctx.reloadDraft });
+  versionsBtn.addEventListener('click', () => versions.open());
   function drawShare() {
     const on = Boolean(draftRow()?.shared);
     shareBtn.setAttribute('aria-pressed', String(on));
@@ -358,6 +364,7 @@ export function mountPlayerMode(ctx) {
     archiveBtn.hidden = !ctx.session();
     renameBtn.hidden = !ctx.session();
     shareBtn.hidden = !ctx.session();
+    versionsBtn.hidden = !ctx.session();
     drawShare();
   }
   drawQuota();

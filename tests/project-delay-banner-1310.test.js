@@ -25,7 +25,7 @@ import {
   phaseRequirements,
   sharePercent,
 } from '../public/js/street-jobs.js?v=d68a5a92';
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=6bb187e1';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=e0c57e03';
 import { createToolConditionState } from '../public/js/tools.js?v=4d3578e7';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

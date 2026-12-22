@@ -91,7 +91,7 @@ export const GEOMETRY = Object.freeze({
   // Zone ambient effects (js/street-effects.js): steam vents, lava squirts, embers.
   emitter: Object.freeze({ list: 'emitters', prefix: 'fx_', fields: Object.freeze(['kind', 'layer', 'x', 'y', 'sprite', 'rate', 'size', 'height', 'spread', 'period', 'burst', 'hidden']) }),
   // A map maker's own animals and moving things (js/map-creatures.js).
-  creature: Object.freeze({ list: 'creatures', prefix: 'creature_', fields: Object.freeze(['sprite', 'layer', 'x', 'y', 'w', 'h', 'z', 'flip', 'alpha', 'sheet', 'clips', 'move', 'rest', 'habits', 'name', 'about', 'says', 'verbs', 'guide', 'glow', 'hidden']) }),
+  creature: Object.freeze({ list: 'creatures', prefix: 'creature_', fields: Object.freeze(['sprite', 'layer', 'x', 'y', 'w', 'h', 'z', 'flip', 'alpha', 'sheet', 'clips', 'move', 'rest', 'habits', 'name', 'about', 'says', 'verbs', 'guide', 'glow', 'hidden', 'friend', 'near', 'shy', 'moods']) }),
   // Lava, steam lifts and rafts (js/map-gadgets.js).
   gadget: Object.freeze({ list: 'gadgets', prefix: 'gadget_', fields: Object.freeze(['kind', 'look', 'x', 'y', 'w', 'x2', 'y2', 'rise', 'secs', 'wait', 'on', 'off', 'z', 'sprite', 'pic', 'sheet', 'fps', 'hidden']) }),
 });

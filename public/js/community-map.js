@@ -5,7 +5,7 @@
  * seal travel to the map's own streets. One module, loaded under one URL by both (the key builder
  * gives it one key), so both see the same record.
  *
- * The map is { kind: 'mapdraft', id, rev, title, tsids: [<the map's street tsids>], back,
+ * The map is { kind: 'mapdraft', id, rev, version? (the kept version played, js/map-versions.js), title, tsids: [<the map's street tsids>], back,
  * wayOuts: { tsid: { x, y, w, h } }, gate?: { tsid, label, hubId, href } the entrance in Ur they came in by }.
  */
 let current = null;

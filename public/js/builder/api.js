@@ -142,6 +142,14 @@ export function createMapsApi({ fetchImpl = (...a) => globalThis.fetch(...a), st
       throw err;
     }),
     archive: (id) => call(`${draftPath(id)}/archive`, { method: 'POST' }),
+    /**
+     * The map's versions (site MapVersions): { id, version, versions: [{n, note, at, streets, main, newest}], max,
+     * changed }. Each change answers the same: keepVersion adds made; changeVersion(id, n, what, body) with what
+     * 'note' ({ note }), 'main', 'remove' or 'draft' ({ rev }: put it back in the draft, adds rev).
+     */
+    versions: (id) => call(`${draftPath(id)}/versions`),
+    keepVersion: (id, { note = '', rev } = {}) => call(`${draftPath(id)}/versions`, { method: 'POST', body: { note, rev } }),
+    changeVersion: (id, n, what, body = {}) => call(`${draftPath(id)}/versions/${n}/${what}`, { method: 'POST', body }),
     play: (id) => call(`${draftPath(id)}/play`),
     /**
      * A player's own art into their map (phase A+): POST maps/drafts/{id}/art {name, file2, file3?,

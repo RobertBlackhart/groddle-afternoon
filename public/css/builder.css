@@ -208,6 +208,9 @@ body.builder-page > main.builder {
 .builder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem .5rem; margin: .5rem 0; }
 .builder-field { display: grid; gap: .15rem; font-size: .8em; color: var(--muted); }
 .builder-field input, .builder-field select { width: 100%; box-sizing: border-box; }
+.builder-routine { margin: .4rem 0; padding: .1rem .5rem; border: 1px solid var(--border); border-radius: 8px; }
+.builder-routine > summary { cursor: pointer; padding: .3rem 0; font-size: .9em; }
+.builder-routine[open] > summary { font-weight: 700; }
 .builder-check { display: flex; align-items: center; gap: .35rem; margin: .3rem 0; }
 .builder-field[hidden], .builder-check[hidden] { display: none; }
 .builder-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: .4rem 0; }
@@ -620,3 +623,14 @@ body.builder-page > main.builder {
 .builder-wardrobe li { display: grid; gap: .3rem; justify-items: start; }
 .builder-wardrobe img { width: 100%; height: 7.5rem; object-fit: contain; background: var(--track); border-radius: 10px; }
 .builder-wardrobe input { width: 100%; }
+
+/* The map maker's Versions window (js/builder/editor-versions.js). */
+.builder-versions-now { margin: 0 0 .2rem; font-weight: 700; }
+.builder-versions { list-style: none; margin: .8rem 0 .4rem; padding: 0; }
+.builder-versions li { padding: .6rem 0; border-top: 1px solid var(--row-line); display: grid; gap: .35rem; }
+.builder-version-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; }
+.builder-version-main { font-size: .8em; font-weight: 700; padding: .05rem .5rem; border-radius: 999px; background: var(--track); }
+.builder-versions input { width: 100%; box-sizing: border-box; }
+.builder-version-acts { justify-content: flex-start; margin: 0; }
+.builder-version-acts a.builder-mini { text-decoration: none; }
+.builder-version-acts .builder-mini { min-height: 1.9rem; padding: .2rem .65rem; font-size: .8em; display: inline-flex; align-items: center; }

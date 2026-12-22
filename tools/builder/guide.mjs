@@ -4,16 +4,16 @@
  * module the validator and the game use (avatar-step.js, reach-graph.js, validate.js, ops.js, the
  * style profiles), so the card cannot drift from what is checked.
  */
-import { GADGET_DEFAULTS, GADGET_KINDS, GADGET_RANGES, GADGET_WORDS } from '../../public/js/map-gadgets.js?v=f0f70607';
-import { CREATURE_LIMITS, CREATURE_RANGES, MOVE_WORDS } from '../../public/js/map-creatures.js?v=108a02cb';
+import { GADGET_DEFAULTS, GADGET_KINDS, GADGET_RANGES, GADGET_WORDS } from '../../public/js/map-gadgets.js?v=88e264ad';
+import { CREATURE_LIMITS, CREATURE_RANGES, MOVE_WORDS } from '../../public/js/map-creatures.js?v=956f93d8';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME_DIR } from '../repos.mjs';
 import { GRAVITY, JUMP_SPEED, WALK_MAX, FLOOR_ACCEL, AIR_ACCEL_ADD, FRICTION_THRESH, STREET_PHYSICS_TERMINAL_VY, AVATAR_BODY_H, GROUND_SNAP, NORMAL_BUFF } from '../../public/js/avatar-step.js?v=b61c9a54';
-import { FLOAT_REACH, FLOAT_OPEN, FLOOR_SKIRT } from '../../public/js/builder/ground.js?v=bf604ba7';
-import { RULES, LIMITS, MIN_VIEW, PARALLAX_VIEW, LICENCES, plainApex, LEDGE_RISE } from '../../public/js/builder/validate.js?v=8a9a85fb';
-import { REACH_LIMITS, POST_REACH_X, POST_BELOW, DOOR_REACH_X, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetWorld, jumpArc } from '../../public/js/builder/reach-graph.js?v=e9c9c2e2';
-import { OP_NAMES } from '../../public/js/builder/ops.js?v=298385c4';
+import { FLOAT_REACH, FLOAT_OPEN, FLOOR_SKIRT } from '../../public/js/builder/ground.js?v=2cd66dfd';
+import { RULES, LIMITS, MIN_VIEW, PARALLAX_VIEW, LICENCES, plainApex, LEDGE_RISE } from '../../public/js/builder/validate.js?v=71516549';
+import { REACH_LIMITS, POST_REACH_X, POST_BELOW, DOOR_REACH_X, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetWorld, jumpArc } from '../../public/js/builder/reach-graph.js?v=420752f2';
+import { OP_NAMES } from '../../public/js/builder/ops.js?v=f311eb3f';
 import { LAYER_ROLES } from '../../public/js/builder/layer-role.js?v=e585f610';
 import { POPULATION_CLASSES } from '../../public/js/builder/zone.js?v=7e2fc46a';
 import { SCOPES, RATES, RENDER } from './limits.mjs';

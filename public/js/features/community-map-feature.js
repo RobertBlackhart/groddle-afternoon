@@ -15,7 +15,7 @@
  * one this feature has no opinion. The whole play is a fresh practice copy (js/practice-mode.js),
  * so nothing done here reaches the player's saved game.
  */
-import { communityMap, travelAllowed, LEAVE_FROM_BANNER } from '../community-map.js?v=d728dc81';
+import { communityMap, travelAllowed, LEAVE_FROM_BANNER } from '../community-map.js?v=2356251f';
 
 export const COMMUNITY_MAP_FEATURE_ID = 'community-map';
 

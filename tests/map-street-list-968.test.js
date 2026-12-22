@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { streetRows } from '../public/js/builder/api.js?v=9fb80f80';
-import { searchStreets, streetsByRegion, streetGroups, cutListWords, NO_REGION } from '../public/js/builder/editor.js?v=1a9528f6';
+import { streetRows } from '../public/js/builder/api.js?v=a1f7bb3f';
+import { searchStreets, streetsByRegion, streetGroups, cutListWords, NO_REGION } from '../public/js/builder/editor.js?v=21471edc';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rows = streetRows(JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8')));

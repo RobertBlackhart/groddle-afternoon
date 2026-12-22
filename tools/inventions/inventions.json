@@ -16421,23 +16421,23 @@
    "noCompare": "The clothes are each map maker's own drawings, not the game's."
   },
   {
-    "id": "map-gadgets",
-    "title": "Community maps can hold lava, mud and deep water that toss you back out unhurt, steam that lifts you, and rafts and lifts that carry you",
-    "kind": "feature",
-    "status": "kept",
-    "where": [
-      {
-        "file": "public/js/features/map-gadgets-feature.js",
-        "symbol": "mapGadgetsFeature"
-      },
-      {
-        "file": "public/js/map-gadgets.js",
-        "symbol": "createMapGadgets"
-      }
-    ],
-    "why": "Austin 2026-12-22: \"feel free to add any other interactive components you can think of and draw out artwork for different boulders or different lava pockets, or various interactive things, maybe jumping over lava.\" They stand on players' maps only, never on a street of Ur.",
-    "ruling": "Austin 2026-12-22 (Old Smoulder)",
-    "noCompare": "The pictures are each map maker's own; without one the game draws a plain shape."
+   "id": "map-gadgets",
+   "title": "Community maps can hold lava, mud and deep water that toss you back out unhurt, steam that lifts you, and rafts and lifts that carry you",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/map-gadgets-feature.js",
+     "symbol": "mapGadgetsFeature"
+    },
+    {
+     "file": "public/js/map-gadgets.js",
+     "symbol": "createMapGadgets"
+    }
+   ],
+   "why": "Austin 2026-12-22: \"feel free to add any other interactive components you can think of and draw out artwork for different boulders or different lava pockets, or various interactive things, maybe jumping over lava.\" They stand on players' maps only, never on a street of Ur.",
+   "ruling": "Austin 2026-12-22 (Old Smoulder)",
+   "noCompare": "The pictures are each map maker's own; without one the game draws a plain shape."
   },
   {
    "id": "world-routes-viewer",
@@ -16950,6 +16950,43 @@
    ],
    "why": "Idea I730: Glitch sent no bubble when the can was broken and only a line on the greyed verb, so a player at the tree could not see why it would not take water. The pictures are Tiny Speck's broken tool icons.",
    "ruling": "Austin 2026-12-22 (Explainer dec-22-afternoon-fixes): build all three, this among them.",
+   "rows": []
+  },
+  {
+   "id": "map-versions",
+   "title": "A community map keeps its versions: players can play the newest or go back to an older one, from its card or inside the map",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-versions.js",
+     "symbol": "versionSwitch"
+    },
+    {
+     "file": "public/js/builder/editor-versions.js"
+    }
+   ],
+   "why": "Glitch had no player maps. Austin 2026-12-22: \"It would be great if we can continue to see the current created map as v1 next to a finely retuned and reworked v2. With ways for users to try out any version they'd like.\"",
+   "ruling": "Austin 2026-12-22 (The Groddle Zoo v2)",
+   "rows": []
+  },
+  {
+   "id": "map-animal-routines",
+   "title": "Animals on community maps can want something, turn you down, remember you, hand you a thing for somebody else, and hide when you run",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-routines.js",
+     "symbol": "createVisit"
+    },
+    {
+     "file": "public/js/map-hands.js"
+    }
+   ],
+   "why": "Austin 2026-12-22: \"Glitch's interactions with animals/npcs felt more thought out, not just a visual overload.\" The rules follow the Piggy (pet before nibble), the Butterfly (gibberish until you know animals), the Crab, the Fox and the Sloth; the animals and the things are each map maker's own. Nothing reaches the pack or a save.",
+   "ruling": "Austin 2026-12-22 (The Groddle Zoo v2)",
+   "noCompare": "The pictures are each map maker's own.",
    "rows": []
   }
  ]

@@ -33,7 +33,7 @@ import {
 import { isOfferedInRemake, isOfferedOnline } from '../public/js/imagination-remake.js?v=da30679f';
 import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=532dedc2';
 import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=b61c9a54';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=e9c9c2e2';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=420752f2';
 import { WINTER_WALK_START, WINTER_WALK_TSID } from '../public/js/winter-walk-streets.js?v=bd12ea10';
 import { SKIP_TUTORIAL_CARDS } from '../public/js/newxp.js?v=c2020e96';
 

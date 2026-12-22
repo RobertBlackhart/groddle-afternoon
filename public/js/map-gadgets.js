@@ -25,7 +25,7 @@
  * across depends on them.
  */
 import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
-import { frameBox, sheetFrames } from './map-creatures.js?v=108a02cb';
+import { frameBox, sheetFrames } from './map-creatures.js?v=956f93d8';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, onLoaded } from './textures.js?v=70e1b100';
 import { prefersReducedMotion } from './street-effects.js?v=0f183d76';
 

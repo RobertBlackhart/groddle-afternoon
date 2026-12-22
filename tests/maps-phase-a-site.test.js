@@ -33,11 +33,12 @@ describe('the players\' map maker in the site\'s source (groddle-afternoon-site)
     const s = site('src/PlayerMaps.php');
     const routes = [...s.matchAll(/#\[Route\(Method::(\w+), self::BASE \. '([^']+)', policy: new Policy\(Access::Public\)\)\]\s*public function (\w+)\(/g)].map((m) => `${m[1]} ${m[2]} ${m[3]}`);
     // Phase A's seven, A+'s art and sharing (tests/maps-art-share-site.test.js), the agents' guide and validate (tests/maps-keys-site.test.js),
-    // and #1551's Propose for Ur (tests/map-propose-ur-site.test.js).
+    // #1551's Propose for Ur (tests/map-propose-ur-site.test.js) and the versions (tests/map-versions-site.test.js).
     assert.deepEqual(routes.sort(), [
-      'Get /drafts drafts', 'Get /drafts/{id:[a-z0-9-]+} draft', 'Get /drafts/{id:[a-z0-9-]+}/art art', 'Get /drafts/{id:[a-z0-9-]+}/play play', 'Get /guide guide', 'Get /me me', 'Get /shared shared',
+      'Get /drafts drafts', 'Get /drafts/{id:[a-z0-9-]+} draft', 'Get /drafts/{id:[a-z0-9-]+}/art art', 'Get /drafts/{id:[a-z0-9-]+}/play play', 'Get /drafts/{id:[a-z0-9-]+}/versions versions', 'Get /guide guide', 'Get /me me', 'Get /shared shared',
       'Post /drafts create', 'Post /drafts/{id:[a-z0-9-]+}/archive archive', 'Post /drafts/{id:[a-z0-9-]+}/art upload', 'Post /drafts/{id:[a-z0-9-]+}/ops ops',
       'Post /drafts/{id:[a-z0-9-]+}/propose propose', 'Post /drafts/{id:[a-z0-9-]+}/share share', 'Post /drafts/{id:[a-z0-9-]+}/unshare unshare', 'Post /drafts/{id:[a-z0-9-]+}/validate validate',
+      'Post /drafts/{id:[a-z0-9-]+}/versions keepVersion', ...['draft versionDraft', 'main versionMain', 'note versionNote', 'remove versionRemove'].map((x) => `Post /drafts/{id:[a-z0-9-]+}/versions/{n:[1-9][0-9]{0,6}}/${x}`),
       'Post /drafts/{id:[a-z0-9-]+}/withdraw withdraw',
     ]);
     assert.match(s, /private const BASE = '\/groddle\/v1\/maps';/);

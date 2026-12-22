@@ -47,18 +47,19 @@
  *     error there (the site refuses it too), near one stays a warning.
  */
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=e9c9c2e2';
+import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=420752f2';
 import { platformsScreen, barriersScreen, isStandable, isSolidFromBelow, isItemFloor, assertStreetGeometry, avatarHeadReach, platformYAt, worldToScreen, streetWidth, streetHeight } from '../street-model.js?v=ddb8ecaf';
 import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=1825cba8';
 import { jumpApex } from '../avatar-step.js?v=b61c9a54';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
-import { normaliseGadget } from '../map-gadgets.js?v=f0f70607';
-import { normaliseCreature } from '../map-creatures.js?v=108a02cb';
+import { normaliseGadget } from '../map-gadgets.js?v=88e264ad';
+import { creatureSprites, routineProblems, thingsOf } from '../map-routines.js?v=6ad6182d';
+import { normaliseCreature } from '../map-creatures.js?v=956f93d8';
 import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=0f183d76';
 import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=017d1fa8';
-import { postOffFloor, offFloorWords } from './posts.js?v=c95a7419';
-import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=bf604ba7';
+import { postOffFloor, offFloorWords } from './posts.js?v=2b2ec56b';
+import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=2cd66dfd';
 import { PLAYER_LIMITS } from './limits.js?v=6c7f996d';
 import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=2aed5970';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';
@@ -113,6 +114,10 @@ export const RULES = Object.freeze({
   'CRT-001': ['error', 'Creature on a missing layer'],
   'CRT-002': ['warn', 'Creature off its layer'],
   'CRT-003': ['warn', 'Creature asks for a clip it has not'],
+  // Its routine (js/map-routines.js): warnings, since a maker saves halfway through.
+  'CRT-004': ['warn', 'Asks for a thing nothing gives'],
+  'CRT-005': ['warn', 'Waits for a flag nothing sets'],
+  'CRT-006': ['warn', 'A verb nobody can ever do'],
   // Lava, steam lifts and rafts (js/map-gadgets.js).
   'GDG-001': ['warn', 'Gadget off the street'],
   'GDG-002': ['warn', 'Raft goes nowhere'],
@@ -609,10 +614,10 @@ export function validateZone(zone, ctx = {}) {
         const lw = mid ? W : Number(layer.w) || W;
         const lh = mid ? H : Number(layer.h) || H;
         if (n.move?.kind !== 'pass' && (at.x < 0 || at.x > lw || at.y < 0 || at.y > lh + 200)) f('CRT-002', c.id, `${who} stands at ${n.x}, ${n.y}, outside its layer (${n.layer}, ${lw} by ${lh}), so nobody will see it.`, mid ? pt(at.x, at.y) : null, { x: n.x, y: n.y }, 'Move it onto the layer.');
-        const asked = [...(Array.isArray(c.habits) ? c.habits : []), ...(Array.isArray(c.verbs) ? c.verbs.map((v) => v?.clip).filter(Boolean) : [])];
+        const asked = [...(Array.isArray(c.habits) ? c.habits : []), ...(Array.isArray(c.verbs) ? c.verbs.flatMap((v) => [v?.clip, v?.refuse?.clip, v?.after?.clip]) : []), ...(Array.isArray(c.moods) ? c.moods.flatMap((m) => [m?.idle, m?.walk, m?.hello, m?.refuse]) : []), c.near?.clip, c.shy?.hide].filter(Boolean);
         const missing = asked.filter((k) => !c.clips?.[k]);
         if (missing.length) f('CRT-003', c.id, `${who} plays ${missing.join(' and ')}, which is not one of its clips.`, null, { missing }, 'Name a clip it has, or add the clip.');
-        const said = [c.name, c.about, ...(c.says || []), ...(c.verbs || []).flatMap((v) => [v?.label, v?.says])].filter((t) => typeof t === 'string');
+        const said = [c.name, c.about, ...(c.says || []), ...(c.verbs || []).flatMap((v) => [v?.label, v?.says, v?.tip, v?.why, v?.refuse?.says, v?.after?.says]), ...thingsOf(c).map((t) => t.thing.name), ...(Array.isArray(c.moods) ? c.moods.flatMap((m) => [m?.about, ...(m?.says || [])]) : []), ...(c.near?.says || [])].filter((t) => typeof t === 'string');
         for (const t of said) {
           const bad = badWords(t);
           if (bad.length) f('TXT-001', c.id, `${who} says "${t}", which uses ${bad.join(' and ')}.`, null, { words: bad }, 'Reword it.');
@@ -749,7 +754,7 @@ export function validateZone(zone, ctx = {}) {
       if (d.animated && ctx.animated && !ctx.animated.has(art)) f('AST-006', d.id, `Deco ${d.id} is marked animated, but ${d.sprite} has no frames.`, null, { sprite: d.sprite }, 'Clear its animated box.');
     }
     for (const c of s.creatures || []) {
-      if (typeof c?.sprite === 'string' && ctx.library && !ctx.library.has(c.sprite) && !ctx.library.has(ctx.twins?.[c.sprite]) && !zone.assets?.[c.sprite]) f('AST-001', c.id, `Creature ${c.id} uses ${c.sprite}, which is neither in the library nor in this zone's art.`, null, { sprite: c.sprite }, 'Upload its picture first, then name it here.');
+      for (const sprite of new Set(creatureSprites(c))) if (ctx.library && !ctx.library.has(sprite) && !ctx.library.has(ctx.twins?.[sprite]) && !zone.assets?.[sprite]) f('AST-001', c.id, `Creature ${c.id} uses ${sprite}, which is neither in the library nor in this zone's art.`, null, { sprite }, 'Upload its picture first, then name it here.');
     }
     for (const e of [...(s.emitters || []), ...(s.gadgets || [])]) {
       if (typeof e?.sprite !== 'string' || !e.sprite || !ctx.library) continue;
@@ -765,6 +770,9 @@ export function validateZone(zone, ctx = {}) {
   for (const row of streets) for (const l of row.street?.layers || []) for (const d of l.decos || []) used.add(d.sprite);
   for (const row of streets) for (const e of row.street?.emitters || []) if (typeof e?.sprite === 'string' && e.sprite) used.add(e.sprite);
   for (const row of streets) for (const c of [...(row.street?.creatures || []), ...(row.street?.gadgets || [])]) if (typeof c?.sprite === 'string' && c.sprite) used.add(c.sprite);
+  for (const row of streets) for (const c of row.street?.creatures || []) for (const name of creatureSprites(c)) used.add(name);
+  // What a creature's routine asks for that the map never gives (js/map-routines.js).
+  for (const p of routineProblems(streets.map((row) => ({ key: row.key, creatures: row.street?.creatures })), normaliseCreature)) add(p.code, p.street, p.id, p.words, null, {}, p.fix, p.words);
   for (const name of used) {
     const a = zone.assets?.[name];
     if (!a) {

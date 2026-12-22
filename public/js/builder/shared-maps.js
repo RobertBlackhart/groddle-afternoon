@@ -23,6 +23,8 @@ export function sharedByline(row, { me = null } = {}) {
   const n = Array.isArray(row?.streets) ? row.streets.length : Number(row?.streets) || 0;
   const parts = [`by ${mine ? 'you' : name}`];
   if (n) parts.push(`${n} ${n === 1 ? 'street' : 'streets'}`);
+  const kept = Array.isArray(row?.versions) ? row.versions.length : 0;
+  if (kept > 1) parts.push(`${kept} versions`);
   const based = row?.basedOn?.name;
   if (based) parts.push(`based on ${based}`);
   return parts.join(', ');

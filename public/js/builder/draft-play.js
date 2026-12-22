@@ -34,6 +34,10 @@
  * "Your map: <title> (rev N)" with a link back to the map maker (/maps/make/?draft=<id>); another
  * tester's shared map reads "<title> by <author>" with a link back to the map maker's list.
  *
+ * A map with versions (js/map-versions.js, Austin 2026-12-22) opens its main one; &v=<n> opens that one and
+ * &v=draft its maker's own draft. The number stays in the address, so a reload stays on the version; the
+ * banner names it and switches to another, which is a new page and so a fresh practice copy.
+ *
  * Every draft and map plays with one fixed jump (js/builder/play-jump.js, the classic 142 px plain
  * jump the validator checks ledges with), whoever plays (Austin 2026-11-29). A visit as the online
  * character (&as=online, js/map-visit.js) has the banner say "You're visiting as <name>. Nothing here
@@ -49,20 +53,21 @@
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { streetWithEdits, editsOn } from './zone.js?v=7e2fc46a';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=1825cba8';
-import { createBuilderApi } from './api.js?v=9fb80f80';
+import { createBuilderApi } from './api.js?v=a1f7bb3f';
 import { installNewArt } from './new-art.js?v=017d1fa8';
-import { loadDecoManifest } from '../street-render.js?v=fcc53a45';
+import { loadDecoManifest } from '../street-render.js?v=2fec9af1';
 import * as textureUrls from '../textures.js?v=70e1b100';
-import { setCommunityMap, setMapGuide, setPlayRegion } from '../community-map.js?v=d728dc81';
+import { setCommunityMap, setMapGuide, setPlayRegion } from '../community-map.js?v=2356251f';
 import { playRegion } from '../map-region.js?v=bae78ddf';
 import { addVisitRoads } from '../street-graph.js?v=f8e1e050';
-import { fieldGuide } from '../map-creatures.js?v=108a02cb';
+import { fieldGuide } from '../map-creatures.js?v=956f93d8';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=2aed5970';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
 import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=a6bd313e';
 import { setMapWardrobe } from '../map-wardrobe.js?v=1a193c5f';
 import { gateWayBack, markGateReturn, wayOutsFrom } from '../map-gates.js?v=729cdf1c';
-import { voteButton, voteOffer } from '../map-vote.js?v=219e31c9';
+import { voteButton, voteOffer } from '../map-vote.js?v=c56d69c2';
+import { VERSION_COPY, versionParam, versionSwitch, versionsFrom } from '../map-versions.js?v=482d79bb';
 
 export const DRAFT_REFUSED = 'That draft is not available.';
 export const MAP_REFUSED = 'That map is not available.';
@@ -80,7 +85,8 @@ export function mapDraftParams(search) {
   const p = search instanceof URLSearchParams ? search : new URLSearchParams(String(search || ''));
   if (p.has('draft') || !p.has('mapdraft')) return null;
   const draft = p.get('mapdraft') || '';
-  return { kind: 'map', draft: /^[a-z][a-z0-9-]{2,47}$/.test(draft) ? draft : '', street: p.get('street') || '' };
+  const v = versionParam(p);
+  return { kind: 'map', draft: /^[a-z][a-z0-9-]{2,47}$/.test(draft) ? draft : '', street: p.get('street') || '', ...(v ? { v } : {}) };
 }
 
 /** PURE: the map maker's address for a player's draft (the banner's way back). */
@@ -88,10 +94,10 @@ export function mapMakerUrl(draft) {
   return `/maps/make/?draft=${encodeURIComponent(draft)}`;
 }
 
-/** A player's play route only (groddle/v1/maps/drafts/<id>/play), with the session's REST nonce. */
+/** A player's play route only (groddle/v1/maps/drafts/<id>/play[?v=]), with the session's REST nonce. */
 export function createMapPlayApi(opts) {
   const api = createBuilderApi(opts);
-  return { play: (id) => api.call(`maps/drafts/${encodeURIComponent(id)}/play`) };
+  return { play: (id, v = '') => api.call(`maps/drafts/${encodeURIComponent(id)}/play${v ? `?v=${encodeURIComponent(v)}` : ''}`) };
 }
 
 /** The map maker's own page (the way back from a shared map). */
@@ -99,10 +105,12 @@ export const MAPS_MAKER = '/maps/make/';
 
 /**
  * PURE: the banner's words for a player's map: their own, or another tester's shared one. A visit
- * says only that it is one (the street's nameplate names the map), short enough for a phone.
+ * says only that it is one (the street's nameplate names the map), short enough for a phone. Your own
+ * map's kept version is named by its number (the banner's switch), the draft by its rev.
  */
-export function mapBannerWords({ title, rev, author = '', visitAs = '' }) {
+export function mapBannerWords({ title, rev, author = '', visitAs = '', version = null }) {
   if (visitAs) return VISIT_COPY.banner(visitAs);
+  if (!author && version) return `Your map: ${title}`;
   return author ? `${title} by ${author}` : `Your map: ${title} (rev ${rev})`;
 }
 
@@ -164,10 +172,13 @@ export async function startDraftPlay(search, { mode = 'solo', api = null } = {})
   const refused = map ? MAP_REFUSED : DRAFT_REFUSED;
   if (mode === 'multiplayer' || !want.draft) return { refused };
   let bundle;
+  // A version that is not there stops the start with a card (game.js, versionGone): never another in its place.
+  const gone = { refused: VERSION_COPY.gone, gone: true };
+  if (want.v === 'bad') return gone;
   try {
-    bundle = await (api || (map ? createMapPlayApi() : createBuilderApi())).play(want.draft);
-  } catch {
-    return { refused };
+    bundle = await (api || (map ? createMapPlayApi() : createBuilderApi())).play(want.draft, ...(want.v ? [want.v] : []));
+  } catch (err) {
+    return map && err?.code === 'maps_version_not_found' ? gone : { refused };
   }
   const keys = bundle?.keys || {};
   const streets = bundle?.streets || {};
@@ -186,7 +197,9 @@ export async function startDraftPlay(search, { mode = 'solo', api = null } = {})
   setStreetEcologyCatalog({ ...eco, streets: { ...(eco?.streets || {}), ...(bundle.ecology || {}) } });
   const key = want.street && keys[want.street] ? want.street : Object.keys(keys)[0];
   const tsid = keys[key] || tsids[0];
-  const info = { id: want.draft, rev: bundle.draft?.rev ?? 0, tsid, key, label: streets[tsid]?.label || tsid, title: bundle.draft?.title || want.draft };
+  const versions = map ? versionsFrom(bundle.draft) : [];
+  const version = versions.some((v) => v.n === bundle.draft?.version) ? bundle.draft.version : null;
+  const info = { id: want.draft, ...(versions.length ? { version, versions } : {}), rev: bundle.draft?.rev ?? 0, tsid, key, label: streets[tsid]?.label || tsid, title: bundle.draft?.title || want.draft };
   // Where its maker has players start on this street (editor.spawn, screen space); an address with its own spot wins.
   const at = bundle?.spawns?.[tsid];
   if (at && Number.isFinite(at.x) && Number.isFinite(at.y)) info.spawn = { x: at.x, y: at.y };
@@ -214,7 +227,7 @@ export async function startDraftPlay(search, { mode = 'solo', api = null } = {})
   const street = door ? STREET_INDEX.streets?.[resolveIndexTsid(door.tsid)] : null;
   const gate = street ? { ...door, label: String(street.label || ''), hubId: String(street.hubId || '') } : null;
   const back = gate?.href || from || (author ? MAPS_MAKER : mapMakerUrl(info.id));
-  setCommunityMap({ kind: 'mapdraft', id: info.id, rev: info.rev, title: info.title, tsids, back, wayOuts: wayOutsFrom(bundle), ...(gate ? { gate } : {}) });
+  setCommunityMap({ kind: 'mapdraft', id: info.id, rev: info.rev, ...(version ? { version } : {}), title: info.title, tsids, back, wayOuts: wayOutsFrom(bundle), ...(gate ? { gate } : {}) });
   const visit = mapVisit();
   // The site recorded this play when the bundle loaded; the banner offers the vote it allows (js/map-vote.js).
   const vote = voteOffer(bundle.draft?.vote);
@@ -271,13 +284,16 @@ export function showDraftBanner(doc, info, { voteApi = null } = {}) {
     'display:flex', 'gap:10px', 'align-items:center', 'padding:4px 12px', 'border-radius:999px',
     'font:600 12px/1.4 Nunito,"Trebuchet MS",system-ui,sans-serif', 'background:rgba(48,70,44,0.88)', 'color:#fbfaf2',
     // A visit's words are longer, and a vote button adds to the line: they wrap inside the window (phone width included).
-    info.visitAs || info.vote ? 'white-space:normal;flex-wrap:wrap;row-gap:4px;max-width:calc(100vw - 24px);box-sizing:border-box;border-radius:14px' : 'white-space:nowrap',
+    info.visitAs || info.vote || info.versions?.length > 1 ? 'white-space:normal;flex-wrap:wrap;row-gap:4px;max-width:calc(100vw - 24px);box-sizing:border-box;border-radius:14px' : 'white-space:nowrap',
   ].join(';');
   const words = doc.createElement('span');
   const map = info.kind === 'map';
   words.textContent = info.refused ? info.refused : map ? mapBannerWords(info) : bannerWords(info);
   note.append(words);
   if (!info.refused) {
+    // Which version this is, and the others (js/map-versions.js).
+    const other = map ? versionSwitch(doc, { version: info.version, versions: info.versions }) : null;
+    if (other) note.append(other);
     if (map) {
       const dot = doc.createElement('span');
       dot.textContent = '·';

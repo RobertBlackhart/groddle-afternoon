@@ -27,7 +27,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
-import { playerRefusal, mapPlayUrl, communityValidation } from '../../public/js/builder/player-mode.js?v=696941b3';
+import { playerRefusal, mapPlayUrl, communityValidation } from '../../public/js/builder/player-mode.js?v=52964d22';
 import { partName, partRefusal, maxUploadBytes } from '../../public/js/builder/player-art.js?v=2aed5970';
 import { PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=6c7f996d';
 
@@ -62,8 +62,8 @@ export const MAPS_HELP = `Maps mode (community maps: your own maps, with a map k
   effect, rumble, ground, ops, decos and style command works as in builder mode.`;
 
 /** PURE: the play link for a map (the maker's Play button's address; js/builder/player-mode.js). */
-export function mapsPlayLink(site, id, street) {
-  return `${String(site).replace(/\/+$/, '')}${mapPlayUrl({ draft: id, street })}`;
+export function mapsPlayLink(site, id, street, { kept = false } = {}) {
+  return `${String(site).replace(/\/+$/, '')}${mapPlayUrl({ draft: id, street, kept })}`;
 }
 
 /**
@@ -244,7 +244,7 @@ export async function runMaps(cmd, ctx) {
       }
       if (!report) {
         where = 'local';
-        const [{ validateZone }, { loadValidatorContext }] = await Promise.all([import('../../public/js/builder/validate.js?v=8a9a85fb'), import('./validator-context.mjs')]);
+        const [{ validateZone }, { loadValidatorContext }] = await Promise.all([import('../../public/js/builder/validate.js?v=71516549'), import('./validator-context.mjs')]);
         const { zone, rev } = await ctx.target().zone();
         let extra;
         if (context) {
@@ -278,12 +278,15 @@ export async function runMaps(cmd, ctx) {
 
     case 'play': {
       const id = ctx.draftId();
-      const { data } = await client.call('GET', `/drafts/${enc(id)}/play`);
+      let { data } = await client.call('GET', `/drafts/${enc(id)}/play`);
+      // Once the map has versions its address plays the main one; the CLI is working on the draft.
+      const kept = (data?.draft?.versions || []).length > 0;
+      if (kept) ({ data } = await client.call('GET', `/drafts/${enc(id)}/play?v=draft`));
       const keys = Object.keys(data?.keys || {});
       const street = typeof flags.street === 'string' ? flags.street : keys[0] || '';
       if (!street) throw makeError('This map has no streets yet: street add --key k --label L --template meadow.', { code: 'maps_no_streets' });
       if (keys.length && !keys.includes(street)) throw makeError(`This map has no street "${street}". Its streets: ${keys.join(', ')}.`, { code: 'builder_not_found' });
-      const url = mapsPlayLink(ctx.site, id, street);
+      const url = mapsPlayLink(ctx.site, id, street, { kept });
       return { out: { url, streets: keys, art: Object.keys(data?.art || {}).length }, text: url, exit: 0 };
     }
 

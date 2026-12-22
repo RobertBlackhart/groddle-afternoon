@@ -80,7 +80,7 @@ import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarT
 import { countItem } from '../inventory.js?v=2f6c65d7';
 import { hellFeature } from './hell-feature.js?v=dfbae0bc';
 import { postReachY } from '../street-model.js?v=ddb8ecaf';
-import { communityMap, travelAllowed } from '../community-map.js?v=d728dc81';
+import { communityMap, travelAllowed } from '../community-map.js?v=2356251f';
 import { offMapStreet } from '../map-graph.js?v=f58ba7bb';
 import {
   ROUTE_COLOR,

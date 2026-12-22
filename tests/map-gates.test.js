@@ -6,10 +6,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { gateHref, gatesFrom, gateWayBack, loadMapGates, markGateReturn, takeGateReturn, wayOutsFrom, _forgetMapGates } from '../public/js/map-gates.js?v=729cdf1c';
-import { mapGateFeature, MAP_GATE_CLASS, MAP_WAY_OUT_CLASS } from '../public/js/features/map-gate-feature.js?v=550cdec9';
+import { mapGateFeature, MAP_GATE_CLASS, MAP_WAY_OUT_CLASS } from '../public/js/features/map-gate-feature.js?v=29ccf02e';
 import { entranceArt, groundAt } from '../public/js/builder/editor-entrance.js?v=f257135a';
 import { mapVisitParams } from '../public/js/map-visit.js?v=a6bd313e';
-import { setCommunityMap } from '../public/js/community-map.js?v=d728dc81';
+import { setCommunityMap } from '../public/js/community-map.js?v=2356251f';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const SHA = 'ab'.repeat(32);

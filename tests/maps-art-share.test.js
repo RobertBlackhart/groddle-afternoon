@@ -19,18 +19,18 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createMapsApi } from '../public/js/builder/api.js?v=9fb80f80';
+import { createMapsApi } from '../public/js/builder/api.js?v=a1f7bb3f';
 import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=6c7f996d';
 import {
   CC0_TICK, PLAYER_ART_ORIGIN, artOwner, artQuota, artQuotaWords, isPlayerArt, isPlayerArtName, mapArtUsage, partName,
   partRefusal, playerArtName, maxUploadBytes, playerArtProblems, playerArtUrl, shownArtName, uploadBody, uploadRefusal,
 } from '../public/js/builder/player-art.js?v=2aed5970';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=696941b3';
-import { validateZone } from '../public/js/builder/validate.js?v=8a9a85fb';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=52964d22';
+import { validateZone } from '../public/js/builder/validate.js?v=71516549';
 import { newArtRows, thumbUrl } from '../public/js/builder/deco-search.js?v=a3869a50';
 import { newArtUrl, withNewArt, provenanceSection, provenanceRows } from '../public/js/builder/new-art.js?v=017d1fa8';
-import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=1ca16c1a';
-import { sharedMapRows, sharedPlayUrl, sharedByline } from '../public/js/builder/shared-maps.js?v=20af8b93';
+import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=04620de5';
+import { sharedMapRows, sharedPlayUrl, sharedByline } from '../public/js/builder/shared-maps.js?v=55c66404';
 import { reportLines, ownerOfDraft } from '../public/js/builder/editor-player-art.js?v=0c5a5688';
 import { packZone, packArt, packProblems, ownerArtName } from '../tools/maps/export-draft.mjs';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';

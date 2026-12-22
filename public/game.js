@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=6c3de519';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=76538c9e';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=2cf4deaa';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=6bfb057a';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=bef2d999';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=6324ebd5';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -827,9 +827,10 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=85f922cb';
 import { loadStreetExt } from './js/street-ext.js?v=fcaea409';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=1ca16c1a';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=04620de5';
+import { versionGone } from './js/map-versions.js?v=482d79bb';
 import { startClimbLab } from './js/climb-lab-boot.js?v=a2e0b9a5';
-import { communityMap, playRegionNow } from './js/community-map.js?v=d728dc81';
+import { communityMap, playRegionNow } from './js/community-map.js?v=2356251f';
 import { onOutfitChange, outfitLook, wornOutfit } from './js/map-wardrobe.js?v=1a193c5f';
 import { takeGateReturn } from './js/map-gates.js?v=729cdf1c';
 import { WORLD_MAP } from './js/map-views-data.js?v=07734585';
@@ -873,7 +874,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=fcc53a45';
+} from './js/street-render.js?v=2fec9af1';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -1320,7 +1321,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=2811c042';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=0340e172';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7888480a';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=ddf9b265';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=12d43dea';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1357,7 +1358,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=99518ecc';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=dab32c95';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -41794,6 +41795,7 @@ async function main() {
   // draft's streets and starts on one, as ?streetdemo= would (always a practice copy). A player's
   // own map plays the same way from ?mapdraft=<id> (community maps, solo only, travel sealed).
   const draftStart = bootParams.has('draft') || bootParams.has('mapdraft') ? await startDraftPlay(bootParams, { mode: GAME_MODE }) : null;
+  if (draftStart?.gone) await versionGone(document);
   if (draftStart) showDraftBanner(document, draftStart);
   // Lane climblab (ours): the climb lab's street, built on this page only (js/climb-lab-boot.js); solo only.
   const climbLabStart = !draftStart && bootParams.has('climblab') ? await startClimbLab(bootParams, { mode: GAME_MODE }) : null;
@@ -44966,7 +44968,7 @@ async function main() {
   // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
   // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).
   if (isSolo() && new URLSearchParams(location.search).has('edgereview')) {
-    import('./js/edge-review-qa.js?v=ccc6e761').then((m) => m.runEdgeReview({
+    import('./js/edge-review-qa.js?v=9eba633c').then((m) => m.runEdgeReview({
       engine,
       travel: (tsid, opts) => enterStreetWithTransition(tsid, opts),
       streetData: (tsid) => loadStreetData(tsid),

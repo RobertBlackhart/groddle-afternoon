@@ -5,9 +5,11 @@
  * It is this visit's only: a map play saves nothing (js/practice-mode.js), so neither does the guide.
  */
 export const GUIDE_COPY = Object.freeze({
-  button: (met, all) => `Field guide ${met} of ${all}`,
+  button: (met, all, friends = null) => (friends === null ? `Field guide ${met} of ${all}` : `Met ${met} of ${all}, friends with ${friends}`),
   title: 'Field guide',
   intro: (met, all) => (met >= all ? 'You have met everyone here. They are all talking about you.' : met ? `You have met ${met} of the ${all} who live here.` : `${all} of them live here. Say hello to one to fill in its page.`),
+  friends: (friends, can) => (friends >= can ? 'You have made every friend there is to make.' : friends ? `You are friends with ${friends} of them.` : 'Some of them could become your friends, if you are kind to them.'),
+  friend: 'Your friend',
   unknown: 'Not met yet',
   close: 'Close',
   met: (name) => `New in your field guide: ${name}`,
@@ -34,19 +36,24 @@ const CSS = `
 #map-guide li svg{fill:var(--border-strong);opacity:.55}
 #map-guide li b{display:block;font-weight:var(--fw-heavy)}
 #map-guide li span{display:block;font-size:var(--fs-sm);color:var(--text-muted)}
+#map-guide li .mg-friend{color:var(--text-moss);font-weight:var(--fw-heavy)}
 @media (max-width:699px),(max-height:500px){#map-guide{inset:8px!important;width:auto;max-height:none}}
 @media (prefers-reduced-motion:reduce){#map-guide-button.is-new{animation:none}}`;
 
 /**
  * The guide's state and its page. `groups` is fieldGuide()'s answer; `title` the map's. meet(key,
  * picture) marks someone met (picture: a canvas of them, or null) and answers what that finished:
- * { fresh, met, all, street (its label when everyone on it is met), done }. mount(host) puts the button
+ * { fresh, met, all, street (its label when everyone on it is met), done }. friend(key) marks them your friend;
+ * friends are counted only on a map where somebody can become one (js/map-routines.js). mount(host) puts the button
  * in the banner. No groups: null.
  */
 export function createFieldGuide(doc, groups, { title = '' } = {}) {
   const all = (groups || []).reduce((n, g) => n + g.who.length, 0);
   if (!all) return null;
   const met = new Map();
+  const pals = new Set();
+  const can = groups.reduce((n, g) => n + g.who.filter((w) => w.friend).length, 0);
+  const words = () => GUIDE_COPY.button(met.size, all, can ? pals.size : null);
   let button = null;
   let panel = null;
   const el = (tag, attrs = {}, ...kids) => {
@@ -70,17 +77,23 @@ export function createFieldGuide(doc, groups, { title = '' } = {}) {
   const row = (w) => {
     const got = met.has(w.key);
     return el('li', { 'data-met': got ? '1' : '0' }, (got && met.get(w.key)) || paw(),
-      el('div', {}, el('b', { text: got ? w.name : w.about || '?' }), el('span', { text: got ? w.about : GUIDE_COPY.unknown })));
+      el('div', {}, el('b', { text: got ? w.name : w.about || '?' }), el('span', { text: got ? w.about : GUIDE_COPY.unknown }), pals.has(w.key) ? el('span', { class: 'mg-friend', text: `♥ ${GUIDE_COPY.friend}` }) : null));
   };
   function fill() {
-    if (button) button.textContent = GUIDE_COPY.button(met.size, all);
+    if (button) button.textContent = words();
     if (!panel || panel.hidden) return;
-    panel.querySelector('p').textContent = GUIDE_COPY.intro(met.size, all);
+    panel.querySelector('p').textContent = can ? `${GUIDE_COPY.intro(met.size, all)} ${GUIDE_COPY.friends(pals.size, can)}` : GUIDE_COPY.intro(met.size, all);
     panel.querySelector('.mg-list').replaceChildren(...groups.flatMap((g) => [
       el('h3', {}, el('span', { text: g.label }), el('span', { text: `${g.who.filter((w) => met.has(w.key)).length} of ${g.who.length}` })),
       el('ul', {}, ...g.who.map(row)),
     ]));
   }
+  const flash = () => {
+    if (!button) return;
+    button.classList.remove('is-new');
+    void button.offsetWidth;
+    button.classList.add('is-new');
+  };
   function show(on) {
     if (!panel) return;
     panel.hidden = !on;
@@ -95,6 +108,7 @@ export function createFieldGuide(doc, groups, { title = '' } = {}) {
   return {
     all,
     get met() { return met.size; },
+    get friends() { return pals.size; },
     has: (key) => met.has(key),
     get open() { return Boolean(panel && !panel.hidden); },
     show,
@@ -122,16 +136,19 @@ export function createFieldGuide(doc, groups, { title = '' } = {}) {
       doc.defaultView?.dispatchEvent?.(new doc.defaultView.Event('resize'));
       return button;
     },
+    friend(key) {
+      if (pals.has(key) || !groups.some((g) => g.who.some((w) => w.key === key && w.friend))) return false;
+      pals.add(key);
+      flash();
+      fill();
+      return true;
+    },
     meet(key, picture = null) {
       const g = groups.find((x) => x.who.some((w) => w.key === key));
       const fresh = Boolean(g) && !met.has(key);
       if (fresh) {
         met.set(key, picture);
-        if (button) {
-          button.classList.remove('is-new');
-          void button.offsetWidth;
-          button.classList.add('is-new');
-        }
+        flash();
         fill();
       }
       return { fresh, met: met.size, all, street: fresh && g.who.every((w) => met.has(w.key)) ? g.label : '', done: fresh && met.size === all, title };

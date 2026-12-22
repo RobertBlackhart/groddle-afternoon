@@ -21,7 +21,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
-import { applyOps } from '../public/js/builder/ops.js?v=298385c4';
+import { applyOps } from '../public/js/builder/ops.js?v=f311eb3f';
 import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=6c7f996d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

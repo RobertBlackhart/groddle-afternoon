@@ -135,13 +135,13 @@ import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteVie
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=ed125611';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=d214cfc0';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
-import { butlerApi } from './butler-feature.js?v=42671536';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=e592f4f1';
+import { butlerApi } from './butler-feature.js?v=1910b2af';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=330e1f2d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=1c26fa54';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
-import { markStreetEntity } from '../street-render.js?v=fcc53a45';
+import { markStreetEntity } from '../street-render.js?v=2fec9af1';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';
 const PLAYER_ID = 'player';

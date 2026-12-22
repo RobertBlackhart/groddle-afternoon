@@ -485,9 +485,42 @@ CLI: `cli effect --street lane --kind steam --x 800 --y -60`, `cli rumble --stre
 - A `name` makes it someone: a click opens its menu, and the map gets a **field guide** that counts who the player has met (`"guide": false` leaves a named thing, a fountain say, out of it). Without a name it is scenery.
 - `"glow": true` makes it a light: hidden by day, it comes up as the sky darkens (a lamp's glow, drawn on black or transparent).
 - To save space pack the frames yourself: `"sheet": {"w": 300, "h": 220, "rects": [[x, y, w, h, ox, oy], ...]}`, each frame's box in the picture and where it sits in the whole `w` by `h` frame, all in the picture's own pixels.
-- Its verbs play and talk. Nothing on a map gives or takes anything. The words follow the same rules as titles.
+- Its verbs play and talk, and may hand things over for the visit (below). Nothing on a map reaches a player's pack, currants or skills. The words follow the same rules as titles.
+- `"ground": true` in a `walk`'s `move` makes it go up and down with the floor under it and turn back at a drop.
 - Where players start: `{"op": "editor.set", "street": "lane", "editor": {"spawn": {"x": 700, "y": 940}}}` (screen space, on a floor, as an arrival). The first street of the map is the one that opens.
 - Indoors: `{"op": "street.set", "street": "lane", "set": {"ownLight": true}}` keeps a street out of the night.
+
+**A routine: animals worth getting to know.** The best animals are not a joke you click once. They want something first, turn you down until they have it, remember you, make something, and only talk to you once they trust you. Everything here is optional, lasts for the visit, and is never saved.
+
+```json
+{"op": "creature.set", "street": "lane", "id": "creature_4", "set": {
+  "name": "Mabel", "about": "Hen, reserves judgement", "friend": "trusts",
+  "shy": {"run": 240, "back": 3, "hide": "tuck"},
+  "near": {"dist": 200, "when": ["has:bun"], "says": ["Is that a bun? Is that for ME?"], "rest": 30},
+  "moods": [
+    {"when": ["trusts"], "says": ["You came back. With hands and everything."], "about": "Hen, a friend"},
+    {"when": ["!trusts"], "says": ["Bawk?", "Bawk."], "refuse": "turn"}],
+  "verbs": [
+    {"label": "Pet", "clip": "hello", "says": "Bawk.", "sets": ["petted"], "sound": "PET_PIGGY"},
+    {"label": "Offer a bun", "clip": "eat", "needs": ["petted"], "takes": "bun",
+     "refuse": {"says": "Bawk! (It wants a pet first.)"},
+     "says": "Oh. OH.", "sets": ["trusts"], "once": true,
+     "after": {"secs": 20, "says": "I made you this.", "gives":
+       {"id": "egg", "name": "Spotted egg", "pic": {"sprite": "gz_u7_egg", "w": 30, "h": 36}}}},
+    {"label": "Ask a favour", "needs": ["trusts"], "why": "You hardly know each other.", "says": "Go on, then."}]}}
+{"op": "creature.set", "street": "lane", "id": "creature_5", "set": {
+  "name": "Bun cart", "guide": false, "verbs": [
+    {"label": "Take a bun", "gives": {"id": "bun", "name": "Warm bun", "pic": {"sprite": "gz_u7_bun", "w": 34, "h": 30}}}]}}
+```
+
+- **Flags** are what it remembers: your own lowercase words (`petted`). `needs` and `when` list what must hold: `"petted"`, `"!asleep"` (not), `"map:bell_rung"` (remembered by the whole map), `"has:bun"` (it is in the visitor's hands). `sets` puts flags up, or takes one down: `"-hungry"`. `met` comes by itself with a hello, `hiding` while it hides.
+- **Things.** A visitor holds one thing at a time. `gives` puts one in their hands, `takes` uses it up by its `id`. A thing put down, or swapped, lies where they stood, so nothing is ever lost. `pic` may crop a sheet with `"frame": [x, y, w, h]`.
+- **Not yet.** While `needs` are not met: `refuse` (they may try, and are told off), or `why` (the verb is greyed, with this reason), or `"hide": true` (it is not on the menu). When only the thing is missing the game says which one to bring.
+- **Later.** `after` happens `secs` seconds on, even if they have left the street; what it `gives` waits at the animal's feet.
+- **Moods.** The first whose `when` holds is the one it is in: its lines (`says`), its words under the name (`about`), the clips it stands, walks, greets and refuses in (`idle`, `walk`, `hello`, `refuse`), and `still` to stop it strolling.
+- **Manners.** `near` notices a visitor within `dist` px. `shy` hides from anyone running about within `run` px, and comes out once they stand still for `back` seconds: in the clip `hide`, held at its end, or out of sight without one. `friend` names the flag that means you are friends, and the field guide counts them.
+- `sound` is one of the game's own: the list is `routineSound` in the schema. Up to 6 verbs, 6 moods and 10 flags at a time.
+- The checks tell you when a thing is asked for that nothing gives (CRT-004), a flag waited for that nothing sets (CRT-005), or a verb nobody can ever do (CRT-006).
 
 **Lava, steam lifts and rafts** (gadgets). They move the player and do nothing else: nobody is hurt and nothing is lost.
 
@@ -760,3 +793,22 @@ Hand the link to the person with a short note: what you made, what you are unsur
 - **Your picture is missing in the game:** a moderator may have removed it, or it was uploaded but never placed (`GET maps/drafts/{id}/art` shows `placed`).
 
 The map maker at `/maps/make/` shows everything you did, and keeps the map's revisions: the person can always see and undo an agent's work.
+## Versions
+
+A map can keep up to 5 versions. Until it has one, players see the draft as it stands. Once it has one, players only get kept versions, and your edits stay private to the map's maker.
+
+- `GET /drafts/{id}/versions` lists them: `{version, versions: [{n, note, at, streets, facts, main, newest}], max, changed}`. `changed` is true when the draft differs from the newest version.
+- `GET /drafts/{id}/play?v=draft` is the draft you are editing. Without `v` it is the main version; `?v=1` is version 1.
+- A map key cannot keep, change or remove versions (403 `maps_key_scope`). When your work is ready, ask the player to open Versions in the map maker and press "Keep as a new version".
+- A picture keeps its name for good, because old versions still draw it. Upload a changed picture under a new name.
+- The picture limits count what one version uses. All of a map's versions together may hold 96 MB.
+
+## Making it look like it belongs
+
+Measured on fourteen of the original streets (2026-12-22), a screen has one main colour (about nine tenths of it), wide empty ground (about two fifths of the screen), few hard edges, and three to five things to notice. A made street that feels wrong is usually too busy, not too plain.
+
+- Start from the library's own ground, hills and trees, and leave most of the street empty.
+- One main colour a street. Let the animals and the things you can use be the only other colours.
+- No lettering but the signposts, and one sign at most. If something needs explaining, let somebody say it.
+- Few animals, each wanting something, beat many that only talk. Aim for one or two on a screen.
+
