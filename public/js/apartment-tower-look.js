@@ -39,6 +39,29 @@ export const APARTMENT_TOWER_LOOKS = Object.freeze({
     Object.freeze({ file: 'sign_apartment_shimla', x: -1940, y: -478, w: 136, h: 74 }),
     Object.freeze({ file: 'door_asset_bottletree_centered', x: -1778, y: -441, w: 158, h: 187 }),
   ]),
+  // Amerran Villa Apartments (Chakra Phool, Amerran Huddles's right Bottletree, Austin 2026-12-21).
+  amerran: Object.freeze([
+    Object.freeze({ file: 'bottletree_body3', x: 2022, y: -235, w: 780, h: 497 }),
+    Object.freeze({ file: 'bottletree_body3', x: 2015, y: -568, w: 987, h: 628 }),
+    Object.freeze({ file: 'walkway_2', x: 1998, y: -641, w: 913, h: 124 }),
+    Object.freeze({ file: 'sign_apartment_shimla', x: 1805, y: -726, w: 132, h: 72 }),
+    Object.freeze({ file: 'door_asset_bottletree_centered', x: 1995, y: -677, w: 158, h: 187 }),
+  ]),
+  // Oulanka Villa Apartments (Jethimadh, Oulanka End's center Bottletree, Austin 2026-12-21).
+  oulanka: Object.freeze([
+    Object.freeze({ file: 'bottletree_body2', x: -138, y: -53, w: 558, h: 657 }),
+    Object.freeze({ file: 'walkway_2', x: -139, y: -121, w: 553, h: 103 }),
+    Object.freeze({ file: 'bottletree_face2', x: -138, y: -432, w: 247, h: 43 }),
+    Object.freeze({ file: 'sign_apartment_shimla', x: -315, y: -215, w: 132, h: 72 }),
+    Object.freeze({ file: 'door_asset_bottletree_centered', x: -140, y: -164, w: 158, h: 187 }),
+  ]),
+  // Coci Villa Apartments (Kalavana, Coci Muttah's center-right Bottletree, Austin 2026-12-21).
+  coci: Object.freeze([
+    Object.freeze({ file: 'bottletree_body2', x: 753, y: -252, w: 641, h: 555 }),
+    Object.freeze({ file: 'walkway_2', x: 745, y: -521, w: 553, h: 103 }),
+    Object.freeze({ file: 'sign_apartment_shimla', x: 590, y: -618, w: 132, h: 72 }),
+    Object.freeze({ file: 'door_asset_bottletree_centered', x: 805, y: -563, w: 158, h: 187 }),
+  ]),
 });
 
 /** A restored tower's pieces, back to front, from its street's restored look (js/apartment-tower-restore.js). */

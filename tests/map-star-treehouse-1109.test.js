@@ -11,10 +11,10 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createHomeState, imagineHome, beginHomeVisit, endHomeVisit } from '../public/js/homes.js?v=10159839';
-import { findCurrentStreet, homeDoorMapSpot, pickMapSpot } from '../public/js/map-graph.js?v=c495cdd7';
-import { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS } from '../public/js/treehouse.js?v=8901d460';
-import { QUARTER_BLOCKS, quarterOfBlock } from '../public/js/quarter.js?v=822c79e6';
+import { createHomeState, imagineHome, beginHomeVisit, endHomeVisit } from '../public/js/homes.js?v=cfc2c01c';
+import { findCurrentStreet, homeDoorMapSpot, pickMapSpot } from '../public/js/map-graph.js?v=a2895fc3';
+import { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS } from '../public/js/treehouse.js?v=993ca32e';
+import { QUARTER_BLOCKS, quarterOfBlock } from '../public/js/quarter.js?v=d3b6fb3b';
 
 const readJson = (rel) => JSON.parse(readFileSync(new URL(`../public/${rel}`, import.meta.url), 'utf8'));
 const INDEX = readJson('assets/streets/index.json').streets;

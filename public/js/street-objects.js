@@ -39,7 +39,7 @@ import { TRANT_META, canHarvestTrant, fruitCapacityAt, resolveArborologyPackage 
 import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=6a8733b0';
 import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=1197ae05';
 import { highestAnimalKinshipRank } from './animal-kinship.js?v=65a4168b';
-import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=5f2f4f98';
+import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=8ab219f2';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=6a8d27b7';
 import { OBJECT_NAME_MAX, sanitizeObjectName } from './object-names.js?v=7bf96d88';
 

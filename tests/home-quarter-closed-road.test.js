@@ -41,14 +41,14 @@ globalThis.fetch = async (url) => {
   }
 };
 
-const treehouse = await import('../public/js/treehouse.js?v=8901d460');
-const road = await import('../public/js/home-quarter-road.js?v=a6e867e7');
-const { QUARTERS, QUARTER_TEXT } = await import('../public/js/quarter.js?v=822c79e6');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=4c26a84e');
+const treehouse = await import('../public/js/treehouse.js?v=993ca32e');
+const road = await import('../public/js/home-quarter-road.js?v=4d7c21b1');
+const { QUARTERS, QUARTER_TEXT } = await import('../public/js/quarter.js?v=d3b6fb3b');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=83969a26');
 const { TREEHOUSE_QUARTERS, TREEHOUSE_LOTS } = treehouse;
-const { treehouseListing, listingDay, LISTING_EPOCH_MS, LISTING_DAY_MS } = await import('../public/js/treehouse-listing.js?v=1a891f29');
-const { gazettePage } = await import('../public/js/gazette.js?v=27475124');
-const { treehouseFeature, resetTreehouseForTests, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=700d7c87');
+const { treehouseListing, listingDay, LISTING_EPOCH_MS, LISTING_DAY_MS } = await import('../public/js/treehouse-listing.js?v=61173b17');
+const { gazettePage } = await import('../public/js/gazette.js?v=290e219a');
+const { treehouseFeature, resetTreehouseForTests, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=ac524b63');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=85f922cb');
 const { HAS_SERVER, serverPath, SITE_DIR, skipWithoutSite } = await import('../tools/repos.mjs');
 const { PHP, phpSkip } = await import('./php.js');
@@ -152,7 +152,7 @@ const lotTarget = (e, lot) => [...e.targets].find((t) => t.quarterLot === lot);
 beforeEach(() => resetTreehouseForTests());
 
 describe('a home quarter closes with its parent street project (Fairgower Lane 43, Mien Evoke 300, Isalan Interval 284)', () => {
-  it('jobs 43, 300 and 284 build the three parents and are not built from the start; only FV (Froughtful Fen, job 66) also has a project parent', () => {
+  it('jobs 43, 300 and 284 build the three parents and are not built from the start; later Bog/Bortola quarters also have project parents', () => {
     for (const p of PARENTS) {
       assert.equal(jobs[p.job]?.kind, 'street', p.job);
       assert.equal(jobs[p.job]?.street, p.parent, p.job);
@@ -160,7 +160,7 @@ describe('a home quarter closes with its parent street project (Fairgower Lane 4
       assert.equal(p.quarter?.parentLabel, p.label);
     }
     const projectParents = road.HOME_QUARTERS.filter((q) => Object.values(jobs).some((j) => j.kind === 'street' && j.street === q.parent && !j.builtFromStart));
-    assert.deepEqual(projectParents.map((q) => q.id), ['FL', 'ME', 'II', 'FV']);
+    assert.deepEqual(projectParents.map((q) => q.id), ['FL', 'VB', 'ME', 'II', 'FV', 'AV', 'OV', 'CV']);
   });
 
   it('one rule: the closed quarters are the ones whose parent street is closed for everyone, of either kind', () => {
@@ -300,11 +300,11 @@ describe('a home quarter closes with its parent street project (Fairgower Lane 4
     assert.equal(quarterFeature.travelGate('GQRII1100BLOCK1', e, { via: 'teleport' })?.ok, false, 'another closed block is still closed');
   });
 
-  it('"How do I get a treehouse?" says Fairgower Lane Treehouses open when its street project is built', async () => {
+  it('"How do I get a treehouse?" says the treehouses on Fairgower Lane and Vuos Bosca open when their street projects are built', async () => {
     const { GUIDES } = await import('../tools/encyclopedia/guides.mjs');
     const guide = (Array.isArray(GUIDES) ? GUIDES : Object.values(GUIDES)).find((g) => g.slug === 'get-a-treehouse');
     const text = JSON.stringify(guide);
-    assert.match(text, /Fairgower Lane is a street project/);
+    assert.match(text, /Fairgower Lane and Vuos Bosca are street projects/);
   });
 
   it("the site's Homes page says nothing of a road: the site has no world state (job 43 is built on live)", { skip: skipWithoutSite || phpSkip() }, () => {
@@ -316,7 +316,7 @@ describe('a home quarter closes with its parent street project (Fairgower Lane 4
       $html = [];
       foreach ($snap["areas"] as $a) if ($a["kind"] === "treehouse") $html[$a["name"]] = HomesPages::treehouses($a, false, "/a/");
       echo json_encode($html);`], { maxBuffer: 1 << 26 }).toString());
-    assert.deepEqual(Object.keys(out).sort(), ['Doon Way Treehouses', 'Fairgower Lane Treehouses', "Pasha's Place Treehouses", 'Tii Street Treehouses']);
+    assert.deepEqual(Object.keys(out).sort(), ['Doon Way Treehouses', 'Fairgower Lane Treehouses', "Pasha's Place Treehouses", 'Tii Street Treehouses', 'Vuos Bosca Treehouses']);
     for (const [name, html] of Object.entries(out)) assert.doesNotMatch(html, /street project|under construction|homes-road-note/, name);
     for (const p of PARENTS) {
       const block = JSON.parse(readFileSync(join(root, 'public/assets/streets', `${p.block}.json`), 'utf8'));

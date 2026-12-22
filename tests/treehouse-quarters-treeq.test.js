@@ -43,15 +43,15 @@ globalThis.fetch = async (url) => {
 const {
   TREEHOUSE_QUARTERS, TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_PICKS, TREEHOUSE_GROUND_PICKS,
   isTreehousePick, normalizeTreehouseHeld, normalizeTreehouseSlice, treehouseBlockOf, treehouseLotName, treehouseQuarterOf, treehouseQuarterFrom, treehouseWayThere,
-} = await import('../public/js/treehouse.js?v=8901d460');
-const { GROUND_ART, GROUND_ROOTS, floorYAt, lotDoorSpot, lotStyled } = await import('../public/js/treehouse-quarter.js?v=f8771519');
+} = await import('../public/js/treehouse.js?v=993ca32e');
+const { GROUND_ART, GROUND_ROOTS, floorYAt, lotDoorSpot, lotStyled } = await import('../public/js/treehouse-quarter.js?v=48f6042c');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=700d7c87');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, heldKey, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=1a891f29');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=ac524b63');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, heldKey, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=61173b17');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=85f922cb');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=ddb8ecaf');
-const { blockMapStreet, mapSearchStreets, pickMapSpot } = await import('../public/js/map-graph.js?v=c495cdd7');
-const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=bf2273e0');
+const { blockMapStreet, mapSearchStreets, pickMapSpot } = await import('../public/js/map-graph.js?v=a2895fc3');
+const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=cca8aaf8');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
 const { execFileSync } = await import('node:child_process');
 
@@ -68,11 +68,12 @@ const DAY = listingDay(NOW);
 const realNow = Date.now;
 const landing = (street, arrive) => ({ x: arrive.x + street.bounds.l, y: arrive.y + street.bounds.t });
 
-/** The three new quarters: [id, label, parent, parent's label, layout]. */
+/** The four later quarters: [id, label, parent, parent's label, layout, hubId, hubName]. */
 const NEW = [
-  ['PP', "Pasha's Place Treehouses", 'GLI2HVHUM4F16B0', "Pasha's Place", 'hanging'],
-  ['FL', 'Fairgower Lane Treehouses', 'GCR103UREMK11MT', 'Fairgower Lane', 'hanging'],
-  ['TS', 'Tii Street Treehouses', 'GLI23TBNDHD19F2', 'Tii Street', 'ground'],
+  ['PP', "Pasha's Place Treehouses", 'GLI2HVHUM4F16B0', "Pasha's Place", 'hanging', '56', 'Groddle Forest'],
+  ['FL', 'Fairgower Lane Treehouses', 'GCR103UREMK11MT', 'Fairgower Lane', 'hanging', '56', 'Groddle Forest'],
+  ['TS', 'Tii Street Treehouses', 'GLI23TBNDHD19F2', 'Tii Street', 'ground', '56', 'Groddle Forest'],
+  ['VB', 'Vuos Bosca Treehouses', 'GIFU7EN0HN12ETM', 'Vuos Bosca', 'hanging', '75', 'Bortola'],
 ];
 const quarterOf = (id) => TREEHOUSE_QUARTERS.find((q) => q.id === id);
 
@@ -128,27 +129,27 @@ async function blockPage(tsid, { mode = 'solo', answer = null, query = null, cur
 const doors = (e) => [...e.targets].filter((t) => t.classId === 'treehouse_door');
 
 describe('three more quarters, one block of seven lots each (Doon Way first, its three blocks as they were)', () => {
-  it('Doon Way, then Pasha\'s Place, Fairgower Lane and Tii Street: hub 56, one 1100 block each, seven lots 1105 .. 1165', () => {
+  it('Doon Way, then Pasha\'s Place, Fairgower Lane, Tii Street and Vuos Bosca: one 1100 block each, seven lots 1105 .. 1165', () => {
     assert.deepEqual(TREEHOUSE_QUARTERS.map((q) => [q.id, q.label, q.parent, q.blocks.length, q.layout]), [
       ['DW', 'Doon Way Treehouses', 'GLIF37ASJFE1AVQ', 3, 'hanging'],
       ...NEW.map(([id, label, parent, , layout]) => [id, label, parent, 1, layout]),
     ]);
-    for (const [id, label] of NEW) {
+    for (const [id, label, , , , hubId] of NEW) {
       const q = quarterOf(id);
-      assert.equal(q.hubId, '56');
+      assert.equal(q.hubId, hubId);
       assert.deepEqual(q.blocks.map((b) => [b.tsid, b.label, b.lots.map((l) => l.lot).join(' ')]), [[`GTR${id}1100BLOCK1`, `${label}, 1100 block`, '1105 1115 1125 1135 1145 1155 1165']]);
     }
-    assert.equal(TREEHOUSE_BLOCKS.length, 6);
-    assert.equal(TREEHOUSE_LOTS.length, 42, "Doon Way's 21 and seven in each new quarter");
+    assert.equal(TREEHOUSE_BLOCKS.length, 7);
+    assert.equal(TREEHOUSE_LOTS.length, 49, "Doon Way's 21 and seven in each later quarter");
   });
 
-  it('the built streets are current (tools/build-treehouse-quarter.mjs), in the index under Groddle Forest, and load', async () => {
+  it('the built streets are current (tools/build-treehouse-quarter.mjs), in the index under their hub, and load', async () => {
     const files = buildTreehouseQuarter();
     for (const [f, text] of Object.entries(files)) assert.equal(text, readFileSync(join(root, 'public/assets/streets', f), 'utf8'), f);
     const index = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8')).streets;
-    for (const [id, label] of NEW) {
+    for (const [id, label, , , , hubId, hubName] of NEW) {
       const tsid = `GTR${id}1100BLOCK1`;
-      assert.deepEqual([index[tsid].label, index[tsid].hubId, index[tsid].hubName], [`${label}, 1100 block`, '56', 'Groddle Forest']);
+      assert.deepEqual([index[tsid].label, index[tsid].hubId, index[tsid].hubName], [`${label}, 1100 block`, hubId, hubName]);
       const s = await loadStreetData(tsid);
       assert.equal(s.label, `${label}, 1100 block`);
       assert.deepEqual([s.quarter.style, s.quarter.price, s.quarter.lots.length], ['treehouse', 2000, 7]);
@@ -174,15 +175,16 @@ describe('three more quarters, one block of seven lots each (Doon Way first, its
     assert.deepEqual(quarterOf('FL').blocks[0].lots.map((l) => l.x), [-2050, -1283, -517, 250, 1017, 1783, 2550]);
     assert.deepEqual(quarterOf('TS').blocks[0].lots.map((l) => l.x), [-2050, -1283, -517, 250, 1017, 1783, 2550]);
     assert.deepEqual(quarterOf('PP').blocks[0].lots.map((l) => l.x), [-2050, -1450, -850, -250, 1350, 1950, 2550], 'off its hill');
+    assert.deepEqual(quarterOf('VB').blocks[0].lots.map((l) => l.x), [-1370, -780, -190, 400, 990, 1580, 2170], 'clear of its cave wall');
     for (const b of TREEHOUSE_BLOCKS) {
       const s = file(b.tsid);
-      for (const l of s.treehouses.lots) assert.ok(Math.abs(l.door.x - s.signposts[0].x) > 400 && l.x + l.w / 2 < s.bounds.r, `${b.tsid} ${l.lot}: clear of the sign, inside the street`);
+      for (const l of s.treehouses.lots) assert.ok(Math.abs(l.door.x - s.signposts[0].x) > 300 && l.x + l.w / 2 < s.bounds.r, `${b.tsid} ${l.lot}: clear of the sign, inside the street`);
     }
   });
 });
 
-describe("the hanging quarters' lots (Pasha's Place, Fairgower Lane): porches up their pines, as Doon Way's", () => {
-  for (const id of ['PP', 'FL']) {
+describe("the hanging quarters' lots (Pasha's Place, Fairgower Lane, Vuos Bosca): porches up their pines, as Doon Way's", () => {
+  for (const id of ['PP', 'FL', 'VB']) {
     it(`${id}: every door on its porch, a trip lands there, the vine reaches it; the six hanging styles`, async () => {
       const s = await loadStreetData(`GTR${id}1100BLOCK1`);
       for (const l of s.treehouses.lots) {
@@ -251,7 +253,7 @@ describe("the picker by quarter kind: a ground lot's three Ground styles, a hang
 });
 
 describe("each block's sign, and the door to it on its parent street", () => {
-  for (const [id, label, parent, parentLabel] of NEW) {
+  for (const [id, label, parent, parentLabel, , hubId] of NEW) {
     it(`${parentLabel}: one QUARTER signpost to ${label}; the block's way back lands beside it`, () => {
       const p = file(parent);
       const q = quarterOf(id);
@@ -261,7 +263,7 @@ describe("each block's sign, and the door to it on its parent street", () => {
       assert.equal(sign.x, q.parentSignX);
       assert.equal(sign.y, floorYAt(p.platforms, q.parentSignX), 'on its floor');
       assert.deepEqual(sign.quarter, { style: 'normal', label, cols: 1, rows: 1 });
-      assert.deepEqual(sign.connects.map((c) => [c.tsid, c.label, c.hub_id]), [[`LTR${id}1100BLOCK1`, `${label}, 1100 block`, '56']]);
+      assert.deepEqual(sign.connects.map((c) => [c.tsid, c.label, c.hub_id]), [[`LTR${id}1100BLOCK1`, `${label}, 1100 block`, hubId]]);
       assert.equal(p.stats.signpostCount, p.signposts.length);
       for (const other of p.signposts.filter((x) => x.id !== 'signpost_treehouses')) assert.ok(Math.abs(other.x - sign.x) > 150, `clear of ${other.id}`);
       // The block's one signpost: back to the parent, landing beside its QUARTER signpost; the way in lands by it.
@@ -281,26 +283,33 @@ describe("each block's sign, and the door to it on its parent street", () => {
 });
 
 describe('the Map (#1109): a treehouse or Quarter block is on no map; the Map stands you on its parent street', () => {
-  it("every treehouse block maps to its parent on Groddle Forest's map, a Quarter block to its own parent", () => {
-    const hub56 = JSON.parse(readFileSync(join(root, 'public/assets/maps/hub-56-groddle-forest.json'), 'utf8'));
-    const drawn = new Set(hub56.streets.map((s) => `G${s.tsid.slice(1)}`));
+  it("every treehouse block maps to its parent on its hub's map, a Quarter block to its own parent", () => {
+    const hubMaps = {
+      56: new Set(JSON.parse(readFileSync(join(root, 'public/assets/maps/hub-56-groddle-forest.json'), 'utf8')).streets.map((s) => `G${s.tsid.slice(1)}`)),
+      75: new Set(JSON.parse(readFileSync(join(root, 'public/assets/maps/hubs/hub-75.json'), 'utf8')).streets.map((s) => `G${s.tsid.slice(1)}`)),
+    };
     for (const q of TREEHOUSE_QUARTERS) {
-      assert.ok(drawn.has(q.parent), `${q.parentLabel} is drawn on the Groddle Forest map`);
+      const drawn = hubMaps[q.hubId];
+      assert.ok(drawn?.has(q.parent), `${q.parentLabel} is drawn on its hub ${q.hubId} map`);
       for (const b of q.blocks) {
-        assert.deepEqual(blockMapStreet(b.tsid), { tsid: q.parent, hubId: '56' }, b.tsid);
-        assert.deepEqual(blockMapStreet(`L${b.tsid.slice(1)}`), { tsid: q.parent, hubId: '56' });
-        const spot = pickMapSpot([{ tsid: b.tsid, hubId: '56' }], () => true, (hub, t) => hub === '56' && drawn.has(t));
-        assert.deepEqual(spot, { tsid: q.parent, hubId: '56', onMap: true }, `${b.tsid}: you on ${q.parentLabel}`);
+        assert.deepEqual(blockMapStreet(b.tsid), { tsid: q.parent, hubId: q.hubId }, b.tsid);
+        assert.deepEqual(blockMapStreet(`L${b.tsid.slice(1)}`), { tsid: q.parent, hubId: q.hubId });
+        const spot = pickMapSpot([{ tsid: b.tsid, hubId: q.hubId }], () => true, (hub, t) => hub === q.hubId && drawn.has(t));
+        assert.deepEqual(spot, { tsid: q.parent, hubId: q.hubId, onMap: true }, `${b.tsid}: you on ${q.parentLabel}`);
       }
     }
     assert.deepEqual(blockMapStreet('GQRII1200BLOCK1'), { tsid: 'GCR137T2HK123RR', hubId: '76' }, "Isalan Interval Quarter's block: Isalan Interval");
     assert.equal(blockMapStreet('GLIF37ASJFE1AVQ'), null, 'a street on the map is itself');
   });
 
-  it("the Map's street search lists every block under Groddle Forest", () => {
+  it("the Map's street search lists every block under its hub", () => {
     const index = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8')).streets;
-    const rows = mapSearchStreets(index, [{ hubId: '56', hubName: 'Groddle Forest' }]);
-    for (const b of TREEHOUSE_BLOCKS) assert.ok(rows.some((r) => r.value === `street:56:${b.tsid}` && r.label === b.label && r.hint === 'Groddle Forest'), b.label);
+    const rows = mapSearchStreets(index, [{ hubId: '56', hubName: 'Groddle Forest' }, { hubId: '75', hubName: 'Bortola' }]);
+    for (const q of TREEHOUSE_QUARTERS) {
+      for (const b of q.blocks) {
+        assert.ok(rows.some((r) => r.value === `street:${q.hubId}:${b.tsid}` && r.label === b.label && r.hint === q.hubName), b.label);
+      }
+    }
   });
 });
 

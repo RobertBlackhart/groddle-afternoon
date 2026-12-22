@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { QUARTER_PARENT_SIGN_ID, QUARTER_PARENT_TSID } from '../public/js/quarter.js?v=822c79e6';
+import { QUARTER_PARENT_SIGN_ID, QUARTER_PARENT_TSID } from '../public/js/quarter.js?v=d3b6fb3b';
 import { addQuarterBoard } from '../public/js/street-render.js?v=475cf9ed';
 import { fakePixi } from './fake-scene.js';
 

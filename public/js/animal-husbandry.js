@@ -53,7 +53,7 @@ import { isMissingFloorTsid } from './hidden-floors.js?v=b1c7b6cb';
 import { stationByTsid } from './subway.js?v=132d381e';
 import { ensurePiggyMood, piggyTwiceDailyTick, satePiggy } from './animal-mood.js?v=c8cc8797';
 import { isCrowdSad } from './animal-crowding.js?v=748586dd';
-import { ecologyForStreet } from './street-ecology.js?v=bf43bc9b';
+import { ecologyForStreet } from './street-ecology.js?v=1825cba8';
 import { filterText } from './word-filter.js?v=bbb92ee0';
 import { getGameDayKey } from './game-day.js?v=6a8d27b7';
 

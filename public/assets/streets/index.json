@@ -13742,6 +13742,39 @@
       "platforms": 1,
       "decos": 1,
       "reconstructed": true
+    },
+    "GQF0200000001": {
+      "tsid": "GQF0200000001",
+      "label": "Amerran Villa Apartments",
+      "hubId": "72",
+      "hubName": "Chakra Phool",
+      "noMap": true,
+      "file": "assets/streets/GQF0200000001.json"
+    },
+    "GQF0300000001": {
+      "tsid": "GQF0300000001",
+      "label": "Oulanka Villa Apartments",
+      "hubId": "71",
+      "hubName": "Jethimadh",
+      "noMap": true,
+      "file": "assets/streets/GQF0300000001.json"
+    },
+    "GQF0400000001": {
+      "tsid": "GQF0400000001",
+      "label": "Coci Villa Apartments",
+      "hubId": "99",
+      "hubName": "Kalavana",
+      "noMap": true,
+      "file": "assets/streets/GQF0400000001.json"
+    },
+    "GTRVB1100BLOCK1": {
+      "label": "Vuos Bosca Treehouses, 1100 block",
+      "file": "assets/streets/GTRVB1100BLOCK1.json",
+      "hubId": "75",
+      "hubName": "Bortola",
+      "platforms": 96,
+      "decos": 286,
+      "reconstructed": true
     }
   }
 }

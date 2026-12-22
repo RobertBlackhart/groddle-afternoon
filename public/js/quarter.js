@@ -74,12 +74,9 @@ import { doorSaleArt } from './door-sign-art.js?v=4d1e9a2f';
 import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=e9af4677';
 import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=61c9a363';
 import {
+  BOG_APARTMENT_BUILDINGS,
   BOTTLETREE_APARTMENT_DOOR,
-  FROUGHTFUL_FEN_TSID,
-  FROUGHTFUL_VILLA_SPOTS,
-  FROUGHTFUL_VILLA_TEMPLATE_TSID,
-  FROUGHTFUL_VILLA_TSID,
-} from './bog-apartments.js?v=1a7859b8';
+} from './bog-apartments.js?v=e7c58904';
 
 /**
  * Apartments (Austin 2026-11-29, his four picks): two of the five abandoned towers (js/tower-floors.js,
@@ -413,33 +410,33 @@ export const QUARTERS = Object.freeze([
   // Austin 2026-12-12: Sabudana's floor 1 is kept for a coffee shop, so it shows Coming soon (nobody ever bought there).
   apartmentQuarter({ id: 'SD', tower: 'sabudana', soon: [1] }),
   apartmentQuarter({ id: 'GT', tower: 'gregarious' }),
-  // Bog Apartments (Austin 2026-12-15, #1324 / #1328): Froughtful Villa Apartments in Shimla Mirch, a single-street
-  // hollow Bottletree built from Tiny Speck's archived SM Apartment 01 template (GCR18H2DTFS17FB), entered from
-  // Froughtful Fen's left Bottletree balcony.
-  Object.freeze({
-    id: 'FV',
-    name: 'Froughtful Villa Apartments',
+  // Bog Apartments (Austin 2026-12-15 #1324/#1328; expanded 2026-12-21 to Chakra Phool, Jethimadh and Kalavana):
+  // single-street hollow Bottletree buildings built from Tiny Speck's archived SM Apartment 01 template (GCR18H2DTFS17FB),
+  // each entered from its parent street's Bottletree balcony.
+  ...BOG_APARTMENT_BUILDINGS.map((b) => Object.freeze({
+    id: b.id,
+    name: b.name,
     style: 'apartment',
     single: true,
-    tower: 'froughtful',
-    parent: FROUGHTFUL_FEN_TSID,
-    parentLabel: 'Froughtful Fen',
-    hubId: '63',
-    hubName: 'Shimla Mirch',
-    had: 'Froughtful Villa Apartments was a hollow Bottletree apartment building off Froughtful Fen in Shimla Mirch',
+    tower: b.tower,
+    parent: b.parent,
+    parentLabel: b.parentLabel,
+    hubId: b.hubId,
+    hubName: b.hubName,
+    had: b.had,
     pol: APARTMENT_POL,
     door: BOTTLETREE_APARTMENT_DOOR,
     blocks: Object.freeze([
       Object.freeze({
-        tsid: FROUGHTFUL_VILLA_TSID,
-        quarter: 'FV',
+        tsid: b.tsid,
+        quarter: b.id,
         x: 1,
         y: 1,
-        template: FROUGHTFUL_VILLA_TEMPLATE_TSID,
-        spots: FROUGHTFUL_VILLA_SPOTS,
+        template: 'GCR18H2DTFS17FB',
+        spots: b.spots,
       }),
     ]),
-  }),
+  })),
 ]);
 
 /** Every block of every quarter, in the list's order (the server and site name none). */

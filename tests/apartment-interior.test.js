@@ -33,15 +33,15 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=3f970a41');
-const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=822c79e6');
-const { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=4c26a84e');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=168244e5');
-const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=76176c6e');
-const { isHomePlaceTsid } = await import('../public/js/homes.js?v=10159839');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=8aa3cc3c');
-const { PHONE_HOME_MIN_VIEW_W, phoneStage, sceneViewCap, sceneViewWidthCap } = await import('../public/js/location-view.js?v=0327fc62');
-const mbMod = import('../public/js/features/moving-box-feature.js?v=f170d611');
+const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=8cc887dc');
+const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=d3b6fb3b');
+const { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=83969a26');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=4463f42f');
+const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=f24c42f3');
+const { isHomePlaceTsid } = await import('../public/js/homes.js?v=cfc2c01c');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=049826d2');
+const { PHONE_HOME_MIN_VIEW_W, phoneStage, sceneViewCap, sceneViewWidthCap } = await import('../public/js/location-view.js?v=b2b86807');
+const mbMod = import('../public/js/features/moving-box-feature.js?v=df4c974d');
 const { movingBoxFeature: mbFeature } = await mbMod;
 
 const root = join(import.meta.dirname, '..');
@@ -404,7 +404,7 @@ describe('a visitor at an apartment door lands in the owner\'s apartment (online
   });
 
   it('keeps a let-in proof per place: the apartment\'s never reads as the house\'s', async () => {
-    const { rememberInside, insideProof, forgetInside } = await import('../public/js/neighbours-mp.js?v=76176c6e');
+    const { rememberInside, insideProof, forgetInside } = await import('../public/js/neighbours-mp.js?v=f24c42f3');
     const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
     const exp = Math.floor(Date.now() / 1000) + 600;
     const apt = `${b64({ k: 'house_in', sub: 9, o: 7, at: 'apartment', exp })}.sig`;

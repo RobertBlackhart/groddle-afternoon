@@ -16,10 +16,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=85f922cb';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=bf43bc9b';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=1825cba8';
 import { BOARD_ART, MAILBOX_HALF, QUARTER_BOARD_RIGHT, STONE_ART, boardSpotRow, furnitureFor, stoneSpotRow, streetFurnitureSpots } from '../public/js/street-furniture.js?v=c7ffdb87';
-import { QUARTERS } from '../public/js/quarter.js?v=822c79e6';
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=8901d460';
+import { QUARTERS } from '../public/js/quarter.js?v=d3b6fb3b';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=993ca32e';
 import { QUARTER_ARM_MIN_W } from '../public/js/street-render.js?v=475cf9ed';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 
@@ -64,9 +64,9 @@ async function layout(tsid) {
 }
 
 describe('QUARTER signposts keep the street furniture clear (Austin 2026-12-09, Fairgower Lane)', () => {
-  it('covers all seven quarter parent streets', () => {
+  it('covers all eight quarter parent streets', () => {
     assert.deepEqual(PARENTS.map(([, label]) => label).sort(), [
-      'Doon Way', 'Fairgower Lane', 'Isalan Interval', 'Marylpole Mount', 'Mien Evoke', "Pasha's Place", 'Tii Street',
+      'Doon Way', 'Fairgower Lane', 'Isalan Interval', 'Marylpole Mount', 'Mien Evoke', "Pasha's Place", 'Tii Street', 'Vuos Bosca',
     ]);
   });
 

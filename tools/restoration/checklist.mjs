@@ -28,11 +28,11 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { loadContentCatalogsFromDir } from '../../public/js/content-catalogs.js?v=6f15cea8';
-import { skillAuditTable } from '../../public/js/skill-tree.js?v=001c95a4';
+import { loadContentCatalogsFromDir } from '../../public/js/content-catalogs.js?v=ac045fa1';
+import { skillAuditTable } from '../../public/js/skill-tree.js?v=be137d08';
 import { CONVERSATIONS } from '../../public/js/conversations-data.js?v=f11b7e02';
 import { MUSICBLOCK_CATALOG } from '../../public/js/musicblocks.js?v=32a5ee5d';
-import { SELL_BACK } from '../../public/js/quarter.js?v=822c79e6';
+import { SELL_BACK } from '../../public/js/quarter.js?v=d3b6fb3b';
 
 /**
  * #1262: the counts the blurbs say, each from its data, never typed (tests/restoration-counts-1262.test.js

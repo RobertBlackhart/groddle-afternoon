@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FROUGHTFUL_VILLA_SPOTS, VILLA_STEPS } from '../public/js/bog-apartments.js?v=1a7859b8';
+import { FROUGHTFUL_VILLA_SPOTS, VILLA_STEPS } from '../public/js/bog-apartments.js?v=e7c58904';
 import { JUMP_SPEED, GRAVITY } from '../public/js/avatar-step.js?v=b61c9a54';
 
 const root = join(import.meta.dirname, '..');

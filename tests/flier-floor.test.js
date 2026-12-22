@@ -34,10 +34,10 @@ import {
   flightFloorFor,
   floorProfile,
   floorUnder,
-} from '../public/js/street-creatures.js?v=5f2f4f98';
+} from '../public/js/street-creatures.js?v=8ab219f2';
 import { setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=85f922cb';
-import { flightGroundFor, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=bf43bc9b';
+import { flightGroundFor, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=1825cba8';
 import { platformsScreen, streetWidth, isItemSolid } from '../public/js/street-model.js?v=ddb8ecaf';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=7b735c25';
 

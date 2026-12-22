@@ -21,7 +21,7 @@ import {
   APARTMENT,
   APARTMENT_ROOM_TEXT,
   APARTMENT_TSID,
-} from './apartment.js?v=3f970a41';
+} from './apartment.js?v=8cc887dc';
 import {
   makeWorldLabel,
   markWorldLabel,

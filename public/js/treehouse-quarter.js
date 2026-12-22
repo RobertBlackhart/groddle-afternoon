@@ -21,10 +21,10 @@
  * Way's own, beside where the test door stood, leads here.
  */
 
-import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=8901d460';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=993ca32e';
 
 export { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS };
-export { TREEHOUSE_QUARTERS } from './treehouse.js?v=8901d460';
+export { TREEHOUSE_QUARTERS } from './treehouse.js?v=993ca32e';
 
 /**
  * Where each hanging house's door and trunk stand in its own art (fractions of its asset_w x asset_h,
@@ -299,11 +299,13 @@ const layerId = (l) => l.id || l.name;
 
 /**
  * Lane treeq: the decos a quarter's blocks leave out of the parent's middleground and foreground: the tall trees
- * (DROPPED_TREES), and the quarter's own `dropSprites` (name prefixes: Pasha's Place's climbing trees). PURE.
+ * (DROPPED_TREES), and the quarter's own `dropSprites` (name prefixes: Pasha's Place's climbing trees) but those its
+ * `keepDecos` names one by one (Vuos Bosca's ledges, which the kept walk lines run along). PURE.
  */
 export function quarterDropped(quarter = TREEHOUSE_QUARTER) {
   const prefixes = quarter?.dropSprites || [];
-  return (sprite) => dropped.has(sprite) || prefixes.some((p) => String(sprite || '').startsWith(p));
+  const kept = new Set((quarter?.keepDecos || []).map(([sprite, x]) => `${sprite}@${x}`));
+  return (sprite, d = null) => dropped.has(sprite) || (prefixes.some((p) => String(sprite || '').startsWith(p)) && !kept.has(`${sprite}@${d?.x}`));
 }
 
 /**
@@ -377,8 +379,8 @@ export function treehouseQuarterStreet(doon, block = TREEHOUSE_BLOCKS[0], quarte
   const signposts = treehouseBlockSignposts(doon, block, quarter);
   return {
     source: ground
-      ? `reconstruction: ${block.label} (not in tinyspeck/glitch-locations: Groddle Forest's treehouse quarters were made at run time and their templates are lost); ${quarter.parentLabel}'s sky, layers and forest floor (${quarter.parent}, tinyspeck/glitch-locations locations-xml.zip, CC0), the tall trees where a house stands left out, with Tiny Speck's Ground treehouse decos (door_asset_treehouse_07..09, pol_ext_forest, CC0) as the lots`
-      : `reconstruction: ${block.label} (not in tinyspeck/glitch-locations: Groddle Forest's treehouse quarters were made at run time and their templates are lost); ${quarter.parentLabel}'s sky, layers and forest floor (${quarter.parent}, tinyspeck/glitch-locations locations-xml.zip, CC0), its tall trees left out, with Tiny Speck's pines, branch boards, vines and hanging treehouse decos (pol_ext_forest, CC0) as the lots`,
+      ? `reconstruction: ${block.label} (not in tinyspeck/glitch-locations: ${quarter.hubName}'s treehouse quarters were made at run time and their templates are lost); ${quarter.parentLabel}'s sky, layers and forest floor (${quarter.parent}, tinyspeck/glitch-locations locations-xml.zip, CC0), the tall trees where a house stands left out, with Tiny Speck's Ground treehouse decos (door_asset_treehouse_07..09, pol_ext_forest, CC0) as the lots`
+      : `reconstruction: ${block.label} (not in tinyspeck/glitch-locations: ${quarter.hubName}'s treehouse quarters were made at run time and their templates are lost); ${quarter.parentLabel}'s sky, layers and forest floor (${quarter.parent}, tinyspeck/glitch-locations locations-xml.zip, CC0), its tall trees left out, with Tiny Speck's pines, branch boards, vines and hanging treehouse decos (pol_ext_forest, CC0) as the lots`,
     reconstructed: true,
     tsid: block.tsid,
     label: block.label,
@@ -419,12 +421,14 @@ export function treehouseQuarterStreet(doon, block = TREEHOUSE_BLOCKS[0], quarte
       barrierCount: (doon.barriers || []).length,
     },
     why: {
-      street: 'groups/quarter.js and locations/quarter.js: quarter streets were cloned from templates at run time; no Groddle Forest treehouse quarter or template survives.',
+      street: quarter.hubId === '56'
+        ? 'groups/quarter.js and locations/quarter.js: quarter streets were cloned from templates at run time; no Groddle Forest treehouse quarter or template survives.'
+        : `groups/quarter.js and locations/quarter.js: quarter streets were cloned from templates at run time; no ${quarter.hubName} treehouse quarter or template survives.`,
       geometry: quarter.id === 'DW'
         ? `Doon Way (hub 56, Groddle Forest), the street the 2011 treehouse listings named: its sky, hills and forest floor as they are, its tall trees (${DROPPED_TREES.join(', ')}) left out of the middleground and foreground (ours).`
         : ground
-          ? `${quarter.parentLabel} (hub 56, Groddle Forest), one of the four streets the 2011 treehouse listings named: its sky, light, hills and forest floor as they are, its tall trees (${DROPPED_TREES.join(', ')}) left out only where a house stands (ours).`
-          : `${quarter.parentLabel} (hub 56, Groddle Forest), one of the four streets the 2011 treehouse listings named: its sky, hills and forest floor as they are, its tall trees (${[...DROPPED_TREES, ...(quarter.dropSprites || []).map((p) => `${p}*`)].join(', ')}) left out of the middleground and foreground${quarter.floorOnly ? `, and every walk line more than ${quarter.floorOnly} px over the forest floor with them` : ''} (ours, as Doon Way's blocks).`,
+          ? `${quarter.parentLabel} (hub ${quarter.hubId}, ${quarter.hubName}), one of the four streets the 2011 treehouse listings named: its sky, light, hills and forest floor as they are, its tall trees (${DROPPED_TREES.join(', ')}) left out only where a house stands (ours).`
+          : `${quarter.parentLabel} (hub ${quarter.hubId}, ${quarter.hubName}), ${quarter.hubId === '56' ? 'one of the four streets the 2011 treehouse listings named' : 'a Bortola street with a quarter in Glitch'}: its sky, hills and forest floor as they are, its tall trees (${[...DROPPED_TREES, ...(quarter.dropSprites || []).map((p) => `${p}*`)].join(', ')}) left out of the middleground and foreground${quarter.floorOnly ? `, and every walk line more than ${quarter.floorOnly} px over the forest floor with them` : ''} (ours, as Doon Way's blocks).`,
       lots: ground
         ? `${lots.length} of Tiny Speck's three Ground treehouses (GF Quarter Ground 01-03, door_asset_treehouse_07..09) in turn, each standing on its own roots on the forest floor (${GROUND_ROOTS} px into it, as round 1's test door stood on Doon Way), its door at the lot; numbered x5 as the quarters are (ours; Austin 2026-12-08: "Tii Street on the ground").`
         : `${lots.length} of Tiny Speck's six hanging treehouses (GF Quarter LHang and RHang, door_asset_treehouse_01..06), each on a porch of branch boards ${PORCH_RISE} px up a tall pine whose trunk runs through the house's own trunk piece, a vine from the floor to the porch's open end; numbered x5 as the quarters are (ours).`,
@@ -449,7 +453,7 @@ export function treehouseBlockSignposts(doon, block = TREEHOUSE_BLOCKS[0], quart
   const floor = doon.platforms;
   const B = doon.bounds;
   // Beside a signpost: `dx` from it, on the floor's height at the signpost (as Doon Way's own arrivals here).
-  const at = (signX, dx) => ({ x: signX + dx - B.l, y: floorYAt(floor, signX) - B.t });
+  const at = (signX, dx) => ({ x: signX + dx - B.l, y: arriveY(floor, signX, dx) - B.t });
   const i = quarter.blocks.findIndex((b) => b.tsid === block.tsid);
   const before = i > 0 ? quarter.blocks[i - 1] : null;
   const after = i >= 0 && i < quarter.blocks.length - 1 ? quarter.blocks[i + 1] : null;
@@ -483,6 +487,16 @@ export function treehouseBlockSignposts(doon, block = TREEHOUSE_BLOCKS[0], quart
 }
 
 /**
+ * How high to land `dx` beside the signpost at `signX`: the floor at the signpost, or the floor under the landing where
+ * the ground slopes away (Vuos Bosca's: 3 px under its floor one way, 110 px over it the other; a pixel or two is a step you never see). PURE.
+ */
+export function arriveY(floor, signX, dx) {
+  const sign = floorYAt(floor, signX);
+  const land = floorYAt(floor, signX + dx);
+  return land == null || (land >= sign - 2 && land <= sign + 30) ? sign : land;
+}
+
+/**
  * Doon Way's signpost to the quarter (features/treehouse-feature.js adds it to Doon Way as it loads): a QUARTER
  * board (SignpostView.as 211-238, as the Quarters' signposts: street-render addQuarterBoard) whose blocks open
  * as a menu (LocationSelectorDialog showQuarters). Every block is laid out alike, so each arrives where its
@@ -493,7 +507,7 @@ export function treehouseQuarterSignpost(doon, quarter = TREEHOUSE_QUARTER) {
   // Every block is Doon Way's floor and bounds (treehouseQuarterStreet), so its signpost back stands at
   // signX on that floor, and you arrive just right of it.
   const B = doon.bounds;
-  const signY = floorYAt(doon.platforms, quarter.signX);
+  const signY = arriveY(doon.platforms, quarter.signX, 110);
   return {
     id: 'signpost_treehouses',
     x: quarter.parentSignX,

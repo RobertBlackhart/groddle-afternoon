@@ -35,14 +35,14 @@ const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
 
-const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=3f970a41');
+const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=8cc887dc');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=8126f02d');
-const { QUARTERS } = await import('../public/js/quarter.js?v=822c79e6');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=168244e5');
+const { QUARTERS } = await import('../public/js/quarter.js?v=d3b6fb3b');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=4463f42f');
 const { applyStreetIndex } = await import('../public/js/street-loader.js?v=85f922cb');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=b61c9a54');
-const jump = await import('../public/js/balcony-jump.js?v=f54ef9e5');
-const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=d8feb2d8');
+const jump = await import('../public/js/balcony-jump.js?v=627f115b');
+const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=4d2c37ee');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -135,11 +135,14 @@ const tick = (engine) => balconyJumpFeature.onTick(16, Date.now(), engine);
 beforeEach(() => _resetBalconyJump());
 
 describe('#854 where the fall lands: the tower\'s own street, at its lobby door\'s arrival point', () => {
-  it('found from each open tower\'s lobby door out (Gregarious Grange 4513, 940; Sabudana Drama 4000, 866; Froughtful Fen 1222, 409)', () => {
+  it('found from each open tower\'s lobby door out (Gregarious Grange 4513, 940; Sabudana Drama 4000, 866; Froughtful Fen 1222, 409; each later Bottletree at its own balcony)', () => {
     const want = {
       gregarious: { tsid: 'GLI32G3NUTD100I', label: 'Gregarious Grange', x: 4513, y: 940 },
       sabudana: { tsid: 'GHV2SQS7ENA25BL', label: 'Sabudana Drama', x: 4000, y: 866 },
       froughtful: { tsid: 'GTJ103U2KJK1BLG', label: 'Froughtful Fen', x: 1222, y: 409 },
+      amerran: { tsid: 'GTJ11HQLJUV1R15', label: 'Amerran Huddles', x: 4495, y: 523 },
+      oulanka: { tsid: 'GIF10O20NQU1B2P', label: 'Oulanka End', x: 1360, y: 837 },
+      coci: { tsid: 'GA9QOQAL96A2L2K', label: 'Coci Muttah', x: 3805, y: 437 },
     };
     for (const t of OPEN) {
       const exit = jump.towerStreetExit(street(t.lobby), t);

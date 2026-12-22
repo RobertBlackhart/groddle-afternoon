@@ -317,7 +317,8 @@
     "ours: Explainer dec-19-evening-check call 11 A, ours: Glitch's apartments had no": "bog-den-and-pod-styles"
   },
   "public/js/bog-apartments.js": {
-    "ours: * (sm_apartment_02..04) is lost. Ours: Tiny Speck's own `wood_steps_1` (CC0, used on": "villa-steps-201"
+    "ours: * (sm_apartment_02..04) is lost. Ours: Tiny Speck's own `wood_steps_1` (CC0, used on": "villa-steps-201",
+    "ours: the board by a building's door on street `tsid` (ours: the art's face is bare): { text, x, y, w, h }": "bottletree-buildings"
   },
   "public/js/bookcase-styles.js": {
     "invented: * Ours (inventions bookcase-styles; the art in made-sprites): five": "bookcase-styles",
@@ -1658,6 +1659,7 @@
   },
   "public/js/hell-tickets.js": {
     "stand-in: * was the live population walking past. The solo stand-ins": "solo-stand-ins",
+    "stand-in: // Never allow stand-in mourning while disconnected in multiplayer": "solo-stand-ins",
     "stand-in: 2026-12-21, Round 27 Option B): whether solo stand-in companions may mourn": "solo-stand-ins",
     "stand-in: Only an empty server (0 others online) keeps stand-ins": "solo-stand-ins",
     "stand-in: Round 27 Option B): in multiplayer, AI stand-in mourning is turned": "solo-stand-ins",
@@ -1781,6 +1783,10 @@
     "ours: only the owner or a key-holder of the home (ours: Glitch let anyone": "placed-machine-build-owner-only",
     "ours: set down on a cultivation in the back yard (ours: see": "machine-back-yard-clearances",
     "ours: your Tower) or in a Community Machine Room.', // ours": "remake-copy"
+  },
+  "public/js/home-move.js": {
+    "glitch-had-none: * Glitch had no move: a home was sold and another bought": "home-move",
+    "ours: * Moving house (ours; Austin 2026-12-21): \"a way for them to safely": "home-move"
   },
   "public/js/home-night.js": {
     "ours: * #1189 (ours, js/home-campfire.js): a light out in the open": "campfire-yard",

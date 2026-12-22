@@ -39,7 +39,7 @@
  *   Realty. A QA link grants one in a solo save and takes it away again; online never.
  */
 
-import { HOME_TREEHOUSE_TSID } from './homes.js?v=10159839';
+import { HOME_TREEHOUSE_TSID } from './homes.js?v=cfc2c01c';
 
 export const TREEHOUSE_TSID = HOME_TREEHOUSE_TSID;
 
@@ -246,6 +246,47 @@ const MORE_QUARTERS = Object.freeze([
     styleStart: 0,
     layout: 'ground',
     slotX: WIDE_SLOTS,
+  }),
+  // Bortola Forest treehouses (Austin 2026-12-21, I208): Vuos Bosca had a quarter in Glitch (bortola_forest_01..02);
+  // bounds are -2500..2500 (5000 px wide), and a cave wall stands over the left end to about -1600, so its seven hanging
+  // treehouses stand 590 px apart from -1370 to 2170: every porch end's vine hangs in the open, whichever way the house
+  // faces. The way back stands outside the cave's mouth, not in its dark.
+  Object.freeze({
+    id: 'VB',
+    label: 'Vuos Bosca Treehouses',
+    parent: 'GIFU7EN0HN12ETM',
+    parentLabel: 'Vuos Bosca',
+    hubId: '75',
+    hubName: 'Bortola',
+    parentSignX: 500,
+    signX: -1690,
+    nextSignX: 2250,
+    styleStart: 2,
+    dropSprites: Object.freeze([
+      'floating_platform_',
+      'ground_forest_terrain_plat_',
+      'heights_ladder_',
+      'heights_ladderbed_',
+      'heights_mound_1',
+      'heights_mound_2',
+      'heights_platform_',
+      'platform_branch_',
+      'tree_stack_',
+    ]),
+    floorOnly: 120,
+    // The ledges and mounds the kept walk lines run along: they stay ([name, x] in the parent's street file).
+    keepDecos: Object.freeze([
+      Object.freeze(['heights_mound_2', -1727]),
+      Object.freeze(['heights_mound_2', -1689]),
+      Object.freeze(['ground_forest_terrain_plat_02', -106]),
+      Object.freeze(['heights_mound_2', 1383]),
+      Object.freeze(['heights_mound_2', 1472]),
+      Object.freeze(['heights_mound_2', 1580]),
+      Object.freeze(['heights_platform_4', 1688]),
+      Object.freeze(['heights_platform_2', 2032]),
+      Object.freeze(['heights_platform_4', 2431]),
+    ]),
+    slotX: Object.freeze([-1370, -780, -190, 400, 990, 1580, 2170]),
   }),
 ].map((q) => Object.freeze({ hubId: '56', hubName: 'Groddle Forest', layout: 'hanging', signX: -2620, nextSignX: 2620, price: TREEHOUSE_PRICE, pol: TREEHOUSE_POL, cols: 1, rows: 1, ...q })));
 

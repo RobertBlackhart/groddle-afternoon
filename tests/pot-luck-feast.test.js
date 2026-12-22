@@ -46,8 +46,8 @@ import { canCraft, setSeasonalRecipeCheck } from '../public/js/making.js?v=b3db2
 import { TROPHY_DECOR, isTrophyDecor, trophyOfBadge } from '../public/js/home-trophies.js?v=fb89af9a';
 import { takesNoSlot } from '../public/js/pack-slots.js?v=2ce5fcf1';
 import { dropFor } from '../public/js/world-drop.js?v=1e5a6cfc';
-import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=c747570e';
-import { setContentCatalogs } from '../public/js/content-catalogs.js?v=6f15cea8';
+import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=18c96628';
+import { setContentCatalogs } from '../public/js/content-catalogs.js?v=ac045fa1';
 import { harvestTableData } from '../tools/build-realtime-harvest-table.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

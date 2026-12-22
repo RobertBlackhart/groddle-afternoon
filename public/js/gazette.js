@@ -20,9 +20,9 @@
  * Art: Tiny Speck's note_hint item icon (glitch-items misc/note/note_hint, CC0), in the pack and on the ground.
  */
 
-import { LISTING_SEEDS, fnv1a, listingDay } from './treehouse-listing.js?v=1a891f29';
-import { TREEHOUSE_QUARTERS, TREEHOUSE_TEXT, treehouseLotName, treehouseQuarterOf } from './treehouse.js?v=8901d460';
-import { closedRoadText } from './home-quarter-road.js?v=a6e867e7';
+import { LISTING_SEEDS, fnv1a, listingDay } from './treehouse-listing.js?v=61173b17';
+import { TREEHOUSE_QUARTERS, TREEHOUSE_TEXT, treehouseLotName, treehouseQuarterOf } from './treehouse.js?v=993ca32e';
+import { closedRoadText } from './home-quarter-road.js?v=4d7c21b1';
 
 export const GAZETTE_CLASS = 'groddle_gazette';
 
@@ -33,7 +33,7 @@ export const GAZETTE_ITEM = Object.freeze({
   classTsid: GAZETTE_CLASS,
   label: 'Groddle Gazette',
   namePlural: 'Groddle Gazettes',
-  desc: 'The Groddle Gazette: the treehouses for sale in Groddle Forest. Any copy lets you buy one, and buying uses it up. A copy blows onto a different street every Groddle day.',
+  desc: 'The Groddle Gazette: the treehouses for sale in Groddle Forest and Bortola. Any copy lets you buy one, and buying uses it up. A copy blows onto a different street every Groddle day.',
   baseCost: 0,
   stackMax: 1,
   sellable: false,
@@ -125,8 +125,14 @@ export const GAZETTE_TEXT = Object.freeze({
   already: 'You already have today\'s Groddle Gazette. One copy a day each.',
   kicker: 'Groddle Gazette',
   title: 'Treehouses for sale',
-  // Lane treeq: every quarter's treehouses, Doon Way's first; Austin 2026-12-09: only the quarters open now.
-  leadLine: (quarters = TREEHOUSE_QUARTERS) => `Groddle Forest's treehouse quarters, past the signposts on ${quarters.map((q) => q.parentLabel).join(', ').replace(/, ([^,]+)$/, ' and $1')}. Every treehouse nobody holds is for sale.`,
+  // Lane treeq + Vuos Bosca: every open treehouse quarter, Doon Way's first; names each open quarter's hub.
+  leadLine: (quarters = TREEHOUSE_QUARTERS) => {
+    const hubs = [...new Set(quarters.map((q) => q.hubName).filter(Boolean))];
+    const where = hubs.length > 1
+      ? `Treehouse quarters in ${hubs.join(', ').replace(/, ([^,]+)$/, ' and $1')}`
+      : `${hubs[0] || 'Groddle Forest'}'s treehouse quarters`;
+    return `${where}, past the signposts on ${quarters.map((q) => q.parentLabel).join(', ').replace(/, ([^,]+)$/, ' and $1')}. Every treehouse nobody holds is for sale.`;
+  },
   lotLine: (lot, sold, street = null) => `${treehouseLotName(lot, street)}: ${sold ? 'sold' : 'for sale'}`,
   noLots: 'Every treehouse has an owner right now.',
   checking: 'Checking with the realty office...',

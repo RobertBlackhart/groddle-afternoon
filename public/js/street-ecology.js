@@ -12,7 +12,7 @@ import { PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=e7a976fa';
 import { footageQuoinRow } from './quoin-footage-spots.js?v=9a678742';
 import { nudgedBarnacleSpots } from './barnacle-nudges.js?v=159f11bf';
 import { BARNACLE_SPOTS } from './barnacle-spots-data.js?v=cea3daec';
-import { BARNACLE_LEFTOVER_SPOTS, BARNACLE_WALL_SPOTS } from './barnacle-wall-spots-data.js?v=21f093d4';
+import { BARNACLE_LEFTOVER_SPOTS, BARNACLE_WALL_SPOTS } from './barnacle-wall-spots-data.js?v=96bf0cd3';
 import {
   JELLISAC_SPOTS,
   PAPER_TREE_SPOTS,

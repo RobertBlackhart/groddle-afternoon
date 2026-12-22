@@ -56,21 +56,21 @@ import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=25650351';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=88468360';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=a6e867e7';
-import { HOME_APARTMENT_TSID } from '../homes.js?v=10159839';
+import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=4d7c21b1';
+import { HOME_APARTMENT_TSID } from '../homes.js?v=cfc2c01c';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=168244e5';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=4463f42f';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=475cf9ed';
-import { homeStreetLayout } from '../home-cultivation.js?v=c30a6e1c';
+import { homeStreetLayout } from '../home-cultivation.js?v=ae6f7b1d';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=85f922cb';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
-import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=c3f62078';
-import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=3f970a41';
+import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=54696715';
+import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=8cc887dc';
 import { aptPieceUrl } from '../apartment-style.js?v=c35531e7';
 import { wantsHiresDecos } from '../deco-hires.js?v=557e507f';
-import { isBogApartmentStreet } from '../bog-apartments.js?v=1a7859b8';
+import { isBogApartmentStreet, bogBoardWords } from '../bog-apartments.js?v=e7c58904';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=f87c8423';
 import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=7e9eb358';
 import { walkFloorAt } from '../group-hall-lot.js?v=69600f67';
@@ -127,7 +127,7 @@ import {
   abodeSlotSummary,
   normalizeHoldings,
   normalizeSlots,
-} from '../quarter.js?v=822c79e6';
+} from '../quarter.js?v=d3b6fb3b';
 import {
   ABODE_DEED_EVENTS,
   ABODE_DEED_TIERS,
@@ -136,13 +136,14 @@ import {
   REAL_ESTATE_DEED_2,
   REAL_ESTATE_DEED_2_DEF,
 } from '../abode-deed-quests.js?v=5e7b3480';
-import { acceptOffer } from '../quest-offers.js?v=3dde617a';
-import { parseQuestConversation } from '../quests.js?v=4db96158';
-import { towerApi } from './home-tower-feature.js?v=9be5e13b';
-import { TREEHOUSE_STYLES, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=8901d460';
+import { acceptOffer } from '../quest-offers.js?v=66b0ff49';
+import { parseQuestConversation } from '../quests.js?v=9caca736';
+import { towerApi } from './home-tower-feature.js?v=08d07d18';
+import { TREEHOUSE_STYLES, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=993ca32e';
 import { abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=eb37e67b';
 import { homeSaleDialog } from '../home-sale.js?v=dd477149';
-import { buybackLine } from '../home-buyback.js?v=0822166d';
+import { buybackLine } from '../home-buyback.js?v=1f66c805';
+import { MOVE_TEXT, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=0a2b6ff0';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -274,6 +275,8 @@ let retries = 0;
 let pending = '';
 /** The block a claim or give-up was sent from, for naming the lot in the answer. */
 let pendingStreet = '';
+/** Online: the site moves homes (its block answer's `moves`, src/Quarter.php move). */
+let movesOk = false;
 let qaExposed = false;
 let homesteaderDemoDone = false;
 /** QA (solo) #1008: &roofhouse done once a page. */
@@ -695,6 +698,23 @@ function namePlate(PIXI, words, box) {
   return plate;
 }
 
+/** The name on the wooden board by a Bottletree building's door out on its street (js/bog-apartments.js bogBoardWords). */
+function boardWords(engine, street) {
+  const at = bogBoardWords(street?.tsid);
+  const PIXI = globalThis.PIXI;
+  if (!at || !PIXI?.Text || !engine.entityLayer) return;
+  const text = new PIXI.Text({ text: at.text, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 18, fontWeight: '700', fill: 0xf0dfb6, stroke: { color: 0x2a1609, width: 3 }, align: 'center', lineHeight: 19 } });
+  text.resolution = 3;
+  text.anchor.set(0.5, 0.5);
+  text.eventMode = 'none';
+  text.scale.set(Math.min(1, at.w / (Number(text.width) || at.w), at.h / (Number(text.height) || at.h)));
+  text.x = at.x - (street.bounds?.l || 0);
+  text.y = at.y - (street.bounds?.t || 0);
+  text.zIndex = PLATE_Z;
+  engine.entityLayer.addChild(text);
+  views.push({ sign: text });
+}
+
 /** QA: the apartment doors as drawn, "<lot>:sale|owned|soon" (canvas data quarterDoors; soon: a floor kept for something new, no plaque). */
 function doorsKey(engine) {
   const deco = engine.decoViews;
@@ -840,6 +860,7 @@ async function refresh(engine, { force = false } = {}) {
       lots = withLooks(normalizeLots(answer?.lots, blockLotNumbers(engine.street)), answer?.lots);
       // #854: a site that keeps an apartment's own show_name says so (src/Quarter.php SIGN_KINDS).
       aptSignOk = Array.isArray(answer?.signKinds) && answer.signKinds.includes('apartment');
+      movesOk = answer?.moves === true;
       // The site says what you hold of each kind on any block (src/Quarter.php block `held`; an older
       // site only `mine`, the one home it allowed): one of each.
       if (answer?.held && typeof answer.held === 'object') takeHeld(answer);
@@ -924,6 +945,25 @@ function ensureOnline(engine) {
   };
   listen('quarter_claimed', answered);
   listen('quarter_released', answered);
+  // Moving house (js/home-move.js): the same home at a new address, so nothing is given back, furnished or bought back.
+  const moved = (msg) => {
+    if (moveKind(msg?.street || engine.street?.tsid) === 'treehouse') return; // features/treehouse-feature.js
+    if (pending === 'move') {
+      pending = '';
+      pendingStreet = '';
+    }
+    if (msg?.status !== 'settled') {
+      tell(engine, msg?.text || refusal(msg?.why, engine.street?.tsid));
+      refresh(engine, { force: true });
+      return;
+    }
+    // The site's word: what the move cost (below 0: what it brought back), once by op.
+    const cost = Math.trunc(Number(msg.currants) || 0);
+    applyReceipt(engine, { op: msg.op, currants: Math.abs(cost) }, cost > 0 ? -1 : 1);
+    settleMove(engine, { street: msg.fromStreet, lot: Number(msg.fromLot) }, { street: msg.street, lot: Number(msg.lot) }, cost);
+    refresh(engine, { force: true });
+  };
+  listen('quarter_moved', moved);
   // R3: a settled claim or give-up is owed until saved (groddle-afternoon-server owe.go): this page's own
   // ask is answered as above; one a reload, a dropped socket or another browser missed moves the purse
   // once (applyReceipt, by op) and the block is read again.
@@ -940,7 +980,7 @@ function ensureOnline(engine) {
     tell(engine, released ? T.released(name, currants) : T.claimed(name, currants));
     refresh(engine, { force: true });
   };
-  for (const stop of [client.owed?.('quarter_claimed', owedAnswer), client.owed?.('quarter_released', owedAnswer)]) {
+  for (const stop of [client.owed?.('quarter_claimed', owedAnswer), client.owed?.('quarter_released', owedAnswer), client.owed?.('quarter_moved', moved)]) {
     if (typeof stop === 'function') off.push(stop);
   }
   // #807: an owner on the block changed their lot's sign (the emote word, relayed to the street).
@@ -1191,6 +1231,82 @@ function release(engine, targetLot = 0) {
   pending = 'release';
   pendingStreet = street;
   return true;
+}
+
+/* Moving house (js/home-move.js) */
+
+/** Your homes that could move to the free lot `lot` here: of its kind, elsewhere, each with why it can't (null: it can). */
+function movesTo(engine, lot) {
+  if (multiplayer(engine) && !movesOk) return [];
+  const kind = kindHere(engine);
+  const to = { street: blockOf(engine.street?.tsid)?.tsid, lot, price: lotPrice(engine.street, lot) };
+  if (!to.street || closedHere(engine)) return [];
+  const mine = holdingsOfKind(engine, kind);
+  return mine.map((h) => {
+    const from = { street: blockOf(h.street)?.tsid || h.street, lot: h.lot, paid: h.paid || 0, homeHouse: h.homeHouse === true };
+    return { kind, from, to, cost: moveCost(to.price, from.paid), label: lotName(from.lot, from.street), several: mine.length > 1, why: moveWhy({ from, to, currants: purse(engine) }) };
+  });
+}
+
+const moveRefusal = (m) => (m.why === 'shape' ? MOVE_TEXT.shape : m.why === 'currants' ? MOVE_TEXT.currants(m.cost) : m.why === 'closed' ? SOON_TEXT.refusal : '');
+
+function moveVerbs(engine, lot) {
+  return movesTo(engine, lot).map((m) => ({ id: `quarter_move:${m.from.street}:${m.from.lot}`, label: MOVE_TEXT.verb(m.several ? m.label : ''), tooltip: MOVE_TEXT.tip(m.label, m.cost), enabled: !m.why && !pending, reason: moveRefusal(m), durationMs: 0 }));
+}
+
+function askMove(engine, lot, fromStreet, fromLot) {
+  if (ownersPending(engine)) return tell(engine, CHECKING_TEXT);
+  const m = movesTo(engine, lot).find((x) => x.from.lot === fromLot && x.from.street === fromStreet);
+  if (!m || lots.get(lot)) return tell(engine, refusal(m ? 'taken' : 'none', engine.street?.tsid));
+  if (m.why) return tell(engine, moveRefusal(m));
+  const to = lotName(lot, engine.street?.tsid);
+  const text = moveText({ kind: m.kind, from: m.label, to, price: m.to.price, paid: m.from.paid, newHouse: moveChangesHouse(m.from, m.to, m.from.homeHouse) });
+  return ask(engine, { title: 'Move house', kicker: to, text, yes: MOVE_TEXT.yes, no: MOVE_TEXT.no, onYes: () => move(engine, m) });
+}
+
+function move(engine, m) {
+  homesFeature.homeMoveReady?.(engine, { kind: m.kind, ...m.from });
+  if (!multiplayer(engine)) {
+    // The purse may have changed while the question was up.
+    const why = moveWhy({ from: m.from, to: m.to, currants: purse(engine) });
+    if (why) return tell(engine, moveRefusal({ ...m, why }));
+    engine.pc.currants = purse(engine) - m.cost;
+    engine.updateHud?.();
+    const at = { street: m.to.street, lot: m.to.lot, paid: m.to.price };
+    const old = slice[m.kind];
+    if (old?.lot === m.from.lot && blockOf(old.street) === blockOf(m.from.street)) slice = { ...slice, [m.kind]: { ...old, ...at } };
+    else soloExtra = soloExtra.map((e) => (e.kind === m.kind && e.lot === m.from.lot && blockOf(e.street) === blockOf(m.from.street) ? { ...e, ...at } : e));
+    settleMove(engine, m.from, m.to, m.cost);
+    lots = soloLots(engine);
+    engine.save?.();
+    draw(engine);
+    return true;
+  }
+  if (!ensureOnline(engine)) return tell(engine, QUARTER_TEXT.off);
+  if (pending) return tell(engine, QUARTER_TEXT.busy);
+  if (online.client.send?.('quarter_move', { lot: m.to.lot, fromStreet: m.from.street, fromLot: m.from.lot }) === false) return tell(engine, QUARTER_TEXT.off);
+  pending = 'move';
+  pendingStreet = engine.street?.tsid;
+  return true;
+}
+
+/** Moved, solo or as the site settled it: your list of homes follows, the room's way out too, and it says so. */
+function settleMove(engine, from, to, cost) {
+  const kind = homeKind(to.street);
+  const was = (h) => h?.lot === from.lot && blockOf(h.street) === blockOf(from.street);
+  if (multiplayer(engine)) {
+    const at = { street: blockOf(to.street)?.tsid || to.street, lot: to.lot, paid: lotPriceAt(engine, to) };
+    if (was(held[kind])) held = { ...held, [kind]: { ...held[kind], ...at } };
+    holdings = holdings.map((h) => (h.kind === kind && was(h) ? { ...h, ...at } : h));
+  }
+  homesFeature.homeMoved?.(engine, { kind });
+  syncLotHouse(engine);
+  tell(engine, MOVE_TEXT.done(lotName(from.lot, from.street), lotName(to.lot, to.street), cost), 6000);
+}
+
+/** The price of a lot on the street you stand on (0 elsewhere: the site's next answer says what was paid). */
+function lotPriceAt(engine, to) {
+  return blockOf(engine.street?.tsid) === blockOf(to.street) ? lotPrice(engine.street, to.lot) : 0;
 }
 
 /**
@@ -2153,6 +2269,7 @@ export const quarterFeature = {
     // Solo: a lot claimed before Homesteader came back.
     const had = HOME_KINDS.map((k) => slice[k]).find((h) => h.lot && h.street);
     if (!multiplayer(engine) && had) settleHomestead(engine, had.street);
+    boardWords(engine, street);
     if (!street?.quarter || !isQuarterTsid(street.tsid)) return;
     // QA (solo): &quartercurrants=<n> sets the purse, once a page.
     const purseQA = engine.param?.('quartercurrants');
@@ -2183,6 +2300,8 @@ export const quarterFeature = {
         release: (lot) => release(engine, Number(lot) || 0),
         // #1123: the sale's question (askSell), as the door's Sell row asks it.
         sell: (lot) => askSell(engine, Number(lot) || 0),
+        // Moving house: the free lot's question, for your home at (fromStreet, fromLot), your only one by default.
+        move: (lot, fromStreet, fromLot) => { const m = movesTo(engine, Number(lot)).find((x) => !fromLot || (x.from.lot === Number(fromLot) && x.from.street === fromStreet)); return m ? askMove(engine, Number(lot), m.from.street, m.from.lot) : null; },
         refresh: () => refresh(engine, { force: true }),
         unlock: (tier) => unlockAbodeSlot(engine, Number(tier)),
         // #807: the owner's sign; the house is their house style (Customize your house).
@@ -2247,7 +2366,7 @@ export const quarterFeature = {
     if (!row) {
       const why = claimWhy(engine, lot);
       const price = lotPrice(engine.street, lot);
-      return [{ id: 'quarter_claim', label: T.claimVerb, tooltip: T.claimTip(price), enabled: !why && !pending, reason: why ? refusal(why, engine.street?.tsid, { price }) : '', durationMs: 0 }];
+      return [{ id: 'quarter_claim', label: T.claimVerb, tooltip: T.claimTip(price), enabled: !why && !pending, reason: why ? refusal(why, engine.street?.tsid, { price }) : '', durationMs: 0 }, ...moveVerbs(engine, lot)];
     }
     const apartment = isApartmentStreet(engine.street?.tsid);
     if (apartment && row.owner.id === myId(engine)) {
@@ -2294,6 +2413,10 @@ export const quarterFeature = {
     if (!lot) return false;
     if (verbId === 'quarter_claim') return askBuy(engine, lot) || true;
     if (verbId === 'quarter_release') return askSell(engine, lot) || true;
+    if (verbId.startsWith('quarter_move:')) {
+      const [, fromStreet, fromLot] = verbId.split(':');
+      return askMove(engine, lot, fromStreet, Number(fromLot)) || true;
+    }
     if (verbId === 'quarter_visit') return visit(engine, lots.get(lot), lot);
     if (verbId === 'quarter_apt_enter' || verbId === 'quarter_apt_in' || verbId === 'quarter_apt_knock') return enterApartmentDoor(engine, lots.get(lot), lot);
     const row = lots.get(lot);

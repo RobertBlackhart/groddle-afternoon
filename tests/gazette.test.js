@@ -25,11 +25,11 @@ globalThis.Image ??= class { set src(_) {} };
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid.replace(/^L/, 'G')}.json`), 'utf8'));
 
-const { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } = await import('../public/js/gazette.js?v=27475124');
-const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=0cba5c36');
-const { LISTING_SEEDS, listingDayEnds, treehouseListing } = await import('../public/js/treehouse-listing.js?v=1a891f29');
-const { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, treehouseQuarterOf } = await import('../public/js/treehouse.js?v=8901d460');
-const { floorYAt } = await import('../public/js/treehouse-quarter.js?v=f8771519');
+const { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } = await import('../public/js/gazette.js?v=290e219a');
+const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=20c70b2f');
+const { LISTING_SEEDS, listingDayEnds, treehouseListing } = await import('../public/js/treehouse-listing.js?v=61173b17');
+const { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, treehouseQuarterOf } = await import('../public/js/treehouse.js?v=993ca32e');
+const { floorYAt } = await import('../public/js/treehouse-quarter.js?v=48f6042c');
 const { ITEM_CATALOG, addItem, countItem } = await import('../public/js/inventory.js?v=2f6c65d7');
 const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=4d3578e7');
 
@@ -93,8 +93,8 @@ describe('the rules (js/gazette.js)', () => {
     const L = treehouseListing({ day, held: new Map([[`${TREEHOUSE_BLOCKS[0].tsid.slice(1)}#1105`, day]]) });
     const page = gazettePage({ day, today: day, listing: L, now });
     assert.equal(page.title, 'Treehouses for sale');
-    // Lane treeq: every quarter's treehouses, Doon Way's first.
-    assert.match(page.body, /^Groddle Forest's treehouse quarters, past the signposts on Doon Way, Pasha's Place, Fairgower Lane and Tii Street\. Every treehouse nobody holds is for sale\.$/m);
+    // Lane treeq + Vuos Bosca: every quarter's treehouses, Doon Way's first.
+    assert.match(page.body, /^Treehouse quarters in Groddle Forest and Bortola, past the signposts on Doon Way, Pasha's Place, Fairgower Lane, Tii Street and Vuos Bosca\. Every treehouse nobody holds is for sale\.$/m);
     // Austin 2026-12-07: no daily limit; every lot but the one sold today is printed for sale, and that one as sold.
     assert.equal(L.listed.length, TREEHOUSE_LOTS.length - 1);
     assert.deepEqual(L.sold.map((l) => l.lot), [1105]);
@@ -103,7 +103,7 @@ describe('the rules (js/gazette.js)', () => {
     // Quarter by quarter, Doon Way's first; each quarter's 1105 its own line.
     const lines = page.body.split('\n').filter((t) => /: (for sale|sold)$/.test(t));
     assert.equal(lines.length, TREEHOUSE_LOTS.length);
-    assert.deepEqual([...new Set(lines.map((t) => t.replace(/^\d+ /, '').replace(/: .*$/, '')))], ['Doon Way Treehouses', "Pasha's Place Treehouses", 'Fairgower Lane Treehouses', 'Tii Street Treehouses']);
+    assert.deepEqual([...new Set(lines.map((t) => t.replace(/^\d+ /, '').replace(/: .*$/, '')))], ['Doon Way Treehouses', "Pasha's Place Treehouses", 'Fairgower Lane Treehouses', 'Tii Street Treehouses', 'Vuos Bosca Treehouses']);
     assert.match(page.body, /Bring this copy to a lot with a For Sale board to buy it\./);
     // Austin 2026-12-07: "The paper is still good for treehouse purpose, even on a different day": no stale page.
     assert.deepEqual(gazettePage({ day: day - 2, today: day, listing: L, now }), page);

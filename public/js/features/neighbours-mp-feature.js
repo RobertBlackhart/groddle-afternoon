@@ -118,21 +118,21 @@ import { isFailed, isLoaded, whenLoaded } from '../textures.js?v=25650351';
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=2f6c65d7';
 import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=a58a2b99';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=c30a6e1c';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=ae6f7b1d';
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=5c31dc98';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=fd83798a';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=216799da';
-import { butlerApi } from './butler-feature.js?v=0e07187f';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=9be5e13b';
+import { butlerApi } from './butler-feature.js?v=846050e9';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=08d07d18';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=10bb4105';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=168244e5';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=4463f42f';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=5341105a';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=4c6863fa';
-import { homeMusicFile } from '../homes.js?v=10159839';
-import { APARTMENT_ROOM_TEXT, APARTMENT_TSID, isBogApartmentHere, setBogApartment } from '../apartment.js?v=3f970a41';
-import { isBogApartmentStreet } from '../bog-apartments.js?v=1a7859b8';
-import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=8901d460';
+import { homeMusicFile } from '../homes.js?v=cfc2c01c';
+import { APARTMENT_ROOM_TEXT, APARTMENT_TSID, isBogApartmentHere, setBogApartment } from '../apartment.js?v=8cc887dc';
+import { isBogApartmentStreet } from '../bog-apartments.js?v=e7c58904';
+import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=993ca32e';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=1563b278';
 import { streetStyleFor } from '../home-styles.js?v=7a8a172f';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=56885e86';
@@ -206,11 +206,11 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=76176c6e';
+} from '../neighbours-mp.js?v=f24c42f3';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=c7f601ba';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=ff2f1557';
 import { takeDragged } from '../drag-stack.js?v=74750a7d';
-import { worldPoint } from './world-drop-feature.js?v=a43b2610';
+import { worldPoint } from './world-drop-feature.js?v=6f0f9fa1';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=3b66fbb2';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';

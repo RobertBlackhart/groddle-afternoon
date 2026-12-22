@@ -93,7 +93,7 @@
    "group": "world",
    "name": "Original streets",
    "status": "source",
-   "blurb": "All 1,423 archived streets with their real geometry, layered art, parallax, colour grading and signposts.",
+   "blurb": "All 1,426 archived streets with their real geometry, layered art, parallax, colour grading and signposts.",
    "multiplayer": null,
    "spot": "signpost",
    "evidence": [
@@ -2381,7 +2381,7 @@
   }
  },
  "streets": {
-  "imported": 1423,
+  "imported": 1426,
   "onMaps": 3295,
   "onMapsImported": 1368,
   "hubs": 60
@@ -2871,7 +2871,7 @@
   "deployed": "2026-12-21"
  },
  "git": {
-  "commits": 7364,
+  "commits": 7365,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2996,6 +2996,6 @@
    }
   ]
  },
- "tests": 2777,
+ "tests": 2779,
  "generatedAt": "2026-12-21"
 }

@@ -10,21 +10,30 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
+  AMERRAN_HUDDLES_TSID,
+  AMERRAN_VILLA_TSID,
+  BOG_APARTMENT_BUILDINGS,
   BOG_DOOR_Z_BASE,
   BOTTLETREE_APARTMENT_DOOR,
+  COCI_MUTTAH_TSID,
+  COCI_VILLA_TSID,
   FROUGHTFUL_FEN_DOOR_ID,
   FROUGHTFUL_FEN_SIGN_ID,
   FROUGHTFUL_FEN_TSID,
   FROUGHTFUL_VILLA_EXIT_DOOR_ID,
   FROUGHTFUL_VILLA_SPOTS,
   FROUGHTFUL_VILLA_TSID,
+  OULANKA_END_TSID,
+  OULANKA_VILLA_TSID,
+  bogApartmentBuildingFor,
   isBogApartmentStreet,
-} from '../public/js/bog-apartments.js?v=1a7859b8';
-import { apartmentQuarterField, blockOf, isApartmentStreet, lotLabel, quarterOfStreet } from '../public/js/quarter.js?v=822c79e6';
-import { APARTMENT_TOWER_LOOKS, towerLook } from '../public/js/apartment-tower-look.js?v=c322be53';
-import { blockMapStreet, offMapStreet } from '../public/js/map-graph.js?v=c495cdd7';
+} from '../public/js/bog-apartments.js?v=e7c58904';
+import { apartmentQuarterField, blockOf, isApartmentStreet, lotLabel, quarterOfStreet } from '../public/js/quarter.js?v=d3b6fb3b';
+import { APARTMENT_TOWER_LOOKS, towerLook } from '../public/js/apartment-tower-look.js?v=4c83c7d6';
+import { blockMapStreet, offMapStreet } from '../public/js/map-graph.js?v=a2895fc3';
 import { DOOR_PLATES, doorPlateDigits } from '../public/js/door-plate-art.js?v=65132bed';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
+import { furnishingsFor } from '../public/js/old-house-storage.js?v=54696715';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -132,5 +141,119 @@ describe('Froughtful Villa Apartments (Shimla Mirch Bog Apartments)', () => {
     assert.ok(out.html.includes('door_asset_bottletree_apartment.webp'));
     assert.ok(!out.html.includes('homes-lift'));
     assert.ok(out.html.includes('Bottletree entrance'));
+  });
+});
+
+describe('Non-Shimla Firebog Bottletree Apartments (Chakra Phool, Jethimadh, Kalavana)', () => {
+  const EXTRA = [
+    {
+      tsid: AMERRAN_VILLA_TSID,
+      parent: AMERRAN_HUDDLES_TSID,
+      name: 'Amerran Villa Apartments',
+      tower: 'amerran',
+      hubId: '72',
+      hubName: 'Chakra Phool',
+      doorId: 'door_amerran_villa',
+      signId: 'sign_amerran_villa',
+    },
+    {
+      tsid: OULANKA_VILLA_TSID,
+      parent: OULANKA_END_TSID,
+      name: 'Oulanka Villa Apartments',
+      tower: 'oulanka',
+      hubId: '71',
+      hubName: 'Jethimadh',
+      doorId: 'door_oulanka_villa',
+      signId: 'sign_oulanka_villa',
+    },
+    {
+      tsid: COCI_VILLA_TSID,
+      parent: COCI_MUTTAH_TSID,
+      name: 'Coci Villa Apartments',
+      tower: 'coci',
+      hubId: '99',
+      hubName: 'Kalavana',
+      doorId: 'door_coci_villa',
+      signId: 'sign_coci_villa',
+    },
+  ];
+
+  it('registers all four Bog apartment buildings in BOG_APARTMENT_BUILDINGS and quarter.js', () => {
+    assert.equal(BOG_APARTMENT_BUILDINGS.length, 4);
+    for (const b of EXTRA) {
+      assert.equal(isApartmentStreet(b.tsid), true);
+      assert.equal(isBogApartmentStreet(b.tsid), true);
+      assert.equal(isBogApartmentStreet(`L${b.tsid.slice(1)}`), true);
+      assert.equal(bogApartmentBuildingFor(b.tsid)?.name, b.name);
+
+      const q = quarterOfStreet(b.tsid);
+      assert.equal(q.name, b.name);
+      assert.equal(q.style, 'apartment');
+      assert.equal(q.single, true);
+      assert.equal(q.tower, b.tower);
+      assert.equal(q.parent, b.parent);
+      assert.equal(q.hubId, b.hubId);
+
+      const field = apartmentQuarterField(b.tsid);
+      assert.equal(field.single, true);
+      assert.equal(field.price, 1500);
+      assert.equal(field.lots.length, 10);
+      assert.deepEqual(field.lots.map((l) => l.lot), FROUGHTFUL_VILLA_SPOTS.map((s) => s.lot));
+      assert.ok(field.lots.every((l) => l.sprite === BOTTLETREE_APARTMENT_DOOR.sprite));
+      assert.equal(lotLabel(101, q.name), `101 ${b.name}`);
+      assert.equal(blockOf(b.tsid)?.tsid, b.tsid);
+      assert.deepEqual(furnishingsFor(q.id), ['bag_trophycase_bottletree', 'bag_cabinet_bottletree_3_3']);
+    }
+  });
+
+  it('writes each villa JSON with hub tint, 10 doors, exit door, parent balcony door+sign, map link, and thumbnail', () => {
+    for (const b of EXTRA) {
+      const villa = street(b.tsid);
+      assert.equal(villa.label, b.name);
+      assert.equal(villa.hubId, b.hubId);
+      assert.equal(villa.hubName, b.hubName);
+      assert.equal(villa.noMap, true);
+      const exit = villa.doors.find((d) => d.id === FROUGHTFUL_VILLA_EXIT_DOOR_ID);
+      assert.ok(exit && exit.hidden === false && exit.connect.street === b.parent);
+
+      const mg = villa.layers.find((l) => l.name === 'middleground');
+      assert.equal(mg.decos.filter((d) => String(d.id || '').startsWith('apt_door_')).length, 10);
+      assert.equal(mg.decos.filter((d) => String(d.id || '').startsWith('apt_sale_')).length, 10);
+      assert.equal(mg.decos.filter((d) => String(d.id || '').startsWith('apt_digit_')).length, 30);
+      assert.ok(mg.filters?.tintColor, `${b.name} has hub-matched interior tint`);
+
+      const parent = street(b.parent);
+      const entry = (parent.doors || []).find((d) => d.id === b.doorId);
+      assert.ok(entry && entry.sprite === 'door_asset_bottletree_centered' && entry.connect.street === b.tsid);
+      const pmg = parent.layers.find((l) => l.name === 'middleground');
+      const sign = pmg.decos.find((d) => d.id === b.signId);
+      assert.ok(sign && sign.sprite === 'sign_apartment_shimla');
+
+      assert.deepEqual(blockMapStreet(b.tsid), { tsid: b.parent, hubId: b.hubId });
+      assert.deepEqual(offMapStreet(b.tsid), { tsid: b.parent, hubId: b.hubId });
+      assert.ok(APARTMENT_TOWER_LOOKS[b.tower]);
+      const look = towerLook(b.tower);
+      assert.ok(look.boxes.some((x) => x.file === 'door_asset_bottletree_centered'));
+    }
+  });
+
+  it('all four Bog apartment buildings appear on /homes/ as 3-floor Bottletree buildings', { skip: !HAS_SITE || !HAS_PHP }, () => {
+    const out = JSON.parse(execFileSync(PHP, ['-r', `
+      foreach (["Quarter", "HomesMap", "HomesPages"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php";
+      use Groddle\\Minn\\HomesMap;
+      $places = HomesMap::placesAt(${JSON.stringify(join(root, 'public'))});
+      $snap = HomesMap::build($places, [], time());
+      $names = [];
+      foreach ($snap['areas'] as $a) {
+        if (($a['single'] ?? false) === true) $names[$a['name']] = $a['total'];
+      }
+      echo json_encode($names);
+    `]).toString());
+    assert.deepEqual(out, {
+      'Amerran Villa Apartments': 10,
+      'Coci Villa Apartments': 10,
+      'Froughtful Villa Apartments': 10,
+      'Oulanka Villa Apartments': 10,
+    });
   });
 });

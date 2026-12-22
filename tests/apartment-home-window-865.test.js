@@ -30,9 +30,9 @@ import {
   homeFromApartment,
   homePlaceOf,
   normalizeHomeState,
-} from '../public/js/homes.js?v=10159839';
+} from '../public/js/homes.js?v=cfc2c01c';
 import { SLASH_TEXT, slashPlan } from '../public/js/slash-commands.js?v=b111bacb';
-import { towerLook } from '../public/js/apartment-tower-look.js?v=c322be53';
+import { towerLook } from '../public/js/apartment-tower-look.js?v=4c83c7d6';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

@@ -50,9 +50,9 @@
  * flat, as the snaps show them.
  */
 
-import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=81839af1';
+import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=51a8b2f2';
 import { textureFromUrl } from '../textures.js?v=25650351';
-import { deco } from './kit.js?v=62f6cf70';
+import { deco } from './kit.js?v=7ec90e9e';
 import { isPhoneDevice } from '../touch-controls.js?v=2ffcb543';
 
 const ROOM_ID = 'mental_block';

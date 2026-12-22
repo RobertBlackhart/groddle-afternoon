@@ -9,9 +9,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PARTY_TEXT } from '../public/js/party-spaces.js?v=53d849e2';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=001c95a4';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=be137d08';
 import { SETTINGS_COPY } from '../public/js/account-forms.js?v=0675e6bd';
-import { machineCrowdWarning } from '../public/js/animal-husbandry.js?v=7398cef5';
+import { machineCrowdWarning } from '../public/js/animal-husbandry.js?v=0265fccd';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

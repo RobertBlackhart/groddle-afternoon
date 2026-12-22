@@ -16,12 +16,12 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { indoorReason, isIndoors } from '../public/js/indoors.js?v=068356fb';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=6023ee9e';
-import { weatherPlace } from '../public/js/weather.js?v=7662bcab';
+import { indoorReason, isIndoors } from '../public/js/indoors.js?v=9b24c4d2';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=7f0c1d81';
+import { weatherPlace } from '../public/js/weather.js?v=e060491e';
 import { homePlaceAt } from '../public/js/sky-clock.js?v=f3bea57b';
 import { ENCHANTED_FORESTS } from '../public/js/enchanted-forests.js?v=f280df86';
-import { QUARTERS } from '../public/js/quarter.js?v=822c79e6';
+import { QUARTERS } from '../public/js/quarter.js?v=d3b6fb3b';
 import { TOWERS } from '../public/js/tower-floors.js?v=8126f02d';
 import { APT_TREE_TSIDS } from '../public/js/apt-tree.js?v=0f176329';
 import { SNOWED_IN_TSID, ETHEREAL_TSID, MARTLEBY_TSID, GROWING_STUFF_TSID } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
@@ -32,8 +32,8 @@ import { FOREST_MACHINE_ROOM_TSID } from '../public/js/forest-machine-room.js?v=
 import { WINTER_HAVEN_TSID } from '../public/js/winter-walk-streets.js?v=bd12ea10';
 import { CAR_TSID, STATIONS } from '../public/js/subway.js?v=132d381e';
 import { applyIndexHub } from '../public/js/street-loader.js?v=85f922cb';
-import { ecologyForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=bf43bc9b';
-import { FEATURES } from '../public/js/features/index.js?v=3ab96e0d';
+import { ecologyForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=1825cba8';
+import { FEATURES } from '../public/js/features/index.js?v=2c8b48ff';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 
 const root = join(import.meta.dirname, '..');

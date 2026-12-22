@@ -42,10 +42,10 @@ import { createMinnAccount } from '../minn-account.js?v=88468360';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=899eda78';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=1563b278';
-import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=a6e867e7';
-import { HOME_TREEHOUSE_TSID } from '../homes.js?v=10159839';
+import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=4d7c21b1';
+import { HOME_TREEHOUSE_TSID } from '../homes.js?v=cfc2c01c';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
-import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=bf2273e0';
+import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=cca8aaf8';
 import {
   LEGACY_TREEHOUSE_TSID,
   TREEHOUSE_BLOCKS,
@@ -65,12 +65,13 @@ import {
   treehouseQaAsk,
   treehouseQaSpot,
   treehouseSliceSave,
-} from '../treehouse.js?v=8901d460';
-import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=f8771519';
+} from '../treehouse.js?v=993ca32e';
+import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=48f6042c';
 import { homeSaleDialog } from '../home-sale.js?v=dd477149';
-import { buybackLine } from '../home-buyback.js?v=0822166d';
-import { GAZETTE_TEXT } from '../gazette.js?v=27475124';
-import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=1a891f29';
+import { buybackLine } from '../home-buyback.js?v=1f66c805';
+import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=0a2b6ff0';
+import { GAZETTE_TEXT } from '../gazette.js?v=290e219a';
+import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=61173b17';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
@@ -102,6 +103,8 @@ let last = '';
 /** I502: treehouse holdings and slot summary reported by the site. */
 let treeHoldings = [];
 let treeSlots = null;
+/** Online: the site moves homes (its block answer's `moves`, src/Quarter.php move). */
+let movesOk = false;
 /** #1691: saved Ur street when arriving via treehouseShortcutGo / treehouseGoTo (cleared on walking away). */
 let shortcutReturn = null;
 
@@ -260,6 +263,24 @@ function ensureOnline(engine) {
   };
   listen('quarter_claimed', answered);
   listen('quarter_released', answered);
+  // Moving house (js/home-move.js): the same treehouse at a new address, so nothing is given back or furnished.
+  const moved = (msg) => {
+    if (moveKind(msg?.street || engine.street?.tsid) !== 'treehouse') return; // features/quarter-feature.js
+    if (pending === 'move') pending = '';
+    if (msg?.status !== 'settled') {
+      tell(engine, refusal(msg?.why === 'none' ? 'none' : '', msg?.text));
+    } else {
+      const cost = Math.trunc(Number(msg.currants) || 0);
+      const seen = {};
+      applyReceipt(engine, { op: msg.op, currants: Math.abs(cost) }, cost > 0 ? -1 : 1, seen);
+      // As a purchase does: the settled move uses up one Gazette, once.
+      if (seen.fresh || !cost) engine.query?.('gazetteUseForPurchase', engine);
+      settleMove(engine, { street: msg.fromStreet, lot: Number(msg.fromLot) }, { street: msg.street, lot: Number(msg.lot) }, cost);
+    }
+    refresh(engine);
+    askListing(engine);
+  };
+  listen('quarter_moved', moved);
   // R3 (deliver1206): a settled claim or sale is owed until saved (groddle-afternoon-server owe.go), and an owed
   // message reaches only owed handlers. This page's own ask is answered as above; one it missed (a reload, a
   // dropped socket) on a treehouse block moves the purse once (applyReceipt, by op) and the block and the day's
@@ -275,7 +296,7 @@ function ensureOnline(engine) {
     refresh(engine);
     askListing(engine);
   };
-  for (const stop of [client.owed?.('quarter_claimed', owedAnswer), client.owed?.('quarter_released', owedAnswer)]) {
+  for (const stop of [client.owed?.('quarter_claimed', owedAnswer), client.owed?.('quarter_released', owedAnswer), client.owed?.('quarter_moved', moved)]) {
     if (typeof stop === 'function') off.push(stop);
   }
   return online;
@@ -323,6 +344,7 @@ function holdNow(engine, held) {
 /** The site's answer for a block: its owners, and what you hold (`held.treehouse`). */
 function takeAnswer(engine, answer, tsid) {
   if (!answer || typeof answer !== 'object') return;
+  movesOk = answer.moves === true;
   if (Array.isArray(answer.holdings)) {
     treeHoldings = answer.holdings.filter((h) => h && h.kind === 'treehouse' && h.street && Number(h.lot) > 0);
   }
@@ -612,6 +634,63 @@ function buy(engine, lot) {
   if (o.client.send?.('quarter_claim', { lot }) === false) return tell(engine, QUARTER_TEXT_OFF);
   pending = 'claim';
   return true;
+}
+
+/* Moving house (js/home-move.js) */
+
+/** Your treehouses that could move to the listed lot `lot` here, each with why it can't (null: it can). */
+function movesTo(engine, lot) {
+  if (multiplayer(engine) && !movesOk) return [];
+  const b = treehouseBlockOf(engine.street?.tsid);
+  if (!b || closedQuarterOf(engine, b.tsid)) return [];
+  const mine = treeHoldings.length && multiplayer(engine) ? treeHoldings : slice.held ? [slice.held] : [];
+  const to = { street: b.tsid, lot, price: lotPriceHere(engine, lot) };
+  return mine.map((h) => {
+    const from = { street: treehouseBlockOf(h.street)?.tsid || h.street, lot: h.lot, paid: h.paid || 0, treeStyle: h.treeStyle || '' };
+    // A treehouse is bought with a Groddle Gazette in the pack (buyWhy 'paper'), and so moved to.
+    const why = moveWhy({ from, to, currants: purse(engine) }) || (engine.query?.('gazetteToday', engine) === false ? 'paper' : null);
+    return { from, to, cost: moveCost(to.price, from.paid), label: treehouseLotName(from.lot, from.street), several: mine.length > 1, why };
+  });
+}
+
+const moveRefusal = (engine, m) => (m.why === 'shape' ? MOVE_TEXT.shape : m.why === 'currants' ? MOVE_TEXT.currants(m.cost) : m.why ? whyText(m.why, m.to.price, engine) : '');
+
+function askMove(engine, lot, fromStreet, fromLot) {
+  const m = movesTo(engine, lot).find((x) => x.from.lot === fromLot && x.from.street === fromStreet);
+  if (!m) return tell(engine, TREEHOUSE_TEXT.none);
+  if (ownerOf(engine, engine.street, lot)) return tell(engine, whyText('taken', 0));
+  if (m.why) return tell(engine, moveRefusal(engine, m));
+  const to = treehouseLotName(lot, m.to.street);
+  return confirm(engine, { title: 'Move house', kicker: to, text: moveText({ kind: 'treehouse', from: m.label, to, price: m.to.price, paid: m.from.paid }), yes: MOVE_TEXT.yes, no: MOVE_TEXT.no, onYes: () => move(engine, m) });
+}
+
+function move(engine, m) {
+  if (!multiplayer(engine)) {
+    const now = movesTo(engine, m.to.lot)[0];
+    if (!now || now.why) return tell(engine, now ? moveRefusal(engine, now) : TREEHOUSE_TEXT.none);
+    engine.pc.currants = purse(engine) - m.cost;
+    engine.updateHud?.();
+    engine.query?.('gazetteUseForPurchase', engine);
+    settleMove(engine, m.from, m.to, m.cost);
+    drawLots(engine.street, engine);
+    return true;
+  }
+  const o = ensureOnline(engine);
+  if (!o) return tell(engine, QUARTER_TEXT_OFF);
+  if (pending) return tell(engine, QUARTER_TEXT_BUSY);
+  if (o.client.send?.('quarter_move', { lot: m.to.lot, fromStreet: m.from.street, fromLot: m.from.lot }) === false) return tell(engine, QUARTER_TEXT_OFF);
+  pending = 'move';
+  return true;
+}
+
+/** Moved: what you hold follows with its name and the look it had; the room and its yard are not touched. */
+function settleMove(engine, from, to, cost) {
+  const h = slice.held;
+  if (h && h.lot === from.lot && sameStreet(h.street, from.street)) {
+    holdNow(engine, { ...h, street: to.street, lot: to.lot, paid: sameStreet(engine.street?.tsid, to.street) ? lotPriceHere(engine, to.lot) : h.paid, treeStyle: movedTreeStyle(from, to, h.treeStyle || ''), day: listingDay() });
+  }
+  engine.query?.('homeMoved', engine, { kind: 'treehouse' });
+  tell(engine, MOVE_TEXT.done(treehouseLotName(from.lot, from.street), treehouseLotName(to.lot, to.street), cost), 6000);
 }
 
 function askSell(engine, targetLot = 0) {
@@ -1013,7 +1092,9 @@ export const treehouseFeature = {
     }
     if (s.sale) {
       const price = lotPriceHere(engine, s.lot);
-      return [v('treehouse_buy', TREEHOUSE_TEXT.buyVerb, TREEHOUSE_TEXT.buyTip(price), true), v('treehouse_look', 'look', TREEHOUSE_TEXT.saleTip)];
+      return [v('treehouse_buy', TREEHOUSE_TEXT.buyVerb, TREEHOUSE_TEXT.buyTip(price), true),
+        ...movesTo(engine, s.lot).map((m) => ({ ...v(`treehouse_move:${m.from.street}:${m.from.lot}`, MOVE_TEXT.verb(m.several ? m.label : ''), MOVE_TEXT.tip(m.label, m.cost)), enabled: !m.why && !pending, reason: moveRefusal(engine, m) })),
+        v('treehouse_look', 'look', TREEHOUSE_TEXT.saleTip)];
     }
     return [v('treehouse_look', 'look', TREEHOUSE_TEXT.forSaleTip, true)];
   },
@@ -1021,6 +1102,11 @@ export const treehouseFeature = {
   runVerb(target, verbId, engine) {
     if (target?.classId !== DOOR_CLASS) return false;
     const s = target.state || {};
+    if (String(verbId).startsWith('treehouse_move:')) {
+      const [, fromStreet, fromLot] = verbId.split(':');
+      askMove(engine, s.lot, fromStreet, Number(fromLot));
+      return true;
+    }
     switch (verbId) {
       case 'treehouse_enter': enterTreehouse(engine); return true;
       case 'treehouse_sell': askSell(engine, s.lot); return true;

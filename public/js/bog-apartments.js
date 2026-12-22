@@ -1,18 +1,22 @@
 /**
- * Froughtful Villa Apartments (Shimla Mirch, hub 63; Austin 2026-12-15, #1324 / #1328): the real Bog
- * Apartments inside a hollow Bottletree on Froughtful Fen (GTJ103U2KJK1BLG), built from Tiny Speck's
- * sole surviving Shimla Mirch apartment template, SM Apartment 01 (GCR18H2DTFS17FB, CC0).
+ * Firebog Bottletree Apartments (Austin 2026-12-15 #1324 / #1328, expanded 2026-12-21 to the three other
+ * Firebog hubs): hollow Bottletree apartment buildings built from Tiny Speck's sole surviving Shimla Mirch
+ * apartment template, SM Apartment 01 (GCR18H2DTFS17FB, CC0):
+ * - Froughtful Villa Apartments (GQF0100000001) on Froughtful Fen (Shimla Mirch, hub 63)
+ * - Amerran Villa Apartments    (GQF0200000001) on Amerran Huddles (Chakra Phool, hub 72)
+ * - Oulanka Villa Apartments    (GQF0300000001) on Oulanka End (Jethimadh, hub 71)
+ * - Coci Villa Apartments       (GQF0400000001) on Coci Muttah (Kalavana, hub 99)
  *
  * What Glitch had (GameServerJS groups/quarter.js, inc_data_pols_prod.js, CC0):
  * - Shimla Mirch's Bottletree apartments were single-street multi-pod quarters (`quarter_style = 'single'`),
- *   entered through a door on a giant Bottletree's wooden balcony out on Froughtful Fen.
+ *   entered through a door on a giant Bottletree's wooden balcony out on the parent street.
  * - Each apartment door inside used Tiny Speck's `door_asset_bottletree_apartment` (148 x 175, CC0) with its
  *   tree-ring oval number plaque (`plate`, digit_0..digit_9, digit_y = 20) and stitched "For Sale" slip (`sign`).
  * - The archived template GCR18H2DTFS17FB ("SM Apartment 01") stays untouched in hub 70 (NO_WAY_IN); this module
- *   instantiates the live building GQF0100000001 in hub 63 (Shimla Mirch, noMap: true) from it and wires the
- *   entrance door onto Froughtful Fen's left Bottletree balcony.
+ *   instantiates each live building (noMap: true) from it and wires its entrance door onto the parent street's
+ *   Bottletree balcony.
  *
- * PURE (no Pixi, no DOM); tools/build-rebuilt-rooms.mjs writes GQF0100000001.json and updates GTJ103U2KJK1BLG.json.
+ * PURE (no Pixi, no DOM); tools/build-rebuilt-rooms.mjs writes each building's street JSON and updates its parent.
  */
 
 export const FROUGHTFUL_VILLA_TSID = 'GQF0100000001';
@@ -21,6 +25,13 @@ export const FROUGHTFUL_FEN_TSID = 'GTJ103U2KJK1BLG';
 export const FROUGHTFUL_FEN_DOOR_ID = 'door_froughtful_villa';
 export const FROUGHTFUL_FEN_SIGN_ID = 'sign_froughtful_villa';
 export const FROUGHTFUL_VILLA_EXIT_DOOR_ID = 'door_1300743182545';
+
+export const AMERRAN_VILLA_TSID = 'GQF0200000001';
+export const AMERRAN_HUDDLES_TSID = 'GTJ11HQLJUV1R15';
+export const OULANKA_VILLA_TSID = 'GQF0300000001';
+export const OULANKA_END_TSID = 'GIF10O20NQU1B2P';
+export const COCI_VILLA_TSID = 'GQF0400000001';
+export const COCI_MUTTAH_TSID = 'GA9QOQAL96A2L2K';
 
 /** Tiny Speck's Bottletree apartment door (source/firebog/door_asset_bottletree_apartment.swf, CC0). */
 export const BOTTLETREE_APARTMENT_DOOR = Object.freeze({
@@ -42,7 +53,7 @@ export const FROUGHTFUL_FEN_ENTRY = Object.freeze({
   sign: Object.freeze({
     id: FROUGHTFUL_FEN_SIGN_ID,
     sprite: 'sign_apartment_shimla',
-    x: -1960,
+    x: -1940,
     y: -492,
     w: 132,
     h: 72,
@@ -50,13 +61,13 @@ export const FROUGHTFUL_FEN_ENTRY = Object.freeze({
   }),
 });
 
-/** Arrival point inside Froughtful Villa Apartments (in front of the middle-center exit door on the blue rug). */
+/** Arrival point inside a Bog Villa building (in front of the middle-center exit door on the blue rug). */
 export const FROUGHTFUL_VILLA_ARRIVE = Object.freeze({ x: 998, y: 886 });
 
 /**
  * Ten Bottletree apartments across the three walkable pod tiers of GCR18H2DTFS17FB (bounds 0..2000 x 0..1400):
  * - Bottom-left pod (101) centered over its green rug, bottom-right pod (102-104) under its lanterns.
- * - Middle-left pod (201) centered over its blue rug (reachable by jumping from the left lobby baskets).
+ * - Middle-left pod (201) centered over its blue rug (reachable via the wood_steps_1 stairs).
  * - Top great pod (301-305) spaced 250 px apart across the flat floor under the 9-lantern chandelier.
  * Each row's `y` is the door foot resting on the back-wall floor seam; `ground` is the walkable floor in front.
  */
@@ -72,6 +83,174 @@ export const FROUGHTFUL_VILLA_SPOTS = Object.freeze([
   Object.freeze({ lot: 304, x: 1315, y: 352, ground: 368 }),
   Object.freeze({ lot: 305, x: 1565, y: 352, ground: 366 }),
 ]);
+
+/** How strongly the hollow trunk around a themed building's rooms is washed in its hub's colour (%). */
+const TRUNK_TINT = 55;
+
+/**
+ * All four Firebog Bottletree apartment buildings (one per Firebog hub).
+ * Each building sits behind a Bottletree balcony door on its parent street and uses the archived
+ * SM Apartment 01 template with a subtle hub-matched palette tint on the three non-Shimla hubs.
+ */
+export const BOG_APARTMENT_BUILDINGS = Object.freeze([
+  Object.freeze({
+    id: 'FV',
+    tsid: FROUGHTFUL_VILLA_TSID,
+    name: 'Froughtful Villa Apartments',
+    tower: 'froughtful',
+    parent: FROUGHTFUL_FEN_TSID,
+    parentLabel: 'Froughtful Fen',
+    hubId: '63',
+    hubName: 'Shimla Mirch',
+    had: 'Froughtful Villa Apartments was a hollow Bottletree apartment building off Froughtful Fen in Shimla Mirch',
+    entry: FROUGHTFUL_FEN_ENTRY,
+    arrive: FROUGHTFUL_VILLA_ARRIVE,
+    spots: FROUGHTFUL_VILLA_SPOTS,
+    theme: null,
+  }),
+  Object.freeze({
+    id: 'AV',
+    tsid: AMERRAN_VILLA_TSID,
+    name: 'Amerran Villa Apartments',
+    tower: 'amerran',
+    parent: AMERRAN_HUDDLES_TSID,
+    parentLabel: 'Amerran Huddles',
+    hubId: '72',
+    hubName: 'Chakra Phool',
+    had: 'Amerran Villa Apartments is a hollow Bottletree apartment building off Amerran Huddles in Chakra Phool',
+    // Right-hand Bottletree balcony (bottletree_body3 at 2015,-568 + walkway_2 at 1998,-641, plat 1862..2113 at -677).
+    entry: Object.freeze({
+      door: Object.freeze({
+        id: 'door_amerran_villa',
+        sprite: 'door_asset_bottletree_centered',
+        x: 1995,
+        y: -677,
+        w: 158,
+        h: 187,
+      }),
+      sign: Object.freeze({
+        id: 'sign_amerran_villa',
+        sprite: 'sign_apartment_shimla',
+        x: 1805,
+        y: -726,
+        w: 132,
+        h: 72,
+        z: 250,
+      }),
+    }),
+    arrive: FROUGHTFUL_VILLA_ARRIVE,
+    spots: FROUGHTFUL_VILLA_SPOTS,
+    // Deep twilight Chakra Phool mood inside the hollow Bottletree.
+    theme: Object.freeze({
+      gradient: Object.freeze({ top: '120B18', bottom: '1D1418' }),
+      filter: Object.freeze({ brightness: -4, tintColor: 0x5b3f86, tintAmount: 24 }),
+    }),
+  }),
+  Object.freeze({
+    id: 'OV',
+    tsid: OULANKA_VILLA_TSID,
+    name: 'Oulanka Villa Apartments',
+    tower: 'oulanka',
+    parent: OULANKA_END_TSID,
+    parentLabel: 'Oulanka End',
+    hubId: '71',
+    hubName: 'Jethimadh',
+    had: 'Oulanka Villa Apartments is a hollow Bottletree apartment building off Oulanka End in Jethimadh',
+    // Center Bottletree balcony (bottletree_body2 at -138,-53 + walkway_2 at -139,-121, plat -268..-45 at -162..-172).
+    entry: Object.freeze({
+      door: Object.freeze({
+        id: 'door_oulanka_villa',
+        sprite: 'door_asset_bottletree_centered',
+        x: -140,
+        y: -164,
+        w: 158,
+        h: 187,
+      }),
+      sign: Object.freeze({
+        id: 'sign_oulanka_villa',
+        sprite: 'sign_apartment_shimla',
+        // Over the door, whole on the trunk: beside it the board hung off the trunk's edge.
+        x: -140,
+        y: -357,
+        w: 132,
+        h: 72,
+        z: 75,
+      }),
+    }),
+    arrive: FROUGHTFUL_VILLA_ARRIVE,
+    spots: FROUGHTFUL_VILLA_SPOTS,
+    // Warm golden-olive Jethimadh daylight mood inside the hollow Bottletree.
+    theme: Object.freeze({
+      gradient: Object.freeze({ top: '282610', bottom: '322E14' }),
+      filter: Object.freeze({ brightness: 6, tintColor: 0x9fa628, tintAmount: 24 }),
+    }),
+  }),
+  Object.freeze({
+    id: 'CV',
+    tsid: COCI_VILLA_TSID,
+    name: 'Coci Villa Apartments',
+    tower: 'coci',
+    parent: COCI_MUTTAH_TSID,
+    parentLabel: 'Coci Muttah',
+    hubId: '99',
+    hubName: 'Kalavana',
+    had: 'Coci Villa Apartments is a hollow Bottletree apartment building off Coci Muttah in Kalavana',
+    // Center-right Bottletree balcony (bottletree_body2 at 753,-252 + walkway_2 at 745,-521, ladder at 684, plat 748..885 at -556..-572).
+    entry: Object.freeze({
+      door: Object.freeze({
+        id: 'door_coci_villa',
+        sprite: 'door_asset_bottletree_centered',
+        x: 805,
+        y: -563,
+        w: 158,
+        h: 187,
+      }),
+      sign: Object.freeze({
+        id: 'sign_coci_villa',
+        sprite: 'sign_apartment_shimla',
+        // Over the door: beside it the board hung off the trunk with a knob of bark across it.
+        x: 790,
+        y: -756,
+        w: 132,
+        h: 72,
+        z: 95,
+      }),
+    }),
+    arrive: FROUGHTFUL_VILLA_ARRIVE,
+    spots: FROUGHTFUL_VILLA_SPOTS,
+    // Warm ochre-amber dusk Kalavana mood inside the hollow Bottletree.
+    theme: Object.freeze({
+      gradient: Object.freeze({ top: '2B1A12', bottom: '3A2215' }),
+      filter: Object.freeze({ brightness: 6, tintColor: 0xd0702a, tintAmount: 24 }),
+    }),
+  }),
+]);
+
+const BOG_BY_TAIL = new Map(BOG_APARTMENT_BUILDINGS.map((b) => [b.tsid.slice(1), b]));
+
+/** The apartment board's own face, as shares of its art (the frame's middle, clear of the shadow under it), and the room for words on it. */
+const BOARD_FACE = Object.freeze({ x: 0.51, y: 0.44, w: 0.62, h: 0.56 });
+
+/** The words on the board by a building's door on street `tsid` (ours: the art's face is bare): { text, x, y, w, h } about its middle, in street coordinates, or null. */
+export function bogBoardWords(tsid) {
+  const s = String(tsid || '');
+  const b = s.length > 1 ? BOG_APARTMENT_BUILDINGS.find((x) => x.parent.slice(1) === s.slice(1)) : null;
+  if (!b) return null;
+  const { x, y, w, h } = b.entry.sign;
+  return {
+    text: b.name.replace(/ Apartments$/, '').replace(' ', '\n'),
+    x: Math.round(x + (BOARD_FACE.x - 0.5) * w),
+    y: Math.round(y - h + BOARD_FACE.y * h),
+    w: Math.round(BOARD_FACE.w * w),
+    h: Math.round(BOARD_FACE.h * h),
+  };
+}
+
+/** Look up a Bog Apartment building config by its street TSID (either G/L prefix), or null. */
+export function bogApartmentBuildingFor(tsid) {
+  const s = String(tsid || '');
+  return s.length > 1 ? BOG_BY_TAIL.get(s.slice(1)) || null : null;
+}
 
 /** #1674: the steps sit in front of the room backgrounds and the lobby baskets (z 8, 9), behind the door band. */
 const BOG_STEPS_Z = 12;
@@ -109,34 +288,47 @@ export const VILLA_STEPS = Object.freeze((() => {
   };
 })());
 
-/** True for a Shimla Mirch / Firebog Bog Apartment building street (either G/L prefix). */
+/** True for any Firebog Bottletree Bog Apartment building street (either G/L prefix). */
 export function isBogApartmentStreet(tsid) {
-  const s = String(tsid || '');
-  return s.length > 1 && s.slice(1) === FROUGHTFUL_VILLA_TSID.slice(1);
+  return bogApartmentBuildingFor(tsid) !== null;
 }
 
-/** Z-index base for Bottletree apartment doors inside GQF0100000001 (above room_background* 0..13, below props 54..135). */
+/** Z-index base for Bottletree apartment doors inside a Bog Villa (above room_background* 0..13, below props 54..135). */
 export const BOG_DOOR_Z_BASE = 14;
 const BOG_PROP_Z_SHIFT = 40;
 
 /**
- * Build Froughtful Villa Apartments (GQF0100000001) from Tiny Speck's archived SM Apartment 01 template
- * (GCR18H2DTFS17FB): unhides its middle-center exit door back to Froughtful Fen, shifts middleground props
- * (z >= 14) above the apartment door band, and mounts the 10 Bottletree apartment doors + plates + For Sale art.
+ * Build a Bog Apartment building street from Tiny Speck's archived SM Apartment 01 template (GCR18H2DTFS17FB):
+ * unhides its middle-center exit door back to the parent street, shifts middleground props (z >= 14) above the
+ * apartment door band, mounts the 10 Bottletree apartment doors + plates + For Sale art, and applies any
+ * hub-specific palette tint (`building.theme`).
  */
-export function froughtfulVillaStreet(template, { fenArrive, quarter, doorDecos = [] }) {
+export function bogVillaStreet(building, template, { parentArrive, quarter, doorDecos = [] }) {
   const street = JSON.parse(JSON.stringify(template));
-  street.tsid = FROUGHTFUL_VILLA_TSID;
-  street.label = 'Froughtful Villa Apartments';
-  street.internalLabel = 'Froughtful Villa Apartments';
-  street.hubId = '63';
-  street.hubName = 'Shimla Mirch';
+  street.tsid = building.tsid;
+  street.label = building.name;
+  street.internalLabel = building.name;
+  street.hubId = building.hubId;
+  street.hubName = building.hubName;
   street.noMap = true;
   street.source = `rebuilt from ${FROUGHTFUL_VILLA_TEMPLATE_TSID} (SM Apartment 01, CC0)`;
   street.quarter = quarter;
 
+  if (building.theme?.gradient) {
+    street.gradient = { ...building.theme.gradient };
+  }
+
   const mg = (street.layers || []).find((l) => l.name === 'middleground');
   if (!mg) throw new Error('SM Apartment 01 template has no middleground layer');
+  if (building.theme?.filter) {
+    for (const layer of street.layers || []) {
+      if (layer.name === 'middleground' || layer.name === 'T_1297896140429') {
+        // Players are drawn in the middleground and take its tint, so its share stays small; the hollow trunk around the rooms carries the hub's colour.
+        const trunk = layer.name !== 'middleground';
+        layer.filters = { ...(layer.filters || {}), ...building.theme.filter, ...(trunk ? { tintAmount: TRUNK_TINT } : {}) };
+      }
+    }
+  }
   const existing = (mg.decos || [])
     .filter((d) => !String(d.id || '').startsWith('apt_'))
     .map((d) => ({ ...d, z: (Number(d.z) || 0) >= BOG_DOOR_Z_BASE ? (Number(d.z) || 0) + BOG_PROP_Z_SHIFT : (Number(d.z) || 0) }));
@@ -151,13 +343,13 @@ export function froughtfulVillaStreet(template, { fenArrive, quarter, doorDecos 
   exitDoor.hidden = false;
   exitDoor.is_locked = false;
   exitDoor.connect = {
-    tsid: `L${FROUGHTFUL_FEN_TSID.slice(1)}`,
-    label: 'Froughtful Fen',
-    street: FROUGHTFUL_FEN_TSID,
-    x: FROUGHTFUL_FEN_ENTRY.door.x,
-    y: FROUGHTFUL_FEN_ENTRY.door.y,
-    hub_id: '63',
-    arrive: { x: fenArrive.x, y: fenArrive.y },
+    tsid: `L${building.parent.slice(1)}`,
+    label: building.parentLabel,
+    street: building.parent,
+    x: building.entry.door.x,
+    y: building.entry.door.y,
+    hub_id: building.hubId,
+    arrive: { x: parentArrive.x, y: parentArrive.y },
   };
   street.stats = {
     ...(street.stats || {}),
@@ -167,7 +359,12 @@ export function froughtfulVillaStreet(template, { fenArrive, quarter, doorDecos 
   return street;
 }
 
-/** Index row for Froughtful Villa Apartments in assets/streets/index.json. */
+/** Backwards-compatible builder for Froughtful Villa Apartments (GQF0100000001). */
+export function froughtfulVillaStreet(template, { fenArrive, quarter, doorDecos = [] }) {
+  return bogVillaStreet(BOG_APARTMENT_BUILDINGS[0], template, { parentArrive: fenArrive, quarter, doorDecos });
+}
+
+/** Index row for a Bog Villa Apartments street in assets/streets/index.json. */
 export function froughtfulVillaIndexEntry(street) {
   return {
     tsid: street.tsid,
@@ -180,18 +377,18 @@ export function froughtfulVillaIndexEntry(street) {
 }
 
 /**
- * Add (idempotently) the entrance door + Shimla Mirch signboard onto Froughtful Fen's left Bottletree balcony.
+ * Add (idempotently) a Bog Villa's entrance door + apartment signboard onto its parent street's Bottletree balcony.
  */
-export function froughtfulFenEntry(fenStreet, { villaArrive }) {
-  const street = JSON.parse(JSON.stringify(fenStreet));
+export function bogParentEntry(building, parentStreet, { villaArrive }) {
+  const street = JSON.parse(JSON.stringify(parentStreet));
   const mg = (street.layers || []).find((l) => l.name === 'middleground');
-  if (!mg) throw new Error('Froughtful Fen has no middleground layer');
-  const s = FROUGHTFUL_FEN_ENTRY.sign;
+  if (!mg) throw new Error(`${building.parentLabel} has no middleground layer`);
+  const s = building.entry.sign;
   mg.decos = [
-    ...(mg.decos || []).filter((d) => d.id !== FROUGHTFUL_FEN_SIGN_ID),
-    { sprite: s.sprite, x: s.x, y: s.y, w: s.w, h: s.h, z: s.z, r: 0, id: FROUGHTFUL_FEN_SIGN_ID },
+    ...(mg.decos || []).filter((d) => d.id !== s.id),
+    { sprite: s.sprite, x: s.x, y: s.y, w: s.w, h: s.h, z: s.z, r: 0, id: s.id },
   ];
-  const d = FROUGHTFUL_FEN_ENTRY.door;
+  const d = building.entry.door;
   const { l, t } = street.bounds;
   const door = {
     id: d.id,
@@ -205,20 +402,25 @@ export function froughtfulFenEntry(fenStreet, { villaArrive }) {
     is_locked: false,
     hidden: false,
     connect: {
-      tsid: `L${FROUGHTFUL_VILLA_TSID.slice(1)}`,
-      label: 'Froughtful Villa Apartments',
-      street: FROUGHTFUL_VILLA_TSID,
-      x: FROUGHTFUL_VILLA_ARRIVE.x,
-      y: FROUGHTFUL_VILLA_ARRIVE.y,
-      hub_id: '63',
+      tsid: `L${building.tsid.slice(1)}`,
+      label: building.name,
+      street: building.tsid,
+      x: building.arrive.x,
+      y: building.arrive.y,
+      hub_id: building.hubId,
       arrive: { x: villaArrive.x, y: villaArrive.y },
     },
   };
-  street.doors = [...(street.doors || []).filter((x) => x.id !== FROUGHTFUL_FEN_DOOR_ID), door];
+  street.doors = [...(street.doors || []).filter((x) => x.id !== d.id), door];
   street.stats = {
     ...(street.stats || {}),
     decoCount: (street.layers || []).reduce((n, l) => n + (l.decos?.length || 0), 0),
     doorCount: street.doors.length,
   };
   return street;
+}
+
+/** Backwards-compatible entrance helper for Froughtful Fen (GTJ103U2KJK1BLG). */
+export function froughtfulFenEntry(fenStreet, { villaArrive }) {
+  return bogParentEntry(BOG_APARTMENT_BUILDINGS[0], fenStreet, { villaArrive });
 }

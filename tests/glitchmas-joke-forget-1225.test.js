@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { CRACKER_FORGET } from '../public/js/seasons.js?v=f56d18d5';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=6023ee9e';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=7f0c1d81';
 import { createInventory, addItem, countItem } from '../public/js/inventory.js?v=2f6c65d7';
 import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=4d3578e7';
 
