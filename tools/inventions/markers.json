@@ -339,6 +339,11 @@
     "ours: the binder's Lock (Austin 2026-12-18, pick A; ours, inventions:": "hall-books",
     "remake-adds: * class the remake adds to the trade table": "hall-books"
   },
+  "public/js/brillah-color.js": {
+    "ours: * Your colors in Brillah (ours, #1714, idea I725; Austin 2026-12-22). Brillah's": "brillah-true-colors",
+    "ours: own colour filter, game.js entityLayer.filters). Ours:": "brillah-true-colors",
+    "remake-own: Buffs of the remake's own, beside the catalog's (content/buffs.json,": "brillah-true-colors"
+  },
   "public/js/buddies.js": {
     "ours: * ours: Glitch showed no notice at all, Austin": "buddy-notice-threshold"
   },
@@ -350,6 +355,7 @@
   },
   "public/js/buffs.js": {
     "remake-own: * and buffs_remove is the server's. It is the remake's own, for the": "ours-buffs",
+    "remake-own: A buff's row: the catalog's, or one of the remake's own (brillah-color.js REMAKE_BUFFS).": "brillah-true-colors",
     "stand-in: // stand-in icon at once (buff-triggers BUFF_ICONS), not a": "not-an-invention"
   },
   "public/js/builder/editor-player.js": {
@@ -1318,6 +1324,8 @@
     "remake-own: snapFileName) and Close (openDownload). A remake addition": "camera-solo-download"
   },
   "public/js/features/sno-cones-feature.js": {
+    "ours: #1714 (ours): the colors a Rainbo Sno Cone shows in Brillah": "brillah-true-colors",
+    "ours: The ms left on our own colors (0 none).": "brillah-true-colors",
     "ours: busy) drops-mp said why; no server at all: ours.": "shared-sno-cone-bemoan-lines"
   },
   "public/js/features/solo-feats-feature.js": {
@@ -2238,11 +2246,13 @@
   },
   "public/js/pack-slots.js": {
     "glitch-had-none: * G1246 (ours, Austin 2026-11-24; Glitch never showed a bag's sort): the item whose icon stands": "ours-bag-sort-badge",
+    "glitch-had-none: // Ours (I728; Glitch had none): what the kitchen tools' recipes use that no": "bag-sort-ingredients",
     "not-source: for the house too (js/home-trophies.js), made, not in the GSJS": "pot-luck-cornucopia",
     "ours: * G1246 (ours, Austin 2026-11-24; Glitch never showed a bag's": "ours-bag-sort-badge",
     "ours: * Ours: Glitch dropped what a give could not fit on the": "pack-overflow-magic-rock",
     "ours: // #1527 (ours, Austin's pick A 2026-12-18; Glitch's toolbox": "toolbox-sortitude",
     "ours: // Our own short words where the client only refused the": "ours-pack-slots",
+    "ours: // Ours (I728; Glitch had none): what the kitchen tools'": "bag-sort-ingredients",
     "ours: button says it (\"fills 10 slots\"; the words are ours,": "vendor-buy-fills-slots",
     "ours: by v0.20.0-v0.23.0 goes straight into a pouch. Our own": "remake-copy",
     "ours: tightly (js/bag-packing.js, Austin 2026-11-29, ours): dropped on a slot holding": "bag-packing-setting",
@@ -3006,6 +3016,9 @@
     "stand-in: // The stand-in until Heartbeat.mp3 has loaded (#1022): a": "ours-synth-sfx",
     "stand-in: Each recipe here is a short, soft, whimsical stand-in": "ours-synth-sfx"
   },
+  "public/js/tend-status.js": {
+    "ours: * I730, ours (Glitch drew nothing: wantsWater needs a working": "broken-tool-at-the-tree"
+  },
   "public/js/test-tube.js": {
     "ours: * #834 (ours, Austin 2026-11-30): a mix that exactly matches": "test-tube-known-compound-line"
   },
@@ -3421,7 +3434,9 @@
     "remake-own: * the tip \"Fox Ranger\" (I655, the remake's own: Glitch's map left its Rangers": "map-fox-rangers"
   },
   "tools/build-pack-slots.mjs": {
-    "ours: // I554 (ours): Bog Sac Powder stacks to 50 and sorts with": "bog-sac-powder"
+    "ours: * - Ours (I728): `ingredient`, what the kitchen tools'": "bag-sort-ingredients",
+    "ours: // I554 (ours): Bog Sac Powder stacks to 50 and sorts with": "bog-sac-powder",
+    "ours: // I728 (ours): cooking ingredients, only what no category": "bag-sort-ingredients"
   },
   "tools/build-realtime-balls.mjs": {
     "ours: * Plexus and ours on Nandu Pitha, each one ball the whole street": "nandu-pitha-ball"

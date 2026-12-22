@@ -14619,7 +14619,7 @@
     }
    ],
    "why": "Glitch had no move: a home was sold and another bought (GameServerJS locations/inc_pols.js pols_sellHouse, pols_buyHouse), with its trophies and collectibles handed back. The remake's sale packs the furniture and clears the balcony or yard, so changing address undid hours of decorating. Move here, on a free lot's door, is that sale and purchase in one step: the address changes and nothing in the home is touched. Only between homes with the same rooms (tower to tower, Bottletree to Bottletree, hanging treehouse to hanging, Ground to Ground, any Quarter lot to any other), for the new price and 500 currants for the move (MOVING_FEE), less the 80% the old one sells for.",
-   "ruling": "Austin 2026-12-21: a way for players to safely move their house and keep everything intact, assuming the new place matches the old place. Austin 2026-12-22: \"We should increase the price to also cover moving costs.\"",
+   "ruling": "Austin 2026-12-21: a way for players to safely move their house and keep everything intact, assuming the new place matches the old place. Austin 2026-12-22: \"We should increase the price to also cover moving costs.\" Later that day: \"Moving should cost 1000.\"",
    "rows": []
   },
   {
@@ -16868,7 +16868,26 @@
     }
    ],
    "why": "Ticket #1710, idea I722: with nearly full energy or mood a player had to jump past the quoins that would be wasted. Glitch took every quoin you touched.",
-   "ruling": "Austin, idea I722: approved the upgrade and the target idea, ignored quoins shown grey. Austin 2026-12-22: 6,000 iMG. The card's name and level are proposed.",
+   "ruling": "Austin, idea I722: approved the upgrade and the target idea, ignored quoins shown grey. Austin 2026-12-22: 6,000 iMG, and a card face with the two quoins behind in grey (Tiny Speck's art_quoinmultiple recoloured by tools/imagination/quoin-focus-art.mjs). The card's name and level are proposed.",
+   "rows": []
+  },
+  {
+   "id": "bag-sort-ingredients",
+   "title": "Sort: Ingredients, a fifteenth bag sort for cooking things no other sort takes (buns, sauces, spices, cheese, fruit, honey, mushrooms)",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/pack-slots.js",
+     "symbol": "BAG_SORTS magicSort"
+    },
+    {
+     "file": "tools/build-pack-slots.mjs",
+     "symbol": "kitchenInputs"
+    }
+   ],
+   "why": "Idea I728: Glitch's sorts take meals, drinks, crops and staples, but what goes into a meal fits none of them, so Magic sort left it loose. The list is every input of the kitchen tools' recipes (catalog_recipes.js) that is food and that no other sort takes, with Sesame Oil and Whortleberry Jelly; Sno Cones stay out. A Spice Rack still gets its spices first.",
+   "ruling": "Austin 2026-12-22 (Explainer dec-22-afternoon-fixes): build all three, this among them.",
    "rows": []
   },
   {
@@ -16893,6 +16912,44 @@
    "why": "Ideas I726, I517 and I580: Glitch's apartments had no Decorate, and the remake's five Bottletree layouts each had a fixed way out, switch and lanterns.",
    "ruling": "Austin 2026-12-22 (#1715, idea I726): build both, the choice of door or ladder on any layout and the built-in things dragged as furniture.",
    "noCompare": "Our own layouts, set out with their own door, ladder and lantern art; nothing new was drawn.",
+   "rows": []
+  },
+  {
+   "id": "brillah-true-colors",
+   "title": "True Colors: a Rainbo Sno Cone shows its eater in full color for ten minutes on Brillah's grey streets, to everyone there",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/brillah-color.js",
+     "symbol": "REMAKE_BUFFS liftOrder createColorLift"
+    },
+    {
+     "file": "public/js/features/sno-cones-feature.js",
+     "symbol": "showColors drawColors"
+    }
+   ],
+   "why": "Report #1714, idea I725: Glitch drew everyone in Brillah grey and had no way out of it. A player asked to see the players in color there. The filter stays Glitch's; only a player with the buff is drawn over it.",
+   "ruling": "Austin 2026-12-22 (Explainer dec-22-afternoon-fixes): option B, eat a Rainbo Sno Cone, about ten minutes, other players see it.",
+   "rows": []
+  },
+  {
+   "id": "broken-tool-at-the-tree",
+   "title": "A worn-out Watering Can or Hatchet is shown broken on the tree's menu row, and the can over a tree that wants water",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/tend-status.js",
+     "symbol": "brokenRow"
+    },
+    {
+     "file": "public/js/ui/verb-menu.js",
+     "symbol": "brokenIcon"
+    }
+   ],
+   "why": "Idea I730: Glitch sent no bubble when the can was broken and only a line on the greyed verb, so a player at the tree could not see why it would not take water. The pictures are Tiny Speck's broken tool icons.",
+   "ruling": "Austin 2026-12-22 (Explainer dec-22-afternoon-fixes): build all three, this among them.",
    "rows": []
   }
  ]
