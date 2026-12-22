@@ -140,6 +140,15 @@ function sadIn(verbs, sadLines) {
 const row = (warning = false, itemClass = '') => ({ enabled: true, warning: Boolean(warning), ...(itemClass ? { itemClass } : {}) });
 
 /**
+ * I730, ours (Glitch drew nothing: wantsWater needs a working can): a tree that would take water from a
+ * worn-out Watering Can shows the broken can, so it is seen at the tree. A click says why, as the menu does.
+ */
+function brokenRow(verbs, id) {
+  const tool = verbs.find((x) => x && x.id === id)?.brokenTool;
+  return tool ? { [id]: { ...row(), brokenTool: tool } } : {};
+}
+
+/**
  * The verb states an onStatus would send for this target: { <verb>: { enabled, warning, itemClass? } }.
  * `verbs` is the target's menu (game.js menuVerbsFor: content.js plus the features' overrides, so a
  * rooked thing has only its Rook verbs and none of these). ctx:
@@ -200,6 +209,7 @@ export function tendVerbStates(target, verbs = [], ctx = {}) {
     const warn = Number(s.health) === 1;
     if (!s.petted && wanted(list, 'pet')) out.pet = row(warn);
     if (!s.watered && wanted(list, 'water')) out.water = row(warn);
+    else if (!s.watered) Object.assign(out, brokenRow(list, 'water'));
     return out;
   }
   if (classId === 'wood_tree' || classId === 'paper_tree') {
@@ -207,6 +217,7 @@ export function tendVerbStates(target, verbs = [], ctx = {}) {
     if (s.poisonedAt || s.dead) return out;
     if (wanted(list, 'pet')) out.pet = row();
     if (wanted(list, 'water')) out.water = row();
+    else if (!s.watered) Object.assign(out, brokenRow(list, 'water'));
     return out;
   }
   if (classId === 'patch_seedling') {
@@ -232,8 +243,9 @@ export function pickTendBubble(states = {}) {
     verb,
     warning: Boolean(st.warning),
     itemClass: st.itemClass || '',
-    icon: TEND_ACTION_ICONS[verb] ? 'action' : st.itemClass ? 'item' : 'none',
-    text: tendBubbleText(verb),
+    icon: st.brokenTool ? 'broken' : TEND_ACTION_ICONS[verb] ? 'action' : st.itemClass ? 'item' : 'none',
+    ...(st.brokenTool ? { brokenTool: st.brokenTool } : {}),
+    text: st.brokenTool ? 'Broken!' : tendBubbleText(verb),
   };
 }
 

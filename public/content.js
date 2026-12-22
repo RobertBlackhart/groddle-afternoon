@@ -185,6 +185,7 @@ export function getVerbsFor(target, ctx) {
       durationMs: Number.isFinite(opts.durationMs) ? opts.durationMs : undefined,
       ...(opts.picker ? { picker: opts.picker } : {}),
       ...(opts.emptyMsg ? { emptyMsg: opts.emptyMsg } : {}),
+      ...(opts.brokenTool ? { brokenTool: opts.brokenTool } : {}),
     });
   };
 
@@ -715,6 +716,8 @@ export function getVerbsFor(target, ctx) {
       durationMs: waterCare.profile?.durationMs,
       enabled: waterCare.ok,
       reason: waterCare.ok ? '' : waterCare.msg,
+      // I730: the worn-out can itself, broken, on the row and over the tree (js/tend-status.js).
+      brokenTool: waterCare.reason === 'tool_broken' ? waterCare.toolId : '',
     });
     if (classId === 'wood_tree') {
       const harvest = quoteWoodTreeHarvest(s, inv, pc, ctx.tools || {});
@@ -731,6 +734,7 @@ export function getVerbsFor(target, ctx) {
           : `${harvestTooltip(classId)} · Hatchet required`,
         enabled: harvest.ok,
         reason: harvest.ok ? '' : harvest.msg,
+        brokenTool: harvest.reason === 'broken_hatchet' ? harvest.toolId : '',
       });
     } else {
       // Living trants: Arborology package from skills (ctx.skills / learned)
@@ -1360,6 +1364,8 @@ export function runVerb(target, verbId, ctx) {
       rng: ctx.rng || Math.random,
       // A Wood Tree the realtime server granted this on counts there (js/trant-care.js).
       woodCareShared: ctx.woodCareShared === true,
+      // A street's own tree takes a pet and a water again minutes later (js/trant-care.js TRANT_TEND_MINUTES).
+      streetTree: Number.isInteger(target.treeIndex) && !target.grownFromBean,
     });
     if (care.effects) {
       effects.energy += care.effects.energy || 0;
@@ -1405,6 +1411,8 @@ export function runVerb(target, verbId, ctx) {
       rng: ctx.rng || Math.random,
       // A Wood Tree the realtime server granted this on counts there (js/trant-care.js).
       woodCareShared: ctx.woodCareShared === true,
+      // A street's own tree takes a pet and a water again minutes later (js/trant-care.js TRANT_TEND_MINUTES).
+      streetTree: Number.isInteger(target.treeIndex) && !target.grownFromBean,
     });
     if (care.effects) {
       effects.energy += care.effects.energy || 0;

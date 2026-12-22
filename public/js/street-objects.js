@@ -387,6 +387,7 @@ export function freshenTree(state, classId, index) {
   state.fruitCount = state.fruitCapacity;
   state.petted = false;
   state.watered = false;
+  state.tendOpenAt = 0;
   return state;
 }
 
@@ -435,6 +436,7 @@ export function applyTreeState(state, s, now = Date.now()) {
   state.fruitCount = whole(s.fruit, 0, state.fruitCapacity);
   state.petted = s.petted === true;
   state.watered = s.watered === true;
+  state.tendOpenAt = deadline(s.reset, now); // trees.go tendEnd; none from an older server: its game day
   applyTreeDeath(state, s, now);
   return state;
 }

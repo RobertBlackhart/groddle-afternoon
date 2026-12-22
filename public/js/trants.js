@@ -428,6 +428,7 @@ export function resetTrantDay(state) {
   state.harvestsToday = 0;
   state.petted = false;
   state.watered = false;
+  if (state.tendOpenAt) state.tendOpenAt = 0;
   return state;
 }
 
@@ -437,8 +438,10 @@ export function maturityLabel(m) {
   return MATURITY_LABELS[clamp(m, 0, 10)] || String(m);
 }
 
-export function trantStatusLabel(state, meta = TRANT_META[state?.classTsid] || {}) {
-  const care = [state?.petted ? 'petted' : '', state?.watered ? 'watered' : '']
+export function trantStatusLabel(state, meta = TRANT_META[state?.classTsid] || {}, now = Date.now()) {
+  // Its window over (js/trant-care.js openTrantTend): the marks no longer count.
+  const over = Number(state?.tendOpenAt) > 0 && now >= state.tendOpenAt;
+  const care = over ? '' : [state?.petted ? 'petted' : '', state?.watered ? 'watered' : '']
     .filter(Boolean)
     .join(' + ');
   const base = `${maturityLabel(state?.maturity)} · ${Math.max(0, Number(state?.fruitCount) || 0)} ${meta.fruitLabel || 'fruit'}`;

@@ -150,6 +150,7 @@ function fillTreeState(state, t, classId, now = Date.now()) {
   state.harvestsToday = own('harvests') ? whole(t.harvests, 0) : whole(state.harvestsToday, 0);
   state.petted = t.petted === true;
   state.watered = t.watered === true;
+  state.tendOpenAt = ms(t.reset) ? now + ms(t.reset) : 0;
   return state;
 }
 

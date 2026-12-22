@@ -114,10 +114,10 @@ import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=6a8733b0';
 import { WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=043f49ec';
 import { ANIMAL_KINSHIP_PACKAGES } from '../public/js/animal-kinship.js?v=94a3f8c1';
 import { locationIsDepressing } from '../public/js/animal-mood.js?v=c8cc8797';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=b787a53b';
-import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=2e01227a';
-import { KITTY_GROUP, kittyPlacementGroups } from '../public/js/features/heli-kitties-feature.js?v=bb1cfb3f';
-import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=26a0b993';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=d497bd22';
+import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=31c4f4c7';
+import { KITTY_GROUP, kittyPlacementGroups } from '../public/js/features/heli-kitties-feature.js?v=6b582d11';
+import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=fc3770b0';
 import { hasRaceDispenser } from '../public/js/races.js?v=ab22a079';
 import { setWildlifeCatalog, wildlifeFor } from '../public/js/wildlife.js?v=e8f02c9a';
 import { boardSpotRow, furnitureFor, furniturePlacementGroups, stoneSpotRow } from '../public/js/street-furniture.js?v=c7ffdb87';
@@ -128,7 +128,7 @@ import { CRAB_PLACEMENT_KEY, CRAB_WALK, crabPlacementGroups } from '../public/js
 import { KITTY_PET } from '../public/js/heli-kitties.js?v=741e5bfd';
 import { FIRE_DRAGON_PLACEMENT_KEY, FIRE_DRAGON_WALK, fireDragonPlacementGroups } from '../public/js/fire-dragon.js?v=b7f3d751';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
-import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=f2f9c108';
+import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=d68a5a92';
 import { hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=22ed396c';
 import { HALL_UPGRADES, hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { partyEcologyEntry, partyExitSignpost, partySpaceForStreet } from '../public/js/party-spaces.js?v=53d849e2';
@@ -397,7 +397,7 @@ export function ruleTables(trantTables) {
   // Animal Kinship by rank: [interval_limit, success_rate, bonus_amount] (the street animals' daily
   // limits per player and animal, and the item each verb gives).
   const ak = {};
-  for (const key of ['npc_chicken:squeeze', 'npc_butterfly:massage', 'npc_butterfly:milk', 'npc_piggy:nibble']) {
+  for (const key of ['npc_chicken:squeeze', 'npc_butterfly:massage', 'npc_butterfly:milk', 'npc_piggy:pet', 'npc_piggy:nibble']) {
     ak[key] = ANIMAL_KINSHIP_PACKAGES[key].map((row) => [row.intervalLimit, row.successRate, row.bonusAmount]);
   }
   const incubate = { hatches: { ...INCUBATION.hatches }, ms: INCUBATION.completeMs };

@@ -77,7 +77,38 @@ export function resolveTrantCarePackage(classId, kind, learned = []) {
   return row ? { ...row, packageId, rankId, kind } : null;
 }
 
-/** Quote all gates without mutating player, tree, inventory, or tool state. */
+/**
+ * Minutes until a street tree may be petted and watered again, by its health (include/trants.js
+ * health_change_rate 9-20, "hours till tendable" x 60 one-minute ticks; the column of a tree on the way
+ * up, as no tree here falls in health from neglect). The server's trees.go treeTendMinutes is the same.
+ * #1720, I729 (Austin 2026-12-22): before, once a game day. A tree in a home yard keeps the day.
+ */
+export const TRANT_TEND_MINUTES = Object.freeze([1, 1, 1, 9, 6, 6, 6, 6, 6, 6, 6]);
+
+export function trantTendMs(health) {
+  return TRANT_TEND_MINUTES[Math.max(0, Math.min(10, Math.floor(Number(health) || 0)))] * 60_000;
+}
+
+/**
+ * onTendable (include/trants.js 692-696): the window over (`tendOpenAt`, ms), both marks clear. A tree
+ * with no window (a yard's, or an older server's) keeps its marks for the day. True when they cleared.
+ */
+export function openTrantTend(state, now = Date.now()) {
+  const at = Number(state?.tendOpenAt) || 0;
+  if (!at || now < at) return false;
+  state.petted = false;
+  state.watered = false;
+  state.tendOpenAt = 0;
+  return true;
+}
+
+/** When a tree tended this window takes a pet or water again (trees.go treeTendAgain). */
+export function tendAgainLine(ms) {
+  const n = Math.ceil(ms / 60_000);
+  return n > 1 ? `Try again in ${n} minutes.` : 'Try again in a minute.';
+}
+
+/** Quote all gates without mutating player, inventory, or tool state (a tree's window that is over opens). */
 export function quoteTrantCare(state, classId, kind, ctx = {}) {
   const profile = resolveTrantCarePackage(classId, kind, ctx.learned || ctx.skills || []);
   if (!state || !profile || !['pet', 'water'].includes(kind)) {
@@ -91,11 +122,13 @@ export function quoteTrantCare(state, classId, kind, ctx = {}) {
   // 614-626, canWater 628-640); a living trant once a tending window (its flags).
   const wood = classId === 'wood_tree';
   const now = Number.isFinite(ctx.now) ? ctx.now : Date.now();
+  if (!wood) openTrantTend(state, now);
+  const again = !wood && Number(state.tendOpenAt) > now ? tendAgainLine(state.tendOpenAt - now) : '';
   const refused = () => (wood ? woodCareWait(state, kind, now) > 0 : Boolean(state[flag]));
   const unwanted = () => ({
     ok: false,
-    reason: wood ? 'cooldown' : 'daily',
-    msg: `I don't want to be ${flag}${wood ? ' right now' : ''}!`,
+    reason: wood || again ? 'cooldown' : 'daily',
+    msg: `I don't want to be ${flag}${wood || again ? ' right now' : ''}!${again ? ` ${again}` : ''}`,
     profile,
   });
   if (kind === 'pet' && refused()) return unwanted();
@@ -189,6 +222,7 @@ export function performTrantCare(state, classId, kind, ctx = {}) {
     else woodCare = noteWoodCare(state, kind, now);
   } else {
     state[flag] = true;
+    const now = Number.isFinite(ctx.now) ? ctx.now : Date.now();
     if (state.petted && state.watered) {
       // performTending (670-684): plusHealth, which runs onFruitCycle.
       state.health = Math.max(1, Math.min(10, (Number(state.health) || 5) + 1));
@@ -197,6 +231,8 @@ export function performTrantCare(state, classId, kind, ctx = {}) {
       state.fruitCapacity = fruitCapacityAt(classId, state.maturity, state.health);
       state.fruitCount = Math.min(state.fruitCapacity, Math.max(0, Number(state.fruitCount) || 0));
     }
+    // A street tree's window starts at a tending, and again when both are in (performTending 682).
+    if (ctx.streetTree) state.tendOpenAt = now + trantTendMs(state.health);
   }
   // G259: mood_bonus is metabolics_add_mood (inc_skill_packages.js 524), refused while dead.
   const mood = shiftMetabolic(pc, 'mood', profile.moodBonus);

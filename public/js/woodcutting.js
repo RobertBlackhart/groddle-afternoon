@@ -210,7 +210,7 @@ export function quoteWoodTreeHarvest(state, inv = {}, pc = {}, toolState = {}) {
   }
   const energyCost = woodier?.energyCost ?? WOOD_TREE_HARVEST.energyCost;
   const tool = canUseTool(toolState, woodTool, hatchetWear);
-  if (!tool.ok) return { ...tool, reason: 'broken_hatchet', msg: tool.msg };
+  if (!tool.ok) return { ...tool, reason: 'broken_hatchet', msg: tool.msg, toolId: woodTool };
   if ((pc?.energy || 0) <= energyCost) {
     return {
       ok: false,

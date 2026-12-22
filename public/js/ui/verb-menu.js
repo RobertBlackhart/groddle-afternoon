@@ -147,7 +147,8 @@ export function plainWords(s) {
 /**
  * A row's inner markup: the key cap, the words and what sits on the right.
  * @param {{ key?: string, label: string, cost?: number, gain?: string, count?: string,
- *   next?: boolean, back?: boolean, disabled?: boolean, current?: boolean, icon?: string }} row
+ *   next?: boolean, back?: boolean, disabled?: boolean, current?: boolean, icon?: string, brokenIcon?: string }} row
+ *   (brokenIcon: the picture of the worn-out tool the row waits on, in the lock's place, I730)
  */
 export function verbRowInner(row) {
   const key = row.key ? `<span class="vm-key kcap" aria-hidden="true">${escapeText(row.key)}</span>` : '<span class="vm-key vm-key-none" aria-hidden="true"></span>';
@@ -157,6 +158,7 @@ export function verbRowInner(row) {
   const label = `${pic}<span class="vm-label">${escapeText(row.label)}</span>`;
   let end = '';
   if (row.current) end = CHECK_ICON;
+  else if (row.disabled && row.brokenIcon) end = `<img class="vm-icon vm-broken" src="${escapeText(row.brokenIcon)}" alt="Broken" />`;
   else if (row.disabled) end = LOCK_ICON;
   else if (Number(row.cost) > 0) end = `<span class="vm-cost" aria-label="${Number(row.cost)} energy">${BOLT_ICON}${Number(row.cost)}</span>`;
   else if (row.gain) end = `<span class="vm-cost vm-gain">${escapeText(row.gain)}</span>`;

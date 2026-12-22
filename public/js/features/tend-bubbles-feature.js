@@ -35,13 +35,14 @@
  */
 
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { onLoaded, textureFromUrl } from '../textures.js?v=75a7e677';
+import { onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
 import { itemIcon } from '../inventory.js?v=2f6c65d7';
-import { displayTopOf } from '../overlay-art.js?v=ac91a050';
+import { displayTopOf } from '../overlay-art.js?v=b5d26d9a';
 import { TEND_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { CROWD_SAD_REASONS } from '../animal-crowding.js?v=748586dd';
 import { PIGGY_LINES } from '../animal-mood.js?v=c8cc8797';
 import { highestAnimalKinshipRank } from '../animal-kinship.js?v=94a3f8c1';
+import { brokenToolIcon } from '../tools.js?v=4d3578e7';
 import { needBubblesOn } from '../need-bubbles.js?v=e593a487';
 import { isPhoneDevice } from '../touch-controls.js?v=2ffcb543';
 import {
@@ -57,7 +58,7 @@ import {
   tendBubbleTextX,
   tendBubbleWidth,
 } from '../tend-status.js?v=38a12db3';
-import { homesFeature } from './homes-feature.js?v=75fe2dd9';
+import { homesFeature } from './homes-feature.js?v=3e261b74';
 
 export const TEND_BUBBLES_FEATURE_ID = 'tend-bubbles';
 
@@ -67,6 +68,8 @@ const LINGER_MS = 300;
 const STATUS_EVERY_MS = 200;
 /** How often touch looks again for the nearest of each class (limitRenderingOfPcsAndStacks ran each frame). */
 const TOUCH_SCAN_MS = 400;
+/** A broken tool's picture, px: inside the bubble's 26 px circle. */
+const BROKEN_ICON = 21;
 const HEIGHT = TEND_BUBBLE.pointyY + TEND_BUBBLE.pointyWidth / 2;
 
 /** The refusal lines that mean the animal is sad (isSad: onStatus sends nothing). */
@@ -306,6 +309,7 @@ function buildView(engine, e) {
 }
 
 function iconUrlFor(b) {
+  if (b.brokenTool) return brokenToolIcon(b.brokenTool) || itemIcon(b.brokenTool);
   if (TEND_ACTION_ICONS[b.verb]) return TEND_ACTION_ICONS[b.verb].url;
   // The item's icon from the one icon path (inventory.js itemIcon: .webp); a .png here 404ed and drew an empty bubble.
   return b.itemClass ? itemIcon(b.itemClass) : '';
@@ -314,7 +318,7 @@ function iconUrlFor(b) {
 /** Redraw when the verb, the warning or the open state changes. */
 function draw(engine, e) {
   const { view, bubble } = e;
-  const key = `${bubble.verb}|${bubble.warning}|${bubble.itemClass}|${e.open}`;
+  const key = `${bubble.verb}|${bubble.warning}|${bubble.itemClass}|${bubble.brokenTool || ''}|${e.open}`;
   if (view.key === key) return;
   view.key = key;
   const label = e.open ? bubble.text : '';
@@ -340,11 +344,13 @@ function draw(engine, e) {
     view.iconUrl = url;
     const tex = url ? textureFromUrl(url) : engine.PIXI.Texture.EMPTY;
     view.icon.texture = tex;
-    const action = TEND_ACTION_ICONS[bubble.verb];
+    const action = bubble.brokenTool ? null : TEND_ACTION_ICONS[bubble.verb];
     // The verb's own picture at its size; an item's icon fitted to 36 px and masked to the 22 px
     // circle (ItemIconView(type, ICON_WH * 2), icon.mask = icon_mask).
-    view.icon.mask = action ? null : view.mask;
-    view.mask.visible = !action;
+    // A broken tool is drawn whole, or its crack is cut off (I730).
+    const whole = Boolean(action || bubble.brokenTool);
+    view.icon.mask = whole ? null : view.mask;
+    view.mask.visible = !whole;
     const size = () => {
       if (!e.view || e.view.icon.texture !== tex) return;
       if (action) {
@@ -353,7 +359,7 @@ function draw(engine, e) {
       } else {
         const tw = tex.width || 1;
         const th = tex.height || 1;
-        const k = TEND_BUBBLE.itemIcon / Math.max(tw, th);
+        const k = (bubble.brokenTool ? BROKEN_ICON : TEND_BUBBLE.itemIcon) / Math.max(tw, th);
         e.view.icon.width = tw * k;
         e.view.icon.height = th * k;
       }
