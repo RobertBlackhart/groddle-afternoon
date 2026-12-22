@@ -2,7 +2,7 @@
  * A bag's Sort level (Austin 2026-11-03: "The sorting looks like it should be a
  * submenu or picker. That's too many 'sort' options on the options menu."): with
  * Internal Sortitude a Generic or Bigger Bag's menu has one Sort row with the
- * chevron, and its second level lists All and the fourteen sorts by their plain
+ * chevron, and its second level lists All and the fifteen sorts by their plain
  * names, the current one checked, with a Back row (0, Backspace or Esc), as Eat
  * more and Drop open theirs. Each choice keeps its flat verb id (bags_sort:<id>).
  *

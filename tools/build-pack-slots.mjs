@@ -19,6 +19,8 @@
  *    each category tag the bag_generic sort verbs name (bag_generic_gray.js
  *    53-415 doSpecialize categories), less those tagged nobag_<tag>
  *    (bag.js:803-808 stackMatchesBagCategory), from items/catalog_tags.js.
+ *  - Ours (I728): `ingredient`, what the kitchen tools' recipes use
+ *    (items/catalog_recipes.js inputs) that none of those categories take.
  *
  * Run from the game repo root:
  *   node tools/build-pack-slots.mjs           writes public/js/pack-slots-data.js
@@ -37,6 +39,25 @@ export const OUT = join(root, 'public/js/pack-slots-data.js');
 
 /** The category tags the sort verbs specialize a bag for (bag_generic_gray.js 53-415). */
 export const SORT_TAGS = Object.freeze(['key', 'upgrade_card', 'compound', 'powder', 'earth', 'firebogproduct', 'advanced_resource', 'fiberarts', 'woodproduct', 'rock', 'metal', 'gem', 'herb', 'herb_seed', 'tincture', 'crop', 'seed', 'musicblock', 'emblem', 'drink', 'foodbonus', 'animalproduct', 'trantproduct']);
+
+/** The kitchen tools: what their recipes take is a cooking ingredient (I728). */
+export const KITCHEN_TOOLS = Object.freeze(['knife_and_board', 'frying_pan', 'saucepan', 'awesome_pot', 'mike_tyson_grill', 'blender', 'cocktail_shaker']);
+/** Two no recipe of Glitch's uses, kept with their like (Olive Oil, Cloudberry Jam). */
+const INGREDIENTS_EXTRA = ['sesame_oil', 'whortleberry_jelly'];
+/** Sno Cones go into one Blender recipe, but they are treats to eat. */
+const TREAT = /^sno_cone_/;
+
+/** The classes the kitchen tools' recipes take (catalog_recipes.js tool, inputs). */
+export function kitchenInputs(gsjs = GSJS) {
+  const text = readFileSync(join(gsjs, 'items', 'catalog_recipes.js'), 'utf8');
+  const out = new Set();
+  for (const block of text.split(/this\.recipes\["[^"]+"\]\s*=/).slice(1)) {
+    if (!KITCHEN_TOOLS.includes(/\btool\s*:\s*"(\w+)"/.exec(block)?.[1])) continue;
+    const inputs = block.slice(block.search(/\binputs\s*:/), block.search(/\boutputs\s*:/));
+    for (const m of inputs.matchAll(/\["(\w+)"/g)) out.add(m[1]);
+  }
+  return out;
+}
 
 /** Non-foods that inherit GSJS food parent (items/plank.js, *_bubble.js, egghunt_egg_*.js). */
 const FRIDGE_FOOD_EXCLUDED = new Set([
@@ -95,6 +116,11 @@ export function packSlotsSource(gsjs = GSJS) {
   // I554 (ours): Bog Sac Powder stacks to 50 and sorts with powders.
   stackmax[BOG_SAC_POWDER] = BOG_SAC_ITEM.stackMax;
   if (!sortTags.powder.includes(BOG_SAC_POWDER)) sortTags.powder.push(BOG_SAC_POWDER);
+  // I728 (ours): cooking ingredients, only what no category above takes, so no other sort changes.
+  // Food only: a recipe's bubbles, gases, elements, paper and guano are not kitchen goods.
+  const sorted = new Set(SORT_TAGS.flatMap((t) => sortTags[t]));
+  sortTags.ingredient = [...new Set([...kitchenInputs(gsjs), ...INGREDIENTS_EXTRA])]
+    .filter((id) => sets.fridgeFood.includes(id) && !sorted.has(id) && !TREAT.test(id));
   // Group the stackmax table by value so the module stays small.
   const byMax = {};
   for (const [id, max] of Object.entries(stackmax)) (byMax[max] ||= []).push(id);
@@ -128,7 +154,7 @@ export function packSlotsSource(gsjs = GSJS) {
     '',
     '/** Internal Sortitude: the classes each sort category takes (catalog_tags.js; bag.js:803-808 leaves out nobag_<tag>). */',
     'const SORT_TAG_GROUPS = {',
-    ...SORT_TAGS.map((t) => `  ${t}: ${JSON.stringify(sortTags[t].sort().join(' '))},`),
+    ...[...SORT_TAGS, 'ingredient'].map((t) => `  ${t}: ${JSON.stringify(sortTags[t].sort().join(' '))},`),
     '};',
     '/** @type {Map<string, Set<string>>} */',
     "export const SORT_TAG_CLASSES = new Map(Object.entries(SORT_TAG_GROUPS).map(([t, ids]) => [t, new Set(ids ? ids.split(' ') : [])]));",

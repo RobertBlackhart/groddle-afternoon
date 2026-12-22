@@ -87,7 +87,7 @@
  * Sorting (the pack cards; pack-slots.js BAG_SORTS, specializeBag, magicSort,
  * stackUp): a bag's menu lists, in sort_on order before Rename, one Sort row
  * with Internal Sortitude (Generic and Bigger Bags) whose second level holds
- * All and the fourteen sorts, Magic sort with Magic Sort (a sorted bag, or a
+ * All and the fifteen sorts, Magic sort with Magic Sort (a sorted bag, or a
  * toolbox, spice rack, kit, pouch or case), and Stack up with Stack Up (every
  * bag). Each is the menu's
  * bag (packBagMenu); the activity lines are the source's. With Internal
@@ -875,7 +875,7 @@ const plainSortLabel = (label) => String(label).replace(/^Sort: /, '');
 /**
  * A bag's sorting verbs, in sort_on order (bag_generic_gray.js 30-473). With
  * Internal Sortitude and a bag that can_specialize, one Sort row (id bags_sort,
- * `sub` its second level): All (verbs.sort_all) and the fourteen sorts by their
+ * `sub` its second level): All (verbs.sort_all) and the fifteen sorts by their
  * plain names, each still its own verb (bags_sort:<id>). The one the bag is
  * sorted by is the current choice (`current`), disabled with the source's
  * reason; an unsorted bag's current choice is All. Magic sort needs Magic Sort

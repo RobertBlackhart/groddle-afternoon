@@ -217,6 +217,8 @@ export const BAG_SORTS = Object.freeze([
   sortRow('sort_emblems', 'Sort: Emblems', 'Specialize this bag for emblems', 'Emblems', 'emblem', 'This bag is currently sorted by emblems', 59),
   sortRow('sort_drinks', 'Sort: Drinks', 'Specialize this bag for drinks', 'Drinks', 'drink', 'This bag is currently sorted by drinks', 60),
   sortRow('sort_food', 'Sort: Food', 'Specialize this bag for food', 'Food', 'foodbonus', 'This bag is currently sorted by food', 61),
+  // Ours (I728; Glitch had none): what the kitchen tools' recipes use that no other sort takes (tools/build-pack-slots.mjs).
+  sortRow('sort_ingredients', 'Sort: Ingredients', 'Specialize this bag for buns, sauces, spices, cheese, fruit and other things you cook with', 'Ingredients', 'ingredient', 'This bag is currently sorted by ingredients', 61.5),
   sortRow('sort_staples_ab', 'Sort: Staples A+B', 'Specialize this bag for Staples A and B', 'Staples A+B', 'animalproduct,trantproduct', 'This bag is currently sorted by both sets of staples', 62),
   // The source names these two "Sort: Staples B" / "Sort: Staples A" (doSpecialize's name argument, 386 and 412).
   sortRow('sort_staples_b', 'Sort: Staples B', 'Specialize this bag for Allspice, Plain Beans, Plain Bubbles, Cherries, Eggs, and General Vapour', 'Sort: Staples B', 'trantproduct', 'This bag is currently sorted by this set of staples', 63),
@@ -253,6 +255,7 @@ export const BAG_SORT_ICONS = Object.freeze({
   sort_emblems: 'emblem_friendly',
   sort_drinks: 'beer',
   sort_food: 'sammich',
+  sort_ingredients: 'mushroom',
   sort_staples_ab: 'bean_plain',
   sort_staples_b: 'cherry',
   sort_staples_a: 'meat',
@@ -1718,7 +1721,9 @@ export function magicSort(inv, prefs, key, opts = {}) {
     nOf(from)[at] = count;
     return false;
   };
-  const sortedBags = [box, ...boxes.filter((b) => b.key !== box.key && canMagicSort(b))];
+  // I728: an Ingredients bag comes last, so a Spice Rack still gets the spices.
+  const late = (b) => (b.sort === 'sort_ingredients' ? 1 : 0);
+  const sortedBags = [box, ...boxes.filter((b) => b.key !== box.key && canMagicSort(b))].sort((a, b) => late(a) - late(b));
 
   const pull = (bag) => {
     const here = () => placeOf(bag.key);

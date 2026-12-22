@@ -62,6 +62,7 @@ describe('the sorts\' icons (pack-slots.js BAG_SORT_ICONS)', () => {
       sort_emblems: 'emblem_friendly',
       sort_drinks: 'beer',
       sort_food: 'sammich',
+      sort_ingredients: 'mushroom', // I728
       // Staples A+B: one icon, not two (Grain washes out at 13 px on the cream disc: Plain Bean).
       sort_staples_ab: 'bean_plain',
       sort_staples_b: 'cherry',
@@ -74,7 +75,7 @@ describe('the sorts\' icons (pack-slots.js BAG_SORT_ICONS)', () => {
       assert.ok(existsSync(join(ROOT, 'public/assets/sprites/icons', `${cls}.webp`)), `${cls} has an icon`);
     }
     // Staples A+B's own: not A's Meat or B's Cherry, so the three read apart.
-    assert.equal(new Set(Object.values(BAG_SORT_ICONS)).size, 14);
+    assert.equal(new Set(Object.values(BAG_SORT_ICONS)).size, 15);
     assert.equal(bagSortIcon(''), '');
     assert.equal(bagSortIcon('sort_all'), '');
     assert.equal(bagSortIcon('sort_nonsense'), '');
@@ -326,7 +327,7 @@ describe('the badges on the real game (Chrome)', { skip: !chromium && 'no playwr
       await tab.click('[data-feature-pack-sub="bags_sort"]');
       await tab.waitForSelector('#pack-popover .vm-row img.vm-icon', { timeout: 5000 });
       const menu = await tab.evaluate(() => [...document.querySelectorAll('#pack-popover .vm-row[role="menuitemradio"]')].map((r) => ({ label: r.querySelector('.vm-label').textContent, icon: r.querySelector('img.vm-icon')?.getAttribute('src') || '', ok: !r.querySelector('img.vm-icon') || r.querySelector('img.vm-icon').naturalWidth > 0, current: r.getAttribute('aria-checked') === 'true' })));
-      assert.equal(menu.length, 15);
+      assert.equal(menu.length, 16);
       assert.equal(menu[0].icon, '');
       for (const [i, sort] of BAG_SORTS.entries()) {
         assert.match(menu[i + 1].icon, new RegExp(`/${BAG_SORT_ICONS[sort.id]}\\.webp(\\?|$)`), sort.id);
