@@ -157,7 +157,9 @@ function createSession(engine, client) {
   /** The client's copy of drops.go's per-player bucket (drops and pickups alike). */
   const rate = { tokens: 0, at: 0 };
   let pumpTimer = null;
-  /** The stack a pickup asked for: { id, at }. */
+	/** Pending ground_eat requests by stack id -> { prev, at } so overlapping piggies cannot double-eat a stack and server rejections restore it. */
+	const eating = new Map();
+	/** The stack a pickup asked for: { id, at }. */
   let picking = null;
   /** The owner's floor-to-floor move the server is weighing: { id, at }. */
   let moving = null;
@@ -663,6 +665,7 @@ function createSession(engine, client) {
 
   client.on('msg:ground_gone', (msg) => {
     const id = String(msg.id || '');
+    eating.delete(id);
     if (moving?.settled && moving.id === id) moving = null;
     if (stacks.delete(id)) redraw();
   });
@@ -670,6 +673,7 @@ function createSession(engine, client) {
   // Some of a stack was picked up (or its count corrected): the rest stays, with its new count.
   client.on('msg:ground_left', (msg) => {
     const id = String(msg.id || '');
+    eating.delete(id);
     const s = stacks.get(id);
     if (!s || !street || String(msg.street || '') !== street) return;
     const left = stackLeft(s, msg.n);
@@ -678,10 +682,28 @@ function createSession(engine, client) {
     redraw();
   });
 
+  // Server rejected a ground_eat (busy, rate-limited, or ledger refused): restore authoritative count so a stack never vanishes locally.
+  client.on('msg:ground_eat_denied', (msg) => {
+    const id = String(msg.id || '');
+    const pend = eating.get(id);
+    eating.delete(id);
+    if (!street || String(msg.street || '') !== street) return;
+    const base = stacks.get(id) || pend?.prev;
+    if (!base) return;
+    const n = Math.max(0, Math.floor(Number(msg.n) || 0));
+    const restored = n > 0 ? { ...base, count: n } : null;
+    if (restored) stacks.set(id, restored);
+    else stacks.delete(id);
+    redraw();
+    publish();
+  });
+
   // A street Piggy ate one (drops.go eat): the stack shrinks, the Piggy walks over and chews.
   client.on('msg:ground_eaten', (msg) => {
     const id = String(msg.id || '');
-    const s = stacks.get(id);
+    const pend = eating.get(id);
+    eating.delete(id);
+    const s = stacks.get(id) || pend?.prev;
     if (!s || !street || String(msg.street || '') !== street) return;
     const left = eatenStack(s, msg.n);
     if (left) stacks.set(id, left);
@@ -1507,10 +1529,12 @@ function createSession(engine, client) {
   function foodStacks(tsid) {
     const p = here();
     if (!p?.ownHome || frozen || String(tsid || '') !== p.key || street !== p.street) return [];
+    const now = Date.now();
+    for (const [k, v] of eating) if (now - v.at > 5000) eating.delete(k);
     const out = [];
     for (const s of stacks.values()) {
       if (!(s.count > 0) || !table?.items?.[s.classTsid]?.food) continue;
-      if (claims.some((q) => !q.done && q.sid === s.id) || moving?.id === s.id) continue;
+      if (eating.has(s.id) || claims.some((q) => !q.done && q.sid === s.id) || moving?.id === s.id) continue;
       out.push({ ...stackAt(s, p.ox), shared: true });
     }
     return out;
@@ -1518,7 +1542,8 @@ function createSession(engine, client) {
 
   /**
    * Austin 2026-12-21: the owner's home-street Piggy eats one from a shared food stack via
-   * drops.go ground_eat. Optimistically decrements here; server broadcasts authoritative ground_eaten.
+   * drops.go ground_eat. Tracks in-flight eat per stack so overlapping piggies cannot double-feed
+   * and server rejection (ground_eat_denied) restores the authoritative count.
    */
   function eatFood(id, pig = '') {
     const p = here();
@@ -1526,7 +1551,12 @@ function createSession(engine, client) {
     const s = stacks.get(sid);
     if (!p?.ownHome || frozen || !s || !(s.count > 0) || client.state !== 'online') return false;
     if (!table?.items?.[s.classTsid]?.food) return false;
+    const now = Date.now();
+    const inFlight = eating.get(sid);
+    if (inFlight && now - inFlight.at <= 5000) return false;
+    if (claims.some((q) => !q.done && q.sid === sid) || moving?.id === sid) return false;
     if (!client.send('ground_eat', { id: sid, ...(pig ? { pig: String(pig) } : {}) })) return false;
+    eating.set(sid, { prev: { ...s }, at: now });
     const left = eatenStack(s, s.count - 1);
     if (left) stacks.set(sid, left);
     else stacks.delete(sid);

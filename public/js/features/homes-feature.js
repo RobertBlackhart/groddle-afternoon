@@ -15990,6 +15990,36 @@ function apartmentScene(engine) {
  * within a game day (keepBuyback).
  * Returns { ok, pieces, items, plantings } moved (zeros when nothing was there).
  */
+/** #1686 pre-release guard: pack placed Magic Sticks, Remote Herdkeeping machines, and their collected output. */
+const HERD_MACHINE_OUTPUT = Object.freeze({
+  meat_collector: 'meat',
+  butterfly_milker: 'milk_butterfly',
+});
+
+function husbandryGiveBackStacks(engine, tsid) {
+  const slot = engine.streetSlot?.('animal-husbandry', tsid);
+  if (!slot || typeof slot !== 'object') return [];
+  const counts = {};
+  const add = (cls, n = 1) => {
+    const qty = Math.floor(Number(n) || 0);
+    if (!cls || qty <= 0) return;
+    counts[cls] = (counts[cls] || 0) + qty;
+  };
+  for (const s of Array.isArray(slot.sticks) ? slot.sticks : []) add(s?.classTsid, 1);
+  for (const m of Array.isArray(slot.machines) ? slot.machines : []) {
+    if (!m?.classTsid) continue;
+    add(m.classTsid, 1);
+    const outCls = HERD_MACHINE_OUTPUT[m.classTsid];
+    if (outCls && Number(m.inside) > 0) add(outCls, m.inside);
+  }
+  return Object.entries(counts).map(([classTsid, count]) => ({ classTsid, count }));
+}
+
+function clearHusbandrySlot(engine, tsid) {
+  const slot = engine.streetSlot?.('animal-husbandry', tsid);
+  if (slot && typeof slot === 'object') for (const k of Object.keys(slot)) delete slot[k];
+}
+
 export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = wholeStacks, keep = null } = {}) {
   const out = { pieces: 0, items: 0, plantings: 0 };
   const bogHere = isBogApartmentStreet(aptAt?.street || keep?.street);
@@ -16011,10 +16041,11 @@ export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = w
   // (every stack, what each bag holds, each piece and trophy) is compared with what would arrive (the
   // Moving Box the house would keep, the furniture storage). Anything missing or extra and nothing
   // moves: the give-up is refused and everything stays where it was.
+  const herdStacks = husbandryGiveBackStacks(engine, APARTMENT_TSID);
   const rows = ownGroundRows(engine, APARTMENT_TSID).filter((r) => r && Number(r.count) > 0);
   const trial = aptDecor ? JSON.parse(JSON.stringify({ placed: apartmentDecor().placed, storage: houseDecor.storage || {}, styles: houseDecor.styles || {} })) : null;
   const lifted = trial ? liftApartmentDecor(trial, copy) : { stacks: [], pieces: 0, leaving: {}, storageIn: {} };
-  const stacks = [...copy(grownStacks), ...lifted.stacks, ...copy(rows)];
+  const stacks = [...copy(grownStacks), ...copy(herdStacks), ...lifted.stacks, ...copy(rows)];
   const storageGot = {};
   for (const [cls, n] of Object.entries(trial?.storage || {})) {
     const d = (Number(n) || 0) - (Number(houseDecor.storage?.[cls]) || 0);
@@ -16022,7 +16053,7 @@ export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = w
   }
   const kept = stacks.length ? engine.query?.('movingBoxPack', { where, stacks, dryRun: true }, engine) : [];
   const arriving = stackCensus((Array.isArray(kept) ? kept : []).flatMap((box) => box?.items || []), { ...storageGot });
-  const want = stackCensus([...grownStacks, ...rows], { ...lifted.leaving });
+  const want = stackCensus([...grownStacks, ...herdStacks, ...rows], { ...lifted.leaving });
   for (const [cls, n] of Object.entries(lifted.storageIn)) want[cls] = (want[cls] || 0) + n;
   const short = [...censusShort(want, arriving), ...censusShort(arriving, want).map((r) => ({ ...r, extra: true }))];
   if (short.length) {
@@ -16043,6 +16074,7 @@ export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = w
       if (slot && typeof slot === 'object') for (const k of Object.keys(slot)) delete slot[k];
     }
   }
+  clearHusbandrySlot(engine, APARTMENT_TSID);
   if (aptDecor) {
     out.pieces = liftApartmentDecor(apartmentDecor(), copy).pieces;
     delete aptDecor.bogLayout;
@@ -16845,10 +16877,11 @@ export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks, 
     }
     for (const [cls, n] of Object.entries(grown)) grownStacks.push({ classTsid: cls, count: n });
   }
+  const herdStacks = husbandryGiveBackStacks(engine, TREEHOUSE_TSID);
   const rows = ownGroundRows(engine, TREEHOUSE_TSID).filter((r) => r && Number(r.count) > 0);
   const trial = treeDecor ? JSON.parse(JSON.stringify({ placed: treehouseDecor().placed, storage: houseDecor.storage || {}, styles: houseDecor.styles || {} })) : null;
   const lifted = trial ? liftApartmentDecor(trial, copy) : { stacks: [], pieces: 0, leaving: {}, storageIn: {} };
-  const stacks = [...copy(grownStacks), ...lifted.stacks, ...copy(rows)];
+  const stacks = [...copy(grownStacks), ...copy(herdStacks), ...lifted.stacks, ...copy(rows)];
   const storageGot = {};
   for (const [cls, n] of Object.entries(trial?.storage || {})) {
     const d = (Number(n) || 0) - (Number(houseDecor.storage?.[cls]) || 0);
@@ -16856,7 +16889,7 @@ export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks, 
   }
   const kept = stacks.length ? engine.query?.('movingBoxPack', { where: TREEHOUSE_TEXT.label, stacks, dryRun: true }, engine) : [];
   const arriving = stackCensus((Array.isArray(kept) ? kept : []).flatMap((box) => box?.items || []), { ...storageGot });
-  const want = stackCensus([...grownStacks, ...rows], { ...lifted.leaving });
+  const want = stackCensus([...grownStacks, ...herdStacks, ...rows], { ...lifted.leaving });
   for (const [cls, n] of Object.entries(lifted.storageIn)) want[cls] = (want[cls] || 0) + n;
   const short = [...censusShort(want, arriving), ...censusShort(arriving, want).map((r) => ({ ...r, extra: true }))];
   if (short.length) {
@@ -16875,6 +16908,7 @@ export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks, 
       if (slot && typeof slot === 'object') for (const k of Object.keys(slot)) delete slot[k];
     }
   }
+  clearHusbandrySlot(engine, TREEHOUSE_TSID);
   if (rows.length) {
     for (const r of rows) r.count = 0;
     pruneOwnGround(engine, TREEHOUSE_TSID);

@@ -302,3 +302,21 @@ describe('#1702 Visitor home-street mailbox opens your inbox to receive packages
     assert.match(homesSrc, /mailbox\._worldHitW = 70;\s*mailbox\._worldHitH = 140;/);
   });
 });
+
+describe('Pre-release red-team hardening: abode sale packs husbandry sticks/machines + drops ground_eat guard', () => {
+  it('apartmentGiveBack and treehouseGiveBack pack placed Magic Sticks, Remote Herdkeeping machines, and collected output into Moving Boxes and clear the slot', () => {
+    const homesSrc = readFileSync(new URL('../public/js/features/homes-feature.js', import.meta.url), 'utf8');
+    assert.match(homesSrc, /function husbandryGiveBackStacks\(engine, tsid\)/);
+    assert.match(homesSrc, /const herdStacks = husbandryGiveBackStacks\(engine, APARTMENT_TSID\)/);
+    assert.match(homesSrc, /const herdStacks = husbandryGiveBackStacks\(engine, TREEHOUSE_TSID\)/);
+    assert.match(homesSrc, /clearHusbandrySlot\(engine, APARTMENT_TSID\)/);
+    assert.match(homesSrc, /clearHusbandrySlot\(engine, TREEHOUSE_TSID\)/);
+  });
+
+  it('drops-mp-feature tracks in-flight eating set and restores stack on ground_eat_denied', () => {
+    const dropsSrc = readFileSync(new URL('../public/js/features/drops-mp-feature.js', import.meta.url), 'utf8');
+    assert.match(dropsSrc, /const eating = new Map\(\);/);
+    assert.match(dropsSrc, /client\.on\('msg:ground_eat_denied'/);
+    assert.match(dropsSrc, /eating\.has\(s\.id\)/);
+  });
+});

@@ -202,11 +202,9 @@ describe('clothing-sandbox pure engine (I598 / #1683)', () => {
     assert.equal(isSafeImageDataUrl('data:text/html,<script>1</script>'), false);
   });
 
-  it('registers Clothing Sandbox in Testing Lab Prototype Teleporter and keeps page copy dash-free', () => {
+  it('keeps Clothing Sandbox held back from Testing Lab Prototype Teleporter while in development and keeps page copy dash-free', () => {
     const proto = TESTER_LAB_PROTOTYPES.find((p) => p.id === 'clothing-sandbox');
-    assert.ok(proto, 'clothing-sandbox prototype card present in TESTER_LAB_PROTOTYPES');
-    assert.equal(proto.href, '/clothing-sandbox/');
-    assert.ok(!/[—–]/.test(proto.desc));
+    assert.equal(proto, undefined, 'clothing-sandbox held back from TESTER_LAB_PROTOTYPES until ready to share');
 
     const html = readFileSync(join(ROOT, 'public', 'clothing-sandbox', 'index.html'), 'utf8');
     assert.ok(!/[—–]/.test(html), 'clothing-sandbox/index.html must not contain em/en dashes');

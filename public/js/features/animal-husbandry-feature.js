@@ -308,7 +308,16 @@ function herdPlaces(engine) {
     if (tower && typeof tower === 'object') out.push(TOWER_HERD);
   }
   for (const extra of [TREEHOUSE_HERD, APARTMENT_HERD]) {
-    if (!Array.isArray(known) || known.includes(extra) || engine.streetTsid === extra) out.push(extra);
+    if (engine.streetTsid === extra) {
+      out.push(extra);
+      continue;
+    }
+    if (!Array.isArray(known) || known.includes(extra)) {
+      const existing = engine.streetSlot?.(HUSBANDRY_FEATURE_ID, extra);
+      if (existing && typeof existing === 'object' && (existing.animals?.length || existing.sticks?.length || existing.machines?.length)) {
+        out.push(extra);
+      }
+    }
   }
   return out;
 }

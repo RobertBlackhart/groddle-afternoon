@@ -228,12 +228,13 @@ export function companionMourningAllowed({
 } = {}) {
   if (force) return 'allow';
   if (mode !== 'multiplayer') return 'allow';
+  // Never allow stand-in mourning while disconnected in multiplayer (prevents disconnect-to-farm bypass).
+  if (clientState !== 'online') return 'wait';
   if (Number(streetOthers) > 0) return 'suppress';
   if (othersOnline !== null && othersOnline !== undefined && Number.isFinite(Number(othersOnline))) {
     return Number(othersOnline) > 0 ? 'suppress' : 'allow';
   }
-  if (clientState === 'online') return 'wait';
-  return 'allow';
+  return 'wait';
 }
 
 /** The three branches of recognizeDeath, for QA data and the report. */

@@ -244,7 +244,8 @@ describe('I582: AI stand-in mourning suppressed in multiplayer when others are o
     assert.equal(companionMourningAllowed({ mode: 'multiplayer', othersOnline: 1, clientState: 'online' }), 'suppress');
     assert.equal(companionMourningAllowed({ mode: 'multiplayer', othersOnline: 0, streetOthers: 1, clientState: 'online' }), 'suppress');
     assert.equal(companionMourningAllowed({ mode: 'multiplayer', othersOnline: null, clientState: 'online' }), 'wait');
-    assert.equal(companionMourningAllowed({ mode: 'multiplayer', othersOnline: null, clientState: 'offline' }), 'allow');
+    assert.equal(companionMourningAllowed({ mode: 'multiplayer', othersOnline: null, clientState: 'offline' }), 'wait');
+    assert.equal(companionMourningAllowed({ mode: 'multiplayer', othersOnline: 0, clientState: 'offline' }), 'wait');
   });
 
   function mpEngine({ presenceCount = 2, players = [], clientState = 'online' } = {}) {
