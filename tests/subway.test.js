@@ -63,7 +63,7 @@ import {
   stepRide,
   ticketOffer,
 } from '../public/js/subway.js?v=132d381e';
-import { choiceCardKey, dialogMayTakeFocus, subwayFeature } from '../public/js/features/subway-feature.js?v=bab3ab5a';
+import { choiceCardKey, dialogMayTakeFocus, subwayFeature } from '../public/js/features/subway-feature.js?v=b43b7a01';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');
@@ -581,6 +581,7 @@ describe('#482: the station and the car are their streets\' own art', () => {
     assert.doesNotMatch(feature, /stationArt\(|carArt\(/);
     const render = readFileSync(join(pub, 'js/street-render.js'), 'utf8');
     assert.match(render, /const url = own \? deco\.src :/);
-    assert.match(render, /if \(own && deco\.frame\) tex = frameTexture/);
+    assert.match(render, /const part = Array\.isArray\(deco\.frame\) && deco\.frame\.length === 4 && \(own \|\| /);
+    assert.match(render, /if \(part\) tex = frameTexture\(tex, new PIXI\.Rectangle\(\.\.\.deco\.frame\)\);/);
   });
 });

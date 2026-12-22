@@ -12,7 +12,7 @@
  * Canvas data: mapCreatures (all,ready,shown), mapGuide (met/all), mapCreatureLast (id:verb).
  */
 import { mapOutfit, wearOutfit, wornOutfit } from '../map-wardrobe.js?v=1a193c5f';
-import { createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=02645606';
+import { createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=a9a0b7b9';
 import { createFieldGuide, GUIDE_COPY } from '../map-field-guide.js?v=6620b3f2';
 import { mapGuide } from '../community-map.js?v=d728dc81';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';

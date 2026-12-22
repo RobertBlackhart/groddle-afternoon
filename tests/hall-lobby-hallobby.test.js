@@ -56,15 +56,15 @@ import {
   hallRoomDoors,
   hallRoomSpawnX,
   hallRoomTsid,
-} from '../public/js/group-hall-social.js?v=6d55ebba';
+} from '../public/js/group-hall-social.js?v=5b4f9206';
 import { HALL_TEXT as LOT_WORDS } from '../public/js/street-jobs-mp.js?v=e33f9e2a';
 import { HALL_ROOM_DOOR_ID, hallRoomTsid as machineRoomTsid } from '../public/js/group-hall-room.js?v=bd836a40';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { furnitureSize, normalizeHomeDecorState, pieceArt, placeFurniture, platLineY, restY, standingSets } from '../public/js/home-decor.js?v=5575e14d';
-import { HALL_DEMO_SPOTS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=53a65df5';
-import { DEMO_DECOR, groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=9b67c654';
-import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=2b741f04';
+import { furnitureSize, normalizeHomeDecorState, pieceArt, placeFurniture, platLineY, restY, standingSets } from '../public/js/home-decor.js?v=b4c644d0';
+import { HALL_DEMO_SPOTS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=06ba8364';
+import { DEMO_DECOR, groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=1469e879';
+import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=9f66df87';
 import { HALL_END_DOOR_SPEC, HALL_SIDE_WALL, HOUSE_END_DOOR_ART, hallEndDoorAt, hallEndWalls, hallSideWallFloorDy } from '../public/js/group-hall-style.js?v=d0fdbcb9';
 import { HALL_HUT_ART, hallHutAsHall, hallOwnBuildings } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { doorSubtitle, doorTooltip } from '../public/js/doors.js?v=c68aff30';

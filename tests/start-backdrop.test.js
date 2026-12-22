@@ -37,7 +37,7 @@ describe('the street draws under the start card', () => {
   });
 
   it('the start card waits under the loading card, then fades in (or over the calm backdrop at the cap)', () => {
-    const boot = between(game, "if (new URLSearchParams(location.search).has('autostart')) beginGame();", 'let newDayCheckAccum');
+    const boot = between(game, "if (takeGateReturn() || new URLSearchParams(location.search).has('autostart')) beginGame();", 'let newDayCheckAccum');
     assert.match(boot, /const startCardWaits = !state\.started && Boolean\(startOverlay\) && !startOverlay\.classList\.contains\('hidden'\);/);
     // R33 (#537): straight into the game, the loading card also waits for your own look (capped).
     assert.match(boot, /if \(startCardWaits\) startOverlay\.classList\.add\('is-waiting'\);\s*else ownLookIn\(\)\.then\(\(\) => endBoot\(\)\);/);

@@ -47,17 +47,17 @@
  *     error there (the site refuses it too), near one stays a warning.
  */
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=46fe9aef';
+import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=6ef47e4d';
 import { platformsScreen, barriersScreen, isStandable, isSolidFromBelow, isItemFloor, assertStreetGeometry, avatarHeadReach, platformYAt, worldToScreen, streetWidth, streetHeight } from '../street-model.js?v=ddb8ecaf';
 import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=1825cba8';
 import { jumpApex } from '../avatar-step.js?v=b61c9a54';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
-import { normaliseGadget } from '../map-gadgets.js?v=c70f2948';
-import { normaliseCreature } from '../map-creatures.js?v=02645606';
+import { normaliseGadget } from '../map-gadgets.js?v=f2015547';
+import { normaliseCreature } from '../map-creatures.js?v=a9a0b7b9';
 import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=1c7b234d';
 import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=017d1fa8';
-import { postOffFloor, offFloorWords } from './posts.js?v=ba366639';
+import { postOffFloor, offFloorWords } from './posts.js?v=735cf7de';
 import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=bf604ba7';
 import { PLAYER_LIMITS } from './limits.js?v=6c7f996d';
 import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=2aed5970';

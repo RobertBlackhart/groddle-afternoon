@@ -11,9 +11,9 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=46fe9aef';
+import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=6ef47e4d';
 import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS } from '../public/js/avatar-step.js?v=b61c9a54';
-import * as kit from '../public/js/quest-rooms/kit.js?v=1dc30739';
+import * as kit from '../public/js/quest-rooms/kit.js?v=96f82eb5';
 import { OUTER, room } from '../public/js/quest-rooms/gwendolyn.js?v=bd6dd66b';
 import { FakeEl, fakePixi } from './fake-scene.js';
 

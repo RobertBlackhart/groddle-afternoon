@@ -14,6 +14,7 @@ import { communityMap } from '../community-map.js?v=d728dc81';
 import { GATE_TEXT, gateHref, loadMapGates, markGateReturn } from '../map-gates.js?v=729cdf1c';
 import { ownBuild, saveThenReload } from '../update-check.js?v=64b2f702';
 import { loadTexture } from '../textures.js?v=75a7e677';
+import { anchorBottomCentre } from '../sprite-feet.js?v=0935d3f9';
 import { saveStore } from '../save-store.js?v=e9b89017';
 
 export const MAP_GATE_FEATURE_ID = 'map-gate';
@@ -50,7 +51,7 @@ async function drawGates(engine, street) {
     // Another street by now, or a scene over this one.
     if (mine !== visit || engine.streetTsid !== tsid) return;
     const spr = new engine.PIXI.Sprite(texture);
-    spr.anchor.set(0.5, 1);
+    anchorBottomCentre(spr, 'deco');
     spr.width = gate.w;
     spr.height = gate.h;
     if (gate.flip) spr.scale.x *= -1;

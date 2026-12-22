@@ -80,9 +80,12 @@ const BUILDER_SELECTS = {
   'public/js/builder/editor.js': 6,
   'public/js/builder/editor-effects.js': 2,
   'public/js/builder/editor-picker.js': 5,
-  'public/js/builder/editor-zone.js': 4,
+  'public/js/builder/editor-zone.js': 5,
   // The map maker's Upload art panel (community maps phase A+): the layer a player's own piece is meant for.
   'public/js/builder/editor-player-art.js': 1,
+  // The map maker's animals and gadgets panels: one maker each, in the editor root the combobox watches.
+  'public/js/builder/editor-creatures.js': 1,
+  'public/js/builder/editor-gadgets.js': 1,
 };
 
 const SELECT = /<select\b|createElement\(\s*['"]select['"]|\bel\(\s*(?:doc,\s*)?['"]select['"]/g;

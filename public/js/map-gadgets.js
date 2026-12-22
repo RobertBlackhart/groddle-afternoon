@@ -24,7 +24,8 @@
  * editor. Under prefers-reduced-motion the pictures hold still; the rafts still go, because the way
  * across depends on them.
  */
-import { frameBox, sheetFrames } from './map-creatures.js?v=02645606';
+import { anchorBottomCentre } from './sprite-feet.js?v=0935d3f9';
+import { frameBox, sheetFrames } from './map-creatures.js?v=a9a0b7b9';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, onLoaded } from './textures.js?v=75a7e677';
 import { prefersReducedMotion } from './street-effects.js?v=1c7b234d';
 
@@ -244,7 +245,7 @@ export function createMapGadgets(street, PIXI, view, opts = {}) {
       const count = n.kind === 'pool' ? Math.max(1, Math.ceil(n.w / pic.w - 0.02)) : 1;
       for (let i = 0; i < count; i += 1) {
         const s = new PIXI.Sprite(PIXI.Texture.EMPTY);
-        s.anchor.set(0.5, 1);
+        anchorBottomCentre(s, 'deco');
         s.x = n.kind === 'pool' ? (i + 0.5) * (n.w / count) - n.w / 2 : 0;
         s.y = pic.drop;
         box.addChild(s);

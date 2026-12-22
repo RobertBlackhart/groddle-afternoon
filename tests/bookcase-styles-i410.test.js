@@ -16,7 +16,7 @@ import { FURNITURE_UPGRADES, applyUpgrade, listUpgrades, pieceLabel, saveButtonT
 import {
   extraSurfaceLines, furnitureDef, furnitureSize, normalizeHomeDecorState, pieceArt, placeFurniture, restY, snapPlacement,
   stackSurfaceAt, surfaceHeight,
-} from '../public/js/home-decor.js?v=5575e14d';
+} from '../public/js/home-decor.js?v=b4c644d0';
 import { REST_BELOW, REST_ON, hasMagick, readAlpha, restOn, visibleTop } from '../tools/furniture-upgrades/tops.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

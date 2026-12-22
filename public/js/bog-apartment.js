@@ -22,7 +22,7 @@ import {
   APARTMENT_ROOM_TEXT,
   APARTMENT_TSID,
 } from './apartment.js?v=5ffb955c';
-import { cleanLayoutFixtures, fixtureSpec, lampPod } from './apartment-fixtures.js?v=9c16deb3';
+import { cleanLayoutFixtures, fixtureSpec, lampPod } from './apartment-fixtures.js?v=c609f93c';
 import {
   makeWorldLabel,
   markWorldLabel,

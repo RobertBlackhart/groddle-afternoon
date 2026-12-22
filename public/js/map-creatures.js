@@ -34,6 +34,7 @@
  * still on its first frame until a player asks something of it.
  */
 import { OUTFIT_ID } from './outfit-rules.js?v=d0f70f5b';
+import { anchorBottomCentre } from './sprite-feet.js?v=0935d3f9';
 import { worldToScreen } from './street-model.js?v=ddb8ecaf';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, isFailed, onLoaded } from './textures.js?v=75a7e677';
 import { seededRandom, prefersReducedMotion } from './street-effects.js?v=1c7b234d';
@@ -302,7 +303,7 @@ export function createMapCreatures(street, PIXI, view, opts = {}) {
     if (!into) continue;
     const anchor = n.layer === 'middleground' ? worldToScreen(street, n.x, n.y) : { x: n.x, y: n.y };
     const spr = new PIXI.Sprite(PIXI.Texture.EMPTY);
-    spr.anchor.set(0.5, 1);
+    anchorBottomCentre(spr, 'stage');
     spr.x = anchor.x;
     spr.y = anchor.y;
     spr.zIndex = n.z;

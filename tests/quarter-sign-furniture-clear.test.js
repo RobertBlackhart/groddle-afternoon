@@ -20,7 +20,7 @@ import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetE
 import { BOARD_ART, MAILBOX_HALF, QUARTER_BOARD_RIGHT, STONE_ART, boardSpotRow, furnitureFor, stoneSpotRow, streetFurnitureSpots } from '../public/js/street-furniture.js?v=c7ffdb87';
 import { QUARTERS } from '../public/js/quarter.js?v=b4a82798';
 import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=dfcafb09';
-import { QUARTER_ARM_MIN_W } from '../public/js/street-render.js?v=d9f9f021';
+import { QUARTER_ARM_MIN_W } from '../public/js/street-render.js?v=4da2d5d5';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 
 const root = join(import.meta.dirname, '..');

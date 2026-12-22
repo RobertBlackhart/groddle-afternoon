@@ -76,6 +76,7 @@ export const WINDOWS = {
   'js/ui/imagination-hub.js': 'the Imagination hub (a window)',
   'js/ui/name-prompt.js': 'a name: a form, Enter submits',
   'js/ui/picture-lightbox.js': 'a picture viewer',
+  'js/ui/quoin-focus-window.js': 'Quoin Focus (a window): its close button takes the focus',
   'js/ui/reports-sheet.js': 'Report a bug (a window)',
   'js/ui/settings-window.js': 'Settings (a window)',
   'js/ui/social-window.js': 'the Social window',

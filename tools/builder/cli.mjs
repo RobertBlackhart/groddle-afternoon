@@ -35,10 +35,10 @@ import { builderGuide } from './guide.mjs';
 import { applyOps, applyOp, nextDecoId, nextGeometryId, findGeometry, findDeco, GEOMETRY, OpError, OP_NAMES } from '../../public/js/builder/ops.js?v=298385c4';
 import { forkStreet, forkGapList, forkOps, newTsid, libraryAsset, linkEdit, editsOn } from '../../public/js/builder/zone.js?v=7e2fc46a';
 import { newStreet, newStreetOps, newHub, nextHubId, mapWithStreet, mapWithoutStreet, TEMPLATES, DEFAULT_MAP_COLOURS } from '../../public/js/builder/templates.js?v=17498565';
-import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=19e0d4eb';
-import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=ba366639';
+import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=a81d3828';
+import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=735cf7de';
 import { platformsScreen, isStandable } from '../../public/js/street-model.js?v=ddb8ecaf';
-import { DECO_TWINS } from '../../public/js/street-render.js?v=d9f9f021';
+import { DECO_TWINS } from '../../public/js/street-render.js?v=4da2d5d5';
 import { groundOps, floatingLines, FLOAT_REACH } from '../../public/js/builder/ground.js?v=bf604ba7';
 import { EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_DEFAULTS, effectsCost, normaliseEmitter, rumbleShare } from '../../public/js/street-effects.js?v=1c7b234d';
 import { mapsSettings, createMapsClient } from './maps-client.mjs';
@@ -1194,7 +1194,7 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
       let report;
       let rev;
       if (local()) {
-        const { validateZone } = await import('../../public/js/builder/validate.js?v=45563033');
+        const { validateZone } = await import('../../public/js/builder/validate.js?v=2db47166');
         const { loadValidatorContext } = await import('./validator-context.mjs');
         const zone = readJson(resolve(flags.file));
         rev = zone.rev;

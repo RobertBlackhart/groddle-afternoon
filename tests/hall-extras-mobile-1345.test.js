@@ -95,9 +95,9 @@ describe('#1345 hall-extras DOM mounting and ID card plates', () => {
       querySelectorAll: () => [],
     };
 
-    const { setHallDemo } = await import('../public/js/hall-demo.js?v=53a65df5');
+    const { setHallDemo } = await import('../public/js/hall-demo.js?v=06ba8364');
     const { setHallExtras } = await import('../public/js/hall-extras.js?v=bf550dfb');
-    const { openGroupWindow } = await import('../public/js/features/hall-extras-feature.js?v=956b35f4');
+    const { openGroupWindow } = await import('../public/js/features/hall-extras-feature.js?v=1920f17e');
 
     setHallDemo('?halldemo=bank');
     setHallExtras(true);

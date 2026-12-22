@@ -17,7 +17,9 @@ const game = readFileSync(join(import.meta.dirname, '..', 'public/game.js'), 'ut
 it('a filled narrow street follows the player beside an open drawer; a narrower one stays centred', () => {
   const fn = game.slice(game.indexOf('function cameraTargetForPlayer('), game.indexOf('function horizontalLocationViewWidth('));
   assert.match(fn, /const filled = spare > -1 && spare < 1;/);
-  assert.match(fn, /if \(spare > -1 && !\(filled && cameraRightInset > 0\)\) return left - Math\.round\(Math\.max\(0, spare\) \/ 2\);/);
+  // #1689: one narrower than the part the drawer leaves free centres in that part; with no drawer, in the view.
+  assert.match(fn, /if \(spare > -1 && room >= 1\) return left - Math\.round\(room \/ 2\);/);
+  assert.match(fn, /if \(spare > -1 && !\(reserve > 0\)\) return left - Math\.round\(Math\.max\(0, spare\) \/ 2\);/);
   assert.match(fn, /return left \+ cameraTargetX\(playerX - left, velocityX, WORLD_W - left, VIEW_W, 4\.4, cameraRightInset\);/);
 });
 

@@ -1723,7 +1723,6 @@ export const SHARP_DECOS = new Map([
 ["window_stick",["webp",1.5062,162,26,4.75,0,0]],
 ["wood_cover_middleplus",["webp",4.1786,202,560,7.25,4.6893,0]],
 ["wood_platform",["webp",0.9286,158,70,4.5,1.4557,0]],
-["wood_steps_1",["webp",0.6489,524,236,2.0,0,0]],
 ["your_a_star_01a",["webp",0,1382,1310,1.75,0.5,0]],
 ["zutto_cave_shaft_light_4",["webp",1.3277,296,744,4.0,0,0]],
 ["zutto_cloud_1",["webp",0,500,136,2.75,0.8971,0,0.6]],

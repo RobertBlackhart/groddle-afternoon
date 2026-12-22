@@ -18,15 +18,15 @@ import {
   buildStreetEntities,
   markStreetEntity,
   streetEntityRows,
-} from '../public/js/street-render.js?v=d9f9f021';
+} from '../public/js/street-render.js?v=4da2d5d5';
 import { ALL_MACHINE_ROOM_TSIDS, MACHINE_ROOM_TSIDS, machineRoomLayout } from '../public/js/machine-rooms.js?v=c8dedfc9';
 import { HALL_ROOM_TSIDS, hallRoomJob } from '../public/js/group-hall-room.js?v=bd836a40';
 import { HOPPER_ART } from '../public/js/hall-extras.js?v=bf550dfb';
 import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
 import { itemZ } from '../public/js/item-bands.js?v=ef8603a4';
 import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
-import { snapshotEntities, streetEntities } from '../public/js/features/street-minimap-feature.js?v=30eb6d9e';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=3f5b9df8';
+import { snapshotEntities, streetEntities } from '../public/js/features/street-minimap-feature.js?v=bca711ec';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=4c88dd49';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

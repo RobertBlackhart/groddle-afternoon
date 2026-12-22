@@ -31,6 +31,7 @@ export const FIXTURE_TEXT = Object.freeze({
   putBackTip: 'Put the door, light switch and lanterns back where they started.',
   putOneBack: 'Put it back',
   putOneBackTip: 'Put this back where it started.',
+  putOneBackOff: 'It is already where it started.',
   hint: 'Built in. Drag it to another spot.',
   names: Object.freeze({ door: 'Exit Door', switch: 'Light Switch', light: 'Lantern' }),
   choseDoor: 'Your apartment now has a door out.',
