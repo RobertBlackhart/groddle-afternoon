@@ -39,7 +39,7 @@ import {
   listPlaceable,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=d26cde5f';
+} from '../public/js/home-decor.js?v=45eca35b';
 import {
   BONUS_CARDS,
   FURNITURE_UPGRADES,
@@ -48,7 +48,7 @@ import {
   pieceLabel,
   rollBonusUpgrade,
   upgradeArt,
-} from '../public/js/furniture-upgrades.js?v=17bbd66b';
+} from '../public/js/furniture-upgrades.js?v=857d90c1';
 import { takesNoSlot } from '../public/js/pack-slots.js?v=2ce5fcf1';
 import { FRIDGE_FOOD_CLASSES } from '../public/js/pack-slots-data.js?v=8a1ba1d3';
 import { OWN_ONE_CLICK } from '../public/js/world-context-menu.js?v=6a9160cd';

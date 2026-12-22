@@ -31,7 +31,7 @@ import {
   pickUpFurniture,
   placeFurniture,
   yardRestY,
-} from '../public/js/home-decor.js?v=d26cde5f';
+} from '../public/js/home-decor.js?v=45eca35b';
 import { BOG_APARTMENT, bogStyleSpec } from '../public/js/bog-apartment.js?v=384a61e7';
 
 const ROOT = join(import.meta.dirname, '..');

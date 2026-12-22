@@ -9,7 +9,7 @@ import { describe, it, afterEach } from 'node:test';
 
 import { SHOWROOM_TEXT } from '../public/js/housing-showroom.js?v=bbd33c47';
 import { _setShowroomTestState, housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=435de2b9';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=cf3ec037';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=64753264';
 
 function fakeDom() {
   const byId = new Map();

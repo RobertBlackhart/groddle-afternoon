@@ -21,9 +21,9 @@
  *   research/art-briefs/devlook-2026-12-12/drop/) and accepted by Austin on 2026-12-12, cut to CODE_ART's sizes
  *   (alpha-trimmed, Lanczos); swapping it is a file drop (same names and sizes).
  */
-import { GROUND_POSE, groundSeat, groundSitBlock } from './sit-lie.js?v=6cbb962f';
+import { GROUND_POSE, groundSeat, groundSitBlock } from './sit-lie.js?v=549d159c';
 import { teamPreview } from './patch-hoodie.js?v=e7d132ae';
-import { testerLabPreview } from './tester-lab.js?v=cf3ec037';
+import { testerLabPreview } from './tester-lab.js?v=64753264';
 
 /** The laptop sit's seat id (online, the seat message's f; groddle-afternoon-server seats.go codeSeat). */
 export const CODE_SEAT_ID = 'code';

@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.119.0",
+      "date": "2026-12-21",
+      "lines": [
+        "The Character Builder saves your Look and your Outfit apart, so any face can wear any outfit.",
+        "Two friends can share any bed, and Beam Me Down pays out like the other Paradise courses.",
+        "Groups shows your hall's weekly request, and hall furniture shows a new style before you pay.",
+        "Treehouses and apartments: Magic Sticks work, Return to Ur is offered, and Froughtful Villa has log steps.",
+        "The Map shows Fox Rangers, crabs mark tunes they have heard, and real players get to mourn first."
+      ]
+    },
+    {
       "version": "v0.118.0",
       "date": "2026-12-20",
       "lines": [
@@ -205,17 +216,6 @@
         "During Glitchmas, the Toy Vendor sells the full Winter Wingding Party Pack, and only 99 Imitation Yetis.",
         "An Encyclopedia world map, recipe planner and Chat commands guide, /treehouse, and a restyled Classic Menu.",
         "Fixes: cabinets hold quest items, Dirt Piles and Peat can be inspected, Patches wear out, and many more."
-      ]
-    },
-    {
-      "version": "v0.100.0",
-      "date": "2026-12-08",
-      "lines": [
-        "Group Halls are here: with a group, claim one of ten hall lots, build it together, then meet in its own room.",
-        "Each hall has a shrine to the group's Giant, a shared bank and hopper, a crest, and a weekly Giant's Request.",
-        "Isalan Interval Quarter has a new 1200 block with seven more lots.",
-        "Fish tanks, firefly jars, fireplaces and more furniture move as in Glitch, and all 33 lamps glow when placed.",
-        "Climb onto a one-floor house's roof through its hatch, and water a neighbour's wet garden plot again."
       ]
     }
   ]

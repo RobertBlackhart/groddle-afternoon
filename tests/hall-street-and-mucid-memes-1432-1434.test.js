@@ -21,7 +21,7 @@ import {
   libraryAnnexRoofLines,
   libraryAnnexX,
   libraryFrontSpot,
-} from '../public/js/group-hall-library.js?v=e79993a5';
+} from '../public/js/group-hall-library.js?v=bb5bf55f';
 import { STREET_FIXES, applyStreetFixes, streetFixPlatforms } from '../public/js/street-fixes.js?v=0a7bc798';
 import { barriersScreen, platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
 import { NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=b61c9a54';

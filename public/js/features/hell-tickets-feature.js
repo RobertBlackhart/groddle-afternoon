@@ -64,7 +64,7 @@ import {
   recognitionBranch,
   remoteGraveVisit,
   ticketDue,
-} from '../hell-tickets.js?v=f57d11e2';
+} from '../hell-tickets.js?v=c596bd90';
 import { hellFeature } from './hell-feature.js?v=6f5b4511';
 import { doorsFeature } from './doors-feature.js?v=1a21f8a1';
 
