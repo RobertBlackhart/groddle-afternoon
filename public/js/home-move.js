@@ -15,7 +15,7 @@
  *   apartment to any tower's, a Bottletree building's to any other, a hanging treehouse to a hanging one, a
  *   Ground one to a Ground one, a Quarter lot to any Quarter lot.
  * - It costs the new price, less 80% of what the old one cost, and MOVING_FEE for the move itself (Austin 2026-12-22:
- *   "increase the price to also cover moving costs"): a little more than selling and buying, which packs everything up.
+ *   "increase the price to also cover moving costs", then 1,000): a little more than selling and buying, which packs everything up.
  *
  * PURE: no Pixi, no DOM. The site judges the same (Quarter::shapeOf, Quarter::move).
  */
@@ -40,7 +40,7 @@ export function homeShape(street, lot) {
 }
 
 /** What the move itself costs, whatever the homes (ours, Austin 2026-12-22; Quarter.php MOVING_FEE is the same). */
-export const MOVING_FEE = 500;
+export const MOVING_FEE = 1000;
 
 /** What a move costs: the new home's price and MOVING_FEE, less what the old one sells for. Below 0: currants come back. */
 export function moveCost(price, paid) {

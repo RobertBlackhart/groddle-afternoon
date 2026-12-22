@@ -56,13 +56,13 @@ globalThis.fetch = async (url, init = {}) => {
 
 const { MOVING_FEE, homeShape, moveCost, moveText, moveWhy, movedTreeStyle } = await import('../public/js/home-move.js?v=1dc4cdc9');
 const { QUARTER_TSID } = await import('../public/js/quarter.js?v=b4a82798');
-const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=67b99f99');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=75fe2dd9');
+const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=a4199603');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=3e261b74');
 const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=dfcafb09');
-const { treehouseFeature, resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=a2ce46be');
+const { treehouseFeature, resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=eef399a2');
 const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay } = await import('../public/js/treehouse-listing.js?v=abda27e9');
 const { GAME_DAY_MS } = await import('../public/js/game-day.js?v=6a8d27b7');
-const mb = await import('../public/js/features/moving-box-feature.js?v=0998f18a');
+const mb = await import('../public/js/features/moving-box-feature.js?v=a8b5232f');
 const { createDroppedItemState } = await import('../public/js/world-items.js?v=5980c48c');
 
 const GT2 = 'GDOBRNDMU2V2Q34'; // Gregarious Towers, floor 2
@@ -211,18 +211,18 @@ describe('which homes match', () => {
     assert.deepEqual(JSON.parse(res.stdout), all.map(([s, l]) => homeShape(s, l)));
   });
 
-  it('costs what selling and buying would and 500 for the move (Austin 2026-12-22), and says so', () => {
-    assert.equal(MOVING_FEE, 500);
-    assert.equal(moveCost(1500, 1500), 800);
-    assert.equal(moveCost(1500, 2500), 0);
-    assert.equal(moveCost(1500, 4000), -1200);
-    assert.equal(moveCost(4000, 0), 4500);
-    assert.equal(moveWhy({ from: { street: GT2, lot: 240, paid: 1500 }, to: { street: GT2, lot: 210, price: 1500 }, currants: 799 }), 'currants');
-    assert.equal(moveWhy({ from: { street: GT2, lot: 240, paid: 1500 }, to: { street: GT2, lot: 210, price: 1500 }, currants: 800 }), null);
+  it('costs what selling and buying would and 1,000 for the move (Austin 2026-12-22), and says so', () => {
+    assert.equal(MOVING_FEE, 1000);
+    assert.equal(moveCost(1500, 1500), 1300);
+    assert.equal(moveCost(1600, 3250), 0);
+    assert.equal(moveCost(1500, 4000), -700);
+    assert.equal(moveCost(4000, 0), 5000);
+    assert.equal(moveWhy({ from: { street: GT2, lot: 240, paid: 1500 }, to: { street: GT2, lot: 210, price: 1500 }, currants: 1299 }), 'currants');
+    assert.equal(moveWhy({ from: { street: GT2, lot: 240, paid: 1500 }, to: { street: GT2, lot: 210, price: 1500 }, currants: 1300 }), null);
     const text = moveText({ kind: 'apartment', from: '240 <b>', to: '210 Gregarious Towers', price: 1500, paid: 1500 });
-    assert.match(text, /costs 800 currants: 1,500 for the new place and 500 for the move, less 1,200 back/);
-    assert.match(moveText({ kind: 'lot', from: 'a', to: 'b', price: 4000, paid: 0 }), /costs 4,500 currants: 4,000 for the new place and 500 for the move\./);
-    assert.match(moveText({ kind: 'lot', from: 'a', to: 'b', price: 1500, paid: 4000 }), /get 1,200 currants back: 3,200 for the old place, less 1,500 for the new one and 500 for the move\./);
+    assert.match(text, /costs 1,300 currants: 1,500 for the new place and 1,000 for the move, less 1,200 back/);
+    assert.match(moveText({ kind: 'lot', from: 'a', to: 'b', price: 4000, paid: 0 }), /costs 5,000 currants: 4,000 for the new place and 1,000 for the move\./);
+    assert.match(moveText({ kind: 'lot', from: 'a', to: 'b', price: 1500, paid: 4000 }), /get 700 currants back: 3,200 for the old place, less 1,500 for the new one and 1,000 for the move\./);
     assert.doesNotMatch(text, /<b>|[\u2013\u2014]/);
   });
 });
@@ -244,7 +244,7 @@ describe('solo: the home is the same to the letter, at a new address', () => {
     assert.equal(homeSave(), was, 'nothing in the home moved');
     assert.deepEqual(_quarterState().slice.apartment, { ..._quarterState().slice.apartment, street: GT2, lot: 210, paid: 1500 });
     assert.equal(quarterFeature.save().apartment.showName, false, 'its plaque as it was');
-    assert.equal(page.pc.currants, 100000 - 800);
+    assert.equal(page.pc.currants, 100000 - 1300);
     assert.ok(verb(page, quarterFeature, lotTarget(page, 240), 'quarter_claim'), 'the old door is for sale again');
   });
 
@@ -274,7 +274,7 @@ describe('solo: the home is the same to the letter, at a new address', () => {
     const held = treehouseFeature.treehouseHeld(page);
     assert.deepEqual([held.lot, held.showName, held.style], [1115, false, 'gf01'], 'drawn as the treehouse it was');
     assert.equal(homeSave(), was);
-    assert.equal(page.pc.currants, 100000 - 900);
+    assert.equal(page.pc.currants, 100000 - 1400);
     assert.equal(movedTreeStyle({ street: BLOCK, lot: 1115 }, { street: BLOCK, lot: 1105 }, 'gf01'), '');
   });
 
@@ -329,7 +329,7 @@ describe('online: the site settles it, the home stays the same', () => {
     await new Promise((r) => setTimeout(r, 20));
     return { client, page, at };
   }
-  const settled = (op) => ({ t: 'quarter_moved', op, street: GT2, lot: 210, fromStreet: GT2, fromLot: 240, status: 'settled', currants: 800 });
+  const settled = (op) => ({ t: 'quarter_moved', op, street: GT2, lot: 210, fromStreet: GT2, fromLot: 240, status: 'settled', currants: 1300 });
 
   it('asks once, moves the currants once, and gives nothing back', async () => {
     const { client, page, at } = await online();
@@ -341,7 +341,7 @@ describe('online: the site settles it, the home stays the same', () => {
     client.emit('msg:quarter_moved', settled('q-1'));
     client.emit('owed:quarter_moved', settled('q-1'));
     await new Promise((r) => setTimeout(r, 20));
-    assert.equal(page.pc.currants, 100000 - 800);
+    assert.equal(page.pc.currants, 100000 - 1300);
     assert.equal(homeSave(), was);
     assert.equal(quarterFeature.abodeHoldings(page)[0].lot, 210);
   });
@@ -412,14 +412,14 @@ describe('the site (Quarter::move, a real database)', { skip: skipDb }, () => {
   after(() => { if (tmp) rmSync(tmp, { recursive: true, force: true }); });
 
   it('one row changes address and price; the sign, the keys and its place in line stay; the currants move once', () => {
-    assert.deepEqual([out.apt.status, out.apt.currants, out.aptSpent], ['settled', 1800, 1800]);
+    assert.deepEqual([out.apt.status, out.apt.currants, out.aptSpent], ['settled', 2300, 2300]);
     assert.equal(out.aptAfter.length, 1);
     assert.deepEqual(out.aptAfter[0], { ...out.aptBefore[0], lot: 120, paid: 2500 });
     assert.ok(out.aptKey, 'the key still opens it');
-    assert.deepEqual([out.aptAgain.status, out.aptAgain.currants, out.aptAgainSpent], ['settled', 1800, 1800], 'asked twice, moved once');
+    assert.deepEqual([out.aptAgain.status, out.aptAgain.currants, out.aptAgainSpent], ['settled', 2300, 2300], 'asked twice, moved once');
     assert.equal(out.cyBuys110, 'settled', 'the old home is for sale');
-    assert.deepEqual([out.cheaper.status, out.cheaper.currants, out.cheaper.spent], ['settled', 0, 0], '2,500 paid brings 2,000: 1,500 and the 500 for the move');
-    assert.deepEqual([out.dearer.currants, out.dearer.spent], [-1200, -1200], 'currants come back');
+    assert.deepEqual([out.cheaper.status, out.cheaper.currants, out.cheaper.spent], ['settled', 500, 500], '2,500 paid brings 2,000: 1,500 and half the 1,000 for the move');
+    assert.deepEqual([out.dearer.currants, out.dearer.spent], [-700, -700], 'currants come back');
     assert.equal(out.bog.status, 'settled');
     assert.equal(out.says, true);
   });
@@ -437,11 +437,11 @@ describe('the site (Quarter::move, a real database)', { skip: skipDb }, () => {
   it('a lot keeps its name and house pick, a treehouse its look; no way round makes currants', () => {
     const { lot, show_name: show, lot_name: name, home_house: house } = out.lotAfter[0];
     assert.deepEqual([Number(lot), Number(show), name, Number(house)], [1115, 0, 'Mossy Corner', 1]);
-    assert.equal(out.lot.spent, 1300);
-    assert.equal(out.fromFree.spent, 4500);
+    assert.equal(out.lot.spent, 1800);
+    assert.equal(out.fromFree.spent, 5000);
     assert.equal(out.treeAfter[0].tree_style, 'gf01');
     assert.equal(out.treeHomeAfter[0].tree_style, '');
     assert.equal(out.treeGround.why, 'shape');
-    assert.equal(out.thereAndBack, 1800);
+    assert.equal(out.thereAndBack, 2800);
   });
 });

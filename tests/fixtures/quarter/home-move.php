@@ -94,7 +94,7 @@ try {
         }
     };
 
-    $savePlayer(7, 'Zz Ada', 20000, 24, []);
+    $savePlayer(7, 'Zz Ada', 40000, 24, []);
     $savePlayer(8, 'Zz Bo', 1700, 25, []);
     $savePlayer(9, 'Zz Cy', 20000, 40, []);
 
@@ -149,7 +149,7 @@ try {
     // The realtime server asks twice after a lost answer: the same words, nothing twice.
     $out['aptAgain'] = $move($o, [TOWER, 110], [TOWER, 120]);
     $out['aptAgainSpent'] = $was - $purse(7);
-    // The old one is free: Cy buys it. Back to a cheaper one: what the old one brings pays for it and the move, to the currant.
+    // The old one is free: Cy buys it. Back to a cheaper one: what the old one brings pays for it and half the move.
     $out['cyBuys110'] = $claim($op(), TOWER, 110, 9)['status'];
     $try('cheaper', [TOWER, 120], [TOWER, 130]);
     // Refusals, each changing nothing.
@@ -163,7 +163,7 @@ try {
     $try('kind', [TOWER, 130], [LOTS, 1105]);
     $out['samePlace'] = $move($op(), [TOWER, 130], [TOWER, 130]);
     $out['afterRefusals'] = [$row(7, 'apartment'), $purse(7)];
-    // Bo has 1,700: an apartment at 1,500 leaves 200, and 2,500 and 500 less 1,200 back is 1,800.
+    // Bo has 1,700: an apartment at 1,500 leaves 200, and 2,500 and 1,000 less 1,200 back is 2,300.
     $claim($op(), TOWER, 140, 8);
     $try('poor', [TOWER, 140], [TOWER, 120], 8);
     $out['boStill'] = $row(8, 'apartment');
