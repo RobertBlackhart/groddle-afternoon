@@ -488,7 +488,7 @@ export function createStreetCopy() {
   // guano: the server keeps the Batterflies' hourly Guano, where each fell, for everyone, its
   // clocks running since this Unix ms (objects_guano.go); 0: each page's own clock, as before.
   // flies: the server keeps the street's Fireflies let out of a jar (#930, objects_fireflies.go).
-  return { street: '', snap: false, none: false, objs: new Map(), version: 0, creatures: false, pigPaths: false, pigTrips: false, guano: 0, homes: {}, trunks: null, animals: new Set(), spots: {}, offset: 0, clock: [], harvested: {}, harvestDay: -1, flies: false };
+  return { street: '', snap: false, none: false, objs: new Map(), version: 0, creatures: false, pigPaths: false, pigTrips: false, guano: 0, homes: {}, trunks: null, animals: new Set(), spots: {}, offset: 0, clock: [], harvested: {}, harvestDay: -1, used: {}, usedDay: -1, flies: false };
 }
 
 /** Take one objs message; returns the ids it changed, or null when it is for another street. */
@@ -521,6 +521,12 @@ export function takeObjs(copy, msg, now = Date.now()) {
     copy.harvestDay = Number.isInteger(msg.harvestDay) ? msg.harvestDay : -1;
     for (const [id, n] of Object.entries(msg.harvested && typeof msg.harvested === 'object' ? msg.harvested : {})) {
       if (idKind(id) === 'tree' && Number.isInteger(n) && n > 0) copy.harvested[id] = Math.min(n, 100);
+    }
+    // And their squeezes, massages, milkings and nibbles of its animals today (objects_creatures.go usesSnapshot).
+    copy.used = {};
+    copy.usedDay = Number.isInteger(msg.usedDay) ? msg.usedDay : -1;
+    for (const [id, verbs] of Object.entries(msg.used && typeof msg.used === 'object' ? msg.used : {})) {
+      for (const [verb, n] of Object.entries(verbs && typeof verbs === 'object' ? verbs : {})) noteUses(copy, id, verb, n);
     }
   } else if (street !== copy.street || !copy.snap) {
     return null;
@@ -683,6 +689,31 @@ export function gameDayIndex(now = Date.now()) {
 export function harvestedToday(copy, id, now = Date.now()) {
   if (!copy || copy.harvestDay !== gameDayIndex(now)) return 0;
   return Math.max(0, Math.floor(Number(copy.harvested?.[id]) || 0));
+}
+
+/** The animals whose verbs have each player's limit a game day (js/animal-kinship.js). */
+const USED_KINDS = new Set(['chicken', 'butterfly', 'pig']);
+
+/** #1721: the server's count of this player's uses of one animal's verb today, kept on the street copy. */
+export function noteUses(copy, id, verb, n) {
+  if (!copy || !USED_KINDS.has(idKind(id)) || !/^[a-z]{1,16}$/.test(String(verb)) || !Number.isInteger(n) || n < 1) return;
+  (copy.used[id] ||= {})[verb] = Math.min(n, 100);
+}
+
+/** The server's word in an answer ("uses" on obj_ok and on a daily_limit obj_no), for today. */
+export function noteAnswerUses(copy, msg, now = Date.now()) {
+  if (!copy || !Number.isInteger(msg?.uses)) return;
+  const today = gameDayIndex(now);
+  if (copy.usedDay !== today) {
+    copy.used = {};
+    copy.usedDay = today;
+  }
+  noteUses(copy, String(msg.id || ''), msg.verb, msg.uses);
+}
+
+/** This player's uses of one animal today as the server counted them ({ squeeze: 4 }), {} after that day. */
+export function usedToday(copy, id, now = Date.now()) {
+  return (copy && copy.usedDay === gameDayIndex(now) && copy.used?.[id]) || {};
 }
 
 /** A tree's harvests today on this page: never fewer than the server counted (another device, a reload). */

@@ -152,6 +152,7 @@ import {
   harvestedToday,
   nodeId,
   nodePerks,
+  noteAnswerUses,
   digSkill,
   optimisticHarvest,
   idKind,
@@ -173,6 +174,7 @@ import {
   treeId,
   treeReady,
   treeSkill,
+  usedToday,
   waitingIds,
 } from '../street-objects.js?v=f94d28f8';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
@@ -182,7 +184,7 @@ import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { quoteWoodTreeHarvest } from '../woodcutting.js?v=043f49ec';
 import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=6a8733b0';
 import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=aaa6355e';
-import { highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=65a4168b';
+import { applyKinshipUses, highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=65a4168b';
 import { CREW_NODES } from '../help-dig.js?v=7a854b00';
 import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=1825cba8';
 import { INCUBATION, PIGGY_FEED, incubationLostNotice, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=0265fccd';
@@ -886,6 +888,7 @@ function reconcileAll(engine, force = false) {
     reconcile(obj, copy, now);
     // The server's count of this player's harvests of the tree today (another device, a reload).
     if (obj.kind === 'tree') applyHarvestedToday(obj.state, harvestedToday(copy, obj.id, now));
+    else applyUses(obj, now);
     seen.set(key, copy.version);
     redraw(engine, obj, before);
   }
@@ -1105,6 +1108,12 @@ function applyKnown(obj, s, srv = 0) {
   } else applyTreeState(obj.state, s, now);
 }
 
+/** This player's squeezes, massages, milkings and nibbles of an animal today, as the server counted them (#1721). */
+function applyUses(obj, now = Date.now()) {
+  if (obj.kind !== 'chicken' && obj.kind !== 'butterfly' && obj.kind !== 'pig') return;
+  for (const [verb, n] of Object.entries(usedToday(copy, obj.id, now))) applyKinshipUses(obj.state, obj.classId, verb, n);
+}
+
 /** R26: one request out through js/online-request.js; false when the socket could not take it. */
 function sendOut(req, rec, transmit) {
   pending.open(req, rec);
@@ -1135,6 +1144,7 @@ function landAnswer(engine, msg, ok) {
     takeObj(copy, msg.obj, Date.now(), msg.now);
     dirty.add(String(msg.id || ''));
   }
+  noteAnswerUses(copy, msg);
   lastAnswer = `${msg.id}:${msg.verb}:${ok ? 'ok' : msg.code || 'no'}${p?.late ? ':late' : ''}`;
   publish(engine);
   // #307/#308: a rock, tree, node or dust target refused as too far, which never moves: an older page
@@ -1237,6 +1247,11 @@ function landAnswer(engine, msg, ok) {
   }
   if (!ok) {
     refuseLine(engine, msg);
+    // Refused for the day: a Wood Tree this page still thought it could chop is done too (its save was behind).
+    if (msg.code === 'daily_limit') {
+      const done = localObjects(engine).find((row) => row.id === msg.id && row.target === p.target);
+      if (done?.kind === 'wood' && msg.verb === 'harvest') done.state.harvestedToday = true;
+    }
     reconcileAll(engine);
     return;
   }
@@ -1259,6 +1274,7 @@ function landAnswer(engine, msg, ok) {
   // Then the server's word on what is left.
   const s = stateFor(copy, obj.id, Date.now());
   if (s) applyKnown(obj, s, copy.objs.get(obj.id)?.srv || 0);
+  applyUses(obj);
   seen.set(stateKey(obj), copy.version);
   dirty.delete(obj.id);
   redraw(engine, obj);

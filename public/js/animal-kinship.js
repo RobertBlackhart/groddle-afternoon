@@ -199,6 +199,20 @@ export function ensureAnimalKinshipState(classId, state = {}) {
   return state;
 }
 
+/**
+ * #1721: a verb's uses today on this page, never fewer than the realtime server counted for this
+ * player (its snapshot's "used", an answer's "uses"): a reload from a save that is behind, or
+ * another device, leaves the page's own count low, and the menu asks that count.
+ */
+export function applyKinshipUses(state, classId, verbId, n) {
+  const row = ACTION_STATE[`${classId}:${verbId}`];
+  if (!state || !row) return state;
+  const s = ensureAnimalKinshipState(classId, state);
+  const server = integer(n);
+  if (server > integer(s[row.daily])) s[row.daily] = server;
+  return ensureAnimalKinshipState(classId, s);
+}
+
 function quoteFailure(reason, msg, profileData, rank, usesToday = 0) {
   return { ok: false, reason, msg, profile: profileData, rank, usesToday };
 }
