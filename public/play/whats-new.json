@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.120.0",
+      "date": "2026-12-22",
+      "lines": [
+        "Community Creations: play the maps and try on the clothes testers have made, and vote for your favourites.",
+        "New homes: 30 Bog apartments in Chakra Phool, Jethimadh & Kalavana, plus Vuos Bosca Treehouses in Bortola.",
+        "Move house! Pick Move here on a free home like yours, and everything inside stays right where you put it.",
+        "Street trees can be petted and watered again in about 6 minutes. And try a Rainbo Sno Cone in Brillah!",
+        "New: the Quoin Focus card, ladders out of Fen apartments, an Ingredients bag sort, one click light switches."
+      ]
+    },
+    {
       "version": "v0.119.0",
       "date": "2026-12-21",
       "lines": [
@@ -205,17 +216,6 @@
         "Group Halls: set furniture back, middle or front, and the Group Cabinet opens anywhere on its doors.",
         "Rooms are brighter at night, and if graphics are lost for good the next visit starts in safe graphics mode.",
         "Fixes: drops land on furniture under you, and the Encyclopedia skips streets nobody can reach."
-      ]
-    },
-    {
-      "version": "v0.101.0",
-      "date": "2026-12-09",
-      "lines": [
-        "Sit, lie down and nap on chairs, sofas and beds, and homes darken at night with their lamps lit.",
-        "Three new treehouse quarters, a Back Gate at the end of every treehouse yard, and a Plank Roof to stand on.",
-        "During Glitchmas, the Toy Vendor sells the full Winter Wingding Party Pack, and only 99 Imitation Yetis.",
-        "An Encyclopedia world map, recipe planner and Chat commands guide, /treehouse, and a restyled Classic Menu.",
-        "Fixes: cabinets hold quest items, Dirt Piles and Peat can be inspected, Patches wear out, and many more."
       ]
     }
   ]
