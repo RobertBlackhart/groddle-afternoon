@@ -7,7 +7,7 @@
  * The admin builder's limits are validate.js LIMITS (spec 12); a player's map is smaller, because
  * it runs on the player's own machine and is saved on the live site:
  *
- *   streets            streets in one map (admin 40; 4 in phase A+, 6 since The Groddle Zoo)
+ *   streets            streets in one map (admin 40; 4 in phase A+, 6 since 2026-12-22)
  *   boundsW, boundsH   a street's bounds (admin 8000 x 6000)
  *   layers, decos, platforms   per street (admin 24 / 1500 / 600)
  *   forkDecos          decos the street forked from a shipped one may keep (the draft's basedOn.street)
@@ -17,6 +17,7 @@
  *   writesPerMinute    ops batches a minute (admin 120)
  *   emitters, particles   ambient effects per street (admin 40 / 400)
  *   creatures          the maker's own animals and moving things per street (admin 60; js/map-creatures.js)
+ *   gadgets            lava, steam lifts and rafts per street (admin 32; js/map-gadgets.js)
  *   rumble             the rumble's shake in px (admin warns over 16)
  *   populationPerClass, population, quoins   a street's population: each class, all together, quoins
  *   textureMB          a street's texture memory in MB; over it is an error (admin warns at 150, errs at 192);
@@ -43,6 +44,7 @@ export const PLAYER_LIMITS = Object.freeze({
   emitters: 10,
   particles: 150,
   creatures: 48,
+  gadgets: 16,
   rumble: 8,
   populationPerClass: 12,
   population: 40,

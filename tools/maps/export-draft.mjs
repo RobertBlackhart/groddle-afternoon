@@ -33,9 +33,9 @@ import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { PLAYER_HUB_ID, PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=ae8c03c1';
-import { validateZone } from '../../public/js/builder/validate.js?v=fb0572f8';
-import { PLAYER_ART_LICENCE, PLAYER_ART_ORIGIN, isPlayerArtName } from '../../public/js/builder/player-art.js?v=489fc3b0';
+import { PLAYER_HUB_ID, PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=6c7f996d';
+import { validateZone } from '../../public/js/builder/validate.js?v=45563033';
+import { PLAYER_ART_LICENCE, PLAYER_ART_ORIGIN, isPlayerArtName } from '../../public/js/builder/player-art.js?v=2aed5970';
 
 export const PACK_FORMAT = 'groddle-map-pack/1';
 
@@ -54,7 +54,7 @@ function spriteSlots(street) {
   const out = [];
   for (const l of street?.layers || []) for (const d of l?.decos || []) if (typeof d?.sprite === 'string') out.push(d);
   for (const e of street?.emitters || []) if (typeof e?.sprite === 'string') out.push(e);
-  for (const c of street?.creatures || []) if (typeof c?.sprite === 'string') out.push(c);
+  for (const c of [...(street?.creatures || []), ...(street?.gadgets || [])]) if (typeof c?.sprite === 'string' && c.sprite) out.push(c);
   return out;
 }
 

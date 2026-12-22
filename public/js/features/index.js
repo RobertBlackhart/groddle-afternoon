@@ -215,6 +215,7 @@ import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1'; FEATURES.
 import { syncedPrefsFeature } from '../synced-prefs.js?v=c66647fb'; FEATURES.push(syncedPrefsFeature);
 import { zoneEffectsFeature } from './zone-effects-feature.js?v=a3c72061'; FEATURES.push(zoneEffectsFeature);
 import { mapCreaturesFeature } from './map-creatures-feature.js?v=543c90eb'; FEATURES.push(mapCreaturesFeature);
+import { mapGadgetsFeature } from './map-gadgets-feature.js?v=8d0336e5'; FEATURES.push(mapGadgetsFeature);
 import { updateReadyFeature } from './update-ready-feature.js?v=71c75ecb'; FEATURES.push(updateReadyFeature);
 import { butlerImFeature } from './butler-im-feature.js?v=b3617b75'; FEATURES.push(butlerImFeature);
 import { playerImFeature } from './player-im-feature.js?v=8bcdfa09'; FEATURES.push(playerImFeature);

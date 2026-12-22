@@ -47,41 +47,43 @@ import { worldToScreen, platformsScreen, isStandable, streetWidth, streetHeight,
 import { ensureStreetIndex, loadStreetData, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=85f922cb';
 import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=1825cba8';
 import { createBuilderApi, createMapsApi } from './api.js?v=9fb80f80';
-import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=95b30ce6';
-import { mountPlayerMode } from './editor-player.js?v=bc727069';
-import { mountPlayerArt } from './editor-player-art.js?v=a4871ca6';
+import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=696941b3';
+import { mountPlayerMode } from './editor-player.js?v=e973bf0c';
+import { mountPlayerArt } from './editor-player-art.js?v=0c5a5688';
 import { mountAgentAccess } from './editor-agent-access.js?v=90292261';
-import { playerArtUrl, shownArtName } from './player-art.js?v=489fc3b0';
-import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=2f4a311c';
+import { playerArtUrl, shownArtName } from './player-art.js?v=2aed5970';
+import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=4e85a236';
 import { forkStreet, forkOps, newTsid, streetKeyFrom, relayerPosition, isLayerLocal, withDecoIds, floorUnder, libraryAsset, screenToDeco, streetWithEdits, editsOn, linkEdit, forkGapList } from './zone.js?v=7e2fc46a';
-import { mountPicker, PICK_MIME } from './editor-picker.js?v=a55cd2a2';
+import { mountPicker, PICK_MIME } from './editor-picker.js?v=54777185';
 import { wardrobeDialog } from './editor-wardrobe.js?v=83c70403';
 import { entranceDialog } from './editor-entrance.js?v=f257135a';
 import { newDraftDialog, newStreetDialog, hubMapDialog, populationSection, zoneSection, plannedSpots, SPOT_GROUPS, spotGroup } from './editor-zone.js?v=ef68caac';
-import { decoFor, NEW_ART_BUNDLE } from './deco-search.js?v=8e807b50';
+import { decoFor, NEW_ART_BUNDLE } from './deco-search.js?v=a3869a50';
 import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../street-ecology.js?v=1825cba8';
-import { nextDecoId, findDeco, applyOps } from './ops.js?v=8e91e9cb';
-import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=a1fc60d2';
+import { nextDecoId, findDeco, applyOps } from './ops.js?v=298385c4';
+import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=ba366639';
 import { decoBox, contains, handlePoints, resizeBy, rotationTo, meetsRect, corners } from './handles.js?v=91e25bb9';
 import { layerRole } from './layer-role.js?v=e585f610';
-import { installNewArt, withNewArt, provenanceSection } from './new-art.js?v=c200c455';
+import { installNewArt, withNewArt, provenanceSection } from './new-art.js?v=017d1fa8';
 import * as textureUrls from '../textures.js?v=75a7e677';
 import { installPixiFixes } from '../pixi-fixes.js?v=61fd7b8a';
 import { installHiresDecos } from '../deco-hires.js?v=4f0dde23';
-import { OVERLAY_COLOURS, drawGeometryOverlay, drawReachOverlay, drawCreatureMarkers, drawEffectMarkers, strokeSegs } from './overlays.js?v=7419bf33';
+import { OVERLAY_COLOURS, drawGeometryOverlay, drawReachOverlay, drawCreatureMarkers, drawEffectMarkers, drawGadgetMarkers, strokeSegs } from './overlays.js?v=c335536f';
 import { createStreetEffects, createRumbleClock, prefersReducedMotion } from '../street-effects.js?v=1c7b234d';
 import { effectInspector, rumbleSection } from './editor-effects.js?v=2145afd4';
 import { createMapCreatures } from '../map-creatures.js?v=02645606';
+import { createMapGadgets } from '../map-gadgets.js?v=c70f2948';
+import { gadgetInspector } from './editor-gadgets.js?v=340c89ea';
 import { creatureInspector } from './editor-creatures.js?v=ab04025e';
-import { setLayerOffsets } from './geometry-handles.js?v=9ea1ea58';
-import { GEO_KINDS, GEO_LIST, GEO_WORDS, PERMS, geoKey, parseGeoKey, geoItem, geoKindOf, geoShape, geoHits, geoHandles, handleWorld, dragHandle, moveBy, changedFields, drawnItem, postOnFloor, defaultItem, newCreature, permKey, permValue, permName, dashes, arriveFor, newConnect, shapeBounds } from './geometry-handles.js?v=9ea1ea58';
+import { setLayerOffsets } from './geometry-handles.js?v=19e0d4eb';
+import { GEO_KINDS, GEO_LIST, GEO_WORDS, PERMS, geoKey, parseGeoKey, geoItem, geoKindOf, geoShape, geoHits, geoHandles, handleWorld, dragHandle, moveBy, changedFields, drawnItem, postOnFloor, defaultItem, newCreature, permKey, permValue, permName, dashes, arriveFor, newConnect, shapeBounds } from './geometry-handles.js?v=19e0d4eb';
 import { SNAP_PX, GUIDE_PX, endPoints, joinedEnds, snapPlatform, snapDrawnPlatform, snapPoint, floorSnapY, rulerTicks, bestPull } from './snap.js?v=4c81e882';
 import { watchSelects } from '../combobox.js?v=80c338a7';
-import { createWalkMode } from './walk-mode.js?v=432b87a1';
-import { mountTools } from './editor-tools.js?v=3c98069c';
+import { createWalkMode } from './walk-mode.js?v=e6830270';
+import { mountTools } from './editor-tools.js?v=2c65cfca';
 import { mountTips } from './editor-tips.js?v=875aa565';
-import { worldPoint } from './here-list.js?v=0e3723d0';
-import { RECENT_KEY, pushRecent, readRecent, themesOf } from './picker-groups.js?v=46e35d73';
+import { worldPoint } from './here-list.js?v=f0183ac6';
+import { RECENT_KEY, pushRecent, readRecent, themesOf } from './picker-groups.js?v=9908a93a';
 
 export const ZOOM_MIN = 0.05;
 export const ZOOM_MAX = 4;
@@ -593,6 +595,8 @@ async function boot() {
     S.fx = null;
     S.creatures?.destroy();
     S.creatures = null;
+    S.gadgets?.destroy();
+    S.gadgets = null;
     setLayerOffsets(null);
     world.removeChildren();
     S.geoDrawn = '';
@@ -626,6 +630,10 @@ async function boot() {
     if (data.creatures?.length) {
       S.creatures = createMapCreatures(data, PIXI, S.view, { available: S.mode === 'draft' ? withNewArt(available, S.session?.zone.assets) : available });
       S.creatures.setVisible(S.overlays.effects);
+    }
+    if (data.gadgets?.length) {
+      S.gadgets = createMapGadgets(data, PIXI, S.view, { available: S.mode === 'draft' ? withNewArt(available, S.session?.zone.assets) : available });
+      S.gadgets.setVisible(S.overlays.effects);
     }
     setLayerOffsets(S.view.layerContainers);
     canvas.dataset.street = s.tsid;
@@ -809,6 +817,7 @@ async function boot() {
       v.cullDecos(S.cam.x, S.cam.y, w, h);
       S.fx?.update(app.ticker.deltaMS, { x: S.cam.x, y: S.cam.y, w, h });
       S.creatures?.update(app.ticker.deltaMS, { x: S.cam.x, y: S.cam.y, w, h });
+      S.gadgets?.update(app.ticker.deltaMS, { x: S.cam.x, y: S.cam.y, w, h });
     }
     if (S.shake) {
       const o = S.shake.step(app.ticker.deltaMS / 1000);
@@ -840,6 +849,7 @@ async function boot() {
     // Effects' rings show whenever the street has effects: they are how you pick one.
     if (s.emitters?.length) drawEffectMarkers(geoGfx, s, { px, shown: geoShown });
     if (s.creatures?.length) drawCreatureMarkers(geoGfx, s, { px, shown: geoShown });
+    if (s.gadgets?.length) drawGadgetMarkers(geoGfx, s, { px, shown: geoShown });
     if (!S.overlays.geometry) return;
     drawGeometryOverlay(geoGfx, s, { px, shown: geoShown });
   }
@@ -870,7 +880,7 @@ async function boot() {
   }
   function loadValidateMod() {
     if (S.validateModLoading) return;
-    S.validateModLoading = import('./validate.js?v=fb0572f8').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
+    S.validateModLoading = import('./validate.js?v=45563033').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
   }
 
   /** The reach to draw: the validator's for a draft street, else the one worked out here. */
@@ -1097,7 +1107,7 @@ async function boot() {
     if (kind) selectGeo([geoKey(kind, id)]);
   }
   /** What geometry can be picked: all of it while it is drawn or a draw tool is on, else signposts. */
-  const pickKinds = () => (S.overlays.geometry || S.tool !== 'select' ? GEO_KINDS : ['signpost', 'emitter', 'creature']);
+  const pickKinds = () => (S.overlays.geometry || S.tool !== 'select' ? GEO_KINDS : ['signpost', 'emitter', 'creature', 'gadget']);
   /** Geometry under a point, best first (platforms win), as keys. */
   function geoHitsAt(p) {
     const s = street();
@@ -1773,6 +1783,12 @@ async function boot() {
         outfits: S.session?.zone.wardrobe || [], el, field, numberInput, item, id, dis, layers: layersFrontFirst(s.layers), arts: ownArts(), words: shownArtName, say,
         set: (patch, label = 'creature') => commit(geoSetOps([[kind, item, patch]]), label),
         unset: (keys, label = 'creature') => commit([{ op: 'creature.set', street: S.streetKey, id, set: {}, unset: keys }], label),
+      }));
+    } else if (kind === 'gadget') {
+      add(gadgetInspector({
+        el, field, numberInput, item, id, dis, arts: ownArts(), words: shownArtName,
+        set: (patch, label = 'gadget') => commit(geoSetOps([[kind, item, patch]]), label),
+        change: (patch, keys, label = 'gadget') => commit([{ op: 'gadget.set', street: S.streetKey, id, set: patch, ...(keys.length ? { unset: keys } : {}) }], label),
       }));
     } else if (kind === 'ladder') {
       add(el('div', { class: 'builder-grid' },
@@ -2611,7 +2627,7 @@ async function boot() {
     if (name === 'arc' && !on) S.arcs = null;
     if (name === 'reach' && on) ensureLocalReach();
     if (name === 'populations') { if (on) loadValidateMod(); renderInspector(); }
-    if (name === 'effects') { S.fx?.setVisible(on); S.creatures?.setVisible(on); }
+    if (name === 'effects') { S.fx?.setVisible(on); S.creatures?.setVisible(on); S.gadgets?.setVisible(on); }
     S.geoDrawn = '';
     renderTools();
   }
@@ -2632,7 +2648,7 @@ async function boot() {
   async function loadReach() {
     if (S.reachMod) return S.reachMod;
     if (loadReach.p) return loadReach.p;
-    loadReach.p = import('./reach-graph.js?v=55ae79e6').then((m) => { S.reachMod = m; S.geoDrawn = ''; return m; }).catch(() => {
+    loadReach.p = import('./reach-graph.js?v=46fe9aef').then((m) => { S.reachMod = m; S.geoDrawn = ''; return m; }).catch(() => {
       say('The reach map could not load.', 'bad');
       return null;
     });
@@ -2702,7 +2718,7 @@ async function boot() {
     // `new URL(...)` written here would not be keyed by tools/module-keys).
     if (!V.workerUrl) {
       if (!V.loading) {
-        V.loading = import('./validate-worker.js?v=e959aa39').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
+        V.loading = import('./validate-worker.js?v=6b234c13').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
       }
       return null;
     }

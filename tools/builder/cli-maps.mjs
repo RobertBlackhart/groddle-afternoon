@@ -27,9 +27,9 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
-import { playerRefusal, mapPlayUrl, communityValidation } from '../../public/js/builder/player-mode.js?v=95b30ce6';
-import { partName, partRefusal, maxUploadBytes } from '../../public/js/builder/player-art.js?v=489fc3b0';
-import { PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=ae8c03c1';
+import { playerRefusal, mapPlayUrl, communityValidation } from '../../public/js/builder/player-mode.js?v=696941b3';
+import { partName, partRefusal, maxUploadBytes } from '../../public/js/builder/player-art.js?v=2aed5970';
+import { PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=6c7f996d';
 
 /** Commands maps mode refuses, and what to do instead. */
 export const MAPS_REFUSED = Object.freeze({
@@ -244,7 +244,7 @@ export async function runMaps(cmd, ctx) {
       }
       if (!report) {
         where = 'local';
-        const [{ validateZone }, { loadValidatorContext }] = await Promise.all([import('../../public/js/builder/validate.js?v=fb0572f8'), import('./validator-context.mjs')]);
+        const [{ validateZone }, { loadValidatorContext }] = await Promise.all([import('../../public/js/builder/validate.js?v=45563033'), import('./validator-context.mjs')]);
         const { zone, rev } = await ctx.target().zone();
         let extra;
         if (context) {

@@ -50,14 +50,14 @@ import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } 
 import { streetWithEdits, editsOn } from './zone.js?v=7e2fc46a';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=1825cba8';
 import { createBuilderApi } from './api.js?v=9fb80f80';
-import { installNewArt } from './new-art.js?v=c200c455';
+import { installNewArt } from './new-art.js?v=017d1fa8';
 import { loadDecoManifest } from '../street-render.js?v=d9f9f021';
 import * as textureUrls from '../textures.js?v=75a7e677';
 import { setCommunityMap, setMapGuide, setPlayRegion } from '../community-map.js?v=d728dc81';
 import { playRegion } from '../map-region.js?v=bae78ddf';
 import { addVisitRoads } from '../street-graph.js?v=f8e1e050';
 import { fieldGuide } from '../map-creatures.js?v=02645606';
-import { isPlayerArtName, playerArtUrl } from './player-art.js?v=489fc3b0';
+import { isPlayerArtName, playerArtUrl } from './player-art.js?v=2aed5970';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
 import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=a6bd313e';
 import { setMapWardrobe } from '../map-wardrobe.js?v=1a193c5f';

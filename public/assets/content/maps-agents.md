@@ -47,6 +47,7 @@ A **street** is a wide picture you walk through from left to right (or climb up)
 - **signposts**: the only way between streets. Each arm of a signpost is a **connect** that names another street of the same map by its `tsid`, and where you `arrive` there.
 - **population**: what lives there (`npc_piggy`, `trant_fruit`, `rock_metal_1` and more) and how many quoins (the coins that float about). The game places them on the floors at play time.
 - **creatures**: your own animals and moving things, drawn as a sheet of frames, that stand, stroll, swim or pass by, and answer a click with a trick and a line.
+- **gadgets**: lava, mud or deep water that tosses players back out, steam that lifts them, rafts and lifts that carry them.
 - **emitters** (steam, lava, embers) and a **rumble** (the camera shakes now and then), if you want them.
 
 Coordinates:
@@ -488,6 +489,20 @@ CLI: `cli effect --street lane --kind steam --x 800 --y -60`, `cli rumble --stre
 - Where players start: `{"op": "editor.set", "street": "lane", "editor": {"spawn": {"x": 700, "y": 940}}}` (screen space, on a floor, as an arrival). The first street of the map is the one that opens.
 - Indoors: `{"op": "street.set", "street": "lane", "set": {"ownLight": true}}` keeps a street out of the night.
 
+**Lava, steam lifts and rafts** (gadgets). They move the player and do nothing else: nobody is hurt and nothing is lost.
+
+```json
+{"op": "gadget.add", "street": "lane", "gadget": {"kind": "pool", "look": "lava", "x": 900, "y": -40, "w": 600}}
+{"op": "gadget.add", "street": "lane", "gadget": {"kind": "mover", "x": 700, "y": -70, "x2": 1100, "y2": -70, "w": 180, "secs": 6}}
+{"op": "gadget.add", "street": "lane", "gadget": {"kind": "vent", "x": -300, "y": -60, "w": 130, "rise": 420}}
+```
+
+- `x` is always the middle. A `pool` (`look`: `lava`, `mud` or `water`) has its surface at `y`; feet that go under it are tossed back to where they last stood. Leave a gap in the floor for it, with its surface a little lower than the floor.
+- A `mover` is a floor `w` wide that goes from `x`, `y` to `x2`, `y2` and back, `secs` a way, waiting `wait` seconds at each end: a raft when it goes across, a lift when it goes up. Stop it 20 to 40 px short of the bank.
+- A `vent` lifts whoever steps in, `rise` px up from `y`. End a ledge 20 to 40 px beside its top so they can steer onto it. `on` and `off` make it blow and rest; a floor across the column stops the steam there.
+- Give it your own picture with `sprite`, `pic` (`{"w": 184, "h": 84, "drop": 60}`: the size it is drawn at, and how far its foot is under `y`) and, for moving pictures, `sheet` and `fps` as a creature has. A pool's picture is laid side by side across it, so its left and right edges must join. A vent's is one puff of steam. Without a picture the game draws a plain one.
+- The checks know them: a raft counts as a floor along its way, a lift or a vent as a ladder, and lava as nowhere to stand.
+
 **The region map.** While a map plays it is a region of its own: the Map (M) opens on it with every street as a road, the player's star on the one they stand on, routes and a free hop back to any street they have walked to. It is not on the World map. All of that comes by itself. To lay the roads out and paint it:
 
 ```json
@@ -535,6 +550,7 @@ A map is held to these limits on every write:
 | population on a street | 12 of one class, 40 in all, 30 quoins |
 | effects on a street | 10 emitters, 150 particles alive |
 | creatures on a street | 48, each up to 240 frames |
+| gadgets on a street (lava, steam lifts, rafts) | 16 |
 | rumble | 8 px of shake |
 | texture memory on a street | 160 MB (your own art counts) |
 | your own art in a map | 100 pieces, 32 MB kept |

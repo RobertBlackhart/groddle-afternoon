@@ -14,9 +14,9 @@
  */
 import { createServer } from 'node:http';
 import { createHash, randomBytes } from 'node:crypto';
-import { applyOps, OP_NAMES } from '../../../public/js/builder/ops.js?v=8e91e9cb';
-import { playerRefusal } from '../../../public/js/builder/player-mode.js?v=95b30ce6';
-import { PLAYER_LIMITS } from '../../../public/js/builder/limits.js?v=ae8c03c1';
+import { applyOps, OP_NAMES } from '../../../public/js/builder/ops.js?v=298385c4';
+import { playerRefusal } from '../../../public/js/builder/player-mode.js?v=696941b3';
+import { PLAYER_LIMITS } from '../../../public/js/builder/limits.js?v=6c7f996d';
 import { playBundle } from '../builder/community-map.mjs';
 
 export const MOCK_USER = Object.freeze({ id: 7, name: 'Zz Ada' });

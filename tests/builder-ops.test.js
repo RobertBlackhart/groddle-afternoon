@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GEOMETRY, OP_NAMES, OpError, applyOp, applyOps, nextDecoId, nextGeometryId, opsSummary } from '../public/js/builder/ops.js?v=8e91e9cb';
+import { GEOMETRY, OP_NAMES, OpError, applyOp, applyOps, nextDecoId, nextGeometryId, opsSummary } from '../public/js/builder/ops.js?v=298385c4';
 import { DEFAULT_GRADIENT, forkOps, forkStreet, newTsid, relayerPosition, streetKeyFrom } from '../public/js/builder/zone.js?v=7e2fc46a';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
 import { DECO_TWINS } from '../public/js/street-render.js?v=d9f9f021';
@@ -41,6 +41,7 @@ function geometryItem(kind, rnd, pick, i) {
   if (kind === 'platform') return { x1: r(900), y1: -r(400), x2: 900 + r(400), y2: -r(400), pc_perm: pick([-1, 0, 1, null]), item_perm: pick([-1, null]) };
   if (kind === 'barrier') return { x: r(900), y: -r(400), h: 40 + r(200), pc_perm: pick([0, null]) };
   if (kind === 'ladder') return { x: r(900), y: -r(400), w: 50, h: 100 + r(400), ...(rnd() > 0.5 ? { tiling: { cap_0: { sprite: 'ladder_tile_center_00_basicWood', w: 60, h: 50 } } } : {}) };
+  if (kind === 'gadget') return { kind: pick(['pool', 'vent', 'mover']), x: r(900), y: -r(200), w: 100 + r(300) };
   if (kind === 'emitter') return { kind: pick(['steam', 'lava', 'embers']), x: r(900), y: -r(200), ...(rnd() > 0.5 ? { layer: 'middleground' } : {}), rate: 1 + r(10), size: 10 + r(90), ...(rnd() > 0.5 ? { period: [3, 3 + r(6)], burst: 1 } : {}) };
   return { x: r(900), y: -r(200), w: 150, h: 200, connects: rnd() > 0.7 ? [] : [{ tsid: 'GZ0000000000002', label: `Arm ${i}`, hub_id: '56', arrive: { x: r(900), y: -r(200) } }] };
 }
@@ -94,6 +95,18 @@ function randomOps(zone, n, seed = 7) {
       keep({ op: 'creature.set', street: 'lane', id: pet, set: { move: { kind: 'walk', from: -40, to: 90 }, verbs: [{ label: 'Feed', clip: 'idle', says: 'Crunch.' }] } });
       keep({ op: 'creature.set', street: 'lane', id: pet, set: { about: 'Bush' }, unset: ['move', 'says'] });
       if (i !== 7) for (const c of [...(street.creatures || [])]) keep({ op: 'creature.remove', street: 'lane', id: c.id, prune: true });
+      // A gadget: a pool on a street without any, made a raft and given back, then gone.
+      const pool = nextGeometryId(street, 'gadget');
+      keep({ op: 'gadget.add', street: 'lane', gadget: { kind: 'pool', look: 'lava', x: 60, y: -40, w: 200 } });
+      keep({ op: 'gadget.set', street: 'lane', id: pool, set: { kind: 'mover', x2: 300, y2: -40, secs: 5 }, unset: ['look'] });
+      if (i !== 7) for (const g of [...(street.gadgets || [])]) keep({ op: 'gadget.remove', street: 'lane', id: g.id, prune: true });
+      const post = (street.signposts || [])[0];
+      if (post) keep({ op: 'signpost.set', street: 'lane', id: post.id, set: { w: 160 } });
+      const line = (street.platforms || [])[0];
+      if (line) keep({ op: 'platform.set', street: 'lane', id: line.id, set: { item_perm: null } });
+      const spare = nextGeometryId(street, 'platform');
+      keep({ op: 'platform.add', street: 'lane', platform: { x1: 0, y1: -300, x2: 90, y2: -300, pc_perm: -1 } });
+      keep({ op: 'platform.remove', street: 'lane', id: spare });
       const ladder = (street.ladders || [])[0];
       if (ladder) keep({ op: 'ladder.set', street: 'lane', id: ladder.id, set: { h: 140 } });
       const rung = nextGeometryId(street, 'ladder');

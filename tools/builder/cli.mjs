@@ -32,14 +32,14 @@ import { GAME_DIR } from '../repos.mjs';
 import { signKey, parseKey, parseEnv, configDir, canonicalQuery } from './sign.mjs';
 import { catalog, searchDecos, styleProfile, styleProfiles } from './catalog.mjs';
 import { builderGuide } from './guide.mjs';
-import { applyOps, applyOp, nextDecoId, nextGeometryId, findGeometry, findDeco, GEOMETRY, OpError, OP_NAMES } from '../../public/js/builder/ops.js?v=8e91e9cb';
+import { applyOps, applyOp, nextDecoId, nextGeometryId, findGeometry, findDeco, GEOMETRY, OpError, OP_NAMES } from '../../public/js/builder/ops.js?v=298385c4';
 import { forkStreet, forkGapList, forkOps, newTsid, libraryAsset, linkEdit, editsOn } from '../../public/js/builder/zone.js?v=7e2fc46a';
 import { newStreet, newStreetOps, newHub, nextHubId, mapWithStreet, mapWithoutStreet, TEMPLATES, DEFAULT_MAP_COLOURS } from '../../public/js/builder/templates.js?v=17498565';
-import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=9ea1ea58';
-import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=a1fc60d2';
+import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=19e0d4eb';
+import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=ba366639';
 import { platformsScreen, isStandable } from '../../public/js/street-model.js?v=ddb8ecaf';
 import { DECO_TWINS } from '../../public/js/street-render.js?v=d9f9f021';
-import { groundOps, floatingLines, FLOAT_REACH } from '../../public/js/builder/ground.js?v=3bf36e90';
+import { groundOps, floatingLines, FLOAT_REACH } from '../../public/js/builder/ground.js?v=bf604ba7';
 import { EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_DEFAULTS, effectsCost, normaliseEmitter, rumbleShare } from '../../public/js/street-effects.js?v=1c7b234d';
 import { mapsSettings, createMapsClient } from './maps-client.mjs';
 import { runMaps, mapsTarget, rememberMap, rememberedMap, MAPS_HELP } from './cli-maps.mjs';
@@ -368,7 +368,7 @@ export function prepareOps(zone, ops, rows = catalog()) {
   for (const op of ops) if (op?.op === 'asset.set' && op.name) rowed.add(op.name);
   const out = [];
   for (const op of ops) {
-    const drawnBy = op?.op === 'emitter.add' ? op.emitter?.sprite : op?.op === 'creature.add' ? op.creature?.sprite : null;
+    const drawnBy = op?.op === 'emitter.add' ? op.emitter?.sprite : op?.op === 'creature.add' ? op.creature?.sprite : op?.op === 'gadget.add' ? op.gadget?.sprite : null;
     if (typeof drawnBy === 'string') {
       // An effect's particle sprite, and a creature's picture, needs its provenance row too.
       const art = byName.get(drawnBy) || byName.get(DECO_TWINS[drawnBy]);
@@ -476,7 +476,7 @@ export function localArt(zone, key, dir) {
   const row = streetOf(zone, key);
   const drawn = new Set();
   for (const layer of row.street.layers || []) for (const d of layer.decos || []) drawn.add(d.sprite);
-  for (const e of [...(row.street.emitters || []), ...(row.street.creatures || [])]) if (e.sprite) drawn.add(e.sprite);
+  for (const e of [...(row.street.emitters || []), ...(row.street.creatures || []), ...(row.street.gadgets || [])]) if (e.sprite) drawn.add(e.sprite);
   const art = {};
   const found = [];
   const missing = [];
@@ -1194,7 +1194,7 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
       let report;
       let rev;
       if (local()) {
-        const { validateZone } = await import('../../public/js/builder/validate.js?v=fb0572f8');
+        const { validateZone } = await import('../../public/js/builder/validate.js?v=45563033');
         const { loadValidatorContext } = await import('./validator-context.mjs');
         const zone = readJson(resolve(flags.file));
         rev = zone.rev;

@@ -260,6 +260,33 @@
         "hidden": { "type": "boolean" }
       }
     },
+    "gadget": {
+      "description": "A gadget of a made street (public/js/map-gadgets.js), anchored at its middle. pool: lava, mud or water with its surface at y, w wide; feet under it are tossed back where they last stood. vent: a column of steam w wide and rise px tall over y that lifts whoever stands in it; on and off are the seconds it blows and rests. mover: a raft or lift, a floor w wide at y going from x, y to x2, y2 and back, secs a way, wait seconds at each end. sprite, pic (the size one picture is drawn at and how far its foot is under y), sheet and fps are its picture; without a sprite the game draws a plain one. Builder streets only.",
+      "type": "object",
+      "required": ["id", "kind", "x", "y", "w"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^gadget_[0-9]{1,6}$" },
+        "kind": { "enum": ["pool", "vent", "mover"] },
+        "look": { "enum": ["lava", "mud", "water"] },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "w": { "type": "number", "minimum": 40, "maximum": 3000 },
+        "x2": { "type": "number" },
+        "y2": { "type": "number" },
+        "rise": { "type": "number", "minimum": 60, "maximum": 1500 },
+        "secs": { "type": "number", "minimum": 1, "maximum": 60 },
+        "wait": { "type": "number", "minimum": 0, "maximum": 30 },
+        "on": { "type": "number", "minimum": 0.5, "maximum": 60 },
+        "off": { "type": "number", "minimum": 0, "maximum": 60 },
+        "z": { "type": "number" },
+        "sprite": { "$ref": "#/$defs/spriteName" },
+        "pic": { "type": "object", "required": ["w", "h"], "additionalProperties": false, "properties": { "w": { "type": "number", "minimum": 4, "maximum": 2400 }, "h": { "type": "number", "minimum": 4, "maximum": 2400 }, "drop": { "type": "number", "minimum": -600, "maximum": 600 } } },
+        "sheet": { "type": "object", "additionalProperties": false, "properties": { "cols": { "type": "integer", "minimum": 1, "maximum": 240 }, "rows": { "type": "integer", "minimum": 1, "maximum": 240 }, "w": { "type": "number", "minimum": 1, "maximum": 4096 }, "h": { "type": "number", "minimum": 1, "maximum": 4096 }, "rects": { "type": "array", "minItems": 1, "maxItems": 240, "items": { "type": "array", "minItems": 4, "maxItems": 6, "items": { "type": "number" } } } } },
+        "fps": { "type": "number", "minimum": 1, "maximum": 30 },
+        "hidden": { "type": "boolean" }
+      }
+    },
     "connect": {
       "description": "One signpost arm: where it leads. tsid may be the L or G form (street-loader.js resolveIndexTsid). arrive is the arrival point in the target's screen space, on a platform.",
       "type": "object",
@@ -670,6 +697,7 @@
 
         "emitters": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/emitter" }, "description": "Zone ambient effects (builder streets; no shipped street has them)." },
         "creatures": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/creature" }, "description": "A map maker's own animals and moving things (builder streets; no shipped street has them)." },
+        "gadgets": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/gadget" }, "description": "Lava, steam lifts and rafts (builder streets; no shipped street has them)." },
         "rumble": { "$ref": "#/$defs/rumble" }
       }
     },

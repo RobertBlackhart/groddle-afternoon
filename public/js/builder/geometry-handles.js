@@ -10,6 +10,8 @@
  *   emitter   a zone effect's mouth x,y on its layer handles: the mouth (moves it); picked by a
  *             small box over the mouth (js/street-effects.js)
  *   creature  its feet (moves it and its walk), and from and to, how far it walks (js/map-creatures.js)
+ *   gadget    lava, a steam lift or a raft (js/map-gadgets.js): its middle (moves it), and a pool's two ends,
+ *             a lift's top or the far end of a raft's way
  *
  * An emitter on a parallax layer is in that layer's own space, as a deco is: its screen place
  * needs the layer's current offset, which the editor hands in each frame (setLayerOffsets, the
@@ -21,12 +23,13 @@ import { isStandable, platformsScreen } from '../street-model.js?v=ddb8ecaf';
 import { decoBox, handlePoints, resizeBy } from './handles.js?v=91e25bb9';
 import { floorUnder } from './zone.js?v=7e2fc46a';
 import { arrivalInTarget, streetAliases } from '../location-navigation.js?v=e9221d85';
+import { newGadget, normaliseGadget } from '../map-gadgets.js?v=c70f2948';
 import { EFFECT_DEFAULTS } from '../street-effects.js?v=1c7b234d';
 
-export const GEO_KINDS = Object.freeze(['platform', 'barrier', 'ladder', 'signpost', 'emitter', 'creature']);
-export const GEO_LIST = Object.freeze({ platform: 'platforms', barrier: 'barriers', ladder: 'ladders', signpost: 'signposts', emitter: 'emitters', creature: 'creatures' });
+export const GEO_KINDS = Object.freeze(['platform', 'barrier', 'ladder', 'signpost', 'emitter', 'creature', 'gadget']);
+export const GEO_LIST = Object.freeze({ platform: 'platforms', barrier: 'barriers', ladder: 'ladders', signpost: 'signposts', emitter: 'emitters', creature: 'creatures', gadget: 'gadgets' });
 /** Words for each kind (inspector, outliner, notes). */
-export const GEO_WORDS = Object.freeze({ platform: 'Platform', barrier: 'Wall', ladder: 'Ladder', signpost: 'Signpost', emitter: 'Effect', creature: 'Creature' });
+export const GEO_WORDS = Object.freeze({ platform: 'Platform', barrier: 'Wall', ladder: 'Ladder', signpost: 'Signpost', emitter: 'Effect', creature: 'Creature', gadget: 'Gadget' });
 /** The box an effect is picked by, over its mouth. */
 export const EMITTER_BOX = Object.freeze({ w: 44, h: 44 });
 
@@ -110,6 +113,11 @@ export function geoShape(street, kind, item) {
     const p = emitterPoint(street, item);
     return { kind, x: p.x, y1: p.y - (Number(item.h) || 40), y2: p.y, w: Number(item.w) || 40 };
   }
+  if (kind === 'gadget') {
+    const n = normaliseGadget(item);
+    const y = n.y - t;
+    return { kind, x: n.x - l, y1: n.kind === 'vent' ? y - n.rise : y, y2: n.kind === 'vent' ? y : y + (n.kind === 'pool' ? 50 : 24), w: n.w };
+  }
   const box = postBox(street, item);
   return { kind, x: box.ax, y1: box.ay - box.h, y2: box.ay, w: box.w, box };
 }
@@ -140,7 +148,7 @@ export function shapeDistance(s, p) {
   return Math.hypot(dx, dy);
 }
 
-const RANK = Object.freeze({ platform: 0, barrier: 1, ladder: 2, signpost: 3, emitter: 4, creature: 5 });
+const RANK = Object.freeze({ platform: 0, barrier: 1, ladder: 2, signpost: 3, emitter: 4, creature: 5, gadget: 6 });
 
 /**
  * PURE: the geometry under a screen point within `tol` px, best first: platforms win over the
@@ -176,6 +184,12 @@ export function geoHandles(street, kind, item, zoom = 1) {
   if (kind === 'ladder') return [{ id: 'bottom', x: s.x, y: s.y2 }, { id: 'height', x: s.x, y: s.y1 }];
   if (kind === 'emitter') return [{ id: 'mouth', x: s.x, y: s.y2 }];
   if (kind === 'creature') return [{ id: 'feet', x: s.x, y: s.y2 }, ...(item.move ? ['from', 'to'].map((id) => ({ id, x: s.x + item.move[id] - item.x, y: s.y2 })) : [])];
+  if (kind === 'gadget') {
+    const n = normaliseGadget(item);
+    if (n.kind === 'vent') return [{ id: 'middle', x: s.x, y: s.y2 }, { id: 'rise', x: s.x, y: s.y1 }];
+    if (n.kind === 'mover') return [{ id: 'middle', x: s.x, y: s.y1 }, { id: 'end', x: s.x + n.x2 - n.x, y: s.y1 + n.y2 - n.y }];
+    return [{ id: 'middle', x: s.x, y: s.y1 }, { id: 'left', x: s.x - n.w / 2, y: s.y1 }, { id: 'right', x: s.x + n.w / 2, y: s.y1 }];
+  }
   return handlePoints(s.box, zoom).filter((h) => h.id !== 'rotate');
 }
 
@@ -213,6 +227,17 @@ export function dragHandle(street, kind, item, handle, from, to, { level = false
   }
   if (kind === 'emitter') return { x: r0(item.x + dx), y: r0(item.y + dy) };
   if (kind === 'creature') return handle === 'feet' ? moveBy(kind, item, dx, dy) : { move: { ...item.move, [handle]: r0(item.move[handle] + dx) } };
+  if (kind === 'gadget') {
+    const n = normaliseGadget(item);
+    if (handle === 'rise') return { rise: Math.max(60, r0(n.rise - dy)) };
+    if (handle === 'end') return level ? { x2: r0(n.x2 + dx), y2: n.y } : { x2: r0(n.x2 + dx), y2: r0(n.y2 + dy) };
+    if (handle === 'left' || handle === 'right') {
+      const side = handle === 'left' ? -1 : 1;
+      const w = Math.max(40, r0(n.w + side * dx));
+      return { w, x: r0(n.x + (side * (w - n.w)) / 2) };
+    }
+    return moveBy(kind, item, dx, dy);
+  }
   const box = postBox(street, item);
   const h = handlePoints(box).find((p) => p.id === handle);
   if (!h) return {};
@@ -225,6 +250,8 @@ export function moveBy(kind, item, dx, dy) {
   if (kind === 'platform') return { x1: r0(item.x1 + dx), y1: r0(item.y1 + dy), x2: r0(item.x2 + dx), y2: r0(item.y2 + dy) };
   // A creature takes its walk with it.
   if (kind === 'creature' && item.move) return { x: r0(item.x + dx), y: r0(item.y + dy), move: { ...item.move, from: r0(item.move.from + dx), to: r0(item.move.to + dx) } };
+  // A raft takes the far end of its way with it.
+  if (kind === 'gadget' && item.kind === 'mover') return { x: r0(item.x + dx), y: r0(item.y + dy), x2: r0((item.x2 ?? item.x) + dx), y2: r0((item.y2 ?? item.y) + dy) };
   return { x: r0(item.x + dx), y: r0(item.y + dy) };
 }
 
@@ -270,6 +297,7 @@ export function defaultItem(street, kind, p) {
   if (kind === 'barrier') return drawnItem(street, kind, { x: spot.x, y: spot.y - 200 }, { x: spot.x, y: spot.y });
   if (kind === 'ladder') return drawnItem(street, kind, { x: spot.x, y: spot.y - 300 }, { x: spot.x, y: spot.y });
   if (kind === 'emitter') return newEmitter(street, 'steam', p);
+  if (kind === 'gadget') return newGadget('pool', spot.x + street.bounds.l, spot.y + street.bounds.t);
   return postOnFloor(street, p);
 }
 

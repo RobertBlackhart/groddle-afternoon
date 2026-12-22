@@ -24,9 +24,9 @@ import { navigableSignposts, streetWidth, streetHeight, worldToScreen } from '..
 import * as textureUrls from '../js/textures.js?v=75a7e677';
 import { installPixiFixes } from '../js/pixi-fixes.js?v=61fd7b8a';
 import { installHiresDecos } from '../js/deco-hires.js?v=4f0dde23';
-import { installNewArt, withNewArt } from '../js/builder/new-art.js?v=c200c455';
+import { installNewArt, withNewArt } from '../js/builder/new-art.js?v=017d1fa8';
 import { spotGroup } from '../js/builder/editor-zone.js?v=ef68caac';
-import { drawGeometryOverlay, drawReachOverlay, drawArrivals, OVERLAY_COLOURS } from '../js/builder/overlays.js?v=7419bf33';
+import { drawGeometryOverlay, drawReachOverlay, drawArrivals, OVERLAY_COLOURS } from '../js/builder/overlays.js?v=c335536f';
 import { createMapCreatures } from '../js/map-creatures.js?v=02645606';
 import { createStreetEffects, normaliseEmitter, emitterAnchor, EFFECT_WORDS } from '../js/street-effects.js?v=1c7b234d';
 

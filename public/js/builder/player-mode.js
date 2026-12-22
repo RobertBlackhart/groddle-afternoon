@@ -20,7 +20,7 @@
  */
 import { streetRows } from './api.js?v=9fb80f80';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';
-import { PLAYER_ART_ORIGIN, isPlayerArtName } from './player-art.js?v=489fc3b0';
+import { PLAYER_ART_ORIGIN, isPlayerArtName } from './player-art.js?v=2aed5970';
 
 /** The hub every player map sits in (plan 2.2; the schema's hubId is 1 to 4 digits). */
 export const PLAYER_HUB_ID = '899';
@@ -116,12 +116,14 @@ export function playerRefusal(ops, zone) {
     if (kind === 'deco.set' && foreign(op.set?.sprite)) return WORDS.art;
     if (kind === 'creature.add' && foreign(op.creature?.sprite)) return WORDS.art;
     if (kind === 'creature.set' && foreign(op.set?.sprite)) return WORDS.art;
+    if (kind === 'gadget.add' && op.gadget?.sprite && foreign(op.gadget.sprite)) return WORDS.art;
+    if (kind === 'gadget.set' && op.set?.sprite && foreign(op.set.sprite)) return WORDS.art;
     if (kind === 'zone.set' && op.set && 'title' in op.set && titleRefusal(op.set.title)) return WORDS.title;
     if (kind === 'wardrobe.set' && op.outfit && titleRefusal(op.outfit.name)) return WORDS.title;
     if (kind === 'street.set' && op.set && 'hubId' in op.set && String(op.set.hubId) !== PLAYER_HUB_ID) return WORDS['hub.set'];
     if (kind === 'street.add' && op.draftStreet?.street && String(op.draftStreet.street.hubId) !== PLAYER_HUB_ID) return WORDS['hub.set'];
     if (kind === 'street.add' && (op.draftStreet?.street?.layers || []).some((l) => (l?.decos || []).some((d) => foreign(d?.sprite)))) return WORDS.art;
-    if (kind === 'street.add' && (op.draftStreet?.street?.creatures || []).some((c) => foreign(c?.sprite))) return WORDS.art;
+    if (kind === 'street.add' && [...(op.draftStreet?.street?.creatures || []), ...(op.draftStreet?.street?.gadgets || []).filter((g) => g?.sprite)].some((c) => foreign(c?.sprite))) return WORDS.art;
     if (kind === 'connect.add' && out(op.connect?.tsid)) return WORDS.out;
     if (kind === 'connect.set' && out(op.set?.tsid)) return WORDS.out;
     if (kind === 'signpost.add' && (op.signpost?.connects || []).some((c) => out(c?.tsid))) return WORDS.out;

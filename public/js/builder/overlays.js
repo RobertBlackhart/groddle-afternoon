@@ -10,7 +10,8 @@
  *
  * No DOM; Pixi only through the Graphics handed in.
  */
-import { geoShape, permName, dashes, wallSides, shapeBounds } from './geometry-handles.js?v=9ea1ea58';
+import { geoShape, permName, dashes, wallSides, shapeBounds } from './geometry-handles.js?v=19e0d4eb';
+import { normaliseGadget } from '../map-gadgets.js?v=c70f2948';
 import { normaliseEmitter } from '../street-effects.js?v=1c7b234d';
 
 export const OVERLAY_COLOURS = Object.freeze({
@@ -55,6 +56,30 @@ export function drawCreatureMarkers(g, s, { px = (n) => n, shown = (kind, item) 
       const a = sh.x + item.move.from - item.x;
       const b = sh.x + item.move.to - item.x;
       g.moveTo(a, sh.y2).lineTo(b, sh.y2).moveTo(a, sh.y2 - px(6)).lineTo(a, sh.y2 + px(6)).moveTo(b, sh.y2 - px(6)).lineTo(b, sh.y2 + px(6)).stroke({ width: px(2), color: colour });
+    }
+  }
+}
+
+/** Gadgets (js/map-gadgets.js): a pool's surface, a steam lift's column, a raft and the line it goes along. */
+export function drawGadgetMarkers(g, s, { px = (n) => n, shown = (kind, item) => item } = {}) {
+  const colours = { lava: 0xff7a1a, mud: 0xb98a63, water: 0x5fd0e0, vent: 0xe5e7eb, mover: 0x9ae66e };
+  for (const raw of s.gadgets || []) {
+    const item = shown('gadget', raw);
+    const n = normaliseGadget(item);
+    const sh = geoShape(s, 'gadget', item);
+    const [x1, x2] = [sh.x - sh.w / 2, sh.x + sh.w / 2];
+    const colour = colours[n.look] || colours[n.kind];
+    const line = { width: px(2.5), color: colour, alpha: n.hidden ? 0.4 : 1 };
+    if (n.kind === 'pool') {
+      g.moveTo(x1, sh.y1).lineTo(x2, sh.y1).moveTo(x1, sh.y1).lineTo(x1, sh.y2).moveTo(x2, sh.y1).lineTo(x2, sh.y2).stroke(line);
+    } else if (n.kind === 'vent') {
+      strokeSegs(g, [...dashes(x1, sh.y1, x1, sh.y2, px(7), px(6)), ...dashes(x2, sh.y1, x2, sh.y2, px(7), px(6)), ...dashes(x1, sh.y1, x2, sh.y1, px(7), px(6))], line);
+      g.poly([sh.x, sh.y1 - px(12), sh.x - px(7), sh.y1, sh.x + px(7), sh.y1]).fill({ color: colour });
+    } else {
+      const [dx, dy] = [n.x2 - n.x, n.y2 - n.y];
+      g.moveTo(x1, sh.y1).lineTo(x2, sh.y1).stroke({ ...line, width: px(4) });
+      g.moveTo(x1 + dx, sh.y1 + dy).lineTo(x2 + dx, sh.y1 + dy).stroke({ ...line, alpha: 0.6 });
+      strokeSegs(g, dashes(sh.x, sh.y1, sh.x + dx, sh.y1 + dy, px(6), px(6)), { ...line, width: px(1.5) });
     }
   }
 }

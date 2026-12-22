@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateZone, RULES, COMMUNITY_RULES, hash16, healOps, plainApex, badWords, zoneArrivals } from '../public/js/builder/validate.js?v=fb0572f8';
-import { streetWorld, jumpArc, jumpArcs, reachStreet } from '../public/js/builder/reach-graph.js?v=55ae79e6';
+import { validateZone, RULES, COMMUNITY_RULES, hash16, healOps, plainApex, badWords, zoneArrivals } from '../public/js/builder/validate.js?v=45563033';
+import { streetWorld, jumpArc, jumpArcs, reachStreet } from '../public/js/builder/reach-graph.js?v=46fe9aef';
 import { GRAVITY, stepAvatar, avatarGround, steerBody, coastX, NORMAL_BUFF } from '../public/js/avatar-step.js?v=b61c9a54';
 import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';
@@ -172,6 +172,9 @@ describe('the validator (js/builder/validate.js): one fixture per rule', () => {
     ['CRT-001', (z) => { lane(z).creatures = [{ id: 'creature_1', sprite: 'bush_3', layer: 'no_such_layer', x: 0, y: -60, w: 80, h: 40 }]; }],
     ['CRT-002', (z) => { lane(z).creatures = [{ id: 'creature_1', sprite: 'bush_3', x: lane(z).bounds.r + 400, y: -60, w: 80, h: 40 }]; }],
     ['CRT-003', (z) => { lane(z).creatures = [{ id: 'creature_1', sprite: 'bush_3', x: 0, y: -60, w: 80, h: 40, habits: ['dance'] }]; }],
+    // Lava, steam lifts and rafts (js/map-gadgets.js).
+    ['GDG-001', (z) => { lane(z).gadgets = [{ id: 'gadget_1', kind: 'pool', x: lane(z).bounds.r + 400, y: -60, w: 200 }]; }],
+    ['GDG-002', (z) => { lane(z).gadgets = [{ id: 'gadget_1', kind: 'mover', x: 0, y: -60, w: 160 }]; }],
     // A ledge 300 px over the floor, drawn as a 70 px slab with nothing under it (lane GROUNDED).
     ['ART-001', (z) => { lane(z).platforms.push({ id: 'plat_art', x1: -40, y1: -360, x2: 360, y2: -360, pc_perm: -1 }); lane(z).layers.find((l) => l.id === 'middleground').decos.push({ id: 'd_art', sprite: 'bush_3', x: 160, y: -290, w: 400, h: 70, z: 99, r: 0 }); }],
   ];
@@ -283,7 +286,7 @@ describe('ART-001: art that floats (js/builder/ground.js, lane GROUNDED)', () =>
   const rock = { id: 'd_5', sprite: 'gz_rock', x: 0, y: -40, w: 300, h: 120, z: 0, r: 0 };
 
   it('a low ledge with open space under it floats; the floor past the bottom edge does not; a high one may float', async () => {
-    const { floatingLines, FLOAT_REACH, FLOAT_OPEN } = await import('../public/js/builder/ground.js?v=3bf36e90');
+    const { floatingLines, FLOAT_REACH, FLOAT_OPEN } = await import('../public/js/builder/ground.js?v=bf604ba7');
     assert.equal(FLOAT_REACH, 450);
     assert.equal(FLOAT_OPEN, 24);
     const f = floatingLines(street());

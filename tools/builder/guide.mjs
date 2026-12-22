@@ -4,15 +4,16 @@
  * module the validator and the game use (avatar-step.js, reach-graph.js, validate.js, ops.js, the
  * style profiles), so the card cannot drift from what is checked.
  */
+import { GADGET_DEFAULTS, GADGET_KINDS, GADGET_RANGES, GADGET_WORDS } from '../../public/js/map-gadgets.js?v=c70f2948';
 import { CREATURE_LIMITS, CREATURE_RANGES, MOVE_WORDS } from '../../public/js/map-creatures.js?v=02645606';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME_DIR } from '../repos.mjs';
 import { GRAVITY, JUMP_SPEED, WALK_MAX, FLOOR_ACCEL, AIR_ACCEL_ADD, FRICTION_THRESH, STREET_PHYSICS_TERMINAL_VY, AVATAR_BODY_H, GROUND_SNAP, NORMAL_BUFF } from '../../public/js/avatar-step.js?v=b61c9a54';
-import { FLOAT_REACH, FLOAT_OPEN, FLOOR_SKIRT } from '../../public/js/builder/ground.js?v=3bf36e90';
-import { RULES, LIMITS, MIN_VIEW, PARALLAX_VIEW, LICENCES, plainApex, LEDGE_RISE } from '../../public/js/builder/validate.js?v=fb0572f8';
-import { REACH_LIMITS, POST_REACH_X, POST_BELOW, DOOR_REACH_X, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetWorld, jumpArc } from '../../public/js/builder/reach-graph.js?v=55ae79e6';
-import { OP_NAMES } from '../../public/js/builder/ops.js?v=8e91e9cb';
+import { FLOAT_REACH, FLOAT_OPEN, FLOOR_SKIRT } from '../../public/js/builder/ground.js?v=bf604ba7';
+import { RULES, LIMITS, MIN_VIEW, PARALLAX_VIEW, LICENCES, plainApex, LEDGE_RISE } from '../../public/js/builder/validate.js?v=45563033';
+import { REACH_LIMITS, POST_REACH_X, POST_BELOW, DOOR_REACH_X, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetWorld, jumpArc } from '../../public/js/builder/reach-graph.js?v=46fe9aef';
+import { OP_NAMES } from '../../public/js/builder/ops.js?v=298385c4';
 import { LAYER_ROLES } from '../../public/js/builder/layer-role.js?v=e585f610';
 import { POPULATION_CLASSES } from '../../public/js/builder/zone.js?v=7e2fc46a';
 import { SCOPES, RATES, RENDER } from './limits.mjs';
@@ -107,6 +108,13 @@ export function builderGuide() {
       ranges: CREATURE_RANGES,
       limits: CREATURE_LIMITS,
       ops: 'creature.add {street, creature: {...}}, creature.set {street, id, set, unset}, creature.remove {street, id}; street.set {street, set: {ownLight: true}} keeps a place indoors its own light',
+    },
+    gadgets: {
+      what: 'Lava, steam lifts and rafts (js/map-gadgets.js), the moving parts of a made street. Zone streets only, solo only. They only move the avatar: lava and mud toss it back where it last stood, unhurt. The reach map knows them: a raft counts as a floor along its way, a lift or a vent as a ladder, a pool as nowhere to stand.',
+      kinds: Object.fromEntries(GADGET_KINDS.map((k) => [k, { words: GADGET_WORDS[k], defaults: GADGET_DEFAULTS[k] }])),
+      fields: { 'x, y': 'its middle: a pool\'s surface, a vent\'s mouth, where feet stand on a raft', w: 'its width', look: 'a pool: lava, mud or water', rise: 'a vent: how high it lifts, px', 'on, off': 'a vent: seconds it blows and rests (off 0: always)', 'x2, y2': 'a mover: the other end of its way', secs: 'a mover: seconds a way', wait: 'a mover: seconds at each end', z: 'its place among the middleground\'s decos', sprite: 'its picture (your upload, or a library deco); without one the game draws a plain one', pic: '{w, h, drop}: the size one picture is drawn at, and how far its foot is under y', 'sheet, fps': 'frames, as a creature\'s sheet, all looping' },
+      ranges: GADGET_RANGES,
+      ops: 'gadget.add {street, gadget: {...}}, gadget.set {street, id, set, unset}, gadget.remove {street, id}',
     },
     ground: {
       what: "Standing a street on the ground (lane GROUNDED): the floor's art runs past the street's bottom edge, a low ledge (the surface below within `reach` px) stands on something, a high one sits against a wall or floats (the zone's choice). ART-001 warns about a low ledge whose art has more than `open` px of open space under it, unless the zone's ledges are floating.",

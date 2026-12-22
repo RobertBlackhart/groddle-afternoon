@@ -16,18 +16,6 @@
       "subjects": [
         "📦 NEW: Merge Climb Lab rock-climbing playground into main"
       ]
-    },
-    {
-      "id": "clothing-sandbox",
-      "switch": "direct URL only (/clothing-sandbox/); unlinked from the Testing Lab Prototype Teleporter while in development; its inbox is off until the site option groddle_clothing_inbox is on; sharing clothes for votes is off until groddle_clothes_enabled is on (groddle_clothes_review: first or after)",
-      "ruling": "Austin 2026-12-21: clothing-sandbox/ is not ready to share yet; marked as an idea being built (I598) and kept out of What's new, release notes and restoration history.",
-      "subjects": [
-        "📦 NEW: Zero-Setup Web Flow Clothing Sandbox (I598, #1683)",
-        "📦 NEW: Clothing Sandbox designs start from a real Glitch piece (#1683)",
-        "👌 IMPROVE: Clothing Sandbox AI prompts explain the angle, and big AI pictures fit (#1683)",
-        "📦 NEW: Ask your own Claude for clothes in the Clothing Sandbox",
-        "📦 NEW: Share clothes from the Clothing Sandbox for votes"
-      ]
     }
   ]
 }

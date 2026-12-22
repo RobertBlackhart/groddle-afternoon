@@ -31,6 +31,7 @@
  *
  * Pure: no DOM, no Pixi.
  */
+import { gadgetReach } from '../map-gadgets.js?v=c70f2948';
 import { platformsScreen, barriersScreen, wallsScreen, isStandable, platformYAt, resolveGround, ladderTopDeck, worldToScreen, streetWidth, streetHeight, navigableSignposts, isBuriedSignpost, blockBarrierCrossing, LADDER_GRAB_BELOW, avatarHeadReach } from '../street-model.js?v=ddb8ecaf';
 import { stepAvatar, avatarGround, steerAccel, steerBody, FLOOR_ACCEL_ADD, NORMAL_BUFF, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO, UNDER_LINE_SLACK, FOOT_RADIUS, STREET_END_FEET } from '../avatar-step.js?v=b61c9a54';
 import { ladderTopSignpostLadder } from '../ladder-top-signposts.js?v=97916ab9';
@@ -95,6 +96,10 @@ export function streetBuff(street) {
  */
 export function streetWorld(street, { buff = null, scale = null, tripleJump = false, maxFrames = null, gravityFlip = false } = {}) {
   const b = streetBuff(street);
+  // A made street's rafts and lifts (js/map-gadgets.js) stand in as floors and ladders; its lava as nowhere.
+  const gadgets = street.gadgets?.length ? gadgetReach(street) : null;
+  if (gadgets) street = { ...street, platforms: [...street.platforms, ...gadgets.platforms], ladders: [...(street.ladders || []), ...gadgets.ladders] };
+  const pools = (gadgets?.pools || []).map((p) => ({ x1: p.x1 - street.bounds.l, x2: p.x2 - street.bounds.l, y: p.y - street.bounds.t }));
   const lines = platformsScreen(street);
   const W = streetWidth(street);
   const H = streetHeight(street);
@@ -141,6 +146,7 @@ export function streetWorld(street, { buff = null, scale = null, tripleJump = fa
   const gcol = (x) => gcols[Math.max(0, Math.min(ncol - 1, Math.floor(x / COL)))];
   const world = {
     street,
+    pools,
     lines,
     graphLines,
     gcol,
@@ -189,6 +195,7 @@ export function runArc(world, body, { dir = 0, airJumpAt = -1, record = false, m
     }
     stepAvatar(b, { buff: world.buff, platforms: world.col(b.x), barriers: world.barriers, worldW: world.W, bodyScale: world.scale, ground: world.ground });
     if (record) points.push({ x: b.x, y: b.y });
+    if (world.pools?.length && inPools(world, b.x, b.y)) return { points, landed: null, minY, frames: f + 1 };
     if (b.y < minY) minY = b.y;
     if (!b.onGround) left = true;
     if (b.onGround && left) {
@@ -202,6 +209,9 @@ export function runArc(world, body, { dir = 0, airJumpAt = -1, record = false, m
   }
   return { points, landed: null, minY, frames: maxFrames };
 }
+
+/** Feet in one of the street's pools (js/map-gadgets.js), which toss them back where they came from. */
+const inPools = (world, x, y) => world.pools.some((p) => x > p.x1 && x < p.x2 && y > p.y + 3 && y < p.y + 260);
 
 /** GRAVITY_FLIP_GAP_MS in 60 fps frames: the soonest a second flip follows the first. */
 export const FLIP_GAP_FRAMES = Math.ceil((GRAVITY_FLIP_GAP_MS * 60) / 1000);
@@ -504,6 +514,7 @@ export function buildReachGraph(street, opts = {}) {
       const a = ln.first + k;
       const b = a + 1;
       const ya = g.y[a];
+      if (world.pools?.length && (inPools(world, g.x[a], ya) || inPools(world, g.x[b], g.y[b]))) continue;
       if (blocked(barriers, g.x[a], g.x[b], ya, world)) { /* wall */ } else g.edge(a, b);
       if (blocked(barriers, g.x[b], g.x[a], g.y[b], world)) { /* wall */ } else g.edge(b, a);
     }

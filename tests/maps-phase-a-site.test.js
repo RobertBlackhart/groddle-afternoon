@@ -73,7 +73,7 @@ describe('the players\' map maker in the site\'s source (groddle-afternoon-site)
     const rows = Object.fromEntries([...table.matchAll(/'(\w+)' => (\d+)/g)].map((m) => [m[1], Number(m[2])]));
     assert.deepEqual(rows, {
       streets: 6, boundsW: 6000, boundsH: 3000, layers: 12, decos: 800, forkDecos: 1500, platforms: 200, connects: 4,
-      zoneBytes: 524288, opsPerBatch: 200, writesPerMinute: 20, emitters: 10, particles: 150, creatures: 48, rumble: 8,
+      zoneBytes: 524288, opsPerBatch: 200, writesPerMinute: 20, emitters: 10, particles: 150, creatures: 48, gadgets: 16, rumble: 8,
       populationPerClass: 12, population: 40, quoins: 30, textureMB: 160, artPieces: 100, artMB: 32, thumbW: 640, thumbH: 272, thumbBytes: 153600,
     });
     assert.match(ops, /public static function check\(mixed \$zone, string \$id, array \$limits = self::LIMITS, \?string \$forkTsid = null\): array/);

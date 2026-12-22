@@ -22,7 +22,7 @@ import {
 import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=6620b3f2';
 import { lampShare } from '../public/js/features/map-creatures-feature.js?v=543c90eb';
 import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=ab04025e';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=95b30ce6';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=696941b3';
 import { HAS_PHP, PHP } from './php.js';
 
 const goat = (extra = {}) => ({

@@ -45,6 +45,7 @@
  *                                             fx_<n>), as the geometry kinds above
  *   creature.add / .remove / .set             a map maker's own animal or moving thing (creatures[],
  *                                             creature_<n>; js/map-creatures.js)
+ *   gadget.add / .remove / .set               lava, a steam lift or a raft (gadgets[], gadget_<n>; js/map-gadgets.js)
  *   street.set { set: { ownLight: true } }    indoors: never tinted by the night
  *   street.set { set: { ownEnds: true } }     its art runs on past its ends, so nothing is made up there
  *   street.set { set: { rumble: {every, duration, strength, sound?} } }   the street's rumble
@@ -70,6 +71,7 @@ export const OP_NAMES = Object.freeze([
   'ladder.add', 'ladder.remove', 'ladder.set', 'signpost.add', 'signpost.remove', 'signpost.set',
   'emitter.add', 'emitter.remove', 'emitter.set',
   'creature.add', 'creature.remove', 'creature.set',
+  'gadget.add', 'gadget.remove', 'gadget.set',
   'connect.add', 'connect.remove', 'connect.set',
   'population.set', 'hubmap.set', 'wardrobe.set', 'edit.add', 'edit.remove',
 ]);
@@ -90,6 +92,8 @@ export const GEOMETRY = Object.freeze({
   emitter: Object.freeze({ list: 'emitters', prefix: 'fx_', fields: Object.freeze(['kind', 'layer', 'x', 'y', 'sprite', 'rate', 'size', 'height', 'spread', 'period', 'burst', 'hidden']) }),
   // A map maker's own animals and moving things (js/map-creatures.js).
   creature: Object.freeze({ list: 'creatures', prefix: 'creature_', fields: Object.freeze(['sprite', 'layer', 'x', 'y', 'w', 'h', 'z', 'flip', 'alpha', 'sheet', 'clips', 'move', 'rest', 'habits', 'name', 'about', 'says', 'verbs', 'guide', 'glow', 'hidden']) }),
+  // Lava, steam lifts and rafts (js/map-gadgets.js).
+  gadget: Object.freeze({ list: 'gadgets', prefix: 'gadget_', fields: Object.freeze(['kind', 'look', 'x', 'y', 'w', 'x2', 'y2', 'rise', 'secs', 'wait', 'on', 'off', 'z', 'sprite', 'pic', 'sheet', 'fps', 'hidden']) }),
 });
 export const CONNECT_FIELDS = Object.freeze(['tsid', 'label', 'hub_id', 'hidden', 'arrive']);
 /** A zone edit's fields (schema $defs/streetEdit) and its two kinds. */
@@ -437,7 +441,7 @@ export function applyOp(zone, op) {
   }
 }
 
-/** platform.*, barrier.*, ladder.*, signpost.*, emitter.* and creature.* (see the header). */
+/** platform.*, barrier.*, ladder.*, signpost.*, emitter.*, creature.* and gadget.* (see the header). */
 function applyGeometryOp(zone, op, kind, verb) {
   const g = GEOMETRY[kind];
   const street = streetRow(zone, op.street).street;

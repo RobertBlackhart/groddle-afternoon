@@ -21,7 +21,7 @@ import { swapOps, copyZone, lineUnder } from '../tools/builder/art-apply.mjs';
 import {
   generate, pickAspect, pickSize, buildRequest, extractImage, correctiveLine, isHardQuota, DEFAULT_MODEL, WIDE_RATIOS, BASE_RATIOS,
 } from '../tools/builder/art-generate.mjs';
-import { applyOps } from '../public/js/builder/ops.js?v=8e91e9cb';
+import { applyOps } from '../public/js/builder/ops.js?v=298385c4';
 
 const root = join(import.meta.dirname, '..');
 const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -629,7 +629,7 @@ describe('the generator (art-generate.mjs, stubbed fetch)', () => {
 describe('placeholder art (art-placeholders.mjs, lane GROUNDED)', async () => {
   const { writePlaceholders, drawPlaceholder, tones, localRow, placeholderName, PLACEHOLDER_AUTHOR } = await import('../tools/builder/art-placeholders.mjs');
   const { resolveReplaces } = await import('../tools/builder/art-apply.mjs');
-  const { provenanceProblems } = await import('../public/js/builder/new-art.js?v=c200c455');
+  const { provenanceProblems } = await import('../public/js/builder/new-art.js?v=017d1fa8');
   const { execFileSync } = await import('node:child_process');
   const pieces = [
     { name: 'gz_ai_ground', short: 'ground', kind: 'ground', role: 'middleground', target: { w: 120, h: 48 } },

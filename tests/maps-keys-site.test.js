@@ -26,8 +26,8 @@ import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { ID_COLUMN_REGEXP } from '../tools/qa/smoke-cleanup.mjs';
 import { TEMPLATES } from '../public/js/builder/templates.js?v=17498565';
-import { OP_NAMES } from '../public/js/builder/ops.js?v=8e91e9cb';
-import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=ae8c03c1';
+import { OP_NAMES } from '../public/js/builder/ops.js?v=298385c4';
+import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=6c7f996d';
 
 const HAS_KEYS = existsSync(join(SITE_DIR, 'src/MapKeys.php'));
 const site = (f) => readFileSync(join(SITE_DIR, f), 'utf8');
@@ -86,7 +86,7 @@ describe('map keys and the agents\' helpers in the site\'s source', { skip: !HAS
     const g = site('src/MapsGuide.php');
     const named = JSON.parse(`[${g.match(/NAMED_OPS = \[([^\]]*)\]/)[1].replace(/'/g, '"')}]`);
     const later = JSON.parse(`[${g.match(/LATER_OPS = \[([^\]]*)\]/)[1].replace(/'/g, '"')}]`);
-    const geometry = ['platform', 'barrier', 'ladder', 'signpost', 'emitter', 'creature'].flatMap((k) => ['add', 'remove', 'set'].map((v) => `${k}.${v}`));
+    const geometry = ['platform', 'barrier', 'ladder', 'signpost', 'emitter', 'creature', 'gadget'].flatMap((k) => ['add', 'remove', 'set'].map((v) => `${k}.${v}`));
     assert.deepEqual([...named, ...geometry, ...later], [...OP_NAMES]);
     assert.ok(PLAYER_LIMITS.writesPerMinute > 0);
   });

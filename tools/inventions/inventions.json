@@ -16421,6 +16421,25 @@
    "noCompare": "The clothes are each map maker's own drawings, not the game's."
   },
   {
+    "id": "map-gadgets",
+    "title": "Community maps can hold lava, mud and deep water that toss you back out unhurt, steam that lifts you, and rafts and lifts that carry you",
+    "kind": "feature",
+    "status": "kept",
+    "where": [
+      {
+        "file": "public/js/features/map-gadgets-feature.js",
+        "symbol": "mapGadgetsFeature"
+      },
+      {
+        "file": "public/js/map-gadgets.js",
+        "symbol": "createMapGadgets"
+      }
+    ],
+    "why": "Austin 2026-12-22: \"feel free to add any other interactive components you can think of and draw out artwork for different boulders or different lava pockets, or various interactive things, maybe jumping over lava.\" They stand on players' maps only, never on a street of Ur.",
+    "ruling": "Austin 2026-12-22 (Old Smoulder)",
+    "noCompare": "The pictures are each map maker's own; without one the game draws a plain shape."
+  },
+  {
    "id": "world-routes-viewer",
    "title": "The roads of Ur: a standalone viewer of every street and road over Tiny Speck's world chart",
    "kind": "UI",

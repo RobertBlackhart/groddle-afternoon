@@ -47,19 +47,20 @@
  *     error there (the site refuses it too), near one stays a warning.
  */
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=55ae79e6';
+import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=46fe9aef';
 import { platformsScreen, barriersScreen, isStandable, isSolidFromBelow, isItemFloor, assertStreetGeometry, avatarHeadReach, platformYAt, worldToScreen, streetWidth, streetHeight } from '../street-model.js?v=ddb8ecaf';
 import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=1825cba8';
 import { jumpApex } from '../avatar-step.js?v=b61c9a54';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
+import { normaliseGadget } from '../map-gadgets.js?v=c70f2948';
 import { normaliseCreature } from '../map-creatures.js?v=02645606';
 import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=1c7b234d';
-import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=c200c455';
-import { postOffFloor, offFloorWords } from './posts.js?v=a1fc60d2';
-import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=3bf36e90';
-import { PLAYER_LIMITS } from './limits.js?v=ae8c03c1';
-import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=489fc3b0';
+import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=017d1fa8';
+import { postOffFloor, offFloorWords } from './posts.js?v=ba366639';
+import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=bf604ba7';
+import { PLAYER_LIMITS } from './limits.js?v=6c7f996d';
+import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=2aed5970';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';
 
 export const RULES = Object.freeze({
@@ -112,6 +113,9 @@ export const RULES = Object.freeze({
   'CRT-001': ['error', 'Creature on a missing layer'],
   'CRT-002': ['warn', 'Creature off its layer'],
   'CRT-003': ['warn', 'Creature asks for a clip it has not'],
+  // Lava, steam lifts and rafts (js/map-gadgets.js).
+  'GDG-001': ['warn', 'Gadget off the street'],
+  'GDG-002': ['warn', 'Raft goes nowhere'],
   // Art that stands on the ground (js/builder/ground.js, lane GROUNDED).
   'ART-001': ['warn', 'Floats'],
   // P5's style rules (js/builder/style-rules.js), run here with the rest.
@@ -124,6 +128,7 @@ export const LIMITS = Object.freeze({
   connects: 8, connectsWarn: 5, zoneBytes: 4 * 1024 * 1024, textureWarn: 150 * 1024 * 1024, textureError: 192 * 1024 * 1024,
   emitters: EFFECT_LIMITS.emitters, particles: EFFECT_LIMITS.particles, overdraw: EFFECT_LIMITS.overdraw,
   creatures: 60,
+  gadgets: 32,
 });
 /** The 2012 view (world-zoom.js), the smallest a builder street may be. */
 export const MIN_VIEW = Object.freeze({ w: 1000, h: 600 });
@@ -136,7 +141,7 @@ export const COMMUNITY_LIMITS = Object.freeze({
   layers: PLAYER_LIMITS.layers, decos: PLAYER_LIMITS.decos, platforms: PLAYER_LIMITS.platforms,
   connects: PLAYER_LIMITS.connects, connectsWarn: PLAYER_LIMITS.connects, zoneBytes: PLAYER_LIMITS.zoneBytes,
   textureWarn: PLAYER_LIMITS.textureMB * 1024 * 1024, textureError: PLAYER_LIMITS.textureMB * 1024 * 1024,
-  emitters: PLAYER_LIMITS.emitters, particles: PLAYER_LIMITS.particles, creatures: PLAYER_LIMITS.creatures,
+  emitters: PLAYER_LIMITS.emitters, particles: PLAYER_LIMITS.particles, creatures: PLAYER_LIMITS.creatures, gadgets: PLAYER_LIMITS.gadgets,
 });
 /** The game's wide view: a parallax layer narrower than this shows its edges. */
 export const PARALLAX_VIEW = Object.freeze({ w: 960, h: 600 });
@@ -396,10 +401,12 @@ export function reachFindings(key, street, arrivals, { want = () => true, reach 
   }
   // PHY-007: standable lines no arrival reaches (scenery is fine; listed).
   for (const u of r.unreached) {
+    if (String(u.line).startsWith('gadget_')) continue;
     add('PHY-007', u.line, `Line ${u.line} cannot be reached from any arrival.`, pt((u.x1 + u.x2) / 2, (u.y1 + u.y2) / 2), {}, 'Fine for scenery. Otherwise give it a way up.');
   }
   // PHY-008: ladders with no floor at the foot or no deck at the top.
   for (const d of r.deckless) {
+    if (String(d.id).startsWith('gadget_')) continue;
     add('PHY-008', d.id, `Ladder ${d.id} has ${!d.foot ? 'no floor at its foot' : 'no deck to step onto at its top'}.`, pt(d.x, d.foot ? d.yTop : d.yBot), { foot: d.foot, deck: d.deck }, d.foot ? 'Put a floor line within 48 px of the ladder\'s top.' : 'Stand the ladder on a floor line.');
   }
   // PHY-009 (P7): a signpost floating over its floor or sunk into it, as after its floor moved.
@@ -491,6 +498,7 @@ export function validateZone(zone, ctx = {}) {
     dup('signposts', s.signposts);
     dup('effects', s.emitters);
     dup('creatures', s.creatures);
+    dup('gadgets', s.gadgets);
     dup('doors', s.doors);
     dup('layers', s.layers);
     dup('decos', (s.layers || []).flatMap((l) => l.decos || []));
@@ -544,7 +552,7 @@ export function validateZone(zone, ctx = {}) {
     if (ctx.catalog) {
       let tex = 0;
       const seen = new Set();
-      for (const d of [...(s.layers || []).flatMap((l) => l.decos || []), ...(s.creatures || [])]) {
+      for (const d of [...(s.layers || []).flatMap((l) => l.decos || []), ...(s.creatures || []), ...(s.gadgets || []).filter((g) => g?.sprite)]) {
         if (seen.has(d.sprite)) continue;
         seen.add(d.sprite);
         // A zone's own art (new art, a player's art) counts by its kept file's size.
@@ -610,6 +618,17 @@ export function validateZone(zone, ctx = {}) {
           if (bad.length) f('TXT-001', c.id, `${who} says "${t}", which uses ${bad.join(' and ')}.`, null, { words: bad }, 'Reword it.');
           else if (community && hasBadWord(t)) f('TXT-003', c.id, `${who} says "${t}", which has a word the filter catches.`, null, {}, 'Pick different words.');
         }
+      }
+    }
+    // Gadgets: GDG-001, GDG-002, PRF-001 (how many).
+    if (Array.isArray(s.gadgets) && s.gadgets.length) {
+      if (s.gadgets.length > L.gadgets) f('PRF-001', 'gadgets', `The street has ${s.gadgets.length} gadgets (at most ${L.gadgets}).`, null, { n: s.gadgets.length, max: L.gadgets });
+      for (const raw of s.gadgets) {
+        if (!raw || typeof raw !== 'object') continue;
+        const n = normaliseGadget(raw);
+        const off = (x, y) => x < s.bounds.l || x > s.bounds.r || y < s.bounds.t || y > s.bounds.b + 40;
+        if (off(n.x, n.y) || (n.kind === 'mover' && off(n.x2, n.y2))) f('GDG-001', raw.id, `Gadget ${raw.id} is at ${n.x}, ${n.y}, off the street.`, pt(n.x - s.bounds.l, n.y - s.bounds.t), { x: n.x, y: n.y }, 'Move it onto the street.');
+        if (n.kind === 'mover' && n.x === n.x2 && n.y === n.y2) f('GDG-002', raw.id, `Gadget ${raw.id} is a raft with nowhere to go.`, pt(n.x - s.bounds.l, n.y - s.bounds.t), {}, 'Give it x2, y2: the other end of its way.');
       }
     }
     if (s.rumble && typeof s.rumble === 'object') {
@@ -732,11 +751,11 @@ export function validateZone(zone, ctx = {}) {
     for (const c of s.creatures || []) {
       if (typeof c?.sprite === 'string' && ctx.library && !ctx.library.has(c.sprite) && !ctx.library.has(ctx.twins?.[c.sprite]) && !zone.assets?.[c.sprite]) f('AST-001', c.id, `Creature ${c.id} uses ${c.sprite}, which is neither in the library nor in this zone's art.`, null, { sprite: c.sprite }, 'Upload its picture first, then name it here.');
     }
-    for (const e of s.emitters || []) {
+    for (const e of [...(s.emitters || []), ...(s.gadgets || [])]) {
       if (typeof e?.sprite !== 'string' || !e.sprite || !ctx.library) continue;
       const art = ctx.twins?.[e.sprite] || e.sprite;
       if (!ctx.library.has(e.sprite) && !ctx.library.has(art) && !zone.assets?.[e.sprite]) {
-        f('AST-001', e.id, `Effect ${e.id} uses ${e.sprite}, which is neither in the library nor in this zone's art.`, null, { sprite: e.sprite }, 'Pick a library deco, add the art through intake, or leave the sprite out for the built-in shape.');
+        f('AST-001', e.id, `${e.id.startsWith('gadget_') ? 'Gadget' : 'Effect'} ${e.id} uses ${e.sprite}, which is neither in the library nor in this zone's art.`, null, { sprite: e.sprite }, 'Pick a library deco, add the art through intake, or leave the sprite out for the built-in shape.');
       }
     }
   }
@@ -745,7 +764,7 @@ export function validateZone(zone, ctx = {}) {
   const used = new Set();
   for (const row of streets) for (const l of row.street?.layers || []) for (const d of l.decos || []) used.add(d.sprite);
   for (const row of streets) for (const e of row.street?.emitters || []) if (typeof e?.sprite === 'string' && e.sprite) used.add(e.sprite);
-  for (const row of streets) for (const c of row.street?.creatures || []) if (typeof c?.sprite === 'string' && c.sprite) used.add(c.sprite);
+  for (const row of streets) for (const c of [...(row.street?.creatures || []), ...(row.street?.gadgets || [])]) if (typeof c?.sprite === 'string' && c.sprite) used.add(c.sprite);
   for (const name of used) {
     const a = zone.assets?.[name];
     if (!a) {
