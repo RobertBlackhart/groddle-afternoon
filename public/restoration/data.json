@@ -2871,9 +2871,19 @@
   "deployed": "2026-12-21"
  },
  "git": {
-  "commits": 7381,
+  "commits": 7383,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-22",
+    "kind": "new",
+    "text": "Fen apartments choose a door or a ladder out, and move their built-ins"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "new",
+    "text": "build 1"
+   },
    {
     "date": "2026-12-22",
     "kind": "new",
@@ -2983,19 +2993,9 @@
     "date": "2026-12-21",
     "kind": "fix",
     "text": "A Map teleport to The Other Drop lands at its top (#1693)"
-   },
-   {
-    "date": "2026-12-21",
-    "kind": "improve",
-    "text": "The Map says its region box searches streets, and shows Fox Rangers (I562, I655)"
-   },
-   {
-    "date": "2026-12-21",
-    "kind": "improve",
-    "text": "A crab's tune list marks the Musicblocks it has already heard (I668)"
    }
   ]
  },
- "tests": 2787,
+ "tests": 2788,
  "generatedAt": "2026-12-22"
 }

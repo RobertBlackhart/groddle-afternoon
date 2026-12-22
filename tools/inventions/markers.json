@@ -166,6 +166,9 @@
     "ours: * Ours for a stick: Glitch's stick drop was takeable's,": "magic-stick-drop-places",
     "remake-own: // The word filter (the remake's own addition, js/word-filter.js): a bad word is kept": "word-filter"
   },
+  "public/js/apartment-fixtures.js": {
+    "ours: * ours: Glitch's apartments had no Decorate): the way": "bog-builtins"
+  },
   "public/js/apartment-name-plate.js": {
     "invented: apartment doors (#854, Austin 2026-12-01; ours, inventions": "apartment-door-name-plate",
     "ours: * picture), so the plaque is ours. It sits where the For Sale plaque hangs (an": "apartment-door-name-plate",
