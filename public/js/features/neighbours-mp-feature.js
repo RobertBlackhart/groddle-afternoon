@@ -726,6 +726,18 @@ function createSession(engine, client) {
       // MPVISIT: the owner's built Tower: Enter (furniture_tower_chassis enter; the owner's customize and flip are left off).
       visit.towerX = spots.tower?.box?.x;
       visit.mailboxX = spots.mailbox?.x;
+      // #1702: any mailbox in Ur (including on another player's home street) opens your own inbox for checking and receiving packages.
+      if (spots.mailbox) {
+        const unread = Number(engine.mailUnread?.()) || 0;
+        t.mailbox = engine.register({
+          classId: 'npc_mailbox',
+          featureId: NEIGHBOURS_MP_FEATURE_ID,
+          label: 'Mailbox',
+          subtitle: unread ? `${unread} unread message${unread === 1 ? '' : 's'}` : 'Check your mail',
+          sprite: spots.mailbox,
+          state: { owner: visit.owner },
+        });
+      }
       if (spots.tower?.built) {
         const tw = visitorHomeState(visit.view).tower;
         t.tower = engine.register({ classId: CLASS_TOWER, featureId: NEIGHBOURS_MP_FEATURE_ID, label: visitedTowerName(visit.name, tw), subtitle: `${tw.floors} floors`, sprite: spots.tower.box, state: { owner: visit.owner } });
@@ -2811,6 +2823,9 @@ function createSession(engine, client) {
       if (!visit) return [];
       if (target.classId === VISITOR_BUTLER_CLASS) return this.butlerVerbs();
       if (target.classId === CLASS_DOOR) return doorVerbs({ key: visit.key, letIn: visit.letIn, open: visit.view?.access?.house === 'open' && visit.view?.inside === true, ownerName: sayName(visit) });
+      if (target.classId === 'npc_mailbox' && target.featureId === NEIGHBOURS_MP_FEATURE_ID) {
+        return [{ id: 'view_inbox', label: 'Check Mail', tooltip: 'Check your mail', enabled: true, reason: '', primary: true }];
+      }
       if (target.classId === CLASS_GATE) return [{ id: 'go_back', label: T.goBackVerb, tooltip: `Back to ${labelOf(visit.returnTo)}`, enabled: true, reason: '' }];
       if (target.classId === CLASS_FRONT) return [{ id: 'go_outside', label: T.outsideVerb, tooltip: `Back to ${homeStreetName(visit.name)}`, enabled: true, reason: '' }];
       // R5 (G1313): furniture_door.js's way between floors, the owner's own Door verb (homes-feature doorVerbs).
@@ -2843,6 +2858,9 @@ function createSession(engine, client) {
         if (!(inside && climbOntoHouseRoof(engine, Number(target.sprite?.x)))) roofOut('house');
       }
       else if (verbId === 'construct' && target.classId === CLASS_BENCH) helpBuild(target);
+      else if (verbId === 'view_inbox' && target.classId === 'npc_mailbox' && target.featureId === NEIGHBOURS_MP_FEATURE_ID) {
+        engine.openMailbox?.({ atMailbox: true });
+      }
       else if (verbId === 'enter') goInside();
       else if (verbId === 'knock') knock();
       else if (verbId === 'go_back') goBack();

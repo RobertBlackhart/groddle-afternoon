@@ -82,6 +82,13 @@ const T = -560;
 const B = 0;
 export const HELL_BAR_BOUNDS = Object.freeze({ l: L, r: R, t: T, b: B });
 /**
+ * #1703 (R89): one-way walkable bounds inside the Hell Bar's dark left and right corners.
+ * Left stops just at the exit arch (x=125) before the dark shadow (0..110); right stops past
+ * the rightmost stool (1175) and shelf bottles (1200) before the dark right corner (1340..1460).
+ */
+export const HELL_BAR_WALK_LEFT = 110;
+export const HELL_BAR_WALK_RIGHT = 1320;
+/**
  * #1565 (1895 x 837, Social drawer open): the Modern camera keeps the right end left of the drawer,
  * so the world past it shows. The room is drawn here (features/hell-bar-feature.js), never as street
  * layers, so the street's edge mirrors never carry it on: its rocks stopped 200 px past the end, its
@@ -265,8 +272,8 @@ export function hellBarStreet({ pankaArrive = null, pankaXY = null } = {}) {
     },
   }];
   const barriers = [
-    { id: 'wall_hb_left', x: L + 20, y: T, h: B - T, pc_perm: null },
-    { id: 'wall_hb_right', x: R - 20, y: T, h: B - T, pc_perm: null },
+    { id: 'wall_hb_left', x: HELL_BAR_WALK_LEFT, y: T, h: B - T, pc_perm: 1 },
+    { id: 'wall_hb_right', x: HELL_BAR_WALK_RIGHT, y: T, h: B - T, pc_perm: -1 },
   ];
   // The street renderer wants a deco: the lantern (street deco set). features/hell-bar-feature.js draws
   // the whole room over it on the entity layer, the lantern included (hellBarArt), as Room 4 does.

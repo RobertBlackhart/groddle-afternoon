@@ -14945,6 +14945,8 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
         mailbox.x = moved == null ? usual : layout.houseX + moved;
         mailbox.y = STREET_GROUND_Y;
         mailbox.zIndex = 30;
+        mailbox._worldHitW = 70;
+        mailbox._worldHitH = 140;
         eng.entityLayer.addChild(mailbox);
         const door = new PIXI.Graphics();
         const doorH = Math.max(150, -(background.houseDoorTop ?? -150));

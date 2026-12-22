@@ -10,11 +10,15 @@
  * Run: node --test tests/dec21-evening-fixes.test.js
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, it } from 'node:test';
 import { HALL, HALL_BARRIERS, HALL_LAYOUT } from '../public/js/bureaucratic-hall.js?v=7acab193';
 import { HALL_ENTER_VERB, bureaucraticHallsFeature } from '../public/js/features/bureaucratic-halls-feature.js?v=a5ae5f12';
 import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=42da0220';
 import { ABODE_DEED_EVENTS, REAL_ESTATE_DEED_2 } from '../public/js/abode-deed-quests.js?v=5e7b3480';
+import { HELL_BAR_ARRIVE, HELL_BAR_TSID, HELL_BAR_WALK_LEFT, HELL_BAR_WALK_RIGHT, STOOLS, hellBarStreet } from '../public/js/hell-bar.js?v=d938c20b';
+import { barriersScreen, platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
+import { stepAvatar } from '../public/js/avatar-step.js?v=b61c9a54';
 import { createMinnAccount } from '../public/js/minn-account.js';
 import { createMultiplayerSaveStore } from '../public/js/save-store.js';
 
@@ -235,5 +239,66 @@ describe('Mid-game sign-in hardening: 401 rest_not_logged_in refreshes nonce onc
     assert.equal(endState, 'saved');
     assert.equal(saves, 2);
     assert.ok(!states.includes('signed-out'));
+  });
+});
+
+describe('#1703 Hell Bar one-way corner barriers', () => {
+  it('places one-way barriers inside the left and right dark corners and stops walking past them', () => {
+    const street = hellBarStreet();
+    const left = street.barriers.find((b) => b.id === 'wall_hb_left');
+    const right = street.barriers.find((b) => b.id === 'wall_hb_right');
+    assert.ok(left && right);
+    assert.equal(left.x, HELL_BAR_WALK_LEFT);
+    assert.equal(left.pc_perm, 1, 'blocks walking left into left dark corner, allows walking back in');
+    assert.equal(right.x, HELL_BAR_WALK_RIGHT);
+    assert.equal(right.pc_perm, -1, 'blocks walking right into right dark corner, allows walking back in');
+    assert.ok(left.x < HELL_BAR_ARRIVE.x, 'left wall sits left of arrival');
+    assert.ok(right.x > Math.max(...STOOLS), 'right wall sits right of all stools');
+
+    const plats = platformsScreen(street);
+    const barriers = barriersScreen(street);
+    const floorY = plats.find((p) => p.id === 'plat_hb_floor').y1;
+    const worldW = street.bounds.r - street.bounds.l;
+    const worldH = street.bounds.b - street.bounds.t;
+    const stepOpts = { platforms: plats, barriers, worldW, worldH, ground: () => floorY };
+
+    // Walking left from arrival stops at HELL_BAR_WALK_LEFT:
+    const bL = { x: HELL_BAR_ARRIVE.x, y: floorY, vx: -4, vy: 0, onGround: true };
+    for (let i = 0; i < 120; i += 1) {
+      bL.vx = -4;
+      stepAvatar(bL, stepOpts);
+    }
+    assert.ok(bL.x >= HELL_BAR_WALK_LEFT - 1, `walked past left wall: x=${bL.x}`);
+
+    // Walking right from arrival stops at HELL_BAR_WALK_RIGHT:
+    const bR = { x: HELL_BAR_ARRIVE.x, y: floorY, vx: 4, vy: 0, onGround: true };
+    for (let i = 0; i < 400; i += 1) {
+      bR.vx = 4;
+      stepAvatar(bR, stepOpts);
+    }
+    assert.ok(bR.x <= HELL_BAR_WALK_RIGHT + 1, `walked past right wall: x=${bR.x}`);
+
+    // One-way recovery: an avatar saved in the right dark corner can still walk back left into the bar:
+    const bRecover = { x: 1430, y: floorY, vx: -4, vy: 0, onGround: true };
+    for (let i = 0; i < 120; i += 1) {
+      bRecover.vx = -4;
+      stepAvatar(bRecover, stepOpts);
+    }
+    assert.ok(bRecover.x < HELL_BAR_WALK_RIGHT - 20, `stuck behind right one-way wall: x=${bRecover.x}`);
+
+    // Built street JSON matches hellBarStreet():
+    const built = JSON.parse(readFileSync(new URL(`../public/assets/streets/${HELL_BAR_TSID}.json`, import.meta.url), 'utf8'));
+    assert.deepEqual(built.barriers, street.barriers);
+  });
+});
+
+describe('#1702 Visitor home-street mailbox opens your inbox to receive packages', () => {
+  it('registers spots.mailbox on visited home streets and opens the mail panel atMailbox=true', () => {
+    const nbSrc = readFileSync(new URL('../public/js/features/neighbours-mp-feature.js', import.meta.url), 'utf8');
+    const homesSrc = readFileSync(new URL('../public/js/features/homes-feature.js', import.meta.url), 'utf8');
+    assert.match(nbSrc, /t\.mailbox\s*=\s*engine\.register\(\{\s*classId:\s*'npc_mailbox',\s*featureId:\s*NEIGHBOURS_MP_FEATURE_ID/);
+    assert.match(nbSrc, /target\.classId === 'npc_mailbox' && target\.featureId === NEIGHBOURS_MP_FEATURE_ID[\s\S]*?id:\s*'view_inbox',\s*label:\s*'Check Mail'/);
+    assert.match(nbSrc, /verbId === 'view_inbox' && target\.classId === 'npc_mailbox' && target\.featureId === NEIGHBOURS_MP_FEATURE_ID[\s\S]*?engine\.openMailbox\?\.\(\{\s*atMailbox:\s*true\s*\}\)/);
+    assert.match(homesSrc, /mailbox\._worldHitW = 70;\s*mailbox\._worldHitH = 140;/);
   });
 });
