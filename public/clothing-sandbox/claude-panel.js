@@ -128,7 +128,7 @@ export function createClaudePanel({ state, rebuild, persist, renderCloset, clear
   let may = null;
   /** Whether this player may post, asked once: the map maker's own gate (maps/me). */
   function whoMayPost() {
-    may ||= site.call('maps/me').then((me) => (me.allowed ? '' : String(me.reason || 'not_allowed')), () => 'not_allowed');
+    may ||= site.call('maps/me').then((me) => (me.allowed ? '' : String(me.reason || 'not_allowed')), (err) => (err?.status === 401 ? 'signed_out' : 'not_allowed'));
     return may.then((why) => {
       $('claude-submit-form').hidden = why !== '';
       $('claude-submit-who').hidden = why === '';
