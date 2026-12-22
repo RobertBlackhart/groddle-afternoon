@@ -8,14 +8,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { POSE_FRAMES, isPoseFrame, solvePose, posedDrawList } from '../public/js/avatar-poses.js?v=41d1ae3a';
+import { POSE_FRAMES, isPoseFrame, solvePose, posedDrawList } from '../public/js/avatar-poses.js?v=32163e0a';
 import { ANIMS, DEMAND_SHEETS, POSE_SHEETS, POSE_STATES, SHEET_FRAMES, animForState, idleSheetFor, poseSheetFor } from '../public/js/avatar-anims.js?v=88190182';
 import { VECTOR_AVATAR } from '../public/js/avatar-vector-sheets.js?v=79e10294';
 import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=fd0f7a47';
-import { expandRig, mergeIdleRig, mergeIdleArticle, slotAssignments, lookMatrices } from '../public/js/avatar-rig.js?v=494e9699';
+import { expandRig, mergeIdleRig, mergeIdleArticle, slotAssignments, lookMatrices } from '../public/js/avatar-rig.js?v=e61ce361';
 import { CORE_FRAMES, IDLE_FRAMES } from '../public/js/avatar-anims.js?v=88190182';
-import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=a827d612';
-import { poseAnchor, sheetLayout } from '../public/js/avatar-compositor.js?v=6a2db531';
+import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=db1e17c1';
+import { poseAnchor, sheetLayout } from '../public/js/avatar-compositor.js?v=2e909519';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import {
   LIE_LENGTH, NAP_DAY_CAP, NAP_EVERY_MS, SEAT_CLASSES, hasSeat, lineYAt, lyingPose, napStep, normalizeNapState, poseFor,

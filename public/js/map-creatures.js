@@ -21,7 +21,8 @@
  *     habits  clips it plays by itself now and then
  *     name    makes it someone: a click opens its menu, and the map's field guide counts it
  *     about   the line under the name ("Giraffe"); says: lines it answers a hello with, in turn
- *     verbs   [{ label, clip?, says? }] things to do with it. They play and talk; they never give anything
+ *     verbs   [{ label, clip?, says?, wear? }] things to do with it. `wear` puts on one of the map's own outfits (its
+ *             wardrobe, js/map-wardrobe.js) for the visit. They play and talk; they never give anything
  *     guide   false: a thing with a name that the field guide leaves out (a fountain)
  *     glow    a light: hidden by day, it comes up over the world's night wash as the sky darkens
  *
@@ -32,6 +33,7 @@
  * page. Off screen a creature keeps walking but is not drawn. Under prefers-reduced-motion it stands
  * still on its first frame until a player asks something of it.
  */
+import { OUTFIT_ID } from './outfit-rules.js?v=d0f70f5b';
 import { worldToScreen } from './street-model.js?v=ddb8ecaf';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, isFailed, onLoaded } from './textures.js?v=75a7e677';
 import { seededRandom, prefersReducedMotion } from './street-effects.js?v=1c7b234d';
@@ -104,7 +106,7 @@ export function normaliseCreature(c) {
     name,
     about: words(c?.about, L.about),
     says: (Array.isArray(c?.says) ? c.says : []).map((s) => words(s, L.line)).filter(Boolean).slice(0, L.says),
-    verbs: (Array.isArray(c?.verbs) ? c.verbs : []).map((v) => ({ label: words(v?.label, L.label), clip: clips[v?.clip] ? v.clip : null, says: words(v?.says, L.line) })).filter((v) => v.label).slice(0, L.verbs),
+    verbs: (Array.isArray(c?.verbs) ? c.verbs : []).map((v) => ({ label: words(v?.label, L.label), clip: clips[v?.clip] ? v.clip : null, says: words(v?.says, L.line), ...(OUTFIT_ID.test(String(v?.wear || '')) ? { wear: v.wear } : {}) })).filter((v) => v.label).slice(0, L.verbs),
     guide: Boolean(name) && c?.guide !== false,
     glow: c?.glow === true,
     hidden: c?.hidden === true,
@@ -112,10 +114,10 @@ export function normaliseCreature(c) {
 }
 
 /** PURE: the verb menu's rows for a creature. */
-export function creatureVerbs(n) {
+export function creatureVerbs(n, wearing = '') {
   if (!n.name) return [];
   const hello = n.guide || n.says.length || n.clips.hello ? [{ ...HELLO_VERB, enabled: true, reason: '' }] : [];
-  return [...hello, ...n.verbs.map((v, i) => ({ id: `creature_${i}`, label: v.label, enabled: true, reason: '' }))];
+  return [...hello, ...n.verbs.map((v, i) => ({ id: `creature_${i}`, label: v.wear && v.wear === wearing ? 'Take it off' : v.label, enabled: true, reason: '' }))];
 }
 
 /**
@@ -125,7 +127,7 @@ export function creatureVerbs(n) {
 export function creatureAnswer(n, verbId, turn = 0) {
   if (verbId === HELLO_VERB.id) return { clip: n.clips.hello ? 'hello' : null, says: n.says.length ? n.says[turn % n.says.length] : '' };
   const v = n.verbs[Number(/^creature_(\d+)$/.exec(String(verbId))?.[1] ?? -1)];
-  return v ? { clip: v.clip, says: v.says } : null;
+  return v ? { clip: v.clip, says: v.says, ...(v.wear ? { wear: v.wear } : {}) } : null;
 }
 
 /** PURE: the clip's frame (an index into the sheet) `t` seconds in; a one-shot holds its last. */

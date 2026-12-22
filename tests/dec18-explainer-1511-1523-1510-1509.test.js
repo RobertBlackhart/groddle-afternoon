@@ -41,11 +41,11 @@ import {
   randomVectorFields,
   resolveLook,
   slotColour,
-} from '../public/js/avatar-looks.js?v=a827d612';
-import { lookMatrices } from '../public/js/avatar-rig.js?v=494e9699';
-import { normalizeAppearance } from '../public/js/character-builder.js?v=7c5d2097';
-import { applyFaceLook, extractFaceLook } from '../public/js/clothing-sets.js?v=7326aae9';
-import { tileJob } from '../public/js/avatar-tiles.js?v=44249d91';
+} from '../public/js/avatar-looks.js?v=db1e17c1';
+import { lookMatrices } from '../public/js/avatar-rig.js?v=e61ce361';
+import { normalizeAppearance } from '../public/js/character-builder.js?v=948e52c0';
+import { applyFaceLook, extractFaceLook } from '../public/js/clothing-sets.js?v=f2306596';
+import { tileJob } from '../public/js/avatar-tiles.js?v=29ec6bbd';
 
 import {
   EVENT_HALL_TSID,

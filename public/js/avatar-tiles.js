@@ -22,9 +22,9 @@
  * from memory. While a tile's look changes (a new hair colour), it keeps its
  * last picture until the new one is ready.
  */
-import { drawListFor, paintItems, prepareLook } from './avatar-compositor.js?v=6a2db531';
-import { drawListBounds } from './avatar-rig.js?v=494e9699';
-import { lookKey, resolveLook } from './avatar-looks.js?v=a827d612';
+import { drawListFor, paintItems, prepareLook } from './avatar-compositor.js?v=2e909519';
+import { drawListBounds } from './avatar-rig.js?v=e61ce361';
+import { lookKey, resolveLook } from './avatar-looks.js?v=db1e17c1';
 
 /** Tiles on a page (six across, two down in Classic; six across, two down in a wide Modern panel, four across and three down on a phone; #1582). */
 export const TILE_PAGE = 12;

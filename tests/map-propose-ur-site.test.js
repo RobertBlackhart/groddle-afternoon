@@ -200,6 +200,31 @@ describe('#1551 Propose for Ur and the look on a throwaway database', { skip: sk
     assert.equal(r.look.off, 200, 'not behind the maps switch: the console builder walks too');
   });
 
+  it('a map\'s wardrobe: its maker puts outfits in, held to shapes, size and kind names; visitors get them in the play bundle', () => {
+    const w = r.wardrobe;
+    assert.deepEqual([w.put, w.out], [200, 200]);
+    assert.deepEqual(w.script, [422, 'builder_invalid']);
+    assert.deepEqual(w.big, [422, 'builder_invalid']);
+    assert.deepEqual(w.rude, [403, 'maps_op_not_allowed']);
+    assert.equal(w.bea, 404, 'nobody else\'s map');
+    assert.deepEqual(w.play.map((o) => [o.id, o.name]), [['keeper', 'Uniform']]);
+    assert.deepEqual(w.gone, []);
+  });
+
+  it('the Clothing Sandbox\'s inbox: off by default; a code takes drawings for a day and only shapes, and an address is held to its limit', () => {
+    const c = r.clothes;
+    assert.deepEqual(c.off, [404, 'clothing_inbox_off']);
+    assert.match(c.code, /^[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/);
+    assert.equal(c.kept, 0, 'the code itself is not in the database');
+    assert.deepEqual(c.empty, { drawings: [] });
+    assert.deepEqual([c.sent, c.read], [201, true]);
+    assert.deepEqual(c.after, { drawings: [] });
+    assert.deepEqual(c.unknown, [404, 'clothing_code_unknown']);
+    assert.deepEqual(c.bad, [422, 422, 422, 422]);
+    assert.deepEqual(c.stale, [404, 'clothing_code_unknown']);
+    assert.deepEqual(c.many, [429, 'clothing_rate']);
+  });
+
   it('entrances (MapGates): an administrator puts a shared map\'s own picture on a street of Ur; unsharing or taking it down shuts it', () => {
     const g = r.gates;
     assert.deepEqual([g.notShared, g.noPicture], [[409, 'maps_gate_not_shared'], [409, 'maps_gate_no_picture']]);

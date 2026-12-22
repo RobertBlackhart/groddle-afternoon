@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GEOMETRY, OP_NAMES, OpError, applyOp, applyOps, nextDecoId, nextGeometryId, opsSummary } from '../public/js/builder/ops.js?v=afcd3647';
+import { GEOMETRY, OP_NAMES, OpError, applyOp, applyOps, nextDecoId, nextGeometryId, opsSummary } from '../public/js/builder/ops.js?v=8e91e9cb';
 import { DEFAULT_GRADIENT, forkOps, forkStreet, newTsid, relayerPosition, streetKeyFrom } from '../public/js/builder/zone.js?v=7e2fc46a';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
 import { DECO_TWINS } from '../public/js/street-render.js?v=d9f9f021';
@@ -68,6 +68,14 @@ function randomOps(zone, n, seed = 7) {
       keep({ op: 'population.set', street: 'lane', population: null });
       keep({ op: 'population.set', street: 'lane', population: { counts: { npc_piggy: 2 }, quoins: 3 } });
       keep({ op: 'hubmap.set', map: null });
+      // A map's wardrobe: two outfits (the first's inverse drops the list), one changed, one put back first, then gone.
+      const suit = (name, fill) => ({ name, svg: `<svg viewBox="0 0 1920 1480" data-groddle-outfit="1"><g data-piece="hat"><g data-part="hat"><circle r="9" fill="${fill}"/></g></g></svg>` });
+      keep({ op: 'wardrobe.set', id: 'keeper', outfit: suit('Keeper', 'tan') });
+      keep({ op: 'wardrobe.set', id: 'penguin', outfit: suit('Penguin é', 'black') });
+      keep({ op: 'wardrobe.set', id: 'keeper', outfit: suit('Head keeper', 'gold') });
+      keep({ op: 'wardrobe.set', id: 'keeper', outfit: null });
+      keep({ op: 'wardrobe.set', id: 'keeper', outfit: suit('Keeper', 'tan'), at: 0 });
+      if (i !== 9) for (const o of [...zone.wardrobe]) keep({ op: 'wardrobe.set', id: o.id, outfit: null });
       keep({ op: 'hubmap.set', map: { color: '#1d3a80', streets: [{ tsid: zone.streets[0].street.tsid, name: 'Lane', x1: 10, y1: 20, x2: 200, y2: 30 }] } });
       continue;
     }

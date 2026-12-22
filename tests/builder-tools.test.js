@@ -13,8 +13,8 @@ import { join } from 'node:path';
 import { THEME_GROUPS, GROUP_IDS, themesOf, inGroup, groupCounts, readRecent, pushRecent, recentRows, RECENT_MAX } from '../public/js/builder/picker-groups.js?v=46e35d73';
 import { hereList, hereWords, readoutWords, worldPoint } from '../public/js/builder/here-list.js?v=0e3723d0';
 import { TIPS, readTips, markTip, nextTip, tipsShown } from '../public/js/builder/editor-tips.js?v=875aa565';
-import { duplicateOps, moveToLayerOps, DUPLICATE_OFFSET } from '../public/js/builder/editor-tools.js?v=37e63af7';
-import { walkCamera, walkInput, newWalker, walkStep, walkFrame } from '../public/js/builder/walk-mode.js?v=875785f4';
+import { duplicateOps, moveToLayerOps, DUPLICATE_OFFSET } from '../public/js/builder/editor-tools.js?v=3c98069c';
+import { walkCamera, walkInput, newWalker, walkStep, walkFrame } from '../public/js/builder/walk-mode.js?v=432b87a1';
 import { streetWorld } from '../public/js/builder/reach-graph.js?v=55ae79e6';
 
 const root = join(import.meta.dirname, '..');

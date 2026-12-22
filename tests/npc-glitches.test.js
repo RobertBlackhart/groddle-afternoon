@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { catalogItem, expandCatalog } from '../public/js/avatar-looks.js?v=a827d612';
+import { catalogItem, expandCatalog } from '../public/js/avatar-looks.js?v=db1e17c1';
 import {
   NPC_GLITCH_ROSTER,
   buildNpcLooks,
@@ -22,7 +22,7 @@ import {
   npcIdFor,
   npcIdleTiming,
   npcLookFields,
-} from '../public/js/npc-glitch-looks.js?v=d44b84e9';
+} from '../public/js/npc-glitch-looks.js?v=1d668289';
 import { NPC_GLITCH_HIRES, NPC_GLITCH_SHEETS } from '../public/js/npc-glitch-sheets.js?v=3efdb3d0';
 import { IDLES_TO_RANDOM, SHEET_FRAMES } from '../public/js/avatar-anims.js?v=88190182';
 
@@ -186,7 +186,7 @@ describe('NPC Glitch rig (js/npc-glitch.js)', () => {
     globalThis.PIXI = PIXI;
     globalThis.Image = FakeImage;
     globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-    K = await import('../public/js/npc-glitch.js?v=66c4077a');
+    K = await import('../public/js/npc-glitch.js?v=b26b4bf8');
   });
   after(() => {
     for (const [k, v] of Object.entries(saved)) globalThis[k] = v;

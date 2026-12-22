@@ -14,7 +14,7 @@
  * pictures' own transparency is not looked at (a box is what the zone knows).
  */
 import { isStandable } from '../street-model.js?v=ddb8ecaf';
-import { nextDecoId } from './ops.js?v=afcd3647';
+import { nextDecoId } from './ops.js?v=8e91e9cb';
 
 /**
  * A walkable line this close to the surface below it (px) is low: it should stand on something.

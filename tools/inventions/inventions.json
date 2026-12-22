@@ -16402,6 +16402,25 @@
    "noCompare": "The picture is each map maker's own art, not the game's."
   },
   {
+   "id": "map-lends-outfits",
+   "title": "A community map lends its visitors outfits: SVG drawings on the avatar's own bones, put on by a creature's verb for the visit only",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-wardrobe.js",
+     "symbol": "wearOutfit"
+    },
+    {
+     "file": "public/js/outfit-svg.js",
+     "symbol": "readOutfit"
+    }
+   ],
+   "why": "Austin 2026-12-22: \"Can we tie the 2 systems together? Like a person uses Claude to generate a bunch of clothing which is also useable within a community map?\"",
+   "ruling": "Austin 2026-12-22",
+   "noCompare": "The clothes are each map maker's own drawings, not the game's."
+  },
+  {
    "id": "world-routes-viewer",
    "title": "The roads of Ur: a standalone viewer of every street and road over Tiny Speck's world chart",
    "kind": "UI",

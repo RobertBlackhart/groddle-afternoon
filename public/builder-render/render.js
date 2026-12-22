@@ -27,7 +27,7 @@ import { installHiresDecos } from '../js/deco-hires.js?v=4f0dde23';
 import { installNewArt, withNewArt } from '../js/builder/new-art.js?v=c200c455';
 import { spotGroup } from '../js/builder/editor-zone.js?v=ef68caac';
 import { drawGeometryOverlay, drawReachOverlay, drawArrivals, OVERLAY_COLOURS } from '../js/builder/overlays.js?v=7419bf33';
-import { createMapCreatures } from '../js/map-creatures.js?v=b8b0ff7b';
+import { createMapCreatures } from '../js/map-creatures.js?v=02645606';
 import { createStreetEffects, normaliseEmitter, emitterAnchor, EFFECT_WORDS } from '../js/street-effects.js?v=1c7b234d';
 
 export const MAX_SIDE = 4096;

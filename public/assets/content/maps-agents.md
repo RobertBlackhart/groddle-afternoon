@@ -498,6 +498,17 @@ CLI: `cli effect --street lane --kind steam --x 800 --y -60`, `cli rumble --stre
 - The map is 760 by 460; each street is one line, only the map's own streets, and no `hubs` (ways out). A street you leave out is placed for you.
 - `bg` is your own upload, 1520 by 920 px, a bird's-eye picture with no words on it: the game writes the names along the roads.
 
+**Clothes to try on.** A map can lend its visitors outfits, up to twelve. They wear one while they are on your map, and it comes off when they leave. An outfit is one SVG drawn over a guide figure, the way the Clothing Sandbox takes them: read [clothing-sandbox/claude.md](/clothing-sandbox/claude.md) and check it with its `check.mjs`. Then put it in the map's wardrobe, and let something on the map offer it:
+
+```json
+{"op": "wardrobe.set", "id": "keeper", "outfit": {"name": "Keeper's uniform", "svg": "<svg ...>...</svg>"}}
+{"op": "creature.set", "street": "lane", "id": "creature_3", "set": {"verbs": [{"label": "Borrow a uniform", "says": "If anyone asks, you work here.", "wear": "keeper"}]}}
+```
+
+- At most 60 KB an outfit. The same `id` again replaces it; `"outfit": null` takes it out.
+- `wear` on a creature's verb names the outfit. The same verb reads "Take it off" while it is worn, and the visit's banner has a button for it too. The creature can be a costume rack, a chest or a shopkeeper: anything with a name.
+- Sending the SVG inside JSON: build the body with a JSON library and never by hand, or the quotes will break it.
+
 **An entrance on a street of Ur.** An administrator can stand a shared map's entrance on a street of the world, and players walk in through it. Your part:
 
 - Upload the picture as `entrance` (or `<something>_entrance`): a gate, a door, a hole in a tree, whatever leads to your map, with its feet at the bottom edge and twice the size it should stand (a gate 500 wide is 1000 px). It need not be placed on a street of yours. The game puts it up behind the players, with the map's title and one verb, Enter.

@@ -31,6 +31,7 @@ use Groddle\Minn\AdminConsole;
 use Groddle\Minn\BuilderStore;
 use Groddle\Minn\Characters;
 use Groddle\Minn\Logins;
+use Groddle\Minn\ClothingInbox;
 use Groddle\Minn\MapGates;
 use Groddle\Minn\MapVotes;
 use Groddle\Minn\MapsArt;
@@ -380,6 +381,48 @@ try {
     $site->setOption(PlayerMaps::ENABLED, '0');
     $out['gates']['off'] = $gates('gates', 0)['body'];
     $site->setOption(PlayerMaps::ENABLED, '1');
+    // == A map's wardrobe, through the maker's own ops, to a visitor's play bundle ==
+    $c = $newMap(ADA, 'Ada Clothes', 'GZPROP000000010');
+    $share(ADA, $c);
+    $svg = '<svg viewBox="0 0 1920 1480" data-groddle-outfit="1"><g data-piece="hat"><g data-part="hat"><circle r="9"/></g></g></svg>';
+    $wear = static fn (int $as, mixed $outfit, int $rev, string $id = 'keeper'): array => $ops($as, $c, [['op' => 'wardrobe.set', 'id' => $id, 'outfit' => $outfit]], $rev);
+    $rev = static fn (): int => (int) $db->value("SELECT rev FROM {$t} WHERE id = ?", [$c]);
+    $out['wardrobe'] = [
+        'put' => $wear(ADA, ['name' => 'Uniform', 'svg' => $svg], $rev())['status'],
+        'script' => $short($wear(ADA, ['name' => 'Uniform', 'svg' => str_replace('<circle', '<script/><circle', $svg)], $rev())),
+        'rude' => $short($wear(ADA, ['name' => 'Glitch hat', 'svg' => $svg], $rev())),
+        'big' => $short($wear(ADA, ['name' => 'Big', 'svg' => str_replace('</svg>', str_repeat(' ', 60000) . '</svg>', $svg)], $rev())),
+        'bea' => $wear(BEA, ['name' => 'Mine', 'svg' => $svg], $rev())['status'],
+        'play' => $play(0, $c)['body']['wardrobe'] ?? null,
+        'out' => $wear(ADA, null, $rev())['status'],
+        'gone' => $play(0, $c)['body']['wardrobe'] ?? null,
+    ];
+
+    // == The Clothing Sandbox's inbox (ClothingInbox): a code, a drawing sent to it, the page that reads it ==
+    $inbox = static function (string $fn, string $code = '', mixed $body = null, array $query = []) use ($request, $seams, $answer): array {
+        $r = $request($fn === 'read' ? Method::Get : Method::Post, '/groddle/v1/clothing/inbox', $body, ['x-real-ip' => '203.0.113.9'], $query);
+        return $answer(static fn (): Response => $code === '' ? (new ClothingInbox($seams(0, $r)))->{$fn}($r) : (new ClothingInbox($seams(0, $r)))->{$fn}($r, $code));
+    };
+    $out['clothes'] = ['off' => $short($inbox('open'))];
+    $site->setOption(ClothingInbox::ENABLED, '1');
+    $code = (string) ($inbox('open')['body']['code'] ?? '');
+    $out['clothes'] += [
+        'code' => $code,
+        'kept' => (int) $db->value('SELECT COUNT(*) FROM ' . $db->table(ClothingInbox::TABLE) . ' WHERE code_hash = ?', [$code]),
+        'empty' => $inbox('read', $code)['body'],
+        'sent' => $inbox('send', $code, $svg)['status'],
+        'read' => array_column($inbox('read', $code)['body']['drawings'] ?? [], 'svg') === [$svg],
+        'after' => $inbox('read', $code, null, ['after' => '999'])['body'],
+        'unknown' => $short($inbox('send', 'aaaa-bbbb-cccc', $svg)),
+        'bad' => array_map(static fn (string $b): ?int => $inbox('send', $code, $b)['status'], ['hello', str_replace('<circle', '<image href="x"/><circle', $svg), str_replace('r="9"', 'onclick="x()"', $svg), str_replace('r="9"', 'fill="url(https://x.example/)"', $svg)]),
+    ];
+    $db->execute('UPDATE ' . $db->table(ClothingInbox::TABLE) . ' SET created_at = ?', [$at($now - ClothingInbox::TTL - 60)]);
+    $out['clothes']['stale'] = $short($inbox('read', $code));
+    for ($i = 0; $i < ClothingInbox::CODES_PER_HOUR; $i++) {
+        $last = $inbox('open');
+    }
+    $out['clothes']['many'] = $short($last);
+
     $out['gates']['removed'] = [$gates('put', ROOT, ['map' => $g, 'remove' => true])['body'], $gates('gates', 0)['body']];
 } catch (Throwable $e) {
     $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();

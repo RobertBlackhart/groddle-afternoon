@@ -56,10 +56,11 @@ import * as textureUrls from '../textures.js?v=75a7e677';
 import { setCommunityMap, setMapGuide, setPlayRegion } from '../community-map.js?v=d728dc81';
 import { playRegion } from '../map-region.js?v=bae78ddf';
 import { addVisitRoads } from '../street-graph.js?v=f8e1e050';
-import { fieldGuide } from '../map-creatures.js?v=b8b0ff7b';
+import { fieldGuide } from '../map-creatures.js?v=02645606';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=489fc3b0';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
 import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=a6bd313e';
+import { setMapWardrobe } from '../map-wardrobe.js?v=1a193c5f';
 import { gateWayBack, markGateReturn, wayOutsFrom } from '../map-gates.js?v=729cdf1c';
 import { voteButton, voteOffer } from '../map-vote.js?v=219e31c9';
 
@@ -191,6 +192,8 @@ export async function startDraftPlay(search, { mode = 'solo', api = null } = {})
   if (at && Number.isFinite(at.x) && Number.isFinite(at.y)) info.spawn = { x: at.x, y: at.y };
   // Everyone with a name on its streets, for the banner's field guide (js/map-field-guide.js).
   setMapGuide({ title: info.title, groups: fieldGuide(tsids.map((t) => ({ ...streets[t], tsid: t }))) });
+  // The clothes it lends (js/map-wardrobe.js), put on by its creatures' verbs.
+  setMapWardrobe(bundle?.wardrobe, { map: want.draft.replace(/[^a-z0-9]/g, '') });
   // Its own region in the Map window: roads and routes (js/map-region.js). A draft that adds
   // streets to one of Tiny Speck's hubs keeps that hub's map.
   if (map || bundle?.hub?.isNew) {

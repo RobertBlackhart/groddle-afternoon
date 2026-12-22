@@ -30,11 +30,11 @@ import {
   createTileArt,
   paintTile,
   renderPartTiles,
-} from '../public/js/avatar-tiles.js?v=44249d91';
+} from '../public/js/avatar-tiles.js?v=29ec6bbd';
 import {
   FACE_DIM_COALESCE_MS,
   renderFaceDims,
-} from '../public/js/avatar-builder-ui.js?v=c04859e3';
+} from '../public/js/avatar-builder-ui.js?v=9e35fa60';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

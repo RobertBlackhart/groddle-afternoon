@@ -25,11 +25,11 @@ import {
   CC0_TICK, PLAYER_ART_ORIGIN, artOwner, artQuota, artQuotaWords, isPlayerArt, isPlayerArtName, mapArtUsage, partName,
   partRefusal, playerArtName, maxUploadBytes, playerArtProblems, playerArtUrl, shownArtName, uploadBody, uploadRefusal,
 } from '../public/js/builder/player-art.js?v=489fc3b0';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=aaa2d403';
-import { validateZone } from '../public/js/builder/validate.js?v=35b2b4eb';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=95b30ce6';
+import { validateZone } from '../public/js/builder/validate.js?v=fb0572f8';
 import { newArtRows, thumbUrl } from '../public/js/builder/deco-search.js?v=8e807b50';
 import { newArtUrl, withNewArt, provenanceSection, provenanceRows } from '../public/js/builder/new-art.js?v=c200c455';
-import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=8eac0e79';
+import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=5bd50e2e';
 import { sharedMapRows, sharedPlayUrl, sharedByline } from '../public/js/builder/shared-maps.js?v=20af8b93';
 import { reportLines, ownerOfDraft } from '../public/js/builder/editor-player-art.js?v=a4871ca6';
 import { packZone, packArt, packProblems, ownerArtName } from '../tools/maps/export-draft.mjs';

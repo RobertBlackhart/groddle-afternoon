@@ -13,10 +13,10 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GROUND_POSE, GROUND_SEAT_ID, SIT_LIE_TEXT, groundSeat, groundSitBlock, seatCommand, seatTaken } from '../public/js/sit-lie.js?v=165ef07f';
-import { POSE_FRAMES, GROUND_SINK, groundRest, solvePose } from '../public/js/avatar-poses.js?v=41d1ae3a';
+import { POSE_FRAMES, GROUND_SINK, groundRest, solvePose } from '../public/js/avatar-poses.js?v=32163e0a';
 import { ANIMS, POSE_STATES, SHEET_FRAMES, poseSheetFor } from '../public/js/avatar-anims.js?v=88190182';
 import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=fd0f7a47';
-import { expandRig, mergeIdleRig } from '../public/js/avatar-rig.js?v=494e9699';
+import { expandRig, mergeIdleRig } from '../public/js/avatar-rig.js?v=e61ce361';
 import { SLASH_TEXT, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=b111bacb';
 import { commandsGuide, guideCommands } from '../tools/encyclopedia/commands.mjs';
 

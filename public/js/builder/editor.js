@@ -47,20 +47,21 @@ import { worldToScreen, platformsScreen, isStandable, streetWidth, streetHeight,
 import { ensureStreetIndex, loadStreetData, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=85f922cb';
 import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=1825cba8';
 import { createBuilderApi, createMapsApi } from './api.js?v=9fb80f80';
-import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=aaa2d403';
-import { mountPlayerMode } from './editor-player.js?v=5acd38b7';
+import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=95b30ce6';
+import { mountPlayerMode } from './editor-player.js?v=bc727069';
 import { mountPlayerArt } from './editor-player-art.js?v=a4871ca6';
 import { mountAgentAccess } from './editor-agent-access.js?v=90292261';
 import { playerArtUrl, shownArtName } from './player-art.js?v=489fc3b0';
-import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=a2c473c5';
+import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=2f4a311c';
 import { forkStreet, forkOps, newTsid, streetKeyFrom, relayerPosition, isLayerLocal, withDecoIds, floorUnder, libraryAsset, screenToDeco, streetWithEdits, editsOn, linkEdit, forkGapList } from './zone.js?v=7e2fc46a';
 import { mountPicker, PICK_MIME } from './editor-picker.js?v=a55cd2a2';
+import { wardrobeDialog } from './editor-wardrobe.js?v=83c70403';
 import { entranceDialog } from './editor-entrance.js?v=f257135a';
 import { newDraftDialog, newStreetDialog, hubMapDialog, populationSection, zoneSection, plannedSpots, SPOT_GROUPS, spotGroup } from './editor-zone.js?v=ef68caac';
 import { decoFor, NEW_ART_BUNDLE } from './deco-search.js?v=8e807b50';
 import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../street-ecology.js?v=1825cba8';
-import { nextDecoId, findDeco, applyOps } from './ops.js?v=afcd3647';
-import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=b83e5f36';
+import { nextDecoId, findDeco, applyOps } from './ops.js?v=8e91e9cb';
+import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=a1fc60d2';
 import { decoBox, contains, handlePoints, resizeBy, rotationTo, meetsRect, corners } from './handles.js?v=91e25bb9';
 import { layerRole } from './layer-role.js?v=e585f610';
 import { installNewArt, withNewArt, provenanceSection } from './new-art.js?v=c200c455';
@@ -70,14 +71,14 @@ import { installHiresDecos } from '../deco-hires.js?v=4f0dde23';
 import { OVERLAY_COLOURS, drawGeometryOverlay, drawReachOverlay, drawCreatureMarkers, drawEffectMarkers, strokeSegs } from './overlays.js?v=7419bf33';
 import { createStreetEffects, createRumbleClock, prefersReducedMotion } from '../street-effects.js?v=1c7b234d';
 import { effectInspector, rumbleSection } from './editor-effects.js?v=2145afd4';
-import { createMapCreatures } from '../map-creatures.js?v=b8b0ff7b';
-import { creatureInspector } from './editor-creatures.js?v=bb43d625';
+import { createMapCreatures } from '../map-creatures.js?v=02645606';
+import { creatureInspector } from './editor-creatures.js?v=ab04025e';
 import { setLayerOffsets } from './geometry-handles.js?v=9ea1ea58';
 import { GEO_KINDS, GEO_LIST, GEO_WORDS, PERMS, geoKey, parseGeoKey, geoItem, geoKindOf, geoShape, geoHits, geoHandles, handleWorld, dragHandle, moveBy, changedFields, drawnItem, postOnFloor, defaultItem, newCreature, permKey, permValue, permName, dashes, arriveFor, newConnect, shapeBounds } from './geometry-handles.js?v=9ea1ea58';
 import { SNAP_PX, GUIDE_PX, endPoints, joinedEnds, snapPlatform, snapDrawnPlatform, snapPoint, floorSnapY, rulerTicks, bestPull } from './snap.js?v=4c81e882';
 import { watchSelects } from '../combobox.js?v=80c338a7';
-import { createWalkMode } from './walk-mode.js?v=875785f4';
-import { mountTools } from './editor-tools.js?v=37e63af7';
+import { createWalkMode } from './walk-mode.js?v=432b87a1';
+import { mountTools } from './editor-tools.js?v=3c98069c';
 import { mountTips } from './editor-tips.js?v=875aa565';
 import { worldPoint } from './here-list.js?v=0e3723d0';
 import { RECENT_KEY, pushRecent, readRecent, themesOf } from './picker-groups.js?v=46e35d73';
@@ -869,7 +870,7 @@ async function boot() {
   }
   function loadValidateMod() {
     if (S.validateModLoading) return;
-    S.validateModLoading = import('./validate.js?v=35b2b4eb').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
+    S.validateModLoading = import('./validate.js?v=fb0572f8').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
   }
 
   /** The reach to draw: the validator's for a draft street, else the one worked out here. */
@@ -1642,7 +1643,7 @@ async function boot() {
       el('label', { class: 'builder-check' }, inside, ' Indoors: the night never darkens it'),
       el('label', { class: 'builder-check', title: 'On a wide window the view shows a little past a street\'s ends. Unticked, the game carries on the last sliver of each layer there; ticked, only your own art shows, so let it run about 900 px past.' }, ends, ' My art runs on past the street\'s ends'),
       player ? el('div', { class: 'builder-row' }, wayOut, row.editor?.wayOut ? noWayOut : null, el('span', { class: 'builder-sub', text: out ? `x ${out.x}, y ${out.y}` : 'No way out: players leave from the banner' })) : null,
-      player ? el('div', { class: 'builder-row' }, btn('Entrance', { class: 'builder-mini', 'data-builder-entrance': '', title: 'How players walk in from a street of Ur', onclick: () => entrance.open() }), btn('Region map', { class: 'builder-mini', 'data-builder-region-map': '', title: 'The map players open with M', onclick: () => hubMap.open() })) : null);
+      player ? el('div', { class: 'builder-row' }, btn('Entrance', { class: 'builder-mini', 'data-builder-entrance': '', title: 'How players walk in from a street of Ur', onclick: () => entrance.open() }), btn('Wardrobe', { class: 'builder-mini', 'data-builder-wardrobe': '', title: 'Outfits your map lends its visitors', onclick: () => wardrobe.open() }), btn('Region map', { class: 'builder-mini', 'data-builder-region-map': '', title: 'The map players open with M', onclick: () => hubMap.open() })) : null);
   }
   /** The open zone's own pictures, for a creature: [{ name, words, w, h }], the newest last. */
   function ownArts() {
@@ -1769,7 +1770,7 @@ async function boot() {
       }));
     } else if (kind === 'creature') {
       add(creatureInspector({
-        el, field, numberInput, item, id, dis, layers: layersFrontFirst(s.layers), arts: ownArts(), words: shownArtName, say,
+        outfits: S.session?.zone.wardrobe || [], el, field, numberInput, item, id, dis, layers: layersFrontFirst(s.layers), arts: ownArts(), words: shownArtName, say,
         set: (patch, label = 'creature') => commit(geoSetOps([[kind, item, patch]]), label),
         unset: (keys, label = 'creature') => commit([{ op: 'creature.set', street: S.streetKey, id, set: {}, unset: keys }], label),
       }));
@@ -2701,7 +2702,7 @@ async function boot() {
     // `new URL(...)` written here would not be keyed by tools/module-keys).
     if (!V.workerUrl) {
       if (!V.loading) {
-        V.loading = import('./validate-worker.js?v=10bed109').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
+        V.loading = import('./validate-worker.js?v=e959aa39').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
       }
       return null;
     }
@@ -2903,6 +2904,7 @@ async function boot() {
   const newStreet = newStreetDialog({ el, btn, field, root, say, hideKey: player, bounds: player ? { w: playerMe?.limits?.boundsW, h: playerMe?.limits?.boundsH } : null, session: () => S.session, profiles: loadProfiles, catalog: loadCatalog, commit: commitZone, openStreet: (key) => { S.mode = 'draft'; openDraftStreet(key); } });
   const hubMap = hubMapDialog({ el, btn, field, root, say, session: () => S.session, commit: commitZone, hubList, hubStreets, player, arts: ownArts, artUrl: (name) => ownArtUrl(name) });
   const entrance = player ? entranceDialog({ el, btn, field, root, say, failed, session: () => S.session, artUrl: (name) => ownArtUrl(name), admin: () => playerUi?.me()?.entrances === true, api, streets: () => api.streets(), street: (tsid) => loadStreetData(tsid), searchStreets }) : null;
+  const wardrobe = wardrobeDialog({ el, btn, field, root, say, session: () => S.session, commit: commitZone });
   newDraftBtn.addEventListener('click', () => newDraft.open());
   newStreetBtn.addEventListener('click', () => newStreet.open());
   if (player) {

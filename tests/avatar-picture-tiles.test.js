@@ -14,13 +14,13 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FakeEl } from './social-fake-dom.js';
-import { drawListBounds, expandRig, frameDrawList, lookMatrices, slotAssignments } from '../public/js/avatar-rig.js?v=494e9699';
-import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=a827d612';
+import { drawListBounds, expandRig, frameDrawList, lookMatrices, slotAssignments } from '../public/js/avatar-rig.js?v=e61ce361';
+import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=db1e17c1';
 import { CORE_FRAMES } from '../public/js/avatar-anims.js?v=88190182';
 import {
   NONE_TYPES, TILE_FRAME, TILE_MIN_SPAN, TILE_PAGE, createTileArt, filterOptions, focusIn, itemsOf, pageCount, pageFor,
   pickPart, refocus, renderPartSwitch, renderPartTiles, tileFields, tileFrame, tileJob,
-} from '../public/js/avatar-tiles.js?v=44249d91';
+} from '../public/js/avatar-tiles.js?v=29ec6bbd';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

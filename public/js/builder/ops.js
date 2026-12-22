@@ -54,6 +54,7 @@
  * Key order is kept: an inverse that puts back a field an op removed also carries `order`, the
  * object's keys as they were, so undo gives the same bytes and not just the same values.
  */
+import { OUTFIT_ID, outfitRefusal, WARDROBE_LIMITS } from '../outfit-rules.js?v=d0f70f5b';
 
 export class OpError extends Error {
   constructor(code, message) {
@@ -70,7 +71,7 @@ export const OP_NAMES = Object.freeze([
   'emitter.add', 'emitter.remove', 'emitter.set',
   'creature.add', 'creature.remove', 'creature.set',
   'connect.add', 'connect.remove', 'connect.set',
-  'population.set', 'hubmap.set', 'edit.add', 'edit.remove',
+  'population.set', 'hubmap.set', 'wardrobe.set', 'edit.add', 'edit.remove',
 ]);
 
 /** Top-level street fields street.set may change (geometry, layers and ids have their own ops). */
@@ -370,6 +371,34 @@ export function applyOp(zone, op) {
       const inverse = { op: 'hubmap.set', map: before };
       if (op.map === null && before !== null) inverse.order = keys;
       return { inverse, changed: ['hub'] };
+    }
+    case 'wardrobe.set': {
+      // An outfit drawing the map lends its visitors (js/outfit-rules.js): put in or changed by id, or taken out (null).
+      need(typeof op.id === 'string' && OUTFIT_ID.test(op.id), 'builder_bad_op', 'wardrobe.set needs an id: lowercase words joined by -.');
+      const o = op.outfit;
+      if (o !== null) {
+        need(isObj(o) && typeof o.name === 'string' && o.name.trim() !== '' && [...o.name].length <= WARDROBE_LIMITS.name && Object.keys(o).every((k) => k === 'name' || k === 'svg'), 'builder_bad_op', `An outfit has a name of 1 to ${WARDROBE_LIMITS.name} characters and its svg.`);
+        const why = outfitRefusal(o.svg);
+        need(!why, 'builder_bad_op', why);
+      }
+      const keys = Object.keys(zone);
+      const fresh = !Array.isArray(zone.wardrobe);
+      if (fresh) zone.wardrobe = [];
+      const list = zone.wardrobe;
+      const at = list.findIndex((x) => x?.id === op.id);
+      const inverse = { op: 'wardrobe.set', id: op.id, outfit: at < 0 ? null : { name: list[at].name, svg: list[at].svg } };
+      if (o === null) {
+        need(at >= 0, 'builder_not_found', `There is no outfit "${op.id}".`);
+        list.splice(at, 1);
+        inverse.at = at;
+      } else if (at >= 0) list[at] = { id: op.id, name: o.name, svg: o.svg };
+      else {
+        need(list.length < WARDROBE_LIMITS.outfits, 'builder_bad_op', `A map lends at most ${WARDROBE_LIMITS.outfits} outfits.`);
+        list.splice(Number.isInteger(op.at) ? Math.max(0, Math.min(op.at, list.length)) : list.length, 0, { id: op.id, name: o.name, svg: o.svg });
+      }
+      if (!list.length) { delete zone.wardrobe; if (!fresh) inverse.order = keys; }
+      reorder(zone, op.order);
+      return { inverse, changed: ['wardrobe'] };
     }
     case 'edit.add': {
       const e = op.edit;

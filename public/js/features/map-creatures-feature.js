@@ -11,7 +11,8 @@
  *
  * Canvas data: mapCreatures (all,ready,shown), mapGuide (met/all), mapCreatureLast (id:verb).
  */
-import { createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=b8b0ff7b';
+import { mapOutfit, wearOutfit, wornOutfit } from '../map-wardrobe.js?v=1a193c5f';
+import { createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=02645606';
 import { createFieldGuide, GUIDE_COPY } from '../map-field-guide.js?v=6620b3f2';
 import { mapGuide } from '../community-map.js?v=d728dc81';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
@@ -97,11 +98,30 @@ function meet(engine, c) {
   }
 }
 
+/** What you borrowed, on the visit's banner, with the way to take it off wherever you are. */
+function showWorn() {
+  const doc = globalThis.document;
+  const banner = doc?.getElementById?.('draft-banner');
+  let b = doc?.getElementById?.('map-worn');
+  const on = wornOutfit();
+  if (!banner || !on) { b?.remove(); return; }
+  if (!b) {
+    b = doc.createElement('button');
+    b.id = 'map-worn';
+    b.type = 'button';
+    b.style.cssText = 'font:inherit;color:inherit;background:none;border:1px solid #ffe7a0;border-radius:999px;padding:2px 10px;cursor:pointer';
+    b.addEventListener('click', () => { wearOutfit(''); showWorn(); b.blur(); });
+    banner.append(b);
+  }
+  b.textContent = `Take off ${on.name}`;
+}
+
 function publish(engine) {
   const s = live?.stats();
   engine.setData?.('mapCreatures', s ? `${s.creatures},${s.ready},${s.shown}` : '');
   engine.setData?.('mapGuide', guide ? `${guide.met}/${guide.all}` : '');
   engine.setData?.('mapCreatureLast', last);
+  engine.setData?.('mapWorn', wornOutfit()?.id || '');
 }
 
 export const mapCreaturesFeature = {
@@ -153,7 +173,7 @@ export const mapCreaturesFeature = {
 
   verbsFor(target) {
     const c = targets.get(target);
-    return c ? creatureVerbs(c.n) : null;
+    return c ? creatureVerbs(c.n, wornOutfit()?.id) : null;
   },
 
   runVerb(target, verbId, engine) {
@@ -161,6 +181,14 @@ export const mapCreaturesFeature = {
     const answer = c ? creatureAnswer(c.n, verbId, target.turn) : null;
     if (!answer) return true;
     if (verbId === HELLO_VERB.id) target.turn += 1;
+    // One of the map's outfits (js/map-wardrobe.js): on, or off again when it is the one worn.
+    const off = answer.wear && wornOutfit()?.id === answer.wear;
+    if (answer.wear) {
+      if (!mapOutfit(answer.wear)) { engine.toast?.('That one is out being mended.', 3000); return true; }
+      wearOutfit(answer.wear);
+      showWorn();
+      if (off) return true;
+    }
     const secs = c.mind.play(answer.clip, { face: c.n.move ? Math.sign((engine.player?.x ?? c.sprite.x) - c.sprite.x) : 0 });
     if (answer.says) {
       const ms = Math.max(2800, Math.min(9000, 1400 + answer.says.length * 60));

@@ -18,11 +18,11 @@ import { execFileSync } from 'node:child_process';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import {
   CREATURE_LIMITS, HELLO_VERB, clipFrame, createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, frameBox, normaliseCreature, sheetFrames,
-} from '../public/js/map-creatures.js?v=b8b0ff7b';
+} from '../public/js/map-creatures.js?v=02645606';
 import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=6620b3f2';
-import { lampShare } from '../public/js/features/map-creatures-feature.js?v=c5acde37';
-import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=bb43d625';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=aaa2d403';
+import { lampShare } from '../public/js/features/map-creatures-feature.js?v=543c90eb';
+import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=ab04025e';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=95b30ce6';
 import { HAS_PHP, PHP } from './php.js';
 
 const goat = (extra = {}) => ({

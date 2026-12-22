@@ -614,3 +614,9 @@ body.builder-page > main.builder {
 .builder-agent-once { margin: 0; color: var(--fg); }
 .builder-agent-actions { display: inline-flex; gap: .45rem; flex-wrap: wrap; }
 .builder-agent-new[hidden] { display: none; }
+
+/* A map's wardrobe (js/builder/editor-wardrobe.js) */
+.builder-wardrobe { list-style: none; margin: .4rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .6rem; }
+.builder-wardrobe li { display: grid; gap: .3rem; justify-items: start; }
+.builder-wardrobe img { width: 100%; height: 7.5rem; object-fit: contain; background: var(--track); border-radius: 10px; }
+.builder-wardrobe input { width: 100%; }

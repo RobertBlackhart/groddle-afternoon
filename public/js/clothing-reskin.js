@@ -11,7 +11,7 @@
  * and highlights stay where Tiny Speck drew them. Pure data in, data out (canvases only for the picture).
  */
 
-import { applyCM, colorMatrixFor } from './avatar-rig.js?v=494e9699';
+import { applyCM, colorMatrixFor } from './avatar-rig.js?v=e61ce361';
 
 /** The slots a real piece can come from, in the order the sandbox lists them. */
 export const RESKIN_SLOTS = Object.freeze([

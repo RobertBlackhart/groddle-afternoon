@@ -117,6 +117,7 @@ export function playerRefusal(ops, zone) {
     if (kind === 'creature.add' && foreign(op.creature?.sprite)) return WORDS.art;
     if (kind === 'creature.set' && foreign(op.set?.sprite)) return WORDS.art;
     if (kind === 'zone.set' && op.set && 'title' in op.set && titleRefusal(op.set.title)) return WORDS.title;
+    if (kind === 'wardrobe.set' && op.outfit && titleRefusal(op.outfit.name)) return WORDS.title;
     if (kind === 'street.set' && op.set && 'hubId' in op.set && String(op.set.hubId) !== PLAYER_HUB_ID) return WORDS['hub.set'];
     if (kind === 'street.add' && op.draftStreet?.street && String(op.draftStreet.street.hubId) !== PLAYER_HUB_ID) return WORDS['hub.set'];
     if (kind === 'street.add' && (op.draftStreet?.street?.layers || []).some((l) => (l?.decos || []).some((d) => foreign(d?.sprite)))) return WORDS.art;

@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=f789cd47';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=76538c9e';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=02256abd';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=570908ea';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=bef2d999';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=9bf2e6cc';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -827,9 +827,10 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=85f922cb';
 import { loadStreetExt } from './js/street-ext.js?v=fcaea409';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=8eac0e79';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=5bd50e2e';
 import { startClimbLab } from './js/climb-lab-boot.js?v=a2e0b9a5';
 import { communityMap, playRegionNow } from './js/community-map.js?v=d728dc81';
+import { onOutfitChange, outfitLook, wornOutfit } from './js/map-wardrobe.js?v=1a193c5f';
 import { takeGateReturn } from './js/map-gates.js?v=729cdf1c';
 import { WORLD_MAP } from './js/map-views-data.js?v=07734585';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
@@ -1023,10 +1024,10 @@ import { hellBuffDesc } from './js/hell.js?v=23c094d6';
 import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=1e962d05';
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=79e10294';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
-import { createNpcGlitchKit } from './js/npc-glitch.js?v=66c4077a';
-import { avatarBakeScaleFor, bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook, repaintSheet } from './js/avatar-compositor.js?v=6a2db531';
+import { createNpcGlitchKit } from './js/npc-glitch.js?v=b26b4bf8';
+import { avatarBakeScaleFor, bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook, repaintSheet } from './js/avatar-compositor.js?v=2e909519';
 import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=71c595b7';
-import { HAIR_AGE_ROWS, catalogItem, colourwaySwatches, hairSwatchBackground, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=a827d612';
+import { HAIR_AGE_ROWS, catalogItem, colourwaySwatches, hairSwatchBackground, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=db1e17c1';
 import { ownPatchHoodie, patchHoodieLook } from './js/patch-hoodie.js?v=e7d132ae';
 import { TESTER_LAB_LABEL, isTesterLabTsid, normalizeTesterLabState, testerLabAllowed, testerLabPlaceSubtitle } from './js/tester-lab.js?v=64753264';
 import {
@@ -1037,9 +1038,9 @@ import {
   APPEARANCE_PRESETS,
   PRESET_GROUPS,
   appearanceCacheKey,
-} from './js/character-builder.js?v=7c5d2097';
-import { clearPresetActive, leavingDialogOpen, renderEmoteTests, renderFaceDims, renderPresetGroups, renderStarterPicker, showLeavingDialog } from './js/avatar-builder-ui.js?v=c04859e3';
-import { NONE_TYPES, TILE_CACHE_MAX, TILE_CACHE_MAX_LITE, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=44249d91';
+} from './js/character-builder.js?v=948e52c0';
+import { clearPresetActive, leavingDialogOpen, renderEmoteTests, renderFaceDims, renderPresetGroups, renderStarterPicker, showLeavingDialog } from './js/avatar-builder-ui.js?v=9e35fa60';
+import { NONE_TYPES, TILE_CACHE_MAX, TILE_CACHE_MAX_LITE, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=29ec6bbd';
 import {
   loadAmbientMusicConfig,
   resolveAmbientTheme,
@@ -1356,7 +1357,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=87fe4886';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=7730d6a2';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -15693,8 +15694,10 @@ function finishOwnBake(bake) {
 function vectorAnimPack(key, app, { full = false, hood = false } = {}) {
   if (!avatarCatalog) return vectorPlaceholderPack(`${key}#pending`);
   // Lane devlook: the team's Patch Hoodie goes on over the look, from the site's word only (js/patch-hoodie.js).
+  // On a community map your own Glitch may be wearing one of its outfits (js/map-wardrobe.js).
   const look = patchHoodieLook(resolveLook(app.vector, avatarCatalog), hood);
-  const lk = lookKey(look);
+  const worn = full ? outfitLook(look) : look;
+  const lk = lookKey(worn);
   if (lk === defaultVectorLookKey()) return vectorDefaultPack(key);
   let bake = vectorBakes.get(lk);
   if (bake?.pack && (!full || packComplete(bake.pack))) return { ...bake.pack, key };
@@ -15713,7 +15716,7 @@ function vectorAnimPack(key, app, { full = false, hood = false } = {}) {
       if (vectorBakeLog.length > 200) vectorBakeLog.shift();
       return { base, def, stats, frames: sliceSheet(base, { fw: def.fw, fh: def.fh, cols: def.cols, rows: def.rows }, def.cells) };
     };
-    bake.promise = prepareLook(look)
+    bake.promise = prepareLook(worn)
       .then((prep) => {
         bake.prep = prep;
         // Only the stand and walk sheet now (G614), painted in slices: another player's look
@@ -15840,7 +15843,7 @@ function trimVectorBakes(keep) {
  */
 function getAppearanceTextures(appearance, { full = false, hood = false } = {}) {
   const app = normalizeAppearance(appearance);
-  const key = appearanceKeyOf(app, hood);
+  const key = `${appearanceKeyOf(app, hood)}${full && wornOutfit() ? `#outfit=${wornOutfit().id}` : ''}`;
   const cached = appearanceTexCache.get(key);
   if (cached && (!full || packComplete(cached))) return cached;
   const pack = vectorAnimPack(key, app, { full, hood });
@@ -15863,8 +15866,9 @@ function ownWearsPatchHoodie() {
 }
 
 function ownAppearanceKey() {
-  return appearanceKeyOf(normalizeAppearance(playerAppearance), ownWearsPatchHoodie());
+  return `${appearanceKeyOf(normalizeAppearance(playerAppearance), ownWearsPatchHoodie())}${wornOutfit() ? `#outfit=${wornOutfit().id}` : ''}`;
 }
+onOutfitChange(() => applyPlayerAppearance());
 
 /** Apply current playerAppearance to the live player sprite. */
 function applyPlayerAppearance() {

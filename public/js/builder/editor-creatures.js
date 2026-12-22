@@ -14,7 +14,7 @@
  *
  * Every change is an op (creature.set), so undo, autosave and an agent's edits work as for all else.
  */
-import { CLIP_NAME, CREATURE_LIMITS, CREATURE_RANGES, MOVE_DEFAULTS, MOVE_KINDS, MOVE_WORDS, normaliseCreature, sheetFrames } from '../map-creatures.js?v=b8b0ff7b';
+import { CLIP_NAME, CREATURE_LIMITS, CREATURE_RANGES, MOVE_DEFAULTS, MOVE_KINDS, MOVE_WORDS, normaliseCreature, sheetFrames } from '../map-creatures.js?v=02645606';
 
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
 
@@ -151,9 +151,18 @@ export function creatureInspector(ctx) {
       orUnset('says', 'says')(says.length ? says : null);
     }),
     area('verbs', 'Things to do (name | clip | what it says)', verbLines(item.verbs), 3, (v) => {
+      // The one that lends an outfit keeps it, by its place or its name.
+      const was = item.verbs || [];
       const verbs = parseVerbs(v);
+      for (const [i, x] of verbs.entries()) { const o = verbs.length === was.length ? was[i] : was.find((w) => w.label === x.label); if (o?.wear) x.wear = o.wear; }
       orUnset('verbs', 'verbs')(verbs.length ? verbs : null);
     }, 'Feed | eat | Crunch.'),
+    ctx.outfits ? pick('lends', 'Lends (from the map\'s wardrobe)', [['', ctx.outfits.length ? 'Nothing' : 'Nothing: the wardrobe is empty'], ...ctx.outfits.map((o) => [o.id, o.name])], (item.verbs || []).find((v) => v.wear)?.wear || '', (id) => {
+      const verbs = (item.verbs || []).filter((v) => !v.wear);
+      const o = ctx.outfits.find((x) => x.id === id);
+      if (o) { if (verbs.length >= CREATURE_LIMITS.verbs) return ctx.say(`It has ${CREATURE_LIMITS.verbs} things to do already. Take one away first.`, 'bad'); verbs.push({ label: `Try on ${o.name}`.slice(0, CREATURE_LIMITS.label).trim(), says: 'It suits you.', wear: id }); }
+      return orUnset('verbs', 'lends')(verbs.length ? verbs : null);
+    }) : null,
     check('guide', n.guide || (!n.name && item.guide !== false), 'In the map\'s field guide', (on) => (on ? ctx.unset(['guide'], 'guide') : ctx.set({ guide: false }, 'guide'))),
     check('glow', item.glow, 'A light: it glows once the sky darkens', (on) => (on ? ctx.set({ glow: true }, 'glow') : ctx.unset(['glow'], 'glow'))),
     check('hidden', item.hidden, 'Hidden in the game', (on) => (on ? ctx.set({ hidden: true }, 'hidden') : ctx.unset(['hidden'], 'hidden'))),
