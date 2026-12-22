@@ -16387,6 +16387,21 @@
    "noCompare": "A map maker control, no art."
   },
   {
+   "id": "map-entrance-in-ur",
+   "title": "An entrance on a street of Ur to a shared community map: the maker's own picture, put up by an administrator, with one verb, Enter; a visit there changes nothing in the player's saved game, and the way out leads back to the street",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/map-gate-feature.js",
+     "symbol": "mapGateFeature"
+    }
+   ],
+   "why": "Austin 2026-12-22: \"I'd like to put zoo entrance on one of the Groddle Forest streets. Folks would enter the zoo through the entrance. Feel to extend the map maker as needed to showcase that.\"",
+   "ruling": "Austin 2026-12-22 (The Groddle Zoo)",
+   "noCompare": "The picture is each map maker's own art, not the game's."
+  },
+  {
    "id": "world-routes-viewer",
    "title": "The roads of Ur: a standalone viewer of every street and road over Tiny Speck's world chart",
    "kind": "UI",

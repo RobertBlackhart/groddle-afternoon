@@ -27,8 +27,8 @@ import { Display, fakePixi } from './fake-scene.js';
 import { HALL_LIBRARY, HALL_UPGRADES, hallLevel, hallLibraryBuilt, hallUpgradeId, hallUpgradeJobs, hallUpgradeOf } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { OPEN_HALL_STREETS, hallUnlisted, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { mergeHalls } from '../public/js/street-jobs-mp.js?v=fcfbe28f';
-import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=a66399f8';
+import { mergeHalls } from '../public/js/street-jobs-mp.js?v=e33f9e2a';
+import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=f2f9c108';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { joinableStreet } from '../public/js/shared-street.js?v=52b196ba';
 import { HALL_BOOK_PLACES, libraryRows } from '../public/js/group-hall-books.js?v=db0c506a';
@@ -62,9 +62,9 @@ import {
 import { LIBRARY_FURNITURE_CLASSES, LIBRARY_KIT, hallFurnitureItem } from '../public/js/group-hall-furniture.js?v=b729949d';
 import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=cf297de1';
 import { hallPieceUrl, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=d0fdbcb9';
-import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=794c47f8';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=f7f78f0f';
-import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=3e0496f2';
+import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=3a7c2931';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=87b0fd53';
+import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=6c9f53fb';
 
 setHallFeatures(true);
 // The drawing code makes its textures through the page's Pixi (js/textures.js).

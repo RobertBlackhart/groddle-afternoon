@@ -40,7 +40,7 @@ import {
 import { CABINETS, STORAGE_TEXT, cabinetDef, cabinetRefusal, isSdbClass, normalizeContents, sdbSelling, sdbVerbs, storagePickupLock } from '../public/js/home-storage.js?v=638fa8ef';
 import { createHomeDecorState, displayDeposit, furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=cf297de1';
 import { QUARTERS } from '../public/js/quarter.js?v=d3b6fb3b';
-import { quarterFeature, _quarterAnswered, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ffed41d0';
+import { quarterFeature, _quarterAnswered, _resetQuarter } from '../public/js/features/quarter-feature.js?v=654b2c96';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

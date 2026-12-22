@@ -11,10 +11,10 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { normalizeStreetJobState, phaseRequirements } from '../public/js/street-jobs.js?v=a66399f8';
+import { normalizeStreetJobState, phaseRequirements } from '../public/js/street-jobs.js?v=f2f9c108';
 import { ITEM_GET_ANCHOR, JOB_ASK_TEXT, itemAskSubject, itemGetHref, showAskRule, workSkillMissing, workSkillNote } from '../public/js/street-job-asks.js?v=f960cf80';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=914abeb3';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=53c229a2';
 import { createToolConditionState } from '../public/js/tools.js?v=4d3578e7';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

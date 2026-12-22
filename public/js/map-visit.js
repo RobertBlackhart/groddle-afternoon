@@ -24,6 +24,7 @@
  * The banner (js/builder/draft-play.js showDraftBanner) says "You're visiting as <name>. Nothing
  * here is saved to your character."
  */
+import { gateWayBack } from './map-gates.js?v=729cdf1c';
 import { SAVE_ENTRY_NAMES, createBrowserSaveStore } from './save-store.js?v=e9b89017';
 
 /** The words a visit shows (plain words, no em dashes). */
@@ -241,7 +242,7 @@ export async function bootMapVisit({ win = globalThis, doc = globalThis.document
     showVisitRefusal(doc, {
       why,
       freshHref: freshPlayHref(win.location.href),
-      backHref: want.kind === 'climblab' || want.kind === 'showroom' ? onlineHref : visitBackHref(doc?.referrer, win.location.origin),
+      backHref: want.kind === 'climblab' || want.kind === 'showroom' ? onlineHref : gateWayBack(win.location.search)?.href || visitBackHref(doc?.referrer, win.location.origin),
       signInHref: onlineHref,
     });
     return new Promise(() => {});

@@ -7,8 +7,8 @@
  * - new art from outside the map (gz_, the admin intake form): a map uses library art
  *   (deco-catalog.json, tinyspeck-cc0 rows) and, since phase A+, art its owner uploaded into it
  *   (origin `player`, gz_u<id>_<name>, js/builder/player-art.js and editor-player-art.js);
- * - ways in from shipped streets (edit.add, edit.remove), the hub and the hub map (hub.set,
- *   hubmap.set): a player map keeps the reserved hub 899, named after the map;
+ * - ways in from shipped streets (edit.add, edit.remove) and the hub (hub.set): a player map keeps the
+ *   reserved hub 899, named after the map. Its region map (hubmap.set) draws its own streets only;
  * - roads out of the map: signpost arms (and doors) lead only to the map's own streets;
  * - a copy of a shipped street made here: "Start from a street" asks the site (POST maps/drafts
  *   {title, fork}), which copies it (MapFork) with the larger deco limit a fork keeps;
@@ -18,7 +18,7 @@
  *
  * Play-testing opens /play/?mapdraft=<id>&street=<key>[&streetx=&streety=] (js/builder/draft-play.js).
  */
-import { streetRows } from './api.js?v=84b18d5b';
+import { streetRows } from './api.js?v=9fb80f80';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';
 import { PLAYER_ART_ORIGIN, isPlayerArtName } from './player-art.js?v=489fc3b0';
 
@@ -27,7 +27,7 @@ export const PLAYER_HUB_ID = '899';
 /** A player map saves this long after the last change (plan 2.3). */
 export const PLAYER_IDLE_MS = 10000;
 /** Ops a player map never sends (the site refuses them too). */
-export const PLAYER_REFUSED_OPS = Object.freeze(['edit.add', 'edit.remove', 'hub.set', 'hubmap.set']);
+export const PLAYER_REFUSED_OPS = Object.freeze(['edit.add', 'edit.remove', 'hub.set']);
 /** The players' editor page. */
 export const MAPS_MAKE_PATH = '/maps/make/';
 /** A map's title: 1 to 48 characters (site PlayerMaps::TITLE_MAX). */
@@ -39,7 +39,7 @@ const WORDS = Object.freeze({
   'edit.add': 'Community maps stay on their own: they cannot add a way in on Tiny Speck\'s streets.',
   'edit.remove': 'Community maps stay on their own: they cannot add a way in on Tiny Speck\'s streets.',
   'hub.set': 'A community map keeps its own hub.',
-  'hubmap.set': 'A community map keeps its own hub.',
+  'hubmap.set': 'A map\'s region map draws only the map\'s own streets, with no ways out.',
   art: 'A community map uses art from the deco library and art uploaded into this map.',
   out: 'That road leads out of the map. Signposts in a community map lead only to the map\'s own streets.',
   title: `Give the map a title of up to ${TITLE_MAX} characters, with no rude words.`,
@@ -103,6 +103,10 @@ export function playerRefusal(ops, zone) {
   for (const op of list) {
     const kind = op?.op;
     if (PLAYER_REFUSED_OPS.includes(kind)) return WORDS[kind];
+    if (kind === 'hubmap.set' && op.map) {
+      if (op.map.hubs?.length || (op.map.streets || []).some((x) => out(x?.tsid))) return WORDS['hubmap.set'];
+      if (op.map.bg && !art.has(op.map.bg)) return WORDS.art;
+    }
     if (kind === 'asset.set') {
       const mine = op.asset?.origin === PLAYER_ART_ORIGIN && isPlayerArtName(op.name);
       const library = !isNewArt(op.name) && (op.asset == null || op.asset.origin === LIBRARY_ORIGIN);

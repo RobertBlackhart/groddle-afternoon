@@ -167,6 +167,9 @@ export function createMapsApi({ fetchImpl = (...a) => globalThis.fetch(...a), st
     propose: (id, on) => call(`${draftPath(id)}/${on ? 'propose' : 'withdraw'}`, { method: 'POST' }),
     /** The signed-in character's look only (site PlayerMaps me/look, #1551): {signedIn, appearance, patchHoodie}. */
     look: () => call('me/look'),
+    /** Entrances on Ur's streets, an administrator's (site MapGates): { gates: [{map, tsid, x, y, scale, flip, title, shared, picture}] }. */
+    gates: () => call('admin/maps/gates'),
+    setGate: (body) => call('admin/maps/gates', { method: 'POST', body }),
     /** The maps shared with testers, newest first: [{id, title, author: {id, name}, basedOn, streets: [{key, tsid, label}], updatedAt}]. */
     shared: () => call('maps/shared').then((r) => (Array.isArray(r?.maps) ? r.maps : [])),
     /** The shipped streets, for "Start from a street": [{tsid, label, hub, hubId}]. */

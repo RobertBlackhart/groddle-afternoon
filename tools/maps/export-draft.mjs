@@ -34,7 +34,7 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { PLAYER_HUB_ID, PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=ae8c03c1';
-import { validateZone } from '../../public/js/builder/validate.js?v=e029380d';
+import { validateZone } from '../../public/js/builder/validate.js?v=35b2b4eb';
 import { PLAYER_ART_LICENCE, PLAYER_ART_ORIGIN, isPlayerArtName } from '../../public/js/builder/player-art.js?v=489fc3b0';
 
 export const PACK_FORMAT = 'groddle-map-pack/1';
@@ -68,6 +68,7 @@ export function packZone(source, { owner, title = '' }) {
   const name = String(title || zone.title || '').trim();
   if (!name) throw new UsageError('The map needs a title: --title "...".');
   zone.title = name;
+  const region = zone.hub?.map && Array.isArray(zone.hub.map.streets) ? zone.hub.map : null;
   zone.hub = { id: PLAYER_HUB_ID, name };
   delete zone.basedOn;
   zone.rev = 0;
@@ -90,6 +91,12 @@ export function packZone(source, { owner, title = '' }) {
     assets[renamed[n]] = next;
   }
   zone.assets = assets;
+  // The region map goes along (its own streets, its own picture); exits to other hubs do not.
+  if (region) {
+    const { hubs, bg, ...rest } = region;
+    const picture = bg && renamed[bg] ? renamed[bg] : '';
+    zone.hub.map = { ...rest, ...(picture ? { bg: picture } : {}), streets: region.streets.filter((x) => own.has(x?.tsid)) };
+  }
 
   for (const row of zone.streets || []) {
     const st = row?.street;

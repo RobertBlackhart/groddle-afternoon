@@ -15,9 +15,9 @@ import { afterEach, describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { DRAFT_REFUSED, MAP_REFUSED, mapDraftParams, draftParams, mapMakerUrl, mapBannerWords, startDraftPlay, showDraftBanner } from '../public/js/builder/draft-play.js?v=74367fef';
-import { communityMap, setCommunityMap, travelAllowed, LEAVE_FROM_BANNER } from '../public/js/community-map.js?v=c36431b0';
-import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=c2d142f2';
+import { DRAFT_REFUSED, MAP_REFUSED, mapDraftParams, draftParams, mapMakerUrl, mapBannerWords, startDraftPlay, showDraftBanner } from '../public/js/builder/draft-play.js?v=8eac0e79';
+import { communityMap, setCommunityMap, travelAllowed, LEAVE_FROM_BANNER } from '../public/js/community-map.js?v=d728dc81';
+import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=10cb10dc';
 import { clearStreetCache, clearStreetIndex, isDraftStreet } from '../public/js/street-loader.js?v=85f922cb';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=1825cba8';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
@@ -80,7 +80,7 @@ describe('?mapdraft= (js/builder/draft-play.js)', () => {
     assert.equal(isDraftStreet('GZ0000000000001'), true);
     assert.equal(isDraftStreet('GLI2V0UN7RD1T2J'), false, 'no edit put on a shipped street');
     const map = communityMap();
-    assert.deepEqual({ ...map, tsids: [...map.tsids] }, { kind: 'mapdraft', id: MAP_DRAFT_ID, rev: 7, title: 'Mossy Hollow', tsids: ['GZ0000000000001', 'GZ0000000000002'], back: '/maps/make/?draft=m7-a1b2c3' });
+    assert.deepEqual({ ...map, tsids: [...map.tsids] }, { kind: 'mapdraft', id: MAP_DRAFT_ID, rev: 7, title: 'Mossy Hollow', tsids: ['GZ0000000000001', 'GZ0000000000002'], back: '/maps/make/?draft=m7-a1b2c3', wayOuts: {} });
   });
 
   it('refuses plainly: a multiplayer page, a bad id, a refused route', async () => {
@@ -215,7 +215,7 @@ describe('landing: a map play stays in the map, and the map maker checks a map a
   afterEach(() => setCommunityMap(null));
 
   it('a map play (or a level builder play-test) never offers the tutorial, which leaves the map for the clouds', async () => {
-    const { wantsStartCard } = await import('../public/js/features/newxp-feature.js?v=aad90739');
+    const { wantsStartCard } = await import('../public/js/features/newxp-feature.js?v=7f85d16c');
     const at = (params, more = {}) => wantsStartCard({ started: false, hadSave: false, param: (k) => params[k] ?? null, ...more });
     assert.equal(at({}), true, 'a brand-new solo save still gets the tutorial choice');
     assert.equal(at({ mapdraft: MAP_DRAFT_ID, street: 'lane' }), false);
@@ -233,7 +233,7 @@ describe('landing: a map play stays in the map, and the map maker checks a map a
   });
 
   it('the player editor validates with the community profile, the draft\'s basedOn and the other maps\' street names', async () => {
-    const { communityValidation } = await import('../public/js/builder/player-mode.js?v=87d2a0b3');
+    const { communityValidation } = await import('../public/js/builder/player-mode.js?v=aaa2d403');
     const drafts = [
       { id: 'm7-aaaaaa', title: 'Hechey Remix', basedOn: { tsid: 'GLI2V0UN7RD1T2J', name: 'Hechey Track', street: 'GZFWF1FT852YY5A' }, streets: [{ key: 'hechey-remix', tsid: 'GZFWF1FT852YY5A', label: 'Hechey Remix' }] },
       { id: 'm7-bbbbbb', title: 'Mossy Hollow', basedOn: null, streets: [{ key: 'lane', tsid: 'GZ1', label: 'Mossy Lane' }, { key: 'dell', tsid: 'GZ2', label: 'Deep Dell' }] },

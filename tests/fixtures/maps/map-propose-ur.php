@@ -31,6 +31,7 @@ use Groddle\Minn\AdminConsole;
 use Groddle\Minn\BuilderStore;
 use Groddle\Minn\Characters;
 use Groddle\Minn\Logins;
+use Groddle\Minn\MapGates;
 use Groddle\Minn\MapVotes;
 use Groddle\Minn\MapsArt;
 use Groddle\Minn\MapsPages;
@@ -348,6 +349,38 @@ try {
     $site->setOption(PlayerMaps::ENABLED, '0');
     $out['look']['off'] = $look(CY)['status'];
     $site->setOption(PlayerMaps::ENABLED, '1');
+
+    // == Entrances on Ur's streets (MapGates): a shared map with an entrance picture, put up by an administrator ==
+    $gates = static function (string $fn, int $as, mixed $body = null) use ($request, $seams, $answer): array {
+        $r = $request($body === null ? Method::Get : Method::Post, '/groddle/v1/maps/gates', $body);
+        return $answer(static fn (): Response => (new MapGates($seams($as, $r)))->{$fn}($r));
+    };
+    $g = $newMap(ADA, 'Ada Gate', 'GZPROP000000009');
+    $spot = ['map' => $g, 'tsid' => 'GLI23FELDHD1O3C', 'x' => -108.4, 'y' => -104, 'scale' => 9];
+    $out['gates'] = ['notShared' => $short($gates('put', ROOT, $spot))];
+    $share(ADA, $g);
+    $out['gates']['noPicture'] = $short($gates('put', ROOT, $spot));
+    $zone = json_decode((string) $db->value("SELECT zone FROM {$t} WHERE id = ?", [$g]));
+    $zone->assets = (object) ['gz_u920_my_entrance' => ['origin' => 'player', 'sha256' => str_repeat('ab', 32), 'w' => 1000, 'h' => 600]];
+    $zone->streets[0]->editor = (object) ['spawn' => ['x' => 700, 'y' => 910], 'wayOut' => ['x' => 700.4, 'y' => 910, 'w' => 9999]];
+    $db->execute("UPDATE {$t} SET zone = ? WHERE id = ?", [json_encode($zone), $g]);
+    $out['gates'] += [
+        'badMap' => $short($gates('put', ROOT, ['map' => '../x', 'tsid' => 'GLI23FELDHD1O3C', 'x' => 1, 'y' => 1])),
+        'badSpot' => $short($gates('put', ROOT, ['map' => $g, 'tsid' => 'GLI23FELDHD1O3C', 'x' => '1', 'y' => 1])),
+        'badStreet' => $short($gates('put', ROOT, ['map' => $g, 'tsid' => '<b>', 'x' => 1, 'y' => 1])),
+        'put' => $gates('put', ROOT, $spot)['body'] ?? null,
+        'guest' => $gates('gates', 0)['body'] ?? null,
+        'moved' => count($gates('put', ROOT, ['x' => 5] + $spot)['body']['gates'] ?? []),
+        'wayOuts' => $play(0, $g)['body']['wayOuts'] ?? null,
+        'me' => [$maps(ROOT, 'me', Method::Get, '/groddle/v1/maps/me')['body']['entrances'] ?? null, $maps(ADA, 'me', Method::Get, '/groddle/v1/maps/me')['body']['entrances'] ?? null],
+    ];
+    $maps(ADA, 'unshare', Method::Post, "/groddle/v1/maps/drafts/{$g}/unshare", null, [], $g);
+    $out['gates']['unshared'] = [$gates('gates', 0)['body'], array_column($gates('all', ROOT)['body']['gates'], 'shared')];
+    $share(ADA, $g);
+    $site->setOption(PlayerMaps::ENABLED, '0');
+    $out['gates']['off'] = $gates('gates', 0)['body'];
+    $site->setOption(PlayerMaps::ENABLED, '1');
+    $out['gates']['removed'] = [$gates('put', ROOT, ['map' => $g, 'remove' => true])['body'], $gates('gates', 0)['body']];
 } catch (Throwable $e) {
     $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();
 } finally {

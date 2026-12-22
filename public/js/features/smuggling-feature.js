@@ -38,14 +38,14 @@
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { canUseTool } from '../tools.js?v=4d3578e7';
-import { acceptOffer, ensureQuestOfferState, turnInQuest } from '../quest-offers.js?v=a38bf192';
-import { parseQuestConversation } from '../quests.js?v=1e7cdbb6';
-import { getQuestCatalog } from '../content-catalogs.js?v=0340a3b4';
+import { acceptOffer, ensureQuestOfferState, turnInQuest } from '../quest-offers.js?v=fa9762fd';
+import { parseQuestConversation } from '../quests.js?v=450f987b';
+import { getQuestCatalog } from '../content-catalogs.js?v=6680143b';
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=85f922cb';
 import { isStandable, worldToScreen } from '../street-model.js?v=ddb8ecaf';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=7b735c25';
 import { hellFeature } from './hell-feature.js?v=3d5b2bce';
-import { questRoomConverse } from './quest-instances-feature.js?v=8abcddd7';
+import { questRoomConverse } from './quest-instances-feature.js?v=87fe4886';
 import {
   CONTRABAND,
   CONTRABAND_ITEM,
@@ -84,7 +84,7 @@ import {
 } from '../smuggling.js?v=0c9a3870';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=75a7e677';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { findRoute, loadStreetGraph, openRoads, roadsFor, streetGraphLoaded } from '../street-graph.js?v=ff2ae4b9';
+import { findRoute, loadStreetGraph, openRoads, roadsFor, streetGraphLoaded } from '../street-graph.js?v=f8e1e050';
 import { standOnFeet } from '../sprite-feet.js?v=0935d3f9';
 import { SUMMONED_Z, itemZ } from '../item-bands.js?v=ef8603a4';
 

@@ -22,16 +22,16 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOB, TOWER_JOBS, TOWER_MIN_LEVEL, floorJobFor, projectRequirements } from '../../public/js/home-tower.js?v=3b66fbb2';
+import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOB, TOWER_JOBS, TOWER_MIN_LEVEL, floorJobFor, projectRequirements } from '../../public/js/home-tower.js?v=13dbe860';
 import { HOME_LIMITS, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=4c14cf75';
 import { floorBuildCost, wallExpandItems } from '../../public/js/home-floors.js?v=189cae4d';
-import { BACK_YARD, quoteYardExpansion } from '../../public/js/home-cultivation.js?v=dc4ccfac';
+import { BACK_YARD, quoteYardExpansion } from '../../public/js/home-cultivation.js?v=cd8b146e';
 import { QUARTERS, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=d3b6fb3b';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=dd477149';
 import { TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=98df48bf';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_LIBRARY, HALL_UPGRADES } from '../../public/js/group-hall-upgrades.js?v=39c307d6';
-import { soloNeed } from '../../public/js/street-jobs.js?v=a66399f8';
+import { soloNeed } from '../../public/js/street-jobs.js?v=f2f9c108';
 import { styleSwitchCost } from '../../public/js/home-styles.js?v=7a8a172f';
 import { planHref, PLANNER_PATH } from './recipes-all.mjs';
 import { esc, fmt, sep } from './parts.mjs';

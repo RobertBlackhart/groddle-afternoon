@@ -13,10 +13,10 @@
  *
  * Pure but for the fetches it is given (fetchJson), so tests run it in Node.
  */
-import { applyOps } from './ops.js?v=a2178edc';
-import { playerRefusal, PLAYER_HUB_ID, TITLE_MAX } from './player-mode.js?v=87d2a0b3';
+import { applyOps } from './ops.js?v=afcd3647';
+import { playerRefusal, PLAYER_HUB_ID, TITLE_MAX } from './player-mode.js?v=aaa2d403';
 import { PLAYER_LIMITS } from './limits.js?v=ae8c03c1';
-import { streetRows } from './api.js?v=84b18d5b';
+import { streetRows } from './api.js?v=9fb80f80';
 import { forkStreet, newTsid, streetKeyFrom } from './zone.js?v=7e2fc46a';
 
 /** The maps one player may have (site PlayerMaps::MAX_DRAFTS). */
@@ -210,6 +210,9 @@ export function createDemoMapsApi({ fetchJson, streetIndex = null, twins = {}, m
     async share() { throw demoRefusal('share'); },
     /** Propose for Ur (#1551) is for a shared map, which the demo never has. */
     async propose() { throw demoRefusal('share'); },
+    /** Entrances on Ur's streets are an administrator's (editor-entrance.js). */
+    async gates() { return { gates: [] }; },
+    async setGate() { throw demoRefusal('share'); },
     /** No account here: Walk wears this browser's solo look, else the default (walk-look.js). */
     async look() { return { signedIn: false, appearance: null, patchHoodie: false }; },
     async shared() { return []; },

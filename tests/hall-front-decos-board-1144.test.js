@@ -19,7 +19,7 @@ import { HALL_GROUND, HALL_PLACE_ROOM, HALL_TEMPLATE_HALLS, walkY } from '../pub
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=db0c506a';
 import { HALL_SHRINE_SPOTS } from '../public/js/group-hall-shrine.js?v=5ad1b429';
-import { GOAL_PLACES_BY_HAND, boardArt, goalPlacesFrom } from '../public/js/hall-goals.js?v=81d0bd48';
+import { GOAL_PLACES_BY_HAND, boardArt, goalPlacesFrom } from '../public/js/hall-goals.js?v=54f158a3';
 import { HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

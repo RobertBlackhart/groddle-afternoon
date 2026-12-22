@@ -9,8 +9,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyWorld, leadFromServer, rowFromServer, upgradeLeadersOf } from '../public/js/street-jobs-mp.js?v=fcfbe28f';
-import { jobDivisor, normalizeStreetJobState, phaseClass } from '../public/js/street-jobs.js?v=a66399f8';
+import { applyWorld, leadFromServer, rowFromServer, upgradeLeadersOf } from '../public/js/street-jobs-mp.js?v=e33f9e2a';
+import { jobDivisor, normalizeStreetJobState, phaseClass } from '../public/js/street-jobs.js?v=f2f9c108';
 import { loadingCardDetails } from '../public/js/exploration.js?v=7dd8c1ab';
 
 const ROOT = join(import.meta.dirname, '..');

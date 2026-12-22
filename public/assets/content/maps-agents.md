@@ -488,6 +488,23 @@ CLI: `cli effect --street lane --kind steam --x 800 --y -60`, `cli rumble --stre
 - Where players start: `{"op": "editor.set", "street": "lane", "editor": {"spawn": {"x": 700, "y": 940}}}` (screen space, on a floor, as an arrival). The first street of the map is the one that opens.
 - Indoors: `{"op": "street.set", "street": "lane", "set": {"ownLight": true}}` keeps a street out of the night.
 
+**The region map.** While a map plays it is a region of its own: the Map (M) opens on it with every street as a road, the player's star on the one they stand on, routes and a free hop back to any street they have walked to. It is not on the World map. All of that comes by itself. To lay the roads out and paint it:
+
+```json
+{"op": "hubmap.set", "map": {"color": "#2f5d8a", "bg": "gz_u7_region",
+  "streets": [{"tsid": "GZ4K2J9QX0TZ3AB", "name": "Mossy Lane", "x1": 120, "y1": 300, "x2": 300, "y2": 280}]}}
+```
+
+- The map is 760 by 460; each street is one line, only the map's own streets, and no `hubs` (ways out). A street you leave out is placed for you.
+- `bg` is your own upload, 1520 by 920 px, a bird's-eye picture with no words on it: the game writes the names along the roads.
+
+**An entrance on a street of Ur.** An administrator can stand a shared map's entrance on a street of the world, and players walk in through it. Your part:
+
+- Upload the picture as `entrance` (or `<something>_entrance`): a gate, a door, a hole in a tree, whatever leads to your map, with its feet at the bottom edge and twice the size it should stand (a gate 500 wide is 1000 px). It need not be placed on a street of yours. The game puts it up behind the players, with the map's title and one verb, Enter.
+- Mark the way out on the street players arrive on, where your own art shows a gate or a door: `{"op": "editor.set", "street": "lane", "editor": {"spawn": {"x": 700, "y": 940}, "wayOut": {"x": 700, "y": 940, "w": 180, "h": 200}}}` (screen space: its foot, and how big a spot is clicked; `editor.set` replaces the street's whole `editor`, so send `spawn` again with it). Leave there takes players back to the street they came in from, or to the maps page. Without one they leave from the banner.
+
+**Past the ends.** On a wide window the view shows a little past a street's ends. By default the game carries on the last sliver of each layer there, which smears a detailed picture. Better: let your ground, hills and a few trees run about 900 px past both ends, and say so with `{"op": "street.set", "street": "lane", "set": {"ownEnds": true}}`. Nobody can walk there.
+
 The full op list is in `GET maps/guide` (`ops`). `cli ops batch.json` sends a file of ops (`{"ops": [...]}`), filling in ids and library asset rows for you.
 
 ## 6. Limits and the allowlist
@@ -515,7 +532,7 @@ The allowlist (the site refuses anything else with 403 `maps_op_not_allowed`):
 
 - Art is Tiny Speck's deco library or pictures uploaded into **this** map by its owner (`gz_u<owner id>_...`). Nothing else: not another map's uploads, not anyone else's art.
 - Signposts lead only to the map's own streets. A map is a place of its own: no roads out to the world's streets, and no ways in (`edit.add`, `edit.remove` are refused).
-- The hub stays the map's (`hub.set`, `hubmap.set` are refused); every street's `hubId` is `899`.
+- The hub stays the map's (`hub.set` is refused); every street's `hubId` is `899`.
 - The title: 1 to 48 characters, no rude words, no "glitch", no em dash. Street names follow the same rules.
 
 ## 7. Streets that play well

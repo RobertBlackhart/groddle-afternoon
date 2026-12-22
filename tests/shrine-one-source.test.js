@@ -13,9 +13,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildHubMapView } from '../public/js/map-graph.js?v=c7462b28';
+import { buildHubMapView } from '../public/js/map-graph.js?v=f2344386';
 import { ecologyForStreet, populationForStreet, setStreetEcologyCatalog, shrineStreetsFor } from '../public/js/street-ecology.js?v=1825cba8';
-import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=a66399f8';
+import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=f2f9c108';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

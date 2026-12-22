@@ -44,22 +44,23 @@
  */
 import { buildStreetView, loadDecoManifest, loadSignpostTextures, DECO_TWINS, flashBlurSize } from '../street-render.js?v=d9f9f021';
 import { worldToScreen, platformsScreen, isStandable, streetWidth, streetHeight, navigableSignposts } from '../street-model.js?v=ddb8ecaf';
-import { ensureStreetIndex, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=85f922cb';
+import { ensureStreetIndex, loadStreetData, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=85f922cb';
 import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=1825cba8';
-import { createBuilderApi, createMapsApi } from './api.js?v=84b18d5b';
-import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=87d2a0b3';
-import { mountPlayerMode } from './editor-player.js?v=59d87894';
+import { createBuilderApi, createMapsApi } from './api.js?v=9fb80f80';
+import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=aaa2d403';
+import { mountPlayerMode } from './editor-player.js?v=5acd38b7';
 import { mountPlayerArt } from './editor-player-art.js?v=a4871ca6';
 import { mountAgentAccess } from './editor-agent-access.js?v=90292261';
-import { shownArtName } from './player-art.js?v=489fc3b0';
-import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=1bc9916b';
+import { playerArtUrl, shownArtName } from './player-art.js?v=489fc3b0';
+import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=a2c473c5';
 import { forkStreet, forkOps, newTsid, streetKeyFrom, relayerPosition, isLayerLocal, withDecoIds, floorUnder, libraryAsset, screenToDeco, streetWithEdits, editsOn, linkEdit, forkGapList } from './zone.js?v=7e2fc46a';
 import { mountPicker, PICK_MIME } from './editor-picker.js?v=a55cd2a2';
-import { newDraftDialog, newStreetDialog, hubMapDialog, populationSection, zoneSection, plannedSpots, SPOT_GROUPS, spotGroup } from './editor-zone.js?v=3180b11e';
+import { entranceDialog } from './editor-entrance.js?v=f257135a';
+import { newDraftDialog, newStreetDialog, hubMapDialog, populationSection, zoneSection, plannedSpots, SPOT_GROUPS, spotGroup } from './editor-zone.js?v=ef68caac';
 import { decoFor, NEW_ART_BUNDLE } from './deco-search.js?v=8e807b50';
 import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../street-ecology.js?v=1825cba8';
-import { nextDecoId, findDeco, applyOps } from './ops.js?v=a2178edc';
-import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=f6cf84e6';
+import { nextDecoId, findDeco, applyOps } from './ops.js?v=afcd3647';
+import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=b83e5f36';
 import { decoBox, contains, handlePoints, resizeBy, rotationTo, meetsRect, corners } from './handles.js?v=91e25bb9';
 import { layerRole } from './layer-role.js?v=e585f610';
 import { installNewArt, withNewArt, provenanceSection } from './new-art.js?v=c200c455';
@@ -76,7 +77,7 @@ import { GEO_KINDS, GEO_LIST, GEO_WORDS, PERMS, geoKey, parseGeoKey, geoItem, ge
 import { SNAP_PX, GUIDE_PX, endPoints, joinedEnds, snapPlatform, snapDrawnPlatform, snapPoint, floorSnapY, rulerTicks, bestPull } from './snap.js?v=4c81e882';
 import { watchSelects } from '../combobox.js?v=80c338a7';
 import { createWalkMode } from './walk-mode.js?v=875785f4';
-import { mountTools } from './editor-tools.js?v=3ca8c8ac';
+import { mountTools } from './editor-tools.js?v=37e63af7';
 import { mountTips } from './editor-tips.js?v=875aa565';
 import { worldPoint } from './here-list.js?v=0e3723d0';
 import { RECENT_KEY, pushRecent, readRecent, themesOf } from './picker-groups.js?v=46e35d73';
@@ -868,7 +869,7 @@ async function boot() {
   }
   function loadValidateMod() {
     if (S.validateModLoading) return;
-    S.validateModLoading = import('./validate.js?v=e029380d').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
+    S.validateModLoading = import('./validate.js?v=35b2b4eb').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
   }
 
   /** The reach to draw: the validator's for a draft street, else the one worked out here. */
@@ -1595,6 +1596,12 @@ async function boot() {
     S.shake.trigger();
     say(prefersReducedMotion() ? 'Your device asks for less motion, so the view stays still.' : 'Shaking as players will feel it.');
   }
+  /** One of the open zone's own pictures, as this page may load it. */
+  function ownArtUrl(name) {
+    const sha = S.session?.zone.assets?.[name]?.sha256;
+    if (!/^[0-9a-f]{64}$/.test(String(sha || ''))) return '';
+    return player ? playerArtUrl(sha, S.session.id) : `/builder-art/${sha}`;
+  }
   /** Where players start on this street, and whether it is indoors (the night never darkens it). */
   function placeSection(s, row) {
     const dis = editable() ? {} : { disabled: true };
@@ -1609,11 +1616,33 @@ async function boot() {
     });
     const inside = el('input', { type: 'checkbox', name: 'street-indoors', checked: s.ownLight ? true : null, ...dis });
     inside.addEventListener('change', () => commit([{ op: 'street.set', street: S.streetKey, ...(inside.checked ? { set: { ownLight: true } } : { set: {}, unset: ['ownLight'] }) }], 'indoors'));
+    const ends = el('input', { type: 'checkbox', name: 'street-own-ends', checked: s.ownEnds ? true : null, ...dis });
+    ends.addEventListener('change', () => commit([{ op: 'street.set', street: S.streetKey, ...(ends.checked ? { set: { ownEnds: true } } : { set: {}, unset: ['ownEnds'] }) }], 'street ends'));
+    // Where players leave a community map (js/map-gates.js): a spot on the floor, with the maker's own gate or door standing there.
+    const wayOut = btn('Way out here', { class: 'builder-mini', 'data-builder-way-out': '', ...dis, title: 'Players leave the map from the floor under the middle of the view. Stand your own gate or door there.' });
+    wayOut.addEventListener('click', () => {
+      const { w, h } = viewSize();
+      const spot = floorUnder(platformsScreen(s), S.cam.x + w / 2, S.cam.y + h / 2, isStandable);
+      if (!spot) return say('There is no floor under the middle of the view.', 'bad');
+      const was = row.editor?.wayOut || {};
+      commit([{ op: 'editor.set', street: S.streetKey, editor: { ...(row.editor || {}), wayOut: { w: 180, h: 200, ...was, x: Math.round(spot.x), y: Math.round(spot.y) } } }], 'way out');
+      return renderInspector();
+    });
+    const noWayOut = btn('Clear', { class: 'builder-mini', 'data-builder-way-out-clear': '', ...dis, 'aria-label': 'Clear the way out' });
+    noWayOut.addEventListener('click', () => {
+      const { wayOut: _gone, ...rest } = row.editor || {};
+      commit([{ op: 'editor.set', street: S.streetKey, editor: rest }], 'way out');
+      renderInspector();
+    });
+    const out = row.editor?.wayOut ? { x: Math.round(row.editor.wayOut.x + s.bounds.l), y: Math.round(row.editor.wayOut.y + s.bounds.t) } : null;
     const p = spawn ? { x: Math.round(spawn.x + s.bounds.l), y: Math.round(spawn.y + s.bounds.t) } : null;
     return el('section', { class: 'builder-place', 'aria-label': 'Where players start' },
       el('h3', { class: 'builder-h3', text: 'Where players start' }),
       el('div', { class: 'builder-row' }, here, el('span', { class: 'builder-sub', text: p ? `x ${p.x}, y ${p.y}` : 'Not set: by a signpost' })),
-      el('label', { class: 'builder-check' }, inside, ' Indoors: the night never darkens it'));
+      el('label', { class: 'builder-check' }, inside, ' Indoors: the night never darkens it'),
+      el('label', { class: 'builder-check', title: 'On a wide window the view shows a little past a street\'s ends. Unticked, the game carries on the last sliver of each layer there; ticked, only your own art shows, so let it run about 900 px past.' }, ends, ' My art runs on past the street\'s ends'),
+      player ? el('div', { class: 'builder-row' }, wayOut, row.editor?.wayOut ? noWayOut : null, el('span', { class: 'builder-sub', text: out ? `x ${out.x}, y ${out.y}` : 'No way out: players leave from the banner' })) : null,
+      player ? el('div', { class: 'builder-row' }, btn('Entrance', { class: 'builder-mini', 'data-builder-entrance': '', title: 'How players walk in from a street of Ur', onclick: () => entrance.open() }), btn('Region map', { class: 'builder-mini', 'data-builder-region-map': '', title: 'The map players open with M', onclick: () => hubMap.open() })) : null);
   }
   /** The open zone's own pictures, for a creature: [{ name, words, w, h }], the newest last. */
   function ownArts() {
@@ -2672,7 +2701,7 @@ async function boot() {
     // `new URL(...)` written here would not be keyed by tools/module-keys).
     if (!V.workerUrl) {
       if (!V.loading) {
-        V.loading = import('./validate-worker.js?v=f14bcbcb').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
+        V.loading = import('./validate-worker.js?v=10bed109').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
       }
       return null;
     }
@@ -2872,7 +2901,8 @@ async function boot() {
     },
   });
   const newStreet = newStreetDialog({ el, btn, field, root, say, hideKey: player, bounds: player ? { w: playerMe?.limits?.boundsW, h: playerMe?.limits?.boundsH } : null, session: () => S.session, profiles: loadProfiles, catalog: loadCatalog, commit: commitZone, openStreet: (key) => { S.mode = 'draft'; openDraftStreet(key); } });
-  const hubMap = hubMapDialog({ el, btn, field, root, say, session: () => S.session, commit: commitZone, hubList, hubStreets });
+  const hubMap = hubMapDialog({ el, btn, field, root, say, session: () => S.session, commit: commitZone, hubList, hubStreets, player, arts: ownArts, artUrl: (name) => ownArtUrl(name) });
+  const entrance = player ? entranceDialog({ el, btn, field, root, say, failed, session: () => S.session, artUrl: (name) => ownArtUrl(name), admin: () => playerUi?.me()?.entrances === true, api, streets: () => api.streets(), street: (tsid) => loadStreetData(tsid), searchStreets }) : null;
   newDraftBtn.addEventListener('click', () => newDraft.open());
   newStreetBtn.addEventListener('click', () => newStreet.open());
   if (player) {

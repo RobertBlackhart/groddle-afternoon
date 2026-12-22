@@ -8,8 +8,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cancelExpansion, cancelSharedExpansion, contributeItems, createTowerState, endExpansion, expansionRefund, startExpansion, TOWER_EXPANDER, TOWER_JOBS } from '../public/js/home-tower.js?v=3b66fbb2';
-import { cancelConfirmText, homeTowerFeature, towerApi } from '../public/js/features/home-tower-feature.js?v=311862f7';
+import { cancelExpansion, cancelSharedExpansion, contributeItems, createTowerState, endExpansion, expansionRefund, startExpansion, TOWER_EXPANDER, TOWER_JOBS } from '../public/js/home-tower.js?v=13dbe860';
+import { cancelConfirmText, homeTowerFeature, towerApi } from '../public/js/features/home-tower-feature.js?v=a4602616';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

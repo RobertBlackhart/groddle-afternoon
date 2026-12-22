@@ -37,7 +37,7 @@ describe('camera mode', () => {
   });
 
   it('the Eyeballery note no longer says the camera is missing', async () => {
-    const { SKILL_REMAKE_NOTES } = await import('../public/js/skill-tree.js?v=44ef8513');
+    const { SKILL_REMAKE_NOTES } = await import('../public/js/skill-tree.js?v=4df38d44');
     assert.equal(SKILL_REMAKE_NOTES.Eyeballery.status, 'live');
   });
 });
@@ -71,7 +71,7 @@ describe('#271: Camera Mode on a phone, without a keyboard', () => {
     assert.deepEqual(dragLook({ x: 1, y: 2 }, 0, 0, 0, 400), { x: 1, y: 2 });
   });
   it('the phone Menu has a Camera Mode row in World, before Snaps', async () => {
-    const { MENU_ROWS, menuRowFor } = await import('../public/js/ui/topbar.js?v=a031af43');
+    const { MENU_ROWS, menuRowFor } = await import('../public/js/ui/topbar.js?v=4a87a16a');
     assert.equal(CAMERA_MENU_ID, 'menu-camera-btn');
     assert.deepEqual(menuRowFor(CAMERA_MENU_ID, { phone: true }), { group: 'world', rank: 2.5 });
     assert.ok(MENU_ROWS[CAMERA_MENU_ID].rank < MENU_ROWS['snaps-btn'].rank);

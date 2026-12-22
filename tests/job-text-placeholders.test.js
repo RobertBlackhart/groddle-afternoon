@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { contributionsText, jobText, phaseName, plainText } from '../public/js/street-jobs.js?v=a66399f8';
-import { cleanQuestMarkup } from '../public/js/quests.js?v=1e7cdbb6';
+import { contributionsText, jobText, phaseName, plainText } from '../public/js/street-jobs.js?v=f2f9c108';
+import { cleanQuestMarkup } from '../public/js/quests.js?v=450f987b';
 
 const root = join(import.meta.dirname, '..');
 const catalog = JSON.parse(readFileSync(join(root, 'public/assets/content/street-jobs.json'), 'utf8'));

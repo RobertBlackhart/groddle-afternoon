@@ -27,7 +27,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
-import { playerRefusal, mapPlayUrl, communityValidation } from '../../public/js/builder/player-mode.js?v=87d2a0b3';
+import { playerRefusal, mapPlayUrl, communityValidation } from '../../public/js/builder/player-mode.js?v=aaa2d403';
 import { partName, partRefusal, maxUploadBytes } from '../../public/js/builder/player-art.js?v=489fc3b0';
 import { PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=ae8c03c1';
 
@@ -67,8 +67,7 @@ export function mapsPlayLink(site, id, street) {
 }
 
 /**
- * The maps draft target: the builder's draft target (cli.mjs draftTarget, same paths), with the
- * hub map line a template street adds left out (a map's hub is the site's), and the player
+ * The maps draft target: the builder's draft target (cli.mjs draftTarget, same paths), with the player
  * allowlist checked before anything is sent.
  */
 export function mapsTarget(inner, makeError) {
@@ -77,7 +76,7 @@ export function mapsTarget(inner, makeError) {
     zone: () => inner.zone(),
     write(build, note = '') {
       return inner.write((zone) => {
-        const ops = build(zone).filter((op) => op?.op !== 'hubmap.set');
+        const ops = build(zone);
         const why = playerRefusal(ops, zone);
         if (why) throw makeError(why, { code: 'maps_op_not_allowed', status: 403 });
         return ops;
@@ -245,7 +244,7 @@ export async function runMaps(cmd, ctx) {
       }
       if (!report) {
         where = 'local';
-        const [{ validateZone }, { loadValidatorContext }] = await Promise.all([import('../../public/js/builder/validate.js?v=e029380d'), import('./validator-context.mjs')]);
+        const [{ validateZone }, { loadValidatorContext }] = await Promise.all([import('../../public/js/builder/validate.js?v=35b2b4eb'), import('./validator-context.mjs')]);
         const { zone, rev } = await ctx.target().zone();
         let extra;
         if (context) {

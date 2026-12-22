@@ -14,8 +14,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { questSceneTsid, wayBackFrom } from '../public/js/quest-instance.js?v=4b4a6ed7';
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=625fa263';
+import { questSceneTsid, wayBackFrom } from '../public/js/quest-instance.js?v=f074548e';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=6775b033';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');

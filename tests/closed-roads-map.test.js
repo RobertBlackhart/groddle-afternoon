@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { closedRoadText, closedStreets, initializeStreetJobs, normalizeStreetJobState, roadClosure } from '../public/js/street-jobs.js?v=a66399f8';
-import { findRoute } from '../public/js/map-routes.js?v=54b1ad25';
-import { streetGraph } from '../public/js/street-graph.js?v=ff2ae4b9';
+import { closedRoadText, closedStreets, initializeStreetJobs, normalizeStreetJobState, roadClosure } from '../public/js/street-jobs.js?v=f2f9c108';
+import { findRoute } from '../public/js/map-routes.js?v=7e5e5882';
+import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

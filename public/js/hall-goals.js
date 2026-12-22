@@ -30,7 +30,7 @@
 import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_YEAR_MS } from './game-day.js?v=6a8d27b7';
 import { GIANT_NAMES } from './giant-names.js?v=0e295891';
 import { hallFeatures } from './group-hall-lot.js?v=69600f67';
-import { capLiftWaitText } from './street-jobs-mp.js?v=fcfbe28f';
+import { capLiftWaitText } from './street-jobs-mp.js?v=e33f9e2a';
 
 /* ------------------------------------------------------------------ */
 /* The switch                                                          */

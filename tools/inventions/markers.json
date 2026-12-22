@@ -1078,6 +1078,10 @@
   "public/js/features/make-it-yours-feature.js": {
     "ours: * house, and its accept. Ours: Austin 2026-12-19, Explainer": "make-it-yours-quest"
   },
+  "public/js/features/map-gate-feature.js": {
+    "glitch-had-none: * rules and the words; ours, Glitch had no player": "map-entrance-in-ur",
+    "ours: * rules and the words; ours, Glitch had no player": "map-entrance-in-ur"
+  },
   "public/js/features/map-routes-feature.js": {
     "ours: * #1190 (ours, Austin 2026-12-11): Routes in Settings": "route-pref-setting",
     "ours: * - #1190 (ours, Austin 2026-12-11; Glitch offered no choice):": "route-pref-setting",
@@ -2021,6 +2025,10 @@
     "stand-in: // stand-in (Grand Ol' Grinder before Grinder), falling back": "not-an-invention",
     "stand-in: The recipe tool whose recipes a stand-in makes (grand_ol_grinder -> ore_grinder).": "not-an-invention",
     "stand-in: class a recipe actually wears: the first owned stand-in that": "not-an-invention"
+  },
+  "public/js/map-gates.js": {
+    "glitch-had-none: enter the zoo through the entrance\"). Ours: Glitch had no player": "map-entrance-in-ur",
+    "ours: would enter the zoo through the entrance\"). Ours: Glitch had no player": "map-entrance-in-ur"
   },
   "public/js/map-graph.js": {
     "made-up: map, drawn from its surviving grey (no made-up": "made-up-map-hills",

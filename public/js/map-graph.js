@@ -1354,8 +1354,8 @@ export function listHubsFromIndex(mapIndex, { keep = null } = {}) {
   return Object.values(hubs)
     // A published zone's hub (spec 11; its row carries `zone`) stays off the world's list of
     // regions (spec 15, Q5): its map opens from its own streets only, as `keep`. So does a hub
-    // the world map never offered (PUBLIC_HUBS).
-    .filter((h) => (keep != null && String(h.hubId) === String(keep)) || (!h.zone && PUBLIC_HUBS.has(String(h.hubId))))
+    // the world map never offered (PUBLIC_HUBS). A community map being played (`visiting`, js/map-region.js) is listed.
+    .filter((h) => (keep != null && String(h.hubId) === String(keep)) || h.visiting === true || (!h.zone && PUBLIC_HUBS.has(String(h.hubId))))
     .map((h) => ({
       hubId: String(h.hubId),
       hubName: h.hubName || `Hub ${h.hubId}`,

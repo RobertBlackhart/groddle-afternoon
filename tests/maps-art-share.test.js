@@ -19,17 +19,17 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createMapsApi } from '../public/js/builder/api.js?v=84b18d5b';
+import { createMapsApi } from '../public/js/builder/api.js?v=9fb80f80';
 import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=ae8c03c1';
 import {
   CC0_TICK, PLAYER_ART_ORIGIN, artOwner, artQuota, artQuotaWords, isPlayerArt, isPlayerArtName, mapArtUsage, partName,
   partRefusal, playerArtName, maxUploadBytes, playerArtProblems, playerArtUrl, shownArtName, uploadBody, uploadRefusal,
 } from '../public/js/builder/player-art.js?v=489fc3b0';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=87d2a0b3';
-import { validateZone } from '../public/js/builder/validate.js?v=e029380d';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=aaa2d403';
+import { validateZone } from '../public/js/builder/validate.js?v=35b2b4eb';
 import { newArtRows, thumbUrl } from '../public/js/builder/deco-search.js?v=8e807b50';
 import { newArtUrl, withNewArt, provenanceSection, provenanceRows } from '../public/js/builder/new-art.js?v=c200c455';
-import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=74367fef';
+import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=8eac0e79';
 import { sharedMapRows, sharedPlayUrl, sharedByline } from '../public/js/builder/shared-maps.js?v=20af8b93';
 import { reportLines, ownerOfDraft } from '../public/js/builder/editor-player-art.js?v=a4871ca6';
 import { packZone, packArt, packProblems, ownerArtName } from '../tools/maps/export-draft.mjs';
@@ -303,7 +303,7 @@ describe('tools/maps/export-draft.mjs: a builder draft as a player\'s map pack',
     const z = JSON.parse(read('tests/fixtures/builder/mossy-hollow.zone.json'));
     z.id = 'mossy-gen';
     z.rev = 9;
-    z.hub = { id: '901', name: 'Mossy Hollow', isNew: true, map: { streets: [] } };
+    z.hub = { id: '901', name: 'Mossy Hollow', isNew: true, map: { color: '#2f5d8a', bg: 'gz_ai_t3_ember', streets: [{ tsid: z.streets[0].street.tsid, name: 'Lane', x1: 1, y1: 2, x2: 3, y2: 4 }, { tsid: 'GLI2V0UN7RD1T2J', name: 'Hechey Track', x1: 1, y1: 2, x2: 3, y2: 4 }], hubs: [{ tsid: 'GLI2V0UN7RD1T2J', hub_id: '56', label: 'To: Ur', x: 1, y: 1 }] } };
     for (const row of z.streets) row.street.hubId = '901';
     z.assets.gz_ai_t3_ember = { origin: 'new', licence: 'ai-generated', source: 'Austin (prompted) with a model', author: 'Austin (prompted)', tool: 'A model', prompt: 'an ember', sha256: SHA, w: 48, h: 46, registration: { x: 24, y: 46 }, inputs: ['deco:bush_3'], intake: 'in-aaaa' };
     z.streets[0].street.layers.find((l) => l.id === 'middleground').decos.push({ id: 'd_ember', sprite: 'gz_ai_t3_ember', x: 0, y: -60, w: 24, h: 23, z: 9, r: 0 });
@@ -314,7 +314,7 @@ describe('tools/maps/export-draft.mjs: a builder draft as a player\'s map pack',
     const before = JSON.stringify(src);
     const { zone, renamed, dropped } = packZone(src, { owner: 1, title: 'Mossy Map' });
     assert.equal(JSON.stringify(src), before, 'the source is read, never changed');
-    assert.deepEqual(zone.hub, { id: '899', name: 'Mossy Map' });
+    assert.deepEqual(zone.hub, { id: '899', name: 'Mossy Map', map: { color: '#2f5d8a', bg: 'gz_u1_ai_t3_ember', streets: [{ tsid: zone.streets[0].street.tsid, name: 'Lane', x1: 1, y1: 2, x2: 3, y2: 4 }] } }, 'its region map goes along: its own streets and picture, no way out');
     assert.equal(zone.title, 'Mossy Map');
     assert.deepEqual(zone.edits, []);
     assert.equal(zone.basedOn, undefined);

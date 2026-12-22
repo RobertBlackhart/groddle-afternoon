@@ -585,7 +585,7 @@
 
         "reconstructed": { "type": "boolean", "description": "Feature-owned: a street the remake rebuilt by hand." },
         "endShade": { "anyOf": [{ "type": "boolean" }, { "type": "object", "properties": { "inside": { "type": "number", "minimum": 0 }, "ramp": { "type": "number", "minimum": 0 } }, "additionalProperties": false }], "description": "Feature-owned (#914, interim): past its ends the street fades to black instead of its edge mirror (street-render END SHADE); an object gives a room its own inside and ramp px (snowedge: Snowed In and Growing Stuff, ramp 0, endShadeFor)." },
-        "ownEnds": { "type": "boolean", "description": "Feature-owned (lane aptedge): the street's own decos run on past its ends (js/tower-floors.js endFillDecos), so street-render draws no edge mirror and no END SHADE there." },
+        "ownEnds": { "type": "boolean", "description": "The street's own decos run on past its ends (js/tower-floors.js endFillDecos; a builder street may set it), so street-render draws no edge mirror and no END SHADE there." },
         "why": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Feature-owned: sources for a rebuilt street." },
         "template": { "type": "string", "description": "Feature-owned." },
         "ownLight": { "type": "boolean", "description": "Indoors: never tinted by the night. Feature-owned on shipped streets; a builder street may set it." },
@@ -729,7 +729,14 @@
                 "properties": { "axis": { "enum": ["x", "y"] }, "at": { "type": "number" } }
               }
             },
-            "spawn": { "$ref": "#/$defs/point" }
+            "spawn": { "$ref": "#/$defs/point" },
+            "wayOut": {
+              "description": "A community map's way out (js/map-gates.js): the foot of the maker's own gate or door in screen space, and how big a spot is clicked. Leave there goes back to the street whose entrance the player came in by, or to the maps page.",
+              "type": "object",
+              "required": ["x", "y"],
+              "additionalProperties": false,
+              "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "w": { "type": "number", "minimum": 40, "maximum": 600 }, "h": { "type": "number", "minimum": 40, "maximum": 600 } }
+            }
           }
         }
       }
@@ -773,6 +780,7 @@
             "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
             "top_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
             "btm_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+            "bg": { "$ref": "#/$defs/spriteName", "description": "The picture the map is painted with, one of the zone's own (760 x 460, drawn at 1520 x 920). A community map's region map; a published zone's comes from its files." },
             "streets": {
               "type": "array",
               "items": {

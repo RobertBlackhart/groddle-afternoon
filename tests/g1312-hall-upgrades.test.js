@@ -20,12 +20,12 @@ import { join } from 'node:path';
 import { HALL_UPGRADES, hallLevel, hallUpgradeCounts, hallUpgradeId, hallUpgradeJobs, hallUpgradeOf, hallUpgradeOption } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { ARCHIMEDES_HALL, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { isSharedJob, mergeHalls } from '../public/js/street-jobs-mp.js?v=fcfbe28f';
-import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=a66399f8';
+import { isSharedJob, mergeHalls } from '../public/js/street-jobs-mp.js?v=e33f9e2a';
+import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=f2f9c108';
 import { HALL_GARDEN_STREETS, isSharedGardenStreet } from '../public/js/shared-gardens.js?v=df1563ef';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=914abeb3';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=815e3e04';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=53c229a2';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=7427f010';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.

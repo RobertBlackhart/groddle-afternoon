@@ -26,7 +26,7 @@ import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { ID_COLUMN_REGEXP } from '../tools/qa/smoke-cleanup.mjs';
 import { TEMPLATES } from '../public/js/builder/templates.js?v=17498565';
-import { OP_NAMES } from '../public/js/builder/ops.js?v=a2178edc';
+import { OP_NAMES } from '../public/js/builder/ops.js?v=afcd3647';
 import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=ae8c03c1';
 
 const HAS_KEYS = existsSync(join(SITE_DIR, 'src/MapKeys.php'));
@@ -184,7 +184,7 @@ describe('map keys, the bearer and the agents\' helpers on a throwaway database'
     assert.deepEqual([g.status, g.format, g.readme, g.limits, g.decoCatalog], [200, 'groddle-maps-guide/1', '/maps/agents.md', true, '/assets/content/deco-catalog.json']);
     assert.deepEqual(g.templates, TEMPLATES.map((t) => t.id));
     assert.equal(r.guideStatic, TEMPLATES.length, 'the parser reads the game\'s own templates.js');
-    assert.deepEqual(g.ops, OP_NAMES.map((o) => (['hub.set', 'hubmap.set', 'edit.add', 'edit.remove'].includes(o) ? `${o}!` : o)));
+    assert.deepEqual(g.ops, OP_NAMES.map((o) => (['hub.set', 'edit.add', 'edit.remove'].includes(o) ? `${o}!` : o)));
     assert.deepEqual(g.roles, ['sky', 'bg', 'middleground', 'middleplus', 'foreground']);
     assert.equal(g.bgZ.length, 3);
     assert.deepEqual(g.rates, { writesPerMinute: PLAYER_LIMITS.writesPerMinute, artPerMinute: 10, artPerHourByKey: 20, readsPerMinuteByKey: 120, over: '429 maps_rate {retryAfter} with Retry-After' });

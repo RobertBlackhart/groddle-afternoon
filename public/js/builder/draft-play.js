@@ -38,7 +38,7 @@
  * jump the validator checks ledges with), whoever plays (Austin 2026-11-29). A visit as the online
  * character (&as=online, js/map-visit.js) has the banner say "You're visiting as <name>. Nothing here
  * is saved to your character." instead (above the pack row at phone widths). The way back is the
- * /maps/ page the player came from when there was one (the list's Play as buttons), else the map
+ * street whose entrance they came in by (js/map-gates.js), else the /maps/ page the player came from when there was one (the list's Play as buttons), else the map
  * maker as above.
  *
  * Votes (lane mapvote): loading a shared map's bundle as a signed-in player records the play on the
@@ -49,16 +49,19 @@
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { streetWithEdits, editsOn } from './zone.js?v=7e2fc46a';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=1825cba8';
-import { createBuilderApi } from './api.js?v=84b18d5b';
+import { createBuilderApi } from './api.js?v=9fb80f80';
 import { installNewArt } from './new-art.js?v=c200c455';
 import { loadDecoManifest } from '../street-render.js?v=d9f9f021';
 import * as textureUrls from '../textures.js?v=75a7e677';
-import { setCommunityMap, setMapGuide } from '../community-map.js?v=c36431b0';
+import { setCommunityMap, setMapGuide, setPlayRegion } from '../community-map.js?v=d728dc81';
+import { playRegion } from '../map-region.js?v=bae78ddf';
+import { addVisitRoads } from '../street-graph.js?v=f8e1e050';
 import { fieldGuide } from '../map-creatures.js?v=b8b0ff7b';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=489fc3b0';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
-import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=9647755f';
-import { voteButton, voteOffer } from '../map-vote.js?v=7e84f991';
+import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=a6bd313e';
+import { gateWayBack, markGateReturn, wayOutsFrom } from '../map-gates.js?v=729cdf1c';
+import { voteButton, voteOffer } from '../map-vote.js?v=219e31c9';
 
 export const DRAFT_REFUSED = 'That draft is not available.';
 export const MAP_REFUSED = 'That map is not available.';
@@ -188,16 +191,31 @@ export async function startDraftPlay(search, { mode = 'solo', api = null } = {})
   if (at && Number.isFinite(at.x) && Number.isFinite(at.y)) info.spawn = { x: at.x, y: at.y };
   // Everyone with a name on its streets, for the banner's field guide (js/map-field-guide.js).
   setMapGuide({ title: info.title, groups: fieldGuide(tsids.map((t) => ({ ...streets[t], tsid: t }))) });
+  // Its own region in the Map window: roads and routes (js/map-region.js). A draft that adds
+  // streets to one of Tiny Speck's hubs keeps that hub's map.
+  if (map || bundle?.hub?.isNew) {
+    const pictureUrl = (name) => {
+      const row = bundle?.art?.[name];
+      if (!/^[0-9a-f]{64}$/.test(String(row?.sha256 || ''))) return '';
+      return map ? playerArtUrl(row.sha256, want.draft) : `/builder-art/${row.sha256}`;
+    };
+    const region = setPlayRegion(playRegion({ hub: bundle?.hub, title: info.title, streets: tsids.map((t) => ({ ...streets[t], tsid: t })), pictureUrl }));
+    if (region) addVisitRoads(region.roads);
+  }
   if (!map) return info;
   // Another tester's shared map: its author, and the way back is the map maker's list.
   const author = sharedAuthor(bundle.draft);
   const from = cameFromMaps(globalThis.document?.referrer, globalThis.location?.origin);
-  const back = from || (author ? MAPS_MAKER : mapMakerUrl(info.id));
-  setCommunityMap({ kind: 'mapdraft', id: info.id, rev: info.rev, title: info.title, tsids, back });
+  // In by an entrance on a street of Ur (js/map-gates.js): the way back is that street.
+  const door = gateWayBack(search);
+  const street = door ? STREET_INDEX.streets?.[resolveIndexTsid(door.tsid)] : null;
+  const gate = street ? { ...door, label: String(street.label || ''), hubId: String(street.hubId || '') } : null;
+  const back = gate?.href || from || (author ? MAPS_MAKER : mapMakerUrl(info.id));
+  setCommunityMap({ kind: 'mapdraft', id: info.id, rev: info.rev, title: info.title, tsids, back, wayOuts: wayOutsFrom(bundle), ...(gate ? { gate } : {}) });
   const visit = mapVisit();
   // The site recorded this play when the bundle loaded; the banner offers the vote it allows (js/map-vote.js).
   const vote = voteOffer(bundle.draft?.vote);
-  return { ...info, kind: 'map', ...(from ? { back: from } : {}), ...(author ? { author } : {}), ...(visit ? { visitAs: visit.name } : {}), ...(vote ? { vote } : {}) };
+  return { ...info, kind: 'map', ...(gate ? { back: gate.href, backTo: gate.label } : from ? { back: from } : {}), ...(author ? { author } : {}), ...(visit ? { visitAs: visit.name } : {}), ...(vote ? { vote } : {}) };
 }
 
 /**
@@ -265,8 +283,9 @@ export function showDraftBanner(doc, info, { voteApi = null } = {}) {
     }
     const back = doc.createElement('a');
     back.href = map ? (info.back || (info.author ? MAPS_MAKER : mapMakerUrl(info.id))) : builderUrl(info.id, info.key);
-    back.textContent = map ? (info.back === '/maps/' || /^\/maps\/\?/.test(info.back || '') ? 'Back to community maps' : info.author ? 'Back to shared maps' : 'Back to the map maker') : 'Back to the builder';
+    back.textContent = map ? (info.backTo ? `Back to ${info.backTo}` : info.back === '/maps/' || /^\/maps\/\?/.test(info.back || '') ? 'Back to community maps' : info.author ? 'Back to shared maps' : 'Back to the map maker') : 'Back to the builder';
     back.style.cssText = 'color:#ffe7a0;text-decoration:underline';
+    if (map && info.backTo) back.addEventListener('click', () => markGateReturn());
     note.append(back);
     // "Vote for this map" once played (never a guest's, never on your own map: the site decides).
     const vote = map && info.vote ? voteButton(doc, { id: info.id, offer: info.vote, api: voteApi }) : null;

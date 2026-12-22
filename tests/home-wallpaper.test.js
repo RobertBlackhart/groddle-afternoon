@@ -30,7 +30,7 @@ import {
   setHomeTexture,
   wallSlots,
 } from '../public/js/home-decor.js?v=cf297de1';
-import { TOWER_GEO } from '../public/js/home-tower.js?v=3b66fbb2';
+import { TOWER_GEO } from '../public/js/home-tower.js?v=13dbe860';
 
 const root = join(import.meta.dirname, '..');
 const pub = join(root, 'public');

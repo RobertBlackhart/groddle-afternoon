@@ -33,7 +33,7 @@ import {
 import { powdersFeature } from '../public/js/features/powders-feature.js?v=46d6d61f';
 import { powderShakerSheet } from '../public/js/powder-shakers.js?v=eb433855';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=1197ae05';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=0340a3b4';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=6680143b';
 import { imageSize } from '../tools/image-size.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

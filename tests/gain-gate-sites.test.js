@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setMetabolicGainGate, setMetabolicLossGate } from '../public/js/metabolics.js?v=48f784bf';
 import { createInventory, useItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { createShrineState, donateToShrine } from '../public/js/shrines.js?v=e26b6fe5';
+import { createShrineState, donateToShrine } from '../public/js/shrines.js?v=9f56e7de';
 import { createToolConditionState, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=4d3578e7';
 import { HERDKEEPING, capturePiggy, normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=0265fccd';
 import { KITTY_PET, createKitty, petKitty } from '../public/js/heli-kitties.js?v=741e5bfd';

@@ -15,7 +15,7 @@
  *   now stands (was cli.mjs's; the editor uses it after carrying or settling posts).
  */
 import { isStandable, platformsScreen, isBuriedSignpost } from '../street-model.js?v=ddb8ecaf';
-import { applyOps } from './ops.js?v=a2178edc';
+import { applyOps } from './ops.js?v=afcd3647';
 import { arriveFor } from './geometry-handles.js?v=9ea1ea58';
 
 /** How far (px) a post's foot may be from its floor before it is off it: over it, and sunk into it. */

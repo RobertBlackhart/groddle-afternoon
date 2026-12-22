@@ -32,8 +32,8 @@ import {
   streetGraph,
   streetsLeadingTo,
   worldRoads,
-} from '../public/js/street-graph.js?v=ff2ae4b9';
-import { createRouteState, enterStreet, planRoute, routeStep } from '../public/js/map-routes.js?v=54b1ad25';
+} from '../public/js/street-graph.js?v=f8e1e050';
+import { createRouteState, enterStreet, planRoute, routeStep } from '../public/js/map-routes.js?v=7e5e5882';
 
 const root = join(import.meta.dirname, '..');
 const PUB = join(root, 'public');

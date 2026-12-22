@@ -15,9 +15,9 @@ import { fileURLToPath } from 'node:url';
 import { PROMPT_ROLL_OUT_MS, armPromptTimeout, promptTimeoutMs, timeoutChoice } from '../public/js/prompt-timeout.js?v=1f6e8219';
 import { STREET_CARD_GONE, STREET_CARD_UP, cardHidesKey, cardPausedTimeout, installStreetCardKeyGuard, streetCardUp } from '../public/js/screen-fx.js?v=6286c524';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=3d5b2bce';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=2daa76c0';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=f2efb390';
 import { HELL_ENTRY_PROMPT_TIMEOUT_MS, HELL_TEXT } from '../public/js/hell.js?v=23c094d6';
-import { createQuestState } from '../public/js/quests.js?v=1e7cdbb6';
+import { createQuestState } from '../public/js/quests.js?v=450f987b';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(spike, 'public');

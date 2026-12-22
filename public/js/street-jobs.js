@@ -60,11 +60,11 @@
 
 export const SOLO_DIVISOR = 50;
 import { itemName as nameOfItem } from './item-names.js?v=76538c9e';
-import { SUBWAY_STREETS, builtForEveryone, keptOpen } from './open-roads.js?v=6bee342a';
+import { SUBWAY_STREETS, builtForEveryone, keptOpen } from './open-roads.js?v=47e24943';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
-import { soloSkill } from './street-jobs-solo.js?v=eac4df33';
+import { soloSkill } from './street-jobs-solo.js?v=60465b24';
 import { htmlToText } from './html-text.js?v=6bbf4d1f';
-import { fewestClosures, streetGraph } from './street-graph.js?v=ff2ae4b9';
+import { fewestClosures, streetGraph } from './street-graph.js?v=f8e1e050';
 import { collectionDropGroup, pickWeightedCollectionPiece, pickWeightedDropRow } from './collection-trophies.js?v=a67c4657';
 /** items/include/jobs.js startJobWork unit_duration. */
 export const WORK_UNIT_MS = 1500;

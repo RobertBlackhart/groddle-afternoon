@@ -205,7 +205,9 @@ try {
     };
     $out['refused'] = [
         'hubSet' => $refuse([['op' => 'hub.set', 'hub' => ['id' => '901', 'name' => 'Mine']]]),
-        'hubmap' => $refuse([['op' => 'hubmap.set', 'map' => ['streets' => []]]]),
+        'hubmapOut' => $refuse([['op' => 'hubmap.set', 'map' => ['streets' => [['tsid' => 'GLI2V0UN7RD1T2J', 'name' => 'Hechey Track', 'x1' => 1, 'y1' => 1, 'x2' => 9, 'y2' => 9]]]]]),
+        'hubmapExit' => $refuse([['op' => 'hubmap.set', 'map' => ['streets' => [], 'hubs' => [['tsid' => 'GLI2V0UN7RD1T2J', 'hub_id' => '56', 'label' => 'To: Ur', 'x' => 1, 'y' => 1]]]]]),
+        'hubmapArt' => $refuse([['op' => 'hubmap.set', 'map' => ['streets' => [], 'bg' => 'gz_u99_region']]]),
         'editAdd' => $refuse([['op' => 'edit.add', 'edit' => ['tsid' => FORK, 'op' => 'add-connect', 'signpost' => 'signpost_1', 'connect' => ['tsid' => 'GZLANE000000001', 'label' => 'In']]]]),
         'editRemove' => $refuse([['op' => 'edit.remove', 'at' => 0]]),
         'newArtName' => $refuse([['op' => 'asset.set', 'name' => 'gz_moss', 'asset' => ['origin' => 'tinyspeck-cc0', 'licence' => 'CC0-1.0', 'source' => 'x.swf#y']]]),

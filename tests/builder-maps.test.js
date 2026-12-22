@@ -9,12 +9,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createBuilderApi, createMapsApi } from '../public/js/builder/api.js?v=84b18d5b';
+import { createBuilderApi, createMapsApi } from '../public/js/builder/api.js?v=9fb80f80';
 import { newStreet, newStreetOps } from '../public/js/builder/templates.js?v=17498565';
 import {
   PLAYER_HUB_ID, PLAYER_IDLE_MS, PLAYER_REFUSED_OPS, createIdleSaver, draftFromQuery, isPlayerMode, mapPlayUrl,
   mirrorHubName, notAllowedWords, playerRefusal, quotaFull, quotaWords, shippedStreetRows, titleRefusal,
-} from '../public/js/builder/player-mode.js?v=87d2a0b3';
+} from '../public/js/builder/player-mode.js?v=aaa2d403';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -139,8 +139,8 @@ describe('player mode (js/builder/player-mode.js)', () => {
 
   it('refuses ways in, hub and hub map edits, new art and roads out of the map', () => {
     const zone = fixture();
-    assert.deepEqual([...PLAYER_REFUSED_OPS].sort(), ['edit.add', 'edit.remove', 'hub.set', 'hubmap.set']);
-    for (const op of ['edit.add', 'edit.remove', 'hub.set', 'hubmap.set']) assert.ok(playerRefusal([{ op }], zone), op);
+    assert.deepEqual([...PLAYER_REFUSED_OPS].sort(), ['edit.add', 'edit.remove', 'hub.set']);
+    for (const op of ['edit.add', 'edit.remove', 'hub.set']) assert.ok(playerRefusal([{ op }], zone), op);
     assert.match(playerRefusal([{ op: 'asset.set', name: 'gz_moss', asset: { origin: 'new', licence: 'CC0-1.0' } }], zone), /library/);
     assert.equal(playerRefusal([{ op: 'asset.set', name: 'tree_1', asset: { origin: 'tinyspeck-cc0', licence: 'CC0-1.0', source: 'groddle1/tree_1' } }], zone), '');
     assert.equal(playerRefusal([{ op: 'asset.set', name: 'tree_1', asset: null }], zone), '');

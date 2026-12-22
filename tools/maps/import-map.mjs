@@ -56,7 +56,7 @@ export function importRequests(pack, { owner, share = false, readFile }) {
     if (size > MAX_BODY) throw new UsageError(`${name} is ${(size / 1048576).toFixed(1)} MB as a request; the site takes at most ${(MAX_BODY / 1e6).toFixed(0)} MB (send it without its 3x file, or smaller).`);
     return row;
   });
-  const map = { owner: Number(owner), title: pack.title, zone: { streets: pack.zone.streets, assets: pack.zone.assets } };
+  const map = { owner: Number(owner), title: pack.title, zone: { ...(pack.zone.hub?.map ? { hub: { map: pack.zone.hub.map } } : {}), streets: pack.zone.streets, assets: pack.zone.assets } };
   if (share) map.share = true;
   if (JSON.stringify(map).length > MAX_BODY) throw new UsageError('The zone alone is past the site\'s 7 MB a request.');
   return { art, map };

@@ -161,7 +161,10 @@ describe('the players\' map maker on a throwaway database', { skip: skipDb }, ()
   it('the allowlist: no hub ops, no edit.*, no new art, no signposts out of the map, no other hub; refused whole, with the op\'s index', () => {
     const no = (reason, op = 0) => [403, 'maps_op_not_allowed', reason, op];
     assert.deepEqual(r.refused.hubSet, no('hub'));
-    assert.deepEqual(r.refused.hubmap, no('hub'));
+    // A map's region map draws its own streets, with its own art, and leads nowhere else.
+    assert.deepEqual(r.refused.hubmapOut, no('region'));
+    assert.deepEqual(r.refused.hubmapExit, no('region'));
+    assert.deepEqual(r.refused.hubmapArt, no('new_art'));
     assert.deepEqual(r.refused.editAdd, no('edit'));
     assert.deepEqual(r.refused.editRemove, no('edit'));
     assert.deepEqual(r.refused.newArtName, no('new_art'));

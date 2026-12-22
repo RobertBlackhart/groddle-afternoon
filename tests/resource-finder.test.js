@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { streetGraph, _useStreetGraph } from '../public/js/street-graph.js?v=ff2ae4b9';
+import { streetGraph, _useStreetGraph } from '../public/js/street-graph.js?v=f8e1e050';
 import {
   FINDER_HARVEST_KEY,
   FINDER_KIND_ORDER,
@@ -22,10 +22,10 @@ import {
   recordFinderHarvest,
   searchFinder,
   streetHarvestStatus,
-} from '../public/js/finder.js?v=85b82311';
+} from '../public/js/finder.js?v=e94fa392';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=6a8d27b7';
-import { currentStartTsid, finderFeature, openFindMode } from '../public/js/features/finder-feature.js?v=d757f643';
-import { testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=fe0c324d';
+import { currentStartTsid, finderFeature, openFindMode } from '../public/js/features/finder-feature.js?v=75e20e5f';
+import { testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=0eac38a8';
 import { TESTER_LAB_TSID, TESTER_LAB_MP_STREET } from '../public/js/tester-lab.js?v=64753264';
 import { INTERROGATION_FALLBACK } from '../public/js/interrogation-room.js?v=f621c3b9';
 

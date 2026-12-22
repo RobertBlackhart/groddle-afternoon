@@ -52,8 +52,8 @@ import { itemName } from '../item-names.js?v=76538c9e';
 import { playOverlay } from '../overlays.js?v=90e57303';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=2f6c65d7';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=4d3578e7';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=a38bf192';
-import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=0340a3b4';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=fa9762fd';
+import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=6680143b';
 import { listRecipesProducing } from '../making.js?v=b3db2102';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=f960cf80';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
@@ -121,9 +121,9 @@ import {
   towerSecretText,
   towerSpotsFor,
   workCheck,
-} from '../home-tower.js?v=3b66fbb2';
+} from '../home-tower.js?v=13dbe860';
 import { OBJECT_NAME_NEEDS_MSG, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
-import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=10bb4105';
+import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=dd48f473';
 import { textureFromUrl } from '../textures.js?v=75a7e677';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=6b81d39a';

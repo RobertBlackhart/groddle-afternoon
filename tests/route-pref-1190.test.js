@@ -15,11 +15,11 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROUTE_TEXT, enterStreet, isRide, offTheStreets, planRoute, routeGraph, routeOnFoot, streetsOnlyAvoid, subwayRides } from '../public/js/map-routes.js?v=54b1ad25';
-import { findRoute } from '../public/js/street-graph.js?v=ff2ae4b9';
+import { ROUTE_TEXT, enterStreet, isRide, offTheStreets, planRoute, routeGraph, routeOnFoot, streetsOnlyAvoid, subwayRides } from '../public/js/map-routes.js?v=7e5e5882';
+import { findRoute } from '../public/js/street-graph.js?v=f8e1e050';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, createRoutePref, parseRoutePref, routePref } from '../public/js/route-pref.js?v=3db01881';
-import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=a66399f8';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=6cc2967b';
+import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=f2f9c108';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=f526ea45';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=85f922cb';
 

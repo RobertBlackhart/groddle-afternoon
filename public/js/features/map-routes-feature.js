@@ -75,12 +75,13 @@
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { isPhoneDevice } from '../touch-controls.js?v=2ffcb543';
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
-import { SUBWAY_STREETS } from '../street-jobs.js?v=a66399f8';
+import { SUBWAY_STREETS } from '../street-jobs.js?v=f2f9c108';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=132d381e';
 import { countItem } from '../inventory.js?v=2f6c65d7';
 import { hellFeature } from './hell-feature.js?v=3d5b2bce';
 import { postReachY } from '../street-model.js?v=ddb8ecaf';
-import { offMapStreet } from '../map-graph.js?v=c7462b28';
+import { communityMap, travelAllowed } from '../community-map.js?v=d728dc81';
+import { offMapStreet } from '../map-graph.js?v=f2344386';
 import {
   ROUTE_COLOR,
   ROUTE_COLOR_CSS,
@@ -128,9 +129,9 @@ import {
   subwayRides,
   tsidAliases,
   upsertSavedRoute,
-} from '../map-routes.js?v=54b1ad25';
+} from '../map-routes.js?v=7e5e5882';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
-import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=ff2ae4b9';
+import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=f8e1e050';
 
 export const MAP_ROUTES_FEATURE_ID = 'map-routes';
 /** One-way roads (player report 82, tools/routes/build-one-way.mjs); js/data-urls.js keys the URL. */
@@ -2899,6 +2900,8 @@ export const mapRoutesFeature = {
     airborne = false;
     // #955: each street starts with the chip on an upright phone.
     gpsOpen = false;
+    // On a community map a route your character brought along leads nowhere ("Return to world for directions").
+    if (state.route && communityMap() && !travelAllowed(communityMap(), state.route.destination)) state = clearRoute(state, { reason: 'community-map' }).state || { ...state, route: null };
     lastHudKey = '';
     stopWalk(engine);
     // The glow layer outlives the street (G200): a glow left there goes now.

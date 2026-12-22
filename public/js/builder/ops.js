@@ -46,6 +46,7 @@
  *   creature.add / .remove / .set             a map maker's own animal or moving thing (creatures[],
  *                                             creature_<n>; js/map-creatures.js)
  *   street.set { set: { ownLight: true } }    indoors: never tinted by the night
+ *   street.set { set: { ownEnds: true } }     its art runs on past its ends, so nothing is made up there
  *   street.set { set: { rumble: {every, duration, strength, sound?} } }   the street's rumble
  *
  * A failing op throws an OpError with a code; a batch (applyOps) is all or nothing.
@@ -73,7 +74,7 @@ export const OP_NAMES = Object.freeze([
 ]);
 
 /** Top-level street fields street.set may change (geometry, layers and ids have their own ops). */
-export const STREET_FIELDS = Object.freeze(['label', 'internalLabel', 'hubId', 'hubName', 'gradient', 'musicFile', 'noMap', 'fogMap', 'bounds', 'rumble', 'ownLight']);
+export const STREET_FIELDS = Object.freeze(['label', 'internalLabel', 'hubId', 'hubName', 'gradient', 'musicFile', 'noMap', 'fogMap', 'bounds', 'rumble', 'ownLight', 'ownEnds']);
 export const LAYER_FIELDS = Object.freeze(['name', 'z', 'w', 'h', 'hidden', 'filters']);
 export const DECO_FIELDS = Object.freeze(['sprite', 'name', 'signText', 'x', 'y', 'w', 'h', 'z', 'r', 'flip', 'hidden', 'animated', 'alpha', 'frame']);
 const ZONE_FIELDS = Object.freeze(['title', 'notes', 'ledges']);

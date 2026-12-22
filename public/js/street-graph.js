@@ -713,6 +713,19 @@ let loading = null;
 const views = new WeakMap();
 
 /**
+ * COMMUNITY MAPS: the roads of a map being played (js/map-region.js regionRoads), beside the world's: its
+ * streets lead only to each other, so a route on the map stays on it and one from Ur never enters. For
+ * this page only; the fetched file is not touched.
+ */
+let visitRoads = null;
+const withVisitRoads = (json) => (visitRoads && json?.streets ? { ...json, streets: { ...json.streets, ...visitRoads } } : json);
+let fetched = null;
+export function addVisitRoads(roads) {
+  visitRoads = roads && Object.keys(roads).length ? roads : null;
+  if (fetched) loaded = streetGraph(withVisitRoads(fetched));
+}
+
+/**
  * Fetch the game's graph once for every feature. Resolves to true when it is in, false when the
  * fetch failed (tried again on the next call).
  */
@@ -722,7 +735,8 @@ export function loadStreetGraph() {
   loading ||= fetchRetry(STREET_GRAPH_URL)
     .then((r) => r.json())
     .then((json) => {
-      loaded = streetGraph(json);
+      fetched = json;
+      loaded = streetGraph(withVisitRoads(json));
       return true;
     })
     .catch(() => {

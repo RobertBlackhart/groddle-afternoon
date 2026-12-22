@@ -84,7 +84,7 @@ describe('#842: "Get information." on the Map\'s street menu (InteractionMenuCon
     assert.ok(game.includes("const MAP_STREET_INFO = 'Get information.';"), 'Glitch\'s words');
     const rows = menu.slice(menu.indexOf('const rows = ['));
     assert.ok(rows.indexOf("id: 'info'") > 0 && rows.indexOf("id: 'info'") < rows.indexOf("id: 'chat_link'"), 'first, as Glitch unshifted it last');
-    assert.ok(/\.\.\.\(building \? \[\] : \[\{\n\s+id: 'info',\n\s+label: MAP_STREET_INFO,/.test(menu), 'left out while it is built');
+    assert.ok(/\.\.\.\(building \|\| visitStreet \? \[\] : \[\{\n\s+id: 'info',\n\s+label: MAP_STREET_INFO,/.test(menu), 'left out while it is built, and on a community map\'s own street');
   });
 
   it('opens the street\'s Encyclopedia page (by tsid, with its name for the search)', () => {

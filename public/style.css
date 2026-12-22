@@ -18570,3 +18570,6 @@ body.is-booting .touch-controls { display: none; }
 }
 .quest-dialogue[data-danger] #quest-dialogue-next.btn-danger:not(:disabled):is(:hover, :focus-visible) { background: var(--c-red-49) !important; color: var(--text-inverse) !important; }
 .quest-dialogue[data-danger] #quest-dialogue-next.btn-danger:disabled { opacity: 0.4; cursor: wait; }
+
+/* COMMUNITY MAPS: the visit banner and Time and weather step aside while the Map is open (they covered it on a phone) */
+body:has(#map-panel:not([hidden])) :is(#draft-banner, #map-view) { visibility: hidden; }

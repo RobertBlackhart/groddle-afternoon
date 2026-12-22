@@ -17,10 +17,10 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=914abeb3';
-import { soloNeed } from '../public/js/street-jobs.js?v=a66399f8';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=53c229a2';
+import { soloNeed } from '../public/js/street-jobs.js?v=f2f9c108';
 import { createToolConditionState, toolCopies } from '../public/js/tools.js?v=4d3578e7';
-import { soloTerms } from '../public/js/street-jobs-solo.js?v=eac4df33';
+import { soloTerms } from '../public/js/street-jobs-solo.js?v=60465b24';
 import { FakeEl, fakePixi, Display } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

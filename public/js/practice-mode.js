@@ -25,6 +25,9 @@
  * online character (&as=online, js/map-visit.js) is the same store, seeded from the online save
  * after it is emptied; its badge says the character is untouched.
  *
+ * One entered from a solo game (&as=solo, js/map-gates.js) reads the player's own save through, as the level-up
+ * preview below does, and writes only to the copy.
+ *
  * A level-up preview (?levelpreview=<level>, js/level-up-screen.js, #978) is a practice copy of the
  * player's own solo game: every key reads through to the real save until the preview writes it, under
  * its own prefix (groddle-practice:preview:), emptied on entry, so the preview opens on the player's
@@ -59,6 +62,8 @@
   }
   // A house file (?housefile=, js/house-file-loader.js) is laid into a practice copy's house too.
   const mapPlay = params.has('mapdraft') || params.has('map');
+  // A visit from a solo game, through a map's entrance (js/map-gates.js): the player's own save, copied as it is read.
+  const own = mapPlay && params.get('as') === 'solo' && !params.has('draft');
   const preview = params.has('levelpreview') && !mapPlay && !params.has('draft');
   const edge = params.has('edgereview') && !mapPlay && !preview && !params.has('draft');
   const lab = params.has('climblab') && !mapPlay && !preview && !edge && !params.has('draft');
@@ -119,10 +124,11 @@
     }
     return out;
   };
-  // A preview reads every key the copy has not written (or removed) from the real save.
+  // A preview, or a solo visit, reads every key the copy has not written (or removed) from the real save.
+  const copied = preview || own;
   const gone = new Set();
   const realKeys = () => {
-    if (!preview || !real) return [];
+    if (!copied || !real) return [];
     try {
       const out = [];
       for (let i = 0; i < real.length; i += 1) {
@@ -134,7 +140,7 @@
       return [];
     }
   };
-  const allKeys = () => (preview ? [...new Set([...keys(), ...realKeys()])] : keys());
+  const allKeys = () => (copied ? [...new Set([...keys(), ...realKeys()])] : keys());
 
   // A map play and a preview start fresh: whatever an earlier one left in this tab goes.
   if (PREFIX !== 'groddle-practice:') {
@@ -148,7 +154,7 @@
       const v = rawGet(k);
       if (v !== null && v !== undefined) return v;
       if (gone.has(k)) return null;
-      if ((preview || READ_THROUGH.has(k)) && real) {
+      if ((copied || READ_THROUGH.has(k)) && real) {
         try { return real.getItem(k); } catch { return null; }
       }
       return null;
@@ -159,9 +165,9 @@
     },
     removeItem(key) {
       if (passThrough(String(key))) { try { real?.removeItem(String(key)); } catch { /* blocked */ } return; }
-      rawRemove(String(key)); if (preview) gone.add(String(key));
+      rawRemove(String(key)); if (copied) gone.add(String(key));
     },
-    clear() { for (const k of allKeys()) { rawRemove(k); if (preview) gone.add(k); } },
+    clear() { for (const k of allKeys()) { rawRemove(k); if (copied) gone.add(k); } },
     key(index) { return allKeys()[index] ?? null; },
     get length() { return allKeys().length; },
   };
@@ -181,7 +187,7 @@
     note.setAttribute('role', 'status');
     note.textContent = showroom ? 'Housing Showroom · your character and bags are untouched'
       : lab && params.get('as') === 'online' ? 'Climb lab · your character is untouched'
-      : mapPlay && params.get('as') === 'online' ? 'Visit · your character is untouched'
+      : own || (mapPlay && params.get('as') === 'online') ? 'Visit · your character is untouched'
       : edge ? 'Edge review · your saved game is untouched'
       : lab ? 'Climb lab · your saved game is untouched'
       : preview ? 'Preview · your saved game is untouched' : 'Practice copy · your saved game is untouched';

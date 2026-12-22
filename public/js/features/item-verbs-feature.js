@@ -45,13 +45,13 @@ import {
   itemVerbsFor,
   runItemVerb,
 } from '../item-verbs.js?v=d503a7dd';
-import { homesFeature } from './homes-feature.js?v=033d3186';
+import { homesFeature } from './homes-feature.js?v=7fb0592a';
 import { CROWNS_STREET } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { isRaceSceneTsid } from '../races.js?v=ab22a079';
 import { WINTER_HAVEN_STREET_ID, WINTER_WALK_STREET_ID } from '../winter-walk.js?v=2d2b2bac';
 import { ROOK_WOODS_STREET_ID } from '../rook-woods.js?v=296a3474';
-import { questSceneTsid } from '../quest-instance.js?v=4b4a6ed7';
+import { questSceneTsid } from '../quest-instance.js?v=f074548e';
 import { ownGroundState, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 
 export const ITEM_VERBS_FEATURE_ID = 'item-verbs';

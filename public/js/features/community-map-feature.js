@@ -15,7 +15,7 @@
  * one this feature has no opinion. The whole play is a fresh practice copy (js/practice-mode.js),
  * so nothing done here reaches the player's saved game.
  */
-import { communityMap, travelAllowed, LEAVE_FROM_BANNER } from '../community-map.js?v=c36431b0';
+import { communityMap, travelAllowed, LEAVE_FROM_BANNER } from '../community-map.js?v=d728dc81';
 
 export const COMMUNITY_MAP_FEATURE_ID = 'community-map';
 
@@ -32,6 +32,22 @@ export const communityMapFeature = {
   // practice copy owns a home.
   homeTripGate() {
     return communityMap() ? { ok: false, msg: LEAVE_FROM_BANNER } : null;
+  },
+
+  /** The Map's own rows for this map's streets (game.js openMapStreetMenu), never the world's pages or chat links. */
+  communityMapStreet(tsid) {
+    const map = communityMap();
+    return map && map.tsids.includes(String(tsid)) ? true : null;
+  },
+
+  /**
+   * Teleport Here on one of the map's own streets: free, to any street you have walked to on this visit (a
+   * maze stays a maze). Anywhere else the Teleportation rules answer (null).
+   */
+  communityMapHop(tsid, engine) {
+    const map = communityMap();
+    if (!map || !map.tsids.includes(String(tsid))) return null;
+    return engine.streetVisitsBefore?.(tsid) > 0 ? { ok: true, tooltip: 'You have been there, so it is free' } : { ok: false, error: 'Walk there once first. After that you can hop back any time.' };
   },
 
   holdQuestOffers() {

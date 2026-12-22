@@ -13,7 +13,7 @@
  */
 import { createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=b8b0ff7b';
 import { createFieldGuide, GUIDE_COPY } from '../map-field-guide.js?v=6620b3f2';
-import { mapGuide } from '../community-map.js?v=c36431b0';
+import { mapGuide } from '../community-map.js?v=d728dc81';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
 import { isSolo, resolveGameMode } from '../game-mode.js?v=1ecf2899';
 

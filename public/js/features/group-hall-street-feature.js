@@ -56,7 +56,7 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=75a7e677';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { HALL_DOOR_BOARD, HALL_PLAQUE, doorBoardFit, hallDoorSigns } from '../group-hall-upgrades.js?v=39c307d6';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=e2e35ca6';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=b903eeca';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 

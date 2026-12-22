@@ -37,7 +37,7 @@ import {
   spawnOffset,
   sparedBySignpost,
 } from '../public/js/smuggling.js?v=0c9a3870';
-import { findRoute, streetGraph } from '../public/js/street-graph.js?v=ff2ae4b9';
+import { findRoute, streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');

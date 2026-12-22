@@ -235,7 +235,8 @@ export function mapForStreets(map, streets) {
 
 /**
  * The hub map editor dialog. ctx: { el, btn, field, root, session(), commit(ops, label), hubList(),
- * hubStreets(hubId): [{tsid, label}], say }.
+ * hubStreets(hubId): [{tsid, label}], say, player (a community map's region map: its own streets, a
+ * picture of its maker's, no exits), arts(): [{ name, words }] the zone's own pictures, artUrl(name) }.
  */
 export function hubMapDialog(ctx) {
   const { el, btn, field } = ctx;
@@ -245,8 +246,8 @@ export function hubMapDialog(ctx) {
   const side = el('div', { class: 'builder-hubmap-side' });
   const words = el('p', { class: 'builder-sub', role: 'status', 'aria-live': 'polite' });
   const dialog = el('dialog', { class: 'builder-dialog builder-dialog-wide', 'aria-labelledby': 'builder-hubmap-title', 'data-builder-hubmap-dialog': '' },
-    el('h2', { id: 'builder-hubmap-title', text: 'Hub map' }),
-    el('p', { class: 'builder-sub', text: 'The 760 by 460 map players see for this hub. Each street is a line: drag it, or drag its ends. Exits lead to other hubs. Arrow keys move the focused end or exit (Shift: 20).' }),
+    el('h2', { id: 'builder-hubmap-title', text: ctx.player ? 'Region map' : 'Hub map' }),
+    el('p', { class: 'builder-sub', text: ctx.player ? 'What players see when they open the Map (M) on your map. Each street is a road: drag it, or drag its ends. Arrow keys move the focused end (Shift: 20). Paint it with a picture of your own, 1520 by 920 px, with no words on it: the game writes the street names.' : 'The 760 by 460 map players see for this hub. Each street is a line: drag it, or drag its ends. Exits lead to other hubs. Arrow keys move the focused end or exit (Shift: 20).' }),
     el('div', { class: 'builder-hubmap-wrap' }, drawing, side), words,
     el('form', { method: 'dialog', class: 'builder-row' }, el('button', { class: 'builder-btn', text: 'Close' })));
   ctx.root.append(dialog);
@@ -278,6 +279,8 @@ export function hubMapDialog(ctx) {
     grad.append(svg('stop', { offset: '0', 'stop-color': hubColour(map.top_color, '#989cb6') }), svg('stop', { offset: '1', 'stop-color': hubColour(map.btm_color, '#6a6d7f') }));
     defs.append(grad);
     drawing.append(defs, svg('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#builder-hubmap-sky)' }));
+    const picture = map.bg ? ctx.artUrl?.(map.bg) : '';
+    if (picture) drawing.append(svg('image', { href: picture, x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'none', 'data-hubmap-picture': map.bg }));
     (map.streets || []).forEach((s, i) => {
       const g = svg('g', { class: 'builder-hubmap-street', 'data-street': s.tsid });
       const line = svg('line', { x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, class: 'builder-hubmap-line', stroke: hubColour(map.color, '#1d3a80'), 'data-hubmap': `street:${i}:line` });
@@ -327,15 +330,22 @@ export function hubMapDialog(ctx) {
       const n = (map.hubs || []).length;
       save({ ...map, hubs: [...(map.hubs || []), { tsid: exitStreet.value, hub_id: o.value, hubName: o.dataset.name, label: `To: ${o.dataset.name}`, x: W - 60, y: clampMap(60 + n * 60, H), arrow: 90 }] }, 'hub map exit');
     });
+    const arts = ctx.arts?.() || [];
+    const paint = el('select', { name: 'hubmap-bg' }, el('option', { value: '' }, 'Drawn hills (no picture)'), ...arts.map((a) => el('option', { value: a.name, selected: a.name === map.bg ? true : null }, a.words)));
+    paint.addEventListener('change', () => {
+      const { bg, ...rest } = map;
+      save(paint.value ? { ...rest, bg: paint.value } : rest, 'region picture');
+    });
     // replaceChildren writes a null as the text "null": leave the absent parts out.
     side.replaceChildren(...[
+      ctx.player ? field('Picture', paint) : null,
       el('h3', { class: 'builder-h3', text: `Streets (${streets.length})` }),
       missing.length || extra.length ? el('p', { class: 'builder-sub builder-warn', text: `${missing.length ? `Not on the map: ${missing.map((s) => s.name).join(', ')}. ` : ''}${extra.length ? `On the map but not in the zone: ${extra.map((s) => s.name).join(', ')}.` : ''}` }) : null,
       syncBtn,
       ...streets.map((s, i) => el('fieldset', { class: 'builder-fieldset', 'data-hubmap-street': s.tsid }, el('legend', { text: s.name }),
         el('div', { class: 'builder-grid builder-grid-4' },
           ...[['x1', W], ['y1', H], ['x2', W], ['y2', H]].map(([k, max]) => field(k, num(`hubmap-${i}-${k}`, s[k], (n) => save({ ...map, streets: streets.map((x, j) => (j === i ? { ...x, [k]: n } : x)) }), max)))))),
-      el('h3', { class: 'builder-h3', text: `Exits to other hubs (${(map.hubs || []).length})` }),
+      ctx.player ? null : el('h3', { class: 'builder-h3', text: `Exits to other hubs (${(map.hubs || []).length})` }),
       ...(map.hubs || []).map((x, i) => {
         const drop = btn('Remove', { class: 'builder-mini' });
         drop.addEventListener('click', () => save({ ...map, hubs: map.hubs.filter((_, j) => j !== i) }, 'hub map exit'));
@@ -343,7 +353,7 @@ export function hubMapDialog(ctx) {
           el('div', { class: 'builder-grid' }, field('x', num(`hubmap-exit-${i}-x`, x.x, (n) => save({ ...map, hubs: map.hubs.map((h, j) => (j === i ? { ...h, x: n } : h)) }), W)), field('y', num(`hubmap-exit-${i}-y`, x.y, (n) => save({ ...map, hubs: map.hubs.map((h, j) => (j === i ? { ...h, y: n } : h)) }), H))),
           drop);
       }),
-      el('div', { class: 'builder-row builder-wrap' }, exitHub, exitStreet, addExit),
+      ctx.player ? null : el('div', { class: 'builder-row builder-wrap' }, exitHub, exitStreet, addExit),
       el('h3', { class: 'builder-h3', text: 'Colours' }),
       el('div', { class: 'builder-grid' }, colour('color', 'Streets'), colour('top_color', 'Top'), colour('btm_color', 'Bottom')),
     ].filter((k) => k != null));
@@ -399,8 +409,10 @@ export function hubMapDialog(ctx) {
     open() {
       const h = hub();
       if (!h) return ctx.say?.('This draft has no hub yet.', 'bad');
-      if (!h.isNew) return ctx.say?.(`${h.name} is one of Tiny Speck's hubs; its map is not edited here. New zones stay off the world map.`);
+      if (!h.isNew && !ctx.player) return ctx.say?.(`${h.name} is one of Tiny Speck's hubs; its map is not edited here. New zones stay off the world map.`);
       map = JSON.parse(JSON.stringify(h.map || { streets: [] }));
+      // A community map's streets are all on it from the start, saved once something is moved.
+      if (ctx.player) map = mapForStreets(map, zoneLines());
       words.textContent = '';
       render();
       dialog.showModal();

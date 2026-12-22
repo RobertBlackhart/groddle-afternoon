@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STRAY_FALLBACK_TSID, strayWayOut, streetsReachingUr } from '../public/js/quest-instance.js?v=4b4a6ed7';
+import { STRAY_FALLBACK_TSID, strayWayOut, streetsReachingUr } from '../public/js/quest-instance.js?v=f074548e';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS, PUZZLE_LEAVE_TEXT } from '../public/js/puzzle-triggers.js?v=7a6034de';
-import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=8abcddd7';
+import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=87fe4886';
 import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=c7731673';
 import { STUCK_TEXT, slashPlan } from '../public/js/slash-commands.js?v=b111bacb';
 

@@ -5,7 +5,8 @@
  * seal travel to the map's own streets. One module, loaded under one URL by both (the key builder
  * gives it one key), so both see the same record.
  *
- * The map is { kind: 'mapdraft', id, rev, title, tsids: [<the map's street tsids>], back }.
+ * The map is { kind: 'mapdraft', id, rev, title, tsids: [<the map's street tsids>], back,
+ * wayOuts: { tsid: { x, y, w, h } }, gate?: { tsid, label, hubId, href } the entrance in Ur they came in by }.
  */
 let current = null;
 
@@ -44,4 +45,16 @@ export function setMapGuide(book) {
 
 export function mapGuide() {
   return guide;
+}
+
+let region = null;
+
+/** The region the Map window shows for the map or draft being played (js/map-region.js playRegion), or null. */
+export function setPlayRegion(next) {
+  region = next || null;
+  return region;
+}
+
+export function playRegionNow() {
+  return region;
 }

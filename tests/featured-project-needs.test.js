@@ -8,8 +8,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { featuredNeedsLine, featuredSkillsLine } from '../public/js/featured-project.js?v=59021762';
-import { needEntry } from '../public/js/projects-tracker.js?v=9cf0e64b';
+import { featuredNeedsLine, featuredSkillsLine } from '../public/js/featured-project.js?v=260d388d';
+import { needEntry } from '../public/js/projects-tracker.js?v=6654a600';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

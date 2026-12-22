@@ -36,7 +36,7 @@
 
 import { priceText } from '../price.js?v=35cd2331';
 import { addItem, ensureItem, ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
-import { emblemCostFor } from '../shrines.js?v=e26b6fe5';
+import { emblemCostFor } from '../shrines.js?v=9f56e7de';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
 import {
   DROP_ITEMS,

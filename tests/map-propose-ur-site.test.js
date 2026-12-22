@@ -46,6 +46,8 @@ describe('#1551 Propose for Ur and the look route in the site\'s source', { skip
     assert.match(lookOf.slice(0, 600), /entries->appearance/);
     const v = site('src/MapVotes.php');
     assert.match(v, /#\[Route\(Method::Get, '\/groddle\/v1\/admin\/maps\/proposals', policy: new Policy\(Access::Cap, 'manage_options'\)\)\]/);
+    const g = site('src/MapGates.php');
+    for (const m of ['Get', 'Post']) assert.ok(g.includes(`#[Route(Method::${m}, '/groddle/v1/admin/maps/gates', policy: new Policy(Access::Cap, 'manage_options'))]`), `${m} admin/maps/gates`);
     assert.match(v, /#\[Route\(Method::Post, '\/groddle\/v1\/admin\/maps\/proposals\/\{id:\[a-z0-9-\]\+\}', policy: new Policy\(Access::Cap, 'manage_options'\)\)\]/);
     const record = v.slice(v.indexOf('public static function record('), v.indexOf('public static function proposalList('));
     assert.doesNotMatch(record, /zone|link|publish/i, 'a decision only records');
@@ -196,5 +198,22 @@ describe('#1551 Propose for Ur and the look on a throwaway database', { skip: sk
     assert.deepEqual(r.look.sam, { signedIn: true, appearance: null, patchHoodie: false });
     assert.equal(r.look.unchanged, true);
     assert.equal(r.look.off, 200, 'not behind the maps switch: the console builder walks too');
+  });
+
+  it('entrances (MapGates): an administrator puts a shared map\'s own picture on a street of Ur; unsharing or taking it down shuts it', () => {
+    const g = r.gates;
+    assert.deepEqual([g.notShared, g.noPicture], [[409, 'maps_gate_not_shared'], [409, 'maps_gate_no_picture']]);
+    assert.deepEqual([g.badMap, g.badSpot, g.badStreet], [[400, 'maps_gate_map'], [400, 'maps_gate_place'], [400, 'maps_gate_place']]);
+    assert.equal(g.put.gates.length, 1);
+    assert.deepEqual([g.put.gates[0].x, g.put.gates[0].scale, g.put.gates[0].by, g.put.gates[0].shared, g.put.gates[0].picture], [-108, 1.6, 924, true, true], 'the size is held in');
+    // Players get what is drawn and no ids of people: 500 by 300 at 1.6, the picture's own address.
+    const [open] = g.guest.gates;
+    assert.deepEqual(open, { author: 'Zz Ada', map: open.map, title: 'Ada Gate', tsid: 'GLI23FELDHD1O3C', x: -108, y: -104, w: 800, h: 480, flip: false, art: `/maps-art/${open.map}/${'ab'.repeat(32)}` });
+    assert.equal(g.moved, 1, 'one a map: putting it up again moves it');
+    assert.deepEqual(g.wayOuts, { GZPROP000000009: { x: 700, y: 910, w: 600, h: 180 } });
+    assert.deepEqual(g.me, [true, null], 'only an administrator is offered it');
+    assert.deepEqual(g.unshared, [{ gates: [] }, [false]]);
+    assert.deepEqual(g.off, { gates: [] });
+    assert.deepEqual(g.removed, [{ gates: [] }, { gates: [] }]);
   });
 });

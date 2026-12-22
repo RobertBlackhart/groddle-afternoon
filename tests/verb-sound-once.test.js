@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { actionLoopFor, createToolLoopLedger, soundForGardenAction, soundForVerb } from '../public/js/sound-moments.js?v=b83975f8';
-import { sfxFor } from '../public/js/features/resource-nodes-feature.js?v=090fc702';
+import { sfxFor } from '../public/js/features/resource-nodes-feature.js?v=dd816558';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 
