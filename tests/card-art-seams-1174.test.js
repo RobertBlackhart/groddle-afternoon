@@ -77,7 +77,7 @@ function audit(svg) {
 }
 
 test('#1174: every edge two opaque fills of a card shape share has its seam underlay', () => {
-  assert.equal(files.length, 120);
+  assert.equal(files.length, 121); // 120 of the client's, and art_quoinfocus (#1710)
   let shared = 0;
   const open = [];
   for (const f of files) {
