@@ -8,9 +8,9 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CARD_ART_LAYERS, IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=d9a7d880';
+import { CARD_ART_LAYERS, IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=cda65583';
 import { IMAGINATION_UPGRADES as SOURCE } from '../public/js/imagination-data.js?v=97e742bd';
-import { REMAKE_CARDS } from '../public/js/imagination-remake-cards.js?v=9f78e5be';
+import { REMAKE_CARDS } from '../public/js/imagination-remake-cards.js?v=b29f7043';
 import { QUOIN_TYPES } from '../public/js/quoins.js?v=34876cac';
 import * as QF from '../public/js/quoin-focus.js?v=4e776618';
 import { MODERN_MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=8b126a4b';

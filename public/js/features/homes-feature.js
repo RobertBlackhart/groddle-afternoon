@@ -369,7 +369,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=7cd1a530';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=7190a760';
 import { fadeInNewNear } from '../poof-fade.js?v=5197e799';
-import { projectApi } from './street-jobs-feature.js?v=cdde887d';
+import { projectApi } from './street-jobs-feature.js?v=3cfeed18';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=13dbe860';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=dd48f473';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=6d7f6d3c';
@@ -379,7 +379,7 @@ import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=530fa15d';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=3c3727f6';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=740abf89';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=b787a53b';
 import { patchesFeature, plotStill } from './patches-feature.js?v=2e01227a';
 import { BAND_Z, depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=3d75b042';
@@ -439,7 +439,7 @@ import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=e297bb4e';
 import { pickFront } from '../pick.js?v=f901d1ee';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=e06f4800';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
-import { payDrop } from './drops-feature.js?v=7ed6d91f';
+import { payDrop } from './drops-feature.js?v=680e697c';
 import { rollDropTable } from '../drop-tables.js?v=174f3013';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, homeHeldCounts, isStorageClass, storagePickupLock } from '../home-storage.js?v=638fa8ef';

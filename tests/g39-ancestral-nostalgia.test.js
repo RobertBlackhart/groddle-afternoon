@@ -23,10 +23,10 @@ import { BOOT_SOURCE_TSIDS, buildRows, render } from '../tools/build-ancestral-n
 import { ancestralClock, stealChanceForSeconds } from '../public/js/juju-bandits.js?v=c350ebba';
 import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=7c7cbbab';
 import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a233528e';
-import { IMAGINATION_UPGRADES, buildDeck, upgradeStatus } from '../public/js/imagination.js?v=d9a7d880';
+import { IMAGINATION_UPGRADES, buildDeck, upgradeStatus } from '../public/js/imagination.js?v=cda65583';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 import { POTION_TEXT, ancestralCheck } from '../public/js/potions.js?v=67a0c80a';
-import { FEATURES } from '../public/js/features/index.js?v=1f7832a2';
+import { FEATURES } from '../public/js/features/index.js?v=36307e5b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(root, '../glitch-GameServerJS');

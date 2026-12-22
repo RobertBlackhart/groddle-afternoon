@@ -64,7 +64,7 @@ import { signArmWidth } from '../street-render.js?v=d9f9f021';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { getSkillCatalog } from '../content-catalogs.js?v=a233528e';
 import { listRecipesProducing } from '../making.js?v=b3db2102';
-import { GIANTS } from '../shrines.js?v=f9650246';
+import { GIANTS } from '../shrines.js?v=ccca30bd';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { teleportationFeature } from './teleportation-feature.js?v=0a22dddb';
 import {

@@ -77,7 +77,7 @@ const {
 } = await import('../public/js/treehouse.js?v=dfcafb09');
 const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=33c6b093');
 const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=06c858b6');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=56ba91fb');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=5b355bcb');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=bb256f6a');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=5575e14d');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=4d1e9a2f');

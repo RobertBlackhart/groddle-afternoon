@@ -2871,9 +2871,19 @@
   "deployed": "2026-12-21"
  },
  "git": {
-  "commits": 7383,
+  "commits": 7387,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-22",
+    "kind": "improve",
+    "text": "Quoin Focus costs 6,000 iMG"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "improve",
+    "text": "Rebuild the restoration data and keys for the Fen apartments"
+   },
    {
     "date": "2026-12-22",
     "kind": "new",
@@ -2881,8 +2891,8 @@
    },
    {
     "date": "2026-12-22",
-    "kind": "new",
-    "text": "build 1"
+    "kind": "improve",
+    "text": "Rebuild the encyclopedia, restoration data, keys and villa loading pictures"
    },
    {
     "date": "2026-12-22",
@@ -2908,6 +2918,16 @@
     "date": "2026-12-22",
     "kind": "fix",
     "text": "An animal's count for the day is the server's, on every device"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "improve",
+    "text": "Community Creations in the Multiplayer menu, with the Map maker and Clothing maker in it"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "improve",
+    "text": "A header menu link to Community creations, for the release that opens clothes"
    },
    {
     "date": "2026-12-22",
@@ -2973,29 +2993,9 @@
     "date": "2026-12-21",
     "kind": "fix",
     "text": "The dead can't teleport home or visit a home from Hell"
-   },
-   {
-    "date": "2026-12-21",
-    "kind": "fix",
-    "text": "#1703 Hell Bar one-way corner walls and #1702 clickable mailbox on visited home streets"
-   },
-   {
-    "date": "2026-12-21",
-    "kind": "improve",
-    "text": "Street cleanups run daily (no Tue/Thu rest days) with 2 phases 6h apart"
-   },
-   {
-    "date": "2026-12-21",
-    "kind": "improve",
-    "text": "Register the Map and crab marks as the remake's own, and rebuild the shared keys"
-   },
-   {
-    "date": "2026-12-21",
-    "kind": "fix",
-    "text": "A Map teleport to The Other Drop lands at its top (#1693)"
    }
   ]
  },
- "tests": 2788,
+ "tests": 2789,
  "generatedAt": "2026-12-22"
 }

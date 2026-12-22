@@ -21,7 +21,7 @@
  */
 import { SKILL_PACKAGES, skillPackageDetails } from '../../public/js/skill-packages.js?v=bfb87281';
 import { GSJS_SKILL_PACKAGES } from '../../public/js/skill-bubbles.js?v=a0e734d2';
-import { IMAGINATION_UPGRADES } from '../../public/js/imagination.js?v=d9a7d880';
+import { IMAGINATION_UPGRADES } from '../../public/js/imagination.js?v=cda65583';
 import { pace, paceFor, pacedSystemOf } from '../../public/js/pace.js?v=c07dfbd8';
 import { cardName } from './imagination.mjs';
 import { esc, fmt, orList, andList } from './parts.mjs';
