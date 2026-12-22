@@ -39,7 +39,7 @@
  *   (MiniMapView.addGraphic 329-342: the blackdrop took the bitmap's place, never lay over it). The
  *   picture is still made (it is what makes the card ready) but not shown. Glitch put a 70% black box
  *   there with "No map: You're on your own" printed over it; #1612 (Austin 2026-12-20, "mostly just
- *   bad visuals"): a calm misty card with a crossed-out map drawn in the middle (NO_MAP_ICON), the
+ *   bad visuals"): a dark fog with the words printed low in it (NO_MAP_CARD, #1704), the
  *   words kept as the map's tooltip and for screen readers.
  * - The picture: the client snapped the street itself (TSFrontController.resnapMiniMap:
  *   getSnapshot at 160 wide, every layer stretched to the middleground, players and most
@@ -115,11 +115,8 @@ export const TWEEN_MS = 400;
 /** ITEMS_TO_TRACK. */
 export const TRACKED_ITEMS = Object.freeze(['npc_rube']);
 export const NO_MAP_TEXT = "No map: You're on your own";
-/** #1612: the fog street's picture, a folded map struck through (drawn here; coloured by style.css). */
-export const NO_MAP_ICON = '<svg class="smm-nomap" viewBox="0 0 48 40" aria-hidden="true" focusable="false">'
-  + '<path class="smm-nomap-paper" d="M6 10l12-4 12 4 12-4v24l-12 4-12-4-12 4z" />'
-  + '<path class="smm-nomap-folds" d="M18 6v24M30 10v24" />'
-  + '<path class="smm-nomap-gap" d="M9 36L39 4" /><path class="smm-nomap-slash" d="M9 36L39 4" /></svg>';
+/** #1704: the words printed on a fog street's dark card (their own two lines; NO_MAP_TEXT is the tooltip and what is read out). */
+export const NO_MAP_CARD = '<p class="smm-nomap" aria-hidden="true"><b>No map</b><span>You\'re on your own</span></p>';
 
 /** Mark sizes in map units (u = 1 at 160 wide): the drawn circle plus its ring. */
 export const YOU_DOT = Object.freeze({ r: 4, ring: 2, fill: '#000000', stroke: '#ffffff', glow: '#ffd616' });
@@ -945,7 +942,7 @@ export function createStreetMinimap(doc, host, opts = {}) {
   root.inert = true;
   root.innerHTML = `
     <div class="smm-card">
-      <div class="smm-window"><img class="smm-pic" alt="" /><div class="smm-fogwash" hidden>${NO_MAP_ICON}</div></div>
+      <div class="smm-window"><img class="smm-pic" alt="" /><div class="smm-fogwash" hidden>${NO_MAP_CARD}</div></div>
       <div class="smm-marks"><div class="smm-marks-in">
         <div class="smm-dots"></div><div class="smm-signs"></div>
         <span class="smm-dest" aria-hidden="true" hidden></span>
@@ -1388,7 +1385,7 @@ export function createStreetMinimap(doc, host, opts = {}) {
       const fogged = Boolean(street.fogMap);
       fog.hidden = !fogged;
       wash.hidden = !fogged;
-      // #1612: no picture (inline, since .smm-pic's display beats [hidden]); the words are the map's tooltip.
+      // #1612: no picture (inline, since .smm-pic's display beats [hidden]); the words are the map's tooltip too.
       picImg.style.visibility = fogged ? 'hidden' : '';
       if (fogged) win.setAttribute('title', NO_MAP_TEXT);
       else win.removeAttribute('title');

@@ -1105,14 +1105,12 @@
   --minimap-other-ring: #000000;
   --minimap-item: #f8992a;
   --minimap-dot-text: #ffffff;
-  /* #1612: a fog street's card (Glitch's 70% black box and white words, swapped for a calm mist and a
-     crossed-out map; js/ui/street-minimap.js NO_MAP_ICON). */
-  --minimap-fog-top: var(--c-slate-87);
-  --minimap-fog-bottom: var(--c-slate-74);
-  --minimap-fog-mist: rgba(255, 255, 255, 0.45);
-  --minimap-fog-paper: var(--c-cream-97b);
-  --minimap-fog-ink: var(--c-slate-46);
-  --minimap-fog-slash: var(--c-red-46);
+  /* #1612, #1704: a fog street's card: Glitch's dark box and its words again, as a night fog rather than
+     a flat 70% black (which read as a map that failed to load); js/ui/street-minimap.js NO_MAP_CARD. */
+  --minimap-fog-top: var(--c-navy-23);
+  --minimap-fog-bottom: var(--c-navy-30);
+  --minimap-fog-mist: rgba(200, 215, 223, 0.16);
+  --minimap-fog-ink: var(--c-slate-87);
   --minimap-sign-halo: #ffffff;
   --minimap-sign-hover: #53e5ff;
   --minimap-lines-bg: #c9dce4;
@@ -16508,21 +16506,21 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 /* The whole map takes a click to walk there (map_sp.useHandCursor). */
 .street-minimap .smm-window { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; cursor: pointer; }
 .street-minimap .smm-pic { position: absolute; left: 0; top: var(--mm-scroll, 0px); display: block; width: 100%; height: var(--mm-map-h, 100%); }
-/* #1612: a fog street: no picture, a calm mist with a crossed-out map in the middle (the signposts and
-   dots stay on top). The words are the window's tooltip, and kept in the card for screen readers. */
+/* #1612, #1704: a fog street: no picture, a dark fog closing over the card and the words low in it (the
+   signposts and dots stay on top). The words are the window's tooltip too, and kept for screen readers. */
 .street-minimap .smm-fogwash {
-  position: absolute; inset: 0; display: grid; place-items: center;
+  position: absolute; inset: 0; display: grid; align-items: end; justify-items: center;
   background:
-    radial-gradient(ellipse 60% 22% at 22% 78%, var(--minimap-fog-mist), transparent 70%),
-    radial-gradient(ellipse 55% 20% at 80% 24%, var(--minimap-fog-mist), transparent 70%),
+    radial-gradient(ellipse 70% 26% at 18% 62%, var(--minimap-fog-mist), transparent 72%),
+    radial-gradient(ellipse 65% 22% at 86% 34%, var(--minimap-fog-mist), transparent 72%),
+    radial-gradient(ellipse 80% 24% at 60% 100%, var(--minimap-fog-mist), transparent 75%),
     linear-gradient(180deg, var(--minimap-fog-top), var(--minimap-fog-bottom));
 }
-.street-minimap .smm-nomap { display: block; width: calc(44px * var(--mm-u)); aspect-ratio: 48 / 40; color: var(--minimap-fog-ink); }
-.street-minimap .smm-nomap path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
-.street-minimap .smm-nomap .smm-nomap-paper { fill: var(--minimap-fog-paper); stroke-width: 2.4; }
-.street-minimap .smm-nomap .smm-nomap-folds { stroke-width: 1.6; opacity: 0.6; }
-.street-minimap .smm-nomap .smm-nomap-gap { stroke: var(--minimap-fog-paper); stroke-width: 7; }
-.street-minimap .smm-nomap .smm-nomap-slash { stroke: var(--minimap-fog-slash); stroke-width: 3; }
+.street-minimap .smm-nomap {
+  display: grid; justify-items: center; margin: 0 0 calc(7px * var(--mm-u)); color: var(--minimap-fog-ink);
+  font-size: var(--fs-2xs); line-height: var(--lh-tight); text-align: center;
+}
+.street-minimap .smm-nomap b { font-size: var(--fs-sm); font-weight: var(--fw-bold); }
 .street-minimap .smm-fog {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none;

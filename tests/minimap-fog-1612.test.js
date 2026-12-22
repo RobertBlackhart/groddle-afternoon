@@ -5,6 +5,8 @@
  * "No map: You're on your own" (fog_tf, 290-294) and still added the signposts and players.
  * Austin 2026-12-20 (call 183, "mostly just bad visuals"): the black box and printed words became a calm
  * misty card with a crossed-out map in the middle; the words are the map's tooltip and screen reader text.
+ * #1704 (Austin 2026-12-22, "a fusion of the two", "less illustrated"): the card is dark again with the words
+ * printed on it, as a night fog instead of a flat black box; the crossed-out map is gone.
  * Run: node --test tests/minimap-fog-1612.test.js
  */
 import { describe, it } from 'node:test';
@@ -12,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NO_MAP_ICON, NO_MAP_TEXT, createStreetMinimap, minimapVisibility } from '../public/js/ui/street-minimap.js?fresh=minimap-fog-1612';
+import { NO_MAP_CARD, NO_MAP_TEXT, createStreetMinimap, minimapVisibility } from '../public/js/ui/street-minimap.js?fresh=minimap-fog-1612';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -117,24 +119,26 @@ describe('#1612 fog_map streets show the black box, not the street', () => {
     assert.equal(fog.hidden, true);
   });
 
-  it('Glitch\'s words, no longer printed: a crossed-out map drawn in their place (call 183)', () => {
+  it('#1704: Glitch\'s words on a dark fog, no picture and no flat black box', () => {
     const css = read('public/style.css');
     const mod = read('public/js/ui/street-minimap.js');
     assert.equal(NO_MAP_TEXT, "No map: You're on your own");
-    // The picture: our own inline drawing, hidden from screen readers, inside the card's mist.
-    assert.match(NO_MAP_ICON, /^<svg class="smm-nomap" viewBox="0 0 48 40" aria-hidden="true" focusable="false">/);
-    for (const part of ['smm-nomap-paper', 'smm-nomap-folds', 'smm-nomap-slash']) assert.ok(NO_MAP_ICON.includes(`class="${part}"`), part);
-    assert.doesNotMatch(NO_MAP_ICON, /<(image|use|script)\b|href|#[0-9a-f]{3,6}\b/i, 'drawn here, coloured by tokens');
-    assert.ok(mod.includes('<div class="smm-fogwash" hidden>${NO_MAP_ICON}</div>'));
-    // No black box: the mist is the card's own tokens.
+    assert.equal(NO_MAP_CARD.replace(/<\/b><span>/, ': ').replace(/<[^>]+>/g, ''), NO_MAP_TEXT, 'the printed words are Glitch\'s');
+    assert.match(NO_MAP_CARD, /^<p class="smm-nomap" aria-hidden="true">/, 'read out once, from .smm-fog');
+    assert.doesNotMatch(NO_MAP_CARD, /<svg|<img/);
+    assert.ok(mod.includes('<div class="smm-fogwash" hidden>${NO_MAP_CARD}</div>'));
     assert.doesNotMatch(css, /--minimap-fog-wash|rgba\(0, 0, 0, 0\.7\)[^\n]*fog/);
     const wash = css.match(/\n\.street-minimap \.smm-fogwash \{([^}]*)\}/)?.[1] || '';
-    assert.match(wash, /display: grid; place-items: center;/);
     assert.match(wash, /linear-gradient\(180deg, var\(--minimap-fog-top\), var\(--minimap-fog-bottom\)\)/);
-    assert.match(css, /\n  --minimap-fog-top: var\(--c-slate-87\);/);
-    // The words are out of sight but still in the card (visually hidden, not display: none).
+    assert.match(wash, /radial-gradient/, 'fog, not a flat box');
+    assert.match(css, /\n  --minimap-fog-top: var\(--c-navy-23\);/);
+    // Light words on dark: well over 4.5 to 1 on the lightest part of the card.
+    const hex = (n) => css.match(new RegExp(`--${n}: #([0-9a-f]{6});`))[1].match(/../g).map((h) => parseInt(h, 16) / 255);
+    const lum = (c) => c.map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const mist = hex('c-navy-30').map((v, i) => v * 0.8 + hex('c-slate-87')[i] * 0.2);
+    assert.ok((lum(hex('c-slate-87')) + 0.05) / (lum(mist) + 0.05) > 4.5, 'readable');
+    // The words read out are still in the card (visually hidden, not display: none).
     const words = css.match(/\n\.street-minimap \.smm-fog \{([^}]*)\}/)?.[1] || '';
-    assert.match(words, /width: 1px; height: 1px;/);
     assert.match(words, /clip-path: inset\(50%\)/);
     assert.doesNotMatch(words, /display: none/);
   });
