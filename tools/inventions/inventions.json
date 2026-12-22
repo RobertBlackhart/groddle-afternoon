@@ -16846,7 +16846,7 @@
   },
   {
    "id": "quoin-focus",
-   "title": "Quoin Focus, an upgrade card (level 10, 2,000 iMG) to choose which kinds of quoin you collect: ignored kinds turn grey and stay on the street",
+   "title": "Quoin Focus, an upgrade card (level 10, 6,000 iMG) to choose which kinds of quoin you collect: ignored kinds turn grey and stay on the street",
    "kind": "feature",
    "status": "kept",
    "where": [
@@ -16868,7 +16868,7 @@
     }
    ],
    "why": "Ticket #1710, idea I722: with nearly full energy or mood a player had to jump past the quoins that would be wasted. Glitch took every quoin you touched.",
-   "ruling": "Austin, idea I722: approved the upgrade and the target idea, ignored quoins shown grey. The card's name, level and iMG are proposed.",
+   "ruling": "Austin, idea I722: approved the upgrade and the target idea, ignored quoins shown grey. Austin 2026-12-22: 6,000 iMG. The card's name and level are proposed.",
    "rows": []
   },
   {
