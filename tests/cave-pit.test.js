@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=55ae79e6';
 import { CAVE_PIT_TELEPORTERS, LEVEL_3_WEST_TELEPORTER, LEVEL_3_WEST_TSID, cavePitTeleportersOn } from '../public/js/cave-pit.js?v=85aad63f';
 import { inTeleporter } from '../public/js/hidden-floors.js?v=b1c7b6cb';
-import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=9e8b4e67';
+import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=a3e1f338';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = JSON.parse(readFileSync(join(spike, 'public/assets/streets', `${LEVEL_3_WEST_TSID}.json`), 'utf8'));

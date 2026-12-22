@@ -148,7 +148,7 @@ import {
   vendorRockAllowance,
 } from '../pack-slots.js?v=2ce5fcf1';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=4d3578e7';
-import { createMinnAccount } from '../minn-account.js?v=80e530dd';
+import { createMinnAccount } from '../minn-account.js?v=88468360';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=06defa9c';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.js?v=96fcfb56';

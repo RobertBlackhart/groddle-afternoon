@@ -62,8 +62,8 @@ import {
   HELL_GORE_WARNING,
   POOPED_ENERGY_PERCENT,
   SUPER_POOPED_CONSUMED_MULTIPLIER,
-} from '../hell.js?v=b28994e0';
-import { getGameDayKey } from '../game-day.js?v=dde59fc6';
+} from '../hell.js?v=23c094d6';
+import { getGameDayKey } from '../game-day.js?v=6a8d27b7';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { countItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=25650351';

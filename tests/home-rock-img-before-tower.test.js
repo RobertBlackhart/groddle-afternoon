@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 const spike = join(import.meta.dirname, '..');
-const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=1f651285');
+const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=6f15cea8');
 await loadContentCatalogsFromDir(join(spike, 'public/assets/content'));
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=b3e04f8a');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=8102e218');
 
 it('#1264: a click on the street rock with iMG waiting hands it over; the next click offers Build a Tower', () => {
   homesFeature.restore({ decor: {}, cult: {}, magicRock: { cultivate: 'cultivate_complete', changestyle: 'howto_shown', expand: 'howto_shown' } });

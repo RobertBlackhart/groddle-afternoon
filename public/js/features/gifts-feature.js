@@ -53,11 +53,11 @@ import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag,
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=dcd92e9e';
 import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=a58a2b99';
 import { isBagClass, unitPlaces, unitRankAt } from '../pack-slots.js?v=2ce5fcf1';
-import { createMinnAccount } from '../minn-account.js?v=80e530dd';
+import { createMinnAccount } from '../minn-account.js?v=88468360';
 import { createItemPicker } from '../ui/item-picker.js?v=332f48b8';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=191042ad';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=1ac0d2e2';
 import { noteDropWire } from '../ground-notes.js?v=d214cfc0';
 import {
   BOX_KEEP,
@@ -86,7 +86,7 @@ import {
   withGiftBox,
   wrapBox,
 } from '../gifts.js?v=1563ee24';
-import { saveStore, savedThrough } from '../save-store.js?v=3a87cb88';
+import { saveStore, savedThrough } from '../save-store.js?v=e9b89017';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';

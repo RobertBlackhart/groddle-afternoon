@@ -26,16 +26,16 @@ import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=9439cd2e';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=2f6c65d7';
-import { RECIPE_CATALOG } from '../making.js?v=c8c098ff';
+import { RECIPE_CATALOG } from '../making.js?v=b3db2102';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=25650351';
 import { anchorBottomCentre } from '../sprite-feet.js?v=0355dfdf';
 import { worldToScreen } from '../street-model.js?v=ddb8ecaf';
-import { nearestSurfaceY } from '../walk-surface.js?v=bbb3b64d';
+import { nearestSurfaceY } from '../walk-surface.js?v=7b735c25';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=77168fae';
 import { BANNER_CREST } from '../group-hall-furniture.js?v=b729949d';
 import { setChatAvatarHook } from '../ui/social-drawer.js?v=d646fccb';
-import { markStreetEntity } from '../street-render.js?v=b3555492';
+import { markStreetEntity } from '../street-render.js?v=475cf9ed';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
 

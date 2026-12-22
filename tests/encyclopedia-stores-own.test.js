@@ -7,12 +7,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { furnitureStoreProfile } from '../public/js/features/homes-feature.js?v=b3e04f8a';
-import { FOX_LICENSE, foxRangerStoreProfile } from '../public/js/foxes.js?v=c536eda7';
+import { furnitureStoreProfile } from '../public/js/features/homes-feature.js?v=8102e218';
+import { FOX_LICENSE, foxRangerStoreProfile } from '../public/js/foxes.js?v=5ff02495';
 import { RACE_DISPENSER_STREETS, RACE_STORE_ITEMS, RACE_TICKET_PRICE, RACE_TICKET_STACK } from '../public/js/races.js?v=ab22a079';
-import { HALL_STORE, hallItems } from '../public/js/bureaucratic-hall.js?v=7acab193';
-import { rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=3b24eb01';
-import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=9c294d23';
+import { HALL_STORE, hallItems } from '../public/js/bureaucratic-hall.js?v=5778cf8a';
+import { rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=118d4a26';
+import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=aac69902';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const enc = join(pub, 'encyclopedia');

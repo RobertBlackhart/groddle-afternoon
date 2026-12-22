@@ -20,14 +20,14 @@ import {
   rulesVerbId,
   surfaceNear,
   verbTooltip,
-} from '../public/js/features/resource-nodes-feature.js?v=2d87de40';
+} from '../public/js/features/resource-nodes-feature.js?v=708b4224';
 import {
   RESOURCE_NODE_CATALOG,
   RESOURCE_NODE_CLASS_IDS,
   createResourceNode,
-} from '../public/js/resource-nodes.js?v=41103749';
+} from '../public/js/resource-nodes.js?v=1197ae05';
 import { createFeatureHost, normalizeFeatureSlices } from '../public/js/feature-host.js?v=b970334f';
-import { populationForStreet, planStreetPlacements } from '../public/js/street-ecology.js?v=f36563e2';
+import { populationForStreet, planStreetPlacements } from '../public/js/street-ecology.js?v=bf43bc9b';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
 
 const population = (classes) => ({ resourceNodeClasses: classes });

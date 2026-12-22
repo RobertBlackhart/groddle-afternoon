@@ -8,7 +8,7 @@
 
 import { onLoaded, textureFromUrl } from '../textures.js?v=25650351';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { createMinnAccount } from '../minn-account.js?v=80e530dd';
+import { createMinnAccount } from '../minn-account.js?v=88468360';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=0355dfdf';
 import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=53d849e2';

@@ -63,7 +63,7 @@ import {
 } from '../climb-lab.js?v=418ca8ac';
 import { climbLabLandmarks } from '../climb-lab-street.js?v=8abac868';
 import { climbLabSession } from '../climb-lab-boot.js?v=a2e0b9a5';
-import { mapVisit } from '../map-visit.js?v=7c4922dc';
+import { mapVisit } from '../map-visit.js?v=9647755f';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { onArrives, sourceFromUrl, textureFromUrl } from '../textures.js?v=25650351';
 import { QUOIN_SHEET } from '../quoins.js?v=34876cac';

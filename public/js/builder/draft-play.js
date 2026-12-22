@@ -48,15 +48,15 @@
  */
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { streetWithEdits, editsOn } from './zone.js?v=7e2fc46a';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=f36563e2';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=bf43bc9b';
 import { createBuilderApi } from './api.js?v=e0ece735';
 import { installNewArt } from './new-art.js?v=e13c0169';
-import { loadDecoManifest } from '../street-render.js?v=b3555492';
+import { loadDecoManifest } from '../street-render.js?v=475cf9ed';
 import * as textureUrls from '../textures.js?v=25650351';
 import { setCommunityMap } from '../community-map.js?v=b19fffb9';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=f7426e2d';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
-import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=7c4922dc';
+import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=9647755f';
 import { voteButton, voteOffer } from '../map-vote.js?v=c6bc19a8';
 
 export const DRAFT_REFUSED = 'That draft is not available.';

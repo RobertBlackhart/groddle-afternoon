@@ -11,11 +11,11 @@ import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=d39e2ae5';
-import { teleportationFeature as tp } from '../public/js/features/teleportation-feature.js?v=bbfd746f';
+import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=92d7a9ab';
+import { teleportationFeature as tp } from '../public/js/features/teleportation-feature.js?v=9338ad2d';
 import { TELEPORT_MOVE_DELAY_MS } from '../public/js/teleportation.js?v=dcd92e9e';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=1f651285';
-import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=7e68bdf2';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=6f15cea8';
+import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=c971ada0';
 
 const FLOOR = 'GDOBRLULU2V24DS';
 const MARYLPOLE = { tsid: 'GLI32HBOUTD1GQV', label: 'Marylpole Mount', hubId: '58', hubName: 'Groddle Meadow' };

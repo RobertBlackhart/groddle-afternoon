@@ -50,9 +50,9 @@ import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.j
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallDemo } from '../public/js/hall-demo.js?v=88318418';
 import { setHallExtras } from '../public/js/hall-extras.js?v=bf550dfb';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=191a1f22';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=a30b31c0';
 import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=c3bc6999';
-import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=64ae5388';
+import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=9515fc61';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const JOB = '692';

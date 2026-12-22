@@ -8,7 +8,7 @@
 
 import { itemName } from './item-names.js?v=76538c9e';
 import { addItem, ensureItem, removeItem } from './inventory.js?v=2f6c65d7';
-import { musicblockItemMeta } from './musicblocks.js?v=ef9eaab8';
+import { musicblockItemMeta } from './musicblocks.js?v=32a5ee5d';
 import { collectionDropGroup, pickWeightedDropRow } from './collection-trophies.js?v=a67c4657';
 
 export const GAMESHOW_TICKET_ID = 'gameshow_ticket';

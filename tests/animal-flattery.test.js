@@ -20,8 +20,8 @@ import {
   wisdomPool,
 } from '../public/js/animal-flattery.js?v=00eec4db';
 import { setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
-import { getVerbsFor, runVerb } from '../public/content.js?v=4280813d';
-import { getGameDayKey } from '../public/js/game-day.js?v=dde59fc6';
+import { getVerbsFor, runVerb } from '../public/content.js?v=661ba516';
+import { getGameDayKey } from '../public/js/game-day.js?v=6a8d27b7';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const gs = (p) => readFileSync(join(here, '../../glitch-GameServerJS', p), 'utf8');

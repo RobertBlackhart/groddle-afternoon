@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ecologyForStreet, measuredTreeSlots, populationForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f36563e2';
+import { ecologyForStreet, measuredTreeSlots, populationForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=bf43bc9b';
 import { LGT_PRACTICE_TSID, lgtTrantEvents, lgtTrantVerbRefusal } from '../public/js/newxp.js?v=c2020e96';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
@@ -74,7 +74,7 @@ describe('#971 Water it first / Pet it first', () => {
   });
 
   it('the newxp feature greys the refused verbs on that street only', async () => {
-    const { newxpFeature } = await import('../public/js/features/newxp-feature.js?v=72731664');
+    const { newxpFeature } = await import('../public/js/features/newxp-feature.js?v=823dd19d');
     const verbs = [{ id: 'water', enabled: true }, { id: 'harvest', enabled: true }, { id: 'talk_to', enabled: true }];
     const fruit = { classId: 'trant_fruit', state: {} };
     const out = newxpFeature.decorateVerbs(fruit, verbs, { streetTsid: TSID, interactables: [fruit] });

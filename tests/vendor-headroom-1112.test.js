@@ -12,12 +12,12 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isItemSolid, platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=f36563e2';
-import { chickenSeed, walkerSpan } from '../public/js/street-creatures.js?v=8be56f82';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=bf43bc9b';
+import { chickenSeed, walkerSpan } from '../public/js/street-creatures.js?v=5f2f4f98';
 import { VENDOR_NPC_ART, VENDOR_PLACEMENT_KEY, vendorNpcList, vendorNpcPlacementGroups, vendorNpcsFor } from '../public/js/vendor-npcs.js?v=90b0c123';
 import { measuredGardenVendor } from '../public/js/garden-beds.js?v=04d74264';
-import { VENDOR_REACH, VENDOR_WALK, vendorPlan } from '../public/js/vendor-walk.js?v=5acdc9c2';
-import { headroomAt } from '../public/js/walk-surface.js?v=bbb3b64d';
+import { VENDOR_REACH, VENDOR_WALK, vendorPlan } from '../public/js/vendor-walk.js?v=1765735b';
+import { headroomAt } from '../public/js/walk-surface.js?v=7b735c25';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=85f922cb';
 

@@ -28,7 +28,7 @@ import {
   loadRecipeCatalogFromFile,
   recipeToolFor,
   recipeToolInUse,
-} from '../public/js/making.js?v=c8c098ff';
+} from '../public/js/making.js?v=b3db2102';
 import { ITEM_CATALOG, countItem, createInventory, isToolItem } from '../public/js/inventory.js?v=2f6c65d7';
 import {
   GRINDER_TOOLS,
@@ -46,7 +46,7 @@ import { MAKE_TOOL_SHEETS } from '../public/js/make-tool-sheets.js?v=6f758e09';
 import { clearPlot, createGarden, getPlot, hasHoe, hasWateringCan, plantPlot, waterPlot } from '../public/js/garden.js?v=5c31dc98';
 import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=6a8733b0';
 import { createTrantState, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
-import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=a4bed7f9';
+import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=3d75b042';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

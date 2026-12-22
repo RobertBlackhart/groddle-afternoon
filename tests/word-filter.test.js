@@ -29,10 +29,10 @@ import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutSite }
 import { bagLabel } from '../public/js/bag-names.js?v=06defa9c';
 import { BAG_DEFS, PACK_CAPACITY, layoutPack, normalizePrefs, ownBagLabel, renameBag } from '../public/js/pack-slots.js?v=2ce5fcf1';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v=640000d6';
+import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v=7398cef5';
 import { kittyLabel, nameKitty } from '../public/js/heli-kitties.js?v=741e5bfd';
 import { nameCubimal } from '../public/js/cubimals.js?v=c10d051f';
-import { createButlerState, renameButler, teachButler } from '../public/js/butler.js?v=ef7ea322';
+import { createButlerState, renameButler, teachButler } from '../public/js/butler.js?v=216799da';
 import { cleanTowerName } from '../public/js/home-tower.js?v=3b66fbb2';
 import { PENMANSHIP_SKILL, editNote, writePaperNote } from '../public/js/street-furniture.js?v=c7ffdb87';
 import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=1c26fa54';

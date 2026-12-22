@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { UMBRA_TSID, SEEYAM_FAR_TSID, GIMBAP_BOP_TSID, collisionTeleportersOn, TELEPORTER_CENSUS } from '../public/js/collision-teleporters.js?v=bc9c3d63';
-import { hiddenFloorsFeature, walkInTeleportersOn, mapShowsTeleporter } from '../public/js/features/hidden-floors-feature.js?v=9e8b4e67';
+import { hiddenFloorsFeature, walkInTeleportersOn, mapShowsTeleporter } from '../public/js/features/hidden-floors-feature.js?v=a3e1f338';
 import { exitCuesOn, inTeleporter } from '../public/js/hidden-floors.js?v=b1c7b6cb';
 import { WORLD_LABEL_FLAG } from '../public/js/world-text.js?v=965e337a';
 import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=55ae79e6';

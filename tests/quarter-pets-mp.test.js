@@ -18,8 +18,8 @@ import {
   petRowsKey,
   relayedVerb,
   visitorMay,
-} from '../public/js/quarter-pets-mp.js?v=71d7c8da';
-import { getGameDayKey } from '../public/js/game-day.js?v=dde59fc6';
+} from '../public/js/quarter-pets-mp.js?v=c501b543';
+import { getGameDayKey } from '../public/js/game-day.js?v=6a8d27b7';
 
 const BLOCK = 'GQRMM1100BLOCK1';
 const BLOCK2 = 'GQRME1100BLOCK1';

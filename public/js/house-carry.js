@@ -23,7 +23,7 @@
  */
 
 import { isItemSolid, platformYAt } from './street-model.js?v=ddb8ecaf';
-import { STACK_SINK_PX, settleStackY } from './walk-surface.js?v=bbb3b64d';
+import { STACK_SINK_PX, settleStackY } from './walk-surface.js?v=7b735c25';
 
 /** How far inside a line's end a stack set onto that end stands (px). */
 export const CARRY_END_INSET = 12;

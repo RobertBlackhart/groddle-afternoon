@@ -16,7 +16,7 @@ import { SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { TOWER_RESTORES } from '../public/js/apartment-tower-restore.js?v=f0ef2589';
-import { UPKEEP_IDS, UPKEEP_JOBS } from '../public/js/upkeep.js?v=c66a910b';
+import { UPKEEP_IDS, UPKEEP_JOBS } from '../public/js/upkeep.js?v=3b531a5b';
 import {
   APPLIED_KEEP,
   applyWorld,

@@ -1131,6 +1131,7 @@
       "assets/street-ext/GUVVL8J088D3QVT.json": "bca109b2",
       "assets/street-ext/index.json": "ed1fcbd9",
       "assets/streets/GA51072NDPB2RPN.json": "acd9a6f3",
+      "assets/streets/GA5FPUNAI7P2NVF.json": "b8b45b89",
       "assets/streets/GA9499BQDPB2P0S.json": "e921372f",
       "assets/streets/GA94AT3RDPB2U91.json": "69137a1a",
       "assets/streets/GA94CFMRDPB2VIC.json": "63471140",

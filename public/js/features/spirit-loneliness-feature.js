@@ -58,10 +58,10 @@
  */
 
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
-import { getStreetEcologyCatalog } from '../street-ecology.js?v=f36563e2';
+import { getStreetEcologyCatalog } from '../street-ecology.js?v=bf43bc9b';
 import { graphKey, tsidAliases } from '../map-routes.js?v=54b1ad25';
 import { _useStreetGraph, loadStreetGraph, roadsFor, routeDistances, streetGraphLoaded } from '../street-graph.js?v=ff2ae4b9';
-import { STREET_SPIRIT_VARIANTS, portraitFit, portraitSheet, spiritForStreet } from '../street-spirits.js?v=ff8c9fcf';
+import { STREET_SPIRIT_VARIANTS, portraitFit, portraitSheet, spiritForStreet } from '../street-spirits.js?v=bef2d999';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { denseFrame, denseSprite } from '../sprite-dense.js?v=67101472';
 import { loadVectorFrames, overlayAlpha, overlayFrameAt, overlayLifeMs, overlayPlacement, trackOverlay } from '../overlay-art.js?v=51da23e2';

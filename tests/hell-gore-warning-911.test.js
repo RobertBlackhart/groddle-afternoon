@@ -9,7 +9,7 @@ import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HELL_GORE_WARNING, createHellState, goreWarningDue, markGoreWarned, normalizeHellState } from '../public/js/hell.js?v=b28994e0';
+import { HELL_GORE_WARNING, createHellState, goreWarningDue, markGoreWarned, normalizeHellState } from '../public/js/hell.js?v=23c094d6';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const street = JSON.parse(readFileSync(join(pub, 'assets', 'streets', `${HELL_GORE_WARNING.triggerStreetTsid}.json`), 'utf8'));

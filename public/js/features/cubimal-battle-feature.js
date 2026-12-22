@@ -34,7 +34,7 @@ import { addItem, countItem, removeItem } from '../inventory.js?v=2f6c65d7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=4d3578e7';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=921a2bfe';
-import { landingY, walkSurfaceY } from '../walk-surface.js?v=bbb3b64d';
+import { landingY, walkSurfaceY } from '../walk-surface.js?v=7b735c25';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=51da23e2';
 import { CUBIMAL_RACE, cubimalArticle, cubimalInfo, cubimalRaceSheet } from '../cubimals.js?v=c10d051f';
 import {

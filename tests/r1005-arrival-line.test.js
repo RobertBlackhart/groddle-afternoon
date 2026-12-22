@@ -6,11 +6,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { timestampForGameHour } from '../public/js/game-day.js?v=dde59fc6';
+import { timestampForGameHour } from '../public/js/game-day.js?v=6a8d27b7';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../public/js/homes.js?v=10159839';
 import { QUARTERS } from '../public/js/quarter.js?v=822c79e6';
 
-const mod = await import('../public/js/arrival-line.js?v=5081411c').catch(() => ({}));
+const mod = await import('../public/js/arrival-line.js?v=5cd8ff2b').catch(() => ({}));
 const at = (h, m = 0) => timestampForGameHour(Date.now(), h, m);
 
 describe('#1005 the arrival line follows the clock', () => {

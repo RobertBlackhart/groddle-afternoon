@@ -23,8 +23,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GAME_WEEK_DAYS, GAME_WEEK_MS, REWARD_ITEM, SOLO_FEATS } from '../../public/js/solo-feats.js?v=58091772';
-import { CIGAR_PLACES, LARGE_PLACES, MP_BONUS, MP_GOAL_SCALE, MP_ORDER, MP_REWARD, MP_SUPER, ROCK_LARGE, ROCK_MEDIUM, TOP_PLACES, mpGoals } from '../../public/js/feats-mp.js?v=5b073be6';
+import { GAME_WEEK_DAYS, GAME_WEEK_MS, REWARD_ITEM, SOLO_FEATS } from '../../public/js/solo-feats.js?v=460b9798';
+import { CIGAR_PLACES, LARGE_PLACES, MP_BONUS, MP_GOAL_SCALE, MP_ORDER, MP_REWARD, MP_SUPER, ROCK_LARGE, ROCK_MEDIUM, TOP_PLACES, mpGoals } from '../../public/js/feats-mp.js?v=a205fd1f';
 import { CONTRIBUTION_BADGES, SOLO_DIVISOR, phaseName, soloNeed } from '../../public/js/street-jobs.js?v=a66399f8';
 import { SOLO_CURVE } from '../../public/js/street-jobs-solo.js?v=eac4df33';
 import { TOWER_JOB, TOWER_JOBS } from '../../public/js/home-tower.js?v=3b66fbb2';

@@ -117,15 +117,15 @@ import {
   COLD_COMFORT_LEAVE_TEXT,
   HOME_TREE_GROWN_TEXT,
   SEED_TO_SCYTHE,
-} from '../quest-offers.js?v=61e0ec37';
+} from '../quest-offers.js?v=3dde617a';
 import { PEAT_TEXT, retireSoloPeatQuest } from '../peat-quest.js?v=654cdb1b';
 import { retireDeadQuests, retiredQuestLine } from '../retired-quests.js?v=61758261';
 import { STATION_QUEST, settleStationQuest } from '../meditation-station.js?v=0fa61e10';
-import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=0da7bc79';
+import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=4db96158';
 import { questRequirementText, renderQuestText, withQuestMarkup } from '../quest-text.js?v=92213536';
 import { addItem, removeItem, countItem } from '../inventory.js?v=2f6c65d7';
-import { getQuestCatalog } from '../content-catalogs.js?v=1f651285';
-import { ecologyForStreet } from '../street-ecology.js?v=f36563e2';
+import { getQuestCatalog } from '../content-catalogs.js?v=6f15cea8';
+import { ecologyForStreet } from '../street-ecology.js?v=bf43bc9b';
 import { isSavannaHub } from '../juju-bandits.js?v=c350ebba';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 

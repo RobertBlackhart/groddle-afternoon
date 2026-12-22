@@ -25,11 +25,11 @@
  */
 
 import { countItem, removeItem } from '../inventory.js?v=2f6c65d7';
-import { createMinnAccount } from '../minn-account.js?v=80e530dd';
-import { saveStore, savedThrough } from '../save-store.js?v=3a87cb88';
+import { createMinnAccount } from '../minn-account.js?v=88468360';
+import { saveStore, savedThrough } from '../save-store.js?v=e9b89017';
 import { BOARD_MP_TEXT, BOARD_NOTE_ID, boardFrom, carriedFromBoard, normalizeBoardNote, normalizeMineBoard, pinPayload, sameWords } from '../boards-mp.js?v=ed125611';
 // The same key as features/index.js: one module instance holds the carried notes and draws the boards.
-import { carriedNoteList, giveCarriedNote, refreshSharedBoards, takeCarriedNote } from './street-furniture-feature.js?v=191042ad';
+import { carriedNoteList, giveCarriedNote, refreshSharedBoards, takeCarriedNote } from './street-furniture-feature.js?v=1ac0d2e2';
 import { noteContent } from '../street-furniture.js?v=c7ffdb87';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 

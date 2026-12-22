@@ -35,10 +35,10 @@
  * QA: /play/ on groddle.localhost, Menu, Account; /play/online/, Menu, Sign out.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=80e530dd';
+import { createMinnAccount } from '../minn-account.js?v=88468360';
 import { mountAccountForms, mountAccountSettings, mountPresenceSetting } from '../account-forms.js?v=0675e6bd';
-import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, savedAtOf, soloSaveSnapshot, thawSoloSaves } from '../save-store.js?v=3a87cb88';
-import { formatGameDayLabel } from '../game-day.js?v=dde59fc6';
+import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, savedAtOf, soloSaveSnapshot, thawSoloSaves } from '../save-store.js?v=e9b89017';
+import { formatGameDayLabel } from '../game-day.js?v=6a8d27b7';
 import { multiplayerEntryUrl } from '../game-mode.js?v=1ecf2899';
 import { markContinued, quietSession } from '../online-boot.js?v=fe89b712';
 import { installCharacterSwitcher } from '../character-switcher.js?v=08d3d32c';

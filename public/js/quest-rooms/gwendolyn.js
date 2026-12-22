@@ -75,7 +75,7 @@
  */
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=a8c14f3f';
-import { ensureQuestOfferState } from '../quest-offers.js?v=61e0ec37';
+import { ensureQuestOfferState } from '../quest-offers.js?v=3dde617a';
 import { MEDITATION_MUSIC, ORB_TOOL_SHEET } from '../meditation.js?v=424ebee6';
 import { gainMetabolic, loseMood } from '../metabolics.js?v=48f784bf';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';

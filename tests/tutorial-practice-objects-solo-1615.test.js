@@ -23,10 +23,10 @@ import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 import { FIRST_SKILLS, GENTLE_ISLAND, LGT_PRACTICE_TSID } from '../public/js/newxp.js?v=c2020e96';
 import { EZ_COOKIN_TSID, SOIL_TSID } from '../public/js/practice-streets.js?v=35465121';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=85f922cb';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f36563e2';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=bf43bc9b';
 import { createTrantState } from '../public/js/trants.js?v=cf0fe1a3';
-import { getVerbsFor } from '../public/content.js?v=4280813d';
-import { newxpFeature } from '../public/js/features/newxp-feature.js?v=72731664';
+import { getVerbsFor } from '../public/content.js?v=661ba516';
+import { newxpFeature } from '../public/js/features/newxp-feature.js?v=823dd19d';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?fresh=t1615';
 
 const root = join(import.meta.dirname, '..');

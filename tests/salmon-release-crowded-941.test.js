@@ -10,9 +10,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import * as rules from '../public/js/resource-nodes.js?v=41103749';
-import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=2d87de40';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=5cf8960f';
+import * as rules from '../public/js/resource-nodes.js?v=1197ae05';
+import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=708b4224';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=cd0dcc6a';
 
 const { SALMON_RELEASE, createResourceNode, salmonReleaseConditions, swimmingSalmonCount } = rules;
 const salmonReleaseVerb = (gate) => rules.salmonReleaseVerb(gate);
