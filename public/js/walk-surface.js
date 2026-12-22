@@ -210,6 +210,16 @@ export function nearestSurfaceY(platforms, x, refY, solid = isItemSolid, maxDelt
   return best;
 }
 
+/**
+ * A walking yard animal's floor at x from its feet at y: the nearest line within ANIMAL_SURFACE_REACH_PX,
+ * else the first line under it. An animal that walks off a high shelf, or whose shelf was taken away,
+ * comes down to the floor instead of walking on in the air; it is still never lifted a story (#1321).
+ * Null with no line at or under it. The one rule for the owner's page, a visitor's and the walk to food.
+ */
+export function animalFloorY(platforms, x, y, solid = isItemSolid) {
+  return nearestSurfaceY(platforms, x, y, solid, ANIMAL_SURFACE_REACH_PX) ?? landingY(platforms, x, y, solid);
+}
+
 /** How far a walker looks up or down from its feet for the line it walks on (a step, a slope). */
 export const WALKER_REACH_PX = 24;
 /** The most a walker's feet move to a new line in one frame (a step where two lines meet). */

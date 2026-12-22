@@ -66,12 +66,12 @@
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=a8c14f3f';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=921a2bfe';
-import { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY, stackRestY, underFloorRestY } from '../walk-surface.js?v=bbb3b64d';
+import { animalFloorY, nearestSurfaceY, stackRestY, underFloorRestY } from '../walk-surface.js?v=7b735c25';
 import { isItemSolid } from '../street-model.js?v=ddb8ecaf';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=51da23e2';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
-import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=dde59fc6';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=4498bd82';
+import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=6a8d27b7';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=02e88406';
 import { standOnFeet } from '../sprite-feet.js?v=0355dfdf';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
@@ -136,16 +136,16 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=640000d6';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=8be56f82';
-import { flightGroundFor } from '../street-ecology.js?v=f36563e2';
+} from '../animal-husbandry.js?v=7398cef5';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=5f2f4f98';
+import { flightGroundFor } from '../street-ecology.js?v=bf43bc9b';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=25650351';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=27411879';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=de93738c';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=5b1d9d1f';
+import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=f240d423';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=1476a1e0';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
@@ -983,12 +983,7 @@ function stepExtra(engine, entity, dtMs) {
     nowMs: now(),
     dtMs,
     held,
-    groundAt: (x, y) => surfaceAt(
-      engine,
-      x,
-      entity.row.classId === 'npc_butterfly' ? undefined : y,
-      entity.row.classId === 'npc_butterfly' ? undefined : { maxDelta: ANIMAL_SURFACE_REACH_PX },
-    ),
+    groundAt: (x, y) => (entity.row.classId === 'npc_butterfly' ? surfaceAt(engine, x) : animalFloorY(engine.platforms, x, y) ?? y),
   });
   if (chicken) {
     // Standing, it plays the original's idle states, looks at a player at it and sits on an egg
