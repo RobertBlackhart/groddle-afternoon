@@ -2867,135 +2867,135 @@
   ]
  },
  "release": {
-  "game": "0.118.0",
-  "deployed": "2026-12-20"
+  "game": "0.119.0",
+  "deployed": "2026-12-21"
  },
  "git": {
-  "commits": 7324,
+  "commits": 7364,
   "since": "2026-10-19",
   "recent": [
    {
-    "date": "2026-12-20",
-    "kind": "fix",
-    "text": "Wait for in-flight save before Crafty Bot take and add v0.118.0 red-team anti-exploit tests"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "fix",
-    "text": "Clamp below-floor street arrivals (#1666), fix TP script Read text (#1667), and stop Le Miserable II retry popup nag (#1670)"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "improve",
-    "text": "Rebalance Bog Sac Powder to craft-only Fertilidust-tier (I554)"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "improve",
-    "text": "The Firebog Bottletree Coldbox is redrawn softer and mossier (#1498)"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "improve",
-    "text": "The Light Switch hangs flat on the wall, and Bog Sac Powder gets its own jar (#1662, I554)"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "improve",
-    "text": "Make the apartment tower elevator call button clickable to open the floor menu"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "improve",
-    "text": "The hall shop's sign is one line, and its boxes have one heading (#1665)"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "fix",
-    "text": "Narrow streets slide clear of the open Social drawer (#1660)"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "fix",
-    "text": "A muted Global tab says it is muted and keeps a quiet count (#1656)"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "fix",
-    "text": "Fix home-restore project_reward race (#1658), Vada Widens parallax gap (#1664), and Greeter Badge cabinet dupe"
-   },
-   {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "kind": "new",
-    "text": "Home window lists each extra abode and shows your abode slots and deeds (I502)"
+    "text": "What's New v0.119.0 and rebuild data versions and module keys"
    },
    {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "kind": "new",
-    "text": "Ship Wave 2 Neon ideas (I357 Nudgery III float, I554 Bog Sac Powder, I502 extra abode slots)"
+    "text": "Rebuild data versions and module keys"
    },
    {
-    "date": "2026-12-20",
-    "kind": "new",
-    "text": "Ship Wave 1 Neon ideas (I422, I555, I572, I559, I607, I591, I595)"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "new",
-    "text": "Craftybot's recipe details have an Info button (#1653)"
-   },
-   {
-    "date": "2026-12-20",
-    "kind": "new",
-    "text": "Mini Me, Mini You's card shows which cubimals you've given (#1642)"
-   },
-   {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "kind": "fix",
-    "text": "Decoration Mode's bar no longer runs into the route card (#1639)"
+    "text": "A failed abode lookup waits before asking again (#1698 follow-up)"
    },
    {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "kind": "fix",
-    "text": "Find's results step aside while the map's Shortcuts or Places are open (#1648)"
+    "text": "Yard animals that walk off a high shelf come down to the floor"
    },
    {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
+    "kind": "fix",
+    "text": "The dead can't teleport home or visit a home from Hell"
+   },
+   {
+    "date": "2026-12-21",
+    "kind": "fix",
+    "text": "#1703 Hell Bar one-way corner walls and #1702 clickable mailbox on visited home streets"
+   },
+   {
+    "date": "2026-12-21",
     "kind": "improve",
-    "text": "Greying hair comes in steps, from a touch of grey to silver (#1637)"
+    "text": "Street cleanups run daily (no Tue/Thu rest days) with 2 phases 6h apart"
    },
    {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "kind": "improve",
-    "text": "A full bag's tile in the pack row is easier to spot again (#1637)"
+    "text": "Register the Map and crab marks as the remake's own, and rebuild the shared keys"
    },
    {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "kind": "fix",
-    "text": "The Greeter's welcome note points at the Menu's Look, not a face that isn't there (#1655)"
+    "text": "A Map teleport to The Other Drop lands at its top (#1693)"
    },
    {
-    "date": "2026-12-20",
-    "kind": "fix",
-    "text": "Books show their own cover colour when leaving them with a Butler (#1646)"
+    "date": "2026-12-21",
+    "kind": "improve",
+    "text": "The Map says its region box searches streets, and shows Fox Rangers (I562, I655)"
    },
    {
-    "date": "2026-12-20",
-    "kind": "fix",
-    "text": "Feat leaderboard ranks no longer lose their first digit in Safari (#1647)"
+    "date": "2026-12-21",
+    "kind": "improve",
+    "text": "A crab's tune list marks the Musicblocks it has already heard (I668)"
    },
    {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "kind": "fix",
-    "text": "Fix device-switch spot rollback, tool repair give flush, Join the Club, armchair doze, Paradise/Beam physics, Safari double music, winter trunks, and Craftybot pack copy"
+    "text": "A phone's Tap hint keeps off the buttons and counts at the top (#1687)"
    },
    {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "kind": "fix",
-    "text": "Remove stray world Swoonerflies and point Encyclopedia to Gwendolyn's Task"
+    "text": "The Jethimadh Tower Stairs stop you just behind the frame at both ends (#1696)"
+   },
+   {
+    "date": "2026-12-21",
+    "kind": "fix",
+    "text": "The hall's Bulletin Board and Card Catalog have a Close button (#1694)"
+   },
+   {
+    "date": "2026-12-21",
+    "kind": "fix",
+    "text": "A street Piggy the server holds no longer walks to food on one player's screen only (#1697)"
+   },
+   {
+    "date": "2026-12-21",
+    "kind": "fix",
+    "text": "Allow Irrigator 9000 to Soak players (R5) and exempt 'assess' from chat word filter"
+   },
+   {
+    "date": "2026-12-21",
+    "kind": "fix",
+    "text": "Narrow scenes keep their right end clear of the Social drawer (#1689)"
+   },
+   {
+    "date": "2026-12-21",
+    "kind": "improve",
+    "text": "Rebalance Beam Me Down quoins (#1688, I713) and share Home Street food drops with piggies"
+   },
+   {
+    "date": "2026-12-21",
+    "kind": "fix",
+    "text": "Guard home-machine flush after street leave (R6) and enable Triple Jump & jump buffs in Paradise courses (R5)"
+   },
+   {
+    "date": "2026-12-21",
+    "kind": "fix",
+    "text": "Re-allow Greeter Twig in cabinets (#1682) and enable Magic Sticks and collectors in Treehouses and Apartments (#1686)"
+   },
+   {
+    "date": "2026-12-21",
+    "kind": "improve",
+    "text": "The Character Builder splits your Look from your Outfit (#1677, I706)"
+   },
+   {
+    "date": "2026-12-21",
+    "kind": "improve",
+    "text": "Two can lie on every bed, and friends can sit and lie together on beds and sofas"
+   },
+   {
+    "date": "2026-12-21",
+    "kind": "improve",
+    "text": "In a group hall, Change Style stands beside the piece and shows the style on it before you pay (#1668)"
+   },
+   {
+    "date": "2026-12-21",
+    "kind": "improve",
+    "text": "The Groups window shows each hall's weekly request on the group's row (#1634)"
    }
   ]
  },
- "tests": 2751,
- "generatedAt": "2026-12-20"
+ "tests": 2777,
+ "generatedAt": "2026-12-21"
 }
