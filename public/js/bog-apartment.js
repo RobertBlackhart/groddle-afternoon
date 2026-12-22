@@ -22,6 +22,7 @@ import {
   APARTMENT_ROOM_TEXT,
   APARTMENT_TSID,
 } from './apartment.js?v=5ffb955c';
+import { cleanLayoutFixtures, fixtureSpec, lampPod } from './apartment-fixtures.js?v=9c16deb3';
 import {
   makeWorldLabel,
   markWorldLabel,
@@ -633,6 +634,8 @@ const SOURCE_STYLES = Object.freeze({
       }),
     ]),
     door: Object.freeze({ sprite: 'ladder_int_hole_cover', x: 1240, y: 156, w: 120, h: 54, ceilingExit: true }),
+    // #1715: the exit door when its owner picks one here instead of the ladder (js/apartment-fixtures.js), over the green rug.
+    otherDoor: Object.freeze({ podId: 'right', sprite: 'door_asset_bottletree_exit', x: 980, y: 444, w: 128, h: 150 }),
     wallSwitch: Object.freeze({ x: 1152, y: 414, w: 36, h: 56 }),
     dividerLips: Object.freeze([
       Object.freeze({ id: 'left-right', x: 708, y: 506, w: 30, h: 34 }),
@@ -864,15 +867,35 @@ const SOURCE_STYLES = Object.freeze({
   }),
 });
 
-/** Look up the full geometry & visual spec for a Bog Apartment style ('twin' | 'stacked' | 'grand' | 'loft' | 'den'). PURE. */
-export function bogStyleSpec(style = 'twin') {
+/**
+ * Look up the full geometry & visual spec for a Bog Apartment style ('twin' | 'stacked' | 'grand' | 'loft' | 'den').
+ * #1715: with `fixtures` (the room's saved `bogFixtures`), as its owner set the way out, the switch and the lanterns. PURE.
+ */
+export function bogStyleSpec(style = 'twin', fixtures = null) {
   const id = Object.prototype.hasOwnProperty.call(SOURCE_STYLES, style) ? style : 'twin';
   if (!servedStyles.has(id)) servedStyles.set(id, bogFloorsInView(SOURCE_STYLES[id]));
-  return servedStyles.get(id);
+  const spec = servedStyles.get(id);
+  const saved = fixtures?.[id];
+  if (!saved || typeof saved !== 'object') return spec;
+  const key = JSON.stringify(saved);
+  if (setStyles.get(id)?.key !== key) setStyles.set(id, { key, spec: fixtureSpec(spec, saved, bogPodFrameRow) });
+  return setStyles.get(id).spec;
 }
 
-/** bogStyleSpec's layouts, worked out once each. */
+/** bogStyleSpec's layouts, worked out once each; and each as last set by an owner. */
 const servedStyles = new Map();
+const setStyles = new Map();
+
+/** #1715: a room's `bogFixtures` cleaned (each known layout: js/apartment-fixtures.js cleanLayoutFixtures), or null for none. PURE. */
+export function cleanBogFixtures(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out = {};
+  for (const id of BOG_APARTMENT_STYLES) {
+    const row = Object.prototype.hasOwnProperty.call(raw, id) ? cleanLayoutFixtures(bogStyleSpec(id), raw[id], bogPodFrameRow) : null;
+    if (row) out[id] = row;
+  }
+  return Object.keys(out).length ? out : null;
+}
 
 /**
  * #1609: the lower half of each pod frame's art, measured once from its alpha (room_frame4a@1.5x.webp,
@@ -1197,9 +1220,11 @@ export function bogLayoutPreview(style = 'twin') {
  * for EVERY pod in `style` ('twin': 2 pods, 'stacked': 2 pods, 'grand': 3 pods), including each
  * pod's exit doorway rect (if that pod holds spec.door) and floor-hole ladder X (if any). PURE.
  */
-export function bogAllPodBounds(style = 'twin') {
-  const spec = bogStyleSpec(style);
-  const entrancePod = spec.pods.find((p) => p.floorY === spec.floorY && spec.door.x >= p.x && spec.door.x <= p.x + p.w)
+export function bogAllPodBounds(style = 'twin', fixtures = null) {
+  const spec = bogStyleSpec(style, fixtures);
+  // #1715: the entrance pod stays the layout's own wherever its door is moved, so nothing set out by it changes pods.
+  const ownDoor = bogStyleSpec(style).door;
+  const entrancePod = spec.pods.find((p) => p.floorY === spec.floorY && ownDoor.x >= p.x && ownDoor.x <= p.x + p.w)
     || spec.pods.find((p) => p.floorY === spec.floorY)
     || spec.pods[0];
   const padX = 8;
@@ -1219,7 +1244,7 @@ export function bogAllPodBounds(style = 'twin') {
     const standRight = endAt('right');
     const roomCeilingY = Math.round(pod.inner.y - spec.y0);
     const roomFloorY = Math.round(pod.floorY - spec.y0);
-    const hasDoor = !D.ceilingExit && D.x >= pod.x && D.x <= pod.x + pod.w && D.y >= pod.y && D.y <= pod.y + pod.h;
+    const hasDoor = !D.ceilingExit && (D.podId ? D.podId === pod.id : D.x >= pod.x && D.x <= pod.x + pod.w && D.y >= pod.y && D.y <= pod.y + pod.h);
     const door = hasDoor
       ? {
           left: Math.round(D.x - D.w / 2 - spec.x0),
@@ -1261,8 +1286,8 @@ export function bogAllPodBounds(style = 'twin') {
  * #1375: the entrance Bog pod's furniture placement bounds in room coordinates (relative to spec.x0 / spec.y0),
  * plus its exit door rect so callers asking for the entrance pod keep exact compatibility. PURE.
  */
-export function bogFurnitureBounds(style = 'twin') {
-  const pods = bogAllPodBounds(style);
+export function bogFurnitureBounds(style = 'twin', fixtures = null) {
+  const pods = bogAllPodBounds(style, fixtures);
   return pods.find((p) => p.entrance) || pods[0];
 }
 
@@ -1270,12 +1295,12 @@ export function bogFurnitureBounds(style = 'twin') {
  * #1395: the pod whose inner bounds contain room-relative point `(rx, ry)`, or null when outside
  * every pod (e.g. in dark earth or the subterranean cellar). PURE.
  */
-export function bogPodAt(style = 'twin', rx = null, ry = null) {
+export function bogPodAt(style = 'twin', rx = null, ry = null, fixtures = null) {
   const hasX = rx != null && Number.isFinite(Number(rx));
   if (!hasX) return null;
   const x = Number(rx);
   const hasY = ry != null && Number.isFinite(Number(ry));
-  const pods = bogAllPodBounds(style);
+  const pods = bogAllPodBounds(style, fixtures);
   const padX = 8;
   if (hasY) {
     const y = Number(ry);
@@ -1293,13 +1318,13 @@ export function bogPodAt(style = 'twin', rx = null, ry = null) {
  * (`bogPodAt`), else the nearest pod by clamped box distance (tie-broken by pod center distance
  * and entrance pod). With no coordinates, returns the entrance pod. PURE.
  */
-export function bogNearestPod(style = 'twin', rx = null, ry = null) {
-  const pods = bogAllPodBounds(style);
+export function bogNearestPod(style = 'twin', rx = null, ry = null, fixtures = null) {
+  const pods = bogAllPodBounds(style, fixtures);
   const entrance = pods.find((p) => p.entrance) || pods[0];
   const hasX = rx != null && Number.isFinite(Number(rx));
   const hasY = ry != null && Number.isFinite(Number(ry));
   if (!hasX && !hasY) return entrance;
-  const exact = bogPodAt(style, rx, ry);
+  const exact = bogPodAt(style, rx, ry, fixtures);
   if (exact) return exact;
   if (hasX && !hasY) {
     const x = Number(rx);
@@ -1400,6 +1425,12 @@ export function bogHiddenLightPods(state, layout) {
   if (state?.bogHideLights === true) return all;
   const mine = state?.bogHideLightPods?.[layout];
   return Array.isArray(mine) ? all.filter((id) => mine.includes(id)) : [];
+}
+
+/** #1715: the built-in lanterns hanging in pod `podId` now (its own, unless they were moved). PURE. */
+export function bogLanternsIn(state, layout, podId) {
+  const known = bogLanternPods(layout);
+  return bogStyleSpec(layout, state?.bogFixtures).lanterns.filter((l) => known.includes(l.id) && lampPod(l) === podId).map((l) => l.id);
 }
 
 /** #1572: is every built-in light of `layout` hidden (then its wall switch goes too)? PURE. */
@@ -1532,9 +1563,9 @@ export const BOG_APARTMENT_TEXT = Object.freeze({
   showRoomLightsTip: 'Show the stock lantern in the room you are standing in (free).',
   hidRoomLights: 'You hid the stock lights in one room of your apartment.',
   showedRoomLights: 'You showed the stock lights in one room of your apartment.',
-  decorateNote: 'Set out your furniture inside your Bottletree pods, switch pod layouts in the Layout tab, or restyle the walls and floor.',
+  decorateNote: 'Set out your furniture inside your Bottletree pods, switch pod layouts in the Layout tab, or restyle the walls and floor. Drag the door, light switch and lanterns to move them.',
   styleTip: 'Change the pod layout, walls, floors or ceilings inside your Bottletree apartment',
-  layoutNote: 'Switch freely between all five Bottletree apartment layouts. Your furniture and root cellar stay with you.',
+  layoutNote: 'Switch freely between all five Bottletree apartment layouts. Your furniture and root cellar stay with you. Each layout keeps its own way out, door, switch and lantern spots.',
   // I571 (Austin 2026-12-19, Explainer dec-19-afternoon-check call 8): the swatch tabs' pick, every pod or the one clicked.
   paintScope: 'Paint',
   paintAll: 'Whole apartment',
@@ -1582,8 +1613,8 @@ export function bogApartmentFloorLines(style = activeBogStyle) {
 }
 
 /** One-way ceiling lines above each pod (split around ladder shafts so climbing never bumps). PURE. */
-export function bogApartmentCeilingLines(style = activeBogStyle) {
-  const s = bogStyleSpec(typeof style === 'string' ? style : activeBogStyle);
+export function bogApartmentCeilingLines(style = activeBogStyle, fixtures = null) {
+  const s = bogStyleSpec(typeof style === 'string' ? style : activeBogStyle, fixtures);
   return s.ceilings.map((l) => ({ ...l }));
 }
 
@@ -1594,8 +1625,8 @@ export function bogApartmentWalls(style = activeBogStyle) {
 }
 
 /** Climbable ladder walls for `style` (connecting pods and descending into the root cellar). PURE. */
-export function bogApartmentClimbWalls(style = activeBogStyle) {
-  const s = bogStyleSpec(typeof style === 'string' ? style : activeBogStyle);
+export function bogApartmentClimbWalls(style = activeBogStyle, fixtures = null) {
+  const s = bogStyleSpec(typeof style === 'string' ? style : activeBogStyle, fixtures);
   return s.ladders.map((l) => ({ id: l.id, x: l.x, yTop: l.yTop, yBot: l.yBot }));
 }
 
@@ -1887,21 +1918,9 @@ function mountBogLights(engine, root, shell, initialOn, { markHomeLight, hiddenP
     offOverlays.push(offDim);
   }
 
-  // Wooden wall switch plate beside the exit door (flips visually up/down).
-  const S = spec.wallSwitch;
-  const swPlate = new PIXI.Container();
-  swPlate.label = 'bog-switch-plate';
-  swPlate.eventMode = 'none';
-  swPlate.x = S.x - spec.x0;
-  swPlate.y = S.y - spec.y0;
-  swPlate.zIndex = 6;
-  const backing = new PIXI.Graphics();
-  backing.roundRect(-12, -20, 24, 40, 6).fill(0x52341b).stroke({ width: 2, color: 0x2a180a });
-  const leverOn = new PIXI.Graphics();
-  leverOn.roundRect(-4, -14, 8, 16, 3).fill(0xd9a864).stroke({ width: 1.5, color: 0x3b220d });
-  const leverOff = new PIXI.Graphics();
-  leverOff.roundRect(-4, -2, 8, 16, 3).fill(0x7c5a38).stroke({ width: 1.5, color: 0x2a180a });
-  swPlate.addChild(backing, leverOn, leverOff);
+  const { plate: swPlate, leverOn, leverOff } = switchPlate(PIXI);
+  swPlate.x = spec.wallSwitch.x - spec.x0;
+  swPlate.y = spec.wallSwitch.y - spec.y0;
   shell.addChild(swPlate);
 
   const syncBulb = (on) => {
@@ -1924,10 +1943,37 @@ function mountBogLights(engine, root, shell, initialOn, { markHomeLight, hiddenP
   syncBulb(initialOn);
 }
 
+/** Wooden wall switch plate beside the exit door (flips visually up/down). */
+function switchPlate(PIXI) {
+  const plate = new PIXI.Container();
+  plate.label = 'bog-switch-plate';
+  plate.eventMode = 'none';
+  plate.zIndex = 6;
+  const backing = new PIXI.Graphics();
+  backing.roundRect(-12, -20, 24, 40, 6).fill(0x52341b).stroke({ width: 2, color: 0x2a180a });
+  const leverOn = new PIXI.Graphics();
+  leverOn.roundRect(-4, -14, 8, 16, 3).fill(0xd9a864).stroke({ width: 1.5, color: 0x3b220d });
+  const leverOff = new PIXI.Graphics();
+  leverOff.roundRect(-4, -2, 8, 16, 3).fill(0x7c5a38).stroke({ width: 1.5, color: 0x2a180a });
+  plate.addChild(backing, leverOn, leverOff);
+  return { plate, leverOn, leverOff };
+}
+
+/** #1715: a built-in thing's picture (js/apartment-fixtures.js fixtureBoxes `key`), its middle at 0, 0: what Decorate drags. */
+export function bogFixturePicture(engine, { textureFromUrl, decoUrl, isLoaded, onLoaded }, spec, key) {
+  if (key === 'switch') {
+    const { plate, leverOff } = switchPlate(engine.PIXI);
+    leverOff.visible = false;
+    return plate;
+  }
+  const row = key === 'door' ? spec.door : spec.lanterns.find((l) => `light:${l.id}` === key);
+  return makeDecoSprite(engine.PIXI, decoUrl(row.sprite), { x: 0, y: row.h / 2, w: row.w, h: row.h }, { textureFromUrl, isLoaded, onLoaded });
+}
+
 /** The arched Bottletree exit door (or top-mounted ceiling exit hatch in 'loft') back to Froughtful Villa Apartments hallway. */
-export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchorBottomCentre, isLoaded, onLoaded }, style = activeBogStyle) {
+export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchorBottomCentre, isLoaded, onLoaded }, style = activeBogStyle, fixtures = null) {
   const { PIXI } = engine;
-  const spec = bogStyleSpec(style);
+  const spec = bogStyleSpec(style, fixtures);
   const D = spec.door;
   if (D.ceilingExit) {
     const hatch = new PIXI.Container();
@@ -1972,6 +2018,7 @@ export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchor
     const sign = markWorldLabel(new PIXI.Container());
     sign.label = 'bog-ceiling-exit-sign';
     sign.eventMode = 'none';
+    sign.x = D.signX || 0;
     const plaque = new PIXI.Graphics();
     plaque.label = 'bog-ceiling-exit-plaque';
     plaque.roundRect(-34, 8, 68, 24, 6).fill({ color: 0x3b2412, alpha: 0.92 }).stroke({ width: 1.5, color: 0xd9a864 });
@@ -1996,7 +2043,7 @@ export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchor
   if (door.texture?.source && !isLoaded(door.texture.source)) onLoaded(door.texture.source, fit);
   door.x = D.x;
   door.y = D.y;
-  const reachBelow = Math.max(0, spec.floorY - D.y);
+  const reachBelow = Math.max(0, (D.floorY ?? spec.floorY) - D.y);
   if (reachBelow > 0) {
     door._worldHitW = D.w;
     door._worldHitH = D.h + reachBelow;
@@ -2020,9 +2067,9 @@ export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchor
  * - mounts EVERY floor hole's `ladder_int_hole_cover` + dark pod-floor underside apron for `style`
  *   above the pod frames so the climbing avatar ALWAYS passes cleanly THROUGH every floor hole, never over it.
  */
-export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, isLoaded, onLoaded }, style = activeBogStyle) {
+export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, isLoaded, onLoaded }, style = activeBogStyle, fixtures = null) {
   const { PIXI } = engine;
-  const spec = bogStyleSpec(style);
+  const spec = bogStyleSpec(style, fixtures);
   const texDeps = { textureFromUrl, isLoaded, onLoaded };
   const fg = new PIXI.Container();
   fg.sortableChildren = true;
@@ -2164,9 +2211,9 @@ export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, is
 }
 
 /** Clickable hit target over the wooden Bottletree pod lantern switch. */
-export function bogApartmentSwitchSprite(engine, style = activeBogStyle) {
+export function bogApartmentSwitchSprite(engine, style = activeBogStyle, fixtures = null) {
   const { PIXI } = engine;
-  const S = bogStyleSpec(style).wallSwitch;
+  const S = bogStyleSpec(style, fixtures).wallSwitch;
   const sw = new PIXI.Graphics();
   sw.rect(-S.w / 2, -S.h / 2, S.w, S.h).fill({ color: 0xffffff, alpha: 0.001 });
   sw.x = S.x;
@@ -2187,7 +2234,7 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
   const { PIXI } = engine;
   const resolved = BOG_APARTMENT_STYLES.includes(style) ? style : resolveBogStyle(state, deps?.aptAt || null, deps?.bogOverride || null);
   setActiveBogStyle(resolved);
-  const spec = bogStyleSpec(resolved);
+  const spec = bogStyleSpec(resolved, state?.bogFixtures);
   const C = BOG_APARTMENT.cellar;
   const {
     textureFromUrl,
@@ -2633,11 +2680,11 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
 
   root.platformsScreen = [
     ...bogApartmentFloorLines(resolved),
-    ...bogApartmentCeilingLines(resolved),
+    ...bogApartmentCeilingLines(resolved, state?.bogFixtures),
     ...builtInShelfPlats,
     ...shiftLines(furniturePlatforms(state, spec.x0, { bogStyle: resolved })),
   ];
-  root.walls = bogApartmentClimbWalls(resolved);
+  root.walls = bogApartmentClimbWalls(resolved, state?.bogFixtures);
   root.barriers = [
     ...bogApartmentWalls(resolved),
     ...shiftBarriers(furnitureBarriers(state, spec.x0, spec.floorY, { bogStyle: resolved })),
@@ -2680,7 +2727,8 @@ export function bogApartmentScene(engine, deps) {
   } = deps;
   const bogStyle = resolveBogStyle(decor, aptAt, bogOverride);
   setActiveBogStyle(bogStyle);
-  const spec = bogStyleSpec(bogStyle);
+  const fixtures = decor?.bogFixtures || null;
+  const spec = bogStyleSpec(bogStyle, fixtures);
   const background = bogApartmentBackground(engine, decor, deps, bogStyle);
   let liveScene = null;
 
@@ -2703,6 +2751,10 @@ export function bogApartmentScene(engine, deps) {
       }
       return spec.arriveX;
     },
+    // #1715: in by the door or the ladder where they are now, on the floor of that pod.
+    spawnYFor(x, opts = {}) {
+      return opts.arrive !== 'exact' && homeX(engine) == null ? spec.arriveY : undefined;
+    },
     spawnTargets() {
       liveScene = {
         room: 'interior',
@@ -2719,10 +2771,10 @@ export function bogApartmentScene(engine, deps) {
       resetLastWallX();
       setAptLive(true);
 
-      const door = bogApartmentDoorSprite(engine, deps, bogStyle);
+      const door = bogApartmentDoorSprite(engine, deps, bogStyle, fixtures);
       engine.entityLayer.addChild(door);
       // Foreground floor-hole covers & dark pod underside aprons so climbing avatars pass THROUGH every hole.
-      engine.entityLayer.addChild(bogApartmentHoleForeground(engine, deps, bogStyle));
+      engine.entityLayer.addChild(bogApartmentHoleForeground(engine, deps, bogStyle, fixtures));
       const target = engine.register({
         classId: 'apartment_door',
         featureId: HOMES_FEATURE_ID,
@@ -2741,7 +2793,7 @@ export function bogApartmentScene(engine, deps) {
       let switchTarget = null;
       // #1572: the wall switch stays while any built-in lantern of this layout shows.
       if (!bogAllLightsHidden(decor, bogStyle)) {
-        const sw = bogApartmentSwitchSprite(engine, bogStyle);
+        const sw = bogApartmentSwitchSprite(engine, bogStyle, fixtures);
         engine.entityLayer.addChild(sw);
         const bulbOn = decor?.bulb !== false;
         switchTarget = engine.register({
@@ -2769,6 +2821,8 @@ export function bogApartmentScene(engine, deps) {
       engine.setData?.('homeApartment', aptAt ? `${aptAt.street}:${aptAt.lot}` : 'in');
       engine.setData?.('homeApartmentKind', 'bog');
       engine.setData?.('homeBogStyle', bogStyle);
+      // QA (#1715): the way out and where it is.
+      engine.setData?.('homeBogExit', `${spec.door.ceilingExit ? 'ladder' : 'door'}:${spec.door.x},${spec.door.y}`);
       engine.setData?.('homeBogCellar', cellar.items.map((r) => `${r.protoClass.replace('proto_', '')}@${r.rx}`).join(','));
     },
   };

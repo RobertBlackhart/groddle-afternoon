@@ -24,6 +24,7 @@
  * the rooms' `placed` rows, never this.
  */
 import { GAME_DAY_MS } from './game-day.js?v=6a8d27b7';
+import { cleanBogFixtures } from './bog-apartment.js?v=bd79b557';
 import { placeFurniture, storedStyles } from './home-decor.js?v=2a0a2ce2';
 import { copyLightSettings } from './home-lights.js?v=b1994da0';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
@@ -70,7 +71,7 @@ function keptPiece(row) {
   return out;
 }
 
-/** PURE: a room's snapshot: its pieces (keptPiece), walls, floor, ceiling and House Radio choice. */
+/** PURE: a room's snapshot: its pieces (keptPiece), walls, floor, ceiling, House Radio choice and, #1715, a Fen apartment's built-ins. */
 export function buybackRoom(room) {
   if (!room || typeof room !== 'object') return null;
   const pieces = (Array.isArray(room.placed) ? room.placed : []).map(keptPiece).filter(Boolean).slice(0, PIECES_MAX);
@@ -78,6 +79,8 @@ export function buybackRoom(room) {
   for (const kind of ['wall', 'floor', 'ceiling']) if (typeof room[kind] === 'string' && room[kind]) out[kind] = cleanKey(room[kind]);
   if (Array.isArray(room.walls)) out.walls = room.walls.slice(0, 64).map(cleanKey);
   if (room.houseRadio && typeof room.houseRadio === 'object') out.houseRadio = JSON.parse(JSON.stringify(room.houseRadio));
+  const fixtures = cleanBogFixtures(room.bogFixtures);
+  if (fixtures) out.bogFixtures = fixtures;
   return out;
 }
 

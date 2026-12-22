@@ -196,6 +196,10 @@ import {
   dropSurfaceAt,
   setHomeFrameStyle,
   setBogApartmentLayout,
+  setBogExit,
+  moveBogFixture,
+  resetBogFixtures,
+  bogDoorBlocker,
   BOG_STOCK_FIXTURES,
   surfaceHeight,
   textureConfig,
@@ -504,13 +508,15 @@ import {
   bogApartmentShotFrame,
   bogApartmentSwitchSprite,
   bogFurnitureBounds,
+  bogFixturePicture,
   bogHiddenLightPods,
-  bogLanternPods,
+  bogLanternsIn,
   bogNearestPod,
   bogStyleSpec,
   resolveBogStyle,
   setActiveBogStyle,
 } from '../bog-apartment.js?v=4c72dd2b';
+import { FIXTURE_EXITS, FIXTURE_TEXT, exitOf, fixtureBoxes } from '../apartment-fixtures.js?v=9c16deb3';
 import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=c35531e7';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=dfcafb09';
 import { readVisitScene } from '../neighbours-mp.js?v=692660ee';
@@ -1218,6 +1224,8 @@ function publish(engine) {
   engine.setData('homeYardStyle', currentYardStyle(engine));
   engine.setData('homeYardShown', yardPreview || '');
   engine.setData('homeSelected', selected ? `${selected.kind}:${selected.id}` : '');
+  // #1715: where the built-in things of your Bog apartment are ("key@x,y", world middles).
+  engine.setData('homeBuiltins', builtinBoxes().map((b) => `${b.key}@${b.x + b.w / 2},${b.y + b.h / 2}`).join(' '));
   // BUILDER: the tray tab and filter, and what moves the thing you carry.
   engine.setData('homeTray', mode === 'decorate' ? `${tab}:${trayFilter}` : mode || '');
   engine.setData('homeCarry', placing ? carryBy : '');
@@ -6835,7 +6843,7 @@ function decorateBannerActions(engine) {
     const hideLogs = decor?.bogHideLogs === true;
     // #1572: the lights of the room you stand in, when it has a stock lantern.
     const podHere = bogLightPodHere(engine);
-    const podHidden = Boolean(podHere) && bogHiddenLightPods(decor, bogLayoutHere()).includes(podHere);
+    const podHidden = Boolean(podHere) && !bogLightsShownIn(podHere);
     const roomLights = podHere ? [{
       label: podHidden ? BOG_APARTMENT_TEXT.showRoomLights : BOG_APARTMENT_TEXT.hideRoomLights,
       pressed: podHidden,
@@ -7036,8 +7044,216 @@ function bogLayoutTray(engine) {
     filters: [],
     filter: 'all',
     filtersLabel: 'Bottletree layouts',
+    // #1715: the way out, for the layout shown, and the built-in things back where they started.
+    trayActionsLabel: FIXTURE_TEXT.exitLabel,
+    trayActions: [
+      ...FIXTURE_EXITS.map((exit) => ({
+        label: FIXTURE_TEXT[exit],
+        title: FIXTURE_TEXT[`${exit}Tip`],
+        pressed: exitOf(bogStyleSpec(current), decor?.bogFixtures?.[current]) === exit,
+        attrs: { 'data-bog-exit': exit },
+        onClick: () => setBogExitFor(engine, exit),
+      })),
+      ...(['door', 'switch', 'lights'].some((kind) => decor?.bogFixtures?.[current]?.[kind]) ? [{ label: FIXTURE_TEXT.putBack, title: FIXTURE_TEXT.putBackTip, attrs: { 'data-bog-builtins': 'reset' }, onClick: () => resetBuiltins(engine) }] : []),
+    ],
     note: BOG_APARTMENT_TEXT.layoutNote,
   };
+}
+
+// --- #1715: the built-in things of a Bog apartment (js/apartment-fixtures.js): the exit door, the light
+// switch and the stock lanterns, dragged in Decorate as furniture is. They are places kept with the room
+// (`bogFixtures`), not items, so they have no Pick up, and nothing of yours moves for them.
+
+/** The built-in things to take hold of now, in world px (fixtureBoxes); none outside your Bog apartment. */
+function builtinBoxes() {
+  if (!scene || !decor || !inBogApartment()) return [];
+  const layout = bogLayoutHere();
+  return fixtureBoxes(bogStyleSpec(layout, decor.bogFixtures), { hiddenLights: bogHiddenLightPods(decor, layout), noSwitch: bogAllLightsHidden(decor, layout) });
+}
+
+const builtinBox = (key) => builtinBoxes().find((b) => b.key === key) || null;
+
+/** The built-in thing under a world point, or null. */
+function builtinAt(p) {
+  return builtinBoxes().find((b) => p.x >= b.x - 4 && p.x <= b.x + b.w + 4 && p.y >= b.y - 4 && p.y <= b.y + b.h + 4) || null;
+}
+
+/** The outline round the built-in thing selected, or a faint one under the cursor. */
+function drawBuiltinSelection(engine, hoverKey = '') {
+  if (scene?.builtinSel && !scene.builtinSel.destroyed) scene.builtinSel.destroy();
+  if (!scene) return;
+  scene.builtinSel = null;
+  scene.builtinHover = hoverKey;
+  const key = mode === 'decorate' && !drag ? (selected?.kind === 'builtin' ? selected.id : hoverKey) : '';
+  const b = key ? builtinBox(key) : null;
+  if (!b) return;
+  const g = selectionOutline(engine.PIXI, b);
+  g.zIndex = 96;
+  g.eventMode = 'none';
+  if (selected?.kind !== 'builtin') g.alpha = 0.5;
+  engine.entityLayer.addChild(g);
+  scene.builtinSel = g;
+}
+
+function hoverBuiltin(engine, p) {
+  const key = (p && builtinAt(p)?.key) || '';
+  if (scene && (scene.builtinHover || '') !== key) drawBuiltinSelection(engine, key);
+}
+
+/** The room drawn again with its built-in things as set, kept and saved. */
+function builtinsChanged(engine) {
+  engine.playSound?.('UI_TOGGLE', { volume: 0.45 });
+  engine.save?.();
+  // The scene drawn again lets the decorate camera go: the view stays where you were looking.
+  const view = { x: decorCamX, y: decorPan, feet: engine.player?.y ?? 0 };
+  renderBar(engine);
+  publish(engine);
+  return Promise.resolve(engine.refreshHomeScene?.()).then(() => {
+    if (mode === 'decorate' && view.x != null) {
+      decorCamX = view.x;
+      decorPan = view.y == null ? null : view.y + view.feet - (engine.player?.y ?? 0);
+      interiorCameraLook(engine, 0);
+      engine.snapCamera?.();
+    }
+    drawBuiltinSelection(engine);
+    syncFloating(engine, true);
+    resnapMiniMap(engine, 'builtins');
+  });
+}
+
+function builtinRefused(engine, res) {
+  engine.playSound?.('CLICK_FAILURE', { volume: 0.4 });
+  if (res.msg) engine.toast?.(res.msg, 2800);
+  publish(engine);
+  return res;
+}
+
+/** Decorate's Way out: Door or Ladder, for the layout shown. */
+function setBogExitFor(engine, exit) {
+  if (!inBogApartment()) return { ok: false, reason: 'not_bog' };
+  const start = captureArrange(engine, 'furniture');
+  const res = setBogExit(decor, bogLayoutHere(), exit);
+  if (!res.ok) return res.reason === 'same' ? res : builtinRefused(engine, res);
+  if (selected?.kind === 'builtin') selected = null;
+  commitArrange(engine, start);
+  engine.pushActivity?.(exit === 'ladder' ? FIXTURE_TEXT.choseLadder : FIXTURE_TEXT.choseDoor);
+  return { ...res, drawn: builtinsChanged(engine) };
+}
+
+/** Built-in `key` let go with its middle at world (x, y); one undo entry. */
+function moveBuiltin(engine, key, x, y, { undoKey = null } = {}) {
+  if (!inBogApartment()) return { ok: false, reason: 'not_bog' };
+  const start = captureArrange(engine, 'furniture');
+  const res = moveBogFixture(decor, bogLayoutHere(), key, x, y);
+  if (!res.ok) return builtinRefused(engine, res);
+  if (!commitArrange(engine, start, { key: undoKey })) return { ok: false, reason: 'edge' };
+  return { ...res, drawn: builtinsChanged(engine) };
+}
+
+/** Built-in `key` (all of them with none) back where the layout has it. */
+function resetBuiltins(engine, key = null) {
+  if (!inBogApartment()) return { ok: false, reason: 'not_bog' };
+  const start = captureArrange(engine, 'furniture');
+  const res = resetBogFixtures(decor, bogLayoutHere(), key);
+  if (res.ok || res.changed) {
+    commitArrange(engine, start);
+    if (res.ok && !key) engine.toast?.(FIXTURE_TEXT.allBack, 2200);
+    builtinsChanged(engine);
+  }
+  return res.ok ? res : builtinRefused(engine, res);
+}
+
+/** The arrows (and the pop's pad) move the selected built-in thing a little. */
+function nudgeBuiltin(engine, dir, fast = false) {
+  const b = selected?.kind === 'builtin' ? builtinBox(selected.id) : null;
+  if (!b) return { ok: false, reason: 'none' };
+  const step = fast ? 40 : 10;
+  return moveBuiltin(engine, b.key, b.x + b.w / 2 + dir[0] * step, b.y + b.h / 2 + dir[1] * step, { undoKey: `nudge:b:${b.key}` });
+}
+
+/** The selected built-in thing's floating actions: its name, Put it back, and the nudge pad. */
+function builtinPop(engine) {
+  const key = selected?.kind === 'builtin' ? selected.id : '';
+  if (!key || !builtinBox(key)) return null;
+  const saved = decor.bogFixtures?.[bogLayoutHere()];
+  const moved = Boolean(key.startsWith('light:') ? saved?.lights?.[key.slice(6)] : saved?.[key]);
+  const pad = typeof document === 'undefined' ? [] : [nudgePad(document, {
+    vertical: key === 'switch',
+    labels: { pad: ARRANGE_TEXT.nudgePad, left: ARRANGE_TEXT.nudgeLeft, right: ARRANGE_TEXT.nudgeRight, up: ARRANGE_TEXT.nudgeUp, down: ARRANGE_TEXT.nudgeDown },
+    // The room is drawn again for each: one press, one step.
+    onNudge: (dir) => {
+      nudgeBuiltin(engine, dir);
+      return false;
+    },
+  })];
+  return {
+    key: `b:${key}:${moved}`,
+    title: FIXTURE_TEXT.names[key.split(':')[0]],
+    sub: FIXTURE_TEXT.hint,
+    actions: [{ label: FIXTURE_TEXT.putOneBack, title: FIXTURE_TEXT.putOneBackTip, disabled: !moved, attrs: { 'data-home-builtin': 'reset' }, onClick: () => resetBuiltins(engine, key) }],
+    extra: pad,
+  };
+}
+
+function clearBuiltinGhost() {
+  if (scene?.builtinGhost && !scene.builtinGhost.destroyed) scene.builtinGhost.destroy({ children: true });
+  if (scene) scene.builtinGhost = null;
+}
+
+/** A built-in thing dragged: it shows where it would land, red where it can't stay. */
+function moveBuiltinDrag(engine, e = null) {
+  if (e) lastClient = { x: e.clientX, y: e.clientY };
+  if (!lastClient || !scene) return null;
+  const at = worldPoint(engine, { clientX: lastClient.x, clientY: lastClient.y });
+  const x = at.x + drag.dx;
+  const y = at.y + drag.dy;
+  if (scene.builtinGhost && drag.x === x && drag.y === y) return { x, y };
+  Object.assign(drag, { x, y });
+  const layout = bogLayoutHere();
+  const res = moveBogFixture(decor, layout, drag.id, x, y, { dryRun: true });
+  const spec = res.spec || bogStyleSpec(layout, decor.bogFixtures);
+  const box = fixtureBoxes(spec).find((b) => b.key === drag.id);
+  if (!scene.builtinGhost) {
+    const { PIXI } = engine;
+    const ghost = new PIXI.Container();
+    ghost.zIndex = 97;
+    ghost.eventMode = 'none';
+    const picture = bogFixturePicture(engine, bogApartmentDeps(), spec, drag.id);
+    picture.zIndex = 0; // the switch's own would sort it over the rings
+    ghost.addChild(picture);
+    ghost.rings = [0x8fe08a, 0xe05a4a].map((color) => {
+      const ring = new PIXI.Graphics();
+      ring.roundRect(-box.w / 2 - 5, -box.h / 2 - 5, box.w + 10, box.h + 10, 8).fill({ color, alpha: 0.18 }).stroke({ width: 2, color });
+      return ghost.addChild(ring);
+    });
+    engine.entityLayer.addChild(ghost);
+    scene.builtinGhost = ghost;
+  }
+  const ghost = scene.builtinGhost;
+  ghost.x = res.spec ? box.x + box.w / 2 : x;
+  ghost.y = res.spec ? box.y + box.h / 2 : y;
+  ghost.rings[0].visible = res.ok;
+  ghost.rings[1].visible = !res.ok;
+  showWorldDropTip(res.ok ? '' : res.msg || '', true, lastClient.x, lastClient.y);
+  engine.setData('homeDrag', `builtin:${drag.id}:${res.ok ? 'ok' : res.reason}`);
+  return { x, y };
+}
+
+function endBuiltinDrag(engine, e, cancelled) {
+  const was = drag;
+  const at = cancelled || !e || !overCanvas(e) ? null : moveBuiltinDrag(engine, e);
+  drag = null;
+  lastClient = null;
+  edgeSince = 0;
+  showWorldDropTip('');
+  clearBuiltinGhost();
+  engine.setData('homeDrag', '');
+  const res = at && was ? moveBuiltin(engine, was.id, at.x, at.y) : null;
+  if (!res?.ok) {
+    drawBuiltinSelection(engine);
+    syncFloating(engine, true);
+  }
+  return res;
 }
 
 /** Tier 3 Testers' Lab: house cross-section interior frame picker (Groddle, Andra Cavern, Firebog Boghouse). */
@@ -7888,6 +8104,10 @@ function setMode(engine, next) {
   if (opensDecorate) makeItYours(engine, 'decorate');
   placing = null;
   selected = null;
+  if (drag?.source === 'builtin') {
+    clearBuiltinGhost();
+    showWorldDropTip('');
+  }
   drag = null;
   packDrag = null;
   stackCarry = null;
@@ -9071,6 +9291,7 @@ let heldFast = false;
 function cancelCarry(engine) {
   // #1074: a thing carried (an Icon, a Garden Gnome) stays where it was.
   if (drag?.source === 'thing') endThingDrag(engine, null, true);
+  if (drag?.source === 'builtin') endBuiltinDrag(engine, null, true);
   const wasMove = placing?.moveId;
   placing = null;
   drag = null;
@@ -9687,7 +9908,7 @@ function syncBogSwitchTarget(engine) {
     return;
   }
   const bogStyle = scene?.bogStyle || activeBogStyleNow();
-  const sw = bogApartmentSwitchSprite(engine, bogStyle);
+  const sw = bogApartmentSwitchSprite(engine, bogStyle, d?.bogFixtures);
   engine.entityLayer?.addChild(sw);
   const bulbOn = d?.bulb !== false;
   scene.aptSwitchTarget = engine.register({
@@ -9705,6 +9926,13 @@ function bogLayoutHere() {
   return scene?.bogStyle || activeBogStyleNow();
 }
 
+/** #1572 / #1715: does a stock lantern show in pod `podId` (the one it hangs in now)? */
+function bogLightsShownIn(podId) {
+  const layout = bogLayoutHere();
+  const hidden = bogHiddenLightPods(aptDecor, layout);
+  return bogLanternsIn(aptDecor, layout, podId).some((id) => !hidden.includes(id));
+}
+
 /** #1572: the pod you stand in when it has a stock lantern, else null. */
 function bogLightPodHere(engine) {
   if (!inBogApartment()) return null;
@@ -9712,7 +9940,7 @@ function bogLightPodHere(engine) {
   if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return null;
   const layout = bogLayoutHere();
   const pod = bogNearestPod(layout, p.x - roomX0(), p.y - roomY0());
-  return bogLanternPods(layout).includes(pod?.podId) ? pod.podId : null;
+  return bogLanternsIn(aptDecor, layout, pod?.podId).length ? pod.podId : null;
 }
 
 /** #1572: Decorate's room-lights button follows you from pod to pod. */
@@ -9730,7 +9958,11 @@ function syncBogLightPodBar(engine) {
  */
 function toggleBogPodLightsFor(engine, podId = bogLightPodHere(engine), hidden = null) {
   if (!inBogApartment()) return { ok: false, reason: 'not_bog', msg: 'Stock fixture toggles apply to Bottletree apartments.' };
-  const res = toggleBogPodLights(apartmentDecor(), bogLayoutHere(), podId, hidden);
+  // #1715: every lantern hanging in this pod now, wherever it started.
+  const next = hidden == null ? bogLightsShownIn(podId) : Boolean(hidden);
+  const lamps = bogLanternsIn(apartmentDecor(), bogLayoutHere(), podId);
+  const done = (lamps.length ? lamps : [podId]).map((id) => toggleBogPodLights(apartmentDecor(), bogLayoutHere(), id, next));
+  const res = done.find((row) => row.changed) || done[0];
   if (!res.ok) {
     if (res.msg) engine?.toast?.(res.msg, 2800);
     return res;
@@ -9769,7 +10001,7 @@ function switchBuiltIn(sw, rows) {
   if (!builtIn) return null;
   const layout = bogLayoutHere();
   const pod = bogNearestPod(layout, sw.x, sw.y)?.podId;
-  return pod && bogLanternPods(layout).includes(pod) && !bogHiddenLightPods(aptDecor, layout).includes(pod) ? builtIn : null;
+  return pod && bogLightsShownIn(pod) ? builtIn : null;
 }
 
 /** #1572: set the stock lanterns on or off (as their wall switch does). Returns 1 when they changed. */
@@ -9862,11 +10094,12 @@ function roomSpan() {
   return { left: x0, right: x0 + (room?.width || interiorWidth(decor)) };
 }
 
-/** [ and ]: the placed piece left or right of the selected one (by x), with the camera on it. */
+/** [ and ]: the placed piece (#1715: or built-in thing) left or right of the selected one (by x), with the camera on it. */
 function selectAdjacent(engine, dir) {
-  const rows = [...decor.placed].sort((a, b) => a.x - b.x || a.z - b.z);
+  const builtins = builtinBoxes().map((b) => ({ id: b.key, builtin: true, x: b.x + b.w / 2 - roomX0(), z: -1 }));
+  const rows = [...decor.placed, ...builtins].sort((a, b) => a.x - b.x || a.z - b.z);
   if (!rows.length) return null;
-  const at = selected?.kind === 'furniture' ? rows.findIndex((row) => row.id === selected.id) : -1;
+  const at = selected?.kind === 'furniture' || selected?.kind === 'builtin' ? rows.findIndex((row) => row.id === selected.id) : -1;
   let i;
   if (at < 0) {
     // From the middle of the view.
@@ -9875,9 +10108,10 @@ function selectAdjacent(engine, dir) {
     if (i < 0) i = dir > 0 ? 0 : rows.length - 1;
   } else i = (at + dir + rows.length) % rows.length;
   const item = rows[i];
-  selected = { kind: 'furniture', id: item.id };
+  selected = { kind: item.builtin ? 'builtin' : 'furniture', id: item.id };
   decorCamX = item.x + roomX0();
   decorPan = null;
+  if (builtins.length) drawStackSelection(engine);
   renderFurniture(engine);
   renderBar(engine);
   publish(engine);
@@ -9927,6 +10161,8 @@ function captureArrange(engine, kind = mode === 'cultivate' ? 'cultivation' : 'f
       furniture: snapshotRows(decor?.placed, FURNITURE_FIELDS),
       stacks: snapshotRows(roomStackRows(engine), STACK_FIELDS),
       things: snapshotRows(things, STACK_FIELDS, (t) => t.key),
+      // #1715: the way out and the built-in things, whole.
+      ...(inBogApartment() ? { builtins: { room: { set: JSON.stringify(decor?.bogFixtures || {}) } } } : {}),
     },
   };
 }
@@ -9972,6 +10208,16 @@ function applyArrange(engine, entry, side) {
   }
   const snap = entry.parts.furniture?.[side] || {};
   const keep = snapshotRows(decor.placed, FURNITURE_FIELDS);
+  const builtins = entry.parts.builtins?.[side]?.room;
+  if (builtins) {
+    // #1715: the door goes back only where nothing stands now.
+    const next = JSON.parse(builtins.set);
+    const layout = bogLayoutHere();
+    if (bogDoorBlocker(decor, layout, bogStyleSpec(layout, next).door)) return { ok: false, reason: 'blocked', msg: ARRANGE_TEXT.blocked };
+    if (Object.keys(next).length) decor.bogFixtures = next;
+    else delete decor.bogFixtures;
+    if (selected?.kind === 'builtin') selected = null;
+  }
   const found = applySnapshot(decor.placed, snap, FURNITURE_FIELDS);
   if (Object.keys(snap).length && !found) return { ok: false, reason: 'gone', msg: ARRANGE_TEXT.gone };
   // The room's rules still hold: inside its walls (an Un-expand since), on a piece that is still there.
@@ -9996,6 +10242,7 @@ function applyArrange(engine, entry, side) {
     else delete t.row.on;
     t.moved(engine);
   }
+  if (builtins) builtinsChanged(engine);
   renderFurniture(engine);
   resnapMiniMap(engine, 'undo');
   engine.save();
@@ -10063,7 +10310,7 @@ function drawArrangeGridNow(engine) {
     const x0 = roomX0();
     const y0 = bogStyle ? roomY0() : 0;
     if (bogStyle) {
-      const pods = bogAllPodBounds(bogStyle);
+      const pods = bogAllPodBounds(bogStyle, decor.bogFixtures);
       const regions = pods.map((pod) => {
         const pxs = [];
         for (let x = pod.left; x <= pod.right; x += step) pxs.push(x + x0);
@@ -10311,6 +10558,7 @@ function swapForQa(engine, kind, a, b) {
 }
 
 function nudgeSelected(engine, dir, fast = false) {
+  if (selected?.kind === 'builtin') return nudgeBuiltin(engine, dir, fast);
   if (!fineTouch(engine)) {
     engine.toast?.(FINE_TOUCH_TEACHES, 2600);
     return { ok: false, reason: 'skill' };
@@ -10894,10 +11142,12 @@ function arrangeKey(engine, e) {
     return true;
   }
   const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
-  if (!arrow || placing || stamping || !fineTouch(engine)) return false;
+  // #1715: a built-in thing's arrows need no Nudgery (they are how it moves without a drag).
+  const builtin = mode === 'decorate' && selected?.kind === 'builtin';
+  if (!arrow || placing || stamping || !(fineTouch(engine) || builtin)) return false;
   if (e.target?.closest?.('[role="tab"], .count-pop, .hb-tray')) return false;
   const on = (mode === 'decorate' && (selected?.kind === 'furniture' || selected?.kind === 'thing')) || (mode === 'cultivate' && selected?.kind === 'cultivation');
-  if (!on) return false;
+  if (!on && !builtin) return false;
   stop();
   // Nudgery III: with several pieces picked, Shift is still the fast nudge (a Shift-click picks).
   nudgeSelected(engine, arrow, e.shiftKey);
@@ -12021,6 +12271,7 @@ function drawStackSelection(engine) {
   if (scene?.stackSel && !scene.stackSel.destroyed) scene.stackSel.destroy();
   if (scene) scene.stackSel = null;
   drawThingSelection(engine);
+  drawBuiltinSelection(engine);
   const row = selected?.kind === 'stack' && mode === 'decorate' ? stackRow(engine, selected.id) : null;
   if (!row || !scene) return;
   const b = stackBox(row);
@@ -12489,8 +12740,8 @@ function popAnchor(engine) {
     const bottom = clientPoint(engine, b.x + b.w / 2, b.y + b.h);
     return top && bottom ? { x: top.x, y: top.y, bottom: bottom.y } : null;
   }
-  if (selected?.kind === 'thing') {
-    const b = findThing(engine, selected.id)?.box();
+  if (selected?.kind === 'thing' || selected?.kind === 'builtin') {
+    const b = selected.kind === 'builtin' ? builtinBox(selected.id) : findThing(engine, selected.id)?.box();
     if (!b) return null;
     const top = clientPoint(engine, b.x + b.w / 2, b.y);
     const bottom = clientPoint(engine, b.x + b.w / 2, b.y + b.h);
@@ -12570,7 +12821,7 @@ function syncFloating(engine, force = false) {
   }
   if (selected?.kind !== 'stack' || selected.id !== stackCount?.id) closeStackCount(engine);
   if (layoutsOpen && (mode !== 'decorate' || selected || placing)) layoutsOpen = false;
-  if (force) popModel = layoutsOpen ? layoutsPop(engine) : mode === 'decorate' ? (selected?.kind === 'stack' ? stackPop(engine) : selected?.kind === 'thing' ? thingPop(engine) : furniturePop(engine)) : selected?.kind === 'fixture' ? fixturePop(engine) : cultivationPop(engine);
+  if (force) popModel = layoutsOpen ? layoutsPop(engine) : mode === 'decorate' ? (selected?.kind === 'stack' ? stackPop(engine) : selected?.kind === 'thing' ? thingPop(engine) : selected?.kind === 'builtin' ? builtinPop(engine) : furniturePop(engine)) : selected?.kind === 'fixture' ? fixturePop(engine) : cultivationPop(engine);
   // Ticket 52: the style column stands in for the piece's actions while it is open.
   if (popModel && !drag && !groupDrag && !thingGroupDrag && !placing && !stackCarry && !upgradePickerOpen()) b.setPop(popModel, layoutsOpen ? layoutsAnchor() : popAnchor(engine));
   else b.setPop(null);
@@ -12651,7 +12902,11 @@ function bindPointer(engine) {
       drawPackMarker(engine, row ? stackSpotAt(r, { classTsid: row.classTsid }) : null, row);
       return;
     }
-    if (mode === 'decorate') setHover(engine, stackAt(engine, p) ? null : furnitureAt(toRoom(p))?.id ?? null);
+    if (mode === 'decorate') {
+      const over = stackAt(engine, p) ? null : furnitureAt(toRoom(p));
+      setHover(engine, over?.id ?? null);
+      if (inBogApartment()) hoverBuiltin(engine, over || wiring ? null : p);
+    }
   }, true);
   root.addEventListener('pointerleave', () => {
     if (mode === 'decorate' || !mode) setHover(engine, null);
@@ -12733,6 +12988,19 @@ function bindPointer(engine) {
         moveThingDrag(engine, e);
         return;
       }
+      if (press.kind === 'builtin') {
+        const b = builtinBox(press.id);
+        const from = worldPoint(engine, { clientX: press.x, clientY: press.y });
+        if (!b) {
+          press = null;
+          return;
+        }
+        drag = { source: 'builtin', id: press.id, over: 'room', dx: b.x + b.w / 2 - from.x, dy: b.y + b.h / 2 - from.y };
+        drawBuiltinSelection(engine);
+        syncFloating(engine, true);
+        moveBuiltinDrag(engine, e);
+        return;
+      }
       if (press.kind === 'stack') {
         // I468: grab a floor-depth bag by where it was pressed, so dragging horizontally stays on its chosen band.
         const row = stackRow(engine, press.id);
@@ -12757,6 +13025,7 @@ function bindPointer(engine) {
     }
     if (drag?.source === 'stack') moveStackDrag(engine, e);
     else if (drag?.source === 'thing') moveThingDrag(engine, e);
+    else if (drag?.source === 'builtin') moveBuiltinDrag(engine, e);
     else moveDrag(engine, e);
   };
   const endLoosePress = () => {
@@ -12818,6 +13087,11 @@ function bindPointer(engine) {
     }
     if (drag.source === 'thing') {
       endThingDrag(engine, e, e.type === 'pointercancel');
+      publish(engine);
+      return;
+    }
+    if (drag.source === 'builtin') {
+      endBuiltinDrag(engine, e, e.type === 'pointercancel');
       publish(engine);
       return;
     }
@@ -12986,6 +13260,24 @@ function bindPointer(engine) {
         return;
       }
       clearPicked();
+      // #1715: a built-in thing of a Bog apartment, behind the furniture, takes the press before the bare room does.
+      const builtin = item ? null : builtinAt(p);
+      if (builtin) {
+        selected = { kind: 'builtin', id: builtin.key };
+        setHover(engine, null);
+        drawStackSelection(engine);
+        renderFurniture(engine);
+        renderBar(engine);
+        if (e.button === 0) {
+          press = { kind: 'builtin', id: builtin.key, x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false };
+          window.addEventListener('pointermove', onPressMove, true);
+          window.addEventListener('pointerup', onPressUp, true);
+          window.addEventListener('pointercancel', onPressUp, true);
+        }
+        syncFloating(engine, true);
+        publish(engine);
+        return;
+      }
       // Nudgery III: a mouse pressed on empty floor drags a box that picks what it touches.
       if (stewardOn && !item && e.pointerType === 'mouse' && !press) {
         selected = null;
@@ -13365,6 +13657,9 @@ function decorVerticalRange(engine) {
     const spec = bogStyleSpec(scene?.bogStyle || activeBogStyleNow());
     const minPodY = Math.min(...spec.pods.map((p) => p.y));
     const maxPodY = Math.max(...spec.pods.map((p) => p.y + p.h));
+    // #1715: the camera rises over the room's top as far as the banner covers, or a phone's (three rows of
+    // buttons) hid the upper pods' ceilings, and their doors and lanterns could not be taken hold of.
+    if (scene.background) scene.background.cameraTopReach = Math.max(0, Math.ceil(ins.top + 10 - minPodY));
     return decorLook({ playerY, anchor, view, top: ins.top, bottom: ins.bottom, ceilingTop: minPodY, floorFront: maxPodY, atticTop: minPodY });
   }
   const range = decorLook({ playerY, anchor, view, top: ins.top, bottom: ins.bottom, ceilingTop: INTERIOR.ceilingTop, floorFront: decorFloorFront(engine), atticTop: decorAtticTop() });
@@ -13418,6 +13713,7 @@ function interiorCameraLook(engine, dtMs) {
   let wantY = inYardHere ? interiorLook({ playerY, anchor, view }).walk : 0;
   let kind = 'walk';
   if (!decorating) {
+    if (inBogApartment() && scene?.background?.cameraTopReach) scene.background.cameraTopReach = 0;
     decorPan = null;
     heldPan.clear();
     // G369: a drag scrolls at the view's edge (HandOfDecorator onEnterFrame, maybeScrollVPByDragging) and
@@ -13443,6 +13739,8 @@ function interiorCameraLook(engine, dtMs) {
   } else {
     const range = decorVerticalRange(engine);
     tickDecorPan(engine, range, dtMs);
+    // #1715: the room slides under a built-in thing held at the edge; it stays under the pointer.
+    if (drag?.source === 'builtin' && lastClient) moveBuiltinDrag(engine);
     const auto = ceilingInHand() ? range.ceiling : range.floor;
     wantY = decorPan != null ? Math.max(range.lo, Math.min(range.hi, decorPan)) : auto;
     kind = decorPan != null ? 'pan' : wantY === range.floor ? 'walk' : 'ceiling';
@@ -14697,7 +14995,9 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
         setActiveBogStyle(bogStyle);
         // #1375: keep migrated/switched furniture inside the active Bog pod and clear of its doorway.
         fitBogApartmentFurniture(v.apartment, bogStyle);
-        const spec = bogStyleSpec(bogStyle);
+        // #1715: with the way out, switch and lanterns where the owner put them.
+        const { bogFixtures } = v.apartment;
+        const spec = bogStyleSpec(bogStyle, bogFixtures);
         const deps = bogApartmentDeps();
         const background = bogApartmentBackground(shim, v.apartment, deps, bogStyle);
         const furniture = renderOrder(v.apartment).map((item) => ({ ...item }));
@@ -14709,6 +15009,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           platforms: background.platformsScreen,
           walls: background.walls,
           spawnX: spec.arriveX,
+          spawnYFor: (sx) => (sx === spec.arriveX ? spec.arriveY : undefined),
           floor: 0,
           bogApartment: true,
           bogStyle,
@@ -14723,9 +15024,9 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
               furnitureHolder(layers, item).addChild(box);
               pieces.push({ item, box });
             });
-            const exit = bogApartmentDoorSprite(eng, deps, bogStyle);
+            const exit = bogApartmentDoorSprite(eng, deps, bogStyle, bogFixtures);
             eng.entityLayer.addChild(exit);
-            eng.entityLayer.addChild(bogApartmentHoleForeground(eng, deps, bogStyle));
+            eng.entityLayer.addChild(bogApartmentHoleForeground(eng, deps, bogStyle, bogFixtures));
             const gardens = drawVisitorYard(eng, v.bogCellar, BOG_CELLAR_BED.groundY, 0, { drawn: opts.drawn });
             return { exit, gardens, pieces, roomX: spec.x0, roomY: spec.y0 };
           },
@@ -16078,6 +16379,7 @@ export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = w
   if (aptDecor) {
     out.pieces = liftApartmentDecor(apartmentDecor(), copy).pieces;
     delete aptDecor.bogLayout;
+    delete aptDecor.bogFixtures;
   }
   if (rows.length) {
     for (const r of rows) r.count = 0;
@@ -16962,6 +17264,8 @@ function restoreBuyback(engine, kind, home) {
       if (key && room.walls?.[segment] !== key) setHomeTexture(room, 'wall', key, { segment });
     });
     if (kept.houseRadio) room.houseRadio = normalizeHouseRadio(kept.houseRadio);
+    // #1715: the way out and the built-ins first, so a piece kept where the door once stood fits there again.
+    if (kind === 'apartment' && kept.bogFixtures) room.bogFixtures = kept.bogFixtures;
     res = restoreBuybackRoom(room, kept);
   }
   engine?.setData?.('homeBuybackLast', `${kind}:${res.placed.length}:${res.skipped.length}`);
@@ -18468,6 +18772,16 @@ export const homesFeature = {
   /** #1572: hide or show one Bog pod's stock lights (the pod you stand in when `podId` is null). */
   toggleBogPodLights(podId, engine, hidden = null) {
     return toggleBogPodLightsFor(engine, podId ?? bogLightPodHere(engine), hidden);
+  },
+
+  /** #1715: the way out of your Bog apartment ('door' | 'ladder'), for the layout shown. */
+  setBogExit(exit, engine) {
+    return setBogExitFor(engine, exit);
+  },
+
+  /** #1715: a built-in thing ('door' | 'switch' | 'light:<id>') moved, its middle at world (x, y). */
+  moveBuiltin(key, x, y, engine) {
+    return moveBuiltin(engine, key, x, y);
   },
 
   /** #1356 (I500): toggle or set "Quiet finished decor" on the current room. */

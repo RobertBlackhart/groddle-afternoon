@@ -75,7 +75,8 @@ import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOr
 import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=b1994da0';
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=b862b70d';
-import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodLook, bogStyleSpec } from './bog-apartment.js?v=4c72dd2b';
+import { FIXTURE_EXITS, FIXTURE_TEXT, cleanLayoutFixtures, doorSpots, dropFixture, exitOf } from './apartment-fixtures.js?v=9c16deb3';
+import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=4c72dd2b';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -1053,7 +1054,7 @@ export function toggleForegroundFurniture(state, id, next = null, opts = null) {
   }
   const target = next == null ? item.fg !== true : Boolean(next);
   const bog = bogStyleFor(state, opts?.bogStyle || null);
-  const pod = bog ? (bogPodAt(bog, item.x, item.y) || bogNearestPod(bog, item.x, item.y)) : null;
+  const pod = bog ? (bogPodAt(bog, item.x, item.y, state?.bogFixtures) || bogNearestPod(bog, item.x, item.y, state?.bogFixtures)) : null;
   const prevX = item.x;
   const prevY = item.y;
   const { w, h } = furnitureSize(item.classTsid, item.upgradeId, item);
@@ -1221,6 +1222,102 @@ function normalizeBogHideLightPods(raw) {
   return Object.keys(out).length ? out : null;
 }
 
+/** #1715: this layout's row of `state.bogFixtures` set (null or empty: the layout as drawn). */
+function keepBogFixtures(state, layout, row) {
+  const all = { ...(state.bogFixtures || {}) };
+  if (row && Object.keys(row).length) all[layout] = row;
+  else delete all[layout];
+  if (Object.keys(all).length) state.bogFixtures = all;
+  else delete state.bogFixtures;
+}
+
+/**
+ * #1715: the placed piece a door standing at `door` (world: x, y its foot, w, h, podId, floorY) would push aside
+ * in `layout`, or null. It is the test fitBogApartmentFurniture moves pieces by, so a door put only where this
+ * says null never moves one, then or when the room loads.
+ */
+export function bogDoorBlocker(state, layout, door) {
+  if (!door || door.ceilingExit) return null;
+  const spec = bogStyleSpec(layout);
+  const left = door.x - door.w / 2 - spec.x0;
+  const right = door.x + door.w / 2 - spec.x0;
+  const top = door.y - door.h - spec.y0;
+  const bottom = Math.max(door.y, door.floorY) - spec.y0;
+  const ids = new Set((state?.placed || []).map((row) => row.id));
+  return (state?.placed || []).find((row) => {
+    if ((row.on && ids.has(row.on)) || row.builtInShelf === true || isYardPiece(row)) return false;
+    if ((bogPodAt(layout, row.x, row.y) || bogNearestPod(layout, row.x, row.y)).podId !== door.podId) return false;
+    const { w, h } = furnitureSize(row.classTsid, row.upgradeId, row);
+    const half = Math.ceil(w / 2);
+    const y1 = row.slot === 'ceiling' ? row.y : row.y - h;
+    return row.x + half > left && row.x - half < right && y1 + h > top && y1 < bottom;
+  }) || null;
+}
+
+const doorInTheWay = (row) => ({ ok: false, reason: 'blocked', id: row.id, msg: FIXTURE_TEXT.inTheWay(furnitureDef(row.classTsid)?.label || 'furniture') });
+
+/**
+ * #1715: leave this layout by a 'door' or a 'ladder'. A door goes in where it last stood, or at the nearest
+ * spot with no furniture in it; with none, nothing changes. No piece of furniture moves. PURE but for `state`.
+ */
+export function setBogExit(state, layout, exit) {
+  if (!state || state.place !== 'apartment' || !BOG_APARTMENT_LAYOUTS.includes(layout) || !FIXTURE_EXITS.includes(exit)) return { ok: false, reason: 'unknown' };
+  const spec = bogStyleSpec(layout);
+  const saved = state.bogFixtures?.[layout] || {};
+  if (exitOf(spec, saved) === exit) return { ok: false, reason: 'same', exit };
+  if (exit === 'ladder') {
+    keepBogFixtures(state, layout, cleanLayoutFixtures(spec, { ...saved, exit }, bogPodFrameRow));
+    return { ok: true, exit };
+  }
+  for (const door of doorSpots(spec, saved, bogPodFrameRow)) {
+    const row = cleanLayoutFixtures(spec, { ...saved, exit, door }, bogPodFrameRow);
+    if (bogDoorBlocker(state, layout, bogStyleSpec(layout, { [layout]: row || {} }).door)) continue;
+    keepBogFixtures(state, layout, row);
+    return { ok: true, exit };
+  }
+  return { ok: false, reason: 'no_room', msg: FIXTURE_TEXT.noDoorRoom };
+}
+
+/**
+ * #1715: built-in `key` ('door', 'switch', 'light:<id>') let go with its middle at world (x, y): it takes the
+ * nearest place it may have there. Returns { ok, spec (the layout with it there), msg }. `dryRun` only looks.
+ */
+export function moveBogFixture(state, layout, key, x, y, { dryRun = false } = {}) {
+  if (!state || state.place !== 'apartment' || !BOG_APARTMENT_LAYOUTS.includes(layout)) return { ok: false, reason: 'unknown' };
+  const row = dropFixture(bogStyleSpec(layout), state.bogFixtures?.[layout], key, x, y, bogPodFrameRow);
+  if (!row) return { ok: false, reason: 'no_room', msg: FIXTURE_TEXT.noRoom };
+  const spec = bogStyleSpec(layout, { [layout]: row });
+  const hit = key === 'door' ? bogDoorBlocker(state, layout, spec.door) : null;
+  if (hit) return { ...doorInTheWay(hit), spec };
+  if (!dryRun) keepBogFixtures(state, layout, row);
+  return { ok: true, spec };
+}
+
+/**
+ * #1715: built-in `key`, or with none all of them, back where the layout has it (the way out chosen stays). The
+ * door only when nothing stands there now; the rest go back either way.
+ */
+export function resetBogFixtures(state, layout, key = null) {
+  const saved = state?.bogFixtures?.[layout];
+  if (!saved) return { ok: false, reason: 'same', msg: FIXTURE_TEXT.allHome };
+  const spec = bogStyleSpec(layout);
+  const next = { ...saved, lights: { ...(saved.lights || {}) } };
+  if (!key) next.lights = {};
+  else if (key.startsWith('light:')) delete next.lights[key.slice(6)];
+  if (!key || key === 'switch') delete next.switch;
+  let hit = null;
+  if ((!key || key === 'door') && next.door) {
+    const { door, ...rest } = next;
+    hit = exitOf(spec, saved) === 'door' ? bogDoorBlocker(state, layout, bogStyleSpec(layout, { [layout]: rest }).door) : null;
+    if (!hit) delete next.door;
+  }
+  const row = cleanLayoutFixtures(spec, next, bogPodFrameRow);
+  const changed = JSON.stringify(row || {}) !== JSON.stringify(saved);
+  if (changed) keepBogFixtures(state, layout, row);
+  if (hit) return { ...doorInTheWay(hit), changed };
+  return changed ? { ok: true } : { ok: false, reason: 'same', msg: FIXTURE_TEXT.allHome };
+}
+
 /**
  * #1395: clamp `x` inside a Bog pod's `[left + half, right - half]` and nudge clear of the pod's
  * exit doorway (`pod.door`) and floor-hole ladder (`pod.ladderX`, when `clearLadder`) when possible.
@@ -1327,7 +1424,7 @@ export function fitBogApartmentFurniture(state, style = state?.bogLayout) {
   for (const row of hosts) {
     if (isYardPiece(row)) continue;
     const before = { x: row.x, y: row.y };
-    const pod = bogPodAt(resolved, row.x, row.y) || bogNearestPod(resolved, row.x, row.y);
+    const pod = bogPodAt(resolved, row.x, row.y, state.bogFixtures) || bogNearestPod(resolved, row.x, row.y, state.bogFixtures);
     const floorDelta = pod.floorY - INTERIOR.floorY;
     const { w, h } = furnitureSize(row.classTsid, row.upgradeId, row);
     const half = Math.ceil(w / 2);
@@ -1709,6 +1806,9 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
       else if (lightPods) out.bogHideLightPods = lightPods;
     }
     if (seed?.bogHideLogs === true) out.bogHideLogs = true;
+    // #1715: the way out and the built-in things as set (js/apartment-fixtures.js); none kept while all are the layout's own.
+    const fixtures = cleanBogFixtures(seed?.bogFixtures);
+    if (fixtures) out.bogFixtures = fixtures;
   }
   // #1356 (I500): "Quiet finished decor" hides hover highlights & accidental prompts on purely decorative pieces outside Decorate mode.
   if (seed?.quietDecor === true) out.quietDecor = true;
@@ -1898,7 +1998,7 @@ export function placementRoom(state, bogStyle = null, at = null) {
       (at.x != null && Number.isFinite(Number(at.x)))
       || (at.y != null && Number.isFinite(Number(at.y)))
     );
-    const b = hasAt ? bogNearestPod(bog, at.x, at.y) : bogFurnitureBounds(bog);
+    const b = hasAt ? bogNearestPod(bog, at.x, at.y, state?.bogFixtures) : bogFurnitureBounds(bog, state?.bogFixtures);
     return { start: b.left, end: b.right, ceilingY: b.ceilingY, floorY: b.floorY, podId: b.podId, bog: true, pod: b };
   }
   return { start: SEGMENT_W, end: interiorWidth(state) - SEGMENT_W };
@@ -1966,7 +2066,7 @@ export function surfaceUnder(state, x, excludeId = null, opts = null) {
  */
 export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPieces = true, innerShelves = true, floorBands = false, bogStyle = null, bogPod = null } = {}) {
   const bog = bogStyleFor(state, bogStyle);
-  const pod = bogPod || (bog ? bogNearestPod(bog, x, y) : null);
+  const pod = bogPod || (bog ? bogNearestPod(bog, x, y, state?.bogFixtures) : null);
   const room = pod ? { start: pod.left, end: pod.right } : placementRoom(state);
   const floorY = pod ? pod.floorY : INTERIOR.floorY;
   const floorX = Math.round(Math.max(room.start + 12, Math.min(room.end - 12, finite(x, room.start))));
@@ -2289,7 +2389,7 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
     }
   }
   const bog = bogStyleFor(state, at?.bogStyle || null);
-  const bogPod = bog ? bogNearestPod(bog, at?.x, at?.y) : null;
+  const bogPod = bog ? bogNearestPod(bog, at?.x, at?.y, state?.bogFixtures) : null;
   const floorDelta = bogPod ? bogPod.floorY - INTERIOR.floorY : 0;
   const existing = excludeId != null ? itemById(state, excludeId) : null;
   const sizeOpts = {

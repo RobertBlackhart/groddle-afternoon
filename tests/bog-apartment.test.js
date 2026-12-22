@@ -1219,7 +1219,7 @@ describe('#1395: Multi-Pod Decorating across ALL pods of Bog Apartments (grid, p
     // Source check: homes-feature.js passes bogStyle to placementRoom, uses bogAllPodBounds for per-pod grids, and adds roomY0() to swapBox.y.
     const homesSrc = readFileSync(join(root, 'public/js/features/homes-feature.js'), 'utf8');
     assert.match(homesSrc, /placementRoom\(decor,\s*bogStyle\)/, 'drawArrangeGridNow passes bogStyle to placementRoom');
-    assert.match(homesSrc, /bogAllPodBounds\(bogStyle\)/, 'drawArrangeGridNow builds per-pod grids across all pods');
+    assert.match(homesSrc, /bogAllPodBounds\(bogStyle, decor\.bogFixtures\)/, 'drawArrangeGridNow builds per-pod grids across all pods');
     assert.match(homesSrc, /y:\s*sb\.y \+ \(swapRow \? roomY0\(\) : 0\)/, 'drawArrangeLive adds roomY0() to swapBox.y');
   });
 

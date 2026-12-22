@@ -16870,6 +16870,30 @@
    "why": "Ticket #1710, idea I722: with nearly full energy or mood a player had to jump past the quoins that would be wasted. Glitch took every quoin you touched.",
    "ruling": "Austin, idea I722: approved the upgrade and the target idea, ignored quoins shown grey. The card's name, level and iMG are proposed.",
    "rows": []
+  },
+  {
+   "id": "bog-builtins",
+   "title": "Bog apartments: a door or a ladder out on any layout, and the exit door, light switch and stock lanterns moved in Decorate",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/apartment-fixtures.js",
+     "symbol": "fixtureSpec, dropFixture"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "setBogExit, moveBogFixture, resetBogFixtures"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "setBogExitFor, moveBuiltin, builtinPop"
+    }
+   ],
+   "why": "Ideas I726, I517 and I580: Glitch's apartments had no Decorate, and the remake's five Bottletree layouts each had a fixed way out, switch and lanterns.",
+   "ruling": "Austin 2026-12-22 (#1715, idea I726): build both, the choice of door or ladder on any layout and the built-in things dragged as furniture.",
+   "noCompare": "Our own layouts, set out with their own door, ladder and lantern art; nothing new was drawn.",
+   "rows": []
   }
  ]
 }
