@@ -48,6 +48,7 @@ import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEV
 import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=7762c23e';
 import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=54696715';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=dd477149';
+import { ABODE_DEED_TIERS } from '../../public/js/abode-deed-quests.js';
 import { MOVING_FEE, moveCost } from '../../public/js/home-move.js?v=bf29dc3a';
 import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=98df48bf';
 import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=511d5c63';
@@ -601,13 +602,13 @@ export const GUIDES = [
       ] },
       { h: 'Good to know', list: [
         'A treehouse is a second home of its own, bought with a Groddle Gazette: see [[how:get-a-treehouse]].',
-        'You can hold one Quarter lot and one apartment at the same time, and one treehouse.',
+        'You can hold one Quarter lot and one apartment at the same time, and one treehouse. Two later quests, A Second Key (level 25) and Master of Many Doors (level 35), make room for up to three more homes.',
         'Your first Quarter lot or apartment comes with a cabinet and a trophy case for your house.',
         `To sell a lot, an apartment or a treehouse, click its door and choose Sell. You get back ${Math.round(SELL_BACK * 100)}% of what you paid, and one you got free brings nothing back.`,
         'What its cabinets, display boxes and floor held is packed into a [[item:bag_moving_box]] in your house.',
         'Moving house? On a free lot, apartment or treehouse of the same kind and shape as yours, choose Move here. Everything in it stays where it is. It costs the new price and 500 currants for the move, less what the old one would sell for.',
         'Changed your mind? Buy it back within a Groddle day (four real hours) and it is put back as it was.',
-        'In Glitch a player held one home of any kind; Groddle lets you hold one of each.',
+        'In Glitch a player held one home of any kind; Groddle lets you hold one of each, and more with those quests.',
         'Every price in one place: see [[how:home-costs]] and [[how:tower-costs]].',
       ] },
     ],
@@ -652,6 +653,7 @@ export const GUIDES = [
       { say: `the new price and ${n0(MOVING_FEE)} currants for the move, less what the old one would sell for`, ok: () => MOVING_FEE === 500 },
       { say: 'choose Move here', ok: () => says('js/home-move.js', "`Move here from ${from}` : 'Move here'") && moveCost(1500, 1500) === 800 },
       { say: 'one Quarter lot and one apartment at the same time, and one treehouse', ok: () => HOME_KINDS.join() === 'lot,apartment' && says('js/quarter.js', 'One of each kind (Austin 2026-11-30)') && says('js/features/treehouse-feature.js', "'have'") },
+      { say: 'A Second Key (level 25) and Master of Many Doors (level 35), make room for up to three more homes', ok: () => ABODE_DEED_TIERS.map((t) => `${t.title} ${t.minLevel}`).join() === 'A Second Key 25,Master of Many Doors 35' && ABODE_DEED_TIERS.reduce((n, t) => n + t.slots, 0) === 3 },
       { say: 'comes with a cabinet and a trophy case', ok: () => Object.values(HOUSE_FURNISHINGS).every((f) => f.length === 2 && f.some((c) => c.startsWith('bag_cabinet_')) && f.some((c) => c.startsWith('bag_trophycase_'))) },
       { say: `${Math.round(SELL_BACK * 100)}% of what you paid`, ok: () => SELL_BACK === 0.8 && sellBack(1500) === 1200 && HOME_SALE_KINDS.join() === 'apartment,treehouse,lot' },
       { say: 'choose Sell', ok: () => [QUARTER_TEXT.sellVerb, APARTMENT_TEXT.sellVerb].every((v) => v.startsWith('Sell ')) },

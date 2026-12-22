@@ -220,10 +220,28 @@ describe('the Homes page: drawing (HomesPages::body)', { skip }, () => {
     assert.match(html, /Floor 2 <span class="homes-count">1 of 8<\/span> <span class="homes-floor-price">1,500 currants each<\/span>/);
     assert.doesNotMatch(html, /Floor 1 <span class="homes-count">8 of 8<\/span> <span class="homes-floor-price">/, 'a full floor has nothing for sale');
     assert.match(html, /<li class="homes-door" data-state="free" title="For sale, 1,500 currants">/);
-    assert.match(html, /For sale<\/li>/, 'the key no longer says free');
+    assert.match(html, /<\/span>For sale <span class="homes-count">\d+<\/span><\/a><\/li>/, 'the key no longer says free');
     assert.doesNotMatch(html, /For sale \(free\)/);
     const places = php('echo json_encode($places);');
     for (const a of places.areas) for (const p of a.parts) for (const l of p.lots) assert.equal(l.price, a.kind === 'tower' ? 1500 : a.kind === 'treehouse' ? 2000 : 4000, `${p.street} ${l.lot}`); // a treehouse nobody holds is for sale too (2026-12-07)
+  });
+
+  it('#1713: the key filters the homes: a plain link each with its count, the one picked marked, any other word shows all', () => {
+    const show = (word) => php(`echo json_encode(HomesPages::body(HomesMap::build($places, json_decode(${JSON.stringify(JSON.stringify(rows))}, true), ${NOW}), false, '/', '', '${word}'));`);
+    const all = draw('false');
+    const count = (html, state) => (html.match(new RegExp(`<li class="homes-(?:lot|door)" data-state="${state}"`, 'g')) || []).length;
+    assert.match(all, /<li><a href="\/homes\/#homes-key" aria-current="true">All homes<\/a><\/li>/);
+    assert.match(all, new RegExp(`<a href="/homes/\\?show=for-sale#homes-key"><span class="homes-key" data-state="free" aria-hidden="true"></span>For sale <span class="homes-count">${count(all, 'free')}</span></a>`));
+    assert.match(all, new RegExp(`Claimed <span class="homes-count">${count(all, 'claimed')}</span>`));
+    assert.match(all, /<div class="homes-list">/);
+    const sale = show('for-sale');
+    assert.match(sale, /<div class="homes-list" data-show="free">/);
+    assert.match(sale, /<a href="\/homes\/\?show=for-sale#homes-key" aria-current="true">/);
+    assert.equal((sale.match(/aria-current="true"/g) || []).length, 1);
+    assert.equal(show('"><b>x'), all, 'a word that is no filter is the whole page');
+    assert.match(all, /two later quests make room for up to three more/, 'extra homes (I502)');
+    const css = site('homes/homes.css');
+    for (const s of ['claimed', 'free', 'soon']) assert.ok(css.includes(`.homes-list[data-show="${s}"] :is(.homes-lot, .homes-door):not([data-state="${s}"])`), s);
   });
 
   it('administrators: each area\'s share marked from 80%, claims a day, the note, the closed towers', () => {
@@ -277,7 +295,7 @@ describe('the Homes page: Sabudana Drama Towers\' floor 1, kept for a coffee sho
     assert.match(html, /<p class="homes-floor-name">Floor 1 <span class="homes-count">0 of 8<\/span> <span class="homes-floor-price">1,500 currants each<\/span>/);
     assert.match(html, /<p class="homes-figure-n">0 <span>of 88<\/span><\/p><p class="homes-figure-label">Apartments taken/);
     assert.equal((html.match(/data-soon=""/g) || []).length, 1);
-    assert.match(html, /<li><span class="homes-key" data-state="soon" aria-hidden="true"><\/span>Coming soon<\/li>/, 'the key says so');
+    assert.match(html, /<li><a href="\/homes\/\?show=coming-soon#homes-key"><span class="homes-key" data-state="soon" aria-hidden="true"><\/span>Coming soon <span class="homes-count">8<\/span><\/a><\/li>/, 'the key says so');
     assert.doesNotMatch(html, /—/);
   });
 
