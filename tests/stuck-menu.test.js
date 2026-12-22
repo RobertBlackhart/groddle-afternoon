@@ -6,8 +6,8 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { STUCK_MENU, STUCK_TEXT } from '../public/js/slash-commands.js?v=b111bacb';
-import { placeStuckRow, runStuckFromMenu, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=e772044f';
-import { MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=045d70f1';
+import { placeStuckRow, runStuckFromMenu, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=021ea4bd';
+import { MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=a031af43';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const AWAY = { owned: true, inHome: false, room: 'street' };

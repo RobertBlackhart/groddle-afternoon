@@ -209,10 +209,13 @@ const QUARTER_BASE = Object.freeze({
  */
 /**
  * Lane treeq (Austin 2026-12-08: "cap them to 7 each"): a one-block quarter's seven lots spread across the street,
- * 767 px apart from x -2050 (clear of the way-back signpost at -2620) to 2550 (Doon Way's are 700 apart to 2150,
- * its right end kept for the signpost on to the next block).
+ * 767 px apart from x -2050 (clear of the way-back signpost at -2620), the last at 2480 (Doon Way's are 700 apart to
+ * 2150). Austin 2026-12-22 ("at the end of the new treehouse blocks we should provide an exit sign or a sign to go to
+ * the next block"): the last stood at 2550; it moved 70 px in so a signpost stands at the right end too, WIDE_NEXT_X.
  */
-const WIDE_SLOTS = Object.freeze([-2050, -1283, -517, 250, 1017, 1783, 2550]);
+const WIDE_SLOTS = Object.freeze([-2050, -1283, -517, 250, 1017, 1783, 2480]);
+/** The right-end signpost of a one-block quarter: past the last lot's porch and trunk (either side), its arms inside the street. */
+const WIDE_NEXT_X = 2890;
 
 const MORE_QUARTERS = Object.freeze([
   Object.freeze({
@@ -224,7 +227,8 @@ const MORE_QUARTERS = Object.freeze([
     styleStart: 1,
     dropSprites: Object.freeze(['trunk_ladder_', 'platform_branch_', 'tree_stack_']),
     floorOnly: 280,
-    slotX: Object.freeze([-2050, -1450, -850, -250, 1350, 1950, 2550]),
+    nextSignX: 2830, // left of WIDE_NEXT_X: a tree past the street's end hid its arm there
+    slotX: Object.freeze([-2050, -1450, -850, -250, 1340, 1915, 2490]),
   }),
   Object.freeze({
     id: 'FL',
@@ -235,6 +239,7 @@ const MORE_QUARTERS = Object.freeze([
     // built (js/home-quarter-road.js).
     parentSignX: -600,
     styleStart: 3,
+    nextSignX: WIDE_NEXT_X,
     slotX: WIDE_SLOTS,
   }),
   Object.freeze({
@@ -245,12 +250,14 @@ const MORE_QUARTERS = Object.freeze([
     parentSignX: -110,
     styleStart: 0,
     layout: 'ground',
+    nextSignX: WIDE_NEXT_X,
     slotX: WIDE_SLOTS,
   }),
   // Bortola Forest treehouses (Austin 2026-12-21, I208): Vuos Bosca had a quarter in Glitch (bortola_forest_01..02);
   // bounds are -2500..2500 (5000 px wide), and a cave wall stands over the left end to about -1600, so its seven hanging
-  // treehouses stand 590 px apart from -1370 to 2170: every porch end's vine hangs in the open, whichever way the house
-  // faces. The way back stands outside the cave's mouth, not in its dark.
+  // treehouses stand 574 px apart from -1370 to 2074: every porch end's vine hangs in the open, whichever way the
+  // house faces, and the last trunk leaves room for the right end's signpost. The way back stands outside the cave's
+  // mouth, not in its dark.
   Object.freeze({
     id: 'VB',
     label: 'Vuos Bosca Treehouses',
@@ -260,7 +267,7 @@ const MORE_QUARTERS = Object.freeze([
     hubName: 'Bortola',
     parentSignX: 500,
     signX: -1690,
-    nextSignX: 2250,
+    nextSignX: 2425,
     styleStart: 2,
     dropSprites: Object.freeze([
       'floating_platform_',
@@ -286,7 +293,7 @@ const MORE_QUARTERS = Object.freeze([
       Object.freeze(['heights_platform_2', 2032]),
       Object.freeze(['heights_platform_4', 2431]),
     ]),
-    slotX: Object.freeze([-1370, -780, -190, 400, 990, 1580, 2170]),
+    slotX: Object.freeze([-1370, -796, -222, 352, 926, 1500, 2074]),
   }),
 ].map((q) => Object.freeze({ hubId: '56', hubName: 'Groddle Forest', layout: 'hanging', signX: -2620, nextSignX: 2620, price: TREEHOUSE_PRICE, pol: TREEHOUSE_POL, cols: 1, rows: 1, ...q })));
 

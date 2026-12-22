@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildHubMapView, findCurrentStreet, homeDoorMapSpot } from '../public/js/map-graph.js?v=a2895fc3';
+import { buildHubMapView, findCurrentStreet, homeDoorMapSpot } from '../public/js/map-graph.js?v=c7462b28';
 import { HOME_STREET_TSID } from '../public/js/homes.js?v=cfc2c01c';
 
 const root = join(import.meta.dirname, '..');

@@ -14,12 +14,13 @@
  * - Only between homes of one kind and one shape (homeShape), where every piece stands as it stood: a tower's
  *   apartment to any tower's, a Bottletree building's to any other, a hanging treehouse to a hanging one, a
  *   Ground one to a Ground one, a Quarter lot to any Quarter lot.
- * - It costs what selling and buying would: the new price, less 80% of what the old one cost.
+ * - It costs the new price, less 80% of what the old one cost, and MOVING_FEE for the move itself (Austin 2026-12-22:
+ *   "increase the price to also cover moving costs"): a little more than selling and buying, which packs everything up.
  *
  * PURE: no Pixi, no DOM. The site judges the same (Quarter::shapeOf, Quarter::move).
  */
 import { homeKind, isSoonFloor, lotHouseOf, sellBack } from './quarter.js?v=d3b6fb3b';
-import { isGroundTreehouse, isTreehouseBlock, treehouseLot } from './treehouse.js?v=993ca32e';
+import { isGroundTreehouse, isTreehouseBlock, treehouseLot } from './treehouse.js?v=98df48bf';
 import { isBogApartmentStreet } from './bog-apartments.js?v=e7c58904';
 
 /** The kind of the home behind a block street: 'lot' | 'apartment' | 'treehouse'. */
@@ -38,9 +39,12 @@ export function homeShape(street, lot) {
   return 'lot';
 }
 
-/** What a move costs: the new home's price less what the old one sells for. Below 0: currants come back. */
+/** What the move itself costs, whatever the homes (ours, Austin 2026-12-22; Quarter.php MOVING_FEE is the same). */
+export const MOVING_FEE = 500;
+
+/** What a move costs: the new home's price and MOVING_FEE, less what the old one sells for. Below 0: currants come back. */
 export function moveCost(price, paid) {
-  return Math.max(0, Math.floor(Number(price) || 0)) - sellBack(Math.max(0, Math.floor(Number(paid) || 0)));
+  return Math.max(0, Math.floor(Number(price) || 0)) + MOVING_FEE - sellBack(Math.max(0, Math.floor(Number(paid) || 0)));
 }
 
 /** Why `from` ({ street, lot, paid }) can't move to the free lot `to` ({ street, lot, price }), or null: 'closed' | 'shape' | 'currants'. */
@@ -78,10 +82,10 @@ export function moveText({ kind, from, to, price = 0, paid = 0, newHouse = false
   const back = sellBack(paid);
   const cost = moveCost(price, paid);
   const money = cost > 0
-    ? `This costs ${n(cost)} currants${back > 0 ? `: ${n(price)} for the new place, less ${n(back)} back for the old one` : ''}.`
+    ? `This costs ${n(cost)} currants: ${n(price)} for the new place and ${n(MOVING_FEE)} for the move${back > 0 ? `, less ${n(back)} back for the old one` : ''}.`
     : cost < 0
-      ? `You get ${n(cost)} currants back: ${n(back)} for the old place, less ${n(price)} for the new one.`
-      : 'It costs nothing.';
+      ? `You get ${n(cost)} currants back: ${n(back)} for the old place, less ${n(price)} for the new one and ${n(MOVING_FEE)} for the move.`
+      : 'It costs nothing: the old place pays for the new one and the move.';
   return [
     `Move from ${plain(from)} to ${plain(to)}?`,
     KEPT[kind] || KEPT.lot,

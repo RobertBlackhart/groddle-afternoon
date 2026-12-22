@@ -70,7 +70,7 @@ import {
 } from '../public/js/cabinet-styles.js?v=48f7c71c';
 import { OLD_CABINETS } from '../public/js/old-house-storage-data.js?v=fa3e6097';
 import { CABINETS, cabinetDef, normalizeContents } from '../public/js/home-storage.js?v=638fa8ef';
-import { TREEHOUSE, TREEHOUSE_GROUND_YARD, treehouseBackGate } from '../public/js/treehouse.js?v=993ca32e';
+import { TREEHOUSE, TREEHOUSE_GROUND_YARD, treehouseBackGate } from '../public/js/treehouse.js?v=98df48bf';
 import {
   HALL_CABINET,
   HALL_TEXT,
@@ -82,7 +82,7 @@ import {
   hallRoomDecor,
   setHallCabinetStyle,
 } from '../public/js/group-hall-social.js?v=3ce91d62';
-import { arrangeOnlyChange } from '../public/js/home-steward.js?v=0e109960';
+import { arrangeOnlyChange } from '../public/js/home-steward.js?v=cc1a8233';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { canvasTransparent, configureReadback, ensureDepthStencil, pixelsTransparent, probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=b5d787b4';
 import { snapshotEmpty, snapshotStreetView } from '../public/js/ui/street-minimap.js?v=ae466eee';
-import { SKIRT_DEEP_SHADE, shadeColour, skirtFadeColour } from '../public/js/street-render.js?v=dfda1eb4';
+import { SKIRT_DEEP_SHADE, shadeColour, skirtFadeColour } from '../public/js/street-render.js?v=d9f9f021';
 import { captureFrame, reportContext } from '../public/js/features/bug-report-feature.js?v=a751be36';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');

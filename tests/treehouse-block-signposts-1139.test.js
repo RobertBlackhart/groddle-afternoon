@@ -5,8 +5,8 @@
  * signpost at all, and the 1100 and 1200 blocks' right-end signposts had no exit back to
  * Doon Way. Now every block in a multi-block treehouse quarter has signposts at both ends,
  * every signpost leads back to the parent street, and every adjacent block pair links both
- * ways. Single-block treehouse quarters (Pasha's Place, Fairgower Lane, Tii Street) spread
- * their seventh lot across the right end and keep their left-end exit signpost.
+ * ways. Single-block treehouse quarters (Pasha's Place, Fairgower Lane, Tii Street, Vuos Bosca)
+ * have the way back at both ends too (Austin 2026-12-22).
  *
  * Run: node --test tests/treehouse-block-signposts-1139.test.js
  */
@@ -15,8 +15,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=993ca32e';
-import { floorYAt, treehouseBlockSignposts } from '../public/js/treehouse-quarter.js?v=48f6042c';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=98df48bf';
+import { floorYAt, treehouseBlockSignposts } from '../public/js/treehouse-quarter.js?v=c7c62123';
 
 const root = join(import.meta.dirname, '..');
 const street = (t) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${t.replace(/^L/, 'G')}.json`), 'utf8'));
@@ -95,13 +95,27 @@ describe('#1139: treehouse row signposts at both ends of every multi-block quart
     }
   }
 
-  it('single-block treehouse quarters keep their left-end exit signpost clear of their right-end lot', () => {
-    for (const q of TREEHOUSE_QUARTERS.filter((x) => x.blocks.length === 1)) {
-      const b = q.blocks[0];
-      const s = street(b.tsid);
-      assert.equal(s.signposts.length, 1, `${b.tsid}: one-block quarter has one signpost`);
-      assert.equal(s.signposts[0].id, 'signpost_treehouses_exit');
-      assert.deepEqual(s.signposts[0].connects.map((c) => gTsid(c.tsid)), [q.parent]);
+  it('a one-block quarter has a signpost at each end too, both back to its street, the right one clear of its last lot (Austin 2026-12-22)', () => {
+    const singles = TREEHOUSE_QUARTERS.filter((x) => x.blocks.length === 1);
+    assert.equal(singles.length, 4);
+    for (const q of singles) {
+      const s = street(q.blocks[0].tsid);
+      assert.deepEqual(s.signposts.map((p) => p.id), ['signpost_treehouses_exit', 'signpost_treehouses_next'], s.label);
+      assert.equal(s.stats.signpostCount, 2);
+      const parent = street(q.parent);
+      const parentSign = parent.signposts.find((p) => p.id === 'signpost_treehouses');
+      for (const p of s.signposts) {
+        assert.deepEqual(p.connects.map((c) => gTsid(c.tsid)), [q.parent], `${s.label} ${p.id}`);
+        assert.equal(landing(parent, p.connects[0].arrive).x, parentSign.x + 90);
+        assert.equal(p.y, floorYAt(s.platforms, p.x), `${s.label} ${p.id} stands on the floor`);
+      }
+      const right = s.signposts[1];
+      const last = s.treehouses.lots.at(-1);
+      assert.ok(right.x + 75 <= s.bounds.r && right.x > s.bounds.r - 200, `${s.label}: at the right end, its arms inside the street`);
+      assert.ok(right.x - last.door.x > 300, `${s.label}: clear of the last door`);
+      const porches = s.treehouses.lots.map(({ lot }) => s.platforms.filter((p) => p.id.startsWith(`plat_treehouse_${lot}_`))).filter((line) => line.length);
+      for (let i = 1; i < porches.length; i += 1) assert.ok(Math.min(...porches[i].map((p) => p.x1)) - Math.max(...porches[i - 1].map((p) => p.x2)) >= 50, `${s.label}: porches ${i} and ${i + 1} stand apart`);
+      if (last.vines) assert.ok(right.x - last.vines.right.x > 100, `${s.label}: clear of the last vine, whichever end it hangs at`);
     }
   });
 

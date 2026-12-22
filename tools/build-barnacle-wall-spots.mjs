@@ -33,11 +33,11 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BARNACLE_VARIANT_FACES, RULE_VARIANTS, barnacleMaskSprites, barnacleWallSpots } from '../public/js/barnacle-walls.js?v=53b692e7';
-import { DECO_TWINS } from '../public/js/street-render.js?v=dfda1eb4';
+import { DECO_TWINS } from '../public/js/street-render.js?v=d9f9f021';
 import { nudgedBarnacleSpots } from '../public/js/barnacle-nudges.js?v=159f11bf';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
 import { applyStreetFixes } from '../public/js/street-fixes.js?v=0a7bc798';
-import { resourcePlacementGroups } from '../public/js/features/resource-nodes-feature.js?v=127a5e14';
+import { resourcePlacementGroups } from '../public/js/features/resource-nodes-feature.js?v=090fc702';
 import {
   MEASURED_NODE_COVERS,
   ecologyForStreet,

@@ -9,12 +9,12 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ac045fa1';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=5f912245';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=514e14f8';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=0340a3b4';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=bb7e9326';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=033d3186';
 import { APARTMENT } from '../public/js/apartment.js?v=8cc887dc';
 import { furnitureSize } from '../public/js/home-decor.js?v=cf297de1';
-import { TREEHOUSE } from '../public/js/treehouse.js?v=993ca32e';
+import { TREEHOUSE } from '../public/js/treehouse.js?v=98df48bf';
 import { pickTarget } from '../public/js/pick.js?v=f901d1ee';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '../public');

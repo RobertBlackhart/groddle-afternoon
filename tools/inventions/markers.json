@@ -1786,7 +1786,8 @@
   },
   "public/js/home-move.js": {
     "glitch-had-none: * Glitch had no move: a home was sold and another bought": "home-move",
-    "ours: * Moving house (ours; Austin 2026-12-21): \"a way for them to safely": "home-move"
+    "ours: * Moving house (ours; Austin 2026-12-21): \"a way for them to safely": "home-move",
+    "ours: What the move itself costs, whatever the homes (ours, Austin 2026-12-22; Quarter.php MOVING_FEE is": "home-move"
   },
   "public/js/home-night.js": {
     "ours: * #1189 (ours, js/home-campfire.js): a light out in the open": "campfire-yard",
@@ -3025,7 +3026,7 @@
     "ours: Austin 2026-12-07 picked it from four mockups; ours, inventions treehouse-name-plank): an": "treehouse-name-plank"
   },
   "public/js/treehouse-quarter.js": {
-    "glitch-had-none: * to the forest floor (Glitch had no fall damage). Its one signpost leads back to": "treehouse-porch-drop",
+    "glitch-had-none: * to the forest floor (Glitch had no fall damage). A signpost at each end leads back": "treehouse-porch-drop",
     "glitch-had-none: Roof only\"; ours, inventions flat-roof-lines): Glitch had no walkable treehouse roofs. Only the Plank": "flat-roof-lines",
     "invented: * \"Plank Roof only\"; ours, inventions flat-roof-lines): Glitch had no walkable": "flat-roof-lines",
     "invented: * Ours (inventions: treehouse-quarter-street,": "treehouse-quarter-street",

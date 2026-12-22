@@ -11,7 +11,7 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=ef40469e';
+import * as kit from '../public/js/quest-rooms/kit.js?v=1dc30739';
 import * as mod from '../public/js/quest-rooms/esquibeth.js?v=ed194803';
 import { runArc, streetWorld } from '../public/js/builder/reach-graph.js?v=55ae79e6';
 import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS } from '../public/js/avatar-step.js?v=b61c9a54';

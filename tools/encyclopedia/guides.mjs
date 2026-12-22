@@ -37,7 +37,7 @@ import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt 
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=97efb054';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=d7daccc7';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
-import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=0dfcf6f4';
+import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=e26b6fe5';
 import { esc } from './parts.mjs';
 import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=d3b6fb3b';
 import { HOME_STYLES } from '../../public/js/homes.js?v=cfc2c01c';
@@ -48,10 +48,10 @@ import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEV
 import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=7762c23e';
 import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=54696715';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=dd477149';
-import { moveCost } from '../../public/js/home-move.js?v=0a2b6ff0';
-import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=993ca32e';
-import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=61173b17';
-import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=290e219a';
+import { MOVING_FEE, moveCost } from '../../public/js/home-move.js?v=bf29dc3a';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=98df48bf';
+import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=511d5c63';
+import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=2e302712';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=69600f67';
 import { CONTRIBUTION_BADGES, SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, TROPHY_FAMILIES, soloNeed } from '../../public/js/street-jobs.js?v=a66399f8';
 import { SOLO_CURVE, SOLO_PANEL_LINE } from '../../public/js/street-jobs-solo.js?v=eac4df33';
@@ -62,7 +62,7 @@ import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../publi
 import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=54b1ad25';
 import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, offerDefaultCount, strikeDamageFor } from '../../public/js/rook-attack.js?v=7cc71548';
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=a03f220d';
-import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=66b0ff49';
+import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=a38bf192';
 import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=aa186e82';
 import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=63902312';
 import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=97efb054';
@@ -605,7 +605,7 @@ export const GUIDES = [
         'Your first Quarter lot or apartment comes with a cabinet and a trophy case for your house.',
         `To sell a lot, an apartment or a treehouse, click its door and choose Sell. You get back ${Math.round(SELL_BACK * 100)}% of what you paid, and one you got free brings nothing back.`,
         'What its cabinets, display boxes and floor held is packed into a [[item:bag_moving_box]] in your house.',
-        'Moving house? On a free lot, apartment or treehouse of the same kind and shape as yours, choose Move here. Everything in it stays where it is. It costs the new price, less what the old one would sell for.',
+        'Moving house? On a free lot, apartment or treehouse of the same kind and shape as yours, choose Move here. Everything in it stays where it is. It costs the new price and 500 currants for the move, less what the old one would sell for.',
         'Changed your mind? Buy it back within a Groddle day (four real hours) and it is put back as it was.',
         'In Glitch a player held one home of any kind; Groddle lets you hold one of each.',
         'Every price in one place: see [[how:home-costs]] and [[how:tower-costs]].',
@@ -649,7 +649,8 @@ export const GUIDES = [
       { say: 'Workbench', ok: () => says('js/home-tower.js', 'the Workbench that runs a floor project') },
       { say: `Its ${words[Object.keys(TOWER_STYLES).length]} styles are all free`, ok: () => Object.keys(TOWER_STYLES).length === 6 },
       { say: 'once it is built it stays', ok: () => says('js/home-cultivation.js', "You can't place any more of those.") && (says('js/home-cultivation.js', 'Your Tower is built; it stays.') || says('js/features/homes-feature.js', 'Your Tower is built; it stays.')) },
-      { say: 'choose Move here', ok: () => says('js/home-move.js', "`Move here from ${from}` : 'Move here'") && moveCost(1500, 1500) === 300 },
+      { say: `the new price and ${n0(MOVING_FEE)} currants for the move, less what the old one would sell for`, ok: () => MOVING_FEE === 500 },
+      { say: 'choose Move here', ok: () => says('js/home-move.js', "`Move here from ${from}` : 'Move here'") && moveCost(1500, 1500) === 800 },
       { say: 'one Quarter lot and one apartment at the same time, and one treehouse', ok: () => HOME_KINDS.join() === 'lot,apartment' && says('js/quarter.js', 'One of each kind (Austin 2026-11-30)') && says('js/features/treehouse-feature.js', "'have'") },
       { say: 'comes with a cabinet and a trophy case', ok: () => Object.values(HOUSE_FURNISHINGS).every((f) => f.length === 2 && f.some((c) => c.startsWith('bag_cabinet_')) && f.some((c) => c.startsWith('bag_trophycase_'))) },
       { say: `${Math.round(SELL_BACK * 100)}% of what you paid`, ok: () => SELL_BACK === 0.8 && sellBack(1500) === 1200 && HOME_SALE_KINDS.join() === 'apartment,treehouse,lot' },

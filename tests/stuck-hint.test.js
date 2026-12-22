@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STUCK_TEXT, slashPlan } from '../public/js/slash-commands.js?v=b111bacb';
-import { STUCK_HINT_DWELL_MS, onTrapFloor, slashCommandsFeature, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=e772044f';
+import { STUCK_HINT_DWELL_MS, onTrapFloor, slashCommandsFeature, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=021ea4bd';
 import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=837015a2';
 import { TRAP_JUMPS, renderTraps, trapLinesOf } from '../tools/ecology/build-street-traps.mjs';
 import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=55ae79e6';
@@ -126,7 +126,7 @@ describe('/stuck hint: the floors it knows', () => {
   it('Jethimadh: Herb Gardens\' west floor traps a new character, and no other street in the hub traps anyone', () => {
     const index = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8')).streets;
     const hub = Object.keys(index).filter((t) => index[t].hubName === 'Jethimadh');
-    assert.equal(hub.length, 33);
+    assert.equal(hub.length, 34); // + Oulanka Villa (2026-12-21)
     assert.deepEqual(hub.filter((t) => STREET_TRAPS[t]), [HERB_GARDENS]);
     const row = STREET_TRAPS[HERB_GARDENS];
     assert.equal(Object.keys(row).length, 13, 'the floor from the west end to the wall under the walkway');

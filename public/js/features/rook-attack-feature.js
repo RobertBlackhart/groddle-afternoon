@@ -63,7 +63,7 @@ import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inv
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=b8570511';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=7cd1a530';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=7b735c25';
-import { donationValueFor } from '../shrines.js?v=0dfcf6f4';
+import { donationValueFor } from '../shrines.js?v=e26b6fe5';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import {

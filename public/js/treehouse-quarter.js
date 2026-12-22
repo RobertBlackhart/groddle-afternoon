@@ -17,14 +17,14 @@
  * trunk runs through the hanging house's own trunk piece, the house on a porch of branch boards
  * (platform_branch_boards_01_g1) high in it, the walk line along the boards' top, and a vine
  * (ladder_vine_1) from the forest floor up to the porch's open end. Walk off a porch's end and you drop
- * to the forest floor (Glitch had no fall damage). Its one signpost leads back to Doon Way, and Doon
+ * to the forest floor (Glitch had no fall damage). A signpost at each end leads back to Doon Way, and Doon
  * Way's own, beside where the test door stood, leads here.
  */
 
-import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=993ca32e';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=98df48bf';
 
 export { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS };
-export { TREEHOUSE_QUARTERS } from './treehouse.js?v=993ca32e';
+export { TREEHOUSE_QUARTERS } from './treehouse.js?v=98df48bf';
 
 /**
  * Where each hanging house's door and trunk stand in its own art (fractions of its asset_w x asset_h,
@@ -434,7 +434,7 @@ export function treehouseQuarterStreet(doon, block = TREEHOUSE_BLOCKS[0], quarte
         : `${lots.length} of Tiny Speck's six hanging treehouses (GF Quarter LHang and RHang, door_asset_treehouse_01..06), each on a porch of branch boards ${PORCH_RISE} px up a tall pine whose trunk runs through the house's own trunk piece, a vine from the floor to the porch's open end; numbered x5 as the quarters are (ours).`,
       wayOut: quarter.blocks.length > 1
         ? `Its signpost at the left end leads back to ${quarter.parentLabel}, beside the signpost there that leads here, and to the block before; one at the right end leads on to the next block and back to ${quarter.parentLabel} (ours: the blocks in a row, Austin 2026-12-07, #1139).`
-        : `Its signpost at the left end leads back to ${quarter.parentLabel}, beside the signpost there that leads here (ours, as Doon Way's blocks).`,
+        : `A signpost at each end leads back to ${quarter.parentLabel}, beside the signpost there that leads here (ours, as Doon Way's blocks; the right end's Austin 2026-12-22).`,
     },
   };
 }
@@ -443,10 +443,9 @@ export function treehouseQuarterStreet(doon, block = TREEHOUSE_BLOCKS[0], quarte
  * A block's signposts (ours; Austin 2026-12-07, the blocks in a row 1100, 1200, 1300; #1139 Austin 2026-12-10:
  * keep the row and add the missing posts so every block end has a way out): at its left end (`signX`) the way
  * back to the parent street, landing beside the parent's signpost here, and to the block before, landing beside
- * that block's right-end signpost; in a multi-block row, at its right end (`nextSignX`) the way on to the next
- * block (landing beside its left signpost) and back to the parent street (so the last block has a right-end exit
- * post too, and every block end leads out). One-block quarters spread their seventh lot across the right end and
- * keep only the left-end signpost. Every block shares its parent's floor and bounds, so each lands on the same
+ * that block's right-end signpost; at its right end (`nextSignX`) the way on to the next block, where there is one
+ * (landing beside its left signpost), and back to the parent street, so every block end leads out: a one-block
+ * quarter's too (Austin 2026-12-22: "an exit sign or a sign to go to the next block if there is one"). Every block shares its parent's floor and bounds, so each lands on the same
  * spot of every block. PURE.
  */
 export function treehouseBlockSignposts(doon, block = TREEHOUSE_BLOCKS[0], quarter = TREEHOUSE_QUARTER) {
@@ -470,19 +469,17 @@ export function treehouseBlockSignposts(doon, block = TREEHOUSE_BLOCKS[0], quart
       ...(before ? [arm(before, at(quarter.nextSignX, -110))] : []),
     ],
   }];
-  if (quarter.blocks.length > 1) {
-    out.push({
-      id: 'signpost_treehouses_next',
-      x: quarter.nextSignX,
-      y: floorYAt(floor, quarter.nextSignX),
-      w: 150,
-      h: 200,
-      connects: [
-        ...(after ? [arm(after, at(quarter.signX, 110))] : []),
-        parentArm(),
-      ],
-    });
-  }
+  out.push({
+    id: 'signpost_treehouses_next',
+    x: quarter.nextSignX,
+    y: floorYAt(floor, quarter.nextSignX),
+    w: 150,
+    h: 200,
+    connects: [
+      ...(after ? [arm(after, at(quarter.signX, 110))] : []),
+      parentArm(),
+    ],
+  });
   return out;
 }
 

@@ -149,7 +149,7 @@ try {
     // The realtime server asks twice after a lost answer: the same words, nothing twice.
     $out['aptAgain'] = $move($o, [TOWER, 110], [TOWER, 120]);
     $out['aptAgainSpent'] = $was - $purse(7);
-    // The old one is free: Cy buys it. Back to a cheaper one: currants come back.
+    // The old one is free: Cy buys it. Back to a cheaper one: what the old one brings pays for it and the move, to the currant.
     $out['cyBuys110'] = $claim($op(), TOWER, 110, 9)['status'];
     $try('cheaper', [TOWER, 120], [TOWER, 130]);
     // Refusals, each changing nothing.
@@ -163,7 +163,7 @@ try {
     $try('kind', [TOWER, 130], [LOTS, 1105]);
     $out['samePlace'] = $move($op(), [TOWER, 130], [TOWER, 130]);
     $out['afterRefusals'] = [$row(7, 'apartment'), $purse(7)];
-    // Bo has 1,700: an apartment at 1,500 leaves 200, and 2,500 less 1,200 back is 1,300.
+    // Bo has 1,700: an apartment at 1,500 leaves 200, and 2,500 and 500 less 1,200 back is 1,800.
     $claim($op(), TOWER, 140, 8);
     $try('poor', [TOWER, 140], [TOWER, 120], 8);
     $out['boStill'] = $row(8, 'apartment');
@@ -171,12 +171,15 @@ try {
     $release($op(), ['kind' => 'apartment']);
     $claim($op(), BOG, 101);
     $try('bog', [BOG, 101], [BOG2, 105]);
+    // One bought for far more than the new one: currants come back, less the fee.
+    $db->execute("UPDATE {$tLots} SET paid = 4000 WHERE user_id = 7 AND kind = 'apartment'");
+    $try('dearer', [BOG2, 105], [BOG, 101]);
     // A Quarter lot keeps its sign, name and house pick.
     $claim($op(), LOTS, 1105);
     $db->execute("UPDATE {$tLots} SET show_name = 0, lot_name = 'Mossy Corner', home_house = 1 WHERE user_id = 7 AND kind = 'lot'");
     $try('lot', [LOTS, 1105], [LOTS, 1115]);
     $out['lotAfter'] = $row(7, 'lot');
-    // A lot claimed while they were free sells for nothing, so the move costs the whole price.
+    // A lot claimed while they were free sells for nothing, so the move costs the whole price and the fee.
     $db->execute("UPDATE {$tLots} SET paid = 0 WHERE user_id = 7 AND kind = 'lot'");
     $try('fromFree', [LOTS, 1115], [LOTS, 1125]);
     // A treehouse looks as it did: its lot's own style (gf01) written down, then dropped where the lot is that style itself.

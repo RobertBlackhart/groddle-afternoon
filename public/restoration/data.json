@@ -2871,9 +2871,19 @@
   "deployed": "2026-12-21"
  },
  "git": {
-  "commits": 7365,
+  "commits": 7367,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-22",
+    "kind": "new",
+    "text": "Community maps take custom animals, a field guide and bigger maps"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "new",
+    "text": "Three new Bottletree buildings, Vuos Bosca Treehouses, and moving house"
+   },
    {
     "date": "2026-12-21",
     "kind": "new",
@@ -2983,19 +2993,9 @@
     "date": "2026-12-21",
     "kind": "improve",
     "text": "Two can lie on every bed, and friends can sit and lie together on beds and sofas"
-   },
-   {
-    "date": "2026-12-21",
-    "kind": "improve",
-    "text": "In a group hall, Change Style stands beside the piece and shows the style on it before you pay (#1668)"
-   },
-   {
-    "date": "2026-12-21",
-    "kind": "improve",
-    "text": "The Groups window shows each hall's weekly request on the group's row (#1634)"
    }
   ]
  },
- "tests": 2779,
- "generatedAt": "2026-12-21"
+ "tests": 2780,
+ "generatedAt": "2026-12-22"
 }

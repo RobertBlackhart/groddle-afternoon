@@ -24,7 +24,7 @@ import { MEGA_ROCK_LINE } from '../public/js/mining.js?v=e6629669';
 import { LONELY_RULES } from '../public/js/spirit-loneliness.js?v=9259917d';
 import { COPY as STREET_OBJECT_COPY } from '../public/js/street-objects.js?v=f94d28f8';
 import { POISON_BUBBLE_EVERY_MS, POISON_BUBBLE_SHOW_MS, POISON_FIRST_BUBBLE_MS } from '../public/js/tree-poison.js?v=ef140a9a';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=54a99aa6';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=4243272e';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = [join(ROOT, '..', 'glitch-GameServerJS', 'items'), join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS/items')].find((p) => existsSync(p));

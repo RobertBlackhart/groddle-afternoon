@@ -18,12 +18,12 @@
 import { addItem, ensureItem } from '../inventory.js?v=2f6c65d7';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { offMapStreet } from '../map-graph.js?v=a2895fc3';
+import { offMapStreet } from '../map-graph.js?v=c7462b28';
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { createMinnAccount } from '../minn-account.js?v=88468360';
 import { textureFromUrl } from '../textures.js?v=75a7e677';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=0935d3f9';
-import { sceneAnim } from '../deco-anim.js?v=092315d7';
+import { sceneAnim } from '../deco-anim.js?v=d7182759';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
 import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=857d90c1';
