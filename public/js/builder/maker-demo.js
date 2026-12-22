@@ -17,7 +17,7 @@
  * QA: window.groddleMakerDemo { notes: [words shown], api } beside the editor's groddleBuilderQA;
  * window.groddleMakerDemoSeed (set before the page loads) opens a whole map instead of the copy.
  */
-import { createDemoMapsApi, DEMO_WORDS } from './maker-demo-api.js?v=7839b0b6';
+import { createDemoMapsApi, DEMO_WORDS } from './maker-demo-api.js?v=c4533260';
 
 /** The street the demo's map starts from: Hechey Track, where every new player first walks. */
 export const DEMO_STREET = Object.freeze({ tsid: 'GLI2V0UN7RD1T2J', title: 'Hechey Track Remix' });
@@ -163,7 +163,7 @@ async function boot() {
   });
   watch.observe(root, { subtree: true, childList: true, characterData: true });
 
-  await import('./editor.js?v=21471edc');
+  await import('./editor.js?v=bb2818ea');
 }
 
 if (typeof document !== 'undefined' && document.querySelector) {

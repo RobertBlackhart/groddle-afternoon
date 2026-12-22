@@ -6,11 +6,11 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VERSION_COPY, versionHref, versionName, versionParam, versionsFrom } from '../public/js/map-versions.js?v=482d79bb';
-import { NOTE_MAX, keepRefusal, versionWords } from '../public/js/builder/editor-versions.js?v=959262d5';
-import { createMapPlayApi, mapBannerWords, mapDraftParams, startDraftPlay } from '../public/js/builder/draft-play.js?v=04620de5';
+import { VERSION_COPY, versionHref, versionName, versionParam, versionsFrom } from '../public/js/map-versions.js?v=98a098c9';
+import { NOTE_MAX, keepRefusal, nameRefusal, versionWords } from '../public/js/builder/editor-versions.js?v=ccdb2b6e';
+import { createMapPlayApi, mapBannerWords, mapDraftParams, startDraftPlay } from '../public/js/builder/draft-play.js?v=d74021dd';
 import { communityMap, setCommunityMap } from '../public/js/community-map.js?v=2356251f';
-import { mapPlayUrl } from '../public/js/builder/player-mode.js?v=52964d22';
+import { mapPlayUrl } from '../public/js/builder/player-mode.js?v=daee3ebd';
 import { sharedByline } from '../public/js/builder/shared-maps.js?v=55c66404';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=85f922cb';
 import { importRequests, main } from '../tools/maps/import-map.mjs';
@@ -101,6 +101,20 @@ describe('the map maker\'s Versions window (js/builder/editor-versions.js)', () 
   });
 });
 
+describe('a version called 2.1', () => {
+  const NAMED = [{ n: 3, name: '2.1', note: 'Both', main: false, newest: true }, { n: 2, name: '2', note: '', main: true, newest: false }, { n: 1, note: '', main: false, newest: false }];
+  it('reads, links and refuses by name', () => {
+    assert.deepEqual(['?v=2.1', '?v=0.9', '?v=2.0', '?v=02', '?v=2.', '?v=100', '?v=1.2.3'].map(versionParam), ['2.1', '0.9', 'bad', 'bad', 'bad', 'bad', 'bad']);
+    assert.deepEqual(versionsFrom({ versions: NAMED }).map(versionName), ['v2.1, newest', 'v2', 'v1']);
+    assert.match(versionHref('https://groddle.localhost/play/?mapdraft=m7-3fa2c1', NAMED[0]), /&v=2\.1$/);
+    assert.equal(versionWords({ versions: NAMED, changed: false }).draft, 'Your map is the same as v2.1. Changes you make stay private until you keep a new version.');
+    assert.equal(keepRefusal({ versions: NAMED, changed: false }), 'Nothing has changed since v2.1.');
+    assert.deepEqual(['', ' 3 ', '2.2'].map((t) => nameRefusal({ versions: NAMED }, t)), ['', '', '']);
+    assert.match(nameRefusal({ versions: NAMED }, '2.1'), /has a v2\.1 already/);
+    for (const t of ['two', '2.0', 'v3', '100']) assert.equal(nameRefusal({ versions: NAMED }, t), 'Call it a number, like 3 or 2.1.');
+  });
+});
+
 describe('importing a version (tools/maps/import-map.mjs --into)', () => {
   const pack = { format: 'groddle-map-pack/1', owner: 7, title: 'Zoo', zone: { streets: [], assets: {} }, art: {} };
   it('names the map and the notes, and never asks to share', () => {
@@ -112,5 +126,9 @@ describe('importing a version (tools/maps/import-map.mjs --into)', () => {
     await assert.rejects(run('--into', 'zoo'), /map's id/);
     await assert.rejects(run('--into', 'm7-3fa2c1', '--share'), /leave --share out/);
     await assert.rejects(run('--note', 'x'), /go with --into/);
+    await assert.rejects(run('--as', '2.1'), /go with --into/);
+    await assert.rejects(run('--into', 'm7-3fa2c1', '--as', 'two'), /--as wants a number/);
+    const { map } = importRequests(pack, { owner: 7, into: 'm7-3fa2c1', as: '2.1', readFile: () => Buffer.from('x') });
+    assert.equal(map.as, '2.1');
   });
 });

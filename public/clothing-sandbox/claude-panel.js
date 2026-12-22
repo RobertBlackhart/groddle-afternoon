@@ -6,7 +6,7 @@
  * dropped here. A drawing is read by outfit-svg.js, never put on the page as markup.
  */
 import { DRAWINGS_KEY, keptDrawings } from '../js/builder/editor-wardrobe.js?v=849bbb11';
-import { createBuilderApi } from '../js/builder/api.js?v=a1f7bb3f';
+import { createBuilderApi } from '../js/builder/api.js?v=d3f93eb4';
 import { OUTFIT_SLOTS, drawnArticle, normalizeDrawnRecord, readOutfit } from '../js/outfit-svg.js?v=e5044d1d';
 
 const API = '../wp-json/groddle/v1/clothing/inbox';

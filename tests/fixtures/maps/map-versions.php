@@ -388,6 +388,35 @@ try {
         'art' => array_keys($v(0, $z)['body']['art']), 'maps' => count($list(ADA)['body']['drafts'] ?? []), 'again' => $short($import(ROOT, $packed)),
         'draft' => $what($v(ADA, $z, 'draft')), 'reused' => (int) $db->value('SELECT COUNT(*) FROM ' . $db->table(BuilderAssets::TABLE) . ' WHERE draft_id = ?', [$z]) - $mapArt,
     ];
+
+    // == Names: "2.1" beside "2"; what links and players read, never used twice ==
+    $rate();
+    $names = static fn (array $a): array => array_column($a['body']['versions'] ?? [], 'name');
+    $was = $names($versions(ADA, $z));
+    $fused = $import(ROOT, ['title' => 'Fused Zoo', 'as' => '2.1', 'note' => 'Both'] + $packed);
+    $out['names'] = [
+        'before' => $was, 'as' => [$fused['status'], $fused['message'] ?? null, $names($fused), $fused['body']['made'] ?? null, $fused['body']['version'] ?? null],
+        'play' => [$what($v(0, $z, '2.1')), $what($v(0, $z, '2')), $what($v(0, $z, '3')), $what($v(0, $z, '2.10'))],
+        'shared' => array_column($shared(0)['body']['maps'][0]['versions'] ?? [], 'name'), 'bundle' => array_column($v(0, $z)['body']['draft']['versions'] ?? [], 'name'),
+        'importBad' => $short($import(ROOT, ['as' => 'two'] + $packed)), 'importTaken' => $short($import(ROOT, ['title' => 'Zoo again', 'as' => '2'] + $packed)),
+        'next' => $versions(ADA, $z)['body']['next'] ?? null,
+    ];
+    $card = $listing(0);
+    $out['names']['card'] = [str_contains($card, '&amp;v=2.1"') || str_contains($card, '&amp;v=2"'), str_contains($card, '>v2.1, newest<'), str_contains($card, '>Play v2<')];
+    $ops(ADA, $z, [['op' => 'zone.set', 'set' => ['title' => 'Next Zoo']]], $revOf($z));
+    foreach (['01', '2.0', '0', '100', '2.1.1', 'v3', '-1', "3\n4", 2.1, ['3']] as $bad) {
+        $out['names']['bad'][] = $short($keep(ADA, $z, ['name' => $bad]));
+    }
+    $change(ADA, $z, 3, 'remove');
+    $taken = $keep(ADA, $z, ['name' => '2.1']);
+    $out['names']['removed'] = [$short($taken), $taken['extra']['next'] ?? null];
+    $blank = $keep(ADA, $z, ['name' => ' ']);
+    $out['names']['blank'] = [$names($blank), $blank['body']['made'] ?? null, $blank['body']['next'] ?? null];
+    // Kept before versions had names: called by their numbers, which stay used.
+    $db->execute('UPDATE ' . $db->table(MapVersions::TABLE) . " SET name = '' WHERE map_id = ?", [$z]);
+    $db->execute('UPDATE ' . $db->table(BuilderStore::DRAFTS) . ' SET version_names = NULL WHERE id = ?', [$z]);
+    $ops(ADA, $z, [['op' => 'zone.set', 'set' => ['title' => 'Later Zoo']]], $revOf($z));
+    $out['names']['old'] = [$names($versions(ADA, $z)), $what($v(0, $z, '4')), $versions(ADA, $z)['body']['next'] ?? null, $short($keep(ADA, $z, ['name' => '3'])), $names($keep(ADA, $z))];
     $archive(ADA, $z);
     $out['into']['archived'] = [$short($v(0, $z)), $short($v(ADA, $z, '1')), $short($import(ROOT, $packed))];
 } catch (Throwable $e) {

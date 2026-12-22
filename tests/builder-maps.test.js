@@ -9,12 +9,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createBuilderApi, createMapsApi } from '../public/js/builder/api.js?v=a1f7bb3f';
+import { createBuilderApi, createMapsApi } from '../public/js/builder/api.js?v=d3f93eb4';
 import { newStreet, newStreetOps } from '../public/js/builder/templates.js?v=17498565';
 import {
   PLAYER_HUB_ID, PLAYER_IDLE_MS, PLAYER_REFUSED_OPS, createIdleSaver, draftFromQuery, isPlayerMode, mapPlayUrl,
   mirrorHubName, notAllowedWords, playerRefusal, quotaFull, quotaWords, shippedStreetRows, titleRefusal,
-} from '../public/js/builder/player-mode.js?v=52964d22';
+} from '../public/js/builder/player-mode.js?v=daee3ebd';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

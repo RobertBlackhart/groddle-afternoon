@@ -626,6 +626,8 @@ body.builder-page > main.builder {
 
 /* The map maker's Versions window (js/builder/editor-versions.js). */
 .builder-versions-now { margin: 0 0 .2rem; font-weight: 700; }
+.builder-version-new { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .6rem; align-items: end; }
+.builder-version-new input { width: 100%; box-sizing: border-box; }
 .builder-versions { list-style: none; margin: .8rem 0 .4rem; padding: 0; }
 .builder-versions li { padding: .6rem 0; border-top: 1px solid var(--row-line); display: grid; gap: .35rem; }
 .builder-version-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; }

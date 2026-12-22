@@ -797,8 +797,8 @@ The map maker at `/maps/make/` shows everything you did, and keeps the map's rev
 
 A map can keep up to 5 versions. Until it has one, players see the draft as it stands. Once it has one, players only get kept versions, and your edits stay private to the map's maker.
 
-- `GET /drafts/{id}/versions` lists them: `{version, versions: [{n, note, at, streets, facts, main, newest}], max, changed}`. `changed` is true when the draft differs from the newest version.
-- `GET /drafts/{id}/play?v=draft` is the draft you are editing. Without `v` it is the main version; `?v=1` is version 1.
+- `GET /drafts/{id}/versions` lists them: `{version, versions: [{n, name, note, at, streets, facts, main, newest}], max, next, changed}`. `n` is the order kept; `name` is what players see and link to, like `2` or `2.1` (v2.1). A name is never used again, even once its version is removed; `next` is the one a new version gets unless the player picks another. `changed` is true when the draft differs from the newest version.
+- `GET /drafts/{id}/play?v=draft` is the draft you are editing. Without `v` it is the main version; `?v=1` is version 1 and `?v=2.1` is version 2.1.
 - A map key cannot keep, change or remove versions (403 `maps_key_scope`). When your work is ready, ask the player to open Versions in the map maker and press "Keep as a new version".
 - A picture keeps its name for good, because old versions still draw it. Upload a changed picture under a new name.
 - The picture limits count what one version uses. All of a map's versions together may hold 96 MB.

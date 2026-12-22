@@ -31,9 +31,9 @@
  *   openDraft(id, key), reloadDraft(id), commitZone(ops, label), closeDraft(), newStreet(), saveNow(), hide: [elements],
  *   playBtn, playTest({ fresh }) }.
  */
-import { TITLE_MAX, draftCount, quotaFull, quotaWords, titleRefusal } from './player-mode.js?v=52964d22';
+import { TITLE_MAX, draftCount, quotaFull, quotaWords, titleRefusal } from './player-mode.js?v=daee3ebd';
 import { sharedMapRows, sharedPlayUrl } from './shared-maps.js?v=55c66404';
-import { versionsDialog } from './editor-versions.js?v=959262d5';
+import { versionsDialog } from './editor-versions.js?v=ccdb2b6e';
 
 /** PURE: the quota bar's fill, 0 to 1. */
 export function quotaShare(me) {

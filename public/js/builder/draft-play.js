@@ -34,8 +34,8 @@
  * "Your map: <title> (rev N)" with a link back to the map maker (/maps/make/?draft=<id>); another
  * tester's shared map reads "<title> by <author>" with a link back to the map maker's list.
  *
- * A map with versions (js/map-versions.js, Austin 2026-12-22) opens its main one; &v=<n> opens that one and
- * &v=draft its maker's own draft. The number stays in the address, so a reload stays on the version; the
+ * A map with versions (js/map-versions.js, Austin 2026-12-22) opens its main one; &v=<name> opens that one and
+ * &v=draft its maker's own draft. The name stays in the address, so a reload stays on the version; the
  * banner names it and switches to another, which is a new page and so a fresh practice copy.
  *
  * Every draft and map plays with one fixed jump (js/builder/play-jump.js, the classic 142 px plain
@@ -53,7 +53,7 @@
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { streetWithEdits, editsOn } from './zone.js?v=7e2fc46a';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=1825cba8';
-import { createBuilderApi } from './api.js?v=a1f7bb3f';
+import { createBuilderApi } from './api.js?v=d3f93eb4';
 import { installNewArt } from './new-art.js?v=017d1fa8';
 import { loadDecoManifest } from '../street-render.js?v=2fec9af1';
 import * as textureUrls from '../textures.js?v=70e1b100';
@@ -66,8 +66,8 @@ import { setPlayJump } from './play-jump.js?v=a55134ee';
 import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=a6bd313e';
 import { setMapWardrobe } from '../map-wardrobe.js?v=1a193c5f';
 import { gateWayBack, markGateReturn, wayOutsFrom } from '../map-gates.js?v=729cdf1c';
-import { voteButton, voteOffer } from '../map-vote.js?v=c56d69c2';
-import { VERSION_COPY, versionParam, versionSwitch, versionsFrom } from '../map-versions.js?v=482d79bb';
+import { voteButton, voteOffer } from '../map-vote.js?v=868ec2f8';
+import { VERSION_COPY, versionParam, versionSwitch, versionsFrom } from '../map-versions.js?v=98a098c9';
 
 export const DRAFT_REFUSED = 'That draft is not available.';
 export const MAP_REFUSED = 'That map is not available.';
@@ -106,7 +106,7 @@ export const MAPS_MAKER = '/maps/make/';
 /**
  * PURE: the banner's words for a player's map: their own, or another tester's shared one. A visit
  * says only that it is one (the street's nameplate names the map), short enough for a phone. Your own
- * map's kept version is named by its number (the banner's switch), the draft by its rev.
+ * map's kept version is named by the banner's switch, the draft by its rev.
  */
 export function mapBannerWords({ title, rev, author = '', visitAs = '', version = null }) {
   if (visitAs) return VISIT_COPY.banner(visitAs);

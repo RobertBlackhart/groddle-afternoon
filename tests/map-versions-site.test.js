@@ -18,7 +18,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
-import { NOTE_MAX } from '../public/js/builder/editor-versions.js?v=959262d5';
+import { VERSION_NAME } from '../public/js/map-versions.js?v=98a098c9';
+import { NOTE_MAX } from '../public/js/builder/editor-versions.js?v=ccdb2b6e';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
 const site = (f) => readFileSync(join(SITE_DIR, f), 'utf8');
@@ -34,12 +35,14 @@ describe('versions in the site\'s source', { skip: !HAS && 'this site has no Map
     const v = site('src/MapVersions.php');
     assert.ok(!/[\u2013\u2014]/.test(v));
     assert.equal(Number(/NOTE_MAX = (\d+)/.exec(v)[1]), NOTE_MAX);
+    assert.equal(/NAME = '\/(.*)\/'/.exec(v)[1].replaceAll('[0-9]', '\\d').replace('\\z', '$'), VERSION_NAME.source, 'one rule for a name on both sides');
     assert.match(site('src/AdminBuilderKeys.php'), /MapVersions::purge\(\$db, \$id\)/, 'a purged map takes its versions');
   });
 
   it('the schema grows additively: one table, two columns on the drafts', () => {
     const t = JSON.parse(site('minn.json')).tables;
     assert.ok(t.groddle_map_versions.includes('PRIMARY KEY  (map_id,n)'));
+    assert.ok(t.groddle_map_versions.includes("name varchar(8) NOT NULL DEFAULT ''") && t.groddle_builder_drafts.includes('version_names text NULL'));
     assert.ok(t.groddle_map_versions.includes('owner_id bigint(20) unsigned NOT NULL DEFAULT 0'), 'the smoke cleanup finds a throwaway\'s by it');
     assert.ok(t.groddle_builder_drafts.includes('main_version int(10) unsigned NULL') && t.groddle_builder_drafts.includes('versions_made int(10) unsigned NOT NULL DEFAULT 0'));
   });
@@ -149,5 +152,16 @@ describe('versions on a throwaway database', { skip: skipDb }, () => {
     assert.deepEqual([i.guest, i.v1, i.draft], [[200, null, 'Quiet Zoo', 2, 1], [200, null, 'Old Zoo', 1, 1], [200, null, 'Quiet Zoo', null, 1]]);
     assert.deepEqual([i.notes, i.votes, i.art, i.maps, i.reused], [['Quieter', 'The first one'], 1, ['gz_u920_z2_sign', 'gz_u920_zoo_cover'], 3, 1]);
     assert.deepEqual([i.again, i.archived], [[409, 'maps_version_same'], [[404, 'maps_not_found'], [404, 'maps_not_found'], [404, 'maps_not_found']]]);
+  });
+
+  it('a version is called what its maker likes: 2.1 beside 2, in the address and on the card, never twice', () => {
+    const n = r.names;
+    assert.deepEqual([n.before, n.as], [['2', '1'], [201, null, ['2.1', '2', '1'], [3], 3]]);
+    assert.deepEqual(n.play, [[200, null, 'Fused Zoo', 3, 1], [200, null, 'Quiet Zoo', 2, 1], GONE, GONE], 'by its name, never by its place');
+    assert.deepEqual([n.shared, n.bundle, n.card], [['2.1', '2', '1'], ['2.1', '2', '1'], [true, true, true]]);
+    assert.deepEqual([n.importBad, n.importTaken, n.next], [[400, 'maps_version_name'], [409, 'maps_version_name_taken'], '3']);
+    assert.deepEqual(n.bad, Array(10).fill([400, 'maps_version_name']));
+    assert.deepEqual([n.removed, n.blank], [[[409, 'maps_version_name_taken'], '3'], [['3', '2', '1'], 4, '4']], 'a removed one\'s name stays used');
+    assert.deepEqual(n.old, [['4', '2', '1'], [200, null, 'Next Zoo', 4, 1], '5', [409, 'maps_version_name_taken'], ['5', '4', '2', '1']]);
   });
 });

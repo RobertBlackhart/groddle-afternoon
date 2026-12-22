@@ -46,9 +46,9 @@ import { buildStreetView, loadDecoManifest, loadSignpostTextures, DECO_TWINS, fl
 import { worldToScreen, platformsScreen, isStandable, streetWidth, streetHeight, navigableSignposts } from '../street-model.js?v=ddb8ecaf';
 import { ensureStreetIndex, loadStreetData, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=85f922cb';
 import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=1825cba8';
-import { createBuilderApi, createMapsApi } from './api.js?v=a1f7bb3f';
-import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=52964d22';
-import { mountPlayerMode } from './editor-player.js?v=bcfadab8';
+import { createBuilderApi, createMapsApi } from './api.js?v=d3f93eb4';
+import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=daee3ebd';
+import { mountPlayerMode } from './editor-player.js?v=14e7a874';
 import { mountPlayerArt } from './editor-player-art.js?v=0c5a5688';
 import { mountAgentAccess } from './editor-agent-access.js?v=90292261';
 import { playerArtUrl, shownArtName } from './player-art.js?v=2aed5970';

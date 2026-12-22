@@ -827,8 +827,8 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=85f922cb';
 import { loadStreetExt } from './js/street-ext.js?v=fcaea409';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=04620de5';
-import { versionGone } from './js/map-versions.js?v=482d79bb';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=d74021dd';
+import { versionGone } from './js/map-versions.js?v=98a098c9';
 import { startClimbLab } from './js/climb-lab-boot.js?v=a2e0b9a5';
 import { communityMap, playRegionNow } from './js/community-map.js?v=2356251f';
 import { onOutfitChange, outfitLook, wornOutfit } from './js/map-wardrobe.js?v=1a193c5f';

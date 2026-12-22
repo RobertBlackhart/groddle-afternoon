@@ -1,7 +1,8 @@
 /**
  * COMMUNITY MAPS: versions (Austin 2026-12-22: "continue to see the current created map as v1 next to a finely
  * retuned and reworked v2. With ways for users to try out any version they'd like"). Ours: Glitch had no player
- * maps. The site keeps them (src/MapVersions.php); a play opens the main one, or ?v=<n>.
+ * maps. The site keeps them (src/MapVersions.php); a play opens the main one, or ?v=<name>. A version has a
+ * place in the order kept (n) and a name players see ("2", "2.1"; the site's MapVersions::NAME).
  *
  * This is the player's half: what the play bundle says of a map's versions, the address of each, and the switch in
  * the banner over the game (js/builder/draft-play.js). Switching is a new page, so each version starts from its
@@ -18,24 +19,30 @@ export const VERSION_COPY = Object.freeze({
   fresh: 'Each version starts from the beginning.',
 });
 
-/** PURE: the version an address asks for: a number, 'draft' (its maker's own), '' (the main one), or 'bad'. */
+/** What a version may be called (the site's MapVersions::NAME). */
+export const VERSION_NAME = /^(?:[1-9]\d?|0(?=\.))(?:\.[1-9]\d?)?$/;
+
+/** PURE: the version an address asks for: its name, 'draft' (its maker's own), '' (the main one), or 'bad'. */
 export function versionParam(search) {
   const p = search instanceof URLSearchParams ? search : new URLSearchParams(String(search || ''));
   if (!p.has('v')) return '';
   const v = String(p.get('v') || '');
-  return v === 'draft' || /^[1-9]\d{0,6}$/.test(v) ? v : 'bad';
+  return v === 'draft' || VERSION_NAME.test(v) ? v : 'bad';
 }
 
-/** PURE: the bundle's versions, newest first, anything odd left out: [{ n, note, main, newest }]. */
+/** PURE: the bundle's versions, newest first, anything odd left out: [{ n, name, note, main, newest }]. */
 export function versionsFrom(draft) {
   return (Array.isArray(draft?.versions) ? draft.versions : [])
     .filter((v) => Number.isInteger(v?.n) && v.n > 0)
-    .map((v) => ({ n: v.n, note: String(v.note || '').trim().slice(0, 200), main: v.main === true, newest: v.newest === true }))
+    .map((v) => ({ n: v.n, name: VERSION_NAME.test(String(v.name ?? '')) ? String(v.name) : String(v.n), note: String(v.note || '').trim().slice(0, 200), main: v.main === true, newest: v.newest === true }))
     .sort((a, b) => b.n - a.n);
 }
 
+/** PURE: a version as players read it: "v2.1" (one without a name goes by its number). */
+export const versionTag = (v) => `v${v.name || v.n}`;
+
 /** PURE: a version's name in a list: "v2, newest". */
-export const versionName = (v) => `v${v.n}${v.newest ? ', newest' : ''}`;
+export const versionName = (v) => `${versionTag(v)}${v.newest ? ', newest' : ''}`;
 
 /**
  * PURE: this page's address for another version of its map: the visit (as=), the way back (gate=) and the rest stay;
@@ -44,7 +51,7 @@ export const versionName = (v) => `v${v.n}${v.newest ? ', newest' : ''}`;
 export function versionHref(href, version = null) {
   const url = new URL(String(href));
   for (const k of ['v', 'street', 'streetx', 'streety']) url.searchParams.delete(k);
-  if (version && !version.main) url.searchParams.set('v', String(version.n));
+  if (version && !version.main) url.searchParams.set('v', String(version.name || version.n));
   return `${url.pathname}${url.search}`;
 }
 
@@ -59,12 +66,13 @@ export function versionSwitch(doc, { version = null, versions = [], href = doc?.
   };
   const wrap = el('span', 'position:relative;display:inline-flex');
   wrap.dataset.mapVersions = String(versions.length);
+  const mine = versions.find((v) => v.n === version) || null;
   const btn = el('button', 'font:inherit;color:inherit;background:rgba(251,250,242,0.14);border:1px solid rgba(251,250,242,0.45);border-radius:999px;padding:1px 9px;min-height:24px;cursor:pointer;white-space:nowrap');
   btn.type = 'button';
-  btn.textContent = `${version ? `v${version}` : 'Your draft'} ▾`;
+  btn.textContent = `${mine ? versionTag(mine) : 'Your draft'} ▾`;
   btn.setAttribute('aria-haspopup', 'true');
   btn.setAttribute('aria-expanded', 'false');
-  btn.setAttribute('aria-label', version ? VERSION_COPY.open(version) : VERSION_COPY.title);
+  btn.setAttribute('aria-label', mine ? VERSION_COPY.open(mine.name || mine.n) : VERSION_COPY.title);
   btn.dataset.mapVersionSwitch = '';
   const pop = el('div', 'position:absolute;left:0;bottom:calc(100% + 12px);width:min(290px,calc(100vw - 24px));max-height:min(60vh,360px);overflow:auto;box-sizing:border-box;padding:12px 14px;border-radius:14px;background:#fbfaf2;color:#2f3a2b;box-shadow:0 6px 24px rgba(0,0,0,.32);white-space:normal;font-size:13px');
   pop.hidden = true;
@@ -79,7 +87,7 @@ export function versionSwitch(doc, { version = null, versions = [], href = doc?.
     if (here) li.append(name, el('span', 'color:#5d6857;font-weight:600', ` · ${VERSION_COPY.here}`));
     else {
       name.href = versionHref(href, v);
-      name.dataset.mapVersion = String(v.n);
+      name.dataset.mapVersion = String(v.name || v.n);
       li.append(name);
     }
     if (v.note) li.append(el('span', 'display:block;font-weight:500;color:#4a5545', v.note));
