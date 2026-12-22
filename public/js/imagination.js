@@ -33,9 +33,13 @@
  * Saves from before that change keep both (migrateImaginationState).
  */
 
-import { IMAGINATION_UPGRADES, SHUFFLE_CARD_COST, CARD_ART_LAYERS } from './imagination-data.js?v=97e742bd';
+import { IMAGINATION_UPGRADES as SOURCE_UPGRADES, SHUFFLE_CARD_COST, CARD_ART_LAYERS } from './imagination-data.js?v=97e742bd';
+import { REMAKE_CARDS } from './imagination-remake-cards.js?v=9f78e5be';
 
-export { IMAGINATION_UPGRADES, SHUFFLE_CARD_COST, CARD_ART_LAYERS };
+/** Every card: Tiny Speck's 275, then the remake's own (js/imagination-remake-cards.js). */
+export const IMAGINATION_UPGRADES = Object.freeze({ ...SOURCE_UPGRADES, ...REMAKE_CARDS });
+
+export { SHUFFLE_CARD_COST, CARD_ART_LAYERS };
 
 export const HAND_SIZE = 3;
 /** config_base.js */

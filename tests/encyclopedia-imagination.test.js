@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=d7daccc7';
-import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
+import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=d9a7d880';
+import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 import { cardName } from '../tools/encyclopedia/imagination.mjs';
 import { esc } from '../tools/encyclopedia/parts.mjs';
 
@@ -31,7 +31,7 @@ describe('encyclopedia: Imagination upgrades', () => {
       assert.ok(rows.has(id), id);
     }
     assert.ok(search.sections.some((s) => s.key === 'imagination' && s.label === 'Imagination upgrades'));
-    assert.match(read('encyclopedia/index.html'), /<a class="ency-card" href="imagination\/">[\s\S]*?Imagination upgrades <span class="count">275<\/span>/);
+    assert.match(read('encyclopedia/index.html'), /<a class="ency-card" href="imagination\/">[\s\S]*?Imagination upgrades <span class="count">276<\/span>/);
   });
 
   it('prints the card text, cost and the remake note of each card', () => {

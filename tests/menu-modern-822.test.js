@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { MENU_ROWS, MODERN_MENU_ROWS, MODERN_MENU_SECTIONS, modernMenuRowFor } from '../public/js/ui/topbar.js?v=4a87a16a';
+import { MENU_ROWS, MODERN_MENU_ROWS, MODERN_MENU_SECTIONS, modernMenuRowFor } from '../public/js/ui/topbar.js?v=a2d3f6f0';
 import { SETTINGS_HINTS, SETTINGS_TABS, accountRows, settingsTabs } from '../public/js/ui/settings-window.js?v=d95b8b33';
 // Before playwright loads: its Linux build choice for WebKit (tools/qa/setup-webkit.sh).
 import '../tools/qa/playwright-env.mjs';
@@ -38,7 +38,7 @@ describe('the Modern Menu layout (pure)', () => {
   it('tiles: the frequent actions; You, Social and trade and the footer as the mock lists them', () => {
     const of = (section) => Object.entries(MODERN_MENU_ROWS).filter(([, r]) => r.section === section).sort((a, b) => a[1].rank - b[1].rank).map(([id]) => id);
     assert.deepEqual(of('m-tiles'), ['menu-quest-btn', 'menu-make-btn', 'menu-map-btn', 'menu-mail-btn', 'img-btn', 'projects-btn', 'feat-btn', 'calendar-btn', 'encyclopedia-btn', 'stuck-btn', 'menu-imagination-btn', 'menu-sound-btn', 'menu-camera-btn']);
-    assert.deepEqual(of('m-you'), ['player-card-btn', 'achieve-btn', 'buffs-btn', 'avatar-btn', 'home-btn', 'snaps-btn']);
+    assert.deepEqual(of('m-you'), ['player-card-btn', 'achieve-btn', 'buffs-btn', 'avatar-btn', 'home-btn', 'snaps-btn', 'quoin-focus-btn']);
     assert.deepEqual(of('m-social'), ['buddies-btn', 'groups-btn', 'auctions-btn', 'trade-request-btn', 'keys-btn']);
     assert.deepEqual(of('m-foot').slice(0, 3), ['settings-btn', 'whats-new-btn', 'support-btn']);
     // Classic's places are untouched (its Menu is the 2012 one).

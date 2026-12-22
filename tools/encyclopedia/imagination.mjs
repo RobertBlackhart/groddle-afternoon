@@ -6,6 +6,7 @@
  * Sources (read only):
  *  - public/js/imagination-data.js (built from GSJS inc_data_imagination.js):
  *    name, desc, cost, chance, max_uses, conditions, card art, option tiers.
+ *  - public/js/imagination-remake-cards.js: the remake's own cards (`remakeOnly`), marked New in Groddle.
  *  - public/js/imagination.js: the tutorial cards, the price rules of the
  *    option and keepable cards, the secret cards the remake deals.
  *  - public/js/imagination-remake.js remakeStatus: what each card does in the
@@ -17,8 +18,8 @@
 import {
   BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_LIMIT, DEALT_SECRET_CARDS, ENERGY_TANK_AMOUNTS, IMAGINATION_UPGRADES,
   JUMP_CARDS, QUOIN_MULTIPLIER_AMOUNTS, QUOIN_MULTIPLIER_LIMIT, SHUFFLE_CARD_COST, STARTER_UPGRADES, upgradeKind,
-} from '../../public/js/imagination.js?v=d7daccc7';
-import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../../public/js/imagination-remake.js?v=99997003';
+} from '../../public/js/imagination.js?v=d9a7d880';
+import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../../public/js/imagination-remake.js?v=da30679f';
 import { andList, esc, fmt } from './parts.mjs';
 import { tablesForCard, timeLead, timeTableHtml } from './skill-times.mjs';
 
@@ -48,7 +49,7 @@ function add({ add: addEntry, entries, items, skills }) {
   for (const [id, u] of Object.entries(IMAGINATION_UPGRADES)) {
     const remake = remakeStatus(id);
     const e = addEntry('imagination', id, {
-      name: cardName(u), status: STATUS_OF[remake.status] || 'missing', register: '', group: groupOf(u),
+      name: cardName(u), status: u.remakeOnly ? 'new_remake' : STATUS_OF[remake.status] || 'missing', register: '', group: groupOf(u),
       icon: u.config.art ? { src: `${ART}art_${u.config.art}.svg`, ...CARD, hi: null } : null,
       desc: String(u.desc).replace(/\{amount\}/g, '…'), card: u, remake, opens: opens.get(id) || [],
       skillsOpened: Object.values(skills).filter((s) => (s.reqUpgrades || []).includes(id)).map((s) => s.classTsid),
@@ -108,7 +109,7 @@ function remakeWords(id, e) {
         : isOfferedInRemake(id) ? 'The shop deals it.'
           : isOfferedOnline(id) ? 'The shop deals it in multiplayer.'
             : 'The shop does not deal it yet.';
-  const lead = { source: 'In the remake.', partial: 'Partly in the remake.', multiplayer: 'In multiplayer.', missing: 'Not in the remake yet.', unbuilt_original: 'Never finished in the original.' }[e.status];
+  const lead = { new_remake: 'New in Groddle.', source: 'In the remake.', partial: 'Partly in the remake.', multiplayer: 'In multiplayer.', missing: 'Not in the remake yet.', unbuilt_original: 'Never finished in the original.' }[e.status];
   return `<p class="cat-status-text">${esc(lead)} ${esc(deal)}</p><p>${esc(note)}</p>`;
 }
 
@@ -128,11 +129,11 @@ function page(e, P, { info, d, uniqBy, kit }) {
   <main>
     <section class="band cat-original" aria-labelledby="orig-h">
       <div class="wrap">
-        <h2 id="orig-h">In Tiny Speck’s game</h2>
+        <h2 id="orig-h">${u.remakeOnly ? 'The card' : 'In Tiny Speck’s game'}</h2>
         <div class="cat-cols">
           <div>
             <div class="cat-desc">${paras([esc(e.desc)])}</div>
-            <p class="cat-source">The card’s own words, from Tiny Speck’s game code.</p>
+            <p class="cat-source">${u.remakeOnly ? 'New in Groddle: this card was never in Tiny Speck’s game.' : 'The card’s own words, from Tiny Speck’s game code.'}</p>
           </div>
           <dl class="cat-facts">
             <dt>Cost</dt><dd>${esc(cost)}</dd>

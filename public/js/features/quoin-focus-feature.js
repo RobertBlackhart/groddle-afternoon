@@ -1,0 +1,198 @@
+/**
+ * Quoin Focus in the world (#1710, idea I722; rules and words: js/quoin-focus.js): with the card,
+ * the kinds you ignore are drawn grey and left where they are.
+ *
+ * - game.js asks `quoinIgnored` before a touched quoin is asked for (shared-quoins-feature) or taken
+ *   (grabWorldQuoin), so an ignored one is never claimed online either: other players' streets,
+ *   the server and the daily count hear nothing of it.
+ * - A click or tap on a coin (`quoinPress`), or a right-click, offers Focus on, Ignore and Choose kinds
+ *   in the world's own small menu; the Menu's Quoin Focus row opens the window anywhere, phones too.
+ * - The setting is the save slice 'quoin-focus' ({ ignored: [kinds] }), so it follows the character.
+ *   Without the card the slice does nothing.
+ *
+ * Canvas data: quoinFocus (the ignored kinds, "" for none), quoinFocusGrey (how many are drawn grey).
+ */
+import { flashColorMatrixFilter } from '../street-render.js?v=d9f9f021';
+import { QUOIN_TOUCH } from '../quoins.js?v=34876cac';
+import { isPartyStreet } from '../party-spaces.js?v=53d849e2';
+import {
+  GREY_ALPHA, GREY_MATRIX, QUOIN_FOCUS_CARD, QUOIN_FOCUS_TEXT, TOUCH_PAD, applyQuoinRow, collectEveryKind, focusOn, focusWorksHere, kindLabel, normalizeQuoinFocus, quoinIgnored, quoinMenuRows, setIgnored,
+} from '../quoin-focus.js?v=4e776618';
+import { createQuoinFocusWindow } from '../ui/quoin-focus-window.js?v=aef04bb8';
+
+export const QUOIN_FOCUS_FEATURE_ID = 'quoin-focus';
+export const QUOIN_FOCUS_MENU_ID = 'quoin-focus-btn';
+/** How often the tick asks again whether the filter works where you are (a party starts, a game ends). */
+const PLACE_EVERY_MS = 250;
+
+let state = normalizeQuoinFocus();
+let engineRef = null;
+let win = null;
+let grey = null;
+/** What the tick last found: whether the filter is on here. */
+let active = false;
+let placeAt = 0;
+let greyCount = 0;
+
+const ownsCard = (engine) => Boolean(engine?.pc?.imaginationUpgrades?.includes?.(QUOIN_FOCUS_CARD));
+
+function worksHere(engine) {
+  return focusWorksHere({
+    instance: Boolean(engine.transientInstance?.()) || engine.query?.('classicJumpPlace', engine) === true,
+    party: isPartyStreet(engine.streetTsid),
+  });
+}
+
+function filterOn(engine) {
+  return state.ignored.length > 0 && ownsCard(engine) && worksHere(engine);
+}
+
+/** Draw this quoin grey, or as it was. */
+function paint(engine, q, off) {
+  if (off && !grey) {
+    grey = flashColorMatrixFilter(engine.PIXI, GREY_MATRIX);
+    grey.resolution = 'inherit'; // as sharp as the coins beside it on a phone
+  }
+  q.quoinFocusGrey = off;
+  q.filters = off ? [grey] : null;
+  q.alpha = off ? GREY_ALPHA : 1;
+}
+
+function change(engine, next) {
+  state = next;
+  placeAt = 0;
+  engine.setData?.('quoinFocus', state.ignored.join(','));
+  engine.save?.();
+  if (win?.isOpen()) win.render();
+}
+
+function openWindow(engine) {
+  if (!ownsCard(engine)) return false;
+  win ||= createQuoinFocusWindow({
+    get: () => state,
+    here: () => worksHere(engineRef),
+    onSet: (kind, ignored) => change(engineRef, setIgnored(state, kind, ignored)),
+    onOnly: (kind) => change(engineRef, focusOn(state, kind)),
+    onAll: () => change(engineRef, collectEveryKind()),
+  });
+  win.open();
+  return true;
+}
+
+/** The Menu's row, there only with the card (a new character on this page may not have it). */
+function syncMenuRow(engine) {
+  const list = globalThis.document?.getElementById?.('more-list');
+  if (!list) return;
+  const row = document.getElementById(QUOIN_FOCUS_MENU_ID);
+  if (!ownsCard(engine)) {
+    row?.remove();
+    return;
+  }
+  if (row) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = QUOIN_FOCUS_MENU_ID;
+  btn.className = 'chrome-btn';
+  btn.title = QUOIN_FOCUS_TEXT.tip;
+  btn.textContent = QUOIN_FOCUS_TEXT.title;
+  btn.addEventListener('click', () => openWindow(engineRef));
+  list.append(btn);
+}
+
+/** The quoin whose drawn coin is at this world point, the front one first, or null. */
+function quoinAt(engine, { x, y, touch = false }) {
+  const list = engine.quoins || [];
+  const pad = touch ? TOUCH_PAD : 0;
+  for (let i = list.length - 1; i >= 0; i -= 1) {
+    const q = list[i];
+    if (!q || q.destroyed || q.visible === false) continue;
+    const big = q.typeId === 'qurazy';
+    const w = (big ? QUOIN_TOUCH.qurazyW : QUOIN_TOUCH.coinW) / 2 + pad;
+    const h = (big ? QUOIN_TOUCH.qurazyH : QUOIN_TOUCH.coinH) / 2 + pad;
+    if (Math.abs(x - q.x) <= w && Math.abs(y - q.y) <= h) return q;
+  }
+  return null;
+}
+
+/** Whether a thing picked at the same point is drawn over the quoin (then the press is the thing's). */
+function drawnOver(thing, q) {
+  const s = thing?.sprite;
+  return Boolean(s && s.parent && s.parent === q.parent && s.parent.getChildIndex(s) > q.parent.getChildIndex(q));
+}
+
+export const quoinFocusFeature = {
+  id: QUOIN_FOCUS_FEATURE_ID,
+
+  init(engine) {
+    engineRef = engine;
+    syncMenuRow(engine);
+  },
+
+  onStreetEnter(_street, engine) {
+    engineRef = engine;
+    placeAt = 0;
+    syncMenuRow(engine);
+    engine.setData?.('quoinFocus', state.ignored.join(','));
+  },
+
+  save() {
+    return { ignored: [...state.ignored] };
+  },
+
+  restore(slice) {
+    state = normalizeQuoinFocus(slice);
+    placeAt = 0;
+  },
+
+  onTick(_dtMs, now, engine) {
+    if (now >= placeAt || placeAt - now > PLACE_EVERY_MS) {
+      placeAt = now + PLACE_EVERY_MS;
+      active = filterOn(engine);
+      syncMenuRow(engine);
+    }
+    if (!active && !greyCount) return;
+    let n = 0;
+    const list = engine.quoins;
+    for (let i = 0; i < list.length; i += 1) {
+      const q = list[i];
+      const off = active && quoinIgnored(state, q, { owned: true });
+      if (Boolean(q.quoinFocusGrey) !== off) paint(engine, q, off);
+      if (off) n += 1;
+    }
+    if (n !== greyCount) engine.setData?.('quoinFocusGrey', String(n));
+    greyCount = n;
+  },
+
+  /** game.js quoin pickup, before anything asks for the quoin: true leaves it where it is. */
+  quoinIgnored(q, engine) {
+    return quoinIgnored(state, q, { owned: ownsCard(engine), here: state.ignored.length > 0 && worksHere(engine) }) || null;
+  },
+
+  /** game.js, a click, tap or right-click on the street: true when it was on a coin and its menu opened. */
+  quoinPress({ x, y, at, thing = null, touch = false }, engine) {
+    if (!ownsCard(engine) || engine.acting?.() || !worksHere(engine)) return null;
+    // A finger's few px of grace never take a tap from a thing under it.
+    const q = quoinAt(engine, { x, y, touch: touch && !thing });
+    if (!q || drawnOver(thing, q)) return null;
+    const kind = q.typeId;
+    return engine.openWorldMenu({
+      title: `${kindLabel(kind)} quoin`,
+      rows: quoinMenuRows(state, kind),
+      at,
+      owner: `quoin:${kind}`,
+      onPick: (id) => {
+        if (id === 'choose') openWindow(engine);
+        else change(engine, applyQuoinRow(state, kind, id));
+      },
+    }) || null;
+  },
+
+  /** game.js hover: is the pointer on a coin that would open its menu? */
+  quoinHover({ x, y }, engine) {
+    return ownsCard(engine) && worksHere(engine) && Boolean(quoinAt(engine, { x, y })) ? true : null;
+  },
+
+  /** QA and tests. */
+  open: () => openWindow(engineRef),
+  _state: () => state,
+};

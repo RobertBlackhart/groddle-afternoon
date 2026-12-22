@@ -40,6 +40,7 @@ export const WINDOW_BUTTONS = Object.freeze({
   'avatar-btn': 'look',
   'home-btn': 'home',
   'snaps-btn': 'snaps',
+  'quoin-focus-btn': 'quoin-focus',
   'buddies-btn': 'buddies',
   'groups-btn': 'groups',
   'auctions-btn': 'auctions',

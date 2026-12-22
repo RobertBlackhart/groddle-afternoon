@@ -531,9 +531,9 @@ import {
   canLearnSkill,
   listLearnedSkills,
 } from './js/skills.js?v=6f3e5252';
-import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=4df38d44';
+import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=2c7aab03';
 import { CARD_ART_LAYERS } from './js/imagination-data.js?v=97e742bd';
-import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=2041cc69';
+import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=64e95c31';
 import {
   createBuffState,
   applyBuff,
@@ -617,7 +617,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=956c35b4';
+} from './js/player-save.js?v=113123de';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -1133,7 +1133,7 @@ import {
   shrineFavorLabelText,
   shrineCheckFavorSummary,
   shrinePanelMode,
-} from './js/shrines.js?v=9f56e7de';
+} from './js/shrines.js?v=a1243860';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=7da51047';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=bfd594be';
@@ -1276,7 +1276,7 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=4f0dde
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=cc39ab34';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=4a87a16a';
+import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=a2d3f6f0';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1314,13 +1314,13 @@ import { sortPackRows } from './js/pack-verb-order.js?v=00cf5b34';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
 import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=6a7438b1';
-import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=f5b98430';
+import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=a4ba8d6a';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=dd527830';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=a86b96e1';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=e1319399';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7888480a';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=34e245d1';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=4bfc0f96';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1357,7 +1357,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=7730d6a2';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=0fefef1d';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1373,7 +1373,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=b56b6259';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=8497897c';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=6fd04698';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=0935d3f9';
@@ -18144,6 +18144,8 @@ const engine = {
   closePlayerMenu: (opts) => playerCtxMenu?.close(opts),
   /** RIGHTCLICK: a signpost on the minimap: Walk here and its arms (features/street-minimap-feature.js). */
   openSignpostMenu: (opts) => openMinimapSignpostMenu(opts),
+  /** #1710: the world's own small menu (a signpost's arms), for a thing that has no verb menu; a press that closes it does nothing else. */
+  openWorldMenu: (opts) => worldContextMenu().open(opts),
   /** Whether a minimap mark's menu is open (its trigger's echo guard): a player's or a signpost's. */
   isMinimapMenuOpen: (mark) => {
     const m = String(mark || '');
@@ -23044,6 +23046,8 @@ function physics(dt) {
       if (Math.abs(q.x - player.x) > 160 || Math.abs(q.y - player.y) > 220) continue;
       // Player reports 32 and 37: the body's box on the drawn coin (js/quoins.js quoinTouches): head height walking, a jump clears one.
       if (quoinTouches(q, player.x, player.y, { scale: bodyScale, quoinScale: q.scale?.y || 1 })) {
+        // #1710: a kind the player ignores is left where it is (features/quoin-focus-feature.js), before anything asks for it.
+        if (features.query('quoinIgnored', q, engine)) continue;
         // Multiplayer: a street quoin is the realtime server's to give (features/shared-quoins-feature.js).
         if (features.query('quoinTouched', q, engine)) continue;
         grabWorldQuoin(q);
@@ -33761,6 +33765,10 @@ function worldRightClick(e) {
     const sy = (e.clientY - bounds.top) * (VIEW_H / bounds.height) + (camY || 0);
     signBoard = signBoardUnder(sx, sy);
     best = signBoard ? null : pickInteractableAt(sx, sy);
+    if (!signBoard && features.query('quoinPress', { x: sx, y: sy, at: { x: e.clientX, y: e.clientY }, thing: best }, engine)) {
+      setCanvasData('worldRightClick', 'quoin');
+      return;
+    }
   }
   const outOfReach = Boolean(best && behindFloorFromPlayer(best) && !walkOverReaches(best));
   const action = worldContextAction({ blocked, board: signBoard?.board || null, thing: best, outOfReach });
@@ -43748,7 +43756,15 @@ async function main() {
     const hit = pickInteractableAt(wx, wy);
     if (hit) setHoverTarget(hit, { pointer: true });
     else if (hoverTarget) clearHoverGlow();
+    setQuoinCursor(!hit && features.query('quoinHover', { x: wx, y: wy }, engine) === true);
   };
+  // #1710: the hand over a coin that a click would open (features/quoin-focus-feature.js).
+  let quoinCursor = false;
+  function setQuoinCursor(on) {
+    if (on === quoinCursor) return;
+    quoinCursor = on;
+    app.canvas.style.cursor = on ? 'pointer' : '';
+  }
   app.canvas.addEventListener('pointerenter', (e) => {
     // #1361 Option A: optional Focus follows mouse (default OFF) blurs chat and focuses canvas on hover.
     handleCanvasHoverFocus(e, {
@@ -43853,6 +43869,8 @@ async function main() {
 
     // Bounds-based pick (handles tall trees / stacked entities)
     const best = pickInteractableAt(sx, sy);
+    // #1710: with Quoin Focus a click on a coin offers Focus on and Ignore (features/quoin-focus-feature.js).
+    if (!gardenTend && features.query('quoinPress', { x: sx, y: sy, at: { x: e.clientX, y: e.clientY }, thing: best, touch: e.pointerType === 'touch' }, engine)) return;
     // GardenManager.as onStageClick 165-174: a click off the garden stops tending; a plot click moves the focus.
     if (gardenTend) {
       if (best?.state?.gardenEntity === gardenTend.entity && best.state.plotKey) gardenTend.key = best.state.plotKey;

@@ -125,6 +125,8 @@ export const SET = Object.freeze({
   calendar: { title: 'Calendar', body: I('M5 6h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10.5h18M8.2 3.5v4.2M15.8 3.5v4.2') + ADOT(8, 14.1, 1.15) + ADOT(12, 14.1, 1.15) + ADOT(16, 14.1, 1.15) + ADOT(8, 17.6, 1.15) + ADOT(12, 17.6, 1.15) },
   buffs: { title: 'Buffs', body: I('M5 19c.2-8 5.2-13.4 14-14 0 8.8-5.4 13.8-14 14z') + A('M5 19c3-3.2 6-6.2 9.4-9.4M9.6 14.2v-3M12.4 11.6l2.8.2') },
   look: { title: 'Look', body: I('M8.6 4 4 6.6l1.8 4 2.2-1V20h8V9.6l2.2 1 1.8-4L15.4 4c-.6 1.5-1.9 2.4-3.4 2.4S9.2 5.5 8.6 4z') + AF(sparkle(12, 13.6, 2.6)) },
+  // #1710: a quoin in a camera's focus marks.
+  quoinfocus: { title: 'Quoin Focus', body: IC(12, 12, 5) + I('M12 10v4') + A('M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16') },
   bug: { title: 'Report a problem', body: I('M12 7.6c2.9 0 4.9 2.6 4.9 6s-2 6.6-4.9 6.6-4.9-3.2-4.9-6.6 2-6 4.9-6zM12 7.6v12.6M9.6 7.9a2.4 2.4 0 0 1 4.8 0') + A('M7.1 11.5 4.2 10M7 14.6H3.6M7.4 17.6l-2.8 2M16.9 11.5l2.9-1.5M17 14.6h3.4M16.6 17.6l2.8 2M10.6 5.8 9.2 3.4M13.4 5.8l1.4-2.4') },
 });
 
@@ -150,6 +152,7 @@ export const MENU = Object.freeze({
   '#avatar-btn': `${URL_DIR}/look.svg`,
   '#home-btn': `${URL_DIR}/home.svg`,
   '#snaps-btn': `${URL_DIR}/snaps.svg`,
+  '#quoin-focus-btn': `${URL_DIR}/quoinfocus.svg`,
   '#buddies-btn': `${URL_DIR}/buddies.svg`,
   '#groups-btn': `${URL_DIR}/groups.svg`,
   '#auctions-btn': `${URL_DIR}/auctions.svg`,

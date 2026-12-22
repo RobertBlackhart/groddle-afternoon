@@ -16843,6 +16843,33 @@
    "why": "Ideas I655 and I562: Glitch's map left its Rangers off though each runs a shop, and players took the region box for a plain list.",
    "ruling": "Austin 2026-12-21 (Explainer dec-21-v0119-release-extras, call 9, Option A).",
    "rows": []
+  },
+  {
+   "id": "quoin-focus",
+   "title": "Quoin Focus, an upgrade card (level 10, 2,000 iMG) to choose which kinds of quoin you collect: ignored kinds turn grey and stay on the street",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/imagination-remake-cards.js",
+     "symbol": "REMAKE_CARDS"
+    },
+    {
+     "file": "public/js/quoin-focus.js",
+     "symbol": "quoinIgnored"
+    },
+    {
+     "file": "public/js/features/quoin-focus-feature.js",
+     "symbol": "quoinFocusFeature"
+    },
+    {
+     "file": "public/js/ui/quoin-focus-window.js",
+     "symbol": "createQuoinFocusWindow"
+    }
+   ],
+   "why": "Ticket #1710, idea I722: with nearly full energy or mood a player had to jump past the quoins that would be wasted. Glitch took every quoin you touched.",
+   "ruling": "Austin, idea I722: approved the upgrade and the target idea, ignored quoins shown grey. The card's name, level and iMG are proposed.",
+   "rows": []
   }
  ]
 }

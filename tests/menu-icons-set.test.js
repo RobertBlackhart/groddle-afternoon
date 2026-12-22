@@ -26,7 +26,7 @@ const bare = (u) => u.replace(/\?v=[0-9a-f]+$/, '');
 /** Every Modern Menu row, by its selector in the MENU822 block (game things included). */
 const MENU_ROWS = [':is(#skills-btn, #menu-study-btn)', '#img-btn', ':is(#projects-btn, #menu-featured-btn)', '#feat-btn', '#calendar-btn', '#encyclopedia-btn',
   '#stuck-btn', '#menu-quest-btn', '#menu-make-btn', '#menu-map-btn', '#menu-mail-btn', '#menu-imagination-btn', '#menu-sound-btn',
-  '#menu-camera-btn', '#player-card-btn', '#achieve-btn', '#buffs-btn', '#avatar-btn', '#home-btn', '#snaps-btn', '#buddies-btn', '#groups-btn',
+  '#menu-camera-btn', '#player-card-btn', '#achieve-btn', '#buffs-btn', '#avatar-btn', '#home-btn', '#snaps-btn', '#quoin-focus-btn', '#buddies-btn', '#groups-btn',
   '#auctions-btn', '#trade-request-btn', '#keys-btn', '#settings-btn', '#whats-new-btn', '#support-btn', '#idea-list-btn', '#switch-character-btn', '#signout-btn',
   '#multiplayer-btn', '#account-btn', '#phone-page-btn'];
 /** Every Modern top bar button with an icon (the iMG cloud and the report beetle included). */

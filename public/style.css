@@ -18184,6 +18184,7 @@ body.is-booting .touch-controls { display: none; }
 [data-ui="modern"] .more-list #avatar-btn { --menu-icon: url("assets/ui/menu/look.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #home-btn { --menu-icon: url("assets/ui/menu/home.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #snaps-btn { --menu-icon: url("assets/ui/menu/snaps.svg?v=41afad3f"); }
+[data-ui="modern"] .more-list #quoin-focus-btn { --menu-icon: url("assets/ui/menu/quoinfocus.svg?v=b58bed48"); }
 [data-ui="modern"] .more-list #buddies-btn { --menu-icon: url("assets/ui/menu/buddies.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #groups-btn { --menu-icon: url("assets/ui/menu/groups.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #auctions-btn { --menu-icon: url("assets/ui/menu/auctions.svg?v=41afad3f"); }

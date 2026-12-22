@@ -4860,6 +4860,31 @@
     linear-gradient(var(--c-classic-bar-tip-top), var(--c-classic-bar-tip-bottom)) right / calc(2 * var(--cu)) 100% no-repeat,
     linear-gradient(var(--c-classic-bar-top), var(--c-classic-bar-bottom));
 }
+/* == Quoin Focus (js/ui/quoin-focus-window.js) in the same dialog shell as Find Sellers below. */
+:root[data-ui="classic"] .qf-shade { background: none; }
+:root[data-ui="classic"] .qf-win {
+  width: min(calc(360 * var(--cu)), 100%);
+  border-radius: 4px;
+  background: var(--c-classic-panel);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c-classic-ink) 37%, transparent),
+    0 0 1px 7px color-mix(in srgb, var(--c-classic-ink) 15%, transparent);
+  color: var(--c-classic-text);
+  font: var(--fs-classic-body)/var(--lh-normal) var(--font-classic-body);
+  animation: classic-fade 0.2s linear;
+}
+:root[data-ui="classic"] .qf-head h2 { color: var(--c-classic-title); font: 800 calc(var(--fs-classic-window) * var(--cu-n, 1))/var(--lh-tight) var(--font-classic-title); }
+:root[data-ui="classic"] .qf-x { position: relative; border-radius: 0; background: var(--c-classic-panel); color: transparent; overflow: hidden; }
+:root[data-ui="classic"] .qf-x::before,
+:root[data-ui="classic"] .qf-x::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 3px; background: var(--c-classic-close); transform: translate(-50%, -50%) rotate(45deg); }
+:root[data-ui="classic"] .qf-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
+:root[data-ui="classic"] .qf-x:hover { box-shadow: inset 0 0 6px var(--c-classic-close-hover); }
+:root[data-ui="classic"] .qf-line, :root[data-ui="classic"] .qf-row.is-off .qf-name { color: var(--c-classic-text); }
+:root[data-ui="classic"] .qf-name { color: var(--c-classic-title); }
+:root[data-ui="classic"] :is(.qf-row, .qf-foot) { border-color: var(--c-classic-rule); }
+:root[data-ui="classic"] .qf-win :is(.qf-only, .qf-all) { border-radius: var(--radius-xs); background: var(--c-classic-well); color: var(--c-classic-link); font: 700 var(--fs-classic-body)/var(--lh-tight) var(--font-classic-body); }
+:root[data-ui="classic"] .qf-win .qf-only[aria-pressed="true"] { background: var(--c-classic-link); color: var(--c-classic-panel); }
+:root[data-ui="classic"] .qf-switch:checked { background: var(--c-classic-link); }
 /* == Find Sellers (js/ui/find-sellers-window.js) in the dialog shell (Dialog.as 34-488, WindowBorder.as):
    the 2012 Get Info window is 540 wide (GetInfoDialog.as 111); its seller rows are ItemSaleUI.as 37-121:
    60 high, 12 in, white with every other row #f7f7f7, a #d2d2d2 rule under each but the last, the count

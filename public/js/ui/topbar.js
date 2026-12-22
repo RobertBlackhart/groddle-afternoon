@@ -57,6 +57,8 @@ export const MENU_ROWS = Object.freeze({
   'achieve-btn': { group: 'me', rank: 3, key: 'B' },
   'buffs-btn': { group: 'me', rank: 4, key: 'Y' },
   'avatar-btn': { group: 'me', rank: 5, key: 'L' },
+  // #1710: only with the Quoin Focus card (features/quoin-focus-feature.js).
+  'quoin-focus-btn': { group: 'me', rank: 6 },
   // A narrow window (fitTopActions): the bar's Quests, Make and Map, when they no longer fit on it.
   // `phone`: where the row goes on a phone instead (PHONE_MENU_GROUP, installPhoneRows).
   'menu-quest-btn': { group: 'world', rank: -3, key: 'Q' },
@@ -155,6 +157,7 @@ export const MODERN_MENU_ROWS = Object.freeze({
   'avatar-btn': { section: 'm-you', rank: 3 },
   'home-btn': { section: 'm-you', rank: 4 },
   'snaps-btn': { section: 'm-you', rank: 5 },
+  'quoin-focus-btn': { section: 'm-you', rank: 6 },
   'buddies-btn': { section: 'm-social', rank: 0 },
   'groups-btn': { section: 'm-social', rank: 1 },
   'auctions-btn': { section: 'm-social', rank: 2 },

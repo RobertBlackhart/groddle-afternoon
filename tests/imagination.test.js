@@ -35,7 +35,7 @@ import {
   reshuffleHand,
   resurrectionCardCost,
   upgradeStatus,
-} from '../public/js/imagination.js?v=d7daccc7';
+} from '../public/js/imagination.js?v=d9a7d880';
 import { resolveTokens } from './css-tokens.js';
 import { parseColour } from '../tools/tokens/colour.mjs';
 
@@ -54,8 +54,8 @@ function seeded(seed = 1) {
 const POST_TUTORIAL = [...TUTORIAL_UPGRADES];
 
 describe('imagination catalog', () => {
-  it('imports all 275 source cards with their art config', () => {
-    assert.equal(Object.keys(IMAGINATION_UPGRADES).length, 275);
+  it('imports all 275 source cards with their art config, and the cards of js/imagination-remake-cards.js', () => {
+    assert.equal(Object.values(IMAGINATION_UPGRADES).filter((u) => !u.remakeOnly).length, 275);
     const tank = IMAGINATION_UPGRADES.energy_tank;
     assert.equal(tank.name, 'Energy Tank +{amount}');
     assert.equal(tank.options['1000'].cost_per, 160);
@@ -409,7 +409,7 @@ describe('report 135: search and a kind filter on Your upgrades', () => {
 
 describe('#333 (G751): buying an upgrade card plays YOU_WIN', () => {
   it('ImaginationPurchaseUpgradeUI.as 226: the purchase plays YOU_WIN, warmed when the panel opens', async () => {
-    const { PURCHASE_SOUND } = await import('../public/js/features/imagination-feature.js?v=b0126131');
+    const { PURCHASE_SOUND } = await import('../public/js/features/imagination-feature.js?v=9c5eadff');
     assert.equal(PURCHASE_SOUND, 'YOU_WIN');
     const { resolveSound } = await import('../public/js/sound-board.js?v=8df09387');
     const sound = resolveSound(PURCHASE_SOUND);

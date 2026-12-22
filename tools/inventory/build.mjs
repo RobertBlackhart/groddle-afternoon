@@ -710,7 +710,8 @@ export async function collect({ spike = SPIKE, log = () => {} } = {}) {
   if (existsSync(postsPath)) remakeOnly.push({ id: 'page:notes-blog', name: 'Notes blog (/changelog/)', kind: 'page', note: 'tools/changelog/posts.json' });
   if (existsSync(join(pub, 'js/practice-mode.js'))) remakeOnly.push({ id: 'page:practice-mode', name: 'Practice mode play links', kind: 'page', note: 'public/js/practice-mode.js' });
   if (existsSync(join(pub, 'restoration'))) remakeOnly.push({ id: 'page:restoration', name: 'Restoration walkthrough', kind: 'page', note: 'public/restoration/' });
-  for (const [id, r] of Object.entries(IMAGINATION_UPGRADES)) if (r.remakeOnly) remakeOnly.push({ id: `imagination:${id}`, name: r.name, kind: 'imagination', note: 'remake-only card' });
+  const { REMAKE_CARDS } = await import(join(pub, 'js/imagination-remake-cards.js'));
+  for (const [id, r] of Object.entries(REMAKE_CARDS)) remakeOnly.push({ id: `imagination:${id}`, name: r.name, kind: 'imagination', note: 'remake-only card' });
 
   // Register links.
   const links = [];
