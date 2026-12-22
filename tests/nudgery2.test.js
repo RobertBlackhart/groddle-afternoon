@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 
 import { getSkillCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a233528e';
 import { canLearnSkill, createSkillState, grantSkill, studySecondsForSkill } from '../public/js/skills.js?v=ebce69a8';
-import { skillRemakeNote, skillTitle, unlocksAfter } from '../public/js/skill-tree.js?v=d1130208';
+import { skillRemakeNote, skillTitle, unlocksAfter } from '../public/js/skill-tree.js?v=e7f7aa21';
 import { skillArtFor } from '../public/js/familiar.js?v=3e8b85a8';
 import { FINE_TOUCH_LEARNED, FINE_TOUCH_RULING, NUDGERY_2, NUDGERY_2_SKILL, hasFineTouch, withNudgery } from '../public/js/nudgery.js?v=a48fc3f9';
 import {
@@ -51,10 +51,10 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../public/js/home-arrange.js?v=3edceb76';
-import { INTERIOR, createHomeDecorState, flipFurniture, moveFurniture, placeFurniture, placedItem, placementRoom, restackFurniture } from '../public/js/home-decor.js?v=b4c644d0';
-import { HALL_ARRANGE_TEXT, createHallArrange, hallDiff, hallSnapshot, nudgeHallTarget } from '../public/js/hall-arrange.js?v=93e36f0a';
-import { HALL_FIXTURE_GAP, hallFixtureHalf, hallFixtureSpots, hallRoomDecor, moveHallFixture } from '../public/js/group-hall-social.js?v=5b4f9206';
+} from '../public/js/home-arrange.js?v=dfe9c13e';
+import { INTERIOR, createHomeDecorState, flipFurniture, moveFurniture, placeFurniture, placedItem, placementRoom, restackFurniture } from '../public/js/home-decor.js?v=6506550f';
+import { HALL_ARRANGE_TEXT, createHallArrange, hallDiff, hallSnapshot, nudgeHallTarget } from '../public/js/hall-arrange.js?v=c47671ef';
+import { HALL_FIXTURE_GAP, hallFixtureHalf, hallFixtureSpots, hallRoomDecor, moveHallFixture } from '../public/js/group-hall-social.js?v=d3fb9380';
 import { createCultivationState, footprint, nearestFreeRx, nudgeCultivation, placementCheck } from '../public/js/home-cultivation.js?v=cb30570e';
 
 const root = join(import.meta.dirname, '..');

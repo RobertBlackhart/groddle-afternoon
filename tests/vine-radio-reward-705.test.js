@@ -18,7 +18,7 @@ import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/c
 import { createQuestState, questUnlockNotices, questUnlockRows } from '../public/js/quests.js?v=92abe4b6';
 import { acceptOffer, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=d0493ee3';
 import { rewardChips } from '../public/js/ui/moment-card.js?v=017e2302';
-import { questRewardChips } from '../public/js/ui/quest-sheet.js?v=aa186e82';
+import { questRewardChips } from '../public/js/ui/quest-sheet.js?v=2c4cd597';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

@@ -40,10 +40,10 @@
 import { withArticle } from './words.js?v=274023af';
 import { createAnimalState } from './animals.js?v=fba62826';
 import { petPiggy } from './animal-mood.js?v=c8cc8797';
-import { trantFruitCycle } from './trant-care.js?v=6a8733b0';
-import { fruitCapacityAt, resetTrantDay } from './trants.js?v=cf0fe1a3';
-import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=043f49ec';
-import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=3d75b042';
+import { trantFruitCycle } from './trant-care.js?v=3cba8e38';
+import { fruitCapacityAt, resetTrantDay } from './trants.js?v=b9577da7';
+import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=cf12dd35';
+import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=eacee308';
 import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from './game-day.js?v=6a8d27b7';
 import { SING_TO, singUsesToday } from './animal-flattery.js?v=00eec4db';
 import { isNodeId, isRockId } from './yard-stock-mp.js?v=a983f1c0';

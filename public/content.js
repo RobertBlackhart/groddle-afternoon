@@ -13,11 +13,11 @@ import {
   canHarvestTrant,
   harvestTrant,
   maturityLabel,
-} from './js/trants.js?v=cf0fe1a3';
+} from './js/trants.js?v=b9577da7';
 import {
   quoteTrantCare,
   performTrantCare,
-} from './js/trant-care.js?v=6a8733b0';
+} from './js/trant-care.js?v=3cba8e38';
 import {
   listPlantableSeeds,
   plantSeedChoices,
@@ -76,7 +76,7 @@ import {
   quoteWoodTreeHarvest,
   harvestWoodTree,
   woodTreeStatusLabel,
-} from './js/woodcutting.js?v=043f49ec';
+} from './js/woodcutting.js?v=cf12dd35';
 import { findWorkingRookTool } from './js/rook-woods.js?v=296a3474';
 import {
   HERDKEEPING,
@@ -93,7 +93,7 @@ import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=00eec4db';
 import { levelInfoForXp } from './js/progression.js?v=05ff0260';
 import { getGameDayKey } from './js/game-day.js?v=6a8d27b7';
-import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=2ce5fcf1';
+import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=96767d14';
 import { hasPouch } from './js/elemental-pouch.js?v=12e58c61';
 import { ITEM_CATALOG, countItem } from './js/inventory.js?v=2f6c65d7';
 import { slugsFromEffects } from './js/speech-slugs.js?v=2fb98575';

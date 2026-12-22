@@ -36,7 +36,7 @@
  *     pack), seasonTrophy, seasonPlaced.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=a8c14f3f';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=88a6c9da';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
 import { gameNow, getGameDayKey } from '../game-day.js?v=6a8d27b7';
 import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=5c31dc98';
@@ -112,11 +112,11 @@ import { indoorReason } from '../indoors.js?v=dfec4dda';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=2e283662';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { emblemCostFor } from '../shrines.js?v=ccca30bd';
+import { emblemCostFor } from '../shrines.js?v=e8a20783';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=174f3013';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=309ed2ae';
-import { payDrop } from './drops-feature.js?v=680e697c';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=b787a53b';
+import { payDrop } from './drops-feature.js?v=62bfcf52';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=9208713f';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {

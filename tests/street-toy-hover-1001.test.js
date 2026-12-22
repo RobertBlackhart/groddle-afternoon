@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { enterHintPick, hoverText } from '../public/js/enter-chooser.js?v=9bf2e6cc';
+import { enterHintPick, hoverText } from '../public/js/enter-chooser.js?v=6324ebd5';
 import { streetToysFeature } from '../public/js/features/street-toys-feature.js?v=1803ee1a';
 
 const root = join(import.meta.dirname, '..');

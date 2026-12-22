@@ -41,12 +41,12 @@ import {
   setToolRemaining,
 } from '../public/js/tools.js?v=4d3578e7';
 import { crushOre } from '../public/js/mining.js?v=e6629669';
-import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=5980c48c';
+import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=b4f66554';
 import { MAKE_TOOL_SHEETS } from '../public/js/make-tool-sheets.js?v=6f758e09';
 import { clearPlot, createGarden, getPlot, hasHoe, hasWateringCan, plantPlot, waterPlot } from '../public/js/garden.js?v=5c31dc98';
-import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=6a8733b0';
-import { createTrantState, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
-import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=3d75b042';
+import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=3cba8e38';
+import { createTrantState, setTrantTables } from '../public/js/trants.js?v=b9577da7';
+import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=eacee308';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

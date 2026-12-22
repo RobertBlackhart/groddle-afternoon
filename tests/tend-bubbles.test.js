@@ -27,9 +27,9 @@ import {
   tendVerbStates,
   nearestTendPerClass,
   touchTendMode,
-} from '../public/js/tend-status.js?v=38a12db3';
-import { getVerbsFor } from '../public/content.js?v=cd647213';
-import { applyPigState, applyTreeState } from '../public/js/street-objects.js?v=a8efc905';
+} from '../public/js/tend-status.js?v=2c8dbc38';
+import { getVerbsFor } from '../public/content.js?v=6c3de519';
+import { applyPigState, applyTreeState } from '../public/js/street-objects.js?v=37c52544';
 import { PIGGY_LINES } from '../public/js/animal-mood.js?v=c8cc8797';
 
 const here = dirname(fileURLToPath(import.meta.url));

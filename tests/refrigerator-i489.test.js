@@ -32,14 +32,14 @@ import {
   isStorageClass,
   normalizeContents,
   storagePickupLock,
-} from '../public/js/home-storage.js?v=638fa8ef';
+} from '../public/js/home-storage.js?v=20aca1da';
 import {
   createHomeDecorState,
   furnitureDef,
   listPlaceable,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=b4c644d0';
+} from '../public/js/home-decor.js?v=6506550f';
 import {
   BONUS_CARDS,
   FURNITURE_UPGRADES,
@@ -49,8 +49,8 @@ import {
   rollBonusUpgrade,
   upgradeArt,
 } from '../public/js/furniture-upgrades.js?v=857d90c1';
-import { takesNoSlot } from '../public/js/pack-slots.js?v=2ce5fcf1';
-import { FRIDGE_FOOD_CLASSES } from '../public/js/pack-slots-data.js?v=8a1ba1d3';
+import { takesNoSlot } from '../public/js/pack-slots.js?v=96767d14';
+import { FRIDGE_FOOD_CLASSES } from '../public/js/pack-slots-data.js?v=27047263';
 import { OWN_ONE_CLICK } from '../public/js/world-context-menu.js?v=6a9160cd';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=ecef7569';
 

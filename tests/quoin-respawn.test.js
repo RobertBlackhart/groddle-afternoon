@@ -18,7 +18,7 @@ import {
   releaseQuoinRespawns,
   streetQuoinClass,
 } from '../public/js/quoins.js?v=34876cac';
-import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=46eed3f3';
+import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=0e2e3a65';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

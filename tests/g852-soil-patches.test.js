@@ -11,8 +11,8 @@ import { join } from 'node:path';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=85f922cb';
 import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
 import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, footOverAir, planStreetPlacements, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=1825cba8';
-import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=2e01227a';
-import { soilSpawnClasses } from '../public/js/patches.js?v=3d75b042';
+import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=88f69403';
+import { soilSpawnClasses } from '../public/js/patches.js?v=eacee308';
 import { streetPatchLayout } from '../tools/build-realtime-patches.mjs';
 import { setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 

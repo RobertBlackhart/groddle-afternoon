@@ -11,16 +11,16 @@ import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { gameFiles, gameText } from '../tools/build-economy.mjs';
-import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=705cc26c';
+import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=a7e5633a';
 import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=aac69902';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=b581ad49';
 
 import { ISLAND_CURRANTS, ISLAND_FLAGS, normalizeNewxpSave } from '../public/js/newxp.js?v=c2020e96';
-import { createIconState, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=a1f1cca1';
-import { GNOME_CLASS } from '../public/js/garden-gnome.js?v=277ca771';
-import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=df548b88';
+import { createIconState, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=a45c65e4';
+import { GNOME_CLASS } from '../public/js/garden-gnome.js?v=e2a184bb';
+import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=164b549b';
 import { FUNPICKLE } from '../public/js/funpickle.js?v=95796317';
-import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=4f63de2a';
+import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=cc2e5e20';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');

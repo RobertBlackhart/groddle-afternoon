@@ -11,8 +11,8 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 import { readImage } from '../tools/builder/art-image.mjs';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
-import { furnitureSize, pieceArt, pieceScale, placedScale } from '../public/js/home-decor.js?v=b4c644d0';
-import { pickFront } from '../public/js/pick.js?v=f901d1ee';
+import { furnitureSize, pieceArt, pieceScale, placedScale } from '../public/js/home-decor.js?v=6506550f';
+import { pickFront } from '../public/js/pick.js?v=9fa54d4e';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const PUBLIC = join(ROOT, 'public');

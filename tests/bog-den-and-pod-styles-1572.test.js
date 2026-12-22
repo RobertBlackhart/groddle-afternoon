@@ -70,7 +70,7 @@ const {
   setBogPodTexture,
   setBogTextureEverywhere,
   setHomeTexture,
-} = await import('../public/js/home-decor.js?v=b4c644d0');
+} = await import('../public/js/home-decor.js?v=6506550f');
 const { BOG_CELLAR_BED } = await import('../public/js/home-cultivation.js?v=cb30570e');
 const {
   applyBogSwatch,
@@ -79,7 +79,7 @@ const {
   bogStampRects,
   bogStampTargetAt,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=75fe2dd9');
+} = await import('../public/js/features/homes-feature.js?v=a13f35c1');
 
 after(() => {
   setBogApartment(false);

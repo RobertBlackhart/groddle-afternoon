@@ -20,11 +20,11 @@ import { join } from 'node:path';
 import * as T from '../public/js/textures.js?v=75a7e677';
 import { createSheetLoader, setLazySheets } from '../public/js/sprite-sheets.js?v=7cd1a530';
 import { createPackedLoader } from '../public/js/packed-sheets.js?v=2b997094';
-import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=b787a53b';
+import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=9208713f';
 import { getResourceNodeDef, createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=1197ae05';
 import { hiresSpriteUrl } from '../public/js/sprite-hires.js?v=71278fbb';
-import { patchesFeature, plotStill } from '../public/js/features/patches-feature.js?v=2e01227a';
-import { createPlot, soilSpritePaths } from '../public/js/patches.js?v=3d75b042';
+import { patchesFeature, plotStill } from '../public/js/features/patches-feature.js?v=88f69403';
+import { createPlot, soilSpritePaths } from '../public/js/patches.js?v=eacee308';
 
 const root = join(import.meta.dirname, '..');
 const flush = async (n = 12) => {

@@ -122,10 +122,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=cb305
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=5c31dc98';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=91885b07';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=216799da';
-import { butlerApi } from './butler-feature.js?v=b1aba1ba';
+import { butlerApi } from './butler-feature.js?v=5837c7af';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=645791c3';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=dd48f473';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=75fe2dd9';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=a13f35c1';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=5341105a';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=4c6863fa';
@@ -206,11 +206,11 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=81ef223e';
+} from '../neighbours-mp.js?v=e6f02d6f';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=b873cd96';
-import { takeDragged } from '../drag-stack.js?v=74750a7d';
-import { worldPoint } from './world-drop-feature.js?v=4147d317';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=417c135c';
+import { takeDragged } from '../drag-stack.js?v=73c3861c';
+import { worldPoint } from './world-drop-feature.js?v=710bb34b';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=13dbe860';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';

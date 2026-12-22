@@ -22,7 +22,7 @@ import {
 import { DROP_TABLES, rollDropTable, rollPackageDrop } from '../public/js/drop-tables.js?v=174f3013';
 import { GEM_SMALL_DROPS, rollGemSmall } from '../public/js/imagination-effects.js?v=97efb054';
 import { CUBIMAL_SERIES, openCubimalPackage, selectCubimal } from '../public/js/cubimals.js?v=c10d051f';
-import { rollSoilDropTable } from '../public/js/patches.js?v=3d75b042';
+import { rollSoilDropTable } from '../public/js/patches.js?v=eacee308';
 import { selectSpinningWheelReward, startSpinningWheel, createSpinningWheelState } from '../public/js/spinning-wheel.js?v=d76d5173';
 import { rollDropTable as rollStreetJobDropTable } from '../public/js/street-jobs.js?v=f2f9c108';
 import { applyKinshipDrop } from '../public/js/animal-husbandry.js?v=0265fccd';

@@ -146,7 +146,7 @@ import {
   unitPlaces,
   unitRankAt,
   vendorRockAllowance,
-} from '../pack-slots.js?v=2ce5fcf1';
+} from '../pack-slots.js?v=96767d14';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=4d3578e7';
 import { createMinnAccount } from '../minn-account.js?v=88468360';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=06defa9c';
@@ -155,7 +155,7 @@ import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.j
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
-import { openListDialog } from '../ui/storage-windows.js?v=b44e8fc4';
+import { openListDialog } from '../ui/storage-windows.js?v=9c25f6af';
 import { ARRIVAL_NAME_MS, bagArrivals, noteArrivalLine } from '../pack-arrivals.js?v=1b996635';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';

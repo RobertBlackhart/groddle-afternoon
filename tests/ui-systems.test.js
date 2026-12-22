@@ -42,7 +42,7 @@ import {
   listBuyOffers,
   listSellOffers,
   createVendorSellQuote,
-} from '../public/js/vendor.js?v=63902312';
+} from '../public/js/vendor.js?v=3879ddde';
 import {
   buildMapGraph,
   buildHubMapView,

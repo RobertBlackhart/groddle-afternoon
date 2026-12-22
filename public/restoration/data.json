@@ -2871,9 +2871,39 @@
   "deployed": "2026-12-21"
  },
  "git": {
-  "commits": 7391,
+  "commits": 7398,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-22",
+    "kind": "improve",
+    "text": "Street trees take a pet and water again within minutes, and a broken can shows at the tree"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "new",
+    "text": "A Rainbo Sno Cone shows your colors in Brillah"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "new",
+    "text": "Sort a bag for ingredients"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "improve",
+    "text": "Quoin Focus's card shows two quoins in grey"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "improve",
+    "text": "Moving house costs 1,000"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "improve",
+    "text": "Rebuild the restoration data and keys"
+   },
    {
     "date": "2026-12-22",
     "kind": "improve",
@@ -2963,39 +2993,9 @@
     "date": "2026-12-22",
     "kind": "new",
     "text": "Ask your own Claude for clothes in the Clothing Sandbox"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "new",
-    "text": "Community maps get a region map and an entrance on a street of Ur"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "improve",
-    "text": "Way-out signs at the right end of every treehouse street, and a moving fee"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "new",
-    "text": "Community maps take custom animals, a field guide and bigger maps"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "new",
-    "text": "Three new Bottletree buildings, Vuos Bosca Treehouses, and moving house"
-   },
-   {
-    "date": "2026-12-21",
-    "kind": "new",
-    "text": "What's New v0.119.0 and rebuild data versions and module keys"
-   },
-   {
-    "date": "2026-12-21",
-    "kind": "new",
-    "text": "Rebuild data versions and module keys"
    }
   ]
  },
- "tests": 2789,
+ "tests": 2793,
  "generatedAt": "2026-12-22"
 }

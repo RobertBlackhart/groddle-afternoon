@@ -25,7 +25,7 @@ import {
 } from '../public/js/machines.js?v=16b45b06';
 import { runTransform, listTransformVerbs, transformCountMax, transformEdges, transformVerbCount } from '../public/js/item-transforms.js?v=c397da01';
 import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=b3db2102';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=63902312';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=3879ddde';
 import { SEED_CATALOG } from '../public/js/garden.js?v=5c31dc98';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
 import { supplyReport } from '../tools/supply-report.mjs';

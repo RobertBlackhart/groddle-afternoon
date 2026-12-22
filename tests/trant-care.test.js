@@ -11,20 +11,20 @@ import {
   resolveTrantCarePackage,
   quoteTrantCare,
   performTrantCare,
-} from '../public/js/trant-care.js?v=6a8733b0';
+} from '../public/js/trant-care.js?v=3cba8e38';
 import {
   createTrantState,
   livingTrantPlanForStreet,
   LIVING_TRANT_CLASS_IDS,
   setTrantTables,
   trantStatusLabel,
-} from '../public/js/trants.js?v=cf0fe1a3';
+} from '../public/js/trants.js?v=b9577da7';
 import {
   createToolConditionState,
   getToolCondition,
   setToolRemaining,
 } from '../public/js/tools.js?v=4d3578e7';
-import { getVerbsFor, runVerb } from '../public/content.js?v=cd647213';
+import { getVerbsFor, runVerb } from '../public/content.js?v=6c3de519';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = path.join(root, 'public');

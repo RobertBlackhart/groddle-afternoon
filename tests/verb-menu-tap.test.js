@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bindVerbMenu } from '../public/js/ui/verb-menu.js?v=dc6f6622';
+import { bindVerbMenu } from '../public/js/ui/verb-menu.js?v=450a7d1d';
 import { STICK_TAP_MS, isTapThrough } from '../public/js/touch-controls.js?v=2ffcb543';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

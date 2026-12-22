@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
+import { setTrantTables } from '../public/js/trants.js?v=b9577da7';
 
 const root = join(import.meta.dirname, '..');
 setTrantTables(JSON.parse(readFileSync(join(root, 'public/assets/content/trants.json'), 'utf8')));
@@ -55,7 +55,7 @@ globalThis.PIXI = {
   Texture: class { constructor(o) { Object.assign(this, o); this.orig = { width: 1, height: 1 }; } },
 };
 
-const { loadTrantLook, trantLook } = await import('../public/js/trant-looks.js?v=3fe3f72c');
+const { loadTrantLook, trantLook } = await import('../public/js/trant-looks.js?v=54a2e854');
 
 describe('neonfix: trant bitmaps are not closed under a draw', () => {
   it('a fruit tree whose atlas evicts its still from the cache still draws, and the still closes after', async () => {

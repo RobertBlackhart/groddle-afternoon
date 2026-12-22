@@ -39,17 +39,17 @@ import {
   treeDeathOutcome,
   useBottle,
 } from '../public/js/tree-poison.js?v=ef140a9a';
-import { createPlot, killPlotTree, performPlotVerb, growTree } from '../public/js/patches.js?v=3d75b042';
+import { createPlot, killPlotTree, performPlotVerb, growTree } from '../public/js/patches.js?v=eacee308';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { FEATURES } from '../public/js/features/index.js?v=ff734bcd';
-import { adoptedPlan } from '../public/js/features/patches-feature.js?v=2e01227a';
-import { patchesFeature } from '../public/js/features/patches-feature.js?v=2e01227a';
+import { FEATURES } from '../public/js/features/index.js?v=76c72e44';
+import { adoptedPlan } from '../public/js/features/patches-feature.js?v=88f69403';
+import { patchesFeature } from '../public/js/features/patches-feature.js?v=88f69403';
 import {
   decorateTreeVerbs,
   streetTreeIndex,
   treeDeathFeature,
-} from '../public/js/features/tree-death-feature.js?v=23f65ee3';
-import { skillRemakeNote } from '../public/js/skill-tree.js?v=d1130208';
+} from '../public/js/features/tree-death-feature.js?v=67355704';
+import { skillRemakeNote } from '../public/js/skill-tree.js?v=e7f7aa21';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a233528e';
 
 const T0 = 1_000_000;

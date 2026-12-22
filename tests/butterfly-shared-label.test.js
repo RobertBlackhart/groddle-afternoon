@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { applyCreatureState, sharedCreatureLabel } from '../public/js/street-creatures.js?v=8ab219f2';
-import { tendVerbStates } from '../public/js/tend-status.js?v=38a12db3';
+import { tendVerbStates } from '../public/js/tend-status.js?v=2c8dbc38';
 import { animalStatusLabel } from '../public/js/animals.js?v=fba62826';
 
 // features/street-objects-feature.js: the shared label, else the animal's own.

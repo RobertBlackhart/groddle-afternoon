@@ -14,7 +14,7 @@ import {
   createPlot,
   performPlotVerb,
   resolveTendPackage,
-} from '../public/js/patches.js?v=3d75b042';
+} from '../public/js/patches.js?v=eacee308';
 import { createToolConditionState } from '../public/js/tools.js?v=4d3578e7';
 import { eventCounters } from '../public/js/quest-offers.js?v=d0493ee3';
 

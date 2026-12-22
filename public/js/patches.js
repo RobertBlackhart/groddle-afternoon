@@ -33,8 +33,8 @@
  *    trants.js die() / wood_tree.js onDie for a tree grown in a plot.
  */
 
-import { createTrantState, fruitCapacityAt, resetTrantDay } from './trants.js?v=cf0fe1a3';
-import { WOOD_TREE_MATURITY_MAP, adoptPlotWoodCounts, ensureWoodTreeState, resetWoodTreeDay } from './woodcutting.js?v=043f49ec';
+import { createTrantState, fruitCapacityAt, resetTrantDay } from './trants.js?v=b9577da7';
+import { WOOD_TREE_MATURITY_MAP, adoptPlotWoodCounts, ensureWoodTreeState, resetWoodTreeDay } from './woodcutting.js?v=cf12dd35';
 import { canUseTool, useToolCondition } from './tools.js?v=4d3578e7';
 import { musicblockItemMeta } from './musicblocks.js?v=32a5ee5d';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
