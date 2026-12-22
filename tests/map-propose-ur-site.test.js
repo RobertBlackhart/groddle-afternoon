@@ -211,10 +211,12 @@ describe('#1551 Propose for Ur and the look on a throwaway database', { skip: sk
     assert.deepEqual(w.gone, []);
   });
 
-  it('clothes players submit wait for a look, then hang beside the maps, voted on by the maps\' own rules', () => {
+  it('clothes testers post hang beside the maps at once, for everyone to try on and vote on by the maps\' own rules', () => {
     const m = r.made;
     assert.deepEqual(m.off, [[404, 'clothes_disabled'], false], 'closed: the maps page is as it was');
     assert.deepEqual([m.guest, m.sam, m.noCc0, m.rude, m.script, m.again], [[401, 'rest_not_logged_in'], [403, 'clothes_suspended'], [400, 'clothes_cc0'], [422, 'clothes_name'], [422, 'clothes_refused'], [409, 'clothes_again']]);
+    assert.equal(m.atOnce, 'live', 'up at once');
+    assert.deepEqual(m.notTester, [403, 'clothes_not_allowed'], 'a player who is no tester looks and votes, and posts nothing');
     assert.deepEqual(m.waits, [201, 'waiting', [404, 'clothes_not_found'], 200, false, true, true], 'only its maker and administrators see it');
     assert.deepEqual(m.notYours, [403, 'rest_forbidden']);
     assert.equal(m.letIn, 'live');
@@ -227,7 +229,9 @@ describe('#1551 Propose for Ur and the look on a throwaway database', { skip: sk
     assert.equal(m.back[2], 0);
     assert.equal(m.reported, 'waiting', 'three reports put it back');
     assert.deepEqual(m.taken, [[404, 'clothes_not_found'], 200, [404, 'clothes_not_found']]);
-    assert.equal(m.after, 'live');
+    assert.deepEqual(m.after, ['live', true, 200, 200], 'a player who is no tester tries it on and votes');
+    assert.deepEqual(m.letGo, [false, [404, 'clothes_not_found'], [404, 'maps_not_found']]);
+    assert.equal(m.letBack, true);
     assert.deepEqual(m.many, [429, 'clothes_rate']);
   });
 

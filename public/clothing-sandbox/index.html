@@ -148,12 +148,15 @@
         </div>
 
         <div class="wb-card" id="claude-submit" hidden>
-          <div class="wb-card-head"><h3>Share it for votes</h3><a class="wb-hint" href="../clothes/">See everyone's</a></div>
+          <div class="wb-card-head"><h3>Post it for votes</h3><a class="wb-hint" href="../clothes/">See everyone's</a></div>
           <p class="wb-note">Everyone can try it on their own Glitchen and vote for it, and map makers can lend it on their maps.</p>
+          <p class="wb-note" id="claude-submit-who" hidden></p>
+          <div id="claude-submit-form">
           <label class="field-label" for="claude-submit-name">Name</label>
           <input type="text" id="claude-submit-name" class="sb-input" maxlength="48" autocomplete="off" />
           <label class="sb-check"><input type="checkbox" id="claude-submit-cc0" /> <span>I made this, myself or with my own AI, and I give it to the public domain (CC0). It is not copied from a film, game or brand.</span></label>
-          <div class="wb-actions"><button type="button" class="sb-btn primary" id="claude-submit-go">Submit</button></div>
+          <div class="wb-actions"><button type="button" class="sb-btn primary" id="claude-submit-go">Post it</button></div>
+          </div>
           <p class="wb-feedback" id="claude-submit-said" aria-live="polite"></p>
         </div>
         <div class="wb-card">
@@ -432,6 +435,6 @@
     </p>
   </footer>
 
-  <script type="module" src="clothing-sandbox.js?v=db9a68e0"></script>
+  <script type="module" src="clothing-sandbox.js?v=0a62ba1f"></script>
 </body>
 </html>

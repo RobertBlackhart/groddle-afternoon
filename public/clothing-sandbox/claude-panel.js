@@ -10,6 +10,11 @@ import { createBuilderApi } from '../js/builder/api.js?v=9fb80f80';
 import { OUTFIT_SLOTS, drawnArticle, normalizeDrawnRecord, readOutfit } from '../js/outfit-svg.js?v=e5044d1d';
 
 const API = '../wp-json/groddle/v1/clothing/inbox';
+/** Who may post, in words (the site's CommunityClothes::NOT_ALLOWED says the same to a request). */
+export const POST_WORDS = Object.freeze({
+  signedOut: 'Testers can post what they make. Sign in on the Play page first, then come back: your outfit stays in your closet.',
+  testers: 'Posting is for testers, as the map maker is: players whose reports have helped the game. Make and wear what you like here, and vote for what others posted.',
+});
 const CODE_KEY = 'groddle_clothing_sandbox_code_v1';
 /** The drawings made in this browser, newest first: the map maker's Wardrobe offers them (js/builder/editor-wardrobe.js). */
 const DRAWINGS_KEPT = 24;
@@ -119,7 +124,17 @@ export function createClaudePanel({ state, rebuild, persist, renderCloset, clear
     schedule();
   }
 
-  // —— Submit it to be voted on (the site's CommunityClothes; the listing at /clothes/) ——
+  // —— Post it to be voted on (the site's CommunityClothes; the listing at /clothes/): testers', as the map maker is ——
+  let may = null;
+  /** Whether this player may post, asked once: the map maker's own gate (maps/me). */
+  function whoMayPost() {
+    may ||= site.call('maps/me').then((me) => (me.allowed ? '' : String(me.reason || 'not_allowed')), () => 'not_allowed');
+    return may.then((why) => {
+      $('claude-submit-form').hidden = why !== '';
+      $('claude-submit-who').hidden = why === '';
+      $('claude-submit-who').textContent = why === '' ? '' : why === 'signed_out' ? POST_WORDS.signedOut : POST_WORDS.testers;
+    });
+  }
   function renderSubmit() {
     const card = $('claude-submit');
     if (!card) return;
@@ -129,6 +144,7 @@ export function createClaudePanel({ state, rebuild, persist, renderCloset, clear
     $('claude-submit-cc0').checked = false;
     $('claude-submit-said').textContent = '';
     $('claude-submit-go').disabled = false;
+    whoMayPost();
   }
   async function submit() {
     const said = $('claude-submit-said');

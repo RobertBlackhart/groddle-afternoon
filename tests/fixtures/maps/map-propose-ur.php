@@ -413,6 +413,8 @@ try {
     })['html'] ?? '');
     $out['made'] = ['off' => [$short($give(BEA, 1, 'Hat')), str_contains($listed(0, 'maps'), 'maps-filters')]];
     $site->setOption(CommunityClothes::ENABLED, '1');
+    $out['made']['atOnce'] = $give(ADA, 3, 'Ada hat')['body']['item']['state'] ?? null;
+    $site->setOption(CommunityClothes::REVIEW, 'first');
     $first = $give(BEA, 1, 'Bea hat');
     $h = (string) ($first['body']['item']['id'] ?? 0);
     $out['made'] += [
@@ -421,7 +423,8 @@ try {
         'noCc0' => $short($rail('submit', BEA, [], ['name' => 'Hat', 'svg' => $hat(2)])),
         'rude' => $short($give(BEA, 2, 'Glitch hat')),
         'script' => $short($give(BEA, 2, 'Hat', ['svg' => str_replace('<circle', '<script/><circle', $svg)])),
-        'again' => $short($give(CY, 1, 'Mine now')),
+        'again' => $short($give(ADA, 1, 'Mine now')),
+        'notTester' => $short($give(CY, 2, 'Cy hat')),
         'waits' => [$first['status'], $first['body']['item']['state'] ?? null, $short($rail('show', CY, [$h])), $rail('show', BEA, [$h])['status'], str_contains($listed(CY, 'clothes'), 'Bea hat'), str_contains($listed(BEA, 'clothes'), 'Yours, not up yet'), str_contains($listed(ROOT, 'creations'), 'Waiting for you')],
         'notYours' => $short($rail('decide', CY, [$h], ['state' => 'live'])),
         'letIn' => $rail('decide', ROOT, [$h], ['state' => 'live'])['body']['item']['state'] ?? null,
@@ -441,10 +444,17 @@ try {
     }
     $out['made']['reported'] = $db->value('SELECT state FROM ' . $db->table(CommunityClothes::TABLE) . ' WHERE id = ?', [$h]);
     $out['made']['taken'] = [$short($rail('change', CY, [$h, 'withdraw'])), $rail('change', BEA, [$h, 'withdraw'])['status'], $short($rail('show', BEA, [$h]))];
-    $site->setOption(CommunityClothes::REVIEW, 'after');
-    $out['made']['after'] = $give(FRESH, 7, 'Quick hat')['body']['item']['state'] ?? null;
+    $site->setOption(CommunityClothes::REVIEW, '');
+    $quick = $give(BEA, 7, 'Quick hat')['body']['item'] ?? [];
+    $q = (string) ($quick['id'] ?? 0);
+    $out['made']['after'] = [$quick['state'] ?? null, str_contains($listed(0, 'clothes'), 'Quick hat'), $rail('worn', CY, [$q])['status'], $votes($vote(CY, "c-{$q}"))[0]];
+    // Bea is no tester any more: hers are off the page, out of reach and out of the voting, and back when she is.
+    $site->setOption(PlayerMaps::TESTERS, (string) ADA);
+    $out['made']['letGo'] = [str_contains($listed(0, 'clothes'), 'Quick hat'), $short($rail('show', CY, [$q])), $short($vote(CY, "c-{$q}"))];
+    $site->setOption(PlayerMaps::TESTERS, ADA . ',' . BEA);
+    $out['made']['letBack'] = str_contains($listed(0, 'clothes'), 'Quick hat');
     for ($i = 0; $i < CommunityClothes::PER_DAY; $i++) {
-        $last = $give(FRESH, 20 + $i, "Hat {$i}");
+        $last = $give(BEA, 20 + $i, "Hat {$i}");
     }
     $out['made']['many'] = $short($last);
 
