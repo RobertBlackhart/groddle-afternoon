@@ -26,7 +26,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GARDEN_LOCK_MS, SHARED_GARDEN_STREETS } from '../../public/js/shared-gardens.js?v=df1563ef';
 import { GARDEN_WATER_MS, HERB_GARDEN_STREETS, SEED_CATALOG, gardenActionProfile } from '../../public/js/garden.js?v=68b56577';
-import { HERB_SEEDS } from '../../public/js/item-transforms.js?v=f8c2c5eb';
+import { HERB_SEEDS } from '../../public/js/item-transforms.js?v=70f9f909';
 import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c696dc0a';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=a6402d5c';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=c497dbea';

@@ -56,10 +56,10 @@ import { skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
 import { strikeDamageFor } from '../public/js/rook-attack.js?v=7cc71548';
 import { createMineRock, mineRock, tickMineRock } from '../public/js/mining.js?v=00476de8';
 import { ROCK_RESPAWN_MS } from '../public/js/pace.js?v=c07dfbd8';
-import { runTransform, shuckDetails } from '../public/js/item-transforms.js?v=f8c2c5eb';
+import { runTransform, shuckDetails } from '../public/js/item-transforms.js?v=70f9f909';
 import { brushFox, createFox, foxFiberRange } from '../public/js/foxes.js?v=7d5547a2';
 import { soundForMakingTool } from '../public/js/sound-moments.js?v=b83975f8';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=174528fe';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=525e6f40';
 
 const SPIKE = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const seq = (...values) => {

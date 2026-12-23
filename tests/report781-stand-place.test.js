@@ -25,7 +25,7 @@ import { execFileSync } from 'node:child_process';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=5173c6be';
 import { createQuestState } from '../public/js/quests.js?v=e140d3e0';
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=a19ba013';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=174528fe';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=525e6f40';
 import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=8079758f';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=8f49af79';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';

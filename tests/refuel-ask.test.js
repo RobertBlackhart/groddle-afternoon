@@ -19,7 +19,7 @@ import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines
 import { refuelMachine } from '../public/js/machines.js?v=3f748fb5';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=462473ca';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=174528fe';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=525e6f40';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

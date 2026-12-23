@@ -52,16 +52,16 @@ export const SEEKER_SHINY_HINT = 'Hint: this quest has no place of its own, so d
  */
 export const ITEM_TRANSFORMS = Object.freeze({
   milk_butterfly: Object.freeze([
-    { id: 'shake', label: 'Shake', past: 'shook', names: ['a', 'Butterfly Milk', 'Butterfly Milks'], gives: 'Butterfly Butter', out: 'butterfly_butter', energy: 2, tooltip: 'Make butter.', line: 'You shake the butterfly milk vigorously. Butterfly butter!', source: 'milk_butterfly.js shake' },
+    { id: 'shake', label: 'Shake', past: 'shook', names: ['a', 'Butterfly Milk', 'Butterfly Milks'], gives: 'Butterfly Butter', out: 'butterfly_butter', energy: 2, strict: true, tooltip: 'Make butter.', line: 'You shake the butterfly milk vigorously. Butterfly butter!', source: 'milk_butterfly.js shake' },
   ]),
   butterfly_butter: Object.freeze([
-    { id: 'compress', label: 'Compress', past: 'compressed', names: ['a', 'Butterfly Butter', 'Butterfly Butter'], gives: 'Cheese', out: 'cheese', energy: 5, tooltip: 'Makes cheese.', line: 'You squeeze the butterfly butter with all your might and cheese appears!', source: 'butterfly_butter.js compress' },
+    { id: 'compress', label: 'Compress', past: 'compressed', names: ['a', 'Butterfly Butter', 'Butterfly Butter'], gives: 'Cheese', out: 'cheese', energy: 5, strict: true, tooltip: 'Makes cheese.', line: 'You squeeze the butterfly butter with all your might and cheese appears!', source: 'butterfly_butter.js compress' },
   ]),
   cheese: Object.freeze([
-    { id: 'age', label: 'Age', past: 'aged', names: ['a', 'Cheese', 'Cheeses'], gives: 'Stinky Cheese', out: 'cheese_stinky', energy: 5, mood: 5, tooltip: 'Add some stink.', line: 'You put the cheese in your pocket for a while and it ages nicely. It left a bit of a smell in your pocket though.', source: 'cheese.js age' },
+    { id: 'age', label: 'Age', past: 'aged', names: ['a', 'Cheese', 'Cheeses'], gives: 'Stinky Cheese', out: 'cheese_stinky', energy: 5, mood: 5, strict: true, tooltip: 'Add some stink.', line: 'You put the cheese in your pocket for a while and it ages nicely. It left a bit of a smell in your pocket though.', source: 'cheese.js age' },
   ]),
   cheese_stinky: Object.freeze([
-    { id: 'age', label: 'Age', past: 'aged', names: ['a', 'Stinky Cheese', 'Stinky Cheese'], gives: 'Very Stinky Cheese', out: 'cheese_very_stinky', energy: 10, tooltip: 'Increase the stink.', line: 'If you concentrate really hard on it, the cheese does indeed age.', source: 'cheese_stinky.js age' },
+    { id: 'age', label: 'Age', past: 'aged', names: ['a', 'Stinky Cheese', 'Stinky Cheese'], gives: 'Very Stinky Cheese', out: 'cheese_very_stinky', energy: 10, strict: true, tooltip: 'Increase the stink.', line: 'If you concentrate really hard on it, the cheese does indeed age.', source: 'cheese_stinky.js age' },
   ]),
   grain: Object.freeze([
     { id: 'bundle', label: 'Bundle', out: 'grain_bushel', per: 250, energy: 20, strict: true, single: true, tooltip: 'Bundle this grain into a nifty Bushel.', tired: "You're far too tired to bundle grain.", line: 'You bundled 250 Grains.', source: 'grain.js bundle' },
@@ -70,7 +70,7 @@ export const ITEM_TRANSFORMS = Object.freeze({
     { id: 'unbundle', label: 'Unbundle', out: 'grain', outQty: 250, energy: 5, moodGain: 10, strict: true, tooltip: 'Unpack this bundle into 250 sheaves of Grain.', tired: 'You are too tired to unbundle things!', line: (n) => (n > 1 ? `You unbundled ${n} Bushels of Grain.` : 'You unbundled a Bushel of Grain.'), source: 'grain_bushel.js unbundle' },
   ]),
   cheese_very_stinky: Object.freeze([
-    { id: 'age', label: 'Age', past: 'aged', names: ['a', 'Very Stinky Cheese', 'Very Stinky Cheese'], gives: 'Very, Very Stinky Cheese', out: 'cheese_very_very_stinky', energy: 20, mood: 20, tooltip: 'Increase the stink.', line: 'Wow, is that ever draining. But the cheese is visibly aged.', source: 'cheese_very_stinky.js age' },
+    { id: 'age', label: 'Age', past: 'aged', names: ['a', 'Very Stinky Cheese', 'Very Stinky Cheese'], gives: 'Very, Very Stinky Cheese', out: 'cheese_very_very_stinky', energy: 20, mood: 20, strict: true, tooltip: 'Increase the stink.', line: 'Wow, is that ever draining. But the cheese is visibly aged.', source: 'cheese_very_stinky.js age' },
     {
       id: 'poke',
       label: 'Poke',
@@ -80,6 +80,7 @@ export const ITEM_TRANSFORMS = Object.freeze({
       names: ['a', 'Very Stinky Cheese', 'Very Stinky Cheese'],
       out: 'small_worthless',
       energy: 10,
+      strict: true,
       becomes: 'cheese_stinky',
       // #140: replaceWith('cheese_stinky', pc) (cheese_very_stinky.js 333) said nothing; our own line,
       // so the Stinky Cheese that turns up in the pack doesn't read as a copy.
@@ -140,15 +141,41 @@ export function transformCountMax(have, stackCount = null) {
  * (milk_butterfly.js 95-106 one shake verb; InteractionMenuController.as 976-990), not "Shake" plus
  * "Shake more" (report #374).
  */
+/**
+ * PURE (#1770): the most batches `pc` can afford without draining energy to 0 (when `strict`) or below
+ * required mood, capped by `stackMax`. Mirrors making.js makeEnergyCap so Max never overshoots energy.
+ */
+export function transformAffordableMax(classTsid, verb, stackMax, pc, learned = []) {
+  const cap = Math.max(0, Math.floor(Number(stackMax) || 0));
+  if (cap < 1) return 0;
+  const energy = Math.max(0, Number(pc?.energy) || 0);
+  if (verb === 'shuck') {
+    if (!HERB_SEEDS[classTsid]) return 0;
+    const each = shuckDetails(learned).energy;
+    const byEnergy = each > 0 ? Math.max(0, Math.ceil(energy / each) - 1) : cap;
+    return Math.min(cap, byEnergy);
+  }
+  const t = (ITEM_TRANSFORMS[classTsid] || []).find((row) => row.id === verb);
+  if (!t) return 0;
+  const byEnergy = t.energy > 0
+    ? (t.strict ? Math.max(0, Math.ceil(energy / t.energy) - 1) : Math.floor(energy / t.energy))
+    : cap;
+  const mood = Math.max(0, Number(pc?.mood) || 0);
+  const byMood = t.mood > 0 ? Math.floor(mood / t.mood) : cap;
+  return Math.max(0, Math.min(cap, byEnergy, byMood));
+}
+
 function countRow(classTsid, id, label, max, plural, inv, pc, learned, tip, one) {
+  const affordable = Math.max(1, Math.min(max, transformAffordableMax(classTsid, id, max, pc, learned)));
   return {
     id: `${id}:count`,
     label,
     enabled: one.ok,
     reason: one.msg || '',
-    tooltip: `Choose how many to ${label.toLowerCase()} (up to ${max})`,
+    tooltip: `Choose how many to ${label.toLowerCase()} (up to ${affordable})`,
     count: {
       max,
+      affordableMax: affordable,
       verb: label,
       plural,
       idPrefix: id,
