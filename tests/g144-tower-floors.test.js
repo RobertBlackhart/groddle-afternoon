@@ -13,7 +13,7 @@ import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { populationForStreet } from '../public/js/street-ecology.js?v=2bce4136';
 import { pickAwayConnection, pickConnection, planSignpostTravel, resolveLoadedTsid } from '../public/js/travel.js?v=7fd6e363';
-import { validateShippedStreet } from '../public/js/builder/validate.js?v=d52bcab3';
+import { validateShippedStreet } from '../public/js/builder/validate.js?v=641ed06e';
 import {
   HAUKI_FLOOR_1,
   HAUKI_FLOOR_2,
@@ -35,7 +35,7 @@ import {
   towerForLobby,
 } from '../public/js/tower-floors.js?v=8126f02d';
 import { towerFloorsFeature } from '../public/js/features/tower-floors-feature.js?v=6384cf42';
-import { FEATURES } from '../public/js/features/index.js?v=2a78b2f1';
+import { FEATURES } from '../public/js/features/index.js?v=f54cbff2';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

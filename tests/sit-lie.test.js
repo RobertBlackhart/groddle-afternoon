@@ -20,8 +20,8 @@ import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=24
 import {
   LIE_LENGTH, NAP_DAY_CAP, NAP_EVERY_MS, SEAT_CLASSES, hasSeat, lineYAt, lyingPose, napStep, normalizeNapState, poseFor,
   NO_PILLOW_BEDS, pillowFor, seatFor, seatLines, seatMoved, seatRun, seatVerbs,
-} from '../public/js/sit-lie.js?v=1923fd89';
-import { DECO_SEATS } from '../public/js/deco-seats.js?v=f412a00c';
+} from '../public/js/sit-lie.js?v=9721dda6';
+import { DECO_SEATS, MAP_SEATS } from '../public/js/deco-seats.js?v=35f51394';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = (p) => readFileSync(join(root, p), 'utf8');
@@ -107,7 +107,7 @@ describe('verbs on home furniture', () => {
       // #1186: a subway bench brings its own line (row.lines; tests/subway-ride-1186.test.js), no furniture plats.
       if (cls === 'subway_bench') continue;
       // Lane decoseats: a street seat deco brings its own line too (tests/deco-seats-decoseats.test.js).
-      if (DECO_SEATS[cls]) continue;
+      if (DECO_SEATS[cls] || Object.values(MAP_SEATS).includes(cls)) continue; // and a map's own (tests/map-seats.test.js)
       const ups = FURNITURE_UPGRADES[cls]?.upgrades || {};
       for (const id of ['', ...Object.keys(ups)]) {
         if (id && ups[id].visible === false) continue;
@@ -247,7 +247,7 @@ describe('getting up (game.js)', () => {
 });
 
 describe('the seats feature (features/seats-feature.js)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=79dd3f8a');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=05db639d');
   const index = src('public/js/features/index.js');
 
   function fakeEngine() {

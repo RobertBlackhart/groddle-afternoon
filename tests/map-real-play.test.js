@@ -39,7 +39,7 @@ function bundle() {
     items: [{ id: 'stick', name: 'Dry stick', cost: 5, pic }, { id: 'treat', name: 'Stick treat', plural: 'Stick treats', cost: 15, pic, eat: { verb: 'Eat', energy: 5 } }],
     badges: [{ id: 'cook', name: 'Camp Cook', about: 'Cooked a stick.', pic }],
     stations: [{ id: 'fire', name: 'Campfire' }], recipes: [{ id: 'treat', at: 'fire', takes: [{ id: 'stick', n: 2 }], gives: 'treat', secs: 1 }],
-    shops: [{ id: 'stump', name: 'Fern\'s stump', sells: [{ id: 'stick', price: 9 }] }],
+    shops: [{ id: 'stump', name: 'Fern\'s stump', sells: [{ id: 'stick', price: 9 }, { id: 'flour' }] }],
     quests: [{ id: 'supper', title: 'Something for Supper', from: 'Fern', offer: [{ says: 'I am hungry.', answer: 'Oh dear' }, { says: 'Cook, sell, give?', answer: 'I will' }],
       steps: [{ text: 'Cook two', count: { make: 'treat', n: 2 } }, { text: 'Sell one', count: { sell: 'treat', n: 1 } }, { text: 'Give one', count: { donate: 'treat', n: 1 } }],
       rewards: { img: 100, currants: 50, badge: 'cook' }, done: { says: [{ says: 'Supper!', answer: 'Enjoy' }] } }],
@@ -107,6 +107,11 @@ describe('a community map on the game\'s own systems', { skip: !chromium && 'no 
         await tab.click('[data-v-go]');
         await has('mapQuests', 'supper:2/3');
         await shot('sold');
+        // A real thing bought here is the visit's too: it is there after coming back (The Slow Pour, 2026-12-22: paid for, then gone).
+        await tab.locator('#vendor-panel').getByText('Buy', { exact: true }).first().click();
+        await tab.click('#vendor-list [data-vendor-item="flour"]');
+        await tab.click('[data-v-go]');
+        await tab.waitForFunction(() => /icons\/flour/.test(document.getElementById('pack-bar')?.innerHTML || ''), null, { timeout: 10_000 });
         await tab.keyboard.press('Escape');
         await tab.keyboard.press('Escape');
         await act('Fern', 'Scratch her ears');
@@ -136,6 +141,7 @@ describe('a community map on the game\'s own systems', { skip: !chromium && 'no 
         await has('mapQuests', 'supper:done');
         const kept = await tab.evaluate(() => { const c = document.querySelector('canvas').dataset; return [c.mapPack, c.mapBadges, c.mapHearts]; });
         assert.deepEqual(kept, ['stick:2', 'cook', '1']);
+        assert.ok(await tab.evaluate(() => /icons\/flour/.test(document.getElementById('pack-bar')?.innerHTML || '')), 'the flour that was bought');
         const numbers = (t) => (t.match(/\d,\d{3} \d+/) || [''])[0];
         assert.equal(numbers(await purse()), numbers(before), 'iMG and currants are as they were');
         await shot('again');

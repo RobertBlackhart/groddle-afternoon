@@ -56,6 +56,29 @@ export const DECO_SEATS_OUT = Object.freeze({
 export const DECO_SEAT_PREFIX = 'd:';
 const ID_OK = /^[A-Za-z0-9_-]{1,40}$/;
 
+/**
+ * A map's own seats (ours, Austin 2026-12-22: the coffee shop "as close to the real thing"): a deco of a made street may
+ * carry its own `seat`: { kind: 'chair' | 'couch', x, y, w, label? }, x, y and w as DECO_SEATS' seat. A chair is sat on
+ * by one; a couch by several side by side, and lain on. js/sit-lie.js SEAT_CLASSES has both classes.
+ */
+export const MAP_SEATS = Object.freeze({ chair: 'map_seat', couch: 'map_couch' });
+const SEAT_WORDS = Object.freeze({ chair: 'Chair', couch: 'Couch' });
+const within = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+
+/** PURE: a deco's own seat as { classTsid, label, seat }, or null when it has none (or one that makes no sense). */
+export function mapSeat(deco) {
+  const s = deco?.seat;
+  if (!s || typeof s !== 'object' || !Object.hasOwn(MAP_SEATS, String(s.kind))) return null;
+  if (!within(s.x ?? 0, -0.5, 0.5) || !within(s.y, 0, 1) || !within(s.w, 0.05, 1)) return null;
+  const label = String(s.label ?? '').replace(/[<>`]/g, '').trim().slice(0, 24);
+  return { classTsid: MAP_SEATS[s.kind], label: label || SEAT_WORDS[s.kind], seat: { x: s.x ?? 0, y: s.y, w: s.w } };
+}
+
+/** What a deco is called when it is a seat, or ''. */
+export function decoSeatLabel(deco) {
+  return mapSeat(deco)?.label || (isDecoSeat(deco?.sprite) ? DECO_SEATS[deco.sprite].label : '');
+}
+
 /** True for a class named in DECO_SEATS. */
 export function isDecoSeat(sprite) {
   return Object.prototype.hasOwnProperty.call(DECO_SEATS, String(sprite || ''));
@@ -76,7 +99,8 @@ export function decoSeatKey(deco, pos) {
  * lines: [[x1, y, x2, y]] } in the street's screen px. pos: the deco's foot on screen.
  */
 export function decoSeatRow(deco, pos) {
-  const def = DECO_SEATS[deco?.sprite];
+  const own = mapSeat(deco);
+  const def = own || DECO_SEATS[deco?.sprite];
   if (!def) return null;
   const w = Math.abs(Number(deco.w) || 0);
   const h = Math.abs(Number(deco.h) || 0);
@@ -86,7 +110,7 @@ export function decoSeatRow(deco, pos) {
   const y = Math.round(pos.y - def.seat.y * h);
   const half = (def.seat.w * w) / 2;
   return {
-    classTsid: deco.sprite,
+    classTsid: own ? own.classTsid : deco.sprite,
     id: decoSeatKey(deco, pos),
     x: Math.round(pos.x),
     y: Math.round(pos.y),
@@ -122,7 +146,7 @@ export function streetDecoSeats(street) {
     if (!movesWithGround(layer, street)) return;
     const local = layer.id !== 'middleground';
     for (const deco of layer.decos || []) {
-      if (!deco || deco.hidden || Number(deco.r) || !isDecoSeat(deco.sprite)) continue;
+      if (!deco || deco.hidden || Number(deco.r) || !(isDecoSeat(deco.sprite) || mapSeat(deco))) continue;
       const pos = local ? { x: Number(deco.x) || 0, y: Number(deco.y) || 0 } : worldToScreen(street, Number(deco.x) || 0, Number(deco.y) || 0);
       const row = decoSeatRow(deco, pos);
       if (!row || seen.has(row.id) || out.has(row.id)) continue;

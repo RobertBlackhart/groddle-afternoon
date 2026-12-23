@@ -89,12 +89,12 @@ import { pieceLabel } from '../furniture-upgrades.js?v=857d90c1';
 import { possessive, readVisitScene } from '../neighbours-mp.js?v=a0bfccba';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=6a8d27b7';
-import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=1923fd89';
+import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=9721dda6';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=88190182';
 import { homesFeature } from './homes-feature.js?v=10154669';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=132d381e';
-import { DECO_SEATS, streetDecoSeats } from '../deco-seats.js?v=f412a00c';
+import { decoSeatLabel, isDecoSeat, mapSeat, streetDecoSeats } from '../deco-seats.js?v=35f51394';
 
 export const SEATS_ID = 'seats';
 const CLASS_SEAT = 'home_seat';
@@ -194,6 +194,8 @@ function seatsHere(engine) {
 
 function clearDrawn(engine) {
   for (const e of drawn.values()) {
+    const t = e.box && traces.get(e.box);
+    if (t && !t.destroyed && t.parent !== e.box) t.destroy();
     if (e.target) engine.unregister?.(e.target);
     else if (e.box && !e.box.destroyed) e.box.destroy({ children: true });
   }
@@ -207,7 +209,7 @@ function draw(engine) {
   for (const e of seatsHere(engine)) {
     const bench = e.row.classTsid === SUBWAY_BENCH;
     const def = bench ? { label: 'Bench', art: null }
-      : e.deco ? { label: DECO_SEATS[e.row.classTsid].label, art: { path: `assets/decos/groddle/${e.row.classTsid}.webp` } }
+      : e.deco ? { label: decoSeatLabel(e.deco.deco), art: isDecoSeat(e.row.classTsid) ? { path: `assets/decos/groddle/${e.row.classTsid}.webp` } : null }
       : furnitureDef(e.row.classTsid);
     if (!def) continue;
     // A bench: from the floor up over its back (the car's wall art has it; no piece of its own). A
@@ -663,12 +665,21 @@ function decoTrace(engine, e, box) {
   const found = decoSprite(engine, e.deco);
   if (!found || !engine.PIXI?.Sprite || box.destroyed) return null;
   let t = traces.get(box);
+  // On a made street the animals and things live in the deco's own layer (map-creatures-feature, ownCull), so the copy
+  // goes in there right behind them: in the entity layer it covered a cat asleep on the couch.
+  const beside = Boolean(mapSeat(e.deco.deco));
   if (!t || t.destroyed) {
     t = new engine.PIXI.Sprite(found.spr.texture);
     t.label = 'deco-seat-trace';
     t.eventMode = 'none';
-    box.addChild(t);
+    if (beside) t.ownCull = true;
+    (beside ? found.lc : box).addChild(t);
     traces.set(box, t);
+  }
+  if (beside) {
+    followDeco(t, { spr: found.spr, lc: {} });
+    t.zIndex = (Number(found.spr.zIndex) || 0) + 0.001;
+    return t;
   }
   followDeco(t, found);
   t.filters = found.lc.filters || null;

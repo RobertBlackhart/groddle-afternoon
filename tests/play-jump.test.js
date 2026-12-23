@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { PLAY_JUMP, playJumpFixed, setPlayJump } from '../public/js/builder/play-jump.js?v=a55134ee';
 import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=912d8d3f';
-import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=d52bcab3';
+import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=641ed06e';
 import { REACH_LIMITS, streetBuff } from '../public/js/builder/reach-graph.js?v=b271ce9a';
 import { startDraftPlay } from '../public/js/builder/draft-play.js?v=fb29f3cd';
 import { setCommunityMap } from '../public/js/community-map.js?v=d452f4a4';

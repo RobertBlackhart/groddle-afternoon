@@ -52,7 +52,7 @@ import { mountPlayerMode } from './editor-player.js?v=c1719d67';
 import { mountPlayerArt } from './editor-player-art.js?v=30b8e728';
 import { mountAgentAccess } from './editor-agent-access.js?v=90292261';
 import { playerArtUrl, shownArtName } from './player-art.js?v=c94ac1c3';
-import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=6b09145c';
+import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=fb4da609';
 import { forkStreet, forkOps, newTsid, streetKeyFrom, relayerPosition, isLayerLocal, withDecoIds, floorUnder, libraryAsset, screenToDeco, streetWithEdits, editsOn, linkEdit, forkGapList } from './zone.js?v=7e2fc46a';
 import { mountPicker, PICK_MIME } from './editor-picker.js?v=0bfc292d';
 import { whenChips } from './editor-quests.js?v=7ea90619';
@@ -64,8 +64,8 @@ import { entranceDialog } from './editor-entrance.js?v=f257135a';
 import { newDraftDialog, newStreetDialog, hubMapDialog, populationSection, zoneSection, plannedSpots, SPOT_GROUPS, spotGroup } from './editor-zone.js?v=ef68caac';
 import { decoFor, NEW_ART_BUNDLE } from './deco-search.js?v=fc2c982c';
 import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../street-ecology.js?v=2bce4136';
-import { nextDecoId, findDeco, applyOps } from './ops.js?v=e1ff1118';
-import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=69d4a18a';
+import { nextDecoId, findDeco, applyOps } from './ops.js?v=c3b78054';
+import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=54b5ecf8';
 import { decoBox, contains, handlePoints, resizeBy, rotationTo, meetsRect, corners } from './handles.js?v=91e25bb9';
 import { layerRole } from './layer-role.js?v=e585f610';
 import { installNewArt, withNewArt, provenanceSection } from './new-art.js?v=b3464462';
@@ -85,7 +85,7 @@ import { GEO_KINDS, GEO_LIST, GEO_WORDS, PERMS, geoKey, parseGeoKey, geoItem, ge
 import { SNAP_PX, GUIDE_PX, endPoints, joinedEnds, snapPlatform, snapDrawnPlatform, snapPoint, floorSnapY, rulerTicks, bestPull } from './snap.js?v=4c81e882';
 import { watchSelects } from '../combobox.js?v=80c338a7';
 import { createWalkMode } from './walk-mode.js?v=1ca6c7ff';
-import { mountTools } from './editor-tools.js?v=a0ea4837';
+import { mountTools } from './editor-tools.js?v=9635d4da';
 import { mountTips } from './editor-tips.js?v=875aa565';
 import { worldPoint } from './here-list.js?v=f0183ac6';
 import { RECENT_KEY, pushRecent, readRecent, themesOf } from './picker-groups.js?v=21e14a62';
@@ -887,7 +887,7 @@ async function boot() {
   }
   function loadValidateMod() {
     if (S.validateModLoading) return;
-    S.validateModLoading = import('./validate.js?v=d52bcab3').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
+    S.validateModLoading = import('./validate.js?v=641ed06e').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
   }
 
   /** The reach to draw: the validator's for a draft street, else the one worked out here. */
@@ -1577,6 +1577,14 @@ async function boot() {
     flipBox.addEventListener('change', () => commit([{ op: 'deco.set', street: S.streetKey, id: deco.id, ...(flipBox.checked ? { set: { flip: true } } : { unset: ['flip'] }) }], 'flip'));
     const hidBox = el('input', { type: 'checkbox', checked: deco.hidden ? true : null, ...dis });
     hidBox.addEventListener('change', () => commit([{ op: 'deco.set', street: S.streetKey, id: deco.id, ...(hidBox.checked ? { set: { hidden: true } } : { unset: ['hidden'] }) }], 'hidden'));
+    // Somewhere to sit (js/deco-seats.js mapSeat): a chair or a couch, and how high its seat is.
+    const seat = deco.seat || null;
+    const setSeat = (to) => { commit([{ op: 'deco.set', street: S.streetKey, id: deco.id, ...(to ? { set: { seat: to } } : { unset: ['seat'] }) }], 'seat'); renderPanels(); };
+    const seatBox = el('input', { type: 'checkbox', name: 'deco-seat', checked: seat ? true : null, ...dis });
+    seatBox.addEventListener('change', () => setSeat(seatBox.checked ? { kind: deco.w > deco.h * 1.4 ? 'couch' : 'chair', y: 0.5, w: 0.6 } : null));
+    const couchBox = el('input', { type: 'checkbox', name: 'deco-seat-couch', checked: seat?.kind === 'couch' ? true : null, ...dis });
+    couchBox.addEventListener('change', () => setSeat({ ...seat, kind: couchBox.checked ? 'couch' : 'chair' }));
+    const share = (v, lo) => Math.max(lo, Math.min(100, Math.round(v))) / 100;
     const spr = S.view?.decoViews?.get(deco.id);
     const file = S.catalog?.get(deco.sprite)?.size2;
     const reset = btn('File size', { class: 'builder-mini', ...dis, title: 'Reset to the art\'s own size' });
@@ -1599,6 +1607,11 @@ async function boot() {
       el('div', { class: 'builder-row' }, el('label', { class: 'builder-check' }, lockAspect, ' Keep proportions'), reset),
       el('label', { class: 'builder-check' }, flipBox, ' Flipped (H)'),
       el('label', { class: 'builder-check' }, hidBox, ' Hidden in the game'),
+      el('label', { class: 'builder-check' }, seatBox, ' Can be sat on'),
+      seat ? el('div', { class: 'builder-grid' },
+        field('Seat height %', numberInput('seat-y', Math.round(seat.y * 100), (n) => setSeat({ ...seat, y: share(n, 0) }), { min: '0', max: '100', ...dis })),
+        field('Seat width %', numberInput('seat-w', Math.round(seat.w * 100), (n) => setSeat({ ...seat, w: share(n, 5) }), { min: '5', max: '100', ...dis }))) : null,
+      seat ? el('label', { class: 'builder-check' }, couchBox, ' A couch (several can sit, or lie down)') : null,
       editTools.inspectorSection(),
       field('Layer', layerPick),
       el('p', { class: 'builder-sub', text: local ? `Layer-local x, y. With this camera it sits at ${worldAt.x}, ${worldAt.y} in the street.` : 'Street x, y (the middleground is the street\'s own space).' }),
@@ -2736,7 +2749,7 @@ async function boot() {
     // `new URL(...)` written here would not be keyed by tools/module-keys).
     if (!V.workerUrl) {
       if (!V.loading) {
-        V.loading = import('./validate-worker.js?v=53fe73f9').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
+        V.loading = import('./validate-worker.js?v=26010324').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
       }
       return null;
     }

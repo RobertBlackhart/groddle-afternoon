@@ -14,9 +14,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as sitLie from '../public/js/sit-lie.js?v=1923fd89';
-import { DECO_SEATS } from '../public/js/deco-seats.js?v=f412a00c';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=79dd3f8a';
+import * as sitLie from '../public/js/sit-lie.js?v=9721dda6';
+import { DECO_SEATS, MAP_SEATS } from '../public/js/deco-seats.js?v=35f51394';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=05db639d';
 import { poseOf } from '../public/js/features/realtime-feature.js?v=e21bbe95';
 
 const { GROUND_POSE, GROUND_SEAT_ID, SEAT_CLASSES, SIT_LIE_TEXT, groundSeat, seatCommand, seatFor } = sitLie;
@@ -132,7 +132,7 @@ describe('sitflip: the seat menu and the online turn (features/seats-feature.js)
   it('on every furniture seat: Sit stays open with "Face the other way", turns round in place, and goes online', () => {
     const { engine, sent, calls } = rig();
     // Street seat decos (lane decoseats) turn round too: tests/deco-seats-decoseats.test.js.
-    const classes = Object.keys(SEAT_CLASSES).filter((c) => SEAT_CLASSES[c].verbs.sit && c !== 'subway_bench' && !DECO_SEATS[c]);
+    const classes = Object.keys(SEAT_CLASSES).filter((c) => SEAT_CLASSES[c].verbs.sit && c !== 'subway_bench' && !DECO_SEATS[c] && !Object.values(MAP_SEATS).includes(c));
     const pieces = classes.map((c, i) => at(c, i + 1, { x: 500 + i * 400 }));
     seatsFeature.restore(null);
     seatsFeature.homeStorageVisit({ owner: 7, name: 'Host', room: 'interior', floor: 0, spots: { roomX: 0, pieces } }, engine);

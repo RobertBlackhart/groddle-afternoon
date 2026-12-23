@@ -59,8 +59,8 @@ import { aftersOf, creatureSprites, routineProblems, thingsOf } from '../map-rou
 import { normaliseCreature } from '../map-creatures.js?v=f70b8327';
 import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=5cbaf942';
 import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=b3464462';
-import { postOffFloor, offFloorWords } from './posts.js?v=69d4a18a';
-import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=6f812130';
+import { postOffFloor, offFloorWords } from './posts.js?v=54b5ecf8';
+import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=48b4dce6';
 import { PLAYER_LIMITS } from './limits.js?v=fe3ea527';
 import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=c94ac1c3';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';
@@ -760,6 +760,7 @@ export function validateZone(zone, ctx = {}) {
       const bad = badWords(d.signText);
       if (bad.length) f('TXT-001', d.id, `Sign ${d.id} says "${d.signText}", which uses ${bad.join(' and ')}.`, null, { words: bad }, 'Reword it.');
       // A sign's words are shown grawlixed (the site filters them on publish), so only a warning.
+      if (community && hasBadWord(d.seat?.label)) f('TXT-003', d.id, `Seat ${d.id} is called "${d.seat.label}"; the filter will hide a word of it.`, null, { sign: true }, 'Reword it.');
       if (community && hasBadWord(d.signText)) f('TXT-003', d.id, `Sign ${d.id} says "${d.signText}"; the filter will hide a word of it.`, null, { sign: true }, 'Reword it.');
     }
     if (community && ctx.ownLabels?.has?.(lc(s.label))) f('TXT-002', 'label', `Another of your maps already has a street called "${s.label}".`, null, { label: s.label, own: true }, 'Pick another name.');

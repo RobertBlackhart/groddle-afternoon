@@ -86,7 +86,7 @@ export const OP_NAMES = Object.freeze([
 /** Top-level street fields street.set may change (geometry, layers and ids have their own ops). */
 export const STREET_FIELDS = Object.freeze(['label', 'internalLabel', 'hubId', 'hubName', 'gradient', 'musicFile', 'noMap', 'fogMap', 'bounds', 'rumble', 'ownLight', 'ownEnds', 'shrine']);
 export const LAYER_FIELDS = Object.freeze(['name', 'z', 'w', 'h', 'hidden', 'filters']);
-export const DECO_FIELDS = Object.freeze(['sprite', 'name', 'signText', 'x', 'y', 'w', 'h', 'z', 'r', 'flip', 'hidden', 'animated', 'alpha', 'frame']);
+export const DECO_FIELDS = Object.freeze(['sprite', 'name', 'signText', 'x', 'y', 'w', 'h', 'z', 'r', 'flip', 'hidden', 'animated', 'alpha', 'frame', 'seat']);
 const ZONE_FIELDS = Object.freeze(['title', 'notes', 'ledges']);
 
 /** Geometry kinds: the street list each lives in, its id prefix and the fields an op may set. */
