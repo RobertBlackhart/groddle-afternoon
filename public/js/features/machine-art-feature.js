@@ -19,7 +19,7 @@
  */
 
 import { addItem, countItem } from '../inventory.js?v=f2b875a0';
-import { ensureToolCondition } from '../tools.js?v=462473ca';
+import { ensureToolCondition, setToolRemaining } from '../tools.js?v=462473ca';
 import { MACHINE_SKILLS } from '../machine-rooms.js?v=d8c292c2';
 import { freezeMachineState, isMachineArt } from '../machine-art.js?v=074bc9de';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
@@ -50,8 +50,7 @@ function packDemo(engine, machine) {
   const raw = engine.param?.('machineartfuel');
   const fuel = raw == null || raw === '' ? NaN : Number(raw);
   if (row) {
-    row.remaining = Number.isFinite(fuel) && fuel >= 0 ? Math.min(200, fuel) : 200;
-    row.broken = row.remaining <= 0;
+    setToolRemaining(engine.toolState, machine, Number.isFinite(fuel) && fuel >= 0 ? Math.min(200, fuel) : 200);
   }
   for (const [id, n] of Object.entries(demo.items)) {
     const short = n * qty - countItem(engine.inv, id);

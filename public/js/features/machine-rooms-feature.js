@@ -92,6 +92,7 @@ import {
   normalizeFixedMachine,
 } from '../machine-rooms.js?v=d8c292c2';
 import { FUEL_CELL, FUEL_PER_CELL, FRESH_FUEL, refuelMachine, MAX_FUEL } from '../machines.js?v=3f748fb5';
+import { setToolRemaining } from '../tools.js?v=462473ca';
 import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=547d2dc0';
 import { RECIPE_CATALOG } from '../making.js?v=feb3adc3';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
@@ -322,11 +323,9 @@ function applyRemoteMachine(engine, rm) {
   mpMachines.set(rm.id, rm);
   const m = machines.find((row) => row.def.id === rm.id);
   if (m) {
-    const row = m.tank?.condition?.[m.def.classTsid];
-    if (row) {
-      row.remaining = rm.fuel;
-      row.broken = rm.fuel <= 0;
-    }
+    // #1753: update the tank through setToolRemaining so row.copies stays in step with row.remaining
+    // (leaving row.copies stale caused toolRunsLeft() to cap Make at the pre-refuel fuel).
+    if (m.tank) setToolRemaining(m.tank, m.def.classTsid, rm.fuel);
     if (isLowFuel(rm.fuel)) {
       if (!lowFuelNext[m.def.id]) lowFuelNext[m.def.id] = now() + LOW_FUEL_REPEAT_MS;
       if (prev && !isLowFuel(prev.fuel) && rm.fuel < prev.fuel) {
@@ -1078,10 +1077,8 @@ function setupDemo(engine) {
   const job = DEMO_JOBS[cls];
   // QA (#1192): machineroomfuel=<n> puts n units in the demo machine's tank.
   const fuel = Number(engine.param?.('machineroomfuel'));
-  const row = m.tank?.condition?.[cls];
-  if (row && engine.param?.('machineroomfuel') != null && Number.isFinite(fuel)) {
-    row.remaining = Math.max(0, Math.min(MAX_FUEL, Math.floor(fuel)));
-    row.broken = row.remaining <= 0;
+  if (m.tank && engine.param?.('machineroomfuel') != null && Number.isFinite(fuel)) {
+    setToolRemaining(m.tank, cls, Math.max(0, Math.min(MAX_FUEL, Math.floor(fuel))));
     m.target.subtitle = subtitle(m);
   }
   if (!(engine.learnedSkills || []).includes(MACHINE_SKILLS[cls])) engine.grantSkill?.(MACHINE_SKILLS[cls]);

@@ -50,7 +50,7 @@ import { fixedFurniturePoints, furniturePlacementGroups } from '../public/js/str
 import { worldToScreen } from '../public/js/street-model.js?v=ddb8ecaf';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=7b735c25';
 import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=ab983c3f';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=2e6ea95d';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(spike, '../glitch-GameServerJS');
