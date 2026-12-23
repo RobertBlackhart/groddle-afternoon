@@ -2871,9 +2871,34 @@
   "deployed": "2026-12-23"
  },
  "git": {
-  "commits": 7444,
+  "commits": 7450,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-23",
+    "kind": "improve",
+    "text": "Rebuild the shared keys and data versions"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "fix",
+    "text": "The Idea List line stays under a long list of reports (#1763)"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "fix",
+    "text": "Every treehouse comes with its own cabinet and trophy case (#1749)"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "improve",
+    "text": "Appear offline is easy to find on a phone and the Social drawer says when it is on (#1761)"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "new",
+    "text": "Clothing maker: glasses are a piece of their own (#1758)"
+   },
    {
     "date": "2026-12-23",
     "kind": "new",
@@ -2968,31 +2993,6 @@
     "date": "2026-12-22",
     "kind": "new",
     "text": "Take everything off in one press, Streets only on the Map, and crafting bonuses on the Make card"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "new",
-    "text": "Look inside a home from its For Sale sign (I733)"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "new",
-    "text": "Community maps with their own quests, items, crafts and badges, on the game's own systems"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "fix",
-    "text": "The way out of apartments, second homes, placed light switches and the Showroom"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "improve",
-    "text": "A map's version can be called 2.1"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "new",
-    "text": "Map animals that want things and remember you, and versions of a map to play side by side"
    }
   ]
  },
