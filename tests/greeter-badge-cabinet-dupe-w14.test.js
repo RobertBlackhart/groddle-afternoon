@@ -20,10 +20,10 @@
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import '../public/js/features/index.js?v=f633d820';
+import '../public/js/features/index.js?v=6c73083e';
 import { BADGE, TWIG } from '../public/js/greeters.js?v=4e79254e';
-import { greetersFeature } from '../public/js/features/greeters-feature.js?v=1938049f';
-import { depositChoices, metaOf } from '../public/js/features/home-storage-feature.js?v=f74eaabd';
+import { greetersFeature } from '../public/js/features/greeters-feature.js?v=92f7f0c9';
+import { depositChoices, metaOf } from '../public/js/features/home-storage-feature.js?v=7df03435';
 import {
   STORAGE_TEXT,
   cabinetPut,

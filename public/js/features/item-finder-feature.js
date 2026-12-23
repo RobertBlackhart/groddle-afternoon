@@ -27,6 +27,11 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { createFinderWindow } from '../ui/finder-window.js?v=014def99';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
+import { BAG_DEFS, isBagClass, ownBagLabel } from '../pack-slots.js?v=7a0cae5b';
+import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=f2b875a0';
+import { itemName } from '../item-names.js?v=02574403';
+import { bagLookView } from '../bag-look.js?v=933fec04';
+import { openListDialog } from '../ui/storage-windows.js?v=b6744307';
 import { FINDER_LOOK_SKILL, FINDER_TEXT as T, finderCanLook, finderGoLabel, finderHitName, finderSlotNow, finderWhere } from '../item-finder.js?v=1f1e64d4';
 
 export const ITEM_FINDER_ID = 'item-finder';
@@ -59,11 +64,18 @@ export function finderData(engine) {
   const things = [];
   for (const room of home.rooms) {
     const pieces = engine.query?.('storageFinderPieces', room.decor.placed, engine) || [];
-    things.push(...homeThings(engine, room, new Set(pieces.map((p) => p.uid))));
+    const groundBags = roomGroundBags(engine, room);
+    things.push(...homeThings(engine, room, new Set(pieces.map((p) => p.uid)), new Set(groundBags.map((b) => b.stackId))));
     pieces.forEach((p, i) => {
       const key = `${room.zone}:${room.floor}:${p.uid}`;
       places.push({ key, zone: room.zone, floor: room.floor, floorLabel: room.label, here: room.here, order: i, label: p.label, alias: p.alias, kind: p.kind, icon: p.icon, used: p.used, capacity: p.capacity, holds: p.holds, uid: p.uid, x: p.x });
       for (const s of p.stacks) stacks.push({ ...s, place: key });
+    });
+    // #1757: own bags dropped on a home floor/shelf act as storage places with their Sort/custom label and contents.
+    groundBags.forEach((b, j) => {
+      const key = `${room.zone}:${room.floor}:bag:${b.stackId}`;
+      places.push({ key, zone: room.zone, floor: room.floor, floorLabel: room.label, here: room.here, order: pieces.length + j, label: b.label, alias: b.alias, kind: 'ground_bag', icon: b.icon, used: b.used, capacity: b.capacity, stackId: b.stackId, cls: b.cls, x: b.x });
+      for (const s of b.stacks) stacks.push({ ...s, place: key });
     });
   }
   const stored = engine.query?.('storageFinderFurniture', home.storage, engine) || [];
@@ -85,11 +97,53 @@ export function homeRoomKey(room) {
   return '';
 }
 
+/** #1757: own bags set down on a home floor/shelf, shaped like storage pieces so Finder lists them and searches their labels and contents. */
+function roomGroundBags(engine, room) {
+  const key = homeRoomKey(room);
+  const out = [];
+  for (const row of key ? ownGroundRows(engine, key) : []) {
+    const count = Math.floor(Number(row?.count) || 0);
+    if (!row?.classTsid || count <= 0 || !isBagClass(row.classTsid)) continue;
+    const cls = String(row.classTsid);
+    const classLabel = itemName(cls);
+    const label = ownBagLabel(cls, row, classLabel);
+    const icon = ITEM_CATALOG[cls]?.icon || itemIcon(cls) || '';
+    const contents = Array.isArray(row.contents) ? row.contents : [];
+    const bagStacks = [];
+    contents.forEach((h, slot) => {
+      const n = Math.floor(Number(h?.count) || 0);
+      if (!h?.classTsid || n <= 0) return;
+      const hCls = String(h.classTsid);
+      const hClassLabel = itemName(hCls);
+      bagStacks.push({
+        cls: hCls,
+        label: ownBagLabel(hCls, h, hClassLabel),
+        count: n,
+        icon: ITEM_CATALOG[hCls]?.icon || itemIcon(hCls) || '',
+        slot,
+      });
+    });
+    out.push({
+      stackId: row.id,
+      cls,
+      label,
+      alias: label !== classLabel ? classLabel : '',
+      icon,
+      used: bagStacks.length,
+      capacity: BAG_DEFS[cls]?.capacity || 0,
+      x: Number(row.x) || 0,
+      stacks: bagStacks,
+    });
+  }
+  return out;
+}
+
 /**
  * #1529: a room's furniture (but the storage pieces, which are places already: `storage` their uids) and the
- * save's own stacks set down in it, as home things without their words yet (named() adds them).
+ * save's own stacks set down in it (excluding dropped bags promoted to storage places in #1757), as home things
+ * without their words yet (named() adds them).
  */
-function homeThings(engine, room, storage) {
+function homeThings(engine, room, storage, groundBagIds = null) {
   const at = { zone: room.zone, floor: room.floor, floorLabel: room.label, here: room.here };
   const out = [];
   for (const row of Array.isArray(room.decor?.placed) ? room.decor.placed : []) {
@@ -98,7 +152,7 @@ function homeThings(engine, room, storage) {
   const key = homeRoomKey(room);
   for (const row of key ? ownGroundRows(engine, key) : []) {
     const count = Math.floor(Number(row?.count) || 0);
-    if (row?.classTsid && count > 0) out.push({ ...at, cls: String(row.classTsid), count, kind: 'stack', id: row.id, x: Number(row.x) || 0 });
+    if (row?.classTsid && count > 0 && !groundBagIds?.has(row.id)) out.push({ ...at, cls: String(row.classTsid), count, kind: 'stack', id: row.id, x: Number(row.x) || 0 });
   }
   return out;
 }
@@ -118,7 +172,25 @@ function pieceNow(engine, place) {
   return row ? { room, row } : null;
 }
 
+/** #1757: live lookup of a dropped floor bag in a home room. */
+function groundBagNow(engine, place) {
+  const room = (engine.query?.('homeFinderRooms', engine)?.rooms || []).find((r) => r.zone === place.zone && r.floor === place.floor);
+  if (!room) return null;
+  const key = homeRoomKey(room);
+  const row = (key ? ownGroundRows(engine, key) : []).find((r) => String(r?.id) === String(place.stackId));
+  return row ? { room, row } : null;
+}
+
+function groundBagLookItem(cls) {
+  return { label: itemName(cls), plural: itemName(cls, 2), icon: ITEM_CATALOG[cls]?.icon || itemIcon(cls) || '' };
+}
+
 function showHere(engine, place, cls, slot) {
+  if (place.kind === 'ground_bag') {
+    const now = groundBagNow(engine, place);
+    if (!now) return false;
+    return finderPointAt(engine, { kind: 'stack', ids: [now.row.id], label: place.label });
+  }
   const now = pieceNow(engine, place);
   if (!now) return false;
   return engine.query?.('storageFinderShow', place.uid, { slot: finderSlotNow(now.row.contents, cls, slot) }, engine) === true;
@@ -221,13 +293,21 @@ function pick(engine, { item = null, hit = null, thing = null, place }, { keys }
   const canLook = finderCanLook(engine.learnedSkills);
   // A trip the site has not named yet (online, your apartment before its lot is known) is not offered.
   const reach = place.zone === 'apartment' ? engine.query?.('apartmentShortcut', engine) : place.zone === 'treehouse' ? engine.query?.('treehouseShortcut', engine) : true;
+  const groundThing = place.kind === 'ground_bag' ? { kind: 'stack', ids: [place.stackId], label: place.label } : null;
   dialog.showWay({
     icon: place.icon,
     title: item ? `${item.label} x${hit.count.toLocaleString('en-US')}` : place.label,
     where: item ? `${finderHitName(hit)} · ${finderWhere(place)}` : finderWhere(place),
     note: [reach ? '' : T.noWay, canLook ? '' : T.lookSkill].filter(Boolean).join(' '),
-    go: reach ? { label: finderGoLabel(place, { inHouse }), run: () => setOff(engine, place, cls, slot) } : null,
+    go: reach ? { label: finderGoLabel(place, { inHouse }), run: () => setOff(engine, place, cls, slot, groundThing) } : null,
     look: canLook ? () => {
+      if (place.kind === 'ground_bag') {
+        const now = groundBagNow(engine, place);
+        if (!now) return;
+        const view = bagLookView(place.label, now.row.contents || [], groundBagLookItem, { where: 'ground' });
+        openListDialog({ title: view.title, sub: finderWhere(place), rows: view.rows, last: view.rows.length ? T.lookNote : view.last });
+        return;
+      }
       const now = pieceNow(engine, place);
       if (now) engine.query?.('storageFinderLook', now.row, { slot: finderSlotNow(now.row.contents, cls, slot), where: finderWhere(place), note: T.lookNote }, engine);
     } : null,

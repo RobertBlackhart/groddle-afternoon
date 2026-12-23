@@ -23,7 +23,7 @@ import {
 import { BOARD_ART, BOARD_SPOTS, DOOR_CLEARANCE } from '../public/js/street-furniture.js?v=c7ffdb87';
 import { planStreetPlacements } from '../public/js/street-ecology.js?v=bba51d49';
 import { platformsScreen, streetWidth, worldToScreen } from '../public/js/street-model.js?v=ddb8ecaf';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=ec9ebcbf';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=2c65f31c';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

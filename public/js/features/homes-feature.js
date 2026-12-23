@@ -111,7 +111,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround,
 import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=7b735c25';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=462473ca';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=3c1e8167';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=523f66d3';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=9876e1bd';
 import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -137,6 +137,7 @@ import {
   buyApartmentElectricalWork,
   canFlipPiece,
   canForegroundFurniture,
+  clearBogApartmentFields,
   cleanScreenAngle,
   createHomeDecorState,
   displayDeposit,
@@ -212,12 +213,12 @@ import {
   toggleSnapFrameOrientation,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=caedcc0d';
+} from '../home-decor.js?v=402085bf';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=32b2753f';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=59c1d39a';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../refrigerator.js?v=80989f10';
-import { FALL_ARRIVE_ABOVE, FALL_CHAIN_MAX_MS, FALL_MAX_MS, cutFloorLines, FALL_THROUGH, chainFallCheck, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=5341105a';
+import { FALL_ARRIVE_ABOVE, FALL_CHAIN_MAX_MS, FALL_MAX_MS, cutFloorLines, FALL_THROUGH, chainFallCheck, fallCheck, fallCut, fallDone, floorHoles, holeUnder, landingX } from '../home-floor-holes.js?v=8091c12f';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, listUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=db2d63a0';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=8f98518f';
 import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=13c4e834';
@@ -330,7 +331,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=74e47aea';
+} from '../home-arrange.js?v=2c3502d3';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 // Make It Yours (ours: Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 3): its steps.
 import { MAKE_IT_YOURS_EVENTS, makeItYoursStep } from '../make-it-yours-quest.js?v=1f8151d1';
@@ -356,10 +357,10 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=59c867ef';
+} from '../home-steward.js?v=abb64f63';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=8d82e666';
 // #1538 (ours): Icons and Garden Gnomes arrange with Nudgery II and III as pieces do.
-import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=12caae87';
+import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=25e365ae';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, fitLayout, frameFit, frameOrientation, framedSnapId, refreshFramedHolder, snapFrameGeometry } from '../snap-frame.js?v=c0ad0a82';
@@ -373,7 +374,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=1026d822';
 import { fadeInNewNear } from '../poof-fade.js?v=72466584';
-import { projectApi } from './street-jobs-feature.js?v=ec9ebcbf';
+import { projectApi } from './street-jobs-feature.js?v=2c65f31c';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=0b16d089';
 import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=2a3d96c4';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=38f9cd14';
@@ -479,7 +480,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=f535bca5';
+} from '../home-floors.js?v=35e678ec';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -490,7 +491,7 @@ import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownS
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=24e6b2ea';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=abdc7b26';
 import { YARD_WALL_DX } from '../yard-wander.js?v=0dcc6f7f';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=50a0aa45';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=533906e6';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=2e000b7e';
 import { lookOwnOrb } from '../sky-orb.js?v=e576c424';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
@@ -524,9 +525,9 @@ import {
 import { FIXTURE_EXITS, FIXTURE_TEXT, exitOf, fixtureBoxes, fixtureName } from '../apartment-fixtures.js?v=9792288a';
 import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=6ccc40d5';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=a9eae7d3';
-import { readVisitScene } from '../neighbours-mp.js?v=ff168ddd';
+import { readVisitScene } from '../neighbours-mp.js?v=57e12855';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=c52ca445';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=66911a5e';
 import { copyIcon } from '../books.js?v=090c8abd';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -1024,7 +1025,7 @@ function roomLoaded(kind, row, bogStyle = null) {
     return { decor: normalizeHomeDecorState({ ...rest, ...treehouseDecorSeed() }), cult: own('yard') ? createTreeYardState(yard) : null, bog: null };
   }
   return {
-    decor: normalizeHomeDecorState({ ...row, ...apartmentDecorSeed() }, bogStyle ? { bogStyle } : null),
+    decor: normalizeHomeDecorState({ ...row, ...apartmentDecorSeed() }, bogStyle || bogStyle === false ? { bogStyle } : null),
     cult: own('balcony') ? createBalconyState(row.balcony) : null,
     bog: own('bogCellar') ? createBogCellarState(row.bogCellar) : null,
   };
@@ -1072,6 +1073,8 @@ let holeFall = null;
 /** #669: your room x last frame on this floor (null on the first frame in a room) and the scene it was read in. */
 let holePrevX = null;
 let holeScene = null;
+/** #1762: hole id the avatar arrived inside (Door/reload/Decorate); ignored until feet step clear of it once. */
+let holeGraceId = null;
 /** QA: the last fall (fell:<from>-><to>@<room x>). */
 let holeLast = '';
 /** #669: arriving from a fall, feet start this far over the walk line of the floor below (once). */
@@ -1256,7 +1259,9 @@ function roomY0() {
 function toRoom(p) {
   // #1189: over a yard that is part of this room's place, a Camp Fire Pit may be let go there (snapPlacement).
   const yard = furnitureYard();
-  const bog = inBogApartment() ? { bogStyle: scene?.bogStyle || activeBogStyleNow() } : null;
+  const bog = inBogApartment()
+    ? { bogStyle: scene?.bogStyle || activeBogStyleNow() }
+    : (inApartment() ? { bogStyle: false } : null);
   return { x: p.x - roomX0(), y: p.y - roomY0(), ...(yard ? { yard } : {}), ...(bog || {}) };
 }
 
@@ -5256,7 +5261,7 @@ function renderFurniture(engine) {
   engine.setData('homeFurnitureFront', layers.front ? layers.front.children.filter((c) => c?.label !== 'home-stack-band').length : 0);
   scene.background?.redraw?.();
   // #772: the lines players stand on follow the pieces as they stand now; #1346: furniture barriers too.
-  const bogStyle = inBogApartment() ? (scene?.bogStyle || activeBogStyleNow()) : null;
+  const bogStyle = inBogApartment() ? (scene?.bogStyle || activeBogStyleNow()) : (inApartment() ? false : null);
   refreshFurnitureLines(scene.background?.platformsScreen, decor, roomX0(), roomY0(), bogStyle);
   refreshFurnitureBarriers(scene.background?.barriers, decor, roomX0(), scene.background?.apartment && !bogStyle ? APARTMENT.floorY : GROUND_Y, roomY0(), bogStyle);
   syncDynamicFurnitureDepth(engine);
@@ -8502,7 +8507,9 @@ function runFurnitureAction(engine, action, arg) {
   let result;
   // ARRANGE: a flip, diagonal screen angle, frame orientation, foreground toggle, or layer change is a move to undo.
   const arrangeStart = ['flip', 'angle', 'orientation', 'plate', 'forward', 'back', 'foreground'].includes(action) ? captureArrange(engine, 'furniture') : null;
-  const bogOpt = inBogApartment() ? { bogStyle: scene?.bogStyle || activeBogStyleNow() } : null;
+  const bogOpt = inBogApartment()
+    ? { bogStyle: scene?.bogStyle || activeBogStyleNow() }
+    : (inApartment() ? { bogStyle: false } : null);
   if (action === 'flip') {
     result = flipFurniture(decor, id);
     // #913: a flip moves nothing, so the map's change key never sees it: ask for the snap.
@@ -10424,7 +10431,9 @@ function applyArrange(engine, entry, side) {
   const found = applySnapshot(decor.placed, snap, FURNITURE_FIELDS);
   if (Object.keys(snap).length && !found && !builtins) return { ok: false, reason: 'gone', msg: ARRANGE_TEXT.gone };
   // The room's rules still hold: inside its walls (an Un-expand since), on a piece that is still there.
-  const bogOpt = inBogApartment() ? { bogStyle: scene?.bogStyle || activeBogStyleNow() } : null;
+  const bogOpt = inBogApartment()
+    ? { bogStyle: scene?.bogStyle || activeBogStyleNow() }
+    : (inApartment() ? { bogStyle: false } : null);
   for (const id of Object.keys(snap)) {
     const row = placedItem(decor, id);
     if (!row || isYardPiece(row)) continue;
@@ -10510,7 +10519,7 @@ function drawArrangeGridNow(engine) {
     return;
   }
   if (mode === 'decorate' && scene.room === 'interior' && decor) {
-    const bogStyle = inBogApartment() ? (scene?.bogStyle || activeBogStyleNow()) : null;
+    const bogStyle = inBogApartment() ? (scene?.bogStyle || activeBogStyleNow()) : (inApartment() ? false : null);
     const room = placementRoom(decor, bogStyle);
     const x0 = roomX0();
     const y0 = bogStyle ? roomY0() : 0;
@@ -10790,7 +10799,9 @@ function nudgeSelected(engine, dir, fast = false) {
     if (!row || row.classTsid === DOOR_CLASS) res = { ok: false, reason: 'door' };
     else {
       const start = captureArrange(engine, 'furniture');
-      const bogOpt = inBogApartment() ? { bogStyle: scene?.bogStyle || activeBogStyleNow() } : null;
+      const bogOpt = inBogApartment()
+    ? { bogStyle: scene?.bogStyle || activeBogStyleNow() }
+    : (inApartment() ? { bogStyle: false } : null);
       res = nudgeFurniture(decor, row.id, dir, dist, bogOpt);
       if (res.ok) {
         carryRiders(engine, row.id, res.dx, res.dy);
@@ -11407,7 +11418,9 @@ function readoutText() {
     const row = placedItem(decor, selected.id);
     if (!row) return '';
     const host = row.on != null ? placedItem(decor, row.on) : null;
-    const bogOpt = inBogApartment() ? { bogStyle: scene?.bogStyle || activeBogStyleNow() } : null;
+    const bogOpt = inBogApartment()
+    ? { bogStyle: scene?.bogStyle || activeBogStyleNow() }
+    : (inApartment() ? { bogStyle: false } : null);
     return furnitureReadout(decor, row, host, host ? pieceLabel(host, furnitureDef(host.classTsid).label) : '', bogOpt)?.text || '';
   }
   if (mode === 'cultivate' && selected?.kind === 'cultivation') {
@@ -14824,8 +14837,9 @@ export function visitorHomeState(view = {}, opts = {}) {
   const slice = view?.homes && typeof view.homes === 'object' ? view.homes : {};
   const style = ['meadow', 'firebog', 'uralia'].includes(view?.home?.style) ? view.home.style : 'meadow';
   const tower = normalizeTowerState(slice.tower || {});
-  const isBogApt = isBogApartmentStreet(view?.apartment?.street || opts?.apartmentStreet);
-  const bogAptStyle = isBogApt ? resolveBogStyle(slice.apartment, view?.apartment || { lot: opts?.lot }) : null;
+  const aptStreet = view?.apartment?.street || opts?.apartmentStreet || '';
+  const isBogApt = isBogApartmentStreet(aptStreet);
+  const bogAptStyle = isBogApt ? resolveBogStyle(slice.apartment, view?.apartment || { lot: opts?.lot }) : (aptStreet ? false : null);
   const v = {
     // G796: the owner's house as their save holds it (systems.home.house, sent with the home);
     // a site or save from before it gives none and the house is the original their style moved to.
@@ -14846,7 +14860,7 @@ export function visitorHomeState(view = {}, opts = {}) {
     // The owner's apartment (js/apartment.js; Neighbours::homesSlice `apartment`), for one let in.
     apartment: normalizeHomeDecorState(
       { ...(slice.apartment && typeof slice.apartment === 'object' ? slice.apartment : {}), ...apartmentDecorSeed() },
-      bogAptStyle ? { bogStyle: bogAptStyle } : null,
+      bogAptStyle || bogAptStyle === false ? { bogStyle: bogAptStyle } : null,
     ),
     // The owner's treehouse room (js/treehouse.js; Neighbours::homesSlice `treehouse`), for a key-holder of the house or one let in.
     treehouse: normalizeHomeDecorState({ ...(slice.treehouse && typeof slice.treehouse === 'object' ? slice.treehouse : {}), ...treehouseDecorSeed() }),
@@ -16442,6 +16456,9 @@ function apartmentScene(engine) {
       bogOverride,
     });
   }
+  // #1759: entering a confirmed non-Bog (Tower) apartment strips any stale Bog fields left on room 0
+  // from pre-v0.122.0 shared apartments, so Tower placement bounds stay full-width.
+  if (aptStreet && clearBogApartmentFields(decor) && !showroomActive) engine.save?.();
   const background = apartmentBackground(engine, decor, { bog: false });
   const A = APARTMENT;
   return {
@@ -16612,8 +16629,7 @@ export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = w
   clearHusbandrySlot(engine, placeKey(APARTMENT_TSID));
   if (aptDecor) {
     out.pieces = liftApartmentDecor(apartmentDecor(), copy).pieces;
-    delete aptDecor.bogLayout;
-    delete aptDecor.bogFixtures;
+    clearBogApartmentFields(aptDecor);
   }
   if (rows.length) {
     for (const r of rows) r.count = 0;
@@ -17281,6 +17297,7 @@ export async function showroomEnterPlace(spec, engine) {
     floors.at = 0;
     floorArrivalX = null;
     setBogApartment(false);
+    clearBogApartmentFields(apartmentDecor());
     return (await engine.enter(APARTMENT_TSID, { useTransition: false })) !== false;
   }
   if (place === 'bog') {
@@ -17792,6 +17809,7 @@ function stepHoleFall(engine, now) {
     holeScene = scene;
     holePrevX = null;
     holeFall = null;
+    holeGraceId = null;
   }
   if (holeFall) {
     if (holeFall.entering) return;
@@ -17820,6 +17838,13 @@ function stepHoleFall(engine, now) {
   const prevX = holePrevX;
   holePrevX = x;
   if (!here) return;
+  const holes = holesHere();
+  const under = holeUnder(holes, x);
+  if (prevX == null || mode || placing) {
+    holeGraceId = under ? under.id : null;
+  } else if (holeGraceId != null && (!under || under.id !== holeGraceId)) {
+    holeGraceId = null;
+  }
   const hole = fallCheck({
     floor: here.floor,
     editing: Boolean(mode || placing),
@@ -17829,7 +17854,8 @@ function stepHoleFall(engine, now) {
     prevX,
     x,
     vx: p.vx,
-    holes: holesHere(),
+    holes,
+    ignoreId: holeGraceId,
   });
   if (!hole) return;
   startHoleFall(engine, { kind: here.kind, floor: here.floor, hole, x, at: now, depth: 0, chained: false });
@@ -17847,6 +17873,7 @@ function arriveFromFall(engine) {
   holeScene = scene;
   holePrevX = null;
   holeFall = null;
+  holeGraceId = null;
   const here = holeFloorHere();
   if (!here) return;
   const x = toRoom(p).x;
@@ -18762,11 +18789,14 @@ export const homesFeature = {
     holeFall = null;
     holeScene = null;
     holePrevX = null;
+    holeGraceId = null;
     holeLast = '';
     doorLast = '';
     aptAt = normalizeApartmentAt(slice?.apartmentAt);
     lastAptAt = aptAt;
-    const restoreBogStyle = isBogApartmentStreet(aptAt?.street) ? resolveBogStyle(aptAt.room ? slice?.apartmentRooms?.[aptAt.room] : slice?.apartment, aptAt) : null;
+    const restoreBogStyle = aptAt?.street
+      ? (isBogApartmentStreet(aptAt.street) ? resolveBogStyle(aptAt.room ? slice?.apartmentRooms?.[aptAt.room] : slice?.apartment, aptAt) : false)
+      : null;
     ({ decor: aptDecor, cult: aptCult, bog: bogCult } = restoreRooms('apartment', slice, aptAt, restoreBogStyle));
     aptLive = false;
     // Your treehouse (js/treehouse.js; online since 2026-12-06, the site keeps who holds it): its room, kept
@@ -19111,7 +19141,9 @@ export const homesFeature = {
 
   /** #1380 (I507): cycle or set diagonal angle (-1 | 0 | 1) on a placed room divider screen. */
   anglePiece(id, angle, engine) {
-    const bogOpt = inBogApartment() ? { bogStyle: scene?.bogStyle || activeBogStyleNow() } : null;
+    const bogOpt = inBogApartment()
+    ? { bogStyle: scene?.bogStyle || activeBogStyleNow() }
+    : (inApartment() ? { bogStyle: false } : null);
     const res = angleFurniture(decor, id, angle, bogOpt);
     if (res.ok && engine) {
       renderFurniture(engine);
@@ -19123,7 +19155,9 @@ export const homesFeature = {
 
   /** I510: toggle or set Landscape / Portrait orientation on a placed Snap Photo Frame. */
   orientSnapFrame(id, orientation, engine) {
-    const bogOpt = inBogApartment() ? { bogStyle: scene?.bogStyle || activeBogStyleNow() } : null;
+    const bogOpt = inBogApartment()
+    ? { bogStyle: scene?.bogStyle || activeBogStyleNow() }
+    : (inApartment() ? { bogStyle: false } : null);
     const res = toggleSnapFrameOrientation(decor, id, orientation, bogOpt);
     if (res.ok && engine) {
       renderFurniture(engine);

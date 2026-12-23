@@ -21,13 +21,13 @@ import {
   LIBRARY_STARTER,
   libraryDoorClearX,
   libraryRoomDecor,
-} from '../public/js/group-hall-library.js?v=8ca53e55';
+} from '../public/js/group-hall-library.js?v=3463cdb6';
 import {
   HALL_TEXT,
   hallDragSnap,
   hallPiecesAt,
   hallRoomDecor,
-} from '../public/js/group-hall-social.js?v=f40bfaca';
+} from '../public/js/group-hall-social.js?v=744200c0';
 import {
   INTERIOR,
   PLACED_NORMALLY,
@@ -41,7 +41,7 @@ import {
   restLines,
   restY,
   snapPlacement,
-} from '../public/js/home-decor.js?v=caedcc0d';
+} from '../public/js/home-decor.js?v=402085bf';
 import { EXTRAS_TEXT } from '../public/js/hall-extras.js?v=2f09e44c';
 import {
   HALL_BOARD_NOTES_MAX,
@@ -54,7 +54,7 @@ import {
 } from '../public/js/hall-goals.js?v=8f4c705b';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=9c16517e';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=d589762e';
 import {
   CARD_CATALOG_FEATURE_ID,
   CARD_CATALOG_FLAG_KEY,
@@ -67,11 +67,11 @@ import {
   searchCardCatalog,
   setCardCatalogFlag,
   shelfRowForIndex,
-} from '../public/js/library-card-catalog.js?v=e3aed26e';
+} from '../public/js/library-card-catalog.js?v=727c7d0f';
 import { libraryRows } from '../public/js/group-hall-books.js?v=db0c506a';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=24e6b2ea';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=2a369509';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=075c2b61';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=daf29a9c';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=2b5104d2';
 import { closeNoteView } from '../public/js/note-view.js?v=309ed2ae';
 import { SITE_DIR } from '../tools/repos.mjs';
 

@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { hallDemoSite, setHallDemo } from '../public/js/hall-demo.js?v=2c222d49';
+import { hallDemoSite, setHallDemo } from '../public/js/hall-demo.js?v=862418cc';
 
 afterEach(() => setHallDemo(null));
 

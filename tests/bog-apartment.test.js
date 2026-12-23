@@ -98,17 +98,17 @@ const {
   placementRoom,
   setBogApartmentLayout,
   snapPlacement,
-} = await import('../public/js/home-decor.js?v=caedcc0d');
-const { gridFurnitureSpot, nudgeFurniture } = await import('../public/js/home-arrange.js?v=74e47aea');
+} = await import('../public/js/home-decor.js?v=402085bf');
+const { gridFurnitureSpot, nudgeFurniture } = await import('../public/js/home-arrange.js?v=2c3502d3');
 const { drawArrangeGuides } = await import('../public/js/home-arrange-ui.js?v=8d82e666');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=59c1d39a');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=ddb8ecaf');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=3c5d634a');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=5178a0a5');
-const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=1f3598bd');
-const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=f74eaabd');
-const { snapFrameFeature } = await import('../public/js/features/snap-frame-feature.js?v=d49bf933');
-const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=a005516f');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=b3de9d19');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=0079da12');
+const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=f37c785c');
+const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=7df03435');
+const { snapFrameFeature } = await import('../public/js/features/snap-frame-feature.js?v=9af0d805');
+const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=a4c110f1');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';

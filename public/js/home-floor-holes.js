@@ -22,8 +22,9 @@
  *    edge (mirrored when the piece faces left): the columns with dark pixels across the art's
  *    middle third (310: 0.25 to 0.64; 353: the body, 0.18 to 0.70, not its thin right-hand limbs).
  *  - No fall on the ground floor (nothing under it), in Decoration or Cultivation Mode, while a
- *    verb runs, or for a player standing still: a hole set down under you, or a Door that leaves
- *    you on one, drops you only once you walk.
+ *    verb runs, or for a player standing still; and (#1762) arriving on a floor already inside a
+ *    hole (from a Door, reload, or closing Decorate) grants that hole a one-time pass (`ignoreId`)
+ *    until your feet step clear of it, so you can walk away cleanly and stepping back drops you.
  */
 
 export const FALL_THROUGH = Object.freeze([
@@ -98,10 +99,12 @@ export function holeUnder(holes, x) {
  * you are on (0 the ground floor / Tower lobby; null outside), `x` and `prevX` your room x now
  * and last frame (prevX null on the first frame in a room), `vx` your speed.
  */
-export function fallCheck({ floor, editing = false, busy = false, onGround = false, prevX = null, x, vx = 0, holes }) {
+export function fallCheck({ floor, editing = false, busy = false, onGround = false, prevX = null, x, vx = 0, holes, ignoreId = null }) {
   if (!(Number(floor) > 0) || editing || busy || !onGround) return null;
   if (!Number.isFinite(prevX) || !Number.isFinite(x) || Math.abs(x - prevX) < WALK_EPS || !(Math.abs(Number(vx) || 0) >= WALK_EPS)) return null;
-  return holeUnder(holes, x);
+  const hole = holeUnder(holes, x);
+  if (!hole || (ignoreId != null && hole.id === ignoreId)) return null;
+  return hole;
 }
 
 /**

@@ -797,7 +797,7 @@ export const FRONT_STEP_CLEAR = 20;
  */
 export function furniturePlatforms(state, x0 = 0, opts = null) {
   const out = [];
-  const bog = bogStyleFor(state, opts?.bogStyle || null);
+  const bog = bogStyleFor(state, opts?.bogStyle ?? null);
   const defaultMinY = INTERIOR.ceilingY + FURNITURE_HEADROOM;
   for (const item of Array.isArray(state?.placed) ? state.placed : []) {
     const rows = piecePlatRows(item.classTsid, item.upgradeId);
@@ -832,7 +832,7 @@ export function isFurnitureLine(line) {
  */
 export function furnitureBarriers(state, x0 = 0, floorY = INTERIOR.floorY, opts = null) {
   const out = [];
-  const bog = bogStyleFor(state, opts?.bogStyle || null);
+  const bog = bogStyleFor(state, opts?.bogStyle ?? null);
   const defaultMinY = INTERIOR.ceilingY + FURNITURE_HEADROOM;
   const baseFloor = Number.isFinite(Number(floorY)) ? Number(floorY) : INTERIOR.floorY;
   for (const item of Array.isArray(state?.placed) ? state.placed : []) {
@@ -1053,7 +1053,7 @@ export function toggleForegroundFurniture(state, id, next = null, opts = null) {
     return { ok: false, reason: 'not_eligible', msg: 'Only floor-standing seating and small decor can move to the foreground.' };
   }
   const target = next == null ? item.fg !== true : Boolean(next);
-  const bog = bogStyleFor(state, opts?.bogStyle || null);
+  const bog = bogStyleFor(state, opts?.bogStyle ?? null);
   const pod = bog ? (bogPodAt(bog, item.x, item.y, state?.bogFixtures) || bogNearestPod(bog, item.x, item.y, state?.bogFixtures)) : null;
   const prevX = item.x;
   const prevY = item.y;
@@ -1877,21 +1877,25 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
       out.electricalWorkOwned = true;
       if (seed?.bareBulbHidden === true) out.bareBulbHidden = true;
     }
-    // #1324 (I496) / #1423 (I517) / #1572: Froughtful Villa Bog Apartment interior layout choice ('twin' | 'stacked' | 'grand' | 'loft' | 'den').
-    if (BOG_APARTMENT_LAYOUTS.includes(seed?.bogLayout)) out.bogLayout = seed.bogLayout;
-    // Free hide/show toggles for Bog Apartment stock fixtures (rugs, lights, cellar logs).
-    if (seed?.bogHideRugs === true) out.bogHideRugs = true;
-    if (seed?.bogHideLights === true) out.bogHideLights = true;
-    else {
-      // #1572: per-pod hidden lights (none kept while every one is hidden).
-      const lightPods = normalizeBogHideLightPods(seed?.bogHideLightPods);
-      if (lightPods === true) out.bogHideLights = true;
-      else if (lightPods) out.bogHideLightPods = lightPods;
+    // #1759: confirmed non-Bog (Tower) apartments pass opts.bogStyle === false so stale Bog fields
+    // left on room 0 from pre-v0.122.0 shared apartments are stripped instead of shrinking Tower bounds.
+    if (opts?.bogStyle !== false) {
+      // #1324 (I496) / #1423 (I517) / #1572: Froughtful Villa Bog Apartment interior layout choice ('twin' | 'stacked' | 'grand' | 'loft' | 'den').
+      if (BOG_APARTMENT_LAYOUTS.includes(seed?.bogLayout)) out.bogLayout = seed.bogLayout;
+      // Free hide/show toggles for Bog Apartment stock fixtures (rugs, lights, cellar logs).
+      if (seed?.bogHideRugs === true) out.bogHideRugs = true;
+      if (seed?.bogHideLights === true) out.bogHideLights = true;
+      else {
+        // #1572: per-pod hidden lights (none kept while every one is hidden).
+        const lightPods = normalizeBogHideLightPods(seed?.bogHideLightPods);
+        if (lightPods === true) out.bogHideLights = true;
+        else if (lightPods) out.bogHideLightPods = lightPods;
+      }
+      if (seed?.bogHideLogs === true) out.bogHideLogs = true;
+      // #1715: the way out and the built-in things as set (js/apartment-fixtures.js); none kept while all are the layout's own.
+      const fixtures = cleanBogFixtures(seed?.bogFixtures);
+      if (fixtures) out.bogFixtures = fixtures;
     }
-    if (seed?.bogHideLogs === true) out.bogHideLogs = true;
-    // #1715: the way out and the built-in things as set (js/apartment-fixtures.js); none kept while all are the layout's own.
-    const fixtures = cleanBogFixtures(seed?.bogFixtures);
-    if (fixtures) out.bogFixtures = fixtures;
   }
   // #1356 (I500): "Quiet finished decor" hides hover highlights & accidental prompts on purely decorative pieces outside Decorate mode.
   if (seed?.quietDecor === true) out.quietDecor = true;
@@ -1910,11 +1914,11 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
   if (walls.length > slots) walls = [...walls.slice(0, slots - 1), walls[walls.length - 1]];
   out.walls = walls;
   // I571: a Bog apartment's pods' own walls, floors and ceilings (Decorate's "This room"), checked as the room's are.
-  if (place === 'apartment') {
+  if (place === 'apartment' && opts?.bogStyle !== false) {
     const podStyles = normalizeBogPodStyles(seed?.bogPodStyles, out);
     if (podStyles) out.bogPodStyles = podStyles;
   }
-  const bogStyle = out.place === 'apartment'
+  const bogStyle = out.place === 'apartment' && opts?.bogStyle !== false
     ? (out.bogLayout || (BOG_APARTMENT_LAYOUTS.includes(opts?.bogStyle) ? opts.bogStyle : null))
     : null;
   if (bogStyle) {
@@ -2065,7 +2069,21 @@ export function placedItem(state, id) {
  * elevator column). House: inc_homes.js 1497-1498, the wall segments between
  * the two 150 px end caps (150 and width - 150).
  */
+/** #1759: remove Bog Apartment-only fields from a decor state (Tower apartments, Give Back, Showroom). */
+export function clearBogApartmentFields(state) {
+  if (!state || typeof state !== 'object') return false;
+  let removed = false;
+  for (const key of ['bogLayout', 'bogFixtures', 'bogPodStyles', 'bogHideRugs', 'bogHideLights', 'bogHideLightPods', 'bogHideLogs']) {
+    if (key in state) {
+      delete state[key];
+      removed = true;
+    }
+  }
+  return removed;
+}
+
 function bogStyleFor(state, explicit = null) {
+  if (explicit === false) return null;
   if (explicit && BOG_APARTMENT_LAYOUTS.includes(explicit)) return explicit;
   if (state?.place === 'apartment' && BOG_APARTMENT_LAYOUTS.includes(state?.bogLayout)) return state.bogLayout;
   return null;
@@ -2109,7 +2127,7 @@ export function placementSpan(state, classTsid, set = null, bogStyle = null, at 
 function horizontalClamp(state, classTsid, x, upgradeId = '', set = null, opts = null) {
   const { left, right } = opts?.pod
     ? { left: opts.pod.left, right: opts.pod.right }
-    : placementSpan(state, classTsid, set, opts?.bogStyle || null, opts?.y != null || Number.isFinite(Number(x)) ? { x, y: opts?.y } : null);
+    : placementSpan(state, classTsid, set, opts?.bogStyle ?? null, opts?.y != null || Number.isFinite(Number(x)) ? { x, y: opts?.y } : null);
   // HandOfDecorator: half_width_it_takes = Math.ceil(width / 2).
   const half = Math.ceil(furnitureSize(classTsid, upgradeId, opts).w / 2);
   if (left + half > right - half) return Math.round((left + right) / 2);
@@ -2475,7 +2493,7 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
       return room && { ...room, yardRefused: refused, msg: yardRefusalText(refused) };
     }
   }
-  const bog = bogStyleFor(state, at?.bogStyle || null);
+  const bog = bogStyleFor(state, at?.bogStyle ?? null);
   const bogPod = bog ? bogNearestPod(bog, at?.x, at?.y, state?.bogFixtures) : null;
   const floorDelta = bogPod ? bogPod.floorY - INTERIOR.floorY : 0;
   const existing = excludeId != null ? itemById(state, excludeId) : null;
@@ -2707,7 +2725,7 @@ export function moveFurniture(state, id, at = {}) {
   // #1148: an x-only move keeps the piece's chosen depth (and wall height) instead of snapping back to the wall line.
   // #1395: in a multi-pod Bog Apartment, an x-only move also keeps the piece's y so it stays in its pod.
   const target = at && typeof at === 'object' ? { ...at } : {};
-  const bog = bogStyleFor(state, target.bogStyle || null);
+  const bog = bogStyleFor(state, target.bogStyle ?? null);
   if (target.y == null && target.plat == null) {
     if (item.plat) target.plat = item.plat;
     if (item.slot === 'wall' && Number.isFinite(item.y)) target.y = item.y;
@@ -2772,7 +2790,7 @@ export function angleFurniture(state, id, next = null, opts = null) {
   if (target === 0) delete item.angle;
   else item.angle = target;
   // Re-clamp horizontally to the updated foreshortened/flat width.
-  item.x = horizontalClamp(state, item.classTsid, item.x, item.upgradeId || '', item.plat || null, { angle: target, y: item.y, ...(opts?.bogStyle ? { bogStyle: opts.bogStyle } : {}) });
+  item.x = horizontalClamp(state, item.classTsid, item.x, item.upgradeId || '', item.plat || null, { angle: target, y: item.y, ...(opts?.bogStyle !== undefined ? { bogStyle: opts.bogStyle } : {}) });
   return { ok: true, item, angle: target, label: screenAngleLabel(target) };
 }
 
@@ -2790,7 +2808,7 @@ export function toggleSnapFrameOrientation(state, id, next = null, opts = null) 
   const target = next == null ? (cur === 'portrait' ? 'landscape' : 'portrait') : cleanFrameOrientation(next);
   if (target === 'portrait') item.orientation = 'portrait';
   else delete item.orientation;
-  const snapped = snapPlacement(state, item.classTsid, { x: item.x, y: item.y, orientation: target, ...(opts?.bogStyle ? { bogStyle: opts.bogStyle } : {}) }, item.id, item.upgradeId || '');
+  const snapped = snapPlacement(state, item.classTsid, { x: item.x, y: item.y, orientation: target, ...(opts?.bogStyle !== undefined ? { bogStyle: opts.bogStyle } : {}) }, item.id, item.upgradeId || '');
   if (snapped) {
     item.x = snapped.x;
     item.y = snapped.y;

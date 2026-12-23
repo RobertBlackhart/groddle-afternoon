@@ -29,9 +29,9 @@ import {
   floorHoles,
   holeUnder,
   landingX,
-} from '../public/js/home-floor-holes.js?v=5341105a';
+} from '../public/js/home-floor-holes.js?v=8091c12f';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
-import { furnitureSize, INTERIOR } from '../public/js/home-decor.js?v=caedcc0d';
+import { furnitureSize, INTERIOR } from '../public/js/home-decor.js?v=402085bf';
 import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=b61c9a54';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
