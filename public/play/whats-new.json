@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.121.0",
+      "date": "2026-12-22",
+      "lines": [
+        "Community Creations: maps can have versions. Play any of them, and vote for each one you like.",
+        "Community maps can have their own quests, items, crafts and badges, and animals that remember you.",
+        "See a home before you buy it: Look inside on a For Sale sign opens a model of that very home.",
+        "Wear glasses: four pairs in many colours. One new button in the wardrobe takes everything off.",
+        "Add a short slip to an auction for the buyer, and move the wall shelves in a Fen apartment."
+      ]
+    },
+    {
       "version": "v0.120.0",
       "date": "2026-12-22",
       "lines": [
@@ -205,17 +216,6 @@
         "Copy a note onto Paper with Penpersonship; the copy keeps who wrote it.",
         "New Encyclopedia guides: getting a home, decorating, trading, travel, street projects and Rook attacks.",
         "Fixes: Menu > Groups no longer freezes, /home works in group halls, and harvesting keeps your Feat kindnesses."
-      ]
-    },
-    {
-      "version": "v0.102.0",
-      "date": "2026-12-10",
-      "lines": [
-        "Sold a home by mistake? Buy it back within a game day and its furniture, walls and settings come back.",
-        "Say Hi and send emotes from a phone with the new Hi button.",
-        "Group Halls: set furniture back, middle or front, and the Group Cabinet opens anywhere on its doors.",
-        "Rooms are brighter at night, and if graphics are lost for good the next visit starts in safe graphics mode.",
-        "Fixes: drops land on furniture under you, and the Encyclopedia skips streets nobody can reach."
       ]
     }
   ]
