@@ -120,6 +120,8 @@ export const ROUTE_TEXT = Object.freeze({
    * #1190 (ours, Austin 2026-12-11): Routes is Streets only, and no way on foot gets there (an island,
    * a street only the subway or a Moshi Moshi door reaches), so the route card says the route is the shortest.
    */
+  /** I737: the Map's Streets only button, after the choice's own hint. */
+  streetsOnlyTip: 'The same choice as Routes in Settings.',
   notOnFoot: "There's no way there on streets alone, so this is the shortest route.",
   /** items/npc_bureaucrat.js 897 (Legalize It proposition, last beat). */
   bureaucratHall: "You can go back to wherever you were now: I'll set the closest Bureaucratic Hall as the destination on your map.",

@@ -603,6 +603,9 @@ function prettyList(list, joiner) {
   return `${list.slice(0, -1).join(', ')}${joiner}${list[list.length - 1]}`;
 }
 
+/** #1742: the Spellbound Spindle's own words, on the result card. */
+export const SPINDLE_FAVOR_LINE = 'The Giants have favored you and instead of spinning thread you spun String!';
+
 /**
  * spindle.js / splendid_spindle.js onSpinComplete (421-447): "You spun 21 Fibers into 3 Threads
  * (-3 energy)." and, when Spellbound Spindle turned the spin to String, "The Giants have favored you
@@ -1532,7 +1535,7 @@ export function craftRecipe(inv, pc, recipeKey, opts = {}) {
   const recipeXp = xpCap.actual ? grantMoodXp(pc, xpCap.actual) : 0;
   const rng = opts.rng || Math.random;
   if (unitIndex === 1 || batchExtras?.recipeKey !== recipeKey) {
-    batchExtras = { recipeKey, swap: null, items: [], lines: [], xp: 0, destroyed: {} };
+    batchExtras = { recipeKey, swap: null, items: [], lines: [], xp: 0, bonusImg: 0, destroyed: {} };
     // spindle.js:425: one 4% roll per spin (Max Luck deliberately left out).
     // The result line says it (spinResultLine, spindle.js 421-447).
     if (SPINDLE_TOOLS.includes(recipe.tool) && spellboundSpindle(upgrades, rng)) {
@@ -1592,6 +1595,7 @@ export function craftRecipe(inv, pc, recipeKey, opts = {}) {
   // tool_base rollCraftingBonusImagination: stats_add_xp(change, false), and
   // "Hey, you got N bonus imagination" names what landed.
   const bonusImagination = grantMoodXp(pc, rollMakingBonusImagination(recipe.tool, upgrades, outputValue, opts.rng || Math.random, Boolean(opts.maxLuck)));
+  batchExtras.bonusImg = (Number(batchExtras.bonusImg) || 0) + bonusImagination;
 
   const unitWear = batchWearUnits(recipe, unitIndex) - batchWearUnits(recipe, unitIndex - 1);
   // #1192: a Blockmaker unit burns its share of the batch's card-reduced fuel (machineUnitFuel).
@@ -1611,7 +1615,7 @@ export function craftRecipe(inv, pc, recipeKey, opts = {}) {
       `You made ${recipe.name} with ${toolLabel} (${outLabels}). −${energyLost} energy, +${recipeXp} iMG.`,
       ...(bonusImagination ? [`Bonus imagination! +${bonusImagination} iMG.`] : []),
       ...(xpCap.capped ? [MAKING_XP_CAP_LINE] : []),
-      ...(unitIndex === 1 && swap ? ['The Giants have favored you and instead of spinning thread you spun String!'] : []),
+      ...(unitIndex === 1 && swap ? [SPINDLE_FAVOR_LINE] : []),
       ...(toolUse?.broke ? [toolUse.msg] : []),
     ],
     toolUse,
@@ -1882,6 +1886,13 @@ export function buildCraftBatchResult(inv, pc, recipeKey, made, qtyRequested = m
   const grinder = isGrinderRecipe(recipe);
   const input = recipe.inputs?.[0];
   const crushed = (Number(input?.qty) || 1) * count;
+  // #1742: every crafting bonus that landed says so, on the Make result card as in the Activity log.
+  // Each make rolled its own bonus imagination (tool_base rollCraftingBonusImagination: "Hey, you got N
+  // bonus imagination for making that."); a batch says its sum once.
+  const lucky = [
+    ...(extras?.lines || []),
+    ...(extras?.bonusImg > 0 ? [`Hey, you got ${extras.bonusImg} bonus imagination for making that.`] : []),
+  ];
   const activityLine = [
     grinder
       ? grinderResultLine({
@@ -1906,7 +1917,7 @@ export function buildCraftBatchResult(inv, pc, recipeKey, made, qtyRequested = m
           energy,
           xp,
         }),
-    ...(extras?.lines || []),
+    ...lucky,
     ...(extras?.xpCapped ? [MAKING_XP_CAP_LINE] : []),
   ].join(' ');
 
@@ -1921,6 +1932,7 @@ export function buildCraftBatchResult(inv, pc, recipeKey, made, qtyRequested = m
     used,
     canMakeMore,
     activityLine,
+    bonusLines: extras?.swap && spinning ? [SPINDLE_FAVOR_LINE, ...lucky] : lucky,
     headline: grinder
       ? `You crushed ${pluralizeItem(crushed, input?.classTsid)}!`
       : madeHeadline(recipe, count, landed),

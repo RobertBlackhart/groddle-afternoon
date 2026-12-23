@@ -4481,6 +4481,8 @@ button.play-context-head:focus-visible {
   gap: var(--sp-3);
   justify-content: flex-end;
 }
+/* I736: Random to Wear stay in view while a short window's wardrobe scrolls (Save look sat below the fold). */
+:root:not(.touch-phone)[data-ui="modern"] #avatar-panel .avatar-controls-col .avatar-actions { position: sticky; bottom: 0; z-index: var(--z-raised); padding: var(--sp-3) 0; background: var(--c-grey-94); }
 .avatar-hint {
   font-size: var(--fs-xs);
   opacity: 0.6;
@@ -6654,6 +6656,8 @@ body.buff-purple-pulse::after {
 .make-progress .mp-outputs { display: grid; grid-template-columns: repeat(2, 30px); gap: var(--sp-3) var(--sp-4); }
 .make-detail-body .make-outs-line,
 .make-result .mr-got { font-weight: 700; }
+/* #1742: a crafting bonus's own words (Spellbound Spindle, Wondrous Weave, a spare-parts tool, bonus iMG). */
+.make-result .mr-bonus { margin: var(--sp-2) auto 0; padding: var(--sp-2) var(--sp-4); max-width: 34em; border-radius: var(--radius-md); background: var(--surface-moss); color: var(--text); font-weight: 700; }
 .vendor-detail,
 .make-detail {
   margin-top: var(--sp-5);
@@ -7203,6 +7207,15 @@ body.buff-purple-pulse::after {
 .map-bar > [data-map-route] .map-route-actions > button { white-space: nowrap; padding: 2px var(--sp-3); }
 .map-bar > [data-map-route] .map-route-body br { display: none; }
 .map-bar > [data-map-route] .map-route-body > span:not(:first-child)::before { content: ' · '; }
+/* I737: a phone's row holds the buttons that fit and takes a second line for the rest (they ran past the
+   edge), and with nowhere set the buttons alone say so. */
+@media (max-width: 640px) {
+  .map-bar > [data-map-route] { flex: 1 1 100%; min-width: 0; }
+  .map-bar > [data-map-route]:not(:has(> .map-route-rooms)) { flex-wrap: wrap; }
+  .map-bar > [data-map-route] .map-route-body:not([data-open]) { flex: 1 1 8rem; }
+  .map-bar > [data-map-route] .map-route-actions { flex: 0 1 auto; flex-wrap: wrap; }
+  .map-bar > [data-map-route-none] > :is(.map-route-body, .map-route-swatch) { display: none; }
+}
 .map-extras {
   margin: 0 0 var(--sp-4);
   border-radius: var(--radius-lg);

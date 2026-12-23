@@ -22,6 +22,7 @@ import {
   CLOTHING_SET_NAME_MAX,
   FACE_LOOKS_MAX,
   FACE_LOOKS_TEXT,
+  NO_CLOTHES,
   applyFaceLook,
   applyOutfit,
   lookPreview,
@@ -30,6 +31,7 @@ import {
   setOutfitHair,
   setShownLook,
   shownLook,
+  takeOffClothes,
   clothingKey,
   clothingListLines,
   createClothingSets,
@@ -49,7 +51,7 @@ import {
   renameFaceLook,
   saveClothingSet,
   saveFaceLook,
-} from '../clothing-sets.js?v=f2306596';
+} from '../clothing-sets.js?v=0159e27a';
 import { APPEARANCE_PRESETS } from '../character-builder.js?v=948e52c0';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { markOff } from '../ui/why-off.js?v=98613a13';
@@ -233,9 +235,14 @@ function mount(engine) {
   saveOutfitBtn.dataset.clothingSetsSave = '';
   saveOutfitBtn.title = 'Keep these clothes in your saved outfits';
   saveOutfitBtn.addEventListener('click', () => saveCurrent(engine));
+  const takeOffBtn = el('button', 'btn-glitch-secondary clothing-sets-takeoff', CLOTHING_SETS_TEXT.takeOffButton);
+  takeOffBtn.type = 'button';
+  takeOffBtn.dataset.takeOffAll = '';
+  takeOffBtn.title = CLOTHING_SETS_TEXT.takeOffTip;
+  takeOffBtn.addEventListener('click', () => takeOffAll(engine));
   if (actions) {
-    if (apply) apply.before(saveLookBtn, saveOutfitBtn);
-    else actions.append(saveLookBtn, saveOutfitBtn);
+    if (apply) apply.before(takeOffBtn, saveLookBtn, saveOutfitBtn);
+    else actions.append(takeOffBtn, saveLookBtn, saveOutfitBtn);
   }
 
   box.addEventListener('keydown', (e) => {
@@ -256,12 +263,13 @@ function mount(engine) {
     if ((e.key === 'Enter' || e.key === ' ') && e.target?.closest?.('button')) e.stopPropagation();
   });
 
-  ui = { box, outfits, looks, dress, confirm, saveLookBtn, saveOutfitBtn, pendingId: null, pendingKind: null, renamingId: null };
+  ui = { box, outfits, looks, dress, confirm, takeOffBtn, saveLookBtn, saveOutfitBtn, pendingId: null, pendingKind: null, renamingId: null };
   new MutationObserver(() => {
     if (panelOpen()) render(engine);
   }).observe(host, { attributes: true, attributeFilter: ['hidden'] });
   if (layout) {
-    layout.addEventListener('click', () => queueMicrotask(() => syncWearingBadges(engine)));
+    // The whole panel: on a phone the builder's buttons (Reset) stand outside the layout (js/touch-builder.js).
+    (layout.closest('#avatar-panel') || layout).addEventListener('click', () => queueMicrotask(() => syncWearingBadges(engine)));
     layout.addEventListener('change', () => queueMicrotask(() => syncWearingBadges(engine)));
   }
   return ui;
@@ -283,6 +291,7 @@ function setTab(engine, nextTab) {
 function syncWearingBadges(engine) {
   if (!ui || !panelOpen()) return;
   const base = activeVector(engine);
+  syncTakeOff(engine, base);
   for (const kind of ['outfits', 'looks']) {
     const isLooks = kind === 'looks';
     const currentKey = isLooks ? faceLookKey(base) : clothingKey(base);
@@ -318,6 +327,7 @@ function drawInto(engine, img, button, look) {
 function render(engine) {
   if (!mount(engine)) return;
   const base = activeVector(engine);
+  syncTakeOff(engine, base);
   ui.saveOutfitBtn.disabled = state.sets.length >= CLOTHING_SETS_MAX;
   ui.saveLookBtn.disabled = (state.looks || []).length >= FACE_LOOKS_MAX;
   // The looks' outfit choice.
@@ -555,6 +565,21 @@ function toggleHairAt(engine, i) {
   engine.save?.();
   if (panelOpen()) render(engine);
   else publish(engine);
+  return true;
+}
+
+/** I736: the button waits, and says why, when there is nothing to take off. */
+function syncTakeOff(engine, base = activeVector(engine)) {
+  if (ui?.takeOffBtn) markOff(ui.takeOffBtn, clothingKey(base) === clothingKey(NO_CLOTHES) ? CLOTHING_SETS_TEXT.takeOffNothing : '');
+}
+
+/** I736: every piece of clothing off the builder's draft, as if each were set to None; Wear keeps it, Reset brings it back. */
+function takeOffAll(engine) {
+  if (!panelOpen() || !engine?.draftLook) return false;
+  if (clothingKey(activeVector(engine)) === clothingKey(NO_CLOTHES)) return false;
+  engine.draftLook(takeOffClothes(activeVector(engine)));
+  last = 'takeoff';
+  render(engine);
   return true;
 }
 

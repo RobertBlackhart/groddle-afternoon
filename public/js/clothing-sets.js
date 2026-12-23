@@ -38,6 +38,10 @@ export const CLOTHING_SETS_TEXT = Object.freeze({
   empty: 'No saved outfits yet. Put together an outfit and click Save outfit at the top, or type /clothing save in chat.',
   namePlaceholder: 'Outfit name (optional)',
   saveButton: 'Save outfit',
+  // I736: one button for all of it (asked during the Nekkid Feat).
+  takeOffButton: 'Take everything off',
+  takeOffTip: 'Take off your hat, coat, top, bottom and shoes. Your face and hair stay. Click Wear to keep it',
+  takeOffNothing: 'You have nothing on',
   wearingBadge: 'Wearing',
   wearTip: (label, num) => `Wear ${label} (/clothing ${num})`,
   updateButton: 'Update',
@@ -175,6 +179,14 @@ export function applyClothing(baseVector, clothes) {
   }
   const next = { ...base, outfit, variant, tint };
   return normalizeVectorFields(next);
+}
+
+/** I736: no clothes at all. A slot left out falls back to the catalog's default clothes, so each says 'none'. */
+export const NO_CLOTHES = Object.freeze({ outfit: Object.freeze(Object.fromEntries(CLOTHING_TYPES.map((t) => [t, 'none']))) });
+
+/** PURE (I736): `baseVector` with every piece of clothing off; face, hair and skin stay. */
+export function takeOffClothes(baseVector) {
+  return applyClothing(baseVector, NO_CLOTHES);
 }
 
 /** I706: the hair an outfit may keep (its style, colourway and tint, and the hair colour). */
@@ -379,7 +391,7 @@ export function lookPreview(state, entry, current) {
   const dress = state?.show?.dress || '';
   const set = dress && dress !== 'none' ? state.sets.find((x) => x.id === dress) : null;
   let base = current;
-  if (dress === 'none') base = applyClothing(current, {});
+  if (dress === 'none') base = takeOffClothes(current);
   else if (set) base = applyClothing(current, set.clothes);
   // The look's own hair wins here, even under an outfit that keeps its own.
   return applyFaceLook(base, entry.look);

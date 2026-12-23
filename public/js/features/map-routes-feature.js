@@ -129,7 +129,7 @@ import {
   subwayRides,
   tsidAliases,
   upsertSavedRoute,
-} from '../map-routes.js?v=7e5e5882';
+} from '../map-routes.js?v=3fe4e59c';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
 import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=f8e1e050';
 
@@ -2527,6 +2527,7 @@ function mapCard(engine) {
       : pickMode ? `${isPhoneDevice() ? 'Tap' : 'Click'} a street to set it as your destination.` : 'No destination set.');
   }
   if (noRoadPick && !pickMode) lines.push(`No open road leads to ${label(noRoadPick)} yet.`);
+  const nowhere = !r && !quest && !pickMode && !noRoadPick;
   // Check 2026-11-25 (R11): a region whose map shows unbuilt roads names its way in from where you are
   // (Xalanga's two open streets are reached from Yellow Yawning, in another region).
   const shownHub = hubOf(document.querySelector('#map-canvas g.map-street[data-tsid]')?.getAttribute('data-tsid') || '');
@@ -2535,6 +2536,7 @@ function mapCard(engine) {
   // In the Map's one-line row it leads, in place of "No destination set.", so it is not cut off.
   if (wayText && !r && !quest) lines.splice(0, lines.length, wayText);
   else if (wayText) lines.push(wayText);
+  if (nowhere && !wayText) card.dataset.mapRouteNone = ''; // style.css: a phone leaves "No destination set." out
   card.dataset.mapWayIn = way?.entry || (way?.noRoad ? 'none' : '');
   engine.setData?.('mapWayIn', way?.entry ? `${shownHub}:${way.entry}` : way?.noRoad ? `${shownHub}:none` : '');
   card.dataset.mapRouteQuest = quest ? quest.source : '';
@@ -2584,6 +2586,19 @@ function mapCard(engine) {
     loadGraph();
     engine.openMap?.();
   }, pickMode === 'set');
+  // I737 (Austin 2026-12-22: "surface it visibly"): Settings' Streets only, on the Map where it was looked for.
+  // It shows how the route on it is planned, and a press changes the choice for this route and the next ones.
+  const onStreets = (r && !r.arrivedAt ? effectiveRoutePref(r) : routePref.get()) === ROUTE_PREF_STREETS;
+  const streetsChoice = ROUTE_PREF_CHOICES.find((c) => c.value === ROUTE_PREF_STREETS);
+  const streetsBtn = button(streetsChoice.label, () => {
+    const next = streetsBtn.getAttribute('aria-pressed') === 'true' ? ROUTE_PREF_SHORTEST : ROUTE_PREF_STREETS;
+    routePref.set(next);
+    setActiveRoutePref(engine, next);
+    redrawOpenMap(engine);
+    document.querySelector('#map-panel [data-route-streets-only]')?.focus?.({ preventScroll: true });
+  }, onStreets);
+  streetsBtn.dataset.routeStreetsOnly = '';
+  streetsBtn.title = `${streetsChoice.hint} ${ROUTE_TEXT.streetsOnlyTip}`;
   // #1459 / #1392: floating planner popover for multi-stop queue, saved routes, and share/import.
   const planner = buildRoutePlanner(engine);
   card.appendChild(planner);
