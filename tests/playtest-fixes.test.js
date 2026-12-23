@@ -21,7 +21,7 @@ test('G246 clerk sheets stop before their empty cells and play at the SWF\'s 30 
     assert.match(game, new RegExp(`bureaucrat${i}Talk: \\{\\n[^}]*cols: 9, rows: 3, frameCount: 26,`));
   }
   const make = game.slice(game.indexOf('function makeLegalizeBureaucrat'), game.indexOf('function spawnLegalizeTransitGate'));
-  assert.equal((make.match(/animationSpeed = 0\.5;/g) || []).length, 2);
+  assert.equal((make.match(/animationSpeed = 0\.5;/g) || []).length, 3);
 });
 
 test('G247 hall: glass doors, then the chairs, then the counter, none overlapping', () => {

@@ -43,8 +43,8 @@ globalThis.document = { baseURI: 'https://groddle.localhost/play/online/', creat
 const { HIDDEN_OWNER, ownerNameShown } = await import('../public/js/quarter-lot-look.js?v=1563b278');
 const { NEIGHBOURS_TEXT, hiddenRefusalText, doorVerbs, normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=bcb7e727');
 const { normalizeLots } = await import('../public/js/quarter.js?v=5d4ea2ab');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=742ee483');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=a251c108');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=09f518a3');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=6e090574');
 
 after(() => {
   for (const [k, v] of Object.entries(saved)) {
@@ -179,13 +179,13 @@ describe('the door names no hidden owner (features/quarter-feature.js)', () => {
     assert.deepEqual(asked.map((c) => c[0]), ['apartmentDoorVerbs', 'visitApartment']);
     assert.doesNotMatch(allWords(asked), /Bo/);
     assert.equal(asked[1][2], '');
-    assert.deepEqual(asked[1][3], { door: '260 Gregarious Towers', via: 'apartment' });
+    assert.deepEqual(asked[1][3], { door: '260 Gregarious Towers', lot: 260, roomNo: 0, via: 'apartment' });
     // A shown name: as before.
     engine.log.calls.length = 0;
     quarterFeature.runVerb(target(engine, 220), quarterFeature.verbsFor(target(engine, 220), engine)[0].id, engine);
     const shown = engine.log.calls.find((c) => c[0] === 'visitApartment');
     assert.equal(shown[2], 'Ada');
-    assert.deepEqual(shown[3], { door: '220 Gregarious Towers', via: 'apartment' });
+    assert.deepEqual(shown[3], { door: '220 Gregarious Towers', lot: 220, roomNo: 0, via: 'apartment' });
   });
 
   it('a Quarter lot with its sign\'s name off: no name on the hover, the Visit verb or the visit', async () => {

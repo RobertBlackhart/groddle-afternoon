@@ -2262,12 +2262,14 @@ function interiorBackground(engine, opts = {}) {
   const marks = new PIXI.Graphics();
   house.x = x0;
   house.addChild(shell, marks);
+  // The land and sky behind the house: its back yard's, or (I745) what is seen from its roof.
+  let land = null;
   if (opts.yard) {
     root.sortableChildren = true;
     house.zIndex = 0;
     // YARDBUSH: the front fringe steps aside from the back yard's cultivations as the street's does.
     const moveNear = fringeMover(cultivationSpans(backCult, cultivationArtHalf), { minX: 0, maxX: x0, blocked: (x) => x > x0 - 90 });
-    const land = drawLandscape(engine, root, yardLook(shownYardStyle(engine)), `yard:${shownYardStyle(engine)}`, {
+    land = drawLandscape(engine, root, yardLook(shownYardStyle(engine)), `yard:${shownYardStyle(engine)}`, {
       width,
       groundY: BACK_YARD_GROUND_Y,
       lift: YARD_LIFT,
@@ -2277,6 +2279,22 @@ function interiorBackground(engine, opts = {}) {
       // The yard runs left from the house: what stands in its field is counted from there.
       lot: { left: x0, right: null },
     });
+  }
+  // I745: over a taller house's roof stands the same sky and land as over its yard, set a storey lower.
+  if (opts.roofWalk && !opts.yard) {
+    root.sortableChildren = true;
+    house.zIndex = 0;
+    land = drawLandscape(engine, root, yardLook(shownYardStyle(engine)), `yard:${shownYardStyle(engine)}`, {
+      width,
+      groundY: BACK_YARD_GROUND_Y + ROOF_LAND_DROP,
+      lift: YARD_LIFT,
+      skipNear: () => true,
+      lot: { left: 0, right: null },
+    });
+    // No yard beside this room: only what is over the roof line is outdoors (js/sky-clock.js homePlaceAt).
+    root.outsideX = ROOF_OUTSIDE_X;
+  }
+  if (land) {
     root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH) => land.update(camX, camY, vpW, skyH, vpH);
     // #749 at home: the back yard's sky follows the clock, seen from the yard or the room.
     root.skyGradient = land.skyGradient;
@@ -2292,30 +2310,6 @@ function interiorBackground(engine, opts = {}) {
     // yard's sky is (behind the house: game.js skyOrbSky asks the scene, not the avatar's side of the door), and
     // never over a yard that paints its own moon (Uralia's: skyGradient.ownOrb).
     root.skyOrbLayer = land.skyOrbLayer;
-  }
-  // I745: over a taller house's roof stands the same sky and land as over its yard, a storey lower for each floor up.
-  if (opts.roofWalk) {
-    root.sortableChildren = true;
-    house.zIndex = 0;
-    const land = drawLandscape(engine, root, yardLook(shownYardStyle(engine)), `yard:${shownYardStyle(engine)}`, {
-      width,
-      groundY: BACK_YARD_GROUND_Y + ROOF_LAND_DROP,
-      lift: YARD_LIFT,
-      skipNear: () => true,
-      lot: { left: 0, right: null },
-    });
-    root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH) => land.update(camX, camY, vpW, skyH, vpH);
-    root.skyGradient = land.skyGradient;
-    root.setSkyLook = (look) => {
-      const changed = land.setSkyLook(look);
-      if (shell.greenhouseSky) paintGreenhouseCeilingSky(shell.greenhouseSky.graphics, shell.greenhouseSky.rect, look);
-      return changed;
-    };
-    root.skyLookNow = land.skyLookNow;
-    root.meteorLayer = land.meteorLayer;
-    root.skyOrbLayer = land.skyOrbLayer;
-    // No yard beside this room: only what is over the roof line is outdoors (js/sky-clock.js homePlaceAt).
-    root.outsideX = ROOF_OUTSIDE_X;
   }
   // #749 at home: the house with its yard ('yard': the room from houseX on is indoors), or a Tower floor.
   root.homePlace = opts.yard || opts.roofWalk ? 'yard' : 'room';

@@ -33,7 +33,7 @@ import { WINTER_HAVEN_TSID } from '../public/js/winter-walk-streets.js?v=bd12ea1
 import { CAR_TSID, STATIONS } from '../public/js/subway.js?v=132d381e';
 import { applyIndexHub } from '../public/js/street-loader.js?v=85f922cb';
 import { ecologyForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=2bce4136';
-import { FEATURES } from '../public/js/features/index.js?v=1ea8cfe0';
+import { FEATURES } from '../public/js/features/index.js?v=28f5fbd5';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 
 const root = join(import.meta.dirname, '..');
@@ -184,7 +184,7 @@ describe('Glitchmas snow: open sky only (js/indoors.js)', () => {
 
   it('the treehouse, the apartment, the house and the home street name their places (homes-feature)', () => {
     const homes = readFileSync(pub('js/features/homes-feature.js'), 'utf8');
-    assert.match(homes, /root\.homePlace = opts\.yard \? 'yard' : 'room';/);
+    assert.match(homes, /root\.homePlace = opts\.yard \|\| opts\.roofWalk \? 'yard' : 'room';/);
     assert.match(homes, /root\.homePlace = 'street';/);
     // The apartment and the treehouse: a balcony scene, the room from outsideX on.
     assert.equal((homes.match(/root\.homePlace = 'balcony';/g) || []).length, 2);

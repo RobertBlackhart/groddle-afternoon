@@ -71,16 +71,16 @@ import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=83852f44';
-import { addQuarterArm } from './quarter-feature.js?v=742ee483';
+import { addQuarterArm } from './quarter-feature.js?v=09f518a3';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=5d4ea2ab';
 import { towerMark } from '../apartment-tower-look.js?v=4c83c7d6';
 import { openNotePicker, openNoteView } from '../note-view.js?v=309ed2ae';
 import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=bcb7e727';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=11a1ea9f';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=5b88db94';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=4e03f336';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=0b16d089';
 import { projectApi } from './street-jobs-feature.js?v=f02d85ba';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=e00070fa';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=a64aaffa';
 import { saveStore, savedThrough } from '../save-store.js?v=e9b89017';
 import {
   GOOD_NEIGHBOUR_AT,

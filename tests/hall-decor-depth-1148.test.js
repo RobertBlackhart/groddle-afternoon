@@ -29,7 +29,7 @@ import {
   restY,
   standingSets,
 } from '../public/js/home-decor.js?v=bc5e5d1b';
-import { moveGrabOffset } from '../public/js/features/homes-feature.js?v=11a1ea9f';
+import { moveGrabOffset } from '../public/js/features/homes-feature.js?v=5b88db94';
 
 describe('#1148 hall furniture depth', () => {
   it('hall pieces are allowed three depths', () => {

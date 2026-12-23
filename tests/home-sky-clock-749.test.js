@@ -22,7 +22,7 @@ import { after, before, describe, it } from 'node:test';
 
 import { homePlaceAt, ownSkyReason, skyFollowsClock, skyLook } from '../public/js/sky-clock.js?v=ba41bb20';
 import { streetLook, yardLook } from '../public/js/home-styles.js?v=7a8a172f';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=11a1ea9f';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=5b88db94';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -167,8 +167,8 @@ describe('#749 at home: the game hands the home scenes to the clock sky', () => 
     const street = homes.slice(homes.indexOf('function streetBackground('), homes.indexOf('function streetFixtureAt('));
     assert.match(street, /root\.homePlace = 'street';/);
     assert.match(street, /root\.setSkyLook = land\.setSkyLook;/);
-    const inside = homes.slice(homes.indexOf('function interiorBackground('), homes.indexOf('function interiorBackground(') + 4000);
-    assert.match(inside, /root\.homePlace = opts\.yard \? 'yard' : 'room';/);
+    const inside = homes.slice(homes.indexOf('function interiorBackground('), homes.indexOf('function interiorBackground(') + 6000);
+    assert.match(inside, /root\.homePlace = opts\.yard \|\| opts\.roofWalk \? 'yard' : 'room';/);
     assert.match(inside, /root\.setSkyLook =[\s\S]{0,120}land\.setSkyLook/);
   });
   it('your home and a visited one (enterScene) carry the place and the sky onto the street', () => {

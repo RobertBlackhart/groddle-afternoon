@@ -53,7 +53,7 @@ describe('G863: a short room\'s band colour', () => {
     // #1081: over a one-floor house's roof the timber starts at the attic's top (wallTopY), elsewhere at the band's top.
     assert.match(homes, /const wallTopY = Number\.isFinite\(room\.roofY\) \? room\.top : top;/);
     assert.match(homes, /outside\.rect\(x0, wallTopY, x1 - x0, bottom - wallTopY\)\.fill\(HOME_OUTSIDE_FILL\);/);
-    assert.match(homes, /if \(!opts\.yard\) root\.skyTop = HOME_OUTSIDE_SKY;/);
+    assert.match(homes, /if \(!opts\.yard && !opts\.roofWalk\) root\.skyTop = HOME_OUTSIDE_SKY;/);
   });
 
   it('game.js: the band and the canvas clear take the scene\'s colour while there is a band, the page blue otherwise', () => {

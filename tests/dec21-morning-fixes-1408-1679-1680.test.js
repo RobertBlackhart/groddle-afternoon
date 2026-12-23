@@ -25,13 +25,13 @@ describe('Dec 21 morning fixes (#1408, #1679, #1680)', () => {
     const visitAptBody = nbSrc.slice(nbSrc.indexOf('async function visitApartment('), nbSrc.indexOf('async function enterApartmentVisit('));
     assert.match(
       visitAptBody,
-      /if \(engine\.confirmIncubationLeave && !\(await engine\.confirmIncubationLeave\(visitSceneTsid\(owner, 'apartment', 0\)\)\)\) return false;/,
+      /if \(engine\.confirmIncubationLeave && !\(await engine\.confirmIncubationLeave\(visitSceneTsid\(owner, 'apartment', roomNo\)\)\)\) return false;/,
       'visitApartment must prompt before leaving incubating eggs'
     );
     const visitTreeBody = nbSrc.slice(nbSrc.indexOf('async function visitTreehouse('), nbSrc.indexOf('async function enterTreehouseVisit('));
     assert.match(
       visitTreeBody,
-      /if \(engine\.confirmIncubationLeave && !\(await engine\.confirmIncubationLeave\(visitSceneTsid\(owner, 'treehouse', 0\)\)\)\) return false;/,
+      /if \(engine\.confirmIncubationLeave && !\(await engine\.confirmIncubationLeave\(visitSceneTsid\(owner, 'treehouse', roomNo\)\)\)\) return false;/,
       'visitTreehouse must prompt before leaving incubating eggs'
     );
   });

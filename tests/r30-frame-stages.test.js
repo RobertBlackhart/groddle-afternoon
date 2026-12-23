@@ -132,7 +132,7 @@ describe('R30 game.js runs every stage of the frame in its own guard', () => {
   });
 
   it('the stage guard reports through the page error path and names its stages on the canvas; the outer guard stays', () => {
-    assert.match(game, /import \{ createErrorOnce, createFeatureHost, createFrameStages \} from '\.\/js\/feature-host\.js/);
+    assert.match(game, /import \{ createErrorOnce, createFeatureHost, createFrameStages, reportPageError \} from '\.\/js\/feature-host\.js/);
     assert.match(game, /const stage = createFrameStages\(\{\n\s*onFirst: \(name\) => \{\n\s*if \(app\?\.canvas\) app\.canvas\.dataset\.frameStageFailed = Object\.keys\(stage\.throws\(\)\)\.join\(' '\);/);
     assert.match(game, /const run = \(name, fn\) => stage\(name, FRAME_THROW === name \? \(\) => \{ throw new Error\(`QA framethrow \$\{name\}`\); \} : fn\);/);
     assert.match(game, /frameStageThrows: \(\) => frameStages\?\.throws\?\.\(\) \|\| \{\},/);

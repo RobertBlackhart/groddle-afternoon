@@ -450,7 +450,7 @@ describe('SKY FILL: the house and a Tower floor reach up to the strip (Austin 20
   });
   it('the house and every Tower floor carry the floor; game.js passes it', () => {
     const homes = read('public/js/features/homes-feature.js');
-    const body = homes.slice(homes.indexOf('function interiorBackground('), homes.indexOf('function interiorBackground(') + 6000);
+    const body = homes.slice(homes.indexOf('function interiorBackground('), homes.indexOf('function interiorBackground(') + 8000);
     assert.match(body, /root\.phoneMinViewW = PHONE_HOME_MIN_VIEW_W;/);
     assert.match(read('public/game.js'), /minViewW: bgLayer\?\.phoneMinViewW,/);
   });
