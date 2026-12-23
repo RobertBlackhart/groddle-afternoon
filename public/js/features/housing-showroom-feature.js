@@ -10,6 +10,7 @@
  */
 
 import {
+  LOOK_INSIDE_TEXT,
   SHOWROOM_BOG_STYLES,
   SHOWROOM_FEATURE_ID,
   SHOWROOM_FLOORS,
@@ -18,6 +19,8 @@ import {
   SHOWROOM_STOCK_QTY,
   SHOWROOM_TEXT,
   SHOWROOM_TREE_LAYOUTS,
+  lookInsideHome,
+  lookInsideHref,
   normalizeShowroomBogStyle,
   normalizeShowroomFloor,
   normalizeShowroomFrameStyle,
@@ -28,7 +31,7 @@ import {
   showroomFurnitureClasses,
   showroomParams,
   showroomTreeStyleFor,
-} from '../housing-showroom.js?v=3341ca3f';
+} from '../housing-showroom.js?v=af3f1f07';
 
 const STYLE = `
 .showroom-hud {
@@ -58,6 +61,14 @@ const STYLE = `
 :root.camera-mode-on .showroom-hud { display: none; }
 :root[data-showroom="open"] #game-root .homes-modes {
   top: calc(var(--safe-t, 0px) + 150px);
+}
+:root[data-showroom="look"] #game-root .homes-modes {
+  top: calc(var(--safe-t, 0px) + 116px);
+}
+/* A phone has the two place buttons right under the top bar: a model's name goes under them, as wide as the screen. */
+:root.touch-phone[data-showroom="look"] .showroom-hud:not(.is-decorating) {
+  top: calc(var(--safe-t, 0px) + 2 * var(--hud-h, 42px) + 54px);
+  width: max-content;
 }
 :root[data-showroom="collapsed"] #game-root .homes-modes {
   top: calc(var(--safe-t, 0px) + 92px);
@@ -173,6 +184,8 @@ const st = {
   bogStyle: 'twin',
   treeLayout: 'hanging',
   decorating: false,
+  /** Look inside: the one home this copy shows (js/housing-showroom.js lookInsideHome), or null. */
+  look: null,
   engine: null,
   hud: null,
   lastRenderKey: '',
@@ -252,6 +265,7 @@ async function switchPlace(engine, spec = {}) {
       frameStyle: nextFrame,
       bogStyle: nextBog,
       treeLayout: nextTree,
+      ...(st.look ? { look: st.look } : {}),
     }, engine);
     syncFromRoom(engine);
     publish(engine);
@@ -362,7 +376,7 @@ function renderHud(engine, force = false) {
     return;
   }
   if (document.documentElement?.dataset) {
-    document.documentElement.dataset.showroom = st.collapsed ? 'collapsed' : 'open';
+    document.documentElement.dataset.showroom = st.collapsed ? 'collapsed' : st.look ? 'look' : 'open';
   }
   const key = renderKey();
   if (!force && key === st.lastRenderKey && !bar.hidden) return;
@@ -377,7 +391,7 @@ function renderHud(engine, force = false) {
     dot.setAttribute('aria-hidden', 'true');
     const title = document.createElement('span');
     title.className = 'showroom-banner';
-    title.append(dot, document.createTextNode('Housing Showroom'));
+    title.append(dot, document.createTextNode(st.look ? LOOK_INSIDE_TEXT.title(st.look.label) : 'Housing Showroom'));
     bar.replaceChildren(
       title,
       btn(SHOWROOM_TEXT.expand, {
@@ -398,7 +412,7 @@ function renderHud(engine, force = false) {
   const banner = document.createElement('span');
   banner.className = 'showroom-banner';
   banner.setAttribute('data-showroom-banner', '1');
-  banner.append(dot, document.createTextNode(SHOWROOM_TEXT.banner));
+  banner.append(dot, document.createTextNode(st.look ? LOOK_INSIDE_TEXT.title(st.look.label) : SHOWROOM_TEXT.banner));
   headerRow.append(
     banner,
     btn(SHOWROOM_TEXT.collapse, {
@@ -418,7 +432,12 @@ function renderHud(engine, force = false) {
   notice.className = 'showroom-notice';
   notice.setAttribute('role', 'note');
   notice.setAttribute('data-showroom-notice', '1');
-  notice.textContent = SHOWROOM_TEXT.notice;
+  notice.textContent = st.look ? [LOOK_INSIDE_TEXT.notice, LOOK_INSIDE_TEXT.more[st.look.shape]].filter(Boolean).join(' ') : SHOWROOM_TEXT.notice;
+  // Look inside: the one home, no other places or styles.
+  if (st.look) {
+    bar.replaceChildren(headerRow, notice);
+    return;
+  }
 
   // Row 2: Place tabs + always-visible Decorate & Reset Room actions
   const placeRow = document.createElement('div');
@@ -569,7 +588,7 @@ function bootIfReady(engine) {
   if (!st.active || st.booted || !engine || !engine.started) return;
   st.booted = true;
   st.engine = engine;
-  seedShowroomSandbox(engine);
+  seedShowroomSandbox(engine, { look: st.look });
   exposeHandle();
   renderHud(engine, true);
   switchPlace(engine, {
@@ -594,6 +613,7 @@ export function _setShowroomTestState(opts = null) {
     st.bogStyle = 'twin';
     st.treeLayout = 'hanging';
     st.decorating = false;
+    st.look = null;
     st.engine = null;
     st.lastRenderKey = '';
     if (st.hud) {
@@ -613,6 +633,7 @@ export function _setShowroomTestState(opts = null) {
   st.frameStyle = normalizeShowroomFrameStyle(opts.frameStyle);
   st.bogStyle = normalizeShowroomBogStyle(opts.bogStyle);
   st.treeLayout = normalizeShowroomTreeLayout(opts.treeLayout);
+  st.look = opts.look || null;
   if (opts.engine) st.engine = opts.engine;
   if (st.active) exposeHandle();
 }
@@ -623,6 +644,27 @@ export const housingShowroomFeature = {
   /** #1736: the practice copy's 999,999,999 currants earn no Pennypincher, Moneybags or Lovable Skinflint. */
   currantsBadgesHeld() {
     return st.active || null;
+  },
+
+  /** I733: the For Sale signs' Look inside (quarter-feature, treehouse-feature), or null where there is no model. */
+  lookInsideVerb(street, lot) {
+    if (globalThis.groddlePractice === true || !lookInsideHome(street, lot)) return null;
+    return { id: 'look_inside', label: LOOK_INSIDE_TEXT.verb, tooltip: LOOK_INSIDE_TEXT.tip, enabled: true, reason: '', durationMs: 0, energy: 0 };
+  },
+
+  /** Its question first: the answer's own click is what lets a browser open the tab. */
+  lookInside(street, lot, engine) {
+    const home = lookInsideHome(street, lot);
+    if (!home) return false;
+    const go = () => {
+      let tab = null;
+      try { tab = globalThis.open?.(lookInsideHref(home, { online: engine?.mode === 'multiplayer' }), '_blank') || null; } catch { tab = null; }
+      if (!tab) engine?.toast?.(LOOK_INSIDE_TEXT.blocked, 5200);
+      return Boolean(tab);
+    };
+    if (typeof engine?.scriptedDialogue !== 'function') return go();
+    engine.scriptedDialogue({ title: LOOK_INSIDE_TEXT.verb, kicker: home.label, beats: [{ text: LOOK_INSIDE_TEXT.ask(home.label), response: LOOK_INSIDE_TEXT.yes }], cancelable: true, primaryLabel: LOOK_INSIDE_TEXT.yes, cancelLabel: LOOK_INSIDE_TEXT.no, onComplete: go });
+    return true;
   },
 
   init(engine) {
@@ -639,6 +681,7 @@ export const housingShowroomFeature = {
     st.frameStyle = parsed.frameStyle;
     st.floor = parsed.floor;
     st.treeLayout = parsed.treeLayout;
+    st.look = parsed.look || null;
     exposeHandle();
     publish(engine);
   },
@@ -649,6 +692,7 @@ export const housingShowroomFeature = {
    */
   treehouseHeld() {
     if (!st.active) return null;
+    if (st.look?.treeStyle) return { street: st.look.street, lot: st.look.lot, style: st.look.treeStyle };
     return {
       street: 'GDOONWAYTREE001',
       lot: 1125,

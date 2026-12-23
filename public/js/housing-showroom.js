@@ -8,7 +8,10 @@
 
 import { FURNITURE_CATALOG } from './homes-catalog.js?v=4c14cf75';
 import { SNAPSHOTTERY } from './snaps.js?v=b581ad49';
-import { BOG_APARTMENT_STYLES } from './bog-apartment.js?v=53f8b434';
+import { homeShape } from './home-move.js?v=e43fa3e7';
+import { isSoonFloor, lotName } from './quarter.js?v=b4a82798';
+import { treehouseLot, treehouseLotName } from './treehouse.js?v=dfcafb09';
+import { BOG_APARTMENT_STYLES, defaultBogStyleForLot } from './bog-apartment.js?v=53f8b434';
 
 export const SHOWROOM_FEATURE_ID = 'housing-showroom';
 export const SHOWROOM_STOCK_QTY = 20;
@@ -86,6 +89,51 @@ export const SHOWROOM_TEXT = Object.freeze({
   towerHint: 'Open Decorate for Apartment Walls, Floors, Ceilings, and Furniture.',
 });
 
+/**
+ * Look inside (I733, #1734, #1737; ours, Austin 2026-12-22: "Look Inside on the sign, opening the Showroom"):
+ * a For Sale sign opens the Showroom on that one home, empty as it is sold, in a practice copy anyone may
+ * walk about. No style tabs, no Test Lab styles and no stocked furniture there: those stay the testers'.
+ */
+export const LOOK_INSIDE_TEXT = Object.freeze({
+  verb: 'Look inside',
+  tip: 'Walk around a model of this home before you buy it',
+  ask: (label) => `Look around a model of ${label}? It opens in a new tab, and nothing you do there is saved.`,
+  yes: 'Look inside',
+  no: 'Not now',
+  blocked: 'Your browser blocked the new tab. Allow pop-ups for this site, then try again.',
+  title: (label) => `Model of ${label}`,
+  notice: 'This is how it looks when you buy it. Nothing you do here is saved.',
+  // What the model can't show, by the home's shape (js/home-move.js homeShape).
+  more: Object.freeze({
+    lot: 'If you already have a house, you keep it as it is.',
+    'apartment-bog': 'Once it is yours, you can change its layout while decorating.',
+  }),
+});
+
+/** The model of the home for sale at a lot ({ street, lot, label, shape, place, bogStyle, treeStyle }), or null: no such home. PURE. */
+export function lookInsideHome(street, lot) {
+  const tsid = String(street || '').toUpperCase();
+  const n = Math.floor(Number(lot));
+  if (!/^[A-Z0-9]{8,24}$/.test(tsid) || !(n > 0 && n <= 99999) || isSoonFloor(tsid)) return null;
+  const shape = homeShape(tsid, n);
+  if (!shape) return null;
+  const tree = shape.startsWith('treehouse');
+  return {
+    street: tsid,
+    lot: n,
+    label: tree ? treehouseLotName(n, tsid) : lotName(n, tsid),
+    shape,
+    place: tree ? 'treehouse' : shape === 'apartment-bog' ? 'bog' : shape === 'apartment-tower' ? 'apartment' : 'house',
+    bogStyle: shape === 'apartment-bog' ? defaultBogStyleForLot(n) : 'twin',
+    treeStyle: tree ? treehouseLot(tsid, n).style : '',
+  };
+}
+
+/** The link that opens it: a character online comes along as it is (js/map-visit.js). PURE. */
+export function lookInsideHref(home, { online = false } = {}) {
+  return `/play/?showroom=${home.place}&look=${home.street}&lot=${home.lot}${online ? '&as=online' : ''}`;
+}
+
 /** Unique list of furniture classes stocked into Showroom storage. PURE. */
 export function showroomFurnitureClasses() {
   return [...new Set([...Object.keys(FURNITURE_CATALOG), ...SHOWROOM_EXTRA_FURNITURE_CLASSES])];
@@ -155,6 +203,11 @@ export function showroomParams(search, { practice = false, multiplayer = false }
   if (!p.has('showroom') || p.has('draft') || p.has('mapdraft') || p.has('map') || p.has('climblab')) {
     return null;
   }
+  // Look inside: one home's model; a link to no home for sale opens the Showroom as ever.
+  const look = p.has('look') ? lookInsideHome(p.get('look'), p.get('lot')) : null;
+  if (look) {
+    return { place: look.place, bogStyle: look.bogStyle, frameStyle: 'groddle', floor: 0, treeLayout: look.shape === 'treehouse-ground' ? 'ground' : 'hanging', look };
+  }
   return {
     place: normalizeShowroomPlace(p.get('showroom')),
     bogStyle: normalizeShowroomBogStyle(p.get('bogstyle')),
@@ -183,12 +236,18 @@ export function showroomDetail(state) {
  * Lab Tier 5 styles, Nudgery I-III, Snapshottery, and 3 house floors.
  * Never call outside practice mode.
  */
-export function seedShowroomSandbox(engine, { stockQty = SHOWROOM_STOCK_QTY } = {}) {
+export function seedShowroomSandbox(engine, { stockQty = SHOWROOM_STOCK_QTY, look = null } = {}) {
   if (!engine || engine.mode === 'multiplayer') return { ok: false, reason: 'not-sandbox' };
   if (typeof engine.grantHome === 'function') {
     engine.grantHome('meadow');
   } else if (engine.homeState && typeof engine.homeState === 'object') {
     engine.homeState.owned = true;
+  }
+
+  // Look inside: the empty home, one floor, and nothing of the testers' or of the character's own rooms.
+  if (look) {
+    const fresh = engine.query?.('showroomFresh', engine) || null;
+    return { ok: true, look: true, floors: fresh?.floors ?? 1 };
   }
 
   if (engine.pc && typeof engine.pc === 'object') {

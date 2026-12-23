@@ -1103,6 +1103,7 @@ export const treehouseFeature = {
       const shut = Boolean(why) && why !== 'checking';
       return [{ ...v('treehouse_buy', TREEHOUSE_TEXT.buyVerb, TREEHOUSE_TEXT.buyTip(price), true), enabled: !shut, reason: shut ? whyText(why, price, engine) || TREEHOUSE_TEXT.notTodayLine : '' },
         ...movesTo(engine, s.lot).map((m) => ({ ...v(`treehouse_move:${m.from.street}:${m.from.lot}`, MOVE_TEXT.verb(m.several ? m.label : ''), MOVE_TEXT.tip(m.label, m.cost)), enabled: !m.why && !pending, reason: moveRefusal(engine, m) })),
+        ...[why === 'closed' ? null : engine.query?.('lookInsideVerb', engine.street?.tsid, s.lot)].filter(Boolean),
         v('treehouse_look', 'look', TREEHOUSE_TEXT.saleTip)];
     }
     return [v('treehouse_look', 'look', TREEHOUSE_TEXT.forSaleTip, true)];
@@ -1121,6 +1122,7 @@ export const treehouseFeature = {
       case 'treehouse_sell': askSell(engine, s.lot); return true;
       case 'treehouse_name': setNameShown(engine, slice.held?.showName === false); return true;
       case 'treehouse_style': openStylePicker(engine); return true;
+      case 'look_inside': engine.query?.('lookInside', engine.street?.tsid, s.lot, engine); return true;
       case 'treehouse_buy': offer(engine, s.lot); return true;
       case 'treehouse_knock':
       case 'treehouse_inside':
