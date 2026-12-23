@@ -883,9 +883,10 @@ export const SETTINGS_COPY = Object.freeze({
  * "Appear offline" (Austin 2026-11-04) in the multiplayer Account panel: a checkbox the account keeps
  * (groddle/v1/account/presence; the site tells the realtime server, which hides you from the website's
  * Who's around panel, every buddy list, IMs and chat rosters at once). `state` is the presence feature's
- * ({ off, setOff, onChange }), so the box follows a switch made on the website too.
+ * ({ off, setOff, onChange }), so the box follows a switch made on the website too. `first` puts it over the
+ * forms already in `host` (#1761: on a phone it was under all of them).
  */
-export function mountPresenceSetting(host, { account, state = null } = {}) {
+export function mountPresenceSetting(host, { account, state = null, first = false } = {}) {
   const n = ++formCount;
   const wrap = el('div', { class: 'acct-form acct-presence', 'data-account-presence': '' });
   const id = `acct-presence-${n}`;
@@ -896,7 +897,8 @@ export function mountPresenceSetting(host, { account, state = null } = {}) {
   const help = el('small', { id: `${id}-help`, class: 'acct-presence-help' }, SETTINGS_COPY.presence.help);
   const said = el('p', { class: 'acct-message', role: 'status', 'aria-live': 'polite', 'data-account-presence-said': '' });
   wrap.append(el('strong', {}, SETTINGS_COPY.presence.title), row, help, said);
-  host.append(wrap);
+  if (first) host.prepend(wrap);
+  else host.append(wrap);
   let busy = false;
   const stop = state?.onChange?.(({ off }) => {
     if (!busy) box.checked = Boolean(off);

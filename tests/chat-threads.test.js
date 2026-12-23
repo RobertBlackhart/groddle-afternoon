@@ -20,12 +20,12 @@ import {
   summaryText,
   threadTarget,
 } from '../public/js/chat-threads.js?v=aabb3252';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=aa27ff29';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=4f432e95';
 import { createNotifier } from '../public/js/notify.js?v=d4c7a9ed';
 import { chatThreadsFeature, replyLine } from '../public/js/features/chat-threads-feature.js?v=0f7a219e';
-import { ACTIVE_EVERY_MS, activeDue, presenceMpFeature } from '../public/js/features/presence-mp-feature.js?v=77496bc4';
+import { ACTIVE_EVERY_MS, activeDue, presenceMpFeature } from '../public/js/features/presence-mp-feature.js?v=808e823c';
 import { channelOpts, normalLine } from '../public/js/player-im.js?v=03d21285';
-import { SETTINGS_COPY, mountPresenceSetting } from '../public/js/account-forms.js?v=0675e6bd';
+import { SETTINGS_COPY, mountPresenceSetting } from '../public/js/account-forms.js?v=9c510949';
 import { memoryStore, page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -452,7 +452,47 @@ describe('who\'s around: the drawer\'s count, and Appear offline', () => {
     assert.equal(box.checked, true, 'switched on the website: the box follows');
   });
 
-  it('the Account panel mounts it under the email and password', () => {
-    assert.match(read('public/js/features/account-backup-feature.js'), /mountPresenceSetting\(/);
+  it('the Account window and the phone page have it first, over the email and password (#1761)', () => {
+    assert.match(read('public/js/features/account-backup-feature.js'), /mountPresenceSetting\([^\n]*first: true/);
+    assert.match(read('public/js/phone/account-tab.js'), /mountPresenceSetting\([^\n]*first: true/);
+    const host = r.t.doc.createElement('div');
+    host.append(r.t.doc.createElement('form'));
+    const { root } = mountPresenceSetting(host, { account: { presence: async () => ({ off: false }) }, first: true });
+    assert.equal(host.children[0], root);
+  });
+
+  it('the drawer has the switch on Buddies and says so on every tab while it is on (#1761)', async () => {
+    const s = globalThis.groddlePresence;
+    const badge = () => r.t.dock.querySelector('[data-social-offline-badge]');
+    client.emit('msg:presence_you', { off: false });
+    r.drawer.setOpen?.(true);
+    r.drawer.select('local');
+    assert.equal(badge().hidden, true);
+    assert.equal(r.log().querySelector('[data-social-offline]'), null, 'not over a chat');
+    client.emit('msg:presence_you', { off: true });
+    assert.equal(badge().hidden, false, 'switched on another device: the badge shows');
+    badge().dispatch('click');
+    const row = r.log().querySelector('[data-social-offline]');
+    assert.equal(r.log().children[0], row, 'first on the tab the badge opens');
+    const box = row.querySelector('[data-appear-offline]');
+    assert.equal(box.checked, true);
+    // The switch goes through the account, and one that did not go goes back, with the reason.
+    const was = s.change;
+    const asked = [];
+    s.change = async (off) => { asked.push(off); throw new Error('The Groddle site is not answering.'); };
+    box.checked = false;
+    box.dispatch('change');
+    await new Promise((res) => setTimeout(res, 5));
+    assert.deepEqual(asked, [false]);
+    assert.equal(box.checked, true);
+    assert.match(row.textContent, /not answering/);
+    s.change = async (off) => { s.setOff(off); };
+    box.checked = false;
+    box.dispatch('change');
+    await new Promise((res) => setTimeout(res, 5));
+    s.change = was;
+    assert.equal(box.checked, false);
+    assert.equal(badge().hidden, true);
+    assert.equal(r.log().querySelector('[data-social-offline]'), row, 'the same row: the keyboard stays on it');
   });
 });

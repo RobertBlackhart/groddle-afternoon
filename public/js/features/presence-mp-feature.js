@@ -10,13 +10,16 @@
  * - Idle: the server calls a player idle after five minutes without doing anything; walking, chatting and
  *   the rest count, and so does a key or a click anywhere in the game ({"t":"active"}, at most every
  *   ACTIVE_EVERY_MS), so someone reading or sorting their pack is not idle.
- * - "Appear offline" (Menu, Account; js/account-forms.js mountPresenceSetting) is the account's: the
- *   ticket's hello says it, and presence_you when it is switched (here or on the website).
+ * - "Appear offline" is the account's: the ticket's hello says it, and presence_you when it is switched (here, on
+ *   the website or on another device). Its switches (#1761): Settings, Account and the Social drawer's Buddies tab
+ *   (js/appear-offline.js) and the Account window (js/account-forms.js mountPresenceSetting).
  *
  * Multiplayer only: solo sends nothing and shows nothing.
  *
  * QA: canvas data presenceCount, presenceOff; window.groddlePresence.
  */
+import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';
+
 export const PRESENCE_MP_FEATURE_ID = 'presence-mp';
 
 /** The most often a key or a click tells the server you are there. */
@@ -29,7 +32,7 @@ export function activeDue(now, last, every = ACTIVE_EVERY_MS) {
 
 let session = null;
 
-function createSession(engine, client) {
+function createSession(engine, client, { account = null } = {}) {
   const social = engine.social || null;
   let count = null;
   let off = client.me?.off === true;
@@ -39,6 +42,7 @@ function createSession(engine, client) {
     engine.setData?.('presenceCount', count === null ? '' : String(count));
     engine.setData?.('presenceOff', off ? '1' : '0');
     social?.setOnline?.(count);
+    social?.setAppearOffline?.(api);
     for (const fn of listeners) {
       try { fn({ count, off }); } catch (e) { console.warn('presence', e); }
     }
@@ -75,9 +79,7 @@ function createSession(engine, client) {
   };
   document.addEventListener?.('keydown', input, true);
   document.addEventListener?.('pointerdown', input, true);
-  watch();
-  publish();
-  return {
+  const api = {
     client,
     get count() { return count; },
     get off() { return off; },
@@ -86,6 +88,14 @@ function createSession(engine, client) {
       off = Boolean(v);
       publish();
     },
+    /** Switches it for the account; rejects when the site did not take it. */
+    async change(next) {
+      account ||= createMinnAccount({ baseUri: document.baseURI });
+      const r = await account.setPresence(Boolean(next));
+      off = Boolean(r?.off);
+      publish();
+      return off;
+    },
     onChange(fn) {
       listeners.add(fn);
       return () => listeners.delete(fn);
@@ -93,6 +103,9 @@ function createSession(engine, client) {
     /** Tests: one input. */
     _input: input,
   };
+  watch();
+  publish();
+  return api;
 }
 
 function ensure(engine) {
@@ -100,7 +113,7 @@ function ensure(engine) {
   if (engine?.mode !== 'multiplayer' || typeof document === 'undefined') return null;
   const client = engine.query?.('realtimeClient');
   if (!client) return null;
-  session = createSession(engine, client);
+  session = createSession(engine, client, { account: engine.query?.('presenceAccount') || null });
   globalThis.groddlePresence = session;
   return session;
 }

@@ -126,6 +126,7 @@ import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-de
 import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=53c272d3';
 import { htmlToText } from '../html-text.js?v=6bbf4d1f';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=cb26ad03';
+import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
 
 export const SOCIAL_STORE_KEY = 'groddle-social-drawer';
 /** #1361 Option A: optional Focus follows mouse (Chat <-> Game) preference, off by default; it follows the character (js/synced-prefs.js). */
@@ -1066,7 +1067,11 @@ export function mountSocialDrawer({
   const presence = el('button', { type: 'button', class: 'social-presence', 'data-social-presence': '' });
   /** The realtime feature's state pill and its Play here button live here. */
   const statusSlot = el('div', { class: 'social-status-slot', 'data-social-status-slot': '' });
-  status.append(presence, statusSlot);
+  // #1761 (I751): "Appearing offline" while you do, on every tab; a press opens Buddies, where the switch is.
+  const offBadge = el('button', { type: 'button', class: 'social-offline-badge', 'data-social-offline-badge': '', title: APPEAR_OFFLINE_TEXT.badgeTip, hidden: true }, APPEAR_OFFLINE_TEXT.badge);
+  let appear = null;
+  let offRow = null;
+  status.append(presence, offBadge, statusSlot);
   const tablist = el('div', { class: 'sd-tabs', role: 'tablist', 'aria-label': 'Chats', 'data-social-tabs': '' });
   const view = el('div', { id: 'sd-view', class: 'sd-view', role: 'tabpanel', 'data-social-view': '' });
   // A conversation opened from Chats: "‹ Chats", its circle and its name over its lines.
@@ -1247,7 +1252,8 @@ export function mountSocialDrawer({
       const p = presenceData();
       if (p) {
         items.push(el('span', { class: 'social-sep', 'aria-hidden': 'true' }));
-        const who = el('span', { class: 'social-who', title: p.title, 'aria-label': p.title, role: 'img' });
+        const said = appear?.off === true ? `${APPEAR_OFFLINE_TEXT.badge}. ${p.title}` : p.title;
+        const who = el('span', { class: 'social-who', title: said, 'aria-label': said, role: 'img', 'data-appear-off': appear?.off === true ? 'true' : false });
         who.append(el('span', { class: 'social-dot', 'aria-hidden': 'true' }), document.createTextNode(String(p.buddies ?? p.here)));
         items.push(who);
       }
@@ -1633,6 +1639,7 @@ export function mountSocialDrawer({
 
   function renderStatus() {
     if (!online) return;
+    offBadge.hidden = appear?.off !== true;
     const p = presenceData();
     presence.hidden = !p;
     if (!p) return;
@@ -1647,9 +1654,23 @@ export function mountSocialDrawer({
     presence.setAttribute('aria-label', `${p.title}. Show who's here`);
   }
 
+  /** #1761: the "Appear offline" switch, first on the Buddies tab; one row, kept over redraws so the keyboard stays on it. */
+  function offlineRow() {
+    if (!appear?.change) return null;
+    if (offRow) return offRow;
+    const row = el('div', { class: 'social-offline', 'data-social-offline': '' });
+    const said = el('small', { class: 'social-offline-said', role: 'status', hidden: true });
+    const sw = appearOfflineSwitch(document, appear, { id: 'social-appear-offline', className: 'social-switch', say: (text) => { said.textContent = text; said.hidden = !text; } });
+    row.append(el('label', { for: 'social-appear-offline' }, APPEAR_OFFLINE_TEXT.label), sw.input, el('small', {}, APPEAR_OFFLINE_TEXT.hint), said);
+    offRow = row;
+    return row;
+  }
+
   function renderBuddies() {
     const data = buddyData();
     const out = [];
+    const offline = offlineRow();
+    if (offline) out.push(offline);
     if (!data) {
       out.push(el('p', { class: 'social-empty' }, 'Loading your buddies…'));
       return out;
@@ -1853,7 +1874,7 @@ export function mountSocialDrawer({
       const v = node.getAttribute?.(a);
       if (v !== null && v !== undefined) return `[${a}="${esc(v)}"]`;
     }
-    for (const a of ['data-social-expand', 'data-social-collapse', 'data-social-presence', 'data-social-manage-buddies', 'data-social-back', 'data-social-thread-back', 'data-social-who']) if (node.getAttribute?.(a) !== null) return `[${a}]`;
+    for (const a of ['data-social-expand', 'data-social-collapse', 'data-social-presence', 'data-social-manage-buddies', 'data-social-offline-badge', 'data-social-back', 'data-social-thread-back', 'data-social-who']) if (node.getAttribute?.(a) !== null) return `[${a}]`;
     const label = node.getAttribute?.('aria-label');
     return label ? `[aria-label="${esc(label)}"]` : null;
   }
@@ -1966,6 +1987,10 @@ export function mountSocialDrawer({
   presence.addEventListener('click', () => {
     whoOpen = true;
     if (!select('local', { focus: true })) render();
+  });
+  offBadge.addEventListener('click', () => {
+    if (!select('buddies', { focus: true })) render();
+    log.scrollTop = 0;
   });
 
   // #415 WHO'S HERE: the button opens and shuts the list (a click leaves the keyboard with the world);
@@ -2864,6 +2889,14 @@ export function mountSocialDrawer({
       onlineCount = v;
       setData('socialOnline', v === null ? '' : String(v));
       render();
+    },
+    /** #1761: the account's "Appear offline" (presence-mp-feature.js's session: { off, change, onChange }). */
+    setAppearOffline(state) {
+      const was = appear?.off === true;
+      if (state !== appear && offRow) offRow = null;
+      const fresh = state !== appear;
+      appear = state || null;
+      if (fresh || was !== (appear?.off === true) || offBadge.hidden === (appear?.off === true)) render();
     },
     /** A feature's data changed (buddies, presence): redraw. */
     refresh() {

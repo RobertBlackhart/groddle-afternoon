@@ -43,7 +43,8 @@ import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, routePref } from '../route-pref.j
 import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=d40d26b7';
 import { OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
 import { focusBack } from './focus-return.js?v=da190597';
-import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=aa27ff29';
+import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
+import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=4f432e95';
 
 export const SETTINGS_TITLE = 'Settings';
 
@@ -206,6 +207,18 @@ export function createSettingsWindow(doc, opts = {}) {
     const rows = accountRows(present());
     const box = parts.panels.account;
     box.replaceChildren();
+    // #1761 (I751): "Appear offline" itself, first, not two windows further on. Online only, once connected.
+    const presence = opts.presence?.() || globalThis.groddlePresence || null;
+    if (rows.length && presence?.change) {
+      if (parts.offlineFor !== presence) {
+        parts.offlineFor = presence;
+        const said = el(doc, 'small', { class: 'set-note', role: 'status', hidden: true });
+        const s = appearOfflineSwitch(doc, presence, { id: 'settings-appear-offline', className: 'set-switch', say: (text) => { said.textContent = text; said.hidden = !text; } });
+        parts.offline = settingRow(doc, { title: APPEAR_OFFLINE_TEXT.label, hint: APPEAR_OFFLINE_TEXT.short, control: s.input, data: { appearOfflineControl: 'settings' } });
+        parts.offline.append(said);
+      }
+      box.append(parts.offline);
+    }
     for (const r of rows) {
       const b = el(doc, 'button', { type: 'button', class: 'set-link', 'data-press': r.press, id: `settings-${r.press}` });
       b.append(el(doc, 'span', { class: 'set-link-icon', 'data-icon': r.icon, 'aria-hidden': 'true' }), doc.createTextNode(r.button));

@@ -12265,6 +12265,15 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .social-chip:hover { background: var(--surface-parchment); }
 .social-chip:disabled { opacity: 0.55; cursor: default; }
 .social-manage { align-self: flex-start; }
+/* #1761: Appear offline: its switch over the buddy list, and the badge in the top row while it is on. */
+.social-offline { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--sp-4); margin-bottom: var(--sp-3); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-bright); }
+.social-offline label { min-height: 32px; display: flex; align-items: center; color: var(--text); font-weight: 700; cursor: pointer; }
+.social-offline small { grid-column: 1 / -1; color: var(--text-muted); font-size: var(--fs-sm); line-height: var(--lh-snug); }
+.social-offline small[hidden] { display: none; }
+.social-offline .social-offline-said { color: var(--text-danger); font-weight: 700; }
+.social-offline-badge { flex: none; min-height: 24px; margin-left: var(--sp-4); padding: 0 var(--sp-4); border: 1px dashed var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-parchment); color: var(--text); font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; cursor: pointer; }
+.social-offline-badge[hidden] { display: none; }
+.social-who[data-appear-off="true"] .social-dot { background: transparent; box-shadow: inset 0 0 0 2px var(--text-muted); }
 /* #646: the buddy list's order: Glitch's online first, or A to Z. */
 .social-buddy-sort { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-2); }
 .social-buddy-sort .social-chip[aria-pressed="true"] { background: var(--surface-parchment); border-color: var(--text); }
@@ -18363,16 +18372,16 @@ body.is-booting .touch-controls { display: none; }
 .settings-window .set-row > .set-ctl { grid-column: 2; grid-row: 1 / span 2; }
 .settings-window .set-row.wide { grid-template-columns: minmax(0, 1fr); }
 .settings-window .set-row.wide > .set-ctl { grid-column: 1; grid-row: auto; }
-.settings-window .set-switch {
+.settings-window .set-switch, .social-switch {
   appearance: none; -webkit-appearance: none; position: relative; width: 40px; height: 24px; margin: 0; border-radius: var(--radius-pill);
   background: var(--surface-sunken); box-shadow: inset 0 0 0 1px var(--border-strong); cursor: pointer; transition: background var(--motion-fast) var(--ease-out);
 }
-.settings-window .set-switch::after {
+.settings-window .set-switch::after, .social-switch::after {
   content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: var(--radius-round);
   background: var(--c-white); box-shadow: var(--shadow-1); transition: transform var(--motion-fast) var(--ease-out);
 }
-.settings-window .set-switch:checked { background: var(--accent); box-shadow: none; }
-.settings-window .set-switch:checked::after { transform: translateX(16px); }
+.settings-window .set-switch:checked, .social-switch:checked { background: var(--accent); box-shadow: none; }
+.settings-window .set-switch:checked::after, .social-switch:checked::after { transform: translateX(16px); }
 .settings-window .set-segs { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-m); }
 .settings-window .set-segs button { padding: 6px 12px; border: 0; border-radius: var(--radius-s); background: transparent; color: var(--text-muted); font: inherit; font-weight: var(--fw-heavy); cursor: pointer; }
 .settings-window .set-segs button[aria-pressed="true"] { background: var(--surface-raised); color: var(--text); box-shadow: var(--shadow-1); }
@@ -18409,7 +18418,7 @@ body.is-booting .touch-controls { display: none; }
 :root.touch-phone .settings-foot { padding-bottom: calc(14px + var(--safe-b)); }
 :root.touch-phone .settings-window :is(.set-segs button, .set-link) { min-height: 40px; }
 @media (prefers-reduced-motion: reduce) {
-  .settings-window :is(.set-switch, .set-switch::after) { transition: none; }
+  .settings-window :is(.set-switch, .set-switch::after), .social-switch, .social-switch::after { transition: none; }
 }
 /* === end MENU822 === */
 /* === ICONSK (lane iconsk) === */

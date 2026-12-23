@@ -524,7 +524,8 @@ describe('the chat app\'s header, its bell and its right-click menus (/chat/, Au
       assert.ok(footer.includes(`href="${href}"`), `the site footer still has ${href}`);
     }
     assert.match(foot, />fan remake<\/a> of Tiny Speck’s Glitch · <a href="\/credits\/">Credits<\/a> · <a href="\/privacy-policy\/">Privacy<\/a><\/p>$/);
-    assert.match(pages, /'<div class="cx-rail"><nav class="cx-rail-list" aria-label="Community">' \. \$rail \. '<\/nav>' \. self::RAIL_FOOT \. '<\/div>'/, 'drawn for every reader');
+    assert.match(pages, /'<div class="cx-rail"><nav class="cx-rail-list" aria-label="Community">' \. \$railOffline \. \$rail \. '<\/nav>' \. self::RAIL_FOOT \. '<\/div>'/, 'drawn for every reader');
+    assert.match(pages, /\$railOffline = \$signed\s*\? '<div class="cx-rail-offline">/, 'Appear offline over the list is a signed-in player\'s alone (#1761)');
     assert.match(pages, /\$this->shell\(\$community, \$viewer, \$viewer\['id'\] > 0 \? 'chan' : 'boards', \$channels, 'list', \[\], is_string\(\$asked\) \? \$asked : ''\)/, 'a phone opens /chat/ on the rail (the channel asked for marked)');
     // The page never scrolls; the app fills what the header leaves; its parts scroll inside themselves.
     const css = src('community/community.css').replace(/\/\*[\s\S]*?\*\//g, '');

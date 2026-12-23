@@ -36,13 +36,13 @@
  */
 
 import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';
-import { mountAccountForms, mountAccountSettings, mountPresenceSetting } from '../account-forms.js?v=0675e6bd';
+import { mountAccountForms, mountAccountSettings, mountPresenceSetting } from '../account-forms.js?v=9c510949';
 import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, savedAtOf, soloSaveSnapshot, thawSoloSaves } from '../save-store.js?v=e9b89017';
 import { formatGameDayLabel } from '../game-day.js?v=6a8d27b7';
 import { multiplayerEntryUrl } from '../game-mode.js?v=1ecf2899';
-import { markContinued, quietSession } from '../online-boot.js?v=fe89b712';
-import { installCharacterSwitcher } from '../character-switcher.js?v=08d3d32c';
-import { mountChangeName } from '../change-name.js?v=49d62558';
+import { markContinued, quietSession } from '../online-boot.js?v=51d5d669';
+import { installCharacterSwitcher } from '../character-switcher.js?v=b925b4af';
+import { mountChangeName } from '../change-name.js?v=6ef014e6';
 
 /** Which slot a new backup goes to: the first empty one, else the oldest (which then needs a yes). */
 export function slotForNewBackup(backups, slots) {
@@ -497,8 +497,8 @@ function createMultiplayerPanel(engine, account) {
         engine,
         onRenamed: ({ name }) => { playing.textContent = `Playing as ${name}. Your character saves on the Groddle site.`; },
       });
-      // Appear offline (features/presence-mp-feature.js): under the email and the password.
-      mountPresenceSetting(host.querySelector('[data-account-settings]') || host, { account, state: engine.query?.('presenceState', engine) || null });
+      // Appear offline (features/presence-mp-feature.js): first, over the email and the password (#1761).
+      mountPresenceSetting(host.querySelector('[data-account-settings]') || host, { account, state: engine.query?.('presenceState', engine) || null, first: true });
       // Your profile (features/profiles-feature.js, G338): the description and a link to the public page.
       const profile = el('div', { class: 'account-profile-host' });
       panel.append(profile);
@@ -510,7 +510,9 @@ function createMultiplayerPanel(engine, account) {
       out.addEventListener('click', () => signOutMultiplayer(engine, account, out));
       actions.append(swap, out);
       panel.append(actions);
-      panel.querySelector('input')?.focus();
+      // The close button on a touch screen: a field there would open the keyboard over the window (#1761).
+      const touch = globalThis.matchMedia?.('(pointer: coarse)')?.matches === true;
+      (touch ? x : panel.querySelector('input'))?.focus();
     },
   };
 }

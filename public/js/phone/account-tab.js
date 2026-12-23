@@ -2,6 +2,7 @@
  * The phone page's Account tab (#636): what the game's Menu > Account holds, for a player on the
  * phone page who never opens the game. Loaded when the tab is first opened, so the page stays small.
  *
+ * - Appear offline, first (#1761: it was only in the game), the account's own setting.
  * - Your email and password (js/account-forms.js mountAccountSettings, the same forms as the game's).
  * - Change name (js/change-name.js mountChangeName: its cost and wait come from the site, which
  *   charges the character's ledger; the game picks the new name up when it next loads).
@@ -12,8 +13,8 @@
  * root_url + 'account/' and root_url + 'profiles/' + tsid): here they live in the game's Menu and
  * on this page.
  */
-import { mountAccountSettings } from '../account-forms.js?v=0675e6bd';
-import { mountChangeName } from '../change-name.js?v=49d62558';
+import { mountAccountSettings, mountPresenceSetting } from '../account-forms.js?v=9c510949';
+import { mountChangeName } from '../change-name.js?v=6ef014e6';
 import { PROFILE_COPY, aboutCounter } from '../profiles.js?v=de7bfb6f';
 
 export const PHONE_ACCOUNT_TEXT = Object.freeze({
@@ -23,6 +24,7 @@ export const PHONE_ACCOUNT_TEXT = Object.freeze({
 
 const STYLE_ID = 'pc-account-css';
 const STYLE = `.pc-panel[data-phone-panel="account"] .acct-forms { margin-top: 8px; }
+.pc-panel[data-phone-panel="account"] .acct-presence { margin-bottom: 20px; }
 .pc-profile { display: grid; gap: 8px; margin-top: 16px; }
 .pc-profile h2 { margin: 0; font-size: var(--fs-lg); }
 .pc-profile textarea { width: 100%; box-sizing: border-box; min-height: 6rem; padding: 8px; font: inherit; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--fg); }
@@ -95,7 +97,7 @@ export function mountPhoneProfile(host, { account, doc = globalThis.document } =
   return { root: box, ready };
 }
 
-/** The whole tab into `host`: who you play as, email and password, Change name, Your profile. */
+/** The whole tab into `host`: who you play as, Appear offline, email and password, Change name, Your profile. */
 export function mountPhoneAccount(host, { account, session = null, doc = globalThis.document } = {}) {
   // Its styles come with it (the page's own phone.css stays the size it was).
   if (!doc.getElementById(STYLE_ID)) doc.head.append(el(doc, 'style', { id: STYLE_ID }, STYLE));
@@ -104,6 +106,7 @@ export function mountPhoneAccount(host, { account, session = null, doc = globalT
   const forms = el(doc, 'div', { class: 'pc-account-forms' });
   host.append(playing, el(doc, 'p', { class: 'pc-note' }, PHONE_ACCOUNT_TEXT.where), forms);
   mountAccountSettings(forms, { account, email: session?.account?.email || '' });
+  mountPresenceSetting(forms.querySelector('[data-account-settings]') || forms, { account, first: true });
   mountChangeName(forms.querySelector('[data-account-settings]') || forms, {
     account,
     doc,
