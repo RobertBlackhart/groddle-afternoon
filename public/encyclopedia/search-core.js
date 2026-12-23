@@ -16,12 +16,15 @@
  *    streets), so a player picks the phase their street asks for.
  *  - Ranking: a word found in the name beats one in the id, group or section, which beats one
  *    in a fact; ties put the "Streets with…" lists first, then names that start with the query.
+ *  - American and Commonwealth spellings find each other (vapor and vapour, #1740: ./search-spell.js).
  *  - One typo (a letter missing, extra, changed or two swapped) is allowed in words of five
  *    letters or more, only when nothing matches as typed.
  *  - A "How do I…" guide (section "how", tools/encyclopedia/guides.mjs) carries its question as
  *    its name and strong keywords `k`, which count as name words; when every query word starts a
  *    word of its question or keywords, the guide comes before everything else.
  */
+
+import { spell } from './search-spell.js?v=1b589595';
 
 /** Lower case, accents, apostrophes and punctuation folded. */
 export const fold = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -62,8 +65,18 @@ export const FIELD = Object.freeze({ name: 0, meta: 1, fact: 2 });
 /** How it was found: the whole word, its start, inside it, or one typo off. */
 const HOW = { exact: 0, prefix: 1, inside: 2, fuzzy: 3 };
 
-/** How query word `w` matches index word `t` ('' when it does not), with `fuzzy` allowing one typo. */
+/** How query word `w` matches index word `t` ('' when it does not), as typed or in the other spelling, with `fuzzy` allowing one typo. */
 function matchHow(w, t, fuzzy) {
+  const typed = howOne(w, t, fuzzy);
+  if (typed === 'exact') return typed;
+  const w1 = spell(w);
+  const t1 = spell(t);
+  if (w1 === w && t1 === t) return typed;
+  const other = howOne(w1, t1, fuzzy);
+  return !typed || (other && HOW[other] < HOW[typed]) ? other : typed;
+}
+
+function howOne(w, t, fuzzy) {
   if (t.startsWith(w)) return t.length === w.length ? 'exact' : 'prefix';
   if (t.includes(w)) return 'inside';
   if (fuzzy && w.length >= FUZZY_MIN && oneEdit(w, t)) return 'fuzzy';

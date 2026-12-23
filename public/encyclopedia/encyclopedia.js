@@ -20,7 +20,8 @@
  *    player at a time.
  */
 import { combobox } from './items/combobox.js?v=5ca0df5b';
-import { addFacts, addRows, createIndex, search as find, snippet } from './search-core.js?v=54fc9d8f';
+import { addFacts, addRows, createIndex, search as find, snippet } from './search-core.js?v=ec214beb';
+import { spell } from './search-spell.js?v=1b589595';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -31,7 +32,9 @@ const LIMIT = 60;
 
 function filterList(input) {
   const tiles = [...document.querySelectorAll('li[data-name]')];
-  const hay = tiles.map((li) => fold(li.dataset.name));
+  // #1740: the name as written, and in the one spelling the search reads (vapour, vapor).
+  const spelled = (s) => fold(s).split(' ').map(spell).join(' ');
+  const hay = tiles.map((li) => `${fold(li.dataset.name)} ${spelled(li.dataset.name)}`);
   const groups = [...document.querySelectorAll('.ency-group, .snd-sub')];
   const count = $('count');
   const chips = [...document.querySelectorAll('a[data-st]')];
@@ -49,7 +52,7 @@ function filterList(input) {
     const here = herePick?.value || '';
     let shown = 0;
     tiles.forEach((li, i) => {
-      const ok = (!group || inGroup[i] === group) && (!here || isHere[i] === here) && (!status || inStatus[i] === status) && words.every((w) => hay[i].includes(w));
+      const ok = (!group || inGroup[i] === group) && (!here || isHere[i] === here) && (!status || inStatus[i] === status) && words.every((w) => hay[i].includes(w) || hay[i].includes(spell(w)));
       li.hidden = !ok;
       if (ok) shown += 1;
     });

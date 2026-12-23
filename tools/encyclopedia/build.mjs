@@ -34,14 +34,14 @@ import { SOUND_GROUPS } from './sounds.mjs';
 import { MORE_INDEXES, MORE_PAGES } from './sections.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from './never-released.mjs';
 import { CAMERA_LINE, REMAKE_QUESTS, unshippedChip, withRemakeQuests } from './unshipped-quests.mjs';
-import { QUEST_SCHEDULE } from '../../public/js/quest-schedule.js?v=8fa28f65';
+import { QUEST_SCHEDULE } from '../../public/js/quest-schedule.js?v=00000000';
 import { tablesForSkill, timeLead, timeTableHtml } from './skill-times.mjs';
 import { STATUS, andList, article, badge, cropVars, entrySearch, esc, escInline, fillTooltip, fmt, inRemake, makeParts, pathOf, plainText, sep, statusLabel, tsHtml, verbRow } from './parts.mjs';
 import { regionMoreStreets, regionStreetName, streetPage, streetRowsHtml, streetsIndex, streetsWithIt } from './streets.mjs';
 import { storePage } from './stores.mjs';
 import { convWords, madeFromChain } from './made-from.mjs';
 import { otherWays } from '../catalog/build.mjs';
-import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=bef2d999';
+import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=00000000';
 import { subwayPage } from './subway.mjs';
 import { MAP_PATH, MAP_TEXT, mapPages, regionMapFromEntry } from './map.mjs';
 import { LISTS_PATH, listEntry, listPage, listsIndex, streetLists } from './street-lists.mjs';
@@ -59,7 +59,8 @@ import { ALL_PATH, PLANNER_PATH, allPage, planHref, plannerPage, recipeRows, rec
 import { FURNITURE_PATH, FURNITURE_TEXT, cardCount, furniturePage, furniturePieces, furnitureSearch } from './furniture.mjs';
 import { FOODS_PATH, FOODS_TEXT, foodRows, foodsPage, foodsSearch } from './foods.mjs';
 import { herdLinesHtml } from './herd-lines.mjs';
-import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=c7191473';
+import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=00000000';
+import { CRAB_MAX_BLOCKS, MAKE_A_CRAB_HAPPY } from '../../public/js/crabs.js?v=00000000';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = 'encyclopedia';
@@ -887,6 +888,14 @@ ${remakeBand(e)}
 
 /* -- Achievements --------------------------------------------- */
 
+/**
+ * A tip where Tiny Speck's words leave players stuck (ours; Austin 2026-12-22: the badge says "heard the LEAST
+ * recently" and never that the crab must know enough blocks first). The number is the game's own (js/crabs.js).
+ */
+const ACHIEVEMENT_TIPS = Object.freeze({
+  [MAKE_A_CRAB_HAPPY]: `Tip: the same crab first has to remember at least ${CRAB_MAX_BLOCKS - 1} different Musicblocks. After that, play it the one it heard longest ago.`,
+});
+
 function achievementPage(e, P, { linkFor, backOf, uniqBy, info, d }) {
   const a = e.ach;
   const counts = uniqBy(e.refs.filter((r) => r.rel === 'counts'), (r) => r.to).map((r) => P.tile(r.to, { sub: r.n > 1 ? `${fmt(r.n)} times` : '' }));
@@ -912,7 +921,7 @@ function achievementPage(e, P, { linkFor, backOf, uniqBy, info, d }) {
 ${band('counts-h', 'What it counts', P.tiles(counts), { alt: true })}
 ${band('rewards-h', 'Rewards', P.chips(rewards))}
 ${band('rel-h', 'What it opens', P.tiles(needed), { alt: true })}
-${remakeBand(e)}
+${remakeBand(e, ACHIEVEMENT_TIPS[e.id] ? `<p>${esc(ACHIEVEMENT_TIPS[e.id])}</p>` : '')}
   </main>`;
 }
 
@@ -1298,7 +1307,7 @@ function homePage(bySection, items, info, nameOf, stations = 0, regions = 0, fur
 
 /* -- Write / check ------------------------------------------ */
 
-const STATIC = new Set(['encyclopedia.js', 'search-core.js', 'street-live.js', 'sections.css', 'streets.css', 'map.js', 'map.css', 'planner.js', 'planner-core.js', 'planner.css', 'costs.css', 'tower-calc.js', 'foods.js', 'foods.css']);
+const STATIC = new Set(['encyclopedia.js', 'search-core.js', 'search-spell.js', 'street-live.js', 'sections.css', 'streets.css', 'map.js', 'map.css', 'planner.js', 'planner-core.js', 'planner.css', 'costs.css', 'tower-calc.js', 'foods.js', 'foods.css']);
 /** The Items section's folder: tools/catalog/build.mjs writes and checks it, so it is never a stray here. */
 const CATALOG = `${OUT}/items`;
 
