@@ -51,11 +51,11 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../public/js/home-arrange.js?v=efb8b13a';
-import { INTERIOR, createHomeDecorState, flipFurniture, moveFurniture, placeFurniture, placedItem, placementRoom, restackFurniture } from '../public/js/home-decor.js?v=2fa16865';
-import { HALL_ARRANGE_TEXT, createHallArrange, hallDiff, hallSnapshot, nudgeHallTarget } from '../public/js/hall-arrange.js?v=7d1321fe';
-import { HALL_FIXTURE_GAP, hallFixtureHalf, hallFixtureSpots, hallRoomDecor, moveHallFixture } from '../public/js/group-hall-social.js?v=4a368cc1';
-import { createCultivationState, footprint, nearestFreeRx, nudgeCultivation, placementCheck } from '../public/js/home-cultivation.js?v=d5121ab7';
+} from '../public/js/home-arrange.js?v=7e177309';
+import { INTERIOR, createHomeDecorState, flipFurniture, moveFurniture, placeFurniture, placedItem, placementRoom, restackFurniture } from '../public/js/home-decor.js?v=fe489359';
+import { HALL_ARRANGE_TEXT, createHallArrange, hallDiff, hallSnapshot, nudgeHallTarget } from '../public/js/hall-arrange.js?v=0d5487e5';
+import { HALL_FIXTURE_GAP, hallFixtureHalf, hallFixtureSpots, hallRoomDecor, moveHallFixture } from '../public/js/group-hall-social.js?v=9e1c3e3f';
+import { createCultivationState, footprint, nearestFreeRx, nudgeCultivation, placementCheck } from '../public/js/home-cultivation.js?v=333d18ae';
 
 const root = join(import.meta.dirname, '..');
 await loadContentCatalogsFromDir(join(root, 'public/assets/content'));

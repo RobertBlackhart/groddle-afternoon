@@ -23,10 +23,10 @@ import { join } from 'node:path';
 import { phaseName, soloNeed } from '../public/js/street-jobs.js?v=6ee47fb4';
 import { createEncyclopedia } from '../public/js/encyclopedia-links.js?v=dd527830';
 import { JOB_ASK_TEXT, phasePageSubject } from '../public/js/street-job-asks.js?v=f57a918e';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=ee26b983';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=389aa13f';
 import { createToolConditionState } from '../public/js/tools.js?v=462473ca';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
-import { addFacts, createIndex, search } from '../public/encyclopedia/search-core.js?v=54fc9d8f';
+import { addFacts, createIndex, search } from '../public/encyclopedia/search-core.js?v=ec214beb';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const dir = join(pub, 'encyclopedia');

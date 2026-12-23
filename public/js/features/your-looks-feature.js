@@ -29,8 +29,8 @@
 import {
   YOUR_LOOKS_KEEP_MS, YOUR_LOOKS_TEXT, cleanLook, createYourLooks, normalizeYourLooks, noteWear, pastLooks,
   recordLook, removeLook, totalLine, wearLook,
-} from '../your-looks.js?v=58fe82b8';
-import { APPEARANCE_PRESETS } from '../character-builder.js?v=948e52c0';
+} from '../your-looks.js?v=944ed5a8';
+import { APPEARANCE_PRESETS } from '../character-builder.js?v=0b96d652';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 
 export const YOUR_LOOKS_FEATURE_ID = 'your-looks';

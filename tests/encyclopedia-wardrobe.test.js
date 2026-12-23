@@ -14,10 +14,10 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { imageSize } from '../tools/image-size.mjs';
 import { ARTICLE_LABELS } from '../tools/avatar-compositor/labels.mjs';
-import { SEARCH_ALIASES } from '../public/js/avatar-tiles.js?v=29ec6bbd';
+import { SEARCH_ALIASES } from '../public/js/avatar-tiles.js?v=80798a5e';
 import { CELL, COLS, catalogArticles, cellCount, checkSheets, sheetPath, sheetSize } from '../tools/wardrobe-pictures/build.mjs';
 import { SLOT_ORDER, SLOT_WORDS, blogLabels, blogMentions, wardrobeArticles, wardrobeId } from '../tools/encyclopedia/wardrobe.mjs';
-import { addFacts, addRows, createIndex, search } from '../public/encyclopedia/search-core.js?v=54fc9d8f';
+import { addFacts, addRows, createIndex, search } from '../public/encyclopedia/search-core.js?v=ec214beb';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (rel) => readFileSync(join(pub, rel), 'utf8');

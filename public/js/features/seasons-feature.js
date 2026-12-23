@@ -41,7 +41,7 @@ import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATAL
 import { gameNow, getGameDayKey } from '../game-day.js?v=6a8d27b7';
 import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=68b56577';
 import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=68b56577';
-import { setSeasonalRecipeCheck } from '../making.js?v=797389bf';
+import { setSeasonalRecipeCheck } from '../making.js?v=feb3adc3';
 import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=462473ca';
 import { cardAwaitsWords } from '../copy-tags.js?v=0824b483';
 import {
@@ -70,7 +70,7 @@ import {
   signedByMe,
 } from '../glitchmas-cards.js?v=0e132518';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
-import { createMinnAccount } from '../minn-account.js?v=88468360';
+import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
 
 /*

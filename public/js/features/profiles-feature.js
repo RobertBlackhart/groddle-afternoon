@@ -79,10 +79,10 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { createMinnAccount } from '../minn-account.js?v=88468360';
-import { drawListFor, loadCatalog, paintItems, prepareLook } from '../avatar-compositor.js?v=2e909519';
-import { drawListBounds } from '../avatar-rig.js?v=e61ce361';
-import { lookKey, resolveLook } from '../avatar-looks.js?v=db1e17c1';
+import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';
+import { drawListFor, loadCatalog, paintItems, prepareLook } from '../avatar-compositor.js?v=149ba93f';
+import { drawListBounds } from '../avatar-rig.js?v=7a71faa8';
+import { lookKey, resolveLook } from '../avatar-looks.js?v=4d581d65';
 import {
   AVATAR_FRAME, AVATAR_STILL, AVATAR_TILE, FAILURE_BACKOFF_MS, HOME_BACKDROP, HOME_MAX_BYTES, HOME_QUALITY, HOME_RESOLUTION, HOME_SETTLE_MS, HOME_TYPES,
   PICTURE_RESOLUTION, PROFILE_COPY, PROFILE_PAGE_VERB,

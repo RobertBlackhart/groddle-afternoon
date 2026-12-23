@@ -22,7 +22,7 @@
 import { ownGroundRows, ownGroundState } from '../ground-stacks.js?v=22792362';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemName, registerItemUse, removeItem, setItemIcon } from '../inventory.js?v=f2b875a0';
 import { getAchievementCatalog, getQuestCatalog, isContentReady } from '../content-catalogs.js?v=9f659afe';
-import { RECIPE_CATALOG, TOOL_CATALOG } from '../making.js?v=797389bf';
+import { RECIPE_CATALOG, TOOL_CATALOG } from '../making.js?v=feb3adc3';
 import { assignQuest } from '../quests.js?v=40bb2830';
 import { acceptOffer, declineOffer, ensureQuestOfferState, questOfferCard } from '../quest-offers.js?v=22f6bf7b';
 import { acceptCard } from './quest-offers-feature.js?v=8b156441';

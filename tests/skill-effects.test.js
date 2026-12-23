@@ -44,7 +44,7 @@ import {
   craftRecipeBatch,
   craftUnitDurations,
   MACHINE_EXTRA_WAIT_MS,
-} from '../public/js/making.js?v=797389bf';
+} from '../public/js/making.js?v=feb3adc3';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=462473ca';
 

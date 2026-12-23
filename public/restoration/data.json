@@ -2871,9 +2871,44 @@
   "deployed": "2026-12-22"
  },
  "git": {
-  "commits": 7407,
+  "commits": 7418,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-22",
+    "kind": "new",
+    "text": "Glasses, a wardrobe slot of their own with four pairs to start (#1741)"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "new",
+    "text": "Move the built-in wall shelves in a Fen apartment (I601)"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "new",
+    "text": "A slip from the seller with an auction (I718)"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "new",
+    "text": "The encyclopedia finds American and British spellings alike (I741)"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "new",
+    "text": "Take everything off in one press, Streets only on the Map, and crafting bonuses on the Make card"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "new",
+    "text": "Look inside a home from its For Sale sign (I733)"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "new",
+    "text": "Community maps with their own quests, items, crafts and badges, on the game's own systems"
+   },
    {
     "date": "2026-12-22",
     "kind": "fix",
@@ -2958,44 +2993,9 @@
     "date": "2026-12-22",
     "kind": "new",
     "text": "Fen apartments choose a door or a ladder out, and move their built-ins"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "improve",
-    "text": "Rebuild the encyclopedia, restoration data, keys and villa loading pictures"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "new",
-    "text": "Quoin Focus, an upgrade card to choose which quoins you collect"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "improve",
-    "text": "The no map card is dark again, with its words on it"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "improve",
-    "text": "Walk up the log steps in the Bog Villas"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "fix",
-    "text": "The You star shows over the map's GO circles"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "fix",
-    "text": "An animal's count for the day is the server's, on every device"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "improve",
-    "text": "The Clothing maker asks a signed-out player to sign in before posting"
    }
   ]
  },
- "tests": 2802,
+ "tests": 2807,
  "generatedAt": "2026-12-22"
 }

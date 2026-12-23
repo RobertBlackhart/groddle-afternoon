@@ -20,7 +20,7 @@ import {
   createCraftSession,
   makeProgressView,
   setRecipeCatalog,
-} from '../public/js/making.js?v=797389bf';
+} from '../public/js/making.js?v=feb3adc3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../public');
 before(() => setRecipeCatalog(JSON.parse(readFileSync(join(root, 'assets/content/recipes.json'), 'utf8'))));

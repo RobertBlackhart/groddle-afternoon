@@ -12,11 +12,11 @@ import { fileURLToPath } from 'node:url';
 import {
   ARTICLE_CONTAINERS, GLASSES_ROWS, HAT_MASKED_HAIR, SKIN_NODES, SLOT_PARTS, applyCM, colorMatrixFor, drawListBounds, expandRig,
   frameDrawList, hardLightMatrix, isBoot, lookMatrices, mergeIdleArticle, mergeIdleRig, slotAssignments,
-} from '../public/js/avatar-rig.js?v=e61ce361';
+} from '../public/js/avatar-rig.js?v=7a71faa8';
 import {
   COLOR_FIELDS, articleColors, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook, vectorFieldsFromColors,
-} from '../public/js/avatar-looks.js?v=db1e17c1';
-import { SHEET_ORDER, bakeLook } from '../public/js/avatar-compositor.js?v=2e909519';
+} from '../public/js/avatar-looks.js?v=4d581d65';
+import { SHEET_ORDER, bakeLook } from '../public/js/avatar-compositor.js?v=149ba93f';
 import { CORE_FRAMES, IDLE_FRAMES, IDLE_SHEETS, SHEET_FRAMES } from '../public/js/avatar-anims.js?v=88190182';
 import { VECTOR_AVATAR, VECTOR_AVATAR_HIRES } from '../public/js/avatar-vector-sheets.js?v=79e10294';
 import { FIRST_DRAW_SPRITES, HIRES_SPRITES } from '../public/js/sprite-hires.js?v=3d11e1e4';

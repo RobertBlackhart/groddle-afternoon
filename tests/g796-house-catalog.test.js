@@ -26,7 +26,7 @@ import {
   setHouseStyle,
   stepHouseConfig,
 } from '../public/js/home-house.js?v=62a06dcb';
-import { HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=d5121ab7';
+import { HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=333d18ae';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');

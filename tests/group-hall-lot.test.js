@@ -14,9 +14,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=ee26b983';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=389aa13f';
 import { LOT_ART, LOT_BUILDINGS, LOT_BUILDING_W, LOT_CLASS, LOT_PLACEMENT, LOT_SHOP_SPAN, LOT_SIGN_X, LOT_WALK_GAP, LOT_TEXT, floorYAt, lotBuilding, lotFit, lotHeadline, lotJobIds, lotLayout, lotShopSpan, lotShopXs, lotVerb } from '../public/js/group-hall-lot.js?v=69600f67';
-import { shopBoxXs } from '../public/js/group-hall-social.js?v=4a368cc1';
+import { shopBoxXs } from '../public/js/group-hall-social.js?v=9e1c3e3f';
 import { HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=76becd56';
 import { imageSize } from '../tools/image-size.mjs';

@@ -14,7 +14,7 @@ import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9
 import { MULTIPLAYER_QUESTS, creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=e697cec3';
 import { ensureQuestOfferState, tickQuestTimers } from '../public/js/quest-offers.js?v=22f6bf7b';
 import { peatQuestMpFeature } from '../public/js/features/peat-quest-mp-feature.js?v=0290947a';
-import { FEATURES } from '../public/js/features/index.js?v=02a8885d';
+import { FEATURES } from '../public/js/features/index.js?v=5a4b5926';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

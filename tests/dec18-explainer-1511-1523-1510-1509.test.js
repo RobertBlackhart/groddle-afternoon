@@ -25,7 +25,7 @@ import { stylesSection } from '../tools/catalog/styles.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 
 import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=64753264';
-import '../public/js/features/tester-lab-feature.js?v=ad8f6e85';
+import '../public/js/features/tester-lab-feature.js?v=88c31958';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { itemInfoCard } from '../public/js/item-info.js?v=0340e172';
 
@@ -41,11 +41,11 @@ import {
   randomVectorFields,
   resolveLook,
   slotColour,
-} from '../public/js/avatar-looks.js?v=db1e17c1';
-import { lookMatrices } from '../public/js/avatar-rig.js?v=e61ce361';
-import { normalizeAppearance } from '../public/js/character-builder.js?v=948e52c0';
-import { applyFaceLook, extractFaceLook } from '../public/js/clothing-sets.js?v=f2306596';
-import { tileJob } from '../public/js/avatar-tiles.js?v=29ec6bbd';
+} from '../public/js/avatar-looks.js?v=4d581d65';
+import { lookMatrices } from '../public/js/avatar-rig.js?v=7a71faa8';
+import { normalizeAppearance } from '../public/js/character-builder.js?v=0b96d652';
+import { applyFaceLook, extractFaceLook } from '../public/js/clothing-sets.js?v=f767d142';
+import { tileJob } from '../public/js/avatar-tiles.js?v=80798a5e';
 
 import {
   EVENT_HALL_TSID,
@@ -59,7 +59,7 @@ import {
   normalizeEventDecor,
   validateEventPlan,
 } from '../public/js/host-event.js?v=0e2881d8';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=dd9c37ce';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=59e65250';
 import { page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

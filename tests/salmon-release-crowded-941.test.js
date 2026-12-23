@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 
 import * as rules from '../public/js/resource-nodes.js?v=fe8b247a';
 import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=16d96ad5';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=609baa09';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=633b51fa';
 
 const { SALMON_RELEASE, createResourceNode, salmonReleaseConditions, swimmingSalmonCount } = rules;
 const salmonReleaseVerb = (gate) => rules.salmonReleaseVerb(gate);

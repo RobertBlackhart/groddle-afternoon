@@ -18,7 +18,7 @@
  * multiplayer (or ?petcatdemo=tigger in solo QA preview): state(), verbs(), run(verb), name(value),
  * skin(value), reload().
  */
-import { createMinnAccount } from '../minn-account.js?v=88468360';
+import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { followPath, kittyWalkAt, walkerSpan } from '../street-creatures.js?v=db4f6009';
 import { nearestSurfaceY } from '../walk-surface.js?v=7b735c25';

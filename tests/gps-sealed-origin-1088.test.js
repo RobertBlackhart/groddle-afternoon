@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRouteState, enterStreet, planRoute, routeStep, ROUTE_TEXT } from '../public/js/map-routes.js?v=7e5e5882';
+import { createRouteState, enterStreet, planRoute, routeStep, ROUTE_TEXT } from '../public/js/map-routes.js?v=3fe4e59c';
 import { streetGraph, findRoute } from '../public/js/street-graph.js?v=f8e1e050';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

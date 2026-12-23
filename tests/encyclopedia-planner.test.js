@@ -68,7 +68,7 @@ describe('encyclopedia: every recipe A to Z', () => {
   });
 
   it('puts every recipe in the search, so "lemburger recipe" finds it', async () => {
-    const { addRows, createIndex, search: find } = await import('../public/encyclopedia/search-core.js?v=54fc9d8f');
+    const { addRows, createIndex, search: find } = await import('../public/encyclopedia/search-core.js?v=ec214beb');
     // The recipe rows load after search.json, in a file of their own (search-facts.mjs LAZY_ROWS).
     const rows = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'public', 'encyclopedia', search.rows.recipe), 'utf8'));
     assert.deepEqual(rows.map((e) => e.id).sort(), Object.keys(recipes).sort());

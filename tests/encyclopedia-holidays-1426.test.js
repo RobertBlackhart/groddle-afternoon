@@ -18,7 +18,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOLIDAY_ITEMS, holidayNameForSource, holidaysOfItem } from '../tools/encyclopedia/holidays.mjs';
-import { addFacts, createIndex, search } from '../public/encyclopedia/search-core.js?v=54fc9d8f';
+import { addFacts, createIndex, search } from '../public/encyclopedia/search-core.js?v=ec214beb';
 
 const spike = join(import.meta.dirname, '..');
 const pub = join(spike, 'public');
