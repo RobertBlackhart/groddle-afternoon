@@ -2871,9 +2871,14 @@
   "deployed": "2026-12-23"
  },
  "git": {
-  "commits": 7443,
+  "commits": 7444,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-23",
+    "kind": "new",
+    "text": "Map maker: suggest changes to real streets, and rides on the Map"
+   },
    {
     "date": "2026-12-23",
     "kind": "fix",
@@ -2988,11 +2993,6 @@
     "date": "2026-12-22",
     "kind": "new",
     "text": "Map animals that want things and remember you, and versions of a map to play side by side"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "new",
-    "text": "What's New v0.120.0 and rebuild data versions"
    }
   ]
  },
