@@ -60,7 +60,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=462473ca';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=feb3adc3';
 import { listDroppedStacks } from '../world-items.js?v=03087fb1';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=92de4ef0';
+import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=3c5d634a';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=197fe0e4';
 import {
   CRAFTYBOT,
@@ -70,6 +70,8 @@ import {
   advanceCraftybot,
   autoRefuel,
   canAutoRefuel,
+  canMake,
+  canMakeText,
   collectJob,
   costCheck,
   crushText,
@@ -79,6 +81,7 @@ import {
   createBot,
   createCraftybotState,
   fetchAnswered,
+  finishedJobs,
   installCrystal,
   installCrystalCheck,
   isCrafting,
@@ -100,7 +103,8 @@ import {
   setJobTotal,
   setLocked,
   setPaused,
-} from '../craftybot.js?v=779e4b2d';
+  sortByCanMake,
+} from '../craftybot.js?v=d425a388';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b5d26d9a';
@@ -1762,12 +1766,21 @@ function refuelTooltip() {
   return CRAFTYBOT_COPY.tooltips.refuel.replace('$fuel_level', bot.fuel).replace('$max_fuel', CRAFTYBOT.MAX_FUEL);
 }
 
+/** "3 Apples", or "5 things" when more than one kind is ready. */
+function readyText(ready) {
+  if (ready.length === 1) return `${ready[0].n} ${itemName(ready[0].cls, ready[0].n)}`;
+  return `${ready.reduce((n, r) => n + r.n, 0)} things`;
+}
+
 function botVerbs(engine, inPack) {
   const cells = countItem(engine.inv, 'fuel_cell');
   const fuelCheck = refuelCheck(bot, cells);
   const crystalCheck = installCrystalCheck(bot, countItem(engine.inv, 'plain_crystal'));
+  // I606 (ours): what is finished, handed over from the menu in one press.
+  const ready = finishedJobs(bot);
   const verbs = [
-    { id: 'craft', label: 'craft', enabled: specsReady, reason: specsReady ? '' : 'The Crafty Bot is still booting up.', tooltip: CRAFTYBOT_COPY.tooltips.craft, durationMs: 0, primary: true },
+    ...(ready.length ? [{ id: 'collect', label: `collect ${readyText(ready)}`, enabled: true, tooltip: `Put ${ready.map((r) => `${r.n} ${itemName(r.cls, r.n)}`).join(', ')} in your pack`, durationMs: 0, primary: true }] : []),
+    { id: 'craft', label: 'craft', enabled: specsReady, reason: specsReady ? '' : 'The Crafty Bot is still booting up.', tooltip: CRAFTYBOT_COPY.tooltips.craft, durationMs: 0, primary: !ready.length },
     { id: 'install_crystal', label: 'install a crystal', enabled: crystalCheck.ok, reason: crystalCheck.msg || '', tooltip: CRAFTYBOT_COPY.tooltips.install_crystal, durationMs: 0 },
     { id: 'kick', label: 'kick', enabled: true, tooltip: CRAFTYBOT_COPY.tooltips.kick, durationMs: 0 },
     { id: 'refuel', label: 'refuel', enabled: fuelCheck.ok, reason: fuelCheck.msg || '', tooltip: refuelTooltip(), durationMs: 0 },
@@ -1786,6 +1799,9 @@ function runBotVerb(engine, id) {
   switch (id) {
     case 'craft':
       openPanel(engine);
+      return true;
+    case 'collect':
+      collectFinished(engine);
       return true;
     case 'install_crystal':
       addCrystal(engine);
@@ -1846,6 +1862,8 @@ const CSS = `
 .cb-recipe{display:grid;grid-template-columns:40px 1fr;gap:var(--sp-4);align-items:center;background:var(--surface-bright);border-radius:var(--radius-lg);padding:.3rem var(--sp-4);margin:.3rem 0;cursor:pointer;font-size:var(--fs-base)}
 .cb-recipe:hover{box-shadow:0 0 0 2px var(--c-lime-88)}
 .cb-recipe img{width:36px;height:36px;object-fit:contain}
+.cb-recipe small{display:block;font-size:var(--fs-sm);line-height:var(--lh-tight);color:var(--c-sand-56)}
+.cb-recipe small.can{color:var(--c-green-46);font-weight:700}
 .cb-dhead{display:flex;align-items:center;gap:var(--sp-5);padding:var(--sp-6) var(--sp-8);background:var(--c-grey-94);border-bottom:1px solid var(--border-grey);min-height:44px}
 .cb-dhead.is-complete{background:var(--surface-moss)}
 .cb-qty{display:flex;align-items:center;gap:var(--sp-2)}
@@ -2057,6 +2075,7 @@ function renderPanel(engine, force = false) {
   const info = q('[data-cb-info]');
   info.hidden = panelState.view !== 'details' || Boolean(panelState.confirm) || !panelState.item;
   info.dataset.itemInfoOpen = info.hidden ? '' : panelState.item;
+  if (panelState.view !== 'recipes') recipeOrder = { tool: null, ids: [] };
   const activeBox = q('[data-cb-active]');
   activeBox.replaceChildren();
   activeBox.hidden = true;
@@ -2192,10 +2211,37 @@ function searchBox(engine, body, onPick) {
   return results;
 }
 
+/** What the bot can make of each recipe now (I606), kept a moment: the window draws again as the bot works. */
+const CAN_MAKE_MS = 3000;
+let canMakeSeen = { at: -Infinity, got: new Map() };
+function canMakeNow(engine, cls) {
+  const t = performance.now();
+  if (t - canMakeSeen.at > CAN_MAKE_MS) {
+    const world = makeWorld(engine);
+    // The plans ask for the same few things over and over: each is counted once.
+    const counts = new Map();
+    const count = (...args) => {
+      const key = JSON.stringify(args);
+      if (!counts.has(key)) counts.set(key, world.count(...args));
+      return counts.get(key);
+    };
+    canMakeSeen = { at: t, got: new Map(), world: { ...world, count } };
+  }
+  if (!canMakeSeen.got.has(cls)) canMakeSeen.got.set(cls, canMake(canMakeSeen.world, cls, labelFor, bot.where));
+  return canMakeSeen.got.get(cls);
+}
+
+/** The recipes of the open tool in the order they were first shown, so none moves under the pointer. */
+let recipeOrder = { tool: null, ids: [] };
+
 function recipeRow(engine, r) {
   const out = r.outputs[0].classTsid;
+  const make = canMakeNow(engine, out);
   const row = el('div', { class: 'cb-recipe', dataset: { cbRecipe: out } });
-  row.append(img(out, 36), el('span', {}, labelFor(out).single));
+  const words = el('span', {}, labelFor(out).single);
+  const line = canMakeText(make);
+  if (line) words.append(el('small', { class: make.count > 0 ? 'can' : '', dataset: { cbCanMake: String(make.count) } }, line));
+  row.append(img(out, 36), words);
   row.addEventListener('click', () => {
     click(engine);
     showDetails(engine, out);
@@ -2225,7 +2271,13 @@ function renderTools(engine, body) {
 function renderRecipes(engine, body) {
   searchBox(engine, body);
   const box = el('div', { class: 'cb-recipes' });
-  const list = menuRecipes(engine).filter((r) => r.tool === panelState.tool).sort((a, b) => a.name.localeCompare(b.name));
+  let list = menuRecipes(engine).filter((r) => r.tool === panelState.tool);
+  if (recipeOrder.tool !== panelState.tool) {
+    const rows = list.map((r) => ({ id: r.outputs[0].classTsid, name: r.name, count: canMakeNow(engine, r.outputs[0].classTsid).count }));
+    recipeOrder = { tool: panelState.tool, ids: sortByCanMake(rows).map((r) => r.id) };
+  }
+  const place = (r) => { const i = recipeOrder.ids.indexOf(r.outputs[0].classTsid); return i < 0 ? Infinity : i; };
+  list = list.sort((a, b) => (place(a) === place(b) ? a.name.localeCompare(b.name) : place(a) - place(b)));
   for (const r of list) box.append(recipeRow(engine, r));
   body.append(box);
 }
@@ -2531,11 +2583,18 @@ function requestRemove(engine, cls, count) {
   doRemove(engine, cls, count);
 }
 
-function doRemove(engine, cls, count) {
+/** The menu's collect (I606): every finished thing, as the window's Collect buttons one after the other. */
+function collectFinished(engine) {
+  // The bot catches up first (act), so what it finished while you were away is in it.
+  act(engine, () => {});
+  finishedJobs(bot).forEach(({ cls, n }, i) => doRemove(engine, cls, n, i === 0));
+}
+
+function doRemove(engine, cls, count, sound = true) {
   const given = act(engine, (world) => collectJob(bot, world, cls, count));
   if (given > 0) {
     engine.pushActivity(`The Crafty Bot handed over ${given} ${itemName(cls, given)}.`);
-    engine.playSound?.('ITEM_PICKUP', { volume: 0.6 });
+    if (sound) engine.playSound?.('ITEM_PICKUP', { volume: 0.6 });
     // Call 3 (ours): Crafty Beginnings' last step.
     craftyQuests.event(engine, CRAFTY_QUEST_EVENTS.collected);
   }

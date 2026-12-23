@@ -15,7 +15,7 @@
  * there (activityLog: false: no panel, no button) and covers the right edge:
  * sideInset() says how much, and the stack centres in the width that is left.
  */
-import { placeBelow, placeBeside, plainText } from './notify.js?v=d4c7a9ed';
+import { placeBelow, placeBeside, plainText } from './notify.js?v=52bcead0';
 import { REPORT_WINDOW_SELECTOR } from './window-stack.js?v=f9167166';
 
 const STACK_ID = 'notify-notices';
@@ -399,7 +399,7 @@ function safeSides(el) {
   }
 }
 
-export function mountNotifyView(notifier, { root, setData = () => {}, logButtonHost = null, activityLog = true, sideInset = () => null, sideInsetLeft = () => 0, avatarBox = () => null, region = () => null } = {}) {
+export function mountNotifyView(notifier, { root, setData = () => {}, logButtonHost = null, activityLog = true, kept = () => false, sideInset = () => null, sideInsetLeft = () => 0, avatarBox = () => null, region = () => null } = {}) {
   if (typeof document === 'undefined' || !root) return null;
   const stack = document.createElement('div');
   stack.id = STACK_ID;
@@ -452,9 +452,24 @@ export function mountNotifyView(notifier, { root, setData = () => {}, logButtonH
         if (taps) card.title = 'Click to dismiss';
         else card.removeAttribute('title');
       }
-      const countEl = card.lastChild;
+      const countEl = card.querySelector('.notify-count');
       countEl.hidden = n.count < 2;
       countEl.textContent = `×${n.count}`;
+      // I19: Until I close it (js/notice-time.js). A card with a button of its own closes on that.
+      const wantClose = kept() && !/<button\b/i.test(html);
+      let closeEl = card.querySelector('.notify-close');
+      if (wantClose && !closeEl) {
+        closeEl = document.createElement('button');
+        closeEl.type = 'button';
+        closeEl.className = 'notify-close';
+        closeEl.setAttribute('aria-label', 'Close this message');
+        closeEl.textContent = '×';
+        // Enter and Space press it, never the nearest thing's menu or a jump.
+        closeEl.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') ev.stopPropagation();
+        });
+        card.appendChild(closeEl);
+      } else if (!wantClose && closeEl) closeEl.remove();
     }
     for (const [id, card] of cards) {
       if (live.has(id)) continue;
@@ -735,6 +750,8 @@ export function mountNotifyView(notifier, { root, setData = () => {}, logButtonH
       layout();
       const why = hold || (place.wait && notifier.notices.length ? 'no room' : '');
       notifier.tick({ hold: Boolean(why), dropBefore });
+      // I19: one kept until closed steps out of sight behind a window opened after it, and is back when that shuts.
+      if (kept()) for (const n of notifier.notices) cards.get(n.id)?.toggleAttribute('hidden', n.raised < dropBefore);
       const hidden = Boolean(why);
       if (stack.classList.contains('is-waiting') !== hidden) stack.classList.toggle('is-waiting', hidden);
       if (why !== holdWhy) {

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { enqueue, growlStayMs, GROWL_IN_MS, GROWL_HOLD_MS, GROWL_OUT_MS, GROWL_QUEUE_MAX } from '../public/js/classic/classic-growl.js?v=2a1afd07';
+import { enqueue, growlStayMs, GROWL_IN_MS, GROWL_HOLD_MS, GROWL_OUT_MS, GROWL_QUEUE_MAX } from '../public/js/classic/classic-growl.js?v=1cd8a3eb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -38,9 +38,9 @@ describe('Classic growl', () => {
     assert.equal(growlStayMs('Hi', 2), 1500);
     assert.equal(growlStayMs('Hi', 5), 1500);
     const js = readFileSync(join(root, 'public/js/classic/classic-growl.js'), 'utf8');
-    assert.match(js, /fadeIn\(inMs \+ growlStayMs\(html, queue\.length\)\);/);
+    assert.match(js, /fadeIn\(inMs \+ growlStayMs\(html, queue\.length, noticeTime\.timing\(\)\)\);/);
     assert.match(js, /if \(!showing\) next\(\);\n\s+else hurry\(\);/);
-    assert.match(js, /const at = current\.at \+ current\.inMs \+ growlStayMs\(current\.html, queue\.length\);\n\s+if \(at < current\.fadeAt\) fadeIn/);
+    assert.match(js, /const at = current\.at \+ current\.inMs \+ growlStayMs\(current\.html, queue\.length, noticeTime\.timing\(\)\);\n\s+if \(at < current\.fadeAt\) fadeIn/);
   });
 
   it('the modern stack stays mounted and unseen; the line speaks instead', () => {

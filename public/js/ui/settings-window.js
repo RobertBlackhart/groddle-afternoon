@@ -20,6 +20,7 @@ import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=e593a487';
 import { NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
 import { KEEP_AWAKE_LABEL, KEEP_AWAKE_UNSUPPORTED, screenWake } from '../screen-wake.js?v=3fc6397e';
 import { SKY_ORB_LABEL, skyOrbSetting } from '../sky-orb-setting.js?v=85bf37d6';
+import { NOTICE_TIME_CHOICES, NOTICE_TIME_LABEL, noticeTime } from '../notice-time.js?v=1bc80271';
 import { STREET_MAP_LABEL } from './street-minimap.js?v=e7ee9841';
 import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_LABEL, LITE_GRAPHICS_SHORT_HINT, liteGraphics } from '../lite-memory.js?v=6519a96d';
 import {
@@ -44,7 +45,7 @@ import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=d40d26b7';
 import { OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
 import { focusBack } from './focus-return.js?v=da190597';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
-import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=4f432e95';
+import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=253a90a7';
 
 export const SETTINGS_TITLE = 'Settings';
 
@@ -64,6 +65,7 @@ export const SETTINGS_HINTS = Object.freeze({
   keepAwake: 'The screen stays on. It always does while meditating.',
   needBubbles: 'What the nearest animals and trees need, without pointing.',
   streetMap: 'A small map in the corner. Shift+M.',
+  noticeTime: Object.freeze(Object.fromEntries(NOTICE_TIME_CHOICES.map((c) => [c.value, c.hint]))),
   zoomKeys: 'The - = and 0 keys zoom the world.',
   focusFollowsMouse: FOCUS_FOLLOWS_MOUSE_SHORT_HINT,
   packing: Object.freeze({ tight: 'Empty slots move to the end.', fixed: 'Things stay where you put them, as in 2012.' }),
@@ -298,6 +300,22 @@ export function createSettingsWindow(doc, opts = {}) {
       const s = switchInput(doc, 'settings-street-map', STREET_MAP_LABEL, opts.streetMap);
       draws.push(s.draw);
       box.append(settingRow(doc, { title: STREET_MAP_LABEL, hint: SETTINGS_HINTS.streetMap, control: s.input, data: { streetMapControl: 'settings' } }));
+    }
+    // I19 (ours, Austin 2026-12-23): Pop-ups stay, how long a notice is up (js/notice-time.js).
+    {
+      const setting = opts.noticeTime || noticeTime;
+      const hint = el(doc, 'small', { class: 'set-hint' });
+      const s = segmented(doc, NOTICE_TIME_LABEL, NOTICE_TIME_CHOICES.map((c) => [c.value, c.label]), { get: () => setting.get(), set: (v) => setting.set(v) });
+      const row = settingRow(doc, { title: NOTICE_TIME_LABEL, control: s.box, wide: true, data: { noticeTimeControl: 'settings' } });
+      row.querySelector('.set-title').after(hint);
+      const draw = () => {
+        s.draw();
+        hint.textContent = SETTINGS_HINTS.noticeTime[setting.get()] || SETTINGS_HINTS.noticeTime.normal;
+      };
+      setting.onChange?.(draw);
+      draws.push(draw);
+      draw();
+      box.append(row);
     }
     // LITE GRAPHICS (2026-12-06): Off / On / Auto, the phones' lite mode on any device (js/lite-memory.js).
     {

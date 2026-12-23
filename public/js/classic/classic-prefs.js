@@ -28,9 +28,10 @@
  */
 import { CLASSIC, MODERN, onUiModeChange, setUiMode, setUiSize, uiState } from './ui-mode.js?v=e02de64a';
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from './classic-layout.js?v=adac0357';
-import { installClassicChrome } from './classic-chrome.js?v=bc254ef7';
+import { installClassicChrome } from './classic-chrome.js?v=6d981e07';
 import { ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, onZoomChange, onZoomKeysChange, setWorldZoom, setZoomKeys, worldZoom, zoomKeysHint, zoomKeysOn, zoomLabel, zoomValueText } from '../world-zoom.js?v=34036a34';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL, bagPackingMode, onBagPackingChange, setBagPacking } from '../bag-packing.js?v=96fcfb56';
+import { NOTICE_TIME_CHOICES, NOTICE_TIME_LABEL, noticeTime } from '../notice-time.js?v=1bc80271';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, onRoutePrefChange, routePrefNow, setRoutePref } from '../route-pref.js?v=3db01881';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL, nightTintOn, onNightTintChange, setNightTint } from '../night-tint.js?v=f9f7e5f2';
 import { SKY_ORB_HINT, SKY_ORB_LABEL, onSkyOrbChange, setSkyOrb, skyOrbOn } from '../sky-orb-setting.js?v=85bf37d6';
@@ -59,7 +60,7 @@ import {
 } from '../simple-graphics.js?v=e9076e8c';
 import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL, backgroundSoundOn, onBackgroundSoundChange, setBackgroundSound } from '../background-sound.js?v=d40d26b7';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
-import { FOCUS_FOLLOWS_MOUSE_HINT, FOCUS_FOLLOWS_MOUSE_LABEL, focusFollowsMouseOn, onFocusFollowsMouseChange, setFocusFollowsMouse } from '../ui/social-drawer.js?v=4f432e95';
+import { FOCUS_FOLLOWS_MOUSE_HINT, FOCUS_FOLLOWS_MOUSE_LABEL, focusFollowsMouseOn, onFocusFollowsMouseChange, setFocusFollowsMouse } from '../ui/social-drawer.js?v=253a90a7';
 
 export const PREFS_TITLE = 'Preferences';
 
@@ -150,6 +151,7 @@ export function createPreferences(doc) {
     parts.focusFollowsMouse.checked = focusFollowsMouseOn();
     for (const r of parts.packing) r.checked = r.value === bagPackingMode();
     for (const r of parts.routes) r.checked = r.value === routePrefNow();
+    for (const r of parts.noticeTime) r.checked = r.value === noticeTime.get();
     for (const r of parts.lite) r.checked = r.value === liteGraphicsChoice();
     parts.safeGraphics.checked = safeGraphicsOn();
     const safeActive = doc.querySelector?.('#game-root canvas[role="application"]')?.dataset?.safeGraphics === '1';
@@ -238,6 +240,20 @@ export function createPreferences(doc) {
       routesBox.append(choice);
       parts.routes.push(input);
     }
+    // I19 (Austin 2026-12-23): Pop-ups stay, the same choice as Modern's Settings (js/notice-time.js).
+    const timeBox = el(doc, 'fieldset', { class: 'prefs-notice-time', 'data-notice-time-control': 'prefs' });
+    timeBox.append(el(doc, 'legend', {}, NOTICE_TIME_LABEL));
+    parts.noticeTime = [];
+    for (const c of NOTICE_TIME_CHOICES) {
+      const choice = el(doc, 'label', { class: 'prefs-choice', 'data-prefs-notice-time': c.value });
+      const input = el(doc, 'input', { type: 'radio', name: 'prefs-notice-time', value: c.value });
+      input.addEventListener('change', () => { if (input.checked) noticeTime.set(c.value); });
+      const words = el(doc, 'span', {}, c.label);
+      words.append(el(doc, 'small', {}, c.hint));
+      choice.append(input, words);
+      timeBox.append(choice);
+      parts.noticeTime.push(input);
+    }
     // LITE GRAPHICS (2026-12-06): Off / On / Auto, the same choice as Modern's Settings (js/lite-memory.js).
     const liteBox = el(doc, 'fieldset', { class: 'prefs-lite-graphics', 'data-lite-graphics-control': 'prefs' });
     liteBox.append(el(doc, 'legend', {}, LITE_GRAPHICS_LABEL));
@@ -322,7 +338,7 @@ export function createPreferences(doc) {
     const foot = el(doc, 'div', { class: 'prefs-foot' });
     const done = el(doc, 'button', { type: 'button', class: 'prefs-done' }, 'Done');
     foot.append(done);
-    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, orbRow, mapRow, needRow, bgRow, packBox, routesBox, focusFollowsRow, liteBox, safeRow, parts.safeReload, simpleRow, parts.simpleReload, foot);
+    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, orbRow, mapRow, needRow, bgRow, packBox, routesBox, timeBox, focusFollowsRow, liteBox, safeRow, parts.safeReload, simpleRow, parts.simpleReload, foot);
     shade.append(win);
     doc.body.append(shade);
     close.addEventListener('click', () => api.close());
@@ -336,6 +352,7 @@ export function createPreferences(doc) {
         api.close();
       }
     });
+    noticeTime.onChange(sync);
     onUiModeChange(sync);
     onZoomChange(sync);
     onNightTintChange(sync);

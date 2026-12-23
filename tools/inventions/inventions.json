@@ -17221,6 +17221,118 @@
    "ruling": "Austin 2026-12-23: \"Let's built the Key Ring into the testers' lab as an opt in feature.\"",
    "noCompare": "A window of ours; the house keys' steel, shaft and bits are Glitch's door keys'.",
    "rows": []
+  },
+  {
+   "id": "achievement-sort",
+   "title": "Sort in the Achievements window: unlocked first, closest to done, fewest left, A to Z, with a bar and \"3 to go\" on badges begun",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/badge-sort.js",
+     "symbol": "sortBadgeRows, badgeToGo"
+    }
+   ],
+   "why": "Glitch's client had no badge browser; the window is ours. Player idea I608 asked what could be finished next. Badges a player cannot earn yet and earned ones go last, and a hidden badge's place never gives it away.",
+   "ruling": "Austin 2026-12-23: \"Go ahead and build the following: * Sort achievements * Craftybot polish * Command list on / * Insert a route stop * How long pop-ups stay\"",
+   "noCompare": "An order for a window of ours; Glitch had none.",
+   "rows": []
+  },
+  {
+   "id": "craftybot-can-make",
+   "title": "Craftybot: Collect in its menu when something is finished, and how many it can make on each recipe, those first",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/craftybot.js",
+     "symbol": "canMake, sortByCanMake, finishedJobs"
+    },
+    {
+     "file": "public/js/features/craftybot-feature.js",
+     "symbol": "collectFinished, canMakeNow, recipeRow"
+    }
+   ],
+   "why": "Glitch's recipe list was names, A to Z, and finished things came out of the job window only (CraftyDialog). Player idea I606. The numbers are the planner's own (craftytasking buildSequence), what comes out goes the way Collect always did.",
+   "ruling": "Austin 2026-12-23: \"Go ahead and build the following: * Sort achievements * Craftybot polish * Command list on / * Insert a route stop * How long pop-ups stay\"",
+   "noCompare": "Words and an order in Glitch's own window.",
+   "rows": []
+  },
+  {
+   "id": "command-list",
+   "title": "Typing / in chat shows the commands over the box, fewer as you type",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/command-list.js",
+     "symbol": "bindCommandList, matchCommands"
+    }
+   ],
+   "why": "Glitch had chat commands and no list of them. Player idea I449. It lists only what the hold-? sheet lists; / and Enter still writes the list in chat.",
+   "ruling": "Austin 2026-12-23: \"Go ahead and build the following: * Sort achievements * Craftybot polish * Command list on / * Insert a route stop * How long pop-ups stay\"",
+   "noCompare": "A list over a chat box; Glitch had none.",
+   "rows": []
+  },
+  {
+   "id": "route-stop-between",
+   "title": "Add here: a route stop put between two others",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-routes.js",
+     "symbol": "insertRouteStop"
+    },
+    {
+     "file": "public/js/features/map-routes-feature.js",
+     "symbol": "addHereRow, pickStopLine"
+    }
+   ],
+   "why": "Glitch's routes had one destination; routes of several stops are ours (#1459), and a new stop could go only at the end. Player idea I584. Never before a stop already done.",
+   "ruling": "Austin 2026-12-23: \"Go ahead and build the following: * Sort achievements * Craftybot polish * Command list on / * Insert a route stop * How long pop-ups stay\"",
+   "noCompare": "Part of the route list, which is ours.",
+   "rows": []
+  },
+  {
+   "id": "notice-time",
+   "title": "Pop-ups stay: Normal, Longer, Longest or Until I close it",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/notice-time.js",
+     "symbol": "noticeTime, NOTICE_TIME_CHOICES"
+    },
+    {
+     "file": "public/js/ui/settings-window.js",
+     "symbol": "noticeTimeControl"
+    }
+   ],
+   "why": "Glitch's growls held a flat 4 s (GrowlQueue.as 29) and offered no choice. Player idea I19: some read slower. Normal is as before.",
+   "ruling": "Austin 2026-12-23: \"Go ahead and build the following: * Sort achievements * Craftybot polish * Command list on / * Insert a route stop * How long pop-ups stay\"",
+   "noCompare": "A setting; Glitch had none.",
+   "rows": []
+  },
+  {
+   "id": "project-opens-when",
+   "title": "A project that is not open yet says when, first on its card, by the player's own clock",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/opens-when.js",
+     "symbol": "opensWhen, clockWhen"
+    },
+    {
+     "file": "public/js/projects-tracker.js",
+     "symbol": "waitLine"
+    }
+   ],
+   "why": "Glitch had no Projects window; ours said \"opens in 348 min\" at the end of a small line, under which it said what could be done now. Report #1776: a player teleported to a closed project.",
+   "ruling": "Austin 2026-12-23 (#1776): \"Can we clearly show the open time on the project page before they teleport\"",
+   "noCompare": "A line in a window of ours.",
+   "rows": []
   }
  ]
 }

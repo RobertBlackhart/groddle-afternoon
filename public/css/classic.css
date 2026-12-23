@@ -1019,6 +1019,10 @@
   margin-left: calc(4 * var(--cu)); padding: 0 calc(6 * var(--cu)); border: 1px solid var(--c-classic-panel); border-radius: 3px;
   background: transparent; color: inherit; font: inherit;
 }
+/* I19: Pop-ups stay, Until I close it (js/notice-time.js). */
+/* In a narrow window the chat lies over the pack: its command list comes over the pack's slots and search. */
+:root[data-ui="classic"] #game-root #local-chat-dock:has(.command-list:not([hidden])) { z-index: 46; }
+:root[data-ui="classic"] #game-root .classic-growl .classic-growl-close { margin-left: calc(6 * var(--cu)); padding: 0 calc(4 * var(--cu)); border: 0; background: transparent; color: inherit; font: inherit; }
 :root[data-ui="classic"] #game-root .classic-growl.is-on { opacity: 1; transition-duration: 0.2s; }
 :root[data-ui="classic"] #game-root .classic-growl :is(.act-gain, .notify-gain) { color: var(--c-classic-slug-gain); }
 :root[data-ui="classic"] #game-root .classic-growl :is(.act-loss, .notify-loss) { color: var(--c-classic-slug-loss); }
@@ -2395,6 +2399,7 @@
 :root[data-ui="classic"] #game-root #projects-list .pj-title { margin: 0; color: var(--c-classic-title); font: 800 calc(var(--fs-classic-row-title) * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-title); }
 :root[data-ui="classic"] #game-root #projects-list .pj-new { color: var(--c-classic-link); font: 800 calc(var(--fs-classic-count) * var(--cu-n, 1))/1 var(--font-classic-title); text-transform: uppercase; }
 :root[data-ui="classic"] #game-root #projects-list :is(.pj-where, .pj-note, .pj-later) { margin: 0; color: var(--c-classic-offline); }
+:root[data-ui="classic"] #game-root #projects-list .pj-wait { margin: calc(6 * var(--cu)) 0 0; color: var(--c-classic-title); }
 :root[data-ui="classic"] #game-root #projects-list .pj-share { margin: calc(4 * var(--cu)) 0 0; }
 :root[data-ui="classic"] #game-root #projects-list .pj-bar { height: 4px; margin: calc(6 * var(--cu)) 0 calc(2 * var(--cu)); border-radius: 2px; background: var(--c-classic-wear-track); overflow: hidden; }
 :root[data-ui="classic"] #game-root #projects-list .pj-bar > i { display: block; height: 100%; background: var(--c-classic-wear); }
@@ -4642,7 +4647,7 @@
   border-bottom: 1px solid var(--c-classic-rule);
 }
 :root[data-ui="classic"] .prefs-window fieldset.prefs-bag-packing,
-:root[data-ui="classic"] .prefs-window fieldset.prefs-routes { min-height: 0; border-bottom: 1px solid var(--c-classic-rule); }
+:root[data-ui="classic"] .prefs-window fieldset:is(.prefs-routes, .prefs-notice-time) { min-height: 0; border-bottom: 1px solid var(--c-classic-rule); }
 /* The route card's line when Routes is Streets only and no way on foot gets there (#1190, ours). */
 :root[data-ui="classic"] #game-root .route-gps-note { color: var(--c-classic-text); font: italic calc(var(--fs-classic-count) * 1.1 * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-body); }
 

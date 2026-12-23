@@ -27,7 +27,8 @@
 import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=e02de64a';
 import { classicArtUrl } from './classic-art.js?v=37201593';
 import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=5c0cf06e';
-import { handleChatHoverFocus } from '../ui/social-drawer.js?v=4f432e95';
+import { bindCommandList } from '../ui/command-list.js?v=dc5ac4e9';
+import { handleChatHoverFocus } from '../ui/social-drawer.js?v=253a90a7';
 import { pressLeavesKeys, reconcileChildren } from '../ui/keyed-nodes.js?v=9ab4de5c';
 
 /** The tabs that are the bottom pane, not a pane above it. */
@@ -110,6 +111,7 @@ export function installClassicPanes({ doc = globalThis.document, win = globalThi
   // A box that wraps and grows as the drawer's does (js/ui/chat-input.js): Enter says it.
   const lowerInput = el(doc, 'textarea', { class: 'classic-lower-input', rows: '1', maxlength: String(CHAT_MAX_CHARS), 'aria-label': 'Local chat', placeholder: 'Local chat', autocomplete: 'off', 'data-1p-ignore': '', 'data-lpignore': 'true', 'data-bwignore': '', 'data-form-type': 'other' });
   lowerForm.append(lowerInput);
+  bindCommandList(lowerInput, { form: lowerForm, win });
   bindChatInput(lowerInput, { form: lowerForm, win });
   // Words said here go to Local through the drawer's own field and form (the game's submit handler).
   lowerForm.addEventListener('submit', (e) => {

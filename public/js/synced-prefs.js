@@ -1,7 +1,7 @@
 /**
  * Settings that follow the character (Austin 2026-12-19): the interface and display switches in
  * Settings / Preferences, Decorate's grid and guides, and the sorts and filters of the Quests, Buddies,
- * Projects and Make windows. Each module still keeps its choice in localStorage under its own key and
+ * Achievements, Projects and Make windows. Each module still keeps its choice in localStorage under its own key and
  * reads it as it always has; this module copies those keys into the character save and back.
  *
  * - Saving: syncedPrefsFeature.save() reads every key into the save slice 'synced-prefs'
@@ -36,6 +36,8 @@ export const SYNCED_PREF_KEYS = Object.freeze([
   'groddle.arrange', // Decorate's and Cultivate's grid and guides (js/home-arrange.js)
   'groddle.questSort', // js/ui/quest-sheet.js
   'groddle.buddySort', // js/buddies.js
+  'groddle.badgeSort', // js/badge-sort.js
+  'groddle.noticeTime', // js/notice-time.js
   'groddle.projects.filter', // js/ui/projects-sheet.js
   'groddle.projects.sort',
   'groddle.makeCanMakeNow', // js/make-filter-pref.js

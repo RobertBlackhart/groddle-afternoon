@@ -40,6 +40,8 @@ export const NOTICE_KEEP_MS = 1500;
 /** Notices waiting their turn at most; past this the oldest waiting one goes (its line stays in the log). */
 export const NOTICE_WAIT_LIMIT = 4;
 export const NOTICE_MIN_MS = 1500;
+/** A notice's own time, the newer waiting NOTICE_KEEP_MS, none kept until closed: Pop-ups stay on Normal (js/notice-time.js). */
+const NOTICE_TIMING = Object.freeze({ factor: 1, room: NOTICE_KEEP_MS, keep: false });
 export const NOTICE_MAX_MS = 12000;
 /** The same words again within this long count on the first card instead of raising a second. */
 export const REPEAT_MS = 6000;
@@ -182,6 +184,8 @@ export function createNotifier({
   logLimit = LOG_LIMIT,
   repeatMs = REPEAT_MS,
   batchMs = GAIN_BATCH_MS,
+  /** I19: the player's Pop-ups stay (js/notice-time.js): { factor, room, keep }. */
+  timing = () => NOTICE_TIMING,
   onChange = () => {},
 } = {}) {
   /** Showing notices, oldest first. */
@@ -214,7 +218,7 @@ export function createNotifier({
 
   /** Whether the oldest showing notice may give its place to a newer one now. */
   function roomFor(t) {
-    return notices.length < limit || shownFor(notices[0], t) >= NOTICE_KEEP_MS;
+    return notices.length < limit || shownFor(notices[0], t) >= timing().room;
   }
 
   /** Shows `n` now, pushing the oldest out when the stack is full. */
@@ -265,7 +269,9 @@ export function createNotifier({
     const t = now();
     const key = noticeKey(plain) || plain.toLowerCase();
     // Ticket 69: never shorter than its reading time (js/read-time.js).
-    const life = Math.min(NOTICE_MAX_MS, Math.max(NOTICE_MIN_MS, holdMs(plain, Number(ms) || NOTICE_MS)));
+    const { factor } = timing();
+    const life = factor * Math.min(NOTICE_MAX_MS, Math.max(NOTICE_MIN_MS, holdMs(plain, Number(ms) || NOTICE_MS)));
+    const extend = factor * REPEAT_EXTEND_MS;
     const showing = notices.find((n) => n.key === key) || waiting.find((n) => n.key === key);
     const before = recent.get(key);
     if (showing) {
@@ -277,7 +283,7 @@ export function createNotifier({
         showing.text = plain;
         showing.html = html;
       }
-      showing.until = Math.max(showing.until, Math.min(t + REPEAT_EXTEND_MS, showing.at + showing.ms + REPEAT_EXTEND_MS * showing.count));
+      showing.until = Math.max(showing.until, Math.min(t + extend, showing.at + showing.ms + extend * showing.count));
       if (!sameEvent) stats.repeats += 1;
       if (before?.entry) {
         before.entry.count = showing.count;
@@ -400,6 +406,8 @@ export function createNotifier({
     const dt = Math.max(0, t - lastTick);
     lastTick = t;
     let gone = false;
+    // I19: Until I close it. Only dismiss() or a newer notice takes one away.
+    const kept = timing().keep;
     const paused = hold || held();
     for (let i = notices.length - 1; i >= 0; i--) {
       const n = notices[i];
@@ -408,13 +416,13 @@ export function createNotifier({
         n.paused += dt;
         continue;
       }
-      if (t >= n.until || n.raised < dropBefore) {
+      if (!kept && (t >= n.until || n.raised < dropBefore)) {
         notices.splice(i, 1);
         gone = true;
       }
     }
     for (let i = waiting.length - 1; i >= 0; i--) {
-      if (waiting[i].raised < dropBefore) {
+      if (!kept && waiting[i].raised < dropBefore) {
         waiting.splice(i, 1);
         gone = true;
       }

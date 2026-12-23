@@ -5475,6 +5475,13 @@ html[data-street-cards] .quest-dialogue { visibility: hidden; }
   font-size: var(--fs-xs);
   font-weight: 700;
 }
+/* I608: Category and Sort side by side under the chips (a phone has its own grid, PHONE LAYOUT). */
+.badge-browser-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--sp-4); }
+.badge-browser-tools > .badge-search, .badge-browser-tools > .badge-status-filters { grid-column: 1 / -1; }
+.badge-togo { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-1); font-size: var(--fs-xs); color: var(--text-moss); }
+.badge-togo-bar { flex: 1; max-width: 11rem; height: 6px; border-radius: var(--radius-pill); background: var(--surface-sunken); overflow: hidden; }
+.badge-togo-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--c-lime-68); }
+.badge-togo b { white-space: nowrap; }
 .badge-category-select select {
   min-width: 0;
   flex: 1;
@@ -7197,6 +7204,9 @@ body.buff-purple-pulse::after {
 .map-bar > .map-extras:not(:only-child) { flex: 1 1 6.5rem; min-width: 6.5rem; max-width: 36%; }
 .map-bar > [data-map-route] { flex: 3 1 0; min-width: max-content; padding: 3px var(--sp-3) 3px var(--sp-4); gap: var(--sp-3); }
 .map-bar > [data-map-route]:not(:has(> .map-route-rooms)) { flex-wrap: nowrap; }
+/* Picking a street (its Behind doors line under it): the row's own width, or its buttons run past the window. */
+.map-bar > [data-map-route]:has(> .map-route-rooms) { flex: 1 1 100%; min-width: 0; }
+#map-panel .map-bar > [data-map-route-pick] > .map-route-body { white-space: normal; overflow: visible; }
 /* width 0: the line's own length never sets the row's minimum (it ellipsizes instead). */
 .map-bar > [data-map-route] .map-route-body { width: 0; min-width: 5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 /* #104: opened, the line takes a row of its own under the buttons (at most four lines, then it scrolls). */
@@ -11502,6 +11512,15 @@ html[data-street-cards] .familiar-dialog,
   margin-left: var(--sp-2); padding: 0 var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius-md);
   background: var(--surface-card); color: inherit; font: inherit; font-weight: var(--fw-bold); cursor: pointer;
 }
+/* I19: Pop-ups stay, Until I close it (js/notice-time.js). */
+.notify-card[hidden] { display: none; }
+.notify-card .notify-close {
+  flex: none; align-self: center; width: 24px; height: 24px; margin: -2px -0.35rem -2px 0; padding: 0; border: 0; border-radius: var(--radius-round);
+  background: transparent; color: var(--text-muted); font: 700 var(--fs-lg)/1 var(--font-ui); cursor: pointer;
+}
+.notify-card .notify-close:hover { background: var(--surface-parchment); color: var(--text); }
+.notify-card .notify-close:focus-visible { outline: 2px solid var(--c-lime-61); outline-offset: 1px; }
+html.touch-phone .notify-card .notify-close { width: 36px; height: 36px; margin-block: -4px; }
 .notify-card .act-gain, .activity-log .act-gain { color: var(--c-green-52); font-weight: 700; }
 .notify-card .act-loss, .activity-log .act-loss { color: var(--c-red-54); font-weight: 700; }
 .notify-card .act-base, .activity-log .act-base { font-weight: 600; }
@@ -12320,6 +12339,22 @@ button.social-buddy-what { margin: 0; padding: 0; border: 0; background: none; c
 /* The input */
 .social-compose { flex: none; padding: var(--sp-4); border-top: 1px solid var(--border); }
 .social-drawer #local-chat-form { display: flex; align-items: flex-end; gap: var(--sp-2); opacity: 1; }
+/* I449: the commands over the box once "/" is typed (js/ui/command-list.js). */
+.has-command-list { position: relative; }
+.command-list {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + var(--sp-2)); z-index: calc(var(--z-raised) + 3);
+  overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-1);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface-card); box-shadow: var(--shadow-2);
+  color: var(--text); font: 500 var(--fs-sm)/var(--lh-snug) var(--font-ui); text-align: left;
+}
+.command-list[hidden] { display: none; }
+.command-row { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--sp-3); align-items: baseline; padding: 5px var(--sp-4); border-radius: var(--radius-md); cursor: pointer; }
+.command-row b { font-weight: 800; }
+.command-row span { color: var(--text-muted); }
+.command-row:hover { background: var(--surface-sunken); }
+.command-row[aria-selected="true"] { background: var(--surface-moss); }
+.command-row[aria-selected="true"] span { color: var(--text); }
+html.touch-phone .command-row { padding-block: 10px; }
 /* The box wraps and grows with what you type, one line to five, then scrolls (js/ui/chat-input.js
    sets its height); a long message stays in view. */
 .social-drawer #local-chat-input {
@@ -14840,6 +14875,9 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #projects-list .pj-title { margin: 0; color: var(--text); font-size: var(--fs-l); font-weight: var(--fw-heavy); line-height: var(--lh-tight); }
 [data-ui="modern"] #projects-list .pj-new { display: inline-flex; align-items: center; height: 18px; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent); font-size: var(--fs-xs); font-weight: var(--fw-heavy); vertical-align: middle; }
 [data-ui="modern"] #projects-list .pj-where { margin: 2px 0 0; color: var(--text-muted); font-size: var(--fs-s); }
+/* #1776: when it opens. */
+[data-ui="modern"] #projects-list .pj-wait { margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-s); background: var(--surface-lilac); color: var(--text); font-size: var(--fs-s); line-height: var(--lh-snug); }
+[data-ui="modern"] #projects-list .pj-wait b { font-weight: var(--fw-heavy); }
 [data-ui="modern"] #projects-list .pj-bar { height: 6px; margin: var(--space-2) 0 var(--space-1); border-radius: 3px; background: var(--track); overflow: hidden; }
 [data-ui="modern"] #projects-list .pj-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--good); }
 [data-ui="modern"] #projects-list :is(.pj-share, .pj-note) { margin: var(--space-1) 0 0; font-size: var(--fs-s); }
@@ -17230,7 +17268,8 @@ body.is-booting .touch-controls { display: none; }
   :root.touch-phone[data-ui="modern"] #game-root #achieve-panel .badge-browser-tools > .badge-category-select > span { display: none; }
   :root.touch-phone[data-ui="modern"] #game-root #achieve-panel .badge-browser-tools > .badge-category-select > :is(select, .combo) { width: 9.5rem; max-width: 9.5rem; flex: none; }
   :root.touch-phone[data-ui="modern"] #game-root #achieve-panel .badge-browser-tools > .badge-category-select .combo-input { height: 30px; text-overflow: ellipsis; }
-  :root.touch-phone[data-ui="modern"] #game-root #achieve-panel > .ui-sheet-card > #achieve-meta { grid-row: 3; padding-top: 0; padding-bottom: var(--space-1); }
+  :root.touch-phone[data-ui="modern"] #game-root #achieve-panel .badge-browser-tools > .badge-sort-select { grid-row: 3; padding-top: 0; }
+  :root.touch-phone[data-ui="modern"] #game-root #achieve-panel > .ui-sheet-card > #achieve-meta { grid-row: 3; grid-column: 1 / 3; align-self: center; padding-top: 0; padding-bottom: var(--space-1); }
   /* Skills: its filter chips (inside the list's sticky tools) on one row that scrolls sideways. */
   :root.touch-phone[data-ui="modern"] #game-root #skills-panel .skill-tree-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   :root.touch-phone[data-ui="modern"] #game-root #skills-panel .skill-tree-chip { flex: none; }

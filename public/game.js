@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=a44fc129';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b82115b6';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f633d820';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=f435f7d0';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=6324ebd5';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -490,6 +490,8 @@ import {
   playedGapSeconds,
   toolRepairAchievementCounters,
 } from './js/achievements.js?v=c1a9eb61';
+import { noticeTime } from './js/notice-time.js?v=1bc80271';
+import { BADGE_SORTS, badgeProgress, badgeSortId, badgeToGo, loadBadgeSort, saveBadgeSort, sortBadgeRows } from './js/badge-sort.js?v=919c9475';
 import {
   applyStreetVisit,
   hasNoWayIn,
@@ -1279,14 +1281,14 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=fc68b9
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=cc39ab34';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=2dc4308f';
+import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=ccef6288';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
 import { installHiresFirstDraw, installHiresSprites, upgradeSource } from './js/sprite-hires.js?v=3d11e1e4';
 import { textureBytes } from './js/onscreen-sharp.js?v=75b8a30d';
 import { wholeStatAmounts, wholeEffects } from './js/stat-text.js?v=f96d8fd3';
-import { createNotifier, effectTokens, floatKey, offerCardDrop, stackFloat, tokenText, wordsOverNotices } from './js/notify.js?v=d4c7a9ed';
+import { createNotifier, effectTokens, floatKey, offerCardDrop, stackFloat, tokenText, wordsOverNotices } from './js/notify.js?v=52bcead0';
 import { flyItemToPack, noteFlown, unflownItems } from './js/pack-flight.js?v=8da4ab78';
 import { BAG_LIT_MS, arrivalNote } from './js/pack-arrivals.js?v=1b996635';
 import { createMusicVoice } from './js/music-voice.js?v=b8b3070e';
@@ -1295,10 +1297,10 @@ import { createMusicNext, MUSIC_KEEP_MAX } from './js/music-next.js?v=5281ff08';
 import { contextNeedsResume, createAudioResumer } from './js/audio-resume.js?v=440d0096';
 import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=d40d26b7';
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
-import { mountNotifyView } from './js/notify-view.js?v=774dca90';
+import { mountNotifyView } from './js/notify-view.js?v=1a47e693';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
-import { mountSocialDrawer } from './js/ui/social-drawer.js?v=4f432e95';
-import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=4f432e95';
+import { mountSocialDrawer } from './js/ui/social-drawer.js?v=253a90a7';
+import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=253a90a7';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=060ebf76';
 import { mountPhoneHi } from './js/ui/phone-hi.js?v=7ef96074';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=bb3e768f';
@@ -1323,7 +1325,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=623824c0';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=d58691b4';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7888480a';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=ef03bf6b';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=e81cfde5';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1360,7 +1362,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=880f45b4';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=357c2cf7';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1376,7 +1378,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=85e052b0';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=5d6674fd';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=6fd04698';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=457393b9';
@@ -4129,6 +4131,8 @@ const achievementBrowser = {
   status: 'all',
   category: 'all',
   query: '',
+  /** I608: the order of the cards (js/badge-sort.js). */
+  sort: loadBadgeSort(),
   limit: ACHIEVEMENT_PAGE_SIZE,
 };
 /** @type {number} */
@@ -4867,6 +4871,7 @@ function toastHeld() {
  */
 const notify = createNotifier({
   held: () => toastHeld(),
+  timing: () => noticeTime.timing(),
   onChange: (what) => {
     notifyView?.update(what);
     socialDrawer?.update(what);
@@ -4957,6 +4962,8 @@ const notifyView = mountNotifyView(notify, {
   root: document.getElementById('game-root'),
   setData: setCanvasData,
   logButtonHost: document.getElementById('local-chat-form'),
+  // I19: Pop-ups stay, Until I close it (js/notice-time.js).
+  kept: () => noticeTime.timing().keep,
   // SOCIAL: the drawer is the Activity log in the modern skin, and the notices centre beside it.
   activityLog: !MODERN_UI,
   sideInset: () => socialDrawer?.inset() || null,
@@ -4967,6 +4974,7 @@ const notifyView = mountNotifyView(notify, {
   // PHONE LAYOUT (G1194, R1): on a phone the notices keep to their region (js/ui/phone-layout.js).
   region: () => phoneLayout?.noticeRegion() || null,
 });
+noticeTime.onChange(() => notifyView?.update('notice'));
 /**
  * SOCIAL (phase 2, js/ui/social-drawer.js): the right-hand drawer is #local-chat-dock in the modern
  * skin: Activity (this notifier's log), Local, Party, the chat channels and Buddies; solo has Activity
@@ -36617,7 +36625,7 @@ function renderAchievePanel() {
   if (!box) return;
   box.className = 'quest-log-body ui-sheet-body achieve-grid'; // ui-sheet-body: the sheet's one scroller (the header stays put)
   const catN = Object.keys(getAchievementCatalog()).length;
-  const allRows = browseAchievementLog(achieveState, achievementBrowser);
+  const allRows = sortBadgeRows(browseAchievementLog(achieveState, achievementBrowser), achievementBrowser.sort);
   const visibleRows = allRows.slice(0, achievementBrowser.limit);
   if (meta) {
     meta.textContent = `${achieveState.unlocked.length} unlocked · ${allRows.length} matching · ${catN} in catalog`;
@@ -36633,6 +36641,8 @@ function renderAchievePanel() {
   if (category && category.value !== achievementBrowser.category && document.activeElement !== category) {
     category.value = achievementBrowser.category;
   }
+  const sorter = document.getElementById('achieve-sort');
+  if (sorter && sorter.value !== achievementBrowser.sort && document.activeElement !== sorter) sorter.value = achievementBrowser.sort;
   const search = document.getElementById('achieve-search');
   if (search && search.value !== achievementBrowser.query) search.value = achievementBrowser.query;
 
@@ -36641,7 +36651,7 @@ function renderAchievePanel() {
   const condTexts = visibleRows.map((row) => (row.redacted ? [] : (row.conditions || []).map((c) => achievementConditionText(c, ITEM_CATALOG[c.name]?.label || ''))));
   // #920: a "collect them all" badge lists its parts, done or not yet (not once it is earned).
   const condParts = visibleRows.map((row) => (row.redacted || row.unlocked ? [] : (row.conditions || []).map((c) => achievementConditionParts(c, achieveState))));
-  const drawKey = [achievementBrowser.status, achievementBrowser.category, achievementBrowser.query, allRows.length,
+  const drawKey = [achievementBrowser.status, achievementBrowser.category, achievementBrowser.query, achievementBrowser.sort, allRows.length,
     ...visibleRows.map((row, i) => `${row.redacted ? 'secret' : row.def.classTsid || row.classTsid || ''}:${row.status}:${row.unlocked ? 1 : 0}:${condTexts[i].join('|')}:${condParts[i].map((p) => (p ? p.parts.map((x) => (x.done ? 1 : 0)).join('') : '')).join('|')}`)].join('\n');
   if (achieveRedraw.changed(box, drawKey)) drawAchieveCards(box, allRows, visibleRows, condTexts, condParts);
   box.dataset.badgeMatching = String(allRows.length);
@@ -36653,6 +36663,7 @@ function renderAchievePanel() {
     app.canvas.dataset.badgeCatalog = String(catN);
     app.canvas.dataset.badgeFilter = achievementBrowser.status;
     app.canvas.dataset.badgeCategory = achievementBrowser.category;
+    app.canvas.dataset.badgeSort = achievementBrowser.sort;
   }
 }
 
@@ -36745,6 +36756,24 @@ function drawAchieveCards(box, allRows, visibleRows, condTexts, condParts = []) 
       note.textContent = 'Reimagined badge art';
       note.title = 'The original badge image was not archived, so this one was redrawn in its style.';
       body.appendChild(note);
+    }
+    // I608: how far along it is, and how much is left (js/badge-sort.js).
+    const toGo = outOfReach ? '' : badgeToGo(row);
+    if (toGo) {
+      const part = badgeProgress(row).part;
+      const line = document.createElement('div');
+      line.className = 'badge-togo';
+      line.dataset.badgeTogo = toGo;
+      const bar = document.createElement('span');
+      bar.className = 'badge-togo-bar';
+      bar.setAttribute('aria-hidden', 'true');
+      const fill = document.createElement('i');
+      fill.style.width = `${Math.max(part > 0 ? 3 : 0, Math.round(part * 100))}%`;
+      bar.appendChild(fill);
+      const words = document.createElement('b');
+      words.textContent = toGo;
+      line.append(bar, words);
+      body.appendChild(line);
     }
     for (const [condIndex, text] of condTexts[rowIndex].entries()) {
       const r = document.createElement('div');
@@ -43620,6 +43649,22 @@ async function main() {
     }
     achievementCategory.addEventListener('change', () => {
       achievementBrowser.category = achievementCategory.value || 'all';
+      resetAchievementBrowserPage();
+      renderAchievePanel();
+    });
+  }
+  const achievementSort = document.getElementById('achieve-sort');
+  if (achievementSort) {
+    for (const s of BADGE_SORTS) {
+      const option = document.createElement('option');
+      option.value = s.id;
+      option.textContent = s.label;
+      achievementSort.appendChild(option);
+    }
+    achievementSort.value = achievementBrowser.sort;
+    achievementSort.addEventListener('change', () => {
+      achievementBrowser.sort = badgeSortId(achievementSort.value);
+      saveBadgeSort(achievementBrowser.sort);
       resetAchievementBrowserPage();
       renderAchievePanel();
     });

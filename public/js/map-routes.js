@@ -1178,7 +1178,79 @@ function dedupeAdjacentStops(list, max = ROUTE_MAX_STOPS) {
 }
 
 /**
- * Append a street stop to the active route queue (up to ROUTE_MAX_STOPS = 8).
+ * PURE (I584): where a stop asked for at `at` can go: never before the stop you are on your way to (the ones
+ * behind it are done), and at the end when there is no `at` or the whole route is walked.
+ */
+function insertAt(r, stops, at) {
+  if (!Number.isInteger(at) || r.arrivedAt) return stops.length;
+  return Math.max(routeStopIndex(r), Math.min(stops.length, at));
+}
+
+/** I584 (ours): addRouteStop between two stops, or before the one you are on your way to (then it is the next). */
+function insertRouteStop(s, r, stops, graph, { at, prevStop, ...opts }) {
+  const fail = (error, extra = {}) => ({ ok: false, state: s, error, stopCount: stops.length, ...extra });
+  // The leg to it, from the stop before it (from where you stand when it is the very next).
+  const legFrom = at > routeStopIndex(r) && graphKey(graph, prevStop) ? prevStop : opts.from || '';
+  const leg = planRoute(createRouteState(), graph, {
+    ...opts, from: legFrom, source: 'player', quest: '', inHome: false, startCut: null,
+  });
+  if (!leg.ok) {
+    if (leg.error !== ROUTE_TEXT.alreadyThere) return { ...leg, state: s, stopCount: stops.length };
+    return at > routeStopIndex(r) ? fail(ROUTE_TEXT.alreadyQueued, { code: 'duplicate-last' }) : fail(leg.error);
+  }
+  const target = leg.route.destination;
+  if (sameStreet(stops[at], target) || (at > 0 && sameStreet(stops[at - 1], target))) {
+    return fail(ROUTE_TEXT.alreadyQueued, { code: 'duplicate-last' });
+  }
+  const curIdx = routeStopIndex(r);
+  const notes = stops.map((_, idx) => (r.stopNotes?.[idx] || (idx === curIdx ? r.findNote || '' : '')));
+  const nextStops = [...stops];
+  nextStops.splice(at, 0, target);
+  notes.splice(at, 0, String(opts.findNote || '').trim());
+  const { route } = routeWithStops(r, nextStops, notes, graph, opts);
+  return { ok: true, state: { ...s, route, lastCleared: '' }, route, added: target, addedAt: at, stopCount: nextStops.length };
+}
+
+/** A route's stops put in a new order or number, its current slot kept: the leg to it planned again when it is another street. */
+function routeWithStops(r, nextStops, notesArr, graph, opts = {}) {
+  const curIdx = routeStopIndex(r);
+  const nextNotes = {};
+  notesArr.forEach((n, idx) => { if (n) nextNotes[idx] = n; });
+  const nextDest = nextStops[curIdx];
+  const destChanged = !sameStreet(nextDest, r.destination);
+  let path = r.path;
+  let arrivedAt = r.arrivedAt || 0;
+  const now = Number(opts.now) || Date.now();
+
+  if (destChanged) {
+    arrivedAt = 0;
+    if (opts.from && sameStreet(opts.from, nextDest)) {
+      path = null;
+      arrivedAt = now;
+    } else if (opts.from && !opts.offWorld && graphKey(graph, opts.from)) {
+      const ways = { locked: opts.locked, rides: opts.rides || null, oneWay: opts.oneWay || null, startCut: opts.startCut || null };
+      const p = routeOnFoot(graph, opts.from, nextDest, ways, opts.onFoot || null);
+      path = p && p.length > 1 ? p : null;
+    } else {
+      path = null;
+    }
+  }
+
+  const route = normalizeRoute({
+    ...r,
+    destination: nextDest,
+    path,
+    arrivedAt,
+    stops: nextStops,
+    stopIndex: curIdx,
+    stopNotes: nextNotes,
+    findNote: nextNotes[curIdx] || '',
+  });
+  return { route, destChanged };
+}
+
+/**
+ * Append a street stop to the active route queue (up to ROUTE_MAX_STOPS = 8), or put it at `opts.at` (I584).
  * If no player route is active (or a 1-stop route already arrived), starts a fresh 1-stop route.
  */
 export function addRouteStop(state, graph, opts = {}) {
@@ -1203,9 +1275,11 @@ export function addRouteStop(state, graph, opts = {}) {
   if (stops.length >= ROUTE_MAX_STOPS) {
     return { ok: false, state: s, error: ROUTE_TEXT.queueFull, code: 'queue-full', stopCount: stops.length };
   }
-  const prevStop = stops[stops.length - 1];
+  const at = insertAt(r, stops, opts.at);
+  const prevStop = at < stops.length ? (at > 0 ? stops[at - 1] : opts.from || '') : stops[stops.length - 1];
   const rawList = (Array.isArray(opts.to) ? opts.to : [opts.to]).filter(Boolean);
   if (!rawList.length) return { ok: false, state: s, error: ROUTE_TEXT.notFound, stopCount: stops.length };
+  if (at < stops.length) return insertRouteStop(s, r, stops, graph, { ...opts, to: rawList, at, prevStop });
   if (rawList.length === 1 && sameStreet(prevStop, rawList[0])) {
     return { ok: false, state: s, error: ROUTE_TEXT.alreadyQueued, code: 'duplicate-last', stopCount: stops.length };
   }
@@ -1421,39 +1495,7 @@ export function moveRouteStop(state, graph, fromIndex, toIndex, opts = {}) {
   const [movedNote] = notesArr.splice(fromIdx, 1);
   notesArr.splice(toIdx, 0, movedNote);
 
-  const nextNotes = {};
-  notesArr.forEach((n, idx) => { if (n) nextNotes[idx] = n; });
-
-  const nextDest = nextStops[curIdx];
-  const destChanged = !sameStreet(nextDest, r.destination);
-  let path = r.path;
-  let arrivedAt = r.arrivedAt || 0;
-  const now = Number(opts.now) || Date.now();
-
-  if (destChanged) {
-    arrivedAt = 0;
-    if (opts.from && sameStreet(opts.from, nextDest)) {
-      path = null;
-      arrivedAt = now;
-    } else if (opts.from && !opts.offWorld && graphKey(graph, opts.from)) {
-      const ways = { locked: opts.locked, rides: opts.rides || null, oneWay: opts.oneWay || null, startCut: opts.startCut || null };
-      const p = routeOnFoot(graph, opts.from, nextDest, ways, opts.onFoot || null);
-      path = p && p.length > 1 ? p : null;
-    } else {
-      path = null;
-    }
-  }
-
-  const nextRoute = normalizeRoute({
-    ...r,
-    destination: nextDest,
-    path,
-    arrivedAt,
-    stops: nextStops,
-    stopIndex: curIdx,
-    stopNotes: nextNotes,
-    findNote: nextNotes[curIdx] || '',
-  });
+  const { route: nextRoute, destChanged } = routeWithStops(r, nextStops, notesArr, graph, opts);
   return {
     ok: true,
     state: { ...s, route: nextRoute },

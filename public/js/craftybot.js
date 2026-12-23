@@ -2026,7 +2026,7 @@ export function leftOverText(left, where, labelFor = (cls) => cls) {
  * #1628: the place it names is where it reads: "house or pack" (set down, or carried in the house: the world's
  * `places`), else "pack".
  */
-export function jobWaiting(bot, qi, labelFor = (cls) => cls, world = null) {
+export function jobWaiting(bot, qi, labelFor = (cls) => cls, world = null, words = CRAFTYBOT_COPY) {
   const row = bot.queue[qi];
   if (!row || isComplete(bot, qi)) return '';
   if (row.halted) {
@@ -2043,7 +2043,7 @@ export function jobWaiting(bot, qi, labelFor = (cls) => cls, world = null) {
   };
   if (bot.where === 'pack') {
     const machine = seq.find((st) => st.type === 'fetch_machine' || st.type === 'use_machine');
-    if (machine) return CRAFTYBOT_COPY.waitMachinePack(an(machine.data.machine || machine.data.class_id));
+    if (machine) return words.waitMachinePack(an(machine.data.machine || machine.data.class_id));
   }
   const last = seq[seq.length - 1];
   if ((Number(last?.data?.count) || 0) > 0) return '';
@@ -2051,7 +2051,7 @@ export function jobWaiting(bot, qi, labelFor = (cls) => cls, world = null) {
     const st = seq[i];
     if (st.type !== 'fetch_tool' && st.type !== 'fetch_machine') continue;
     if ((Number(st.data.source_count) || 0) >= (Number(st.data.count) || 1)) continue;
-    if (st.data.full) return CRAFTYBOT_COPY.waitTool(an(st.data.class_id, 'full'), place);
+    if (st.data.full) return words.waitTool(an(st.data.class_id, 'full'), place);
     // A tool's alternatives the source holds none of are one step each (sequenceStep): "a Grinder or ...".
     const alts = [st.data.class_id];
     while (st.type === 'fetch_tool' && seq[i + 1]?.type === 'fetch_tool' && !seq[i + 1].data.full
@@ -2063,14 +2063,57 @@ export function jobWaiting(bot, qi, labelFor = (cls) => cls, world = null) {
     const worn = st.type === 'fetch_tool' && st.data.tool_wear > 0 && world
       && cls.split('|').some((t) => world.count(t) > 0);
     // A machine works where it stands: only the house holds one.
-    return CRAFTYBOT_COPY.waitTool(worn ? an(cls, 'working') : an(cls), st.type === 'fetch_machine' ? 'house' : place);
+    return words.waitTool(worn ? an(cls, 'working') : an(cls), st.type === 'fetch_machine' ? 'house' : place);
   }
   for (const [cls, n] of Object.entries(row.missing_ingredients || {})) {
     if (!(n > 0)) continue;
     const m = metaOf(labelFor, cls, n);
-    return CRAFTYBOT_COPY.waitIngredient(n, n === 1 ? m.single : m.plural, place);
+    return words.waitIngredient(n, n === 1 ? m.single : m.plural, place);
   }
   return '';
+}
+
+/** Ours (I606): a recipe row's words for what is missing, shorter than a waiting job's. */
+const RECIPE_NEEDS = Object.freeze({
+  waitTool: (what) => `Needs ${what}`,
+  waitMachinePack: () => 'Set me down in your house first',
+  waitIngredient: (n, name) => `Needs ${fuelNum(n)} more ${name}`,
+});
+
+/**
+ * Ours (idea I606, Austin 2026-12-23; Glitch's list was names alone): how many of `cls` the bot could make with
+ * what it can reach now, { count, need }: `need` is the first thing missing when it can make none. The
+ * planner's own answer (buildSequence), so it is what the job would do; fuel is not counted (it can be added).
+ */
+export function canMake(world, cls, labelFor = (c) => c, where = 'interior') {
+  const spec = craftybotSpec(cls);
+  if (!spec) return { count: 0, need: '' };
+  const one = buildSequence(world, spec, 1, {});
+  const done = (seq) => Number(seq[seq.length - 1]?.data?.count) || 0;
+  const machine = where === 'pack' && one.some((st) => st.type === 'fetch_machine' || st.type === 'use_machine');
+  if (done(one) > 0 && !machine) return { count: Math.max(1, done(buildSequence(world, spec, CRAFTYBOT.MAX_QUANTITY, {}))), need: '' };
+  const { missing_ingredients: missing } = one[one.length - 1].data;
+  const row = { item: cls, count: 1, crafted: 0, seq: one, missing_ingredients: missing };
+  return { count: 0, need: jobWaiting({ queue: [row], where }, 0, labelFor, world, RECIPE_NEEDS) };
+}
+
+/** PURE: recipe rows ({ name, count }) with what can be made first, the most first; the rest by name. */
+export function sortByCanMake(rows) {
+  return [...rows].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+/** PURE: a recipe row's line: "You can make 12", or what is missing. */
+export function canMakeText({ count, need }) {
+  if (count > 0) return `You can make ${count >= CRAFTYBOT.MAX_QUANTITY ? `${CRAFTYBOT.MAX_QUANTITY} or more` : fuelNum(count)}`;
+  return need;
+}
+
+/** Ours (I606): what is finished and waiting, [{ cls, n }]. Not the job the bot is on: taking from it stops what it is doing. */
+export function finishedJobs(bot) {
+  return bot.queue
+    .map((row, i) => ({ cls: row.item, n: int(row.crafted), busy: bot.active === i && !row.halted && !row.paused && !isComplete(bot, i) }))
+    .filter((r) => r.n > 0 && !r.busy)
+    .map(({ cls, n }) => ({ cls, n }));
 }
 
 /** Ours (call 5): the footer's crystal line while the bot has no crystal past the three it came with. */

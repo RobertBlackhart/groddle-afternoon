@@ -282,6 +282,9 @@
   "public/js/background-sound.js": {
     "glitch-had-none: * Glitch never did: the Flash client kept playing when its": "phone-sound-hush"
   },
+  "public/js/badge-sort.js": {
+    "ours: the Achievements window (idea I608, a player's; ours, Austin 2026-12-23: Glitch's client had": "achievement-sort"
+  },
   "public/js/bag-look.js": {
     "glitch-had-none: * Glitch had no such verb. A bag's verbs were its sorts, magic": "bag-look-inside",
     "ours: * (PackDisplayManager.as 1101-1103). Ours: \"Look inside\" on a bag of your own lying on the": "bag-look-inside"
@@ -565,6 +568,7 @@
     "ours: * #753 (ours): the job panel's line saying where the bot": "craftybot-looks-where-line",
     "ours: * Ours (Austin 2026-12-19, Explainer": "crafty-bot-polish-dec19",
     "ours: * Ours (call 1): \"Crush 1 Beryl (makes 20 Red, 4 Blue,": "crafty-bot-polish-dec19",
+    "ours: * Ours (idea I606, Austin 2026-12-23; Glitch's list was": "craftybot-can-make",
     "ours: * across reloads. Ours: the step it was in runs again a second later": "craftybot-unstall",
     "ours: // #1143 (ours): what a job halted for fuel waits for, in the": "craftybot-refuel-resume-and-tank-split",
     "ours: // #1143 (ours, Austin 2026-12-10): Glitch's machine_base": "craftybot-machine-steps-and-fuel",
@@ -583,6 +587,8 @@
     "ours: // Ours (call 3, the Crafty Bot quests): a rock crushed": "crafty-bot-polish-dec19",
     "ours: // Ours (call 5, #730): the footer says what a Plain": "crafty-bot-polish-dec19",
     "ours: // Ours: Glitch gave no words where the bot could not be": "ours-craftybot",
+    "ours: Ours (I606): a recipe row's words for what is": "craftybot-can-make",
+    "ours: Ours (I606): what is finished and waiting, [{ cls, n": "craftybot-can-make",
     "ours: Ours (call 1): \"Left over: 19 Red, 3 Blue, 1 Green.": "crafty-bot-polish-dec19",
     "ours: Ours (call 5): the footer's crystal line while the": "crafty-bot-polish-dec19",
     "ours: Plum, through new stacks, Kicks and Collect). Ours: it passes such a job": "craftybot-passes-finished-jobs",
@@ -791,6 +797,7 @@
     "ours: // Call 3 (ours): Pockets and Pebbles counts a make while the": "crafty-bot-polish-dec19",
     "ours: // Call 3 (ours): Pockets and Pebbles counts a rock crushed into": "crafty-bot-polish-dec19",
     "ours: // Call 5 (ours, #730): what a Plain Crystal does, until the bot": "crafty-bot-polish-dec19",
+    "ours: // I606 (ours): what is finished, handed over from the menu in": "craftybot-can-make",
     "ours: Call 1 (ours): what the crushing leaves over, and where it": "crafty-bot-polish-dec19",
     "ours: Explainer dec-19-crafty-bot-polish call 3 (ours: Glitch had no quest for the": "crafty-bot-polish-dec19",
     "ours: The Crafty Bot's quests (ours, call 3)": "crafty-bot-polish-dec19"
@@ -1124,6 +1131,7 @@
   "public/js/features/map-routes-feature.js": {
     "ours: * #1190 (ours, Austin 2026-12-11): Routes in Settings": "route-pref-setting",
     "ours: * - #1190 (ours, Austin 2026-12-11; Glitch offered no choice):": "route-pref-setting",
+    "ours: I584 (ours): the thin line between two stops that puts a": "route-stop-between",
     "ours: x (clamped to the street), to know it is still ours.": "map-route-line",
     "remake-own: * - The remake's own (Austin 2026-12-11; GpsUI.as had only To and": "route-card-hops",
     "remake-own: body is one button that opens the legs left (the remake's own);": "route-card-hops"
@@ -2096,6 +2104,7 @@
     "ours: * #1190 (Osprey's idea I442; ours, Austin 2026-12-11): Routes in Settings,": "route-pref-setting",
     "ours: * #1190 (ours, Austin 2026-12-11): Routes is Streets only, and": "route-pref-setting",
     "ours: // #1088 (ours, Austin 2026-12-08; Glitch refused here too):": "route-from-sealed-street",
+    "ours: I584 (ours): addRouteStop between two stops, or before the": "route-stop-between",
     "remake-own: * PURE (#104, a remake addition: GpsUI.as showed only To and Next): the Map's": "map-route-line",
     "remake-own: * PURE (the remake's own, Austin 2026-12-11; GpsUI.as showed only To and": "route-card-hops",
     "remake-own: * The remake's own (R24): only the subway gets there, and the gate": "subway-ride-cost",
@@ -2215,6 +2224,9 @@
     "ours: 9-22 held the rest), so this is ours. `exited` is never paused: its 15 s on": "ours-back-to-gentle-island",
     "remake-own: * remake's own (G310,": "ours-newxp"
   },
+  "public/js/notice-time.js": {
+    "ours: * Pop-ups stay (idea I19, players'; ours, Austin 2026-12-23; Glitch offered no choice,": "notice-time"
+  },
   "public/js/npc-glitch-looks.js": {
     "no-source: * No source records what these stand-ins wore (they are": "solo-stand-ins",
     "reimagined: only, like randomVectorFields: SWF-only and reimagined": "solo-stand-ins",
@@ -2259,6 +2271,9 @@
   },
   "public/js/open-roads.js": {
     "remake-only: * One remake-only layer on top, per player: a street you have": "per-player-open-roads"
+  },
+  "public/js/opens-when.js": {
+    "ours: in words a player can plan by (report #1776, ours 2026-12-23: \"opens in 348 min\" at": "project-opens-when"
   },
   "public/js/operation-grow-scene.js": {
     "remake-own: * The remake's own reading: there is no known way between the tiers": "ours-operation-grow"
@@ -3153,6 +3168,9 @@
   "public/js/ui/chat-snap-viewer.js": {
     "ours: * A Snap from a chat line, over the game (ours, Austin 2026-12-13: \"turn the links to snapshots": "chat-snap-cards"
   },
+  "public/js/ui/command-list.js": {
+    "ours: * The command list (idea I449, a player's; ours, Austin 2026-12-23: Glitch's chat had commands": "command-list"
+  },
   "public/js/ui/context-guard.js": {
     "ours: (a button, a tab, a switch) has no menu of ours: a right-click on it": "right-click-menus",
     "ours: * PURE: what a contextmenu on `target` does: 'ours' (a menu of the game's opens: the browser's": "right-click-menus",
@@ -3228,6 +3246,7 @@
   },
   "public/js/ui/settings-window.js": {
     "ours: // #1190 (ours, Austin 2026-12-11): Routes, Shortest or Streets": "route-pref-setting",
+    "ours: // I19 (ours, Austin 2026-12-23): Pop-ups stay, how long a": "notice-time",
     "ours: // The sun and moon (js/sky-orb-setting.js, ours): on by default, off hides them at": "sky-orb"
   },
   "public/js/ui/sheet-buffs.js": {

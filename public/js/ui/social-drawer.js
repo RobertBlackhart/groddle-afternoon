@@ -108,13 +108,14 @@
  * socialChats (the list's ids in order), socialUnread (id:n,... for every tab and conversation with
  * news, chats:n the Chats total); window.groddleSocial.
  */
-import { colorizeAmounts } from '../notify-view.js?v=774dca90';
+import { colorizeAmounts } from '../notify-view.js?v=1a47e693';
 import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=8f98518f';
 import { IM_VERB_ID } from '../player-im.js?v=03d21285';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
 import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=bb3e768f';
 import { playerNameSlot } from '../name-colours.js?v=9819bb8a';
 import { bindChatInput, putSlash } from './chat-input.js?v=5c0cf06e';
+import { bindCommandList } from './command-list.js?v=dc5ac4e9';
 import { createNodeCache, pressLeavesKeys, reconcileChildren, uniqueKeys } from './keyed-nodes.js?v=9ab4de5c';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { sameWords } from '../chat-reactions.js?v=e2534d9c';
@@ -2337,6 +2338,8 @@ export function mountSocialDrawer({
   // The box wraps and grows up to five lines (js/ui/chat-input.js); Enter sends. Up and Down walk
   // back through what you said from its first or last line.
   if (input) {
+    // I449: the commands over the box as you type "/" (its keys are asked before the box's own).
+    bindCommandList(input, { form });
     bindChatInput(input, {
       form,
       onHistory(key) {

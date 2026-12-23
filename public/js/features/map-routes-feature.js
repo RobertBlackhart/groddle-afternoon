@@ -129,7 +129,7 @@ import {
   subwayRides,
   tsidAliases,
   upsertSavedRoute,
-} from '../map-routes.js?v=3fe4e59c';
+} from '../map-routes.js?v=b8a4a767';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
 import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=f8e1e050';
 
@@ -259,6 +259,8 @@ let gps = null;
 let lastDead = null;
 /** '' when off, 'set' for "Set a destination", 'add' for "Add stop to route" (#1459). */
 let pickMode = '';
+/** I584: where the stop being picked goes in the list (its Add here line), or null for the end. */
+let pickAt = null;
 /** G801: the street last picked on the Map that no open road reaches yet: its card offers the roads to build. */
 let noRoadPick = '';
 /** The Map row's route line opened out (a click on it; MAPFRAME). */
@@ -549,7 +551,7 @@ function replanCurrentLeg(engine, extraOpts = {}) {
 
 function addStop(engine, opts = {}) {
   const planOpts = planOptionsFor(engine, opts);
-  const res = addRouteStop(state, roads(engine) || {}, planOpts);
+  const res = addRouteStop(state, roads(engine) || {}, Number.isInteger(opts.at) ? { ...planOpts, at: opts.at, offWorld: offWorld(engine) || underground(engine) } : planOpts);
   engine.setData?.('routeLast', res.ok ? `add-stop:${res.stopCount}` : res.error);
   if (!res.ok) return res;
   state = res.state;
@@ -1423,6 +1425,11 @@ function ensureStyle() {
 .map-rp-row{display:flex;align-items:center;gap:var(--sp-2);padding:4px 6px;border-radius:var(--radius-md);background:var(--surface-bright);border:1px solid var(--border)}
 .map-rp-row.is-current{border-color:${MAP_ROUTE_CSS};background:color-mix(in srgb, ${ROUTE_COLOR_CSS} 28%, var(--surface-bright))}
 .map-rp-row.is-done{opacity:.65}
+.map-rp-gap{display:flex;align-items:center;margin:-1px 0}
+.map-rp-gap::before,.map-rp-gap::after{content:"";flex:1;border-top:1px dashed var(--border-strong)}
+.map-rp-gap button{flex:none;padding:0 var(--sp-4);border:0;border-radius:var(--radius-pill);background:none;color:var(--text-muted);font:700 var(--fs-xs)/18px var(--font-ui);cursor:pointer}
+.map-rp-gap button:hover,.map-rp-gap button:focus-visible{background:var(--surface-sunken);color:var(--text)}
+html.touch-phone .map-rp-gap button{line-height:32px}
 .map-rp-badge{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:var(--radius-round);background:var(--surface-sunken);font:800 var(--fs-xs)/1 var(--font-ui);color:var(--text)}
 .map-rp-row.is-current .map-rp-badge{background:${MAP_ROUTE_CSS};color:var(--c-white)}
 .map-rp-info{flex:1;min-width:0}
@@ -2191,7 +2198,7 @@ function bindMapCanvas(engine) {
     loadGraph().then(() => {
       pickMode = '';
       const res = mode === 'add'
-        ? addStop(engine, { to: tsid, source: 'player' })
+        ? addStop(engine, { to: tsid, source: 'player', at: pickAt })
         : setRoute(engine, { to: tsid, source: 'player' });
       // G801: only closed roads in the way (or the street itself still being built): the card offers which to build.
       noRoadPick = !res.ok && res.error === ROUTE_TEXT.noRoad ? tsid : '';
@@ -2202,7 +2209,7 @@ function bindMapCanvas(engine) {
         return;
       }
       if (mode === 'add' && res.stopCount > 1) {
-        const msg = `Added stop ${res.stopCount}: ${label(res.added || tsid)}.`;
+        const msg = addedLine(res, tsid);
         engine.toast?.(msg, 2600);
         engine.pushActivity?.(msg);
       } else {
@@ -2210,6 +2217,45 @@ function bindMapCanvas(engine) {
       }
     });
   }, true);
+}
+
+/** "+ Add stop" (the end) or an Add here line (I584: `at` in the list): the next street picked on the Map goes there. */
+function pickStop(engine, at) {
+  pickMode = 'add';
+  pickAt = at;
+  routePlannerOpen = false;
+  noRoadPick = '';
+  engine.setData?.('routeMode', 'pick');
+  loadGraph();
+  engine.openMap?.();
+}
+
+/** "Added stop 3: Gregarious Grange." */
+function addedLine(res, tsid) {
+  return `Added stop ${(res.addedAt ?? res.stopCount - 1) + 1}: ${label(res.added || tsid)}.`;
+}
+
+/** PURE: the Map card's words while a stop is being picked. */
+export function pickStopLine(stops, at, name, phone = false) {
+  const press = phone ? 'Tap' : 'Click';
+  const n = stops.length;
+  if (!Number.isInteger(at) || at >= n) return `${press} a street to add it as stop ${n + 1} of ${ROUTE_MAX_STOPS}.`;
+  if (at <= 0) return `${press} a street to stop at before ${name(stops[0])}.`;
+  return `${press} a street to add it between ${name(stops[at - 1])} and ${name(stops[at])}.`;
+}
+
+/** I584 (ours): the thin line between two stops that puts a new one there. */
+function addHereRow(engine, stops, at) {
+  const li = document.createElement('li');
+  li.className = 'map-rp-gap';
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.dataset.routeAddAt = String(at);
+  b.textContent = '+ Add here';
+  b.setAttribute('aria-label', at > 0 ? `Add a stop between ${label(stops[at - 1])} and ${label(stops[at])}` : `Add a stop before ${label(stops[at])}`);
+  b.addEventListener('click', () => pickStop(engine, at));
+  li.appendChild(b);
+  return li;
 }
 
 function buildRoutePlanner(engine) {
@@ -2242,14 +2288,7 @@ function buildRoutePlanner(engine) {
     addBtn.dataset.routeAddStop = '';
     addBtn.textContent = '+ Add stop';
     addBtn.title = 'Click a street on the map to add it to your route';
-    addBtn.addEventListener('click', () => {
-      pickMode = 'add';
-      routePlannerOpen = false;
-      noRoadPick = '';
-      engine.setData?.('routeMode', 'pick');
-      loadGraph();
-      engine.openMap?.();
-    });
+    addBtn.addEventListener('click', () => pickStop(engine, null));
     qActs.appendChild(addBtn);
   }
   if (stops.length) {
@@ -2278,6 +2317,7 @@ function buildRoutePlanner(engine) {
     ol.className = 'map-rp-list';
     ol.setAttribute('aria-label', 'Active route stops');
     stops.forEach((tsid, i) => {
+      if (!arrived && i >= curIdx && stops.length < ROUTE_MAX_STOPS) ol.appendChild(addHereRow(engine, stops, i));
       const li = document.createElement('li');
       const isDone = i < curIdx || (arrived && i === curIdx);
       const isCurrent = !arrived && i === curIdx;
@@ -2489,6 +2529,7 @@ function mapCard(engine) {
   const card = document.createElement('div');
   card.className = 'map-route-card';
   card.dataset.mapRoute = '';
+  if (pickMode === 'add') card.dataset.mapRoutePick = '';
   const r = state.route;
   const step = currentStep(engine);
   const queuedStops = routeStops(r);
@@ -2516,7 +2557,11 @@ function mapCard(engine) {
     const cut = routeStopsLine(stops);
     if (cut.hidden) allStops = stops;
     lines.push(rest.length > 1 ? `Route: ${cut.text}` : text.arrived ? ROUTE_TEXT.arrived : text.next);
-    if (pickMode === 'add') lines[lines.length - 1] = `${isPhoneDevice() ? 'Tap' : 'Click'} a street to add it as stop ${queuedStops.length + 1} of ${ROUTE_MAX_STOPS}.`;
+    if (pickMode === 'add') {
+      // I584: while you pick, the row is what to do and Cancel, so neither is cut off.
+      head = '';
+      lines[lines.length - 1] = pickStopLine(queuedStops, pickAt, label, isPhoneDevice());
+    }
     if (quest && !shared) lines.push(`${quest.title}. ${quest.text}`);
   } else if (quest) {
     head = quest.title;
@@ -2578,7 +2623,7 @@ function mapCard(engine) {
     // MAPZOOM: its region opens zoomed in on it (game.js focusMapOn).
     button('Show destination', () => engine.openMap?.(hubOf(r.destination), { focus: r.destination }));
   }
-  button('Set a destination', () => {
+  if (pickMode !== 'add') button('Set a destination', () => {
     pickMode = pickMode === 'set' ? '' : 'set';
     routePlannerOpen = false;
     noRoadPick = '';
@@ -2586,6 +2631,14 @@ function mapCard(engine) {
     loadGraph();
     engine.openMap?.();
   }, pickMode === 'set');
+  if (pickMode === 'add') {
+    button('Cancel', () => {
+      pickMode = '';
+      routePlannerOpen = queuedStops.length > 0;
+      engine.setData?.('routeMode', '');
+      engine.openMap?.();
+    });
+  }
   // I737 (Austin 2026-12-22: "surface it visibly"): Settings' Streets only, on the Map where it was looked for.
   // It shows how the route on it is planned, and a press changes the choice for this route and the next ones.
   const onStreets = (r && !r.arrivedAt ? effectiveRoutePref(r) : routePref.get()) === ROUTE_PREF_STREETS;
@@ -2597,6 +2650,7 @@ function mapCard(engine) {
     redrawOpenMap(engine);
     document.querySelector('#map-panel [data-route-streets-only]')?.focus?.({ preventScroll: true });
   }, onStreets);
+  streetsBtn.hidden = pickMode === 'add';
   streetsBtn.dataset.routeStreetsOnly = '';
   streetsBtn.title = `${streetsChoice.hint} ${ROUTE_TEXT.streetsOnlyTip}`;
   // #1459 / #1392: floating planner popover for multi-stop queue, saved routes, and share/import.
@@ -2645,7 +2699,7 @@ function mapCard(engine) {
   } else {
     routeStopsOpen = false;
   }
-  if (r) {
+  if (r && pickMode !== 'add') {
     button('Clear route', () => dropRoute(engine, { reason: 'closed' }));
   }
   // G801: the street projects that open the way, in the Projects sheet's Roads to a region.
@@ -2720,7 +2774,7 @@ function pickRoom(engine, room) {
   const mode = pickMode;
   pickMode = '';
   const res = mode === 'add'
-    ? addStop(engine, { to: room, source: 'player' })
+    ? addStop(engine, { to: room, source: 'player', at: pickAt })
     : setRoute(engine, { to: room, source: 'player' });
   if (!res.ok) {
     engine.toast?.(res.error, res.gated ? 6000 : 2600);
@@ -2728,7 +2782,7 @@ function pickRoom(engine, room) {
     return res;
   }
   if (mode === 'add' && res.stopCount > 1) {
-    const msg = `Added stop ${res.stopCount}: ${label(res.added || room)}.`;
+    const msg = addedLine(res, room);
     engine.toast?.(msg, 2600);
     engine.pushActivity?.(msg);
   } else {
@@ -3058,6 +3112,7 @@ export const mapRoutesFeature = {
   },
   _setPickMode(on) {
     pickMode = on === 'add' ? 'add' : on ? 'set' : '';
+    pickAt = null;
   },
   /** QA / tests: the GPS arrow click, and one walk step. */
   _arrowClick(engine) {

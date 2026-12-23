@@ -13,24 +13,29 @@
  */
 import { uiState, onUiModeChange } from './ui-mode.js?v=e02de64a';
 import { readMs } from '../read-time.js?v=3151fb1a';
-import { NOTICE_KEEP_MS } from '../notify.js?v=d4c7a9ed';
+import { noticeTime, noticeTiming } from '../notice-time.js?v=1bc80271';
+import { NOTICE_KEEP_MS } from '../notify.js?v=52bcead0';
 
 export const GROWL_IN_MS = 200;
 export const GROWL_HOLD_MS = 4000;
 export const GROWL_OUT_MS = 600;
+/** Until I close it: a day, which a timer can hold. */
+export const GROWL_KEPT_MS = 86400000;
 /** More waiting than this and the oldest go (the client's queue only ever held a few). */
 export const GROWL_QUEUE_MAX = 6;
 
 /**
  * PURE: how long a line stays up (after its fade in) with `waiting` lines behind it: its reading
- * time alone, the 4 s with one behind it, NOTICE_KEEP_MS in a burst.
+ * time alone, the 4 s with one behind it, NOTICE_KEEP_MS in a burst; longer as the player's Pop-ups stay
+ * asks (js/notice-time.js), and until closed or the next line when it is Until I close it.
  */
-export function growlStayMs(html, waiting = 0) {
+export function growlStayMs(html, waiting = 0, { factor, room, keep } = noticeTiming()) {
   const text = String(html || '').replace(/<[^>]+>/g, ' ');
   const n = Number(waiting) || 0;
-  if (n >= 2) return NOTICE_KEEP_MS;
+  if (n >= 2) return Math.max(NOTICE_KEEP_MS, room);
   const read = Math.max(GROWL_HOLD_MS, readMs(text));
-  return n === 1 ? GROWL_HOLD_MS : read;
+  if (keep && !n) return GROWL_KEPT_MS;
+  return factor * (n === 1 ? GROWL_HOLD_MS : read);
 }
 
 /** PURE: the queue after a card shows or changes: new html joins the end, a repeat of the waiting tail does not. */
@@ -76,10 +81,18 @@ export function installClassicGrowl({ doc = globalThis.document, win = globalThi
     const html = queue.shift();
     // The notifier's own markup (colorizeAmounts), already drawn in its card.
     line.innerHTML = html;
+    if (noticeTime.timing().keep && !line.querySelector('button')) {
+      const shut = doc.createElement('button');
+      shut.type = 'button';
+      shut.className = 'classic-growl-close';
+      shut.setAttribute('aria-label', 'Close this message');
+      shut.textContent = '×';
+      line.append(shut);
+    }
     line.classList.add('is-on');
     const inMs = reduced() ? 0 : GROWL_IN_MS;
     current = { html, at: clock(), inMs, fadeAt: 0 };
-    fadeIn(inMs + growlStayMs(html, queue.length));
+    fadeIn(inMs + growlStayMs(html, queue.length, noticeTime.timing()));
   }
 
   /** Starts the fade out `ms` from now. */
@@ -96,7 +109,7 @@ export function installClassicGrowl({ doc = globalThis.document, win = globalThi
   /** Another line joined the queue: the one up gives way sooner (growlStayMs), never before NOTICE_KEEP_MS. */
   function hurry() {
     if (!current?.fadeAt) return;
-    const at = current.at + current.inMs + growlStayMs(current.html, queue.length);
+    const at = current.at + current.inMs + growlStayMs(current.html, queue.length, noticeTime.timing());
     if (at < current.fadeAt) fadeIn(Math.max(0, at - clock()));
   }
 
