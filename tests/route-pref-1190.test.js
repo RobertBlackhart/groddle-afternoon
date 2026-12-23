@@ -213,7 +213,7 @@ describe('the controls', () => {
     assert.match(settings, /routePrefControl: 'settings'/);
     assert.match(prefs, /'data-route-pref-control': 'prefs'/);
     assert.match(prefs, /onRoutePrefChange\(sync\)/);
-    assert.ok(classic.includes(':root[data-ui="classic"] .prefs-window fieldset.prefs-routes'));
+    assert.match(classic, /\.prefs-window fieldset:is\(\.prefs-routes, \.prefs-notice-time\) \{/);
     assert.ok(classic.includes(':root[data-ui="classic"] #game-root .route-gps-note {'));
   });
 });
