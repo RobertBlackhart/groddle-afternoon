@@ -51,7 +51,7 @@ import {
   verbMessage,
   vvSniffButton,
 } from '../public/js/item-verbs-more.js?v=4c29489a';
-import { itemVerbsMoreFeature, runMoreVerb, eatLicoriceNow } from '../public/js/features/item-verbs-more-feature.js?v=51a1dd59';
+import { itemVerbsMoreFeature, runMoreVerb, eatLicoriceNow } from '../public/js/features/item-verbs-more-feature.js?v=6e67f4d3';
 import {
   LETTER_WEIGHTS,
   POTIONS,
@@ -71,11 +71,11 @@ import {
   wisdomCheck,
   wisdomMessage,
 } from '../public/js/potions.js?v=67a0c80a';
-import { potionsFeature, usePotionNow, pourSauce } from '../public/js/features/potions-feature.js?v=66bdfa16';
-import { husbandryPack } from '../public/js/animal-husbandry.js?v=5086ab37';
+import { potionsFeature, usePotionNow, pourSauce } from '../public/js/features/potions-feature.js?v=a665f317';
+import { husbandryPack } from '../public/js/animal-husbandry.js?v=33f094ed';
 import { XP_FOR_LEVEL } from '../public/js/progression.js?v=05ff0260';
 import { moodScaledXp } from '../public/js/mood-xp.js?v=ef83f02b';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3104135b';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=5173c6be';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

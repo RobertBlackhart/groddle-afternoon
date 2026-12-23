@@ -1617,7 +1617,11 @@ export function bogApartmentFloorLines(style = activeBogStyle) {
 /** One-way ceiling lines above each pod (split around ladder shafts so climbing never bumps). PURE. */
 export function bogApartmentCeilingLines(style = activeBogStyle, fixtures = null) {
   const s = bogStyleSpec(typeof style === 'string' ? style : activeBogStyle, fixtures);
-  return s.ceilings.map((l) => ({ ...l }));
+  return s.ceilings.map((l) => ({
+    ...l,
+    pcPerm: l.pcPerm !== undefined ? l.pcPerm : l.pc_perm,
+    itemPerm: l.itemPerm !== undefined ? l.itemPerm : l.item_perm,
+  }));
 }
 
 /** Solid boundary walls keeping the avatar cleanly inside the pods and subterranean root cavern. PURE. */
@@ -2075,6 +2079,53 @@ export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchor
  * - mounts EVERY floor hole's `ladder_int_hole_cover` + dark pod-floor underside apron for `style`
  *   above the pod frames so the climbing avatar ALWAYS passes cleanly THROUGH every floor hole, never over it.
  */
+/**
+ * #1769: foreground EARTH_COLOR polygon covering the earth above and around the upper pods' top rims
+ * and V-notches (at zIndex -1 behind pod frames, above avatars) so tall hats or jumping heads at curved
+ * upper corners can never peek outside a pod frame into the surrounding earth. PURE.
+ */
+export function bogUpperEarthMaskPoints(spec) {
+  const cellarY = Number(spec?.cellarMask?.y) || 400;
+  const upperPods = (spec?.pods || []).filter((p) => p?.inner && p.inner.y < cellarY - 60);
+  if (!upperPods.length) return [];
+  const minX = Math.floor(Math.min(...upperPods.map((p) => p.x))) - 60;
+  const maxX = Math.ceil(Math.max(...upperPods.map((p) => p.x + p.w))) + 60;
+  const outsideY = Math.min(cellarY - 2, Math.max(...upperPods.map((p) => p.inner.y + p.inner.r)));
+  const topY = -240;
+  const innerTopAt = (x) => {
+    let best = outsideY;
+    for (const p of upperPods) {
+      const { x: ix, y: iy, w: iw, r } = p.inner;
+      if (x < ix || x > ix + iw) continue;
+      let y = iy;
+      if (x < ix + r) {
+        const dx = (ix + r) - x;
+        y = iy + r - Math.sqrt(Math.max(0, r * r - dx * dx));
+      } else if (x > ix + iw - r) {
+        const dx = x - (ix + iw - r);
+        y = iy + r - Math.sqrt(Math.max(0, r * r - dx * dx));
+      }
+      if (y < best) best = y;
+    }
+    return Math.round(best * 10) / 10;
+  };
+  const xs = new Set([minX, maxX]);
+  for (let x = minX; x <= maxX; x += 6) xs.add(x);
+  for (const p of upperPods) {
+    const { x: ix, w: iw, r } = p.inner;
+    xs.add(ix);
+    xs.add(ix + r);
+    xs.add(ix + iw - r);
+    xs.add(ix + iw);
+  }
+  const sorted = [...xs].sort((a, b) => a - b);
+  const pts = [minX, topY, maxX, topY];
+  for (let i = sorted.length - 1; i >= 0; i -= 1) {
+    pts.push(sorted[i], innerTopAt(sorted[i]));
+  }
+  return pts;
+}
+
 export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, isLoaded, onLoaded }, style = activeBogStyle, fixtures = null) {
   const { PIXI } = engine;
   const spec = bogStyleSpec(style, fixtures);
@@ -2085,6 +2136,16 @@ export function bogApartmentHoleForeground(engine, { textureFromUrl, decoUrl, is
   fg.eventMode = 'none';
   fg.interactiveChildren = false;
   fg.label = 'bog-ladder-hole-foreground';
+
+  // #1769: Upper earth cap behind pod frames (zIndex -1) and above avatars so jumping heads/hats never peek out.
+  const upperPts = bogUpperEarthMaskPoints(spec);
+  if (upperPts.length >= 6) {
+    const cap = new PIXI.Graphics();
+    cap.label = 'bog-upper-earth-mask';
+    cap.zIndex = -1;
+    cap.poly(upperPts).fill(EARTH_COLOR);
+    fg.addChild(cap);
+  }
 
   // #1414 / #1467: Rounded dark submarine pod frames (`room_frame1a` / `room_frame4a`) in foreground above avatars.
   spec.pods.forEach((pod, idx) => {

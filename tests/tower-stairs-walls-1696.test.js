@@ -15,8 +15,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { stepAvatar, WALK_MAX } from '../public/js/avatar-step.js?v=b61c9a54';
-import { streetWorld } from '../public/js/builder/reach-graph.js?v=60dd4e8d';
+import { stepAvatar, WALK_MAX } from '../public/js/avatar-step.js?v=91deacc2';
+import { streetWorld } from '../public/js/builder/reach-graph.js?v=06b05a09';
 import { doorAt } from '../public/js/doors.js?v=c68aff30';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');

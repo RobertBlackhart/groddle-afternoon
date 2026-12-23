@@ -24,7 +24,7 @@
  */
 
 import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_RULES, COPY_TAG_JSON_MAX, cleanBookCover, cleanBookStore } from './copy-tags.js?v=0824b483';
-import { NOTE_TEXT, PENMANSHIP_SKILL, editNote, noteWriteVerb } from './street-furniture.js?v=c7ffdb87';
+import { NOTE_TEXT, PENMANSHIP_SKILL, editNote, noteWriteVerb } from './street-furniture.js?v=a6402d5c';
 
 export const BOOK_CLASS = 'book';
 

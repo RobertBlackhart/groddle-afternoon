@@ -13,11 +13,11 @@
  *
  * Pure but for the fetches it is given (fetchJson), so tests run it in Node.
  */
-import { applyOps } from './ops.js?v=4fa9ec0f';
-import { playerRefusal, PLAYER_HUB_ID, TITLE_MAX } from './player-mode.js?v=59fd586e';
+import { applyOps } from './ops.js?v=1fc74b50';
+import { playerRefusal, PLAYER_HUB_ID, TITLE_MAX } from './player-mode.js?v=a09ab17a';
 import { PLAYER_LIMITS } from './limits.js?v=05ead113';
 import { streetRows } from './api.js?v=d3f93eb4';
-import { forkStreet, newTsid, playerPopulation, streetKeyFrom } from './zone.js?v=69459685';
+import { forkStreet, newTsid, playerPopulation, streetKeyFrom } from './zone.js?v=bb61c8d6';
 
 /** The maps one player may have (site PlayerMaps::MAX_DRAFTS). */
 export const DEMO_MAX_DRAFTS = 5;

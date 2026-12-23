@@ -76,7 +76,7 @@ import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=b862b70d';
 import { FIXTURE_EXITS, FIXTURE_TEXT, cleanLayoutFixtures, doorSpots, dropFixture, exitOf, fixtureName, putBackBlocker } from './apartment-fixtures.js?v=9792288a';
-import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=0bbbb735';
+import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=f754b407';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */

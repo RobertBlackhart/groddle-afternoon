@@ -33,7 +33,7 @@ import {
   tagCrowns,
   tickCrowns,
 } from '../public/js/game-of-crowns.js?v=44ed32e6';
-import { platformsScreen, wallsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
+import { platformsScreen, wallsScreen } from '../public/js/street-model.js?v=4ded635c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const players = [

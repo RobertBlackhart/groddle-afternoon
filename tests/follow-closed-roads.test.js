@@ -9,9 +9,9 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=3ed093da';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=2c65f31c';
-import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=ac2ee6eb';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=d488b374';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=ebb35f98';
+import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=f4cfc38e';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');

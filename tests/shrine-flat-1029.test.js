@@ -24,8 +24,8 @@ import {
   shrineFlatAt,
   streetReservedSpots,
   unreachedFloorsFor,
-} from '../public/js/street-ecology.js?v=bba51d49';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
+} from '../public/js/street-ecology.js?v=8af230e9';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

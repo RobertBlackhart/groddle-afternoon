@@ -20,8 +20,8 @@ import { OWN_WORDS_NOT_TRADED, tradeRefusal, keptLine as tradeableKept } from '.
 import { mailAttachSlots, mailKeptLines } from '../public/js/mailbox.js?v=1c26fa54';
 import { giveReason } from '../public/js/gifts.js?v=07b4456f';
 import { untradeableReason } from '../public/js/trade.js?v=601c820a';
-import { auctionable } from '../public/js/auctions.js?v=ab5522e4';
-import { shareReason } from '../public/js/drops-mp.js?v=1bd74e7e';
+import { auctionable } from '../public/js/auctions.js?v=dc5ed64a';
+import { shareReason } from '../public/js/drops-mp.js?v=2b737eaa';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { skipWithoutSite, sitePath } from '../tools/repos.mjs';
 

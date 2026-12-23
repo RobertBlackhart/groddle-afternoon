@@ -10,11 +10,11 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createBuilderApi, createMapsApi } from '../public/js/builder/api.js?v=d3f93eb4';
-import { newStreet, newStreetOps } from '../public/js/builder/templates.js?v=f959c7f4';
+import { newStreet, newStreetOps } from '../public/js/builder/templates.js?v=ddef5953';
 import {
   PLAYER_HUB_ID, PLAYER_IDLE_MS, PLAYER_REFUSED_OPS, createIdleSaver, draftFromQuery, isPlayerMode, mapPlayUrl,
   mirrorHubName, notAllowedWords, playerRefusal, quotaFull, quotaWords, shippedStreetRows, titleRefusal,
-} from '../public/js/builder/player-mode.js?v=59fd586e';
+} from '../public/js/builder/player-mode.js?v=a09ab17a';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

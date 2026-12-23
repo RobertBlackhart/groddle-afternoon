@@ -34,8 +34,8 @@ import { cpus } from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { GAME_DIR } from '../repos.mjs';
-import { buildReachGraph, streetBuff, streetWorld, streetTargets, jumpArc, runArc, MAX_FRAMES, DOOR_REACH_X, POST_REACH_X, POST_BELOW } from '../../public/js/builder/reach-graph.js?v=60dd4e8d';
-import { isStandable, platformYAt, resolveGround, LADDER_GRAB_BELOW } from '../../public/js/street-model.js?v=ddb8ecaf';
+import { buildReachGraph, streetBuff, streetWorld, streetTargets, jumpArc, runArc, MAX_FRAMES, DOOR_REACH_X, POST_REACH_X, POST_BELOW } from '../../public/js/builder/reach-graph.js?v=06b05a09';
+import { isStandable, platformYAt, resolveGround, LADDER_GRAB_BELOW } from '../../public/js/street-model.js?v=4ded635c';
 import { TRAP_JUMPS, trapEntry } from './build-street-traps.mjs';
 
 const OUT = join(GAME_DIR, 'public/js/ladder-pockets-data.js');

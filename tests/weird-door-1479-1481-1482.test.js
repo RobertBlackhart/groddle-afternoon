@@ -28,10 +28,10 @@ import {
   leaveTesterLab,
   returnFromWeirdRoom,
   testerLabFeature,
-} from '../public/js/features/tester-lab-feature.js?v=cab02360';
-import { deadEndActive } from '../public/js/features/dead-ends-feature.js?v=a4004b4f';
+} from '../public/js/features/tester-lab-feature.js?v=3327db19';
+import { deadEndActive } from '../public/js/features/dead-ends-feature.js?v=eb07a439';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { barriersScreen, blockBarrierCrossing, worldToScreen } from '../public/js/street-model.js?v=ddb8ecaf';
+import { barriersScreen, blockBarrierCrossing, worldToScreen } from '../public/js/street-model.js?v=4ded635c';
 
 const root = join(import.meta.dirname, '..');
 const OCULAR_TSID = 'GNV1T7PCUM53T25';

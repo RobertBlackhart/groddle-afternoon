@@ -41,11 +41,11 @@ import {
   setRouteStops,
   upsertSavedRoute,
 } from '../public/js/map-routes.js?v=b8a4a767';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=a45e4fe4';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=1d6dae89';
 import { finderFeature } from '../public/js/features/finder-feature.js?v=34d456bd';
 import { FINDER_TEXT } from '../public/js/finder.js?v=f9ad24c4';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=3ed093da';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=d488b374';
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
 import { ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, routePref } from '../public/js/route-pref.js?v=3db01881';
 

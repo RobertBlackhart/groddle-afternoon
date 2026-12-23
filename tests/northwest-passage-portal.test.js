@@ -21,12 +21,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
-import { barriersScreen, platformsScreen, worldToScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
-import { avatarGround, stepAvatar, JUMP_SPEED } from '../public/js/avatar-step.js?v=b61c9a54';
+import { barriersScreen, platformsScreen, worldToScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
+import { avatarGround, stepAvatar, JUMP_SPEED } from '../public/js/avatar-step.js?v=91deacc2';
 import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier, TRIPLE_JUMP_UPGRADES } from '../public/js/movement.js?v=e06f4800';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { inTeleporter, teleportersOn, PLAIN_JUMP_APEX } from '../public/js/hidden-floors.js?v=b1c7b6cb';
-import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=dd8d85d4';
+import { inTeleporter, teleportersOn, PLAIN_JUMP_APEX } from '../public/js/hidden-floors.js?v=f63cd83e';
+import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=ebb193f6';
 import {
   NORTHWEST_PASSAGE_TSID,
   WINTRY_CAGE,

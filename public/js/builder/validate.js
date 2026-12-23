@@ -47,22 +47,22 @@
  *     error there (the site refuses it too), near one stays a warning.
  */
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=60dd4e8d';
-import { platformsScreen, barriersScreen, isStandable, isSolidFromBelow, isItemFloor, assertStreetGeometry, avatarHeadReach, platformYAt, worldToScreen, streetWidth, streetHeight } from '../street-model.js?v=ddb8ecaf';
-import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=bba51d49';
-import { jumpApex } from '../avatar-step.js?v=b61c9a54';
+import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=06b05a09';
+import { platformsScreen, barriersScreen, isStandable, isSolidFromBelow, isItemFloor, assertStreetGeometry, avatarHeadReach, platformYAt, worldToScreen, streetWidth, streetHeight } from '../street-model.js?v=4ded635c';
+import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=8af230e9';
+import { jumpApex } from '../avatar-step.js?v=91deacc2';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
-import { normaliseGadget } from '../map-gadgets.js?v=04666efc';
-import { REAL_KEYS, mapCan, realProblems, realSprites } from '../map-real.js?v=68e5fd17';
+import { normaliseGadget } from '../map-gadgets.js?v=527166b1';
+import { REAL_KEYS, mapCan, realProblems, realSprites } from '../map-real.js?v=5da5ce1d';
 import { aftersOf, creatureSprites, routineProblems, thingsOf } from '../map-routines.js?v=9ec24587';
-import { normaliseCreature } from '../map-creatures.js?v=a901c90d';
-import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=5091d52d';
+import { normaliseCreature } from '../map-creatures.js?v=0d250c71';
+import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=34494645';
 import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=3e6eb835';
 import { originalOf } from '../street-changes.js?v=13cfb06f';
 import { rideInsides, rideProblems } from '../map-rides.js?v=8b6caac6';
-import { postOffFloor, offFloorWords } from './posts.js?v=77e99231';
-import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=67ffb248';
+import { postOffFloor, offFloorWords } from './posts.js?v=5106ccf7';
+import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=920c63a0';
 import { PLAYER_LIMITS } from './limits.js?v=05ead113';
 import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=51affbe7';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';

@@ -6,10 +6,10 @@
  * pc_perm) stay plain floors, and Penumbra, rebuilt from video, uses -1 floors.
  */
 import assert from 'node:assert/strict';
-import { JUMP_SPEED, NORMAL_BUFF, avatarFall } from '../public/js/avatar-step.js?v=b61c9a54';
+import { JUMP_SPEED, NORMAL_BUFF, avatarFall } from '../public/js/avatar-step.js?v=91deacc2';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { avatarHeadReach, headCeiling, isSolidFromBelow, isStandable, platformYAt, platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
+import { avatarHeadReach, headCeiling, isSolidFromBelow, isStandable, platformYAt, platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 
 const street = (path) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${path}`, import.meta.url), 'utf8'));
 

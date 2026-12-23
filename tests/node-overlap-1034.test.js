@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=3ed093da';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d488b374';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import {
   FRONT_BOXES,
   NODE_OVERLAP_PX,
@@ -27,10 +27,10 @@ import {
   setStreetEcologyCatalog,
   streetReservedSpots,
   vendorPaceBlock,
-} from '../public/js/street-ecology.js?v=bba51d49';
-import { floorRun, paceRange, spiritVariantForHub } from '../public/js/street-spirits.js?v=f435f7d0';
-import { floorRun as featureFloorRun } from '../public/js/features/street-spirits-feature.js?v=32b97953';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=8aa68848';
+} from '../public/js/street-ecology.js?v=8af230e9';
+import { floorRun, paceRange, spiritVariantForHub } from '../public/js/street-spirits.js?v=868f66ba';
+import { floorRun as featureFloorRun } from '../public/js/features/street-spirits-feature.js?v=a7abf27c';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=6884f95e';
 import { creatureRequests, plannedStreet, setCreatureEcology, streetEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 
 const root = join(import.meta.dirname, '..');

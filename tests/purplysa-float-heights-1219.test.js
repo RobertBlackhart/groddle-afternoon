@@ -21,8 +21,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { streetWorld } from '../public/js/builder/reach-graph.js?v=60dd4e8d';
-import { EDGE_MARGIN, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=b61c9a54';
+import { streetWorld } from '../public/js/builder/reach-graph.js?v=06b05a09';
+import { EDGE_MARGIN, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=91deacc2';
 import { GUT_AVATAR_HEIGHT, ceilingYAt, gutBodyHeight } from '../public/js/gut-gravity.js?v=a4f3939b';
 
 const PUB = join(import.meta.dirname, '..', 'public');

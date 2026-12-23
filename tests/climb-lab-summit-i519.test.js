@@ -25,9 +25,9 @@ import {
   serializeClimbRecords,
   startClimbRun,
 } from '../public/js/climb-lab.js?v=418ca8ac';
-import { startClimbLab } from '../public/js/climb-lab-boot.js?v=7fd2afda';
+import { startClimbLab } from '../public/js/climb-lab-boot.js?v=5da3036b';
 import { climbLabStreet } from '../public/js/climb-lab-street.js?v=8abac868';
-import { climbLabFeature, climbLabFeatureState, climbLabOwner } from '../public/js/features/climb-lab-feature.js?v=29208bfc';
+import { climbLabFeature, climbLabFeatureState, climbLabOwner } from '../public/js/features/climb-lab-feature.js?v=a7185cae';
 import { SOUND_FILES } from '../public/js/sound-keys.js?v=fc6ed0dd';
 import { fakePixi, FakeEl } from './fake-scene.js';
 

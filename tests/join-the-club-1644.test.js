@@ -8,7 +8,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import * as kit from '../public/js/quest-rooms/kit.js?v=6cb82105';
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=7955b805';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=4709226d';
 import {
   JUMP_SPEED,
   NORMAL_BUFF,
@@ -16,8 +16,8 @@ import {
   avatarGround,
   stepAvatar,
   steerBody,
-} from '../public/js/avatar-step.js?v=b61c9a54';
-import { avatarHeadReach, barriersScreen } from '../public/js/street-model.js?v=ddb8ecaf';
+} from '../public/js/avatar-step.js?v=91deacc2';
+import { avatarHeadReach, barriersScreen } from '../public/js/street-model.js?v=4ded635c';
 
 const { CLUBHOUSE, CLUB_H, CLUB_UNDERSIDE_Y, CLUB_W, DECKS, DOOR_LOCKED_LINE, FLOOR, FRAMES, PART_1, REMINISCE, SIGNPOST, room } = club;
 

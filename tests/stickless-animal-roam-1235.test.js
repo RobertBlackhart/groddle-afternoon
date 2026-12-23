@@ -18,7 +18,7 @@ import {
   YARD_WALL_GAP,
   yardWanderAt,
   yardWindow,
-} from '../public/js/yard-wander.js?v=0dcc6f7f';
+} from '../public/js/yard-wander.js?v=0d8c7fb0';
 
 const WORLD_W = 3000;
 const STICK = { classTsid: 'magic_pig_stick', x: 1500, distance: 250 };

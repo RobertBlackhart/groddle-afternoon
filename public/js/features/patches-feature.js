@@ -49,8 +49,8 @@
 
 import { itemName as nameOfItem } from '../item-names.js?v=02574403';
 import { ensureItem } from '../inventory.js?v=f2b875a0';
-import { isItemFloor, platformYAt } from '../street-model.js?v=ddb8ecaf';
-import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, getStreetEcologyCatalog, streetEcologyAliases } from '../street-ecology.js?v=bba51d49';
+import { isItemFloor, platformYAt } from '../street-model.js?v=4ded635c';
+import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, getStreetEcologyCatalog, streetEcologyAliases } from '../street-ecology.js?v=8af230e9';
 import { trantStatusLabel } from '../trants.js?v=b9577da7';
 import { loadTrantLook, trantLook } from '../trant-looks.js?v=18c3fafa';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
@@ -80,7 +80,7 @@ import { frameTexture, keepRetrying, loadKeptTexture, onArrives, textureFromUrl 
 import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=462473ca';
 import { effectTokens } from '../notify.js?v=52bcead0';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { plotSignature, replayRng } from '../shared-patches.js?v=35790575';
+import { plotSignature, replayRng } from '../shared-patches.js?v=ae8cdf53';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
 

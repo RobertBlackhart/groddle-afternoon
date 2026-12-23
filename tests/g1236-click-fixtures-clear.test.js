@@ -17,8 +17,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=3ed093da';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d488b374';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import {
   FRONT_BOXES,
   PLACEMENT_FOOTPRINTS,
@@ -31,8 +31,8 @@ import {
   rockSpawnPlan,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=bba51d49';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=8aa68848';
+} from '../public/js/street-ecology.js?v=8af230e9';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=6884f95e';
 import { creatureRequests, plannedStreet, setCreatureEcology, streetEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 
 const root = join(import.meta.dirname, '..');

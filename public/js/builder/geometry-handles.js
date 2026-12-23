@@ -19,12 +19,12 @@
  * LocoDeco's set (BR:2048-2069). Picking: geometry wins over decos, platforms over the rest.
  * Pure: no DOM, no Pixi.
  */
-import { isStandable, platformsScreen } from '../street-model.js?v=ddb8ecaf';
-import { decoBox, handlePoints, resizeBy } from './handles.js?v=b5a85950';
-import { floorUnder } from './zone.js?v=69459685';
+import { isStandable, platformsScreen } from '../street-model.js?v=4ded635c';
+import { decoBox, handlePoints, resizeBy } from './handles.js?v=25c97d91';
+import { floorUnder } from './zone.js?v=bb61c8d6';
 import { arrivalInTarget, streetAliases } from '../location-navigation.js?v=e9221d85';
-import { newGadget, normaliseGadget } from '../map-gadgets.js?v=04666efc';
-import { EFFECT_DEFAULTS } from '../street-effects.js?v=5091d52d';
+import { newGadget, normaliseGadget } from '../map-gadgets.js?v=527166b1';
+import { EFFECT_DEFAULTS } from '../street-effects.js?v=34494645';
 
 export const GEO_KINDS = Object.freeze(['platform', 'barrier', 'ladder', 'signpost', 'emitter', 'creature', 'gadget']);
 export const GEO_LIST = Object.freeze({ platform: 'platforms', barrier: 'barriers', ladder: 'ladders', signpost: 'signposts', emitter: 'emitters', creature: 'creatures', gadget: 'gadgets' });

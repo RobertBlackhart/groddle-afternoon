@@ -18,8 +18,8 @@ import { readFileSync } from 'node:fs';
 import { HALL_GOALS_TEXT, REQUEST_BY_ID, REQUEST_POOL, gameWeek, giveRange, goalsFrom, requestCap, requestCapLine, requestCapMax, requestTarget } from '../public/js/hall-goals.js?v=8f4c705b';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=d589762e';
-import { setHallDemo } from '../public/js/hall-demo.js?v=862418cc';
+import { hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=91d6e92c';
+import { setHallDemo } from '../public/js/hall-demo.js?v=057b9852';
 import { fakePixi } from './fake-scene.js';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 

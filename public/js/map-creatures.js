@@ -52,9 +52,9 @@
 import { CONDITION, ROUTINE_LIMITS, normaliseRoutine, normaliseVerbRoutine } from './map-routines.js?v=9ec24587';
 import { OUTFIT_ID } from './outfit-rules.js?v=4cd223b2';
 import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
-import { worldToScreen } from './street-model.js?v=ddb8ecaf';
+import { worldToScreen } from './street-model.js?v=4ded635c';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, isFailed, onLoaded } from './textures.js?v=70e1b100';
-import { seededRandom, prefersReducedMotion } from './street-effects.js?v=5091d52d';
+import { seededRandom, prefersReducedMotion } from './street-effects.js?v=34494645';
 
 export const MOVE_KINDS = Object.freeze(['walk', 'float', 'pass', 'path']);
 /** A path's points, and how it goes on at its last one. */

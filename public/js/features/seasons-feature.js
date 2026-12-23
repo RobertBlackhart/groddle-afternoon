@@ -106,17 +106,17 @@ function takePumpkin(engine, cls, copy) {
   engine.query?.('packTakeUnit', cls, at, 1, engine);
   takeToolCopy(engine.toolState, cls, { copy: at });
 }
-import { landingY, nearestSurfaceY } from '../walk-surface.js?v=7b735c25';
-import { isStandable } from '../street-model.js?v=ddb8ecaf';
+import { landingY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
+import { isStandable } from '../street-model.js?v=4ded635c';
 import { indoorReason } from '../indoors.js?v=8d5922cc';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=2e283662';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { emblemCostFor } from '../shrines.js?v=30c3a6b3';
+import { emblemCostFor } from '../shrines.js?v=f178a414';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=174f3013';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=309ed2ae';
-import { payDrop } from './drops-feature.js?v=1955a1e7';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=8aa68848';
+import { payDrop } from './drops-feature.js?v=b91bf68d';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=6884f95e';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {

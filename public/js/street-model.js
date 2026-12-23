@@ -452,7 +452,8 @@ export function isItemFloor(p) {
  * streets; a hand-built line (no pc_perm) never does.
  */
 export function isSolidFromBelow(p) {
-  return p?.pcPerm === 1 || p?.pcPerm === null;
+  const perm = p?.pcPerm !== undefined ? p.pcPerm : p?.pc_perm;
+  return perm === 1 || perm === null;
 }
 
 /**

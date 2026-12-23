@@ -29,7 +29,7 @@
  * window.groddleButlerIm in multiplayer.
  */
 
-import { butlerApi } from './butler-feature.js?v=4e6cd60b';
+import { butlerApi } from './butler-feature.js?v=2968afad';
 import { BUTLER_STRINGS } from '../butler.js?v=08f06ec1';
 import { BUTLER_IM_TEXT, BUTLER_IM_VERBS, HELP_AGAIN_MS, imDelayMs, imLine, normalizeImPrefs, parseButlerIm } from '../butler-im.js?v=44783638';
 import { filterText } from '../word-filter.js?v=bbb92ee0';

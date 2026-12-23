@@ -15,10 +15,10 @@ import { fadeGain } from '../public/js/audio-buses.js?v=cc39ab34';
 import { HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=cc06a6aa';
 import { SAME_AS_STREET } from '../public/js/house-radio.js?v=4c6863fa';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=7b78d503';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=a7009ab7';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=a7e75063';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=f398f4a6';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=d83e3551';
 import { RECIPE_CATALOG, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=feb3adc3';
-import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
+import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

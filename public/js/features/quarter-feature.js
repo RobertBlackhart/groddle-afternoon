@@ -61,11 +61,11 @@ import { cleanRoomNo, freeRoomNo } from '../home-rooms.js?v=ad14001e';
 import { HOME_APARTMENT_TSID } from '../homes.js?v=cc06a6aa';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=b3de9d19';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=d58f23e0';
-import { homeStreetLayout } from '../home-cultivation.js?v=3e5d432d';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=8f49af79';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=46446b5e';
+import { homeStreetLayout } from '../home-cultivation.js?v=f7d3abd2';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
-import { loadStreetData } from '../street-loader.js?v=3ed093da';
+import { loadStreetData } from '../street-loader.js?v=d488b374';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=59c1d39a';
 import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=265d3bf5';
@@ -137,13 +137,13 @@ import {
   REAL_ESTATE_DEED_2,
   REAL_ESTATE_DEED_2_DEF,
 } from '../abode-deed-quests.js?v=868c8370';
-import { acceptOffer } from '../quest-offers.js?v=c3044c26';
-import { parseQuestConversation } from '../quests.js?v=0cd0ce93';
-import { towerApi } from './home-tower-feature.js?v=38f9cd14';
+import { acceptOffer } from '../quest-offers.js?v=a19ba013';
+import { parseQuestConversation } from '../quests.js?v=e140d3e0';
+import { towerApi } from './home-tower-feature.js?v=fade23e3';
 import { TREEHOUSE_STYLES, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=a9eae7d3';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=ff6f7bf5';
 import { homeSaleDialog } from '../home-sale.js?v=d1ffd282';
-import { buybackLine } from '../home-buyback.js?v=66911a5e';
+import { buybackLine } from '../home-buyback.js?v=cf5ab68f';
 import { MOVE_TEXT, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=b51c088c';
 
 export const QUARTER_FEATURE_ID = 'quarter';

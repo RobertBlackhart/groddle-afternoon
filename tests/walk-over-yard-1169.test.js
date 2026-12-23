@@ -12,8 +12,8 @@ import { describe, it } from 'node:test';
 import { TREEHOUSE, setTreehouseGround, treehouseFloorLines, treehouseYardWalls, treehouseBackGate } from '../public/js/treehouse.js?v=a9eae7d3';
 import { walkOverGoals, DEFAULT_VERB_RANGE } from '../public/js/walk-over.js?v=2e13eecb';
 import { createUserPath, stepUserPath } from '../public/js/user-path.js?v=219fb4e1';
-import { NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=b61c9a54';
-import { barriersScreen } from '../public/js/street-model.js?v=ddb8ecaf';
+import { NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=91deacc2';
+import { barriersScreen } from '../public/js/street-model.js?v=4ded635c';
 
 const DECK = 620;
 const Y = TREEHOUSE.yard;

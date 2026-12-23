@@ -23,12 +23,12 @@ import { HALL_STREET_JOBS, hallEntry } from '../public/js/group-hall-street.js?v
 import { HALL_ROOM_TSIDS, HUT_DOOR, hallRoomEcology, hallRoomJob, hallRoomTsid } from '../public/js/group-hall-room.js?v=bd836a40';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { MACHINE_ROOM_LAYOUTS, isMachineRoomTsid, machineRoomLayout } from '../public/js/machine-rooms.js?v=d8c292c2';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=a7e75063';
-import { groupHallStreetFeature as F, hallPlaceJob, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=730c7ec9';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=d83e3551';
+import { groupHallStreetFeature as F, hallPlaceJob, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=25242ed3';
 import { doorDestination } from '../public/js/doors.js?v=c68aff30';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
-import { nearestSurfaceY } from '../public/js/walk-surface.js?v=7b735c25';
+import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
+import { nearestSurfaceY } from '../public/js/walk-surface.js?v=a5f17b4c';
 import { RECIPE_CATALOG, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=feb3adc3';
 import { boardsData } from '../tools/build-realtime-boards.mjs';
 

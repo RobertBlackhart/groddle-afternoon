@@ -18,8 +18,8 @@
  *
  *   mountTools(ctx) -> { readout, inspectorSection(), duplicate(), here(p), openHere(p, at), state() }
  */
-import { nextDecoId } from './ops.js?v=4fa9ec0f';
-import { relayerPosition } from './zone.js?v=69459685';
+import { nextDecoId } from './ops.js?v=1fc74b50';
+import { relayerPosition } from './zone.js?v=bb61c8d6';
 import { thumbUrl, NEW_ART_BUNDLE } from './deco-search.js?v=ea6a69ba';
 import { hereList, hereWords, readoutWords, worldPoint } from './here-list.js?v=f0183ac6';
 

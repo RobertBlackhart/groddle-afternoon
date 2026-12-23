@@ -21,13 +21,13 @@
  * (the thing you hold), mapFriends, mapHearts (all of them).
  */
 import { mapOutfit, wearOutfit, wornOutfit } from '../map-wardrobe.js?v=02a7c734';
-import { createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=a901c90d';
+import { createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=0d250c71';
 import { createFieldGuide, GUIDE_COPY, heartsOf } from '../map-field-guide.js?v=882a5eec';
 import { mapGuide, mapStory } from '../community-map.js?v=d452f4a4';
 import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=2eb98055';
-import { wayFrom } from '../map-real.js?v=68e5fd17';
+import { wayFrom } from '../map-real.js?v=5da5ce1d';
 import { createMapBook } from '../map-journal.js?v=461f38ba';
-import { layItems, offerMapQuest, openMapShop, openStation, pay, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=320afe03';
+import { layItems, offerMapQuest, openMapShop, openStation, pay, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=3ba5a369';
 import { ROUTINE_COPY } from '../map-routines.js?v=9ec24587';
 import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=f2fda1d4';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';

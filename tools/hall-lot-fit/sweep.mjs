@@ -20,15 +20,15 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../../public/js/street-loader.js?v=3ed093da';
-import { platformsScreen, streetWidth } from '../../public/js/street-model.js?v=ddb8ecaf';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots, vendorPaceBlock } from '../../public/js/street-ecology.js?v=bba51d49';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../../public/js/street-loader.js?v=d488b374';
+import { platformsScreen, streetWidth } from '../../public/js/street-model.js?v=4ded635c';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots, vendorPaceBlock } from '../../public/js/street-ecology.js?v=8af230e9';
 import { HALL_STREETS, LOT_ART, LOT_PLACEMENT, floorYAt, lotBuilding, lotFit, lotFitPieces, lotFitScale, lotHits, lotLayout, lotRun } from '../../public/js/group-hall-lot.js?v=69600f67';
-import { LOT_BLOCK_KEYS, lotBlocks } from '../../public/js/group-hall-lot-blocks.js?v=a661e2a6';
+import { LOT_BLOCK_KEYS, lotBlocks } from '../../public/js/group-hall-lot-blocks.js?v=5f5e5c8e';
 import { HALL_ART_BUILDINGS } from '../../public/js/group-hall-upgrades.js?v=39c307d6';
-import { HALL_DEMO_JOB, HALL_DEMO_SPOTS } from '../../public/js/hall-demo.js?v=862418cc';
-import { BATTERFLY_GROUP } from '../../public/js/features/animal-husbandry-feature.js?v=57e2f39c';
-import { floorRun } from '../../public/js/street-spirits.js?v=f435f7d0';
+import { HALL_DEMO_JOB, HALL_DEMO_SPOTS } from '../../public/js/hall-demo.js?v=057b9852';
+import { BATTERFLY_GROUP } from '../../public/js/features/animal-husbandry-feature.js?v=767781e7';
+import { floorRun } from '../../public/js/street-spirits.js?v=868f66ba';
 import { creatureRequests, setCreatureEcology } from '../build-realtime-objects.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');

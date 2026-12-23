@@ -40,9 +40,9 @@
  */
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=f62813bc';
-import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=1026d822';
-import { nearestSurfaceY } from '../walk-surface.js?v=7b735c25';
-import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=b8527137';
+import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=1fc8e471';
+import { nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
+import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=54572bce';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=462473ca';
 import { noteArrivedWords } from '../copy-tags.js?v=0824b483';
@@ -109,7 +109,7 @@ import {
   streetNoteSeeds,
   takePinnedNote,
   writePaperNote,
-} from '../street-furniture.js?v=c7ffdb87';
+} from '../street-furniture.js?v=a6402d5c';
 import {
   CHORES,
   NEIGHBOURS,
@@ -132,16 +132,16 @@ import {
 import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=94ce2b32';
 import { homeMusicFile } from '../homes.js?v=cc06a6aa';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=309ed2ae';
-import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=ed125611';
-import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=d214cfc0';
+import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=31cc7d63';
+import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=f60f8069';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
-import { butlerApi } from './butler-feature.js?v=4e6cd60b';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=0079da12';
+import { butlerApi } from './butler-feature.js?v=2968afad';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=e587e98d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=1c26fa54';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
-import { markStreetEntity } from '../street-render.js?v=d58f23e0';
+import { markStreetEntity } from '../street-render.js?v=46446b5e';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';
 const PLAYER_ID = 'player';

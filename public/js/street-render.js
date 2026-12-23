@@ -10,8 +10,8 @@ import {
   platformsScreen,
   signpostNear,
   pickConnection,
-} from './street-model.js?v=ddb8ecaf';
-import { availableStreetTsids } from './street-loader.js?v=3ed093da';
+} from './street-model.js?v=4ded635c';
+import { availableStreetTsids } from './street-loader.js?v=d488b374';
 import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=70e1b100';
 import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDeco, NEW_DECOS } from './deco-hires.js?v=fc68b987';
 import { LADDER_TILE_Z, ladderTilePieces } from './ladder-tiling.js?v=4f9e07fa';
@@ -28,10 +28,10 @@ import { buildDoorSprite } from './door-view.js?v=1beebc9d';
 import { visibleDoors } from './doors.js?v=c68aff30';
 import { machineRoomLayout } from './machine-rooms.js?v=d8c292c2';
 import { MACHINE_ART_SHEETS } from './machine-art-sheets.js?v=3d207dc3';
-import { BOARD_ART, BOARD_CAPACITY, BOARD_CLASS, boardPinSeeds } from './street-furniture.js?v=c7ffdb87';
+import { BOARD_ART, BOARD_CAPACITY, BOARD_CLASS, boardPinSeeds } from './street-furniture.js?v=a6402d5c';
 import { HOPPER_ART, HOPPER_WORLD_X } from './hall-extras.js?v=2f09e44c';
 import { hallRoomJob } from './group-hall-room.js?v=bd836a40';
-import { nearestSurfaceY } from './walk-surface.js?v=7b735c25';
+import { nearestSurfaceY } from './walk-surface.js?v=a5f17b4c';
 import { itemZ } from './item-bands.js?v=ef8603a4';
 import { farLayerTint, gradientColourAt, starField, starFieldOffsetX, starFieldWidth } from './sky-clock.js?v=ba41bb20';
 import { ORB_DEPTH, ORB_SKY_H, streetSkyHorizon } from './sky-orb.js?v=e576c424';

@@ -8,13 +8,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { BOOK_CLASS, bindBook } from '../public/js/books.js?v=090c8abd';
+import { BOOK_CLASS, bindBook } from '../public/js/books.js?v=7a9fa99d';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { unitPlaces } from '../public/js/pack-slots.js?v=7a0cae5b';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=462473ca';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=e6c8becc';
-import { giveBook, hallBooksFeature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=2b5104d2';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature, takeCarriedNote } from '../public/js/features/street-furniture-feature.js?v=c504d4eb';
+import { giveBook, hallBooksFeature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=2da8d9bc';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature, takeCarriedNote } from '../public/js/features/street-furniture-feature.js?v=0c059876';
 import { fakePixi } from './fake-scene.js';
 
 globalThis.PIXI = fakePixi;

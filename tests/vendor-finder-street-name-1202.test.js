@@ -12,9 +12,9 @@ import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { VENDOR_FINDER_TEXT, streetNamesVendor } from '../public/js/vendor-finder.js?v=0120c35c';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=f2a375ad';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=bba51d49';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=3ed093da';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=230bdbf1';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=8af230e9';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=d488b374';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');

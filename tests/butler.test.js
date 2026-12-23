@@ -71,17 +71,17 @@ import {
   teachButler,
   visitorsReport,
 } from '../public/js/butler.js?v=08f06ec1';
-import { canOptIn, stoneVog, STONE_TEXT } from '../public/js/street-furniture.js?v=c7ffdb87';
+import { canOptIn, stoneVog, STONE_TEXT } from '../public/js/street-furniture.js?v=a6402d5c';
 import { NEIGHBOURS, neighbourById, normalizeNeighbourState, visitorLetter } from '../public/js/neighbours.js?v=13f35acd';
-import { butlerApi, butlerFeature } from '../public/js/features/butler-feature.js?v=4e6cd60b';
+import { butlerApi, butlerFeature } from '../public/js/features/butler-feature.js?v=2968afad';
 // The URL clubhouse.js imports, so these share its Butler.
-import { butlerApi as clubButler, butlerFeature as clubButlerFeature } from '../public/js/features/butler-feature.js?v=4e6cd60b';
-import { PART_1 as JOIN_CLUB, REMINISCE as JOIN_CLUB_REMINISCE, room as clubRoom } from '../public/js/quest-rooms/clubhouse.js?v=7955b805';
+import { butlerApi as clubButler, butlerFeature as clubButlerFeature } from '../public/js/features/butler-feature.js?v=2968afad';
+import { PART_1 as JOIN_CLUB, REMINISCE as JOIN_CLUB_REMINISCE, room as clubRoom } from '../public/js/quest-rooms/clubhouse.js?v=4709226d';
 import { BUTLER_FEET, ButlerPainter, clipRange, drawList } from '../public/js/butler-rig.js?v=9993f8ed';
 import { OFFER_OVERRIDES } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3104135b';
-import { npcQuestOffers, pendingQuestOffers } from '../public/js/quest-offers.js?v=c3044c26';
-import { createQuestState } from '../public/js/quests.js?v=0cd0ce93';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=5173c6be';
+import { npcQuestOffers, pendingQuestOffers } from '../public/js/quest-offers.js?v=a19ba013';
+import { createQuestState } from '../public/js/quests.js?v=e140d3e0';
 import { LONG_READ_MAX_MS, READ_MAX_MS, bubbleMs, longReadMs } from '../public/js/read-time.js?v=3151fb1a';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -21,11 +21,11 @@
  */
 import { ownGroundRows, ownGroundState } from '../ground-stacks.js?v=22792362';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemName, registerItemUse, removeItem, setItemIcon } from '../inventory.js?v=f2b875a0';
-import { getAchievementCatalog, getQuestCatalog, isContentReady } from '../content-catalogs.js?v=3104135b';
+import { getAchievementCatalog, getQuestCatalog, isContentReady } from '../content-catalogs.js?v=5173c6be';
 import { RECIPE_CATALOG, TOOL_CATALOG } from '../making.js?v=feb3adc3';
-import { assignQuest } from '../quests.js?v=0cd0ce93';
-import { acceptOffer, declineOffer, ensureQuestOfferState, questOfferCard } from '../quest-offers.js?v=c3044c26';
-import { acceptCard } from './quest-offers-feature.js?v=501d66d1';
+import { assignQuest } from '../quests.js?v=e140d3e0';
+import { acceptOffer, declineOffer, ensureQuestOfferState, questOfferCard } from '../quest-offers.js?v=a19ba013';
+import { acceptCard } from './quest-offers-feature.js?v=ca0db6dd';
 import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1';
 import { withQuestMarkup } from '../quest-text.js?v=92213536';
 import { daylightState, getGameDayKey, msUntilNewDay } from '../game-day.js?v=6a8d27b7';
@@ -33,7 +33,7 @@ import { loseEnergy, shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { dropInventoryStack } from '../world-items.js?v=03087fb1';
 import { holdTexture, isLoaded, onLoaded, releaseTexture } from '../textures.js?v=70e1b100';
-import { badgeClass, badgeDef, classOf, isGameItem, itemClass, ownId, questClass, questDef, recipeDef, loopOf, recipeKey, recipeName, safeWords, shopProfile, stationClass, stepCounter, ANY, GIANTS, REAL_WORDS } from '../map-real.js?v=68e5fd17';
+import { badgeClass, badgeDef, classOf, isGameItem, itemClass, ownId, questClass, questDef, recipeDef, loopOf, recipeKey, recipeName, safeWords, shopProfile, stationClass, stepCounter, ANY, GIANTS, REAL_WORDS } from '../map-real.js?v=5da5ce1d';
 import { setVisitWorld, visitNow } from '../map-memory.js?v=2eb98055';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 import { mapVisit } from '../map-visit.js?v=a6bd313e';

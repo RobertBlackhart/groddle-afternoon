@@ -22,7 +22,7 @@
  * administrators as a report ticket.
  */
 
-import { noteContent } from './street-furniture.js?v=c7ffdb87';
+import { noteContent } from './street-furniture.js?v=a6402d5c';
 
 /** Where the site and server ids come from (boards.go boardOpRe, boardSeedRe). */
 export const BOARD_NOTE_ID = /^board-([0-9a-f]{16}|seed-[A-Z0-9]{1,32}-[0-9]{1,2})$/;

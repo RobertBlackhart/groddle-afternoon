@@ -46,7 +46,7 @@
  *
  * The world side is features/street-spirits-feature.js.
  */
-import { walkSurfaceY } from './walk-surface.js?v=7b735c25';
+import { walkSurfaceY } from './walk-surface.js?v=a5f17b4c';
 
 export const STREET_SPIRITS_SOURCE = 'tinyspeck/glitch-GameServerJS items/street_spirit*.js (CC0)';
 

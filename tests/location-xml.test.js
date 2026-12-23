@@ -12,7 +12,7 @@ import {
   isConvertibleStreet,
   collectSprites,
 } from '../public/js/location-xml.js?v=32377f99';
-import { assertStreetGeometry } from '../public/js/street-model.js?v=ddb8ecaf';
+import { assertStreetGeometry } from '../public/js/street-model.js?v=4ded635c';
 import {
   loadStreetDataFromFs,
   loadStreetIndexObject,
@@ -20,7 +20,7 @@ import {
   clearStreetIndex,
   availableStreetTsids,
   STREET_INDEX,
-} from '../public/js/street-loader.js?v=3ed093da';
+} from '../public/js/street-loader.js?v=d488b374';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
