@@ -181,15 +181,15 @@ describe('C2: transform surplus daily cap, garden timing & vendor sell valuation
     assert.ok(ready.rows.some(([k, ref, n]) => k === 'pool' && ref === `seed_spinach@t${T0}` && n === 1));
   });
 
-  it('clamps exponential garden seed loop once daily transform surplus (20,000) is exhausted', () => {
+  it("clamps exponential garden seed loop once the gardens' day (150,000, #1754) is exhausted", () => {
     const spinCrop = ECON.transforms.find((t) => t.s === 'garden:seed_spinach').o.spinach;
-    const w1 = phpLedger('check', [counts({ seed_spinach: 1000 }), baseCredited(), save({}), 0, T0]);
+    const w1 = phpLedger('check', [counts({ seed_spinach: 10_000 }), baseCredited(), save({}), 0, T0]);
     const cred1 = mergeRows(baseCredited(), w1.rows);
-    const w2 = phpLedger('check', [w1.after, cred1, save({ spinach: 1000 * spinCrop }), 0, T0 + 60]);
-    assert.ok((w2.reconciled.clamped.items.spinach || 0) > 0, 'huge spinach harvest clamped by daily surplus cap');
-    assert.ok(w2.after.items.spinach < 1000 * spinCrop);
-    const xfRow = w2.rows.find(([k, ref]) => k === 'xfday' && ref === 'surplus');
-    assert.ok(xfRow && xfRow[2] > 19_000 && xfRow[2] <= 20_000, `xfday surplus persisted: ${JSON.stringify(xfRow)}`);
+    const w2 = phpLedger('check', [w1.after, cred1, save({ spinach: 10_000 * spinCrop }), 0, T0 + 60]);
+    assert.ok((w2.reconciled.clamped.items.spinach || 0) > 0, 'huge spinach harvest clamped by the gardens\' daily cap');
+    assert.ok(w2.after.items.spinach < 10_000 * spinCrop);
+    const xfRow = w2.rows.find(([k, ref]) => k === 'xfday' && ref === 'garden');
+    assert.ok(xfRow && xfRow[2] > 149_000 && xfRow[2] <= 150_000, `xfday garden persisted: ${JSON.stringify(xfRow)}`);
   });
 
   it('clamps paper -> book -> 10 notes loop at daily transform surplus cap', () => {
