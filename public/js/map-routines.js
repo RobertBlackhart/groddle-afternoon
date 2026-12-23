@@ -37,6 +37,9 @@
  *   maybe [{ id, n, chance }]    rolled as the verb finishes
  *   hearts: 1                    a heart with this creature, at most one a game day; hearts { max, at } on the
  *                                creature says what each heart brings
+ *   buffs ["<buff>", "-<buff>"]  comes over you, or is washed off: one of the map's own (js/map-real.js `buffs`), on the
+ *                                game's own buff tray with its time left. buff:<id> holds while it is on you
+ *   pose "sit" | "nap"           you sit down for it, or lie down and sleep (then sit up); walk off to get up
  *   offers "<quest>", make "<station>", teaches ["<recipe>"], open "journal" | "map" | "quests"
  *   after                        may be a list of up to 4, each later than the last; `cancel: true` on a verb drops
  *                                whatever is still to come from that creature before it does its own
@@ -59,15 +62,17 @@ const LONG = '[a-z][a-z0-9_]{0,39}';
 export const ITEM_REF = new RegExp(`^${LONG}$`);
 /** Part of a timetable: round:<seconds in a round>:<from>-<to>, up to four stretches joined by +. */
 const ROUND = 'round:[1-9][0-9]{0,3}:[0-9]{1,4}-[0-9]{1,4}(?:\\+[0-9]{1,4}-[0-9]{1,4}){0,3}';
-const WHOLE = `map:${WORD}|has:${LONG}(?::[1-9][0-9]?)?|quest:${WORD}(?::(?:done|now))?|badge:${LONG}|skill:${LONG}|level:[1-9][0-9]?|knows:${WORD}|time:(?:day|night)|holiday:${LONG}|${ROUND}`;
+const WHOLE = `map:${WORD}|has:${LONG}(?::[1-9][0-9]?)?|quest:${WORD}(?::(?:done|now))?|badge:${LONG}|skill:${LONG}|level:[1-9][0-9]?|knows:${WORD}|buff:${WORD}|time:(?:day|night)|holiday:${LONG}|${ROUND}`;
 export const CONDITION = new RegExp(`^!?(?:${WORD}|hearts:[1-5]|${WHOLE})$`);
 /** A condition that is the whole map's, for what is no creature's: a gadget, an effect, a road, a quest. */
 export const MAP_CONDITION = new RegExp(`^!?(?:${WHOLE})$`);
 /** A post of the street's own, for `goes`. */
 export const WAY = /^signpost_[0-9]{1,6}$/;
 export const SETTING = /^-?(?:map:)?[a-z][a-z0-9_]{0,23}$/;
+/** A buff given, or taken off with a leading minus. */
+export const BUFF_SETTING = /^-?[a-z][a-z0-9_]{0,23}$/;
 /** What a routine may carry (the schema's, and BuilderOps' on the site). */
-export const ROUTINE_LIMITS = Object.freeze({ flags: 10, moods: 6, nearSays: 4, tip: 80, why: 120, thing: 40, thingAbout: 120, gives: 4, takes: 4, afters: 4, maybe: 4, teaches: 4, hearts: 5 });
+export const ROUTINE_LIMITS = Object.freeze({ flags: 10, moods: 6, nearSays: 4, tip: 80, why: 120, thing: 40, thingAbout: 120, gives: 4, takes: 4, afters: 4, maybe: 4, teaches: 4, buffs: 4, hearts: 5 });
 export const ROUTINE_RANGES = Object.freeze({ secs: [1, 600], dist: [20, 800], nearRest: [1, 600], run: [40, 1000], back: [1, 60], pic: [4, 400], count: [1, 99], bar: [0.3, 12], energy: [-50, 50], mood: [-50, 50], img: [0, 30], every: [10, 86400], times: [1, 20], chance: [0.01, 1] });
 /** The game's own sounds a verb may make: key to plain words (the maker's list). */
 export const CREATURE_SOUNDS = Object.freeze({
@@ -99,6 +104,8 @@ export const ROUTINE_COPY = Object.freeze({
   },
 });
 /** What a verb may open (engine.openMap, js/map-journal.js). */
+/** How you are while you do a verb (features/map-creatures-feature.js): the game's own sit and nap. */
+export const POSES = Object.freeze(['sit', 'nap']);
 export const OPENS = Object.freeze(['journal', 'map', 'quests']);
 /** What a save may carry, whatever it says. */
 const SAVE = Object.freeze({ v: 2, creatures: 400, flags: 64, ground: 24, streets: 40, waiting: 60 });
@@ -197,6 +204,8 @@ export function normaliseVerbRoutine(v, clips, line) {
   if (WAY.test(String(v?.goes || ''))) out.goes = v.goes;
   for (const k of ['offers', 'make', 'shop']) if (FLAG.test(String(v?.[k] || ''))) out[k] = v[k];
   put('teaches', list(v?.teaches, FLAG, L.teaches));
+  put('buffs', list(v?.buffs, BUFF_SETTING, L.buffs));
+  if (POSES.includes(v?.pose)) out.pose = v.pose;
   return out;
 }
 
@@ -254,6 +263,7 @@ export function itemRefsOf(n) {
  */
 export function plainWorld(over = {}) {
   const pack = new Map();
+  const buffs = new Set();
   return {
     pack,
     /** Whether an id is an item (the map's own or the game's), not a thing held in the hands. */
@@ -272,6 +282,9 @@ export function plainWorld(over = {}) {
     skill: () => false,
     level: () => 1,
     knows: () => false,
+    /** A buff of the map's own: whether it is on you, and putting it on or off. */
+    buff: (id) => buffs.has(id),
+    putBuff: (id, on) => { if (on) buffs.add(id); else buffs.delete(id); },
     night: () => false,
     holiday: () => false,
     /** The game day a moment falls in, and ms from it to the next. */
@@ -331,6 +344,7 @@ export function createVisit({ world = plainWorld(), inline = new Set(), things =
     skill: (id) => world.skill(id),
     level: (n) => world.level() >= Number(n),
     knows: (id) => world.knows(id),
+    buff: (id) => world.buff?.(id) === true,
     time: (which) => world.night() === (which === 'night'),
     holiday: (id) => world.holiday(id),
     round: (every, spans) => inRound(Number(every), spans, (world.clock?.() ?? Date.now()) / 1000),
@@ -497,7 +511,7 @@ export function createVisit({ world = plainWorld(), inline = new Set(), things =
       if (b) return null;
       if (tired(v)) return { ok: false, tired: true, clip: null, says: '', sound: '' };
       const out = { ok: true, clip: v.clip, says: v.says, sound: v.sound || '', took: null, gave: null, left: null, friend: false };
-      for (const k of ['wear', 'open', 'offers', 'make', 'shop', 'goes', 'energy', 'mood', 'img']) if (v[k]) out[k] = v[k];
+      for (const k of ['wear', 'open', 'offers', 'make', 'shop', 'goes', 'pose', 'energy', 'mood', 'img']) if (v[k]) out[k] = v[k];
       if (v.cancel) waiting = waiting.filter((w) => w.key !== key);
       for (const t of takesOf(v)) {
         if (isItem(t.id)) {
@@ -509,6 +523,8 @@ export function createVisit({ world = plainWorld(), inline = new Set(), things =
       hand([...givesOf(v), ...lucky], at, out);
       mine(key).add('met');
       set(key, v.sets);
+      // Off first, so one that turns into another never shows both.
+      for (const b of [...(v.buffs || [])].sort((a, c) => (c[0] === '-') - (a[0] === '-'))) world.putBuff?.(b.replace(/^-/, ''), b[0] !== '-');
       if (v.once) used.add(`${key}#${i}`);
       if (v.every) {
         const id = `${key}#${i}`;

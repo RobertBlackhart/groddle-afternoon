@@ -439,7 +439,13 @@ function applyTickEffect(row, pc) {
   if (!pc) return effects;
   const beforeEnergy = Number(pc.energy) || 0;
   const beforeMood = Number(pc.mood) || 0;
-  if (row.classTsid === 'hairball_flower') {
+  if (row.def?.mapTick) {
+    // A community map's own buff (js/map-real.js buffDefOf), only while that map plays.
+    shift(pc, 'mood', Math.max(0, row.def.mapTick.mood));
+    shift(pc, 'energy', Math.max(0, row.def.mapTick.energy));
+    if (row.def.mapTick.mood < 0) loseMood(pc, -row.def.mapTick.mood);
+    if (row.def.mapTick.energy < 0) loseEnergy(pc, -row.def.mapTick.energy);
+  } else if (row.classTsid === 'hairball_flower') {
     // catalog_buffs.js 1013: metabolics_lose_energy(5).
     loseEnergy(pc, 5);
   } else if (row.classTsid === 'purple_flower') {
@@ -667,6 +673,12 @@ export function buffPhysics(state, now = Date.now()) {
     result.speed *= 1.7;
     result.jump *= 4.5;
     result.gravity *= 0.35;
+  }
+  // A community map's own (js/map-real.js buffDefOf).
+  for (const row of Object.values(activeRows(state))) {
+    if (!row.def?.moves || row.activated === false || !liveRow(row, now)) continue;
+    result.speed *= row.def.moves.speed;
+    result.jump *= row.def.moves.jump;
   }
   return result;
 }

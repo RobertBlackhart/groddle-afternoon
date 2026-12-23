@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=ab76a6b2';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=3eb9d821';
 import { MADA_TAMAHA_TSID, NARAKA_TELEPORTERS, narakaTeleportersOn } from '../public/js/hell.js?v=ee626a09';
 import { inTeleporter } from '../public/js/hidden-floors.js?v=f63cd83e';
 

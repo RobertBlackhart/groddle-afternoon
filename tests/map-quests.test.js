@@ -10,23 +10,25 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
-import { CONDITION, MAP_CONDITION, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, createVisit, creatureSprites, itemRefsOf, normaliseVerbRoutine, plainWorld, takesOf } from '../public/js/map-routines.js?v=9ec24587';
-import { BUY_BACK, EVENT_NAME, GIANTS, MAP_EVENTS, REAL_KEYS, REAL_KINDS, REAL_LIMITS, REAL_RANGES, REAL_WORDS, badgeDef, closedArm, isGameItem, listed, loopOf, mapPlan, normaliseQuest, questDef, realProblems, realSprites, recipeDef, safeWords, shopProfile, shrineOf, withShrine } from '../public/js/map-real.js?v=695ae6e1';
-import { MEMORY_MAX, MEMORY_PREFIX, forgetVisit, holdsNow, keepVisit, memoryKey, openVisit, resetVisit, setVisitWorld } from '../public/js/map-memory.js?v=2eb98055';
+import { CONDITION, MAP_CONDITION, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, createVisit, creatureSprites, itemRefsOf, normaliseVerbRoutine, plainWorld, takesOf } from '../public/js/map-routines.js?v=532fb59b';
+import { BUY_BACK, EVENT_NAME, GIANTS, MAP_EVENTS, REAL_KEYS, REAL_KINDS, REAL_LIMITS, REAL_RANGES, REAL_WORDS, badgeDef, buffClass, buffDefOf, closedArm, isGameItem, listed, loopOf, mapPlan, normaliseQuest, questDef, realProblems, realSprites, recipeDef, safeWords, shopProfile, shrineOf, withShrine } from '../public/js/map-real.js?v=4efd7e4c';
+import { MEMORY_MAX, MEMORY_PREFIX, forgetVisit, holdsNow, keepVisit, memoryKey, openVisit, resetVisit, setVisitWorld } from '../public/js/map-memory.js?v=9134b59e';
 import { BOOK_COPY } from '../public/js/map-journal.js?v=461f38ba';
 import { setCommunityMap, setMapStory } from '../public/js/community-map.js?v=d452f4a4';
-import { CREATURE_LIMITS, createCreatureMind, createPathWalk, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=397c56ee';
+import { CREATURE_LIMITS, createCreatureMind, createPathWalk, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=1e9d7a95';
 import { snowFalls } from '../public/js/features/seasons-feature.js?v=ec1a789e';
+import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=5173c6be';
+import { applyBuff, buffPhysics, createBuffState, hasBuff, tickBuffs } from '../public/js/buffs.js?v=97ee5237';
 import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=1c225907';
-import { floorLine, gadgetReach, normaliseGadget } from '../public/js/map-gadgets.js?v=dffef735';
-import { applyOp, applyOps } from '../public/js/builder/ops.js?v=d198ccf6';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=a4caae86';
+import { floorLine, gadgetReach, normaliseGadget } from '../public/js/map-gadgets.js?v=8daa5665';
+import { applyOp, applyOps } from '../public/js/builder/ops.js?v=cc37bd1b';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=3af8e01c';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
-import { choiceWords, conditionChoices, newId, whenChips } from '../public/js/builder/editor-quests.js?v=aad07db3';
-import { tidy } from '../public/js/builder/editor-own.js?v=00c00038';
-import { asWritten, findItems, itemWords } from '../public/js/builder/editor-items.js?v=067b387e';
-import { conditionWords, parseConditions } from '../public/js/builder/editor-routine.js?v=44878bc3';
-import { dragHandle, geoHandles } from '../public/js/builder/geometry-handles.js?v=5d48e0ab';
+import { choiceWords, conditionChoices, newId, whenChips } from '../public/js/builder/editor-quests.js?v=c802bee9';
+import { tidy } from '../public/js/builder/editor-own.js?v=bca7996d';
+import { asWritten, findItems, itemWords } from '../public/js/builder/editor-items.js?v=efd001ca';
+import { conditionWords, parseConditions } from '../public/js/builder/editor-routine.js?v=3326c24b';
+import { dragHandle, geoHandles } from '../public/js/builder/geometry-handles.js?v=2b3f906e';
 import { parseQuestConversation } from '../public/js/quests.js?v=e140d3e0';
 import { populationForStreet } from '../public/js/street-ecology.js?v=8af230e9';
 import { vendorSellValue } from '../public/js/vendor.js?v=22b2e457';
@@ -45,6 +47,7 @@ const own = () => ({
   badges: [{ id: 'fire', name: 'Fire Starter', about: 'Light a fire.', says: 'Warm.', pic, rewards: { img: 50, currants: 5 } }],
   stations: [{ id: 'campfire', name: 'Campfire' }],
   recipes: [{ id: 'toast', at: 'campfire', takes: ['marsh', { id: 'stick', n: 1 }], gives: 'toasted', secs: 3, energy: 2, img: 4 }, { id: 'fancy', at: 'campfire', takes: [{ id: 'stick', n: 1 }], gives: 'plank', secret: true }],
+  buffs: [{ id: 'sticky', name: 'Sticky', about: 'Things stick to you.', pic, secs: 240, speed: 0.85 }, { id: 'cosy', name: 'Cosy', secs: 60, every: 10, mood: 2 }],
   shops: [{ id: 'stump', name: 'The Stump', sells: [{ id: 'marsh' }, { id: 'plank', price: 12 }] }],
   quests: [{ id: 'warm', title: 'Something to Burn', about: 'Cold in here.', from: 'Fern', offer: [{ says: 'I am <frozen> & "fine".', answer: 'Oh?' }, { says: 'Three sticks?', answer: 'I will' }],
     steps: [{ text: 'Pick up sticks', count: { item: 'stick', n: 3 } }, { text: 'Light it', when: ['map:lit'] }],
@@ -52,8 +55,8 @@ const own = () => ({
   { id: 'trade', title: 'Going Concern', start: ['quest:warm:done'], repeat: 'day', steps: [{ text: 'Sell one', count: { sell: 'toasted', n: 1 } }, { text: 'Give two', count: { donate: 'any', n: 2 } }] }],
 });
 const branch = () => who('creature_1', { verbs: [{ label: 'Break off', secs: 1.2, energy: -2, img: 1, gives: 'stick', every: 'day', times: 2, maybe: [{ id: 'plank', chance: 0.5 }] }, { label: 'Pick it up', gives: { id: 'keepsake', n: 1 }, every: 60, gone: true }] });
-const pit = () => who('creature_2', { verbs: [{ label: 'Light it', takes: { id: 'stick', n: 3 }, sets: ['map:lit'], once: true }, { label: 'Cook', make: 'campfire', needs: ['map:lit'], hide: true }, { label: 'Build', takes: [{ id: 'plank', n: 2 }, 'stick'], sets: ['map:built'] }] });
-const fern = () => who('creature_3', { name: 'Fern', hearts: { max: 3, at: [{ n: 1, says: 'You will do.', gives: { id: 'marsh', n: 2 }, sets: ['map:liked'], teaches: ['fancy'] }] }, verbs: [{ label: 'Ask', offers: 'warm' }, { label: 'Scratch', hearts: 1, mood: 3 }, { label: 'Shop', shop: 'stump' }, { label: 'Work', offers: 'trade' }] });
+const pit = () => who('creature_2', { verbs: [{ label: 'Light it', takes: { id: 'stick', n: 3 }, sets: ['map:lit'], once: true }, { label: 'Cook', make: 'campfire', needs: ['map:lit'], hide: true }, { label: 'Build', takes: [{ id: 'plank', n: 2 }, 'stick'], sets: ['map:built'], buffs: ['cosy'] }] });
+const fern = () => who('creature_3', { name: 'Fern', hearts: { max: 3, at: [{ n: 1, says: 'You will do.', gives: { id: 'marsh', n: 2 }, sets: ['map:liked'], teaches: ['fancy'] }] }, verbs: [{ label: 'Ask', offers: 'warm' }, { label: 'Scratch', hearts: 1, mood: 3, buffs: ['sticky', '-cosy'] }, { label: 'Shop', shop: 'stump' }, { label: 'Work', offers: 'trade' }] });
 const A = 'GZTRAILS0000001';
 const [BRANCH, PIT, FERN] = [1, 2, 3].map((n) => `${A}/creature_${n}`);
 const street = (extra = {}) => ({ tsid: A, bounds: { l: -1000, r: 1000, t: -800, b: 0 }, platforms: [{ x1: -900, y1: -60, x2: 900, y2: -60 }, { x1: -100, y1: -300, x2: 100, y2: -300 }], creatures: [branch(), pit(), fern()], ...extra });
@@ -120,6 +123,38 @@ describe('real things change hands', () => {
     assert.equal(act(FERN, 1, DAY + 1).heart.n, 2);
     assert.deepEqual([v.has(FERN, 'hearts:2'), v.has(FERN, 'hearts:3'), v.has('', 'map:liked'), world.count('marsh')], [true, false, true, 2]);
     assert.deepEqual(creatureVerbs(n(BRANCH)).length > 0, true);
+  });
+  it('a buff comes over you, is a condition while it does, and is washed off', () => {
+    const { v, world, act } = visitTo();
+    world.putBuff('cosy', true);
+    assert.deepEqual(['buff:sticky', '!buff:sticky', 'buff:cosy'].map((c) => v.has('', c)), [false, true, true]);
+    act(FERN, 1);
+    assert.deepEqual(['buff:sticky', 'buff:cosy'].map((c) => v.has('', c)), [true, false]);
+  });
+  it('in the game it is a buff of the game\'s own: a tick, a slower walk, its time and its end', async () => {
+    await loadContentCatalogsFromDir(join(GAME_DIR, 'public/assets/content'));
+    const plan = planOf();
+    const cat = getBuffCatalog();
+    const state = createBuffState();
+    const pc = { energy: 50, mood: 50, energyMax: 100, moodMax: 100, level: 5 };
+    for (const b of plan.buffs.values()) cat[buffClass(b.id)] = buffDefOf(b);
+    try {
+      for (const id of ['sticky', 'cosy']) assert.equal(applyBuff(state, buffClass(id), pc, 0).ok, true, id);
+      assert.deepEqual(buffPhysics(state, 1000), { speed: 0.85, jump: 1, gravity: 1 });
+      assert.equal(pc.mood, 50);
+      const ticks = tickBuffs(state, pc, 10_000).filter((e) => e.type === 'tick');
+      assert.deepEqual([ticks.map((e) => e.classTsid), pc.mood, pc.energy], [['gzf_cosy'], 52, 50]);
+      assert.deepEqual(tickBuffs(state, pc, 60_001).filter((e) => e.type === 'expired').map((e) => e.classTsid), ['gzf_cosy']);
+      assert.deepEqual([hasBuff(state, 'gzf_sticky', 239_000), hasBuff(state, 'gzf_sticky', 240_001), buffPhysics(state, 240_001).speed], [true, false, 1]);
+    } finally { for (const id of plan.buffs.keys()) delete cat[buffClass(id)]; }
+  });
+  it('the maker is told of a buff nobody gives, and of one there is not', () => {
+    const z = zone();
+    z.buffs.push({ id: 'lost', name: 'Lost', secs: 60 });
+    z.streets[0].street.creatures[0].verbs.push({ label: 'Wait', needs: ['buff:nope'], buffs: ['gone'] });
+    const words = realProblems(z).map((p) => p.words).join(' ');
+    assert.match(words, /Nothing on the map gives the buff "Lost"/);
+    assert.match(words, /names the buff "gone", which this map does not have/);
   });
   it('a quest is offered only while it can be taken, and its three states are three conditions', () => {
     let state = 'none';
@@ -401,12 +436,14 @@ const shapes = [
   [false, 'item', item({ id: 'Bad Id' })], [false, 'item', item({ name: 'x'.repeat(41) })], [false, 'item', item({ cost: 2001 })], [false, 'item', item({ cost: 1.5 })], [false, 'item', item({ pic: undefined })], [false, 'item', item({ pic: { ...pic, sprite: '../x' } })], [false, 'item', item({ eat: { energy: 5 } })], [false, 'item', item({ html: 'x' })], [false, 'item', 5],
   [false, 'badge', { ...own().badges[0], rewards: { img: 501 } }], [false, 'station', { id: 'a' }], [false, 'recipe', { ...own().recipes[0], takes: [] }], [false, 'recipe', { ...own().recipes[0], takes: Array(5).fill('plank') }], [false, 'recipe', { ...own().recipes[0], secs: 30 }],
   [false, 'shop', { id: 'a', name: 'A', sells: [{ id: 'plank', price: 0 }] }], [false, 'shop', { id: 'a', name: 'A', sells: Array(17).fill({ id: 'plank' }) }],
+  [false, 'buff', { id: 'a', name: 'A' }], [false, 'buff', { id: 'a', name: 'A', secs: 5 }], [false, 'buff', { id: 'a', name: 'A', secs: 60, speed: 2 }], [false, 'buff', { id: 'a', name: 'A', secs: 60, mood: 11 }],
   [false, 'quest', quest({ title: '' })], [false, 'quest', quest({ steps: [] })], [false, 'quest', quest({ steps: Array(9).fill({ text: 'a' }) })], [false, 'quest', quest({ steps: [{ text: 'a', when: ['petted'] }] })], [false, 'quest', quest({ steps: [{ text: 'a', count: { item: 'x', n: 0 } }] })], [false, 'quest', quest({ steps: [{ text: 'a', count: { n: 1 } }] })],
   [false, 'quest', quest({ start: ['quest:a:b'] })], [false, 'quest', quest({ done: { sets: ['fed'] } })], [false, 'quest', quest({ rewards: { currants: 501 } })], [false, 'quest', quest({ rewards: { favor: { giant: 'zeus', points: 1 } } })], [false, 'quest', quest({ repeat: 'week' })], [false, 'quest', quest({ offer: Array(7).fill({ says: 'a' }) })],
 ];
 const verbs = [
   [true, { takes: { id: 'stick', n: 3 } }], [true, { takes: ['plank', { id: 'stick', n: 2 }] }], [true, { gives: ['stick', { id: 'plank', n: 2 }, { id: 'p', name: 'P', pic }] }], [true, { after: [{ secs: 1 }, { secs: 2, gives: 'stick' }] }], [true, { cancel: true, open: 'quests' }],
   [true, { needs: ['has:stick:3', 'quest:warm:done', 'quest:warm:now', 'hearts:2', 'badge:x', 'level:12', 'knows:a', 'time:night', '!skill:cooking_1', 'holiday:glitchmas'] }], [true, { hide: 'needs' }], [true, { secs: 2.5, energy: -5, mood: 3, img: 2, every: 'day', times: 3, gone: true }], [true, { every: 60, hearts: 1, offers: 'a', make: 'b', shop: 'c', teaches: ['d'], maybe: [{ id: 'plank', n: 2, chance: 0.3 }] }],
+  [true, { buffs: ['sticky', '-cosy'], pose: 'sit', needs: ['buff:sticky', '!buff:cosy'] }], [true, { pose: 'nap' }], [false, { buffs: [] }], [false, { buffs: ['Sticky'] }], [false, { buffs: Array(5).fill('a') }], [false, { pose: 'fly' }], [false, { needs: ['buff:'] }],
   [false, { takes: { id: 'stick', n: 0 } }], [false, { takes: { n: 2 } }], [false, { takes: Array(5).fill('a') }], [false, { gives: Array(5).fill('stick') }], [false, { gives: { id: 'stick', n: 100 } }], [false, { after: [] }], [false, { open: 'pack' }], [false, { cancel: 'yes' }], [false, { needs: ['has:stick:0'] }], [false, { needs: ['hearts:6'] }], [false, { hide: 'always' }],
   [false, { secs: 13 }], [false, { energy: 51 }], [false, { img: 31 }], [false, { every: 'week' }], [false, { every: 5 }], [false, { times: 21 }], [false, { hearts: 2 }], [false, { offers: 'A b' }], [false, { maybe: [{ id: 'plank', chance: 2 }] }], [false, { maybe: [{ id: 'plank' }] }],
 ];
@@ -425,7 +462,7 @@ describe('one shape everywhere', () => {
   it('the schema, in both its places', () => {
     assert.equal(readFileSync(join(GAME_DIR, 'public/assets/content/zone.schema.json'), 'utf8'), readFileSync(join(GAME_DIR, 'docs/level-builder/zone.schema.json'), 'utf8'));
     const checks = (name) => compileSchema(schema, `#/$defs/${name}`);
-    const defs = { item: 'ownItem', badge: 'ownBadge', station: 'ownStation', recipe: 'ownRecipe', shop: 'ownShop', quest: 'quest' };
+    const defs = { item: 'ownItem', badge: 'ownBadge', station: 'ownStation', recipe: 'ownRecipe', shop: 'ownShop', quest: 'quest', buff: 'ownBuff' };
     for (const [ok, kind, v] of shapes) assert.equal(checks(defs[kind])(v).length === 0, ok, `${kind} ${say(v)}`);
     const each = (list, check, make) => list.forEach(([ok, v]) => assert.equal(check(make(v)).length === 0, ok, say(v)));
     each(verbs, checks('creatureVerb'), (v) => ({ label: 'x', ...v }));
@@ -456,6 +493,10 @@ describe('one shape everywhere', () => {
 });
 
 describe('the map maker\'s windows', () => {
+  it('a buff is waited for in words too', () => {
+    assert.deepEqual([parseConditions('not buff sticky').list, conditionWords(['!buff:sticky'])], [['!buff:sticky'], 'not buff sticky']);
+    assert.ok(conditionChoices(zone(), []).some(([c, w]) => c === 'buff:sticky' && w === '"Sticky" is on you'));
+  });
   it('offers what the map can wait for, in words, both ways', () => {
     const choices = conditionChoices(zone(), ['toasting']);
     const words = new Map(choices);

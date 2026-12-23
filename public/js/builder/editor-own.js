@@ -1,15 +1,15 @@
 /**
- * LEVEL BUILDER editor: the map's own quests, items, recipes, shops and badges (js/map-real.js), one window with a
+ * LEVEL BUILDER editor: the map's own quests, items, recipes, shops, badges and buffs (js/map-real.js), one window with a
  * page of each. Every change is an op (quest.set, item.set, ... and their removes, journal.set), so undo, autosave
  * and an agent's edits work as for all else.
  *
  * ctx: { el, btn, field, root, say, session(), arts(), words(name), artUrl(name), finder, commit(ops, label) }.
  */
-import { ANY, GIANTS, JOURNAL_NAME, MAP_EVENTS, REAL_KINDS, REAL_LIMITS, REAL_RANGES, REAL_WORDS, worthOf, BUY_BACK } from '../map-real.js?v=695ae6e1';
-import { takesOf } from '../map-routines.js?v=9ec24587';
-import { itemButton, itemRows } from './editor-items.js?v=067b387e';
-import { newId, whenChips } from './editor-quests.js?v=aad07db3';
-import { parseSettings, settingWords } from './editor-routine.js?v=44878bc3';
+import { ANY, GIANTS, JOURNAL_NAME, MAP_EVENTS, REAL_KINDS, REAL_LIMITS, REAL_RANGES, REAL_WORDS, worthOf, BUY_BACK } from '../map-real.js?v=4efd7e4c';
+import { takesOf } from '../map-routines.js?v=532fb59b';
+import { itemButton, itemRows } from './editor-items.js?v=efd001ca';
+import { newId, whenChips } from './editor-quests.js?v=c802bee9';
+import { parseSettings, settingWords } from './editor-routine.js?v=3326c24b';
 
 /** The pages, in the order somebody would fill them in, and what each is for. */
 const PAGES = Object.freeze([
@@ -18,8 +18,9 @@ const PAGES = Object.freeze([
   ['recipe', 'Recipes', 'What can be made from what, and where. A creature opens the place with one of its verbs.'],
   ['shop', 'Shops', 'What a creature sells, in the game\'s own store window. It buys from visitors too.'],
   ['badge', 'Badges', 'A picture to earn. A quest gives it.'],
+  ['buff', 'Buffs', 'What can come over a visitor for a while: sticky, brave, smelling of lion. A creature\'s verb gives it or washes it off, it shows with the game\'s own buffs, and others can wait for it.'],
 ]);
-const FIRST = Object.freeze({ quest: 'Something to Burn', item: 'Pine cone', recipe: '', shop: 'Marten\'s Stump', badge: 'Fire Starter', station: 'Camp kitchen' });
+const FIRST = Object.freeze({ quest: 'Something to Burn', item: 'Pine cone', recipe: '', shop: 'Marten\'s Stump', badge: 'Fire Starter', station: 'Camp kitchen', buff: 'Sticky' });
 const COUNTING = Object.freeze({ '': 'Nothing special', item: 'They have so many at once', make: 'They make', sell: 'They sell', donate: 'They donate at a shrine', event: 'They do, anywhere on the map', flag: 'The map is told, so many times' });
 const plain = (id) => String(id).replace(/_/g, ' ');
 
@@ -222,6 +223,19 @@ export function ownDialog(ctx) {
       grid(...[['img', 'iMG'], ['currants', 'Currants'], ['mood', 'Mood'], ['energy', 'Energy']].map(([k, w]) => number(`${b.id}-${k}`, w, pays[k], R[k], (v) => set({ rewards: { ...pays, [k]: v } })))));
   }
 
+  function buff(b) {
+    const set = (patch) => put('buff', { ...b, ...patch });
+    // Shown as a share of the usual: 85 is a little slower.
+    const share = (k, words) => number(`${b.id}-${k}`, words, Math.round((b[k] ?? 1) * 100), R.buffMove.map((n) => n * 100), (v) => set({ [k]: !v || v === 100 ? null : v / 100 }), '100');
+    return part('buff', b, b.name,
+      text(`${b.id}-name`, 'Name', b.name, W.buffName, (name) => name && set({ name })),
+      text(`${b.id}-about`, 'What it is like', b.about, W.buffAbout, (about) => set({ about }), 'Things stick to you.'),
+      picture(`${b.id}-pic`, b.pic, 40, (pic) => set({ pic }), true),
+      grid(number(`${b.id}-secs`, 'Lasts (seconds)', b.secs, R.buffSecs, (secs) => set({ secs: secs || 120 })), share('speed', 'Walking speed (% of usual)'), share('jump', 'Jump height (% of usual)')),
+      grid(number(`${b.id}-every`, 'Every so many seconds', b.every, R.buffEvery, (every) => set({ every }), '10'), number(`${b.id}-energy`, 'Energy (minus takes)', b.energy, R.buffTick, (energy) => set({ energy })), number(`${b.id}-mood`, 'Mood (minus takes)', b.mood, R.buffTick, (mood) => set({ mood }))),
+      check(`${b.id}-bad`, 'It is not a good thing', b.bad === true, (on) => set({ bad: on || null })));
+  }
+
   function station(s) {
     return part('station', s, s.name, text(`${s.id}-name`, 'Called', s.name, W.stationName, (name) => name && put('station', { ...s, name })), picture(`${s.id}-pic`, s.pic, 60, (pic) => put('station', { ...s, pic }), true));
   }
@@ -264,6 +278,7 @@ export function ownDialog(ctx) {
       } }) : null].filter(Boolean),
     shop: () => [...none('shop', 'No shops yet.'), ...all('shop').map(shop), adder('shop', 'A new shop, called', (name, id) => ({ id, name }))],
     badge: () => [...none('badge', 'No badges yet.'), ...all('badge').map(badge), adder('badge', 'A new badge, called', (name, id) => (needsPicture() ? null : { id, name, pic: latest(60) }))],
+    buff: () => [...none('buff', 'No buffs yet.'), ...all('buff').map(buff), adder('buff', 'A new buff, called', (name, id) => ({ id, name, secs: 120 }))],
   };
 
   function render() {

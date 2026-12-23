@@ -28,8 +28,8 @@ import { applyStreetIndex } from '../public/js/street-loader.js?v=d488b374';
 import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=ebb35f98';
 import { STARTER_LANDING, openBootTarget } from '../public/js/ancestral-nostalgia.js?v=7c972d9f';
 import { NOSTALGIA_BOOT_STREETS } from '../public/js/ancestral-nostalgia-data.js?v=0adb9184';
-import { FEATURES } from '../public/js/features/index.js?v=8d495540';
-import { createBuffState, applyBuff, hasBuff, removeBuff } from '../public/js/buffs.js?v=87bbef9f';
+import { FEATURES } from '../public/js/features/index.js?v=af001bfd';
+import { createBuffState, applyBuff, hasBuff, removeBuff } from '../public/js/buffs.js?v=97ee5237';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

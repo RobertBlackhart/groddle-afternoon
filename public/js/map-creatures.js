@@ -49,12 +49,12 @@
  * page. Off screen a creature keeps walking but is not drawn. Under prefers-reduced-motion it stands
  * still on its first frame until a player asks something of it.
  */
-import { CONDITION, ROUTINE_LIMITS, normaliseRoutine, normaliseVerbRoutine } from './map-routines.js?v=9ec24587';
+import { CONDITION, ROUTINE_LIMITS, normaliseRoutine, normaliseVerbRoutine } from './map-routines.js?v=532fb59b';
 import { OUTFIT_ID } from './outfit-rules.js?v=4cd223b2';
 import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
 import { worldToScreen } from './street-model.js?v=4ded635c';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, isFailed, onLoaded } from './textures.js?v=70e1b100';
-import { seededRandom, prefersReducedMotion } from './street-effects.js?v=34494645';
+import { seededRandom, prefersReducedMotion } from './street-effects.js?v=3235704d';
 
 export const MOVE_KINDS = Object.freeze(['walk', 'float', 'pass', 'path']);
 /** A path's points, and how it goes on at its last one. */
@@ -160,7 +160,7 @@ export function creatureVerbs(n, wearing = '', rows = null) {
   if (!n.name) return [];
   const own = (rows || n.verbs.map((v, i) => ({ i, enabled: true, reason: '', tip: v.tip }))).map(({ i, enabled, reason, tip }) => {
     const v = n.verbs[i];
-    return { id: `creature_${i}`, label: v.wear && v.wear === wearing ? 'Take it off' : v.label, enabled, reason, ...(v.secs ? { durationMs: Math.round(v.secs * 1000) } : {}), ...(tip ? { tooltip: tip } : {}) };
+    return { id: `creature_${i}`, label: v.wear && v.wear === wearing ? 'Take it off' : v.label, enabled, reason, ...(v.secs ? { durationMs: Math.round(v.secs * 1000) } : {}), ...(v.energy < 0 ? { energy: -v.energy } : {}), ...(tip ? { tooltip: tip } : {}) };
   });
   // A hello is for one with a line to say, or with nothing else to do (Austin 2026-12-23: no rows that lead nowhere).
   const talks = n.says.length || n.moods?.some((m) => m.says.length);

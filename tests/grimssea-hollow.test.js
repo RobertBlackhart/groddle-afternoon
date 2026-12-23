@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=4ded635c';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=ab76a6b2';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=3eb9d821';
 import { ENCHANTED_FORESTS, hollowTreeSpots } from '../public/js/enchanted-forests.js?v=f280df86';
 import { treeScreenSpots } from '../public/js/features/enchanted-forest-feature.js?v=ae6f0b57';
 

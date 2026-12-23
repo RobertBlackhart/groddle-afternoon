@@ -9,6 +9,7 @@
  *   engine.achievement, from what the pack holds, what is made, the game's own events and the map's flags.
  * - Its badges are in the badge catalog, granted by engine.grantAchievement; its recipes in the recipe catalog, made
  *   in the real Make window at a station of the map's.
+ * - Its buffs are in the buff catalog, put on and taken off by engine.applyBuff and removeBuff, on the game's own tray.
  * - Its shops are store profiles (js/vendor.js) in the game's own store window; a shrine it stands is the game's own
  *   (js/street-ecology.js). What is sold and donated there is counted for its quests.
  * - The creatures' routines (js/map-routines.js) reach all of it, and the skills, the level and the game day,
@@ -17,11 +18,12 @@
  * A map play is a practice copy (js/practice-mode.js) and solo: nothing here is the player's own, nothing is sent
  * anywhere, and what js/map-memory.js keeps is put back into the next copy of the same map only.
  *
- * Canvas data: mapPack (id:n of the map's items carried), mapQuests (id:done/steps, id:done or id:later), mapBadges.
+ * Canvas data: mapPack (id:n of the map's items carried), mapQuests (id:done/steps, id:done or id:later), mapBadges,
+ * mapBuffs (ids).
  */
 import { ownGroundRows, ownGroundState } from '../ground-stacks.js?v=22792362';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemName, registerItemUse, removeItem, setItemIcon } from '../inventory.js?v=f2b875a0';
-import { getAchievementCatalog, getQuestCatalog, isContentReady } from '../content-catalogs.js?v=5173c6be';
+import { getAchievementCatalog, getBuffCatalog, getQuestCatalog, isContentReady } from '../content-catalogs.js?v=5173c6be';
 import { RECIPE_CATALOG, TOOL_CATALOG } from '../making.js?v=feb3adc3';
 import { assignQuest } from '../quests.js?v=e140d3e0';
 import { acceptOffer, declineOffer, ensureQuestOfferState, questOfferCard } from '../quest-offers.js?v=a19ba013';
@@ -33,8 +35,8 @@ import { loseEnergy, shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { dropInventoryStack } from '../world-items.js?v=03087fb1';
 import { holdTexture, isLoaded, onLoaded, releaseTexture } from '../textures.js?v=70e1b100';
-import { badgeClass, badgeDef, classOf, isGameItem, itemClass, ownId, questClass, questDef, recipeDef, loopOf, recipeKey, recipeName, safeWords, shopProfile, stationClass, stepCounter, ANY, GIANTS, REAL_WORDS } from '../map-real.js?v=695ae6e1';
-import { setVisitWorld, visitNow } from '../map-memory.js?v=2eb98055';
+import { badgeClass, badgeDef, buffClass, buffDefOf, classOf, isGameItem, itemClass, ownId, questClass, questDef, recipeDef, loopOf, recipeKey, recipeName, safeWords, shopProfile, stationClass, stepCounter, ANY, GIANTS, REAL_WORDS } from '../map-real.js?v=4efd7e4c';
+import { setVisitWorld, visitNow } from '../map-memory.js?v=9134b59e';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 import { mapVisit } from '../map-visit.js?v=a6bd313e';
 import { mapStory } from '../community-map.js?v=d452f4a4';
@@ -116,6 +118,14 @@ export const world = {
   skill: (id) => Boolean(engineRef?.learnedSkills.includes(id)),
   level: () => Number(engineRef?.pc?.level) || 1,
   knows: (id) => { const r = planNow()?.recipes.get(id); return Boolean(r) && (!r.secret || state().known.has(id)); },
+  buff: (id) => Boolean(planNow()?.buffs.has(id) && engineRef?.hasBuff?.(buffClass(id))),
+  /** On afresh each time, its whole time again; off without a word. */
+  putBuff(id, on) {
+    if (!engineRef || !planNow()?.buffs.has(id)) return;
+    const had = engineRef.hasBuff(buffClass(id));
+    if (had) engineRef.removeBuff(buffClass(id));
+    if (on) engineRef.applyBuff(buffClass(id), { quiet: had });
+  },
   night: () => daylightState().phase === 'night',
   holiday: (id) => engineRef?.query?.('seasonOn', id, engineRef) === true,
   day: (now) => getGameDayKey(now),
@@ -186,6 +196,12 @@ function install(plan) {
     TOOL_CATALOG[c] = { classTsid: c, label: s.name, desc: `Something to make things at, on ${plan.title}.`, icon: PLAIN_ICON, isTool: true };
     setItemIcon(c, PLAIN_ICON);
     icon(s.pic, (url) => { TOOL_CATALOG[c].icon = url; setItemIcon(c, url); });
+  }
+  const buffs = getBuffCatalog();
+  for (const b of plan.buffs.values()) {
+    const def = buffDefOf(b);
+    buffs[buffClass(b.id)] = def;
+    icon(b.pic, (url) => { def.iconUrl = url; engineRef?.updateHud?.(); });
   }
   const catalog = getQuestCatalog();
   for (const q of plan.quests.values()) catalog[questClass(q.id)] = questDef(plan, q);
@@ -481,6 +497,7 @@ function save() {
   return {
     pack: unpacked?.pack || pack, given: unpacked?.given || given, ground, purse: unpacked?.purse || purseSince(engine),
     seen: [...s.seen], known: [...s.known], badges: [...s.badges],
+    buffs: unpacked?.buffs || [...plan.buffs.keys()].map((id) => [id, Number(engine.buffRow?.(buffClass(id))?.expiresAt) || 0]).filter(([, at]) => at),
     quests: Object.fromEntries([...plan.quests.values()].map((q) => {
       const c = questClass(q.id);
       const run = qs.active?.[c];
@@ -508,6 +525,8 @@ function load(data, now) {
     given: Object.fromEntries(rows(data.given).filter(([c, n]) => can.has(c) && amount(n, 250)).map(([c, n]) => [c, amount(n, 250)])),
     purse: Object.fromEntries(rows(data.purse).filter(([k, n]) => (PURSE.includes(k) || GIANTS.includes(k)) && Number.isFinite(n)).map(([k, n]) => [k, Math.round(Math.max(-MOST, Math.min(MOST, n)))])),
   };
+  // What was on you when you left, for what is left of it.
+  unpacked.buffs = (Array.isArray(data.buffs) ? data.buffs : []).filter((r) => Array.isArray(r) && plan.buffs.has(r[0]) && Number.isFinite(r[1]) && r[1] > now).slice(0, plan.buffs.size).map(([id, at]) => [id, Math.min(at, now + plan.buffs.get(id).secs * 1000)]);
   let laid = false;
   for (const [tsid, l] of rows(data.ground)) {
     if (!plan.streets.has(tsid) || !Array.isArray(l)) continue;
@@ -557,7 +576,7 @@ const purseSince = (engine) => (began ? Object.fromEntries(Object.entries(purseN
 
 /** What the visit carried, into the pack. */
 function unpack(engine) {
-  const { pack, given, purse } = unpacked;
+  const { pack, given, purse, buffs = [] } = unpacked;
   unpacked = null;
   engine.query?.('packLayout', engine);
   engine.query?.('itemsPutBack', [...Object.keys(pack).map(itemClass), ...Object.keys(given)]);
@@ -570,6 +589,10 @@ function unpack(engine) {
   }
   // A level reached last time was cheered last time.
   pc.level = levelInfoForXp(Number(pc.xp) || 0).level;
+  for (const [id, at] of buffs) {
+    const secs = Math.ceil((at - Date.now()) / 1000);
+    if (secs > 0) engine.applyBuff?.(buffClass(id), { durationSec: secs, quiet: true });
+  }
   engine.refreshPack();
 }
 
@@ -596,13 +619,15 @@ function publish(engine, plan) {
     [...plan.items.keys()].map((id) => [id, countItem(engine.inv, itemClass(id))]).filter(([, n]) => n).map((r) => r.join(':')).join(','),
     rows.quests.map((q) => `${q.id}:${q.status === 'active' ? `${q.steps.filter((s) => s.n >= s.of).length}/${q.steps.length}` : q.status}`).join(','),
     rows.badges.filter((b) => b.earned).map((b) => b.id).join(','),
+    [...plan.buffs.keys()].filter(world.buff).join(','),
   ]);
   if (line === lastData) return;
   lastData = line;
-  const [pack, q, b] = JSON.parse(line);
+  const [pack, q, b, f] = JSON.parse(line);
   engine.setData?.('mapPack', pack);
   engine.setData?.('mapQuests', q);
   engine.setData?.('mapBadges', b);
+  engine.setData?.('mapBuffs', f);
 }
 
 /** What you have on you, for the Makings: once had, always listed. */

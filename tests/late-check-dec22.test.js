@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { _setShowroomTestState, housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=c5f37c5d';
 import { lookInsideHome } from '../public/js/housing-showroom.js?v=bf7eb3d6';
 import { powdersFeature } from '../public/js/features/powders-feature.js?v=ca5bf567';
-import { formatBuffRemaining } from '../public/js/buffs.js?v=87bbef9f';
+import { formatBuffRemaining } from '../public/js/buffs.js?v=97ee5237';
 import { glassesArticle, GLASSES } from '../tools/glasses/build.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

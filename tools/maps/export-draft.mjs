@@ -34,8 +34,8 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { PLAYER_HUB_ID, PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=05ead113';
-import { validateZone } from '../../public/js/builder/validate.js?v=2d176608';
-import { thingsOf } from '../../public/js/map-routines.js?v=9ec24587';
+import { validateZone } from '../../public/js/builder/validate.js?v=f9847e16';
+import { thingsOf } from '../../public/js/map-routines.js?v=532fb59b';
 import { PLAYER_ART_LICENCE, PLAYER_ART_ORIGIN, isPlayerArtName } from '../../public/js/builder/player-art.js?v=51affbe7';
 
 export const PACK_FORMAT = 'groddle-map-pack/1';
@@ -102,7 +102,7 @@ export function packZone(source, { owner, title = '' }) {
   }
 
   // Its own items, badges and stations are drawn too (js/map-real.js).
-  for (const k of ['items', 'badges', 'stations']) for (const x of zone[k] || []) if (renamed[x?.pic?.sprite]) x.pic.sprite = renamed[x.pic.sprite];
+  for (const k of ['items', 'badges', 'stations', 'buffs']) for (const x of zone[k] || []) if (renamed[x?.pic?.sprite]) x.pic.sprite = renamed[x.pic.sprite];
   for (const row of zone.streets || []) {
     const st = row?.street;
     if (!st) continue;

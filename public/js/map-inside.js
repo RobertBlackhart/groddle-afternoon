@@ -10,8 +10,8 @@
  *
  * The bundle is asked for as a guest: with a player's session it would count as playing the map (MapVotes).
  */
-import { aftersOf, givesOf, takesOf } from './map-routines.js?v=9ec24587';
-import { isGameItem, loopOf, mapPlan, nameOf, shrineOf, worthOf } from './map-real.js?v=695ae6e1';
+import { aftersOf, givesOf, takesOf } from './map-routines.js?v=532fb59b';
+import { isGameItem, loopOf, mapPlan, nameOf, shrineOf, worthOf } from './map-real.js?v=4efd7e4c';
 import { ITEM_NAMES } from './item-names-data.js?v=0553cee9';
 import { normaliseRides, ridesElement } from './map-rides.js?v=8b6caac6';
 import { changesWords, originalOf, streetChanges } from './street-changes.js?v=13cfb06f';
@@ -37,7 +37,7 @@ function comesFrom(ways, about) {
   return quest ? 'a quest reward' : '';
 }
 
-/** PURE: { title, streets, region, people, lying, stations, shops, shrines, items, quests, badges, outfits, chain }. */
+/** PURE: { title, streets, region, people, lying, stations, shops, shrines, items, quests, badges, buffs, outfits, chain }. */
 export function insideOf(bundle) {
   const streets = Object.values(bundle?.streets || {});
   const plan = mapPlan({ ...bundle, title: bundle?.draft?.title, streets });
@@ -116,6 +116,7 @@ export function insideOf(bundle) {
     const quest = /^quest:([a-z0-9_]+):done$/.exec(c);
     if (quest) return plan.quests.has(quest[1]) ? `“${plan.quests.get(quest[1]).title}” is done` : '';
     if (c.startsWith('knows:')) { const r = plan.recipes.get(c.slice(6)); return r ? `you know how to make ${nameOf(plan, r.gives.id)}` : ''; }
+    if (c.startsWith('buff:')) return plan.buffs.has(c.slice(5)) ? `“${plan.buffs.get(c.slice(5)).name}” is on you` : '';
     if (c.startsWith('map:')) { const s = setter(c); return s ? `you have done “${s.v.label}” (${s.p.n.name})` : ''; }
     const has = /^has:([a-z0-9_]+)/.exec(c);
     return has ? `you have ${nameOf(plan, has[1])}` : '';
@@ -132,6 +133,7 @@ export function insideOf(bundle) {
     proposal: proposalOf(bundle?.proposal),
     title: plan.title, sky: streets[0]?.gradient || null, streets: streets.map((s) => ({ tsid: s.tsid, name: String(s.label || '') })), region: regionOf(bundle?.hub, streets),
     people, lying: [...lying.values()].map(({ seen, ...r }) => r), stations, shops, shrines, items, quests,
+    buffs: [...plan.buffs.values()].map((b) => ({ name: b.name, about: b.about, pic: b.pic, secs: b.secs, from: uniq(verbs.filter(({ v }) => listOf(v.buffs).includes(b.id)).map(({ p }) => p.n.name)) })).filter((b) => b.from.length),
     outfits: listOf(bundle?.wardrobe).map((o) => ({ name: String(o?.name || ''), svg: String(o?.svg || '') })).filter((o) => o.svg.startsWith('<svg')),
     chain: chainOf({ plan, works: works.filter((w) => !w.person), quests: [...plan.quests.values()], loop, portion, whence, shops, shrines }), pics: plan.items,
   };
@@ -265,6 +267,7 @@ export function drawInside(el, m, bundle) {
     const chip = (...k) => h('span', {}, ...k);
     out.push(section('in-quests', m.quests.length === 1 ? 'One quest' : `${m.quests.length} quests`, 'What starts each one, and what it pays.', h('ul', { class: 'in-qs' }, m.quests.map((q) => h('li', {}, q.badge ? P.cut(q.badge.pic?.sprite, q.badge.pic?.frame, 72, 72) : h('span', { class: 'in-nobadge' }), h('div', {}, h('h3', {}, q.title), h('p', {}, q.verb ? [[q.who, q.where].filter(Boolean).join(', '), ': ', h('b', {}, q.verb)] : 'Starts by itself'), q.start.length ? h('p', {}, `Once ${list(q.start)}`) : null, q.daily ? h('p', {}, 'Can be done again every game day') : null), h('details', { open: '' }, h('summary', {}, q.steps.length === 1 ? 'One step' : `${q.steps.length} steps`), h('ol', {}, q.steps.map((s) => h('li', {}, s)))), h('div', { class: 'in-pay' }, h('div', {}, q.rewards.img ? chip(`${q.rewards.img} iMG`) : null, q.rewards.currants ? chip(`${q.rewards.currants} currants`) : null, q.rewards.mood ? chip(`${q.rewards.mood} mood`) : null, q.rewards.energy ? chip(`${q.rewards.energy} energy`) : null, q.rewards.favor ? chip(`${q.rewards.favor.points} favor with ${q.rewards.favor.giant}`) : null, q.rewards.items.map((i) => chip(item(i.id, 22), many(m, i))), q.rewards.wear ? chip(`${q.rewards.wear}, to wear`) : null), q.badge ? h('small', {}, `Badge: ${q.badge.name}`) : null))))));
   }
+  if (m.buffs.length) out.push(section('in-buffs', 'What can come over you', 'For a while, and only on the map.', h('ul', { class: 'in-row' }, m.buffs.map((b) => h('li', {}, b.pic ? P.cut(b.pic.sprite, b.pic.frame, 48, 48, '') : null, h('span', {}, h('b', {}, b.name), h('small', {}, `${b.about ? `${b.about.replace(/[.]$/, '')}. ` : ''}From: ${list(b.from)}.`)))))));
   if (m.outfits.length) out.push(section('in-wear', m.outfits.length === 1 ? 'One thing to wear' : `${m.outfits.length} things to wear`, 'Only while you are on the map.', h('ul', { class: 'in-row' }, m.outfits.map((o) => h('li', {}, h('img', { class: 'in-outfit', alt: '', loading: 'lazy', src: `data:image/svg+xml,${encodeURIComponent(o.svg)}` }), h('b', {}, o.name))))));
   if (m.proposal.length) out.push(section('in-proposal', 'If it came to Ur', 'What it would take, in its maker\'s words.', h('details', {}, h('summary', {}, 'Read it'), m.proposal.map((p) => (p.head ? h('h3', {}, p.head.charAt(0) + p.head.slice(1).toLowerCase()) : h('p', {}, p.text))))));
   el.replaceChildren(...out);

@@ -13,9 +13,9 @@
  *           3 hearts, doing quest warm, badge fire starter, knows stew, level 5, at night  →  ["hearts:3", "quest:warm:now", ...]
  *   sets    fed, no longer hungry, map bell rung               →  ["fed", "-hungry", "map:bell_rung"]
  */
-import { CREATURE_LIMITS } from '../map-creatures.js?v=397c56ee';
-import { CONDITION, CREATURE_SOUNDS, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, SETTING, aftersOf, givesOf, isRef, takesOf, thingsOf } from '../map-routines.js?v=9ec24587';
-import { asWritten, itemRows } from './editor-items.js?v=067b387e';
+import { CREATURE_LIMITS } from '../map-creatures.js?v=1e9d7a95';
+import { CONDITION, CREATURE_SOUNDS, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, SETTING, aftersOf, givesOf, isRef, takesOf, thingsOf } from '../map-routines.js?v=532fb59b';
+import { asWritten, itemRows } from './editor-items.js?v=efd001ca';
 
 const plain = (flag) => flag.replace(/_/g, ' ');
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
@@ -27,7 +27,7 @@ function idOf(words, max) {
 }
 
 /** PURE: conditions, and what is remembered, as words. */
-export const conditionWords = (list) => (list || []).map((c) => (c[0] === '!' ? 'not ' : '') + plain(c.replace(/^!/, '').replace(/^has:([a-z0-9_]+):(\d+)$/, 'holding $2 $1').replace(/^has:/, 'holding ').replace(/^map:/, 'map ').replace(/^quest:(.+):done$/, 'finished quest $1').replace(/^quest:(.+):now$/, 'doing quest $1').replace(/^quest:/, 'started quest ').replace(/^hearts:(\d)$/, '$1 hearts').replace(/^level:(\d+)$/, 'level $1').replace(/^time:night$/, 'at night').replace(/^time:day$/, 'by day').replace(/^(badge|skill|knows|holiday):/, '$1 '))).join(', ');
+export const conditionWords = (list) => (list || []).map((c) => (c[0] === '!' ? 'not ' : '') + plain(c.replace(/^!/, '').replace(/^has:([a-z0-9_]+):(\d+)$/, 'holding $2 $1').replace(/^has:/, 'holding ').replace(/^map:/, 'map ').replace(/^quest:(.+):done$/, 'finished quest $1').replace(/^quest:(.+):now$/, 'doing quest $1').replace(/^quest:/, 'started quest ').replace(/^hearts:(\d)$/, '$1 hearts').replace(/^level:(\d+)$/, 'level $1').replace(/^time:night$/, 'at night').replace(/^time:day$/, 'by day').replace(/^(badge|skill|knows|holiday|buff):/, '$1 '))).join(', ');
 export const settingWords = (list) => (list || []).map((c) => (c[0] === '-' ? 'no longer ' : '') + plain(c.replace(/^-/, '').replace(/^map:/, 'map '))).join(', ');
 
 function parse(text, cut, mark, kinds, re) {
@@ -58,7 +58,7 @@ const MAP = { re: /^map[ :]\s*/, as: 'map:' };
 const HAS = { re: /^(?:holding\s+|has:)/, as: 'has:', counts: true, long: true };
 const DONE = { re: /^(?:finished quest\s+|quest:(?=[a-z0-9_]+:done$))/, as: 'quest:', end: ':done' };
 const DOING = { re: /^(?:doing quest\s+|quest:(?=[a-z0-9_]+:now$))/, as: 'quest:', end: ':now' };
-const OTHERS = ['badge', 'skill', 'knows', 'holiday'].map((k) => ({ re: new RegExp(`^${k}[ :]\\s*`), as: `${k}:`, long: k !== 'knows' }));
+const OTHERS = ['badge', 'skill', 'knows', 'holiday', 'buff'].map((k) => ({ re: new RegExp(`^${k}[ :]\\s*`), as: `${k}:`, long: k !== 'knows' && k !== 'buff' }));
 const WHOLE = [[/^(\d) hearts?$/, 'hearts:$1'], [/^hearts:(\d)$/, 'hearts:$1'], [/^level[ :]\s*(\d+)$/, 'level:$1'], [/^(?:at night|time:night)$/, 'time:night'], [/^(?:by day|time:day)$/, 'time:day'], [/^(round:\S+)$/, '$1']];
 const BEGUN = { re: /^(?:started quest\s+|quest:)/, as: 'quest:' };
 /** PURE: the words back: { list } or { error }. */
@@ -138,7 +138,15 @@ function leadsTo(ctx, ui, p, v, set) {
   const zone = ctx.zone || {};
   const lists = [['offers', 'Offers the quest', zone.quests, (q) => q.title], ['make', 'Makes things at', zone.stations, (s) => s.name], ['shop', 'Opens the shop', zone.shops, (s) => s.name]];
   const secret = (zone.recipes || []).filter((r) => r?.secret);
+  const buffs = zone.buffs || [];
+  const has = v.buffs || [];
+  /** The first it gives, and the first it takes off; more than one of each is an agent's to write. */
+  const [on, off] = [has.filter((b) => b[0] !== '-'), has.filter((b) => b[0] === '-')];
+  const setBuffs = (a, b) => set({ buffs: a.length || b.length ? [...a, ...b] : null });
+  const named = buffs.map((b) => [b.id, b.name]);
   return [
+    buffs.length || on.length ? ui.pick(`${p}-buff`, 'Gives the buff', [['', 'None'], ...named], on[0] || '', (id) => setBuffs(id ? [id, ...on.slice(1).filter((x) => x !== id)] : on.slice(1), off)) : null,
+    buffs.length || off.length ? ui.pick(`${p}-unbuff`, 'Takes off the buff', [['', 'None'], ...named], (off[0] || '').slice(1), (id) => setBuffs(on, id ? [`-${id}`, ...off.slice(1).filter((x) => x !== `-${id}`)] : off.slice(1))) : null,
     ...lists.map(([k, label, list, name]) => (list?.length || v[k] ? ui.pick(`${p}-${k}`, label, [['', 'None'], ...(v[k] && !(list || []).some((x) => x.id === v[k]) ? [[v[k], `${plain(v[k])} (not on this map)`]] : []), ...(list || []).map((x) => [x.id, name(x)])], v[k] || '', (id) => set({ [k]: id })) : null)),
     secret.length || v.teaches ? ui.pick(`${p}-teaches`, 'Teaches the recipe', [['', 'None'], ...secret.map((r) => [r.id, r.name || plain(r.id)])], v.teaches?.[0] || '', (id) => set({ teaches: id ? [id, ...(v.teaches || []).slice(1)] : null })) : null,
   ];
@@ -188,6 +196,7 @@ export function verbRoutines(ctx, ui) {
         ...thingFields(ctx, ui, `${p}-gives`, 'Puts a thing in your hands (not the pack)', v.gives, (gives) => set({ gives })),
         text(`${p}-tip`, 'Small line under the menu', v.tip, ROUTINE_LIMITS.tip, (tip) => set({ tip })),
         pick(`${p}-sound`, 'Sound', sounds, v.sound || '', (sound) => set({ sound })),
+        pick(`${p}-pose`, 'Meanwhile you', [['', 'Stand there'], ['sit', 'Sit down with it'], ['nap', 'Lie down and nap']], v.pose || '', (pose) => set({ pose })),
         check(`${p}-once`, v.once, 'Works only once a visit', (once) => set({ once })),
         pick(`${p}-open`, 'Opens', [['', 'Nothing'], ...OPENS.map((k) => [k, { journal: 'The journal', map: 'The Map', quests: 'The quest log' }[k]])], v.open || '', (open_) => set({ open: open_ })),
         check(`${p}-cancel`, v.cancel, 'Calls off whatever was still to come from this creature', (cancel) => set({ cancel })),

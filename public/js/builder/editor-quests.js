@@ -5,10 +5,10 @@
  *   whenChips(ctx, opts)          conditions as chips, with a list to add one from
  *   conditionChoices(zone, own)   PURE: everything that list offers, from what the map sets, gives and asks
  */
-import { CONDITION, MAP_CONDITION, ROUTINE_LIMITS } from '../map-routines.js?v=9ec24587';
-import { mapCan } from '../map-real.js?v=695ae6e1';
-import { conditionWords, flagOf, zoneThings } from './editor-routine.js?v=44878bc3';
-import { itemWords } from './editor-items.js?v=067b387e';
+import { CONDITION, MAP_CONDITION, ROUTINE_LIMITS } from '../map-routines.js?v=532fb59b';
+import { mapCan } from '../map-real.js?v=4efd7e4c';
+import { conditionWords, flagOf, zoneThings } from './editor-routine.js?v=3326c24b';
+import { itemWords } from './editor-items.js?v=efd001ca';
 
 const plain = (id) => String(id).replace(/_/g, ' ');
 
@@ -29,6 +29,7 @@ export function conditionChoices(zone, own = []) {
     out.push([`quest:${id}:now`, `"${titles.get(id)}" is being done`]);
   }
   for (const b of can.lists.badges.values()) both(`badge:${b.id}`, `you have the badge "${b.name}"`, `you do not have the badge "${b.name}"`);
+  for (const b of can.lists.buffs.values()) both(`buff:${b.id}`, `"${b.name}" is on you`, `"${b.name}" is not on you`);
   for (const r of can.lists.recipes.values()) if (r.secret) both(`knows:${r.id}`, `you know how to make ${r.name || itemWords(zone, r.gives.id)}`, `you do not know how to make ${r.name || itemWords(zone, r.gives.id)}`);
   out.push(['time:night', 'it is night'], ['time:day', 'it is day']);
   return out;

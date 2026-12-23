@@ -21,15 +21,16 @@
  * (the thing you hold), mapFriends, mapHearts (all of them).
  */
 import { mapOutfit, wearOutfit, wornOutfit } from '../map-wardrobe.js?v=02a7c734';
-import { clipReach, createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=397c56ee';
+import { clipReach, createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=1e9d7a95';
+import { groundSeat, groundSitBlock } from '../sit-lie.js?v=7575db99';
 import { createFieldGuide, GUIDE_COPY, heartsOf } from '../map-field-guide.js?v=882a5eec';
 import { mapGuide, mapStory } from '../community-map.js?v=d452f4a4';
-import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=2eb98055';
-import { wayFrom } from '../map-real.js?v=695ae6e1';
+import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=9134b59e';
+import { wayFrom } from '../map-real.js?v=4efd7e4c';
 import { createMapBook } from '../map-journal.js?v=461f38ba';
-import { layItems, offerMapQuest, openMapShop, openStation, pay, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=618c6b95';
-import { ROUTINE_COPY } from '../map-routines.js?v=9ec24587';
-import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=f2fda1d4';
+import { layItems, offerMapQuest, openMapShop, openStation, pay, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=a8571092';
+import { ROUTINE_COPY } from '../map-routines.js?v=532fb59b';
+import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=c60ec5b1';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
 import { isSolo, resolveGameMode } from '../game-mode.js?v=1ecf2899';
 
@@ -213,6 +214,18 @@ function comeAndGo(atOnce = false) {
   }
 }
 
+/**
+ * Down with it (a verb's `pose`): the game's own sit on the ground, or a nap there (features/seats-feature.js has the
+ * furniture's). You get up as from any seat: walk or jump.
+ */
+function takePose(engine, pose, face = 1) {
+  const p = engine.player;
+  if (!p || groundSitBlock({ ...(engine.seatBody?.() || {}), acting: false, moving: false })) return;
+  const from = engine.playerSeat?.();
+  const at = groundSeat({ x: from ? from.standX : p.x, y: from ? from.standY : p.y, facing: face });
+  engine.seatPlayer?.(pose === 'nap' ? { ...at, pose: 'nap_bed' } : at);
+}
+
 /** Quests a creature offers open with its own picture on the card. */
 function offer(engine, c, id) {
   offerMapQuest(id, { by: c.n.name, picture: pictureOf(c.frames?.[c.n.clips.idle.from], 160) });
@@ -264,6 +277,8 @@ function act(engine, c, target, { clip, says, sound, face = 0, played = false })
   c.mind.hold(Math.max(0, ms / 1000 - secs));
 }
 
+/** Which side of it you are on: 1 to its right. */
+const sideOf = (engine, c) => (Math.sign((engine.player?.x ?? 0) - c.sprite.x) || 1);
 const verbIndex = (id) => Number(/^creature_(\d+)$/.exec(String(id))?.[1] ?? -1);
 function tooTired(engine, line) {
   engine.toast?.(line, 2600);
@@ -494,6 +509,8 @@ export const mapCreaturesFeature = {
       act(engine, c, target, { ...did, ...(did.heart?.says ? { says: did.heart.says } : {}), face, played: Boolean(verb?.secs && did.ok) });
       if (did.ok && verb?.gone) c.lingers = Date.now() + Math.min(1500, (c.n.clips[did.clip] ? c.n.clips[did.clip].count / c.n.clips[did.clip].fps : 0.3) * 1000);
       if (did.ok) pay(engine, did, { base: `${c.n.name}: ${verb.label}`, from: c.sprite });
+      // Awake again, you sit up; one with no bar sits you down now.
+      if (did.pose && did.ok && (did.pose === 'nap' || !verb?.secs)) takePose(engine, 'sit', -sideOf(engine, c));
       if (did.heart) {
         engine.floatText?.(c.sprite.x + (c.lc?.x || 0), c.sprite.y + (c.lc?.y || 0) - c.n.h - 12, '♥', 0xff8fb3);
         guide?.hearts(key, did.heart.n);
@@ -541,10 +558,13 @@ export const mapCreaturesFeature = {
     if (!v?.secs) return null;
     const face = c.n.move ? Math.sign((engine.player?.x ?? c.sprite.x) - c.sprite.x) : 0;
     if (v.clip) c.mind.play(v.clip, { face, secs: v.secs }); else c.mind.hold(v.secs, face);
+    if (v.pose) takePose(engine, v.pose, -sideOf(engine, c));
     return null;
   },
-  verbCancelled(target) {
-    targets.get(target)?.mind.stop();
+  verbCancelled(target, verbId, engine) {
+    const c = targets.get(target);
+    c?.mind.stop();
+    if (c?.n.verbs[verbIndex(verbId)]?.pose) engine?.standPlayer?.('walk');
     return null;
   },
 

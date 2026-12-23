@@ -12,14 +12,17 @@
  *   quests    [{ id, title, about, from?, offer [{ says, answer }], start?, repeat? 'day', steps, rewards?, done? }]
  *             real quests, offered on the real card, in the real log (Q), pinned and turned in there: gzq_<id>
  *   shops     [{ id, name, sells? [{ id, price? }], buys? }]  the game's own store window, kept by a creature: gzs_<id>
+ *   buffs     [{ id, name, about, pic?, secs, bad?, every?, energy?, mood?, speed?, jump? }]        what can come over a
+ *             visitor (a verb's `buffs`), on the game's own buff tray: gzf_<id>. Every `every` seconds it gives or takes
+ *             energy and mood; speed and jump are how much of the usual (0.5 to 1.5)
  *   journal   { name }  what the map's own book is called (js/map-journal.js)
  *
  * An item id anywhere is the map's own if `items` has it, else one of the game's classes ("plank"). This file is
  * pure (no Pixi, no DOM): the shapes, the game's own definitions made from them, and the maker's checks.
  * features/map-real-feature.js puts them into the game; js/map-memory.js remembers them in the browser.
  */
-import { FLAG, ITEM_REF, MAP_CONDITION, ROUTINE_LIMITS, SETTING, aftersOf, givesOf, isRef, itemRefsOf, normaliseThing, takesOf, thingsOf } from './map-routines.js?v=9ec24587';
-import { normaliseCreature } from './map-creatures.js?v=397c56ee';
+import { FLAG, ITEM_REF, MAP_CONDITION, ROUTINE_LIMITS, SETTING, aftersOf, givesOf, isRef, itemRefsOf, normaliseThing, takesOf, thingsOf } from './map-routines.js?v=532fb59b';
+import { normaliseCreature } from './map-creatures.js?v=1e9d7a95';
 import { ITEM_NAMES } from './item-names-data.js?v=0553cee9';
 import { ITEM_BASE_COSTS } from './store-catalog.js?v=0f856000';
 import { OUTFIT_ID } from './outfit-rules.js?v=4cd223b2';
@@ -27,24 +30,25 @@ import { worldToScreen } from './street-model.js?v=4ded635c';
 
 /** Every count, length and range, one table for the game, the ops and the site (BuilderOps REAL_LIMITS; a test holds them equal). */
 export const REAL_LIMITS = Object.freeze({
-  items: 48, badges: 16, stations: 6, recipes: 32, quests: 16, shops: 6, sells: 16, offer: 6, closing: 4, steps: 8, takes: 4, rewardItems: 4, rewardRecipes: 4, conditions: 10,
+  items: 48, badges: 16, stations: 6, recipes: 32, quests: 16, shops: 6, buffs: 8, sells: 16, offer: 6, closing: 4, steps: 8, takes: 4, rewardItems: 4, rewardRecipes: 4, conditions: 10,
 });
 export const REAL_WORDS = Object.freeze({
-  itemName: 40, itemAbout: 160, eatSays: 160, badgeName: 48, badgeAbout: 120, badgeSays: 240, stationName: 40, shopName: 40, recipeName: 40,
+  itemName: 40, itemAbout: 160, eatSays: 160, badgeName: 48, badgeAbout: 120, badgeSays: 240, stationName: 40, shopName: 40, recipeName: 40, buffName: 32, buffAbout: 120,
   questTitle: 48, questAbout: 240, questFrom: 40, offerSays: 300, offerAnswer: 60, stepText: 100, bookName: 24, why: 80,
 });
 export const REAL_RANGES = Object.freeze({
   stack: [1, 250], cost: [0, 2000], price: [1, 5000], eatEnergy: [-100, 200], eatMood: [-100, 200], eatImg: [0, 50], n: [1, 99],
   // The real Make window never shows one make for longer than six seconds.
   recipeSecs: [1, 6], recipeEnergy: [0, 30], recipeImg: [0, 30], img: [0, 500], currants: [0, 500], mood: [0, 200], energy: [0, 200], favor: [0, 50],
+  buffSecs: [10, 3600], buffEvery: [5, 600], buffTick: [-10, 10], buffMove: [0.5, 1.5],
 });
 export const EAT_VERBS = Object.freeze(['Eat', 'Drink']);
 export const GIANTS = Object.freeze(['alph', 'cosma', 'friendly', 'grendaline', 'humbaba', 'lem', 'mab', 'pot', 'spriggan', 'ti', 'zille']);
 export const JOURNAL_NAME = 'Journal';
 /** One of each kind, as its ops name it (js/builder/ops.js: item.set, item.remove...), and the zone's list of them. */
-export const REAL_KINDS = Object.freeze({ item: 'items', badge: 'badges', station: 'stations', recipe: 'recipes', quest: 'quests', shop: 'shops' });
+export const REAL_KINDS = Object.freeze({ item: 'items', badge: 'badges', station: 'stations', recipe: 'recipes', quest: 'quests', shop: 'shops', buff: 'buffs' });
 /** The zone keys that make a map one with a journal, remembered in the browser. */
-export const REAL_KEYS = Object.freeze(['items', 'badges', 'stations', 'recipes', 'quests', 'shops', 'journal']);
+export const REAL_KEYS = Object.freeze(['items', 'badges', 'stations', 'recipes', 'quests', 'shops', 'buffs', 'journal']);
 /** A counter of the game's own that a step may count (quest-offers.js EMITTED_EVENTS): its shape. */
 export const EVENT_NAME = /^[a-z][a-z0-9_]{0,39}(?::[A-Za-z0-9_]{1,60}){0,2}$/;
 /** The ones a maker picks from, in plain words. Each is really counted while a map plays. */
@@ -59,6 +63,7 @@ export const badgeClass = (id) => `gza_${id}`;
 export const stationClass = (id) => `gzt_${id}`;
 export const recipeKey = (id) => `gzr_${id}`;
 export const questClass = (id) => `gzq_${id}`;
+export const buffClass = (id) => `gzf_${id}`;
 export const shopKey = (id) => `gzs_${id}`;
 /** PURE: the map's own id in one of those, or ''. */
 export const ownId = (cls, kind) => (String(cls).startsWith(`gz${kind}_`) ? String(cls).slice(4) : '');
@@ -125,6 +130,19 @@ export function normaliseShop(s) {
   return { id, name, sells: sells.filter((g, i) => sells.findIndex((x) => x.id === g.id) === i), buys: s.buys !== false };
 }
 
+/** Something that comes over a visitor for a while. */
+export function normaliseBuff(b) {
+  const [W, R] = [REAL_WORDS, REAL_RANGES];
+  const [id, name] = [idOf(b), safeWords(b?.name, W.buffName)];
+  if (!id || !name) return null;
+  const move = (v) => Math.max(R.buffMove[0], Math.min(R.buffMove[1], num(v, 1)));
+  const [energy, mood] = [whole(b.energy, 0, R.buffTick), whole(b.mood, 0, R.buffTick)];
+  return {
+    id, name, about: safeWords(b.about, W.buffAbout), pic: picOf(b.pic), secs: whole(b.secs, 120, R.buffSecs), bad: b.bad === true,
+    every: energy || mood ? whole(b.every, 10, R.buffEvery) : 0, energy, mood, speed: move(b.speed), jump: move(b.jump),
+  };
+}
+
 /** What a step may count selling or donating of: an item, or anything at all. */
 export const ANY = 'any';
 const COUNTS = Object.freeze({ item: ITEM_REF, make: ITEM_REF, event: EVENT_NAME, flag: FLAG, sell: ITEM_REF, donate: ITEM_REF });
@@ -153,7 +171,7 @@ export function normaliseQuest(q) {
 
 /** PURE: a zone's list of one kind, normalised, one of each id, no more than it may have. */
 export function listed(zone, key) {
-  const make = { items: normaliseItem, badges: normaliseBadge, stations: normaliseStation, recipes: normaliseRecipe, quests: normaliseQuest, shops: normaliseShop }[key];
+  const make = { items: normaliseItem, badges: normaliseBadge, stations: normaliseStation, recipes: normaliseRecipe, quests: normaliseQuest, shops: normaliseShop, buffs: normaliseBuff }[key];
   const out = new Map();
   for (const raw of listOf(zone?.[key])) {
     const v = make(raw);
@@ -260,6 +278,14 @@ export function badgeDef(plan, b, icon = '') {
   return { classTsid: badgeClass(b.id), name: b.name, desc: b.about, statusText: b.says, category: plan.title, conditions: [], rewards: { ...(img ? { xp: img } : {}), ...rest }, isSecret: false, communityMap: true, icon };
 }
 
+/** PURE: a buff as the game's own buff catalog has one (js/buffs.js): `mapTick` and `moves` are what this map's does. */
+export function buffDefOf(b, icon = '') {
+  return {
+    classTsid: buffClass(b.id), name: b.name, desc: b.about, duration: b.secs, tickDuration: b.every, isOffline: false, isTimer: false, isDebuff: b.bad, itemClass: null, communityMap: true, iconUrl: icon,
+    ...(b.every ? { mapTick: { energy: b.energy, mood: b.mood } } : {}), ...(b.speed !== 1 || b.jump !== 1 ? { moves: { speed: b.speed, jump: b.jump } } : {}),
+  };
+}
+
 export const recipeName = (plan, r) => r?.name || plan.items.get(r?.gives.id)?.name || (ITEM_NAMES[r?.gives.id] || r?.id || '').split('|')[0];
 
 /** PURE: a recipe as the game's own recipe catalog has one (js/making.js): no skill, no wear, no fuel. */
@@ -324,8 +350,8 @@ export function loopOf({ people, items, recipes, shops, quests, shrine }) {
 
 // —— What comes and goes, and roads that open ——
 
-/** PURE: the pictures a zone's own items, badges and stations draw, as written (the art checks and the pack tools read this). */
-export const realSprites = (zone) => ['items', 'badges', 'stations'].flatMap((k) => listOf(zone?.[k])).map((x) => x?.pic?.sprite).filter((s) => typeof s === 'string' && s);
+/** PURE: the pictures a zone's own items, badges, stations and buffs draw, as written (the art checks and the pack tools read this). */
+export const realSprites = (zone) => ['items', 'badges', 'stations', 'buffs'].flatMap((k) => listOf(zone?.[k])).map((x) => x?.pic?.sprite).filter((s) => typeof s === 'string' && s);
 
 /** PURE: every place on a zone's streets that has a `when`: [{ street, id, what, when }]. */
 export function whensOf(streets) {
@@ -375,6 +401,8 @@ export function mapCan(zone, { gameBadge = null } = {}) {
     real: (id) => lists.items.has(id) || isGameItem(id),
     /** Whether a visitor can ever have it: the map gives it, or it is out in the game's own world. */
     gives: (id) => things.has(id) || got.has(id) || (!lists.items.has(id) && isGameItem(id)),
+    /** The buffs something on the map puts on you. */
+    worn: new Set(people.flatMap((n) => n.verbs.flatMap((v) => v.buffs || [])).filter((b) => b[0] !== '-')),
     badge: (id) => lists.badges.has(id) || !gameBadge || gameBadge(id),
   };
 }
@@ -388,6 +416,7 @@ export function neverHolds(conds, can) {
     if (kind === 'has' && !can.gives(id)) return { cond: c, words: `waits for you to have "${id}", which nothing on this map gives` };
     if (kind === 'quest' && !can.quests.has(id)) return { cond: c, words: `waits for the quest "${id}", which this map does not have` };
     if (kind === 'badge' && !can.badge(id)) return { cond: c, words: `waits for the badge "${id}", which there is not` };
+    if (kind === 'buff' && !(can.buffs.has(id) && can.worn.has(id))) return { cond: c, words: `waits for the buff "${id}", which ${can.buffs.has(id) ? 'nothing on this map gives' : 'this map does not have'}` };
     if (kind === 'knows' && !can.recipes.has(id)) return { cond: c, words: `waits for the recipe "${id}", which this map does not have` };
   }
   return null;
@@ -474,6 +503,7 @@ export function realProblems(zone, opts = {}) {
         names(v.offers, lists.quests, 'quest');
         names(v.make, lists.stations, 'station');
         names(v.shop, lists.shops, 'shop');
+        for (const b of v.buffs || []) names(b.replace(/^-/, ''), lists.buffs, 'buff');
         for (const t of v.teaches || []) { names(t, lists.recipes, 'recipe'); taught.add(t); }
         if (v.offers) offered.add(v.offers);
         if (v.make) madeAt.add(v.make);
@@ -506,6 +536,7 @@ export function realProblems(zone, opts = {}) {
   for (const [id, r] of lists.recipes) if (r.secret && !taught.has(id)) say('QST-001', null, `recipe/${id}`, `The recipe "${id}" is a secret nobody ever tells.`, 'Let a verb, a heart or a quest teach it.');
   for (const id of lists.stations.keys()) if (!madeAt.has(id)) say('QST-006', null, `station/${id}`, `Nothing on the map opens the station "${id}".`, 'Give something a verb that makes things there.');
   for (const id of lists.badges.keys()) if (![...lists.quests.values()].some((q) => q.rewards.badge === id)) say('QST-006', null, `badge/${id}`, `No quest gives the badge "${id}".`, 'Make it a quest\'s reward.');
+  for (const [id, b] of lists.buffs) if (!can.worn.has(id)) say('QST-006', null, `buff/${id}`, `Nothing on the map gives the buff "${b.name}".`, 'Let a verb give it.');
   economy(zone, can, say);
   for (const w of whens) {
     const bad = neverHolds(normaliseWhen(w.when), can);

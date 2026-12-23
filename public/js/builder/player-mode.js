@@ -19,8 +19,8 @@
  * Play-testing opens /play/?mapdraft=<id>&street=<key>[&streetx=&streety=] (js/builder/draft-play.js).
  */
 import { streetRows } from './api.js?v=d3f93eb4';
-import { REAL_KINDS } from '../map-real.js?v=695ae6e1';
-import { creatureSprites } from '../map-routines.js?v=9ec24587';
+import { REAL_KINDS } from '../map-real.js?v=4efd7e4c';
+import { creatureSprites } from '../map-routines.js?v=532fb59b';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';
 import { PLAYER_ART_ORIGIN, isPlayerArtName } from './player-art.js?v=51affbe7';
 

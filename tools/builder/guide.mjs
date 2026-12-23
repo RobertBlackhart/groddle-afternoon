@@ -4,21 +4,21 @@
  * module the validator and the game use (avatar-step.js, reach-graph.js, validate.js, ops.js, the
  * style profiles), so the card cannot drift from what is checked.
  */
-import { MAP_EVENTS, REAL_LIMITS } from '../../public/js/map-real.js?v=695ae6e1';
-import { GADGET_DEFAULTS, GADGET_KINDS, GADGET_RANGES, GADGET_WORDS } from '../../public/js/map-gadgets.js?v=dffef735';
-import { CREATURE_LIMITS, CREATURE_RANGES, MOVE_WORDS } from '../../public/js/map-creatures.js?v=397c56ee';
+import { MAP_EVENTS, REAL_LIMITS } from '../../public/js/map-real.js?v=4efd7e4c';
+import { GADGET_DEFAULTS, GADGET_KINDS, GADGET_RANGES, GADGET_WORDS } from '../../public/js/map-gadgets.js?v=8daa5665';
+import { CREATURE_LIMITS, CREATURE_RANGES, MOVE_WORDS } from '../../public/js/map-creatures.js?v=1e9d7a95';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME_DIR } from '../repos.mjs';
 import { GRAVITY, JUMP_SPEED, WALK_MAX, FLOOR_ACCEL, AIR_ACCEL_ADD, FRICTION_THRESH, STREET_PHYSICS_TERMINAL_VY, AVATAR_BODY_H, GROUND_SNAP, NORMAL_BUFF } from '../../public/js/avatar-step.js?v=91deacc2';
-import { FLOAT_REACH, FLOAT_OPEN, FLOOR_SKIRT } from '../../public/js/builder/ground.js?v=bdee87a8';
-import { RULES, LIMITS, MIN_VIEW, PARALLAX_VIEW, LICENCES, plainApex, LEDGE_RISE } from '../../public/js/builder/validate.js?v=2d176608';
-import { REACH_LIMITS, POST_REACH_X, POST_BELOW, DOOR_REACH_X, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetWorld, jumpArc } from '../../public/js/builder/reach-graph.js?v=ab76a6b2';
-import { OP_NAMES } from '../../public/js/builder/ops.js?v=d198ccf6';
+import { FLOAT_REACH, FLOAT_OPEN, FLOOR_SKIRT } from '../../public/js/builder/ground.js?v=f8bba897';
+import { RULES, LIMITS, MIN_VIEW, PARALLAX_VIEW, LICENCES, plainApex, LEDGE_RISE } from '../../public/js/builder/validate.js?v=f9847e16';
+import { REACH_LIMITS, POST_REACH_X, POST_BELOW, DOOR_REACH_X, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetWorld, jumpArc } from '../../public/js/builder/reach-graph.js?v=3eb9d821';
+import { OP_NAMES } from '../../public/js/builder/ops.js?v=cc37bd1b';
 import { LAYER_ROLES } from '../../public/js/builder/layer-role.js?v=e585f610';
 import { POPULATION_CLASSES } from '../../public/js/builder/zone.js?v=bb61c8d6';
 import { SCOPES, RATES, RENDER } from './limits.mjs';
-import { EFFECT_KINDS, EFFECT_WORDS, EFFECT_DEFAULTS, EFFECT_RANGES, EFFECT_LIMITS, RUMBLE_RANGES, RUMBLE_DEFAULTS, RUMBLE_SOUND } from '../../public/js/street-effects.js?v=34494645';
+import { EFFECT_KINDS, EFFECT_WORDS, EFFECT_DEFAULTS, EFFECT_RANGES, EFFECT_LIMITS, RUMBLE_RANGES, RUMBLE_DEFAULTS, RUMBLE_SOUND } from '../../public/js/street-effects.js?v=3235704d';
 
 /** Spec 2.1: where each kind of thing is measured. */
 export const SPACES = Object.freeze([
@@ -119,9 +119,9 @@ export function builderGuide() {
     },
     own: {
       what: 'A community map\'s own items, badges, stations, recipes, shops and quests (js/map-real.js), on the zone itself, in the game\'s own pack, badge window, Make window and quest log while the map plays. The visit is a copy: nothing in it is the player\'s, and it is kept in their browser. docs/maps/agents.md has a whole quest worked through.',
-      fields: { journal: '{name}', items: '[{id, name, plural, about, pic, stack, cost, keep, eat}]', badges: '[{id, name, about, says, pic, rewards}]', stations: '[{id, name, pic}]', recipes: '[{id, at, name, takes, gives, secs, energy, img, secret}]', shops: '[{id, name, sells: [{id, price}], buys}]', 'street.shrine': '{giant, x, y}: one of the game\'s shrines', quests: '[{id, title, about, from, offer: [{says, answer}], start, repeat, steps: [{text, when, count}], rewards, done}]', 'a connect\'s when, why': 'an arm that opens once they hold, and what pressing it says until then' },
+      fields: { journal: '{name}', items: '[{id, name, plural, about, pic, stack, cost, keep, eat}]', badges: '[{id, name, about, says, pic, rewards}]', stations: '[{id, name, pic}]', recipes: '[{id, at, name, takes, gives, secs, energy, img, secret}]', shops: '[{id, name, sells: [{id, price}], buys}]', 'street.shrine': '{giant, x, y}: one of the game\'s shrines', buffs: '[{id, name, about, pic, secs, bad, every, energy, mood, speed, jump}]', quests: '[{id, title, about, from, offer: [{says, answer}], start, repeat, steps: [{text, when, count}], rewards, done}]', 'a connect\'s when, why': 'an arm that opens once they hold, and what pressing it says until then' },
       limits: REAL_LIMITS, events: MAP_EVENTS,
-      ops: 'item.set {item, at?}, item.remove {id}, and the same for badge, station, recipe, shop and quest; journal.set {journal | null}',
+      ops: 'item.set {item, at?}, item.remove {id}, and the same for badge, station, recipe, shop, buff and quest; journal.set {journal | null}',
     },
     ground: {
       what: "Standing a street on the ground (lane GROUNDED): the floor's art runs past the street's bottom edge, a low ledge (the surface below within `reach` px) stands on something, a high one sits against a wall or floats (the zone's choice). ART-001 warns about a low ledge whose art has more than `open` px of open space under it, unless the zone's ledges are floating.",

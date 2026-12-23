@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c8bad6dc';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8d495540';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=af001bfd';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=8c0305a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -557,7 +557,7 @@ import {
   consumeRewardBuff,
   studyBuffBlockReason,
   buffDef,
-} from './js/buffs.js?v=87bbef9f';
+} from './js/buffs.js?v=97ee5237';
 import { PARADISE_LOW_MOOD_WARNING, formatMoodXpReward, grantMoodXp, moodXpMultiplierFor, setMoodXpEnv } from './js/mood-xp.js?v=ef83f02b';
 import {
   loadContentCatalogs,
@@ -584,7 +584,7 @@ import {
   isToolItem,
 } from './js/inventory.js?v=f2b875a0';
 import { createStuckAsker } from './js/stuck-prompt.js?v=c1082459';
-import { stockUseVerb } from './js/stock-use.js?v=faa37345';
+import { stockUseVerb } from './js/stock-use.js?v=9345e35b';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=32b2753f';
 import { COLLECTION_TROPHIES, HELD_AT_ONCE, HELD_AT_ONCE_TEXT, engineCollectionOwnedCounter, musicblockCollectionBadge } from './js/collection-trophies.js?v=a67c4657';
 import { BAG_NOT_FOUND, noteBagAction } from './js/bag-trail.js?v=fe9c0e14';
@@ -830,7 +830,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=d488b374';
 import { loadStreetExt } from './js/street-ext.js?v=fcaea409';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=76bfd447';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=aded16d5';
 import { versionGone } from './js/map-versions.js?v=98a098c9';
 import { startClimbLab } from './js/climb-lab-boot.js?v=5da3036b';
 import { communityMap, playRegionNow } from './js/community-map.js?v=d452f4a4';
@@ -13325,7 +13325,7 @@ function stepToMineStand(target, verb, go) {
  * gets there (a perch, a tank) you do it from where you are, as before. True when the walk began.
  */
 function stepBeside(target, verb, go) {
-  if (!target.beside || verb.id === 'creature_hello' || currentAction) return false;
+  if (!target.beside || seat.active || verb.id === 'creature_hello' || currentAction) return false;
   const box = spriteWorldHitBox(target.sprite, 0);
   const standX = box ? besideStandX({ targetX: target.sprite.x, targetW: box.right - box.left, fromX: player.x, reach: features.query('verbReach', target, verb.id, engine) || 0 }) : null;
   if (standX == null) return false;
@@ -37251,7 +37251,7 @@ function renderBuffsPanel() {
   const pending = listPendingBuffs(buffState, now);
   const packItems = listBuffItemsInPack(inv);
   if (meta) {
-    meta.textContent = `${active.length} active${pending.length ? ` · ${pending.length} brewing` : ''} · effects come from items`;
+    meta.textContent = `${active.length} active${pending.length ? ` · ${pending.length} brewing` : ''}${active.some((b) => b.def?.communityMap) ? '' : ' · effects come from items'}`;
   }
   // #879 (R14): updateHud calls this about every 0.67 s. The cards are built again only when the effects or
   // the pack's items change; otherwise only their clocks move, in place, so the pictures never blink.
@@ -37352,6 +37352,8 @@ function renderBuffsPanel() {
 function buffIconUrl(row) {
   // A system that draws its own tray icon (Ancestral Nostalgia: none, as BuffUI.as shows it).
   if (row?.iconUrl) return row.iconUrl;
+  // A community map's own picture (js/map-real.js buffDefOf).
+  if (row?.def?.iconUrl) return row.def.iconUrl;
   const item = row?.sourceItem || row?.def?.itemClass;
   if (item) return `assets/sprites/icons/${item}.webp`;
   const id = row?.classTsid || row?.def?.classTsid || row?.id;
@@ -37390,7 +37392,7 @@ function renderBuffStrip() {
     const chipImg = chip.querySelector('img');
     if (chipImg) chipImg.onerror = () => {
       chipImg.onerror = null;
-      chipImg.src = buffIconUrl({ def: row.def ? { ...row.def, itemClass: null } : null });
+      chipImg.src = buffIconUrl({ def: row.def ? { ...row.def, itemClass: null, iconUrl: '' } : null });
     };
     chip.addEventListener('click', openBuffsPanel);
     strip.appendChild(chip);
@@ -37444,6 +37446,10 @@ function handleBuffEvents(events = []) {
       } else if (event.classTsid === 'hairball_flower' && event.effects?.energy) {
         pushActivity({ base: 'Hairball Rally takes its energetic toll', effects: event.effects });
         if (player) floatText(player.x, player.y - 76, `${event.effects.energy} energy`, 0xff8888);
+      } else if (event.buff?.def?.mapTick && player) {
+        // A community map's own buff: what it gives or takes floats up; the activity log would fill with it.
+        const said = ['energy', 'mood'].filter((k) => event.effects?.[k]).map((k) => `${event.effects[k] > 0 ? '+' : ''}${event.effects[k]} ${k}`).join(', ');
+        if (said) floatText(player.x, player.y - 76, said, /-/.test(said) ? 0xff8888 : 0x8fe3b0);
       }
     } else if (event.type === 'expired') {
       toast(`${name} faded.`, 2200);
