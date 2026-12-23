@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
-import {
+import { besideStandX,
   DEFAULT_VERB_RANGE,
   FAILED_LINE,
   PICKUP_RANGE,
@@ -17,7 +17,7 @@ import {
   walkOverEnd,
   walkOverGoalX,
   walkOverGoals,
-} from '../public/js/walk-over.js?v=2e13eecb';
+} from '../public/js/walk-over.js?v=b560d9bb';
 import { VERB_RANGES } from '../public/js/verb-ranges-data.js?v=4d0a4515';
 import { OUT_OF_REACH_LINE, avatarHitBox, behindFloor } from '../public/js/reach.js?v=1cb48301';
 import { createUserPath, stepUserPath } from '../public/js/user-path.js?v=219fb4e1';
@@ -161,7 +161,9 @@ describe('game.js wiring', () => {
 
   it('in reach runs at once; else a dry run of the walk, then the walk or the refusal', () => {
     // In reach, a miner first steps to the rock's stand (report #330, js/node-tools.js mineStandX).
-    assert.match(game, /if \(verbReachFrom\(target, verb\.id\)\) return stepToMineStand\(target, verb, go\) \|\| go\(\);/);
+    assert.match(game, /if \(verbReachFrom\(target, verb\.id\)\) return stepToMineStand\(target, verb, go\) \|\| stepBeside\(target, verb, go\) \|\| go\(\);/);
+    // A map's animal is walked right up to, only where its own floor goes there and only what is marked for it.
+    assert.match(game, /function stepBeside\(target, verb, go\) \{\s*if \(!target\.beside /);
     assert.match(game, /const \{ goalX, ahead \} = walkOverStop\(target, verb\.id, verbWalkRange\(target, verb\.id\) \?\? 300\);\s*if \(!ahead \|\| !verbReachFrom\(target, verb\.id, ahead\)\) \{\s*toast\(FAILED_LINE/);
     // Report #232: each of walkOverGoals' stops is dry run; the first that reaches is taken.
     assert.match(game, /function walkOverStop\(target, verbId, range = 300\) \{[\s\S]{0,300}walkOverGoals\(\{[\s\S]{0,200}for \(const goalX of goals\) \{\s*const ahead = dryRunWalk\(goalX\);\s*if \(ahead && verbReachFrom\(target, verbId, ahead\)\) return \{ goalX, ahead \};/);
@@ -201,5 +203,26 @@ describe('ticket 189: feet under a ledge are not put on it', () => {
     // A seam a few px over the feet still holds them (the slack).
     const seam = [{ id: 'a', x1: 0, y1: 500, x2: 100, y2: 500, pc_perm: -1 }];
     assert.equal(avatarGround(seam, 104, 500 + UNDER_LINE_SLACK - 4, 1), 500);
+  });
+});
+
+describe('besideStandX: right up to a map\'s animal, and no closer', () => {
+  it('walks you up from across the street, on your own side', () => {
+    assert.equal(besideStandX({ targetX: 500, targetW: 300, fromX: 830 }), 670);
+    assert.equal(besideStandX({ targetX: 500, targetW: 80, fromX: 220 }), 430);
+  });
+  it('leaves you where you are when that is close enough', () => {
+    assert.equal(besideStandX({ targetX: 500, targetW: 300, fromX: 660 }), null);
+    assert.equal(besideStandX({ targetX: 500, targetW: 80, fromX: 445 }), null);
+  });
+  it('stands you where what it does will land', () => {
+    assert.equal(besideStandX({ targetX: 500, targetW: 130, fromX: 830, reach: 178 }), 660);
+    assert.equal(besideStandX({ targetX: 500, targetW: 130, fromX: 590, reach: 178 }), 660, 'and out to there from too near');
+    assert.equal(besideStandX({ targetX: 500, targetW: 130, fromX: 645, reach: 178 }), null);
+    assert.equal(besideStandX({ targetX: 500, targetW: 130, fromX: 830, reach: 70 }), 595, 'a short one changes nothing');
+  });
+  it('steps you out from on top of it', () => {
+    assert.equal(besideStandX({ targetX: 500, targetW: 300, fromX: 520 }), 670);
+    assert.equal(besideStandX({ targetX: 500, targetW: 300, fromX: 480 }), 330);
   });
 });

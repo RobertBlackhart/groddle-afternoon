@@ -26,8 +26,8 @@ import { installPixiFixes } from '../js/pixi-fixes.js?v=61fd7b8a';
 import { installHiresDecos } from '../js/deco-hires.js?v=fc68b987';
 import { installNewArt, withNewArt } from '../js/builder/new-art.js?v=3e6eb835';
 import { spotGroup } from '../js/builder/editor-zone.js?v=d3fa46bc';
-import { drawGeometryOverlay, drawReachOverlay, drawArrivals, OVERLAY_COLOURS } from '../js/builder/overlays.js?v=d2a97fca';
-import { createMapCreatures } from '../js/map-creatures.js?v=65499611';
+import { drawGeometryOverlay, drawReachOverlay, drawArrivals, OVERLAY_COLOURS } from '../js/builder/overlays.js?v=199a7b6e';
+import { createMapCreatures } from '../js/map-creatures.js?v=397c56ee';
 import { createStreetEffects, normaliseEmitter, emitterAnchor, EFFECT_WORDS } from '../js/street-effects.js?v=34494645';
 
 export const MAX_SIDE = 4096;

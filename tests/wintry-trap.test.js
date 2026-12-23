@@ -22,7 +22,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { platformYAt, platformsScreen, stuckWay, worldToScreen } from '../public/js/street-model.js?v=4ded635c';
-import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=3a99cfb2';
+import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=ab76a6b2';
 import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=837015a2';
 import { onTrapFloor, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=dcd17e68';
 import { trapEntry } from '../tools/ecology/build-street-traps.mjs';

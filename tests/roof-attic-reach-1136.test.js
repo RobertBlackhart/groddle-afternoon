@@ -15,7 +15,7 @@ globalThis.Image ??= class { set src(_) {} };
 
 const { shellLines } = await import('../public/js/features/homes-feature.js?v=62fec54f');
 const { behindFloor } = await import('../public/js/reach.js?v=1cb48301');
-const { inVerbReach, verbRange } = await import('../public/js/walk-over.js?v=2e13eecb');
+const { inVerbReach, verbRange } = await import('../public/js/walk-over.js?v=b560d9bb');
 
 it('#1136: a stack on the attic floor is in reach from the roof right over it', () => {
   // A one-floor house: the roof's top at y -16 (feet), the attic floor at 153 (live HOUSE-602's attic stacks lie at y 153).

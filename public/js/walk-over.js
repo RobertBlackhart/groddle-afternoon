@@ -104,6 +104,31 @@ export function walkOverGoals({ targetX, targetW = 0, fromX, range = DEFAULT_VER
   return Math.abs(far - near) < 1 ? [near] : [near, far];
 }
 
+/** The furthest anyone stands off from a map's animal to do something with it, and the nearest, as a share of its width. */
+const BESIDE_MOST = 170;
+const BESIDE_LEAST = 0.3;
+/** What reaches for you overlaps you by this much. */
+const BESIDE_TOUCH = 18;
+
+/**
+ * PURE (Austin 2026-12-23, a giraffe that licked the air: a verb's 300 px reach let you pet her from across the
+ * street): where to stand to do something WITH a community map's animal, or null where you are is fine: on your
+ * side, clear of it and close enough to touch. `reach`: how far in front of its middle what it is about to do gets
+ * (js/map-creatures.js clipReach): a tongue has to land on you, not beside you. For player maps only.
+ */
+export function besideStandX({ targetX, targetW = 0, fromX, reach = 0 }) {
+  const x = Number(targetX);
+  const from = Number(fromX);
+  if (!Number.isFinite(x) || !Number.isFinite(from)) return null;
+  const w = Math.max(0, Number(targetW) || 0);
+  const clear = (w / 2) + HALF_AVATAR;
+  const far = (Number(reach) || 0) - BESIDE_TOUCH;
+  const stand = Math.min(Math.max(clear, far), BESIDE_MOST);
+  const off = Math.abs(from - x);
+  if (off <= stand + 20 && off >= (far > clear ? stand - 20 : Math.min(w * BESIDE_LEAST, stand - 20))) return null;
+  return from < x ? x - stand : x + stand;
+}
+
 /**
  * PURE: in reach for the verb now. `dist` is to the thing, `range` verbRange's (null: any
  * distance), `behind` a floor between you and it, `serverFar` the realtime server would refuse.

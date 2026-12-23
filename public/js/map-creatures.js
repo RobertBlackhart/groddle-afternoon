@@ -201,6 +201,16 @@ export function frameBox(n, i, size) {
   return { x: (i % cols) * cw, y: Math.floor(i / cols) * ch, w: cw, h: ch, ox: 0, oy: 0, cw, ch };
 }
 
+/** PURE: how far in front of its middle a clip gets, in the street's px, from what its frames hold; 0 for a plain grid, which does not say. */
+export function clipReach(n, name) {
+  const clip = n?.clips?.[name];
+  if (!clip || !n.sheet?.rects) return 0;
+  const k = n.w / n.sheet.w;
+  let most = 0;
+  for (const [, , w, , ox = 0] of n.sheet.rects.slice(clip.from, clip.from + clip.count)) most = Math.max(most, (ox + w - n.sheet.w / 2) * k);
+  return Math.round(most);
+}
+
 /** How far a floor may break off or step, px, before a walker on the ground turns back. */
 const GAP = 40;
 const PACE = 8;

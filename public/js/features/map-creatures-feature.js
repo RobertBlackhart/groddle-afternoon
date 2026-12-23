@@ -21,13 +21,13 @@
  * (the thing you hold), mapFriends, mapHearts (all of them).
  */
 import { mapOutfit, wearOutfit, wornOutfit } from '../map-wardrobe.js?v=02a7c734';
-import { createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=65499611';
+import { clipReach, createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=397c56ee';
 import { createFieldGuide, GUIDE_COPY, heartsOf } from '../map-field-guide.js?v=882a5eec';
 import { mapGuide, mapStory } from '../community-map.js?v=d452f4a4';
 import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=2eb98055';
-import { wayFrom } from '../map-real.js?v=62e4bdb8';
+import { wayFrom } from '../map-real.js?v=695ae6e1';
 import { createMapBook } from '../map-journal.js?v=461f38ba';
-import { layItems, offerMapQuest, openMapShop, openStation, pay, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=218fdb6f';
+import { layItems, offerMapQuest, openMapShop, openStation, pay, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=618c6b95';
 import { ROUTINE_COPY } from '../map-routines.js?v=9ec24587';
 import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=f2fda1d4';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
@@ -398,7 +398,7 @@ export const mapCreaturesFeature = {
       }
       // The hover rim needs the pointer to reach into the creature's own layer.
       if (c.lc) c.lc.interactiveChildren = true;
-      const target = engine.register({ classId: MAP_CREATURE_CLASS, featureId: MAP_CREATURES_FEATURE_ID, label: c.n.name, subtitle: c.n.about, sprite: c.sprite, creature: c, turn: 0, ...(c.n.click ? { firstVerb: true } : {}) });
+      const target = engine.register({ classId: MAP_CREATURE_CLASS, featureId: MAP_CREATURES_FEATURE_ID, label: c.n.name, subtitle: c.n.about, sprite: c.sprite, creature: c, turn: 0, ...(c.n.click ? { firstVerb: true } : {}), ...(c.n.guide && c.n.move?.kind !== 'float' ? { beside: true } : {}) });
       targets.set(target, c);
       visit.know(keyOf(c), c.n);
       c.routine = Boolean(c.n.when || c.n.near || c.n.shy || c.n.moods || c.n.friend || c.n.hearts || c.n.verbs.some((v) => Object.keys(v).some((k) => !['label', 'clip', 'says', 'wear', 'tip', 'sound'].includes(k))));
@@ -526,6 +526,12 @@ export const mapCreaturesFeature = {
   verbRefusedNow(target, verbId) {
     const c = targets.get(target);
     return (c && visit?.tooTired(c.n, verbIndex(verbId))) || null;
+  },
+
+  /** How far in front of it what a verb plays gets: you stand where it lands (game.js stepBeside). */
+  verbReach(target, verbId) {
+    const c = targets.get(target);
+    return c?.n.move ? clipReach(c.n, c.n.verbs[verbIndex(verbId)]?.clip) : null;
   },
 
   /** A timed verb: its clip goes on for as long as the bar does; called off, it stops. */

@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 
 import * as kit from '../public/js/quest-rooms/kit.js?v=6cb82105';
 import * as mod from '../public/js/quest-rooms/esquibeth.js?v=f3d70a88';
-import { runArc, streetWorld } from '../public/js/builder/reach-graph.js?v=3a99cfb2';
+import { runArc, streetWorld } from '../public/js/builder/reach-graph.js?v=ab76a6b2';
 import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS } from '../public/js/avatar-step.js?v=91deacc2';
 import { FakeEl, fakePixi } from './fake-scene.js';
 

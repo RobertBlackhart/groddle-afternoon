@@ -33,7 +33,7 @@
  * across depends on them.
  */
 import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
-import { COMES, frameBox, sheetFrames } from './map-creatures.js?v=65499611';
+import { COMES, frameBox, sheetFrames } from './map-creatures.js?v=397c56ee';
 import { MAP_CONDITION, ROUTINE_LIMITS } from './map-routines.js?v=9ec24587';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, onLoaded } from './textures.js?v=70e1b100';
 import { prefersReducedMotion } from './street-effects.js?v=34494645';

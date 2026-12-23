@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c8bad6dc';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=15c95623';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8d495540';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=8c0305a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -830,7 +830,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=d488b374';
 import { loadStreetExt } from './js/street-ext.js?v=fcaea409';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=a0a53048';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=76bfd447';
 import { versionGone } from './js/map-versions.js?v=98a098c9';
 import { startClimbLab } from './js/climb-lab-boot.js?v=5da3036b';
 import { communityMap, playRegionNow } from './js/community-map.js?v=d452f4a4';
@@ -1023,7 +1023,7 @@ import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAv
 import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from './js/user-path.js?v=219fb4e1';
 import { TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, installTouchControls, installTouchInput, isPhoneDevice, phoneChipShift, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=2ffcb543';
 import { installPinchZoom } from './js/touch-pinch.js?v=4534ee89';
-import { FAILED_LINE, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=2e13eecb';
+import { FAILED_LINE, besideStandX, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=b560d9bb';
 import { hellBuffDesc } from './js/hell.js?v=ee626a09';
 import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=1e962d05';
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=79e10294';
@@ -13279,7 +13279,7 @@ function requestVerb(target, verb, { label = '', run = null } = {}) {
   const go = run || (() => beginVerbAction(target, verb));
   if (target?.sprite?.destroyed) return false; // #755: the thing was just removed; the verb does nothing, as Glitch
   if (!target?.sprite || !player || !verb) return go();
-  if (verbReachFrom(target, verb.id)) return stepToMineStand(target, verb, go) || go();
+  if (verbReachFrom(target, verb.id)) return stepToMineStand(target, verb, go) || stepBeside(target, verb, go) || go();
   const { goalX, ahead } = walkOverStop(target, verb.id, verbWalkRange(target, verb.id) ?? 300);
   if (!ahead || !verbReachFrom(target, verb.id, ahead)) {
     toast(FAILED_LINE, 2600);
@@ -13316,6 +13316,26 @@ function stepToMineStand(target, verb, go) {
   setCanvasData('verbWalk', `${target.classId || ''}:${verb.id}`);
   setCanvasData('verbWalkEnd', '');
   setCanvasData('mineStand', String(Math.round(standX - target.sprite.x)));
+  return true;
+}
+
+/**
+ * A community map's animal (its target marked `beside`, features/map-creatures-feature.js): you walk up to it before you
+ * do anything with it, and step out from on top of it (js/walk-over.js besideStandX). Where no walk along your own floor
+ * gets there (a perch, a tank) you do it from where you are, as before. True when the walk began.
+ */
+function stepBeside(target, verb, go) {
+  if (!target.beside || verb.id === 'creature_hello' || currentAction) return false;
+  const box = spriteWorldHitBox(target.sprite, 0);
+  const standX = box ? besideStandX({ targetX: target.sprite.x, targetW: box.right - box.left, fromX: player.x, reach: features.query('verbReach', target, verb.id, engine) || 0 }) : null;
+  if (standX == null) return false;
+  const goalX = standX + Math.sign(standX - player.x) * PATH_END_ALLOWANCE;
+  const ahead = dryRunWalk(goalX);
+  if (!ahead || Math.abs(ahead.x - standX) > PATH_END_ALLOWANCE || Math.abs(ahead.y - player.y) > 90 || !verbReachFrom(target, verb.id, ahead)) return false;
+  if (!startUserWalk({ kind: 'point', x: goalX })) return false;
+  avatarWalk.verbWalk = { target, verb, go, street: currentStreetTsid };
+  setCanvasData('verbWalk', `${target.classId || ''}:${verb.id}`);
+  setCanvasData('verbWalkEnd', '');
   return true;
 }
 

@@ -17,16 +17,16 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import {
-  CREATURE_LIMITS, HELLO_VERB, clipFrame, createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, frameBox, normaliseCreature, sheetFrames,
-} from '../public/js/map-creatures.js?v=65499611';
+  CREATURE_LIMITS, HELLO_VERB, clipFrame, clipReach, createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, frameBox, normaliseCreature, sheetFrames,
+} from '../public/js/map-creatures.js?v=397c56ee';
 import { oneClickChoice } from '../public/js/world-context-menu.js?v=6e0061cb';
-import { wayFrom, closedArm } from '../public/js/map-real.js?v=62e4bdb8';
+import { wayFrom, closedArm } from '../public/js/map-real.js?v=695ae6e1';
 import { registerDraftStreets } from '../public/js/street-loader.js?v=d488b374';
 import { CONDITION, MAP_CONDITION, createVisit, inRound, plainWorld } from '../public/js/map-routines.js?v=9ec24587';
 import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=882a5eec';
-import { lampShare } from '../public/js/features/map-creatures-feature.js?v=127a50f1';
-import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=bdbf5619';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=d1c8e860';
+import { lampShare } from '../public/js/features/map-creatures-feature.js?v=bb2be404';
+import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=3ac672a8';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=a4caae86';
 import { HAS_PHP, PHP } from './php.js';
 
 const goat = (extra = {}) => ({
@@ -247,6 +247,14 @@ describe('a route with work on it (move.clips)', () => {
   it('drops a clip it does not have, and goes on without any', () => {
     assert.equal(normaliseCreature(porter({ clips: [{ wait: 'juggle' }] })).move.clips, undefined);
     assert.deepEqual(normaliseCreature(porter({ clips: [null, { walk: 'carry', wait: 'juggle' }, { wait: 'lift' }] })).move.clips, [null, { walk: 'carry' }]);
+  });
+});
+
+describe('how far a clip gets', () => {
+  it('is read off the frames it plays, at the size they are drawn', () => {
+    const n = normaliseCreature(goat({ w: 100, h: 80, sheet: { w: 200, h: 160, rects: [[0, 0, 80, 100, 60, 60], [80, 0, 130, 100, 60, 60]] }, clips: { idle: { from: 0, count: 1 }, lick: { from: 0, count: 2 } } }));
+    assert.deepEqual([clipReach(n, 'idle'), clipReach(n, 'lick'), clipReach(n, 'none')], [20, 45, 0]);
+    assert.equal(clipReach(normaliseCreature(goat()), 'eat'), 0, 'a plain grid does not say');
   });
 });
 

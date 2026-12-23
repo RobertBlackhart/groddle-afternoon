@@ -25,7 +25,7 @@ const { roomPieces } = await import('../public/js/home-wallpaper.js?v=060cf920')
 const { ROOF_TOP_STYLES } = await import('../public/js/house-roof-top.js?v=f4dee98d');
 const { PLAT_UNDER_ALLOWANCE, INTERIOR } = await import('../public/js/home-decor.js?v=65997a40');
 const { behindFloor } = await import('../public/js/reach.js?v=1cb48301');
-const { inVerbReach, verbRange } = await import('../public/js/walk-over.js?v=2e13eecb');
+const { inVerbReach, verbRange } = await import('../public/js/walk-over.js?v=b560d9bb');
 const { restingStackYAt } = await import('../public/js/walk-surface.js?v=a5f17b4c');
 const { isHouseAtticStack, atticPickupRule } = await import('../public/js/drops-mp.js?v=2b737eaa');
 
