@@ -150,7 +150,7 @@ export function heldLine(row, none = KEY_RING_TEXT.none) {
 }
 
 /** The tickets held, on the ring or in the pack: [{ cls, n, pack }] in name order. */
-export function ticketRows(inv, ring = {}, nameOf = (c) => c) {
+export function ticketRows(inv, ring = {}, nameOf = () => '') {
   return Object.keys(inv || {})
     .filter((cls) => isRingTicket(cls) && (Number(inv[cls]) || 0) > 0)
     .map((cls) => {

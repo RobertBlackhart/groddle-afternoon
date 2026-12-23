@@ -1127,6 +1127,40 @@
 :root[data-ui="modern"] {
   --font-ui: var(--font-round);
 }
+/* The loading screen's two looks (.boot-loader): late afternoon in the logo's colours (tools/brand/build.mjs
+   MARK_COLOURS), and the same hill at night in the site's dark green. The head's boot-look script picks one. */
+:root {
+  --boot-sky-high: #ecc76f;
+  --boot-sky-low: #f0a660;
+  --boot-orb: #fbfaf2;
+  --boot-halo: rgba(251, 250, 242, 0.35);
+  --boot-orb-from: -240px;
+  --boot-hill-far: #a9cf7c;
+  --boot-hill-mid: #79bd64;
+  --boot-hill-near: #4a823b;
+  --boot-hill-foot: #2a5225;
+  --boot-path: #dcefc9;
+  --boot-text: #ffffff;
+  --boot-bar: #ecc76f;
+  --boot-link: #ffe08a;
+}
+:root[data-boot-look="dark"] {
+  --boot-sky-high: #0e1512;
+  --boot-sky-low: #31483c;
+  --boot-orb: #e3ebd8;
+  --boot-halo: rgba(227, 235, 216, 0.1);
+  --boot-orb-from: 330px;
+  --boot-crater: #c3cfb8;
+  --boot-hill-far: #2c4434;
+  --boot-hill-mid: #23402b;
+  --boot-hill-near: #1f3a22;
+  --boot-hill-foot: #111a12;
+  --boot-path: #6d8a63;
+  --boot-text: #e3ebd8;
+  --boot-bar: #eea05c;
+  --boot-link: #eea05c;
+  --boot-firefly: #fff7b0;
+}
 /* == tokens:end == */
 
 /* Nunito (The Nunito Project Authors, SIL Open Font License 1.1: assets/fonts/nunito/OFL.txt), served from
@@ -1226,19 +1260,25 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
   .reports-messages, code) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 /* == end NO SELECT == */
 
-/* Immediate, static boot state: hide partial zeroed HUD/canvas initialization. */
+/* The loading screen, Watch it grow (Austin 2026-12-23): the logo's scene (tools/brand/build.mjs), light or
+   dark (--boot-* tokens, data-boot-look). Everything stands on --boot-ground, the height of the near hill,
+   so the words always have the hill behind them at any window size. */
 .boot-loader {
   position: fixed;
   inset: 0;
+  --boot-ground: 260px;
+  --boot-tree-h: min(600px, 58%, 45vw);
+  --boot-tree-x: 31.25%;
+  --boot-orb-x: 72.7%;
+  --boot-orb-r: 92px;
+  --boot-orb-up: 184px;
+  --boot-path-end: 0.25;
+  --boot-fly: 300px;
+  --boot-fly-k: 0.7;
   z-index: calc(var(--z-modal) + 20);
-  display: grid;
-  place-items: center;
-  /* One column the screen's own width (Austin's iPhone, 2026-11-12: the card's 92vw was wider than
-     the room inside this padding, so the auto column grew past the screen and the card sat right). */
-  grid-template-columns: minmax(0, 1fr);
-  padding: var(--sp-12) var(--sp-8);
-  background:
-    radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--surface-moss) 96%, transparent), color-mix(in srgb, var(--c-lime-87) 98%, transparent) 48%, var(--c-lime-85) 100%);
+  overflow: hidden;
+  background: linear-gradient(var(--boot-sky-high), var(--boot-sky-low) 70%);
+  color: var(--boot-text);
 }
 .boot-loader[hidden] { display: none; }
 /* Nothing else shows through while loading; visibility keeps the layout for sizing. Not under the
@@ -1247,32 +1287,75 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
    the field, showed; the list did not). The game is not loaded yet while the gate is up. */
 body.is-booting #wrap > :not(#boot-loader),
 body.is-booting:not(.online-gated) #wrap ~ * { visibility: hidden; }
+.boot-scene, .boot-stage { position: absolute; inset: 0; }
+.boot-stage { left: 50%; right: auto; width: min(100%, 1600px); transform: translateX(-50%); }
+:root[data-boot-look="dark"] .boot-scene { background: url("assets/boot/stars.svg?v=d8c1cd53") 50% 0 / max(100%, 1280px) auto no-repeat; }
+.boot-orb { position: absolute; left: var(--boot-orb-x); bottom: calc(var(--boot-ground) + var(--boot-orb-up)); width: calc(var(--boot-orb-r) * 2); aspect-ratio: 1; margin: 0 0 calc(var(--boot-orb-r) * -1) calc(var(--boot-orb-r) * -1);
+  border-radius: 50%; background: var(--boot-orb); box-shadow: 0 0 0 calc(var(--boot-orb-r) * 0.45) var(--boot-halo);
+  /* The sun sinks into place, the moon rises into it (--boot-p, 0 to 1: js/boot-progress.js). */
+  transform: translateY(calc(var(--boot-orb-from) * (1 - var(--boot-p, 0)) * (1 - var(--boot-p, 0)))); transition: transform 1.4s ease-out; }
+/* The moon's craters. */
+:root[data-boot-look="dark"] .boot-orb::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 35% 38%, var(--boot-crater) 9.5%, transparent 10%), radial-gradient(circle at 67% 60%, var(--boot-crater) 6%, transparent 6.5%), radial-gradient(circle at 47% 75%, var(--boot-crater) 4.5%, transparent 5%); }
+.boot-hills { position: absolute; left: 0; bottom: calc(var(--boot-ground) - 40px); width: 100%; height: 200px; }
+.boot-hill-far { fill: var(--boot-hill-far); }
+.boot-hill-mid { fill: var(--boot-hill-mid); }
+.boot-hill-near { fill: var(--boot-hill-near); }
+.boot-ground { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--boot-ground) - 39px); background: linear-gradient(var(--boot-hill-near), var(--boot-hill-foot)); }
+.boot-path { position: absolute; left: calc(54.2% - 208px); bottom: 0; width: 220px; height: calc(var(--boot-ground) + 10px); }
+.boot-path-top { stop-color: var(--boot-path); }
+.boot-path-end { stop-color: var(--boot-path); stop-opacity: var(--boot-path-end); }
+.boot-tree { position: absolute; left: var(--boot-tree-x); bottom: calc(var(--boot-ground) - 10px); height: var(--boot-tree-h); transform-origin: 50% 97%; animation: boot-sway 5s ease-in-out infinite alternate, boot-pop-a 0.35s cubic-bezier(0.3, 1.6, 0.6, 1); }
+.boot-tree.is-odd { animation-name: boot-sway, boot-pop-b; }
+.boot-tree img { position: absolute; left: 0; bottom: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); }
+.boot-tree.is-shaken { animation: boot-shake 0.7s ease-out; }
+:root[data-boot-look="dark"] .boot-tree img { filter: brightness(0.66) saturate(0.85); }
+@keyframes boot-pop-a { from { scale: 0.94; } }
+@keyframes boot-pop-b { from { scale: 0.94; } }
+@keyframes boot-sway { from { transform: rotate(-0.4deg); } to { transform: rotate(0.4deg); } }
+@keyframes boot-shake { 15% { transform: rotate(2.6deg); } 35% { transform: rotate(-2.2deg); } 55% { transform: rotate(1.5deg); } 75% { transform: rotate(-0.8deg); } }
+/* Butterflies by day, fireflies by night (js/boot-scene.js adds them). Transforms and opacity only, so they
+   keep moving while the game's code holds the page. */
+.boot-fly { position: absolute; left: var(--boot-tree-x); bottom: calc(var(--boot-ground) + var(--boot-tree-h) * 0.5); width: 105px; height: 97px; margin: 0 0 0 -52px; overflow: hidden; animation: boot-fly 13s linear infinite; animation-delay: var(--at, 0s); }
+.boot-fly i { display: block; width: 1470px; height: 97px; background: url("assets/boot/butterfly.webp?v=a1030e98") 0 0 / 1470px 97px no-repeat; animation: boot-flap 0.6s steps(14) infinite; }
+@keyframes boot-flap { to { transform: translateX(-100%); } }
+@keyframes boot-fly {
+  0% { transform: translate(calc(var(--boot-fly) * -1), 0) scale(var(--boot-fly-k)); opacity: 0; }
+  6% { opacity: 1; }
+  14% { transform: translate(calc(var(--boot-fly) * -0.45), -50px) scale(var(--boot-fly-k)); }
+  32% { transform: translate(calc(var(--boot-fly) * 0.4), 34px) scale(var(--boot-fly-k)); }
+  47% { transform: translate(var(--boot-fly), -16px) scale(var(--boot-fly-k)); }
+  50% { transform: translate(var(--boot-fly), -20px) scale(calc(var(--boot-fly-k) * -1), var(--boot-fly-k)); }
+  66% { transform: translate(calc(var(--boot-fly) * 0.35), 40px) scale(calc(var(--boot-fly-k) * -1), var(--boot-fly-k)); }
+  84% { transform: translate(calc(var(--boot-fly) * -0.5), -40px) scale(calc(var(--boot-fly-k) * -1), var(--boot-fly-k)); opacity: 1; }
+  100% { transform: translate(calc(var(--boot-fly) * -1), 0) scale(calc(var(--boot-fly-k) * -1), var(--boot-fly-k)); opacity: 0; }
+}
+.boot-firefly { position: absolute; left: var(--x); bottom: calc(var(--boot-ground) + var(--boot-tree-h) * var(--y)); width: 28px; height: 28px; margin: -14px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, var(--boot-firefly) 0 9%, color-mix(in srgb, var(--boot-firefly) 50%, transparent) 16%, transparent 68%);
+  animation: boot-glow var(--glow) ease-in-out var(--at) infinite, boot-drift var(--drift) ease-in-out var(--at) infinite alternate; }
+@keyframes boot-glow { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
+@keyframes boot-drift { from { transform: translate(-22px, 12px); } to { transform: translate(24px, -16px); } }
+/* The words, on the near hill: the name and the step on the left, What's new on the right. */
 .boot-loader-card {
-  display: flex;
-  align-items: center;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  box-sizing: border-box;
+  width: min(100%, 1600px);
+  height: var(--boot-ground);
+  padding: 38px max(64px, var(--safe-r)) var(--safe-b) max(64px, var(--safe-l));
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 480px);
+  align-content: start;
+  justify-content: space-between;
   gap: var(--sp-8);
-  width: min(410px, 100%);
-  padding: var(--sp-9) var(--sp-10);
-  border: 1px solid color-mix(in srgb, var(--c-lime-51b) 38%, transparent);
-  border-radius: var(--radius-3xl);
-  background: color-mix(in srgb, var(--surface-card) 96%, transparent);
-  box-shadow: 0 16px 48px color-mix(in srgb, var(--c-green-37) 20%, transparent);
-  color: var(--c-green-37);
 }
-.boot-loader-card img {
-  width: 58px;
-  height: 86px;
-  object-fit: contain;
-  object-position: center bottom;
-}
-.boot-loader-card div {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: var(--sp-2);
-}
-.boot-loader-card strong { font-size: var(--fs-xl); }
-.boot-loader-card span { color: var(--c-sage-55); font-size: var(--fs-base); }
+.boot-loader-words { display: flex; min-width: 0; flex-direction: column; gap: var(--sp-3); }
+.boot-wordmark { display: block; width: 380px; max-width: 100%; height: auto; margin: 0 0 var(--sp-3) -2px; }
+.boot-loader-card strong { font-size: var(--fs-2xl); font-weight: var(--fw-heavy); }
+/* The name in the picture says it while the game loads; the words show when they say something else. */
+.boot-loader:not(.is-error, [data-leaving]) .boot-loader-card strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.boot-loader-card span { font-size: var(--fs-lg); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 /* G807 (#345): the Add to Home Screen tip over the game (js/home-screen-tip.js), iPhone and iPad Safari only. */
 .hs-tip { display: flex; align-items: flex-start; gap: var(--sp-4); box-sizing: border-box; padding: var(--sp-4) var(--sp-5); border-radius: var(--radius-xl);
   background: var(--surface-card); color: var(--c-green-37); border: 1px solid color-mix(in srgb, var(--c-lime-51b) 45%, transparent);
@@ -1288,25 +1371,49 @@ body.is-booting:not(.online-gated) #wrap ~ * { visibility: hidden; }
    (QuestConversationUI.as), so the tip's words showed through it; the tip steps away until the offer closes. */
 :root:has(#quest-dialogue:not([hidden])) .hs-tip.is-floating { visibility: hidden; }
 /* G1117 (#592): the step bar under the words (js/boot-progress.js sets --boot-progress). */
-.boot-loader-card .boot-loader-bar { display: block; height: 6px; margin-top: var(--sp-2); border-radius: var(--radius-pill); overflow: hidden; background: color-mix(in srgb, var(--c-lime-51b) 18%, transparent); }
+.boot-loader-card .boot-loader-bar { display: block; height: 8px; margin-top: var(--sp-2); border-radius: var(--radius-pill); overflow: hidden; background: color-mix(in srgb, var(--c-white) 28%, transparent); }
 .boot-loader-card .boot-loader-bar[hidden] { display: none; }
-.boot-loader-card .boot-loader-bar i { display: block; height: 100%; width: var(--boot-progress, 0%); border-radius: inherit; background: var(--c-lime-51b); transition: width 0.3s ease; }
+.boot-loader-card .boot-loader-bar i { display: block; height: 100%; width: var(--boot-progress, 0%); border-radius: inherit; background: var(--boot-bar); transition: width 0.3s ease; }
+/* It could not load: the same hill and look, the words in place of the bar and the news. */
 .boot-loader.is-error .boot-loader-bar { display: none; }
-.boot-loader.is-error .boot-loader-card { border-color: var(--c-red-63); }
-.boot-loader.is-error .boot-loader-card strong { color: var(--c-red-49b); }
-/* #745: What's new after an update (js/whats-new.js), a short list under the bar. The picture and the
-   words stay on the first row; the list takes the whole second row. */
-.boot-loader-card.has-news { flex-wrap: wrap; width: min(440px, 100%); row-gap: var(--sp-6); }
-.boot-loader-card.has-news > div { flex: 1; }
-.boot-loader-news { flex: 1 0 100%; min-width: 0; padding-top: var(--sp-6); border-top: 1px solid color-mix(in srgb, var(--c-lime-51b) 30%, transparent); }
-.boot-loader-news h3 { margin: 0 0 var(--sp-4); font-size: var(--fs-base); font-weight: var(--fw-heavy); color: var(--c-green-37); }
-.boot-loader-news ul { display: grid; gap: var(--sp-3); margin: 0; padding-left: 18px; font-size: var(--fs-md); line-height: var(--lh-snug); }
+.boot-loader.is-error .boot-loader-card strong { color: var(--boot-link); }
+/* #745: What's new after an update (js/whats-new.js), a short list beside the words (under them on a phone). */
+.boot-loader-news { min-width: 0; }
+.boot-loader-news h3 { margin: 0 0 var(--sp-4); font-size: var(--fs-lg); font-weight: var(--fw-heavy); }
+.boot-loader-news ul { display: grid; gap: var(--sp-3); margin: 0; padding-left: 18px; font-size: var(--fs-base); line-height: var(--lh-snug); }
 .boot-loader.is-error .boot-loader-news { display: none; }
 /* "See all notes" asks for the What's new window once the game is ready (js/ui/whats-new-window.js): a
    link's look, a button's job, so nothing leaves the loading game. */
-.boot-loader-news .boot-loader-news-more { margin: var(--sp-5) 0 0; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-md); font-weight: var(--fw-heavy); color: var(--accent); cursor: pointer; }
-.boot-loader-news .boot-loader-news-more:disabled { color: var(--c-sage-55); font-weight: var(--fw-regular); cursor: default; }
-.boot-loader-news .boot-loader-news-more:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+.boot-loader-news .boot-loader-news-more { margin: var(--sp-5) 0 0; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-base); font-weight: var(--fw-heavy); color: var(--boot-link); cursor: pointer; }
+.boot-loader-news .boot-loader-news-more:disabled { color: var(--boot-text); font-weight: var(--fw-regular); cursor: default; }
+.boot-loader-news .boot-loader-news-more:focus-visible { outline: 2px solid var(--boot-link); outline-offset: 2px; border-radius: var(--radius-sm); }
+/* A tablet or a narrow window: the path fades out above the words. */
+@media (max-width: 1040px) {
+  .boot-loader { --boot-path-end: 0; }
+  .boot-path { left: calc(54.2% - 113px); bottom: calc(var(--boot-ground) - 50px); width: 120px; height: 60px; }
+  .boot-loader-card { padding-left: max(32px, var(--safe-l)); padding-right: max(32px, var(--safe-r)); grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--sp-12); }
+}
+/* A phone: one column, the news under the words. */
+@media (max-width: 700px) {
+  .boot-loader { --boot-ground: calc(388px + var(--safe-b)); --boot-tree-h: min(67vw, 100% - 388px - var(--safe-b) - 24px); --boot-tree-x: 37.4%; --boot-orb-x: 83.6%; --boot-orb-r: 42px; --boot-orb-up: 133px; --boot-fly: 120px; --boot-fly-k: 0.5; }
+  .boot-path { left: calc(66% - 113px); }
+  .boot-loader-card { grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); padding: 60px 22px 0; }
+  .boot-wordmark { width: 270px; }
+}
+/* A phone on its side, or a very short window. */
+@media (max-height: 560px) and (min-width: 701px) {
+  .boot-loader { --boot-ground: 206px; --boot-tree-h: min(60%, 100% - 206px + 6px); --boot-orb-r: 44px; --boot-orb-up: 92px; }
+  .boot-loader-card { padding-top: 26px; }
+  .boot-wordmark { width: 280px; }
+  .boot-loader-news h3 { margin-bottom: var(--sp-2); font-size: var(--fs-base); }
+  .boot-loader-news ul { gap: var(--sp-1); font-size: var(--fs-sm); }
+  .boot-loader-news .boot-loader-news-more { margin-top: var(--sp-2); font-size: var(--fs-sm); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-orb { transition: none; }
+  .boot-tree, .boot-tree.is-odd, .boot-tree.is-shaken { animation: none; }
+  .boot-fly, .boot-firefly { display: none; }
+}
 
 #wrap {
   max-width: none;
@@ -1564,10 +1671,10 @@ header .sub {
 }
 .overlay.is-calm::before { opacity: 1; }
 .overlay > .card { position: relative; }
-.boot-loader { transition: opacity 0.3s ease; }
-.boot-loader.is-leaving { opacity: 0; pointer-events: none; }
+/* The game is ready: js/boot-scene.js lets the tree finish, then the loading screen is gone at once. */
+.boot-loader.is-leaving { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
-  .overlay, .overlay::before, .boot-loader { transition: none; }
+  .overlay, .overlay::before { transition: none; }
 }
 
 .card {

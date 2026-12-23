@@ -12,7 +12,7 @@ import { BOOK_CLASS, bindBook } from '../public/js/books.js?v=7a9fa99d';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { unitPlaces } from '../public/js/pack-slots.js?v=7a0cae5b';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=462473ca';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=68695748';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=c5bea20c';
 import { giveBook, hallBooksFeature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=c8e6ccf9';
 import { carriedNoteList, giveCarriedNote, streetFurnitureFeature, takeCarriedNote } from '../public/js/features/street-furniture-feature.js?v=d9cc0677';
 import { fakePixi } from './fake-scene.js';

@@ -57,7 +57,7 @@ describe('the street draws under the start card', () => {
     assert.match(css, /\.overlay::before \{[^}]*opacity: 0;[^}]*transition: opacity 0\.6s ease;/);
     assert.match(css, /\.overlay\.is-calm::before \{ opacity: 1; \}/);
     assert.match(css, /\.overlay > \.card \{ position: relative; \}/);
-    assert.match(css, /\.boot-loader\.is-leaving \{ opacity: 0; pointer-events: none; \}/);
+    assert.match(css, /\.boot-loader\.is-leaving \{ pointer-events: none; \}/); // no fade into the game (Austin 2026-12-23)
   });
 
   it('a tutorial reload and autostart skip the wait (the overlay is already hidden)', () => {

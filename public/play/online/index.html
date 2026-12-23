@@ -124,16 +124,30 @@
       w.location.replace(to.href);
     })(window, document);
   </script>
+  <!-- The loading screen's look: the site's Light, Dark or System choice (site/theme.js, localStorage
+       groddle-theme), on <html> before anything draws, so the other look never flashes first. Only the
+       loading screen reads it: the game draws its own colours. -->
+  <script id="boot-look">
+    (function bootLook(w, d) {
+      var mode = '';
+      try { mode = String(w.localStorage.getItem('groddle-theme') || ''); } catch (e) { mode = ''; }
+      var dark = mode === 'dark';
+      if (mode !== 'dark' && mode !== 'light') {
+        try { dark = Boolean(w.matchMedia && w.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { dark = false; }
+      }
+      d.documentElement.setAttribute('data-boot-look', dark ? 'dark' : 'light');
+    })(window, document);
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
   <title>Groddle Afternoon · Multiplayer</title>
-    <link rel="stylesheet" href="style.css?v=b75dbad4" />
+    <link rel="stylesheet" href="style.css?v=9e705cc4" />
   <!-- The UI font, self-hosted (style.css @font-face; OFL in assets/fonts/nunito/): the roman latin file, before first paint. -->
   <link rel="preload" href="assets/fonts/nunito/nunito-roman-latin.woff2" as="font" type="font/woff2" crossorigin />
   <!-- The Classic interface (js/classic/ui-mode.js sets <html data-ui="classic">); every rule is scoped to it. -->
   <link rel="stylesheet" href="css/classic.css?v=c989ee42" />
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
-  <script src="js/data-versions.js?v=6ec64607"></script>
+  <script src="js/data-versions.js?v=f53eb86f"></script>
   <script src="js/data-urls.js?v=679ebe7e"></script>
   <script src="vendor/pixi/pixi-8.23.0.min.js"></script>
   <link rel="icon" href="favicon.svg?v=41afad3f" type="image/svg+xml" />
@@ -317,10 +331,29 @@
     </div>
   </main>
   <div id="wrap" class="glitch-chrome">
+    <!-- The loading screen, Watch it grow (Austin 2026-12-23): the logo's own scene, tree on a hill, sun and
+         path, in a light or a dark look (data-boot-look above). The page draws the hills and the words;
+         js/boot-scene.js grows the tree a size for each step of the start. -->
     <div id="boot-loader" class="boot-loader" role="status" aria-live="polite">
+      <div class="boot-scene" aria-hidden="true">
+        <div class="boot-stage"><i class="boot-orb"></i></div>
+        <svg class="boot-hills" viewBox="0 0 1280 200" preserveAspectRatio="none">
+          <path class="boot-hill-far" d="M0 86C179 10 384 20 589 82S1024 10 1280 48V200H0Z" />
+          <path class="boot-hill-mid" d="M0 130C154 64 320 56 486 86S768 154 922 152S1152 120 1280 88V200H0Z" />
+          <path class="boot-hill-near" d="M0 186C218 154 461 146 717 148S1088 168 1280 194V201H0Z" />
+        </svg>
+        <i class="boot-ground"></i>
+        <div class="boot-stage">
+          <svg class="boot-path" viewBox="0 0 220 270" preserveAspectRatio="none">
+            <defs><linearGradient id="boot-path-fade" x2="0" y2="1"><stop class="boot-path-top" /><stop class="boot-path-end" offset="1" /></linearGradient></defs>
+            <path fill="url(#boot-path-fade)" d="M199 0C168 70 58 140 2 270H112C108 170 218 90 217 0Z" />
+          </svg>
+          <div id="boot-tree" class="boot-tree"></div>
+        </div>
+      </div>
       <div class="boot-loader-card">
-        <img src="assets/sprites/trants/frames/trant_bubble_m3.webp?v=41afad3f" alt="" />
-        <div>
+        <div class="boot-loader-words">
+          <img class="boot-wordmark" src="assets/boot/wordmark.webp?v=c2f16cdf" width="760" height="65" alt="Groddle Afternoon" />
           <strong id="boot-loader-title">Loading Groddle Afternoon</strong>
           <span id="boot-loader-copy">Gathering a little scrap of Ur…</span>
           <!-- G1117 (#592): which step of the start it is on (js/boot-progress.js fills it in). -->
@@ -1269,8 +1302,8 @@
   <!-- Password managers skip the game's own boxes (chat, searches, names); the account forms keep autofill. -->
   <script type="module" src="js/no-autofill.js?v=6a1a4382"></script>
   <!-- G1117: ahead of game.js, so the loading card counts the game's code as it downloads. -->
-  <script type="module" src="js/boot-progress.js?v=cf0e3e0c"></script>
+  <script type="module" src="js/boot-progress.js?v=2dff5c94"></script>
   <!-- game.js loads once the multiplayer save is in memory (js/online-boot.js). -->
-  <script type="module" id="online-boot" src="js/online-boot.js?v=d6efb5b8" data-game="game.js?v=4a870094"></script>
+  <script type="module" id="online-boot" src="js/online-boot.js?v=d6efb5b8" data-game="game.js?v=84b69f50"></script>
 </body>
 </html>

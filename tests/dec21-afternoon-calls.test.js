@@ -26,7 +26,7 @@ import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-fea
 import {
   companionMourningAllowed,
 } from '../public/js/hell-tickets.js?v=c497dbea';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=7c88f110';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=3caf5573';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=af995d18';
 import { HELL_LOCATION, createHellState, croak } from '../public/js/hell.js?v=ee626a09';
 import { createQuestState } from '../public/js/quests.js?v=e140d3e0';

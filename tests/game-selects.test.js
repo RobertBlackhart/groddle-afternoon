@@ -55,8 +55,8 @@ export const NATIVE_SELECT_ALLOW = Object.freeze({
 
 /** Where the game makes a select, by file (the count of places in each). */
 const GAME_SELECTS = {
-  'public/play/index.html': 2, // the achievements' Category, the Map's region
-  'public/play/online/index.html': 2,
+  'public/play/index.html': 3, // the achievements' Category and Sort, the Map's region
+  'public/play/online/index.html': 3,
   'public/game.js': 3, // the letter's To (solo) and its Attach (solo, online)
   'public/js/skills-panel.js': 1, // the skills' category
   'public/js/features/auctions-feature.js': 2, // Browse by type, Sort
@@ -80,7 +80,7 @@ const BUILDER_SELECTS = {
   'public/js/builder/editor.js': 7, // the seventh: a street's shrine (community maps' real systems)
   'public/js/builder/editor-effects.js': 2,
   'public/js/builder/editor-picker.js': 5,
-  'public/js/builder/editor-zone.js': 5,
+  'public/js/builder/editor-zone.js': 6,
   // The map maker's Upload art panel (community maps phase A+): the layer a player's own piece is meant for.
   'public/js/builder/editor-player-art.js': 1,
   // The map maker's animals and gadgets panels: one maker each, in the editor root the combobox watches.

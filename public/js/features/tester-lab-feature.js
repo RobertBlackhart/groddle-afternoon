@@ -15,7 +15,7 @@
  * QA (solo): /play/?autostart=1&fresh=1&questoffer=off&qa=testerlab[&labtier=1..5]
  */
 
-import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=34eb1660';
+import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=758a1869';
 import { addItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';

@@ -17333,6 +17333,26 @@
    "ruling": "Austin 2026-12-23 (#1776): \"Can we clearly show the open time on the project page before they teleport\"",
    "noCompare": "A line in a window of ours.",
    "rows": []
+  },
+  {
+   "id": "boot-watch-it-grow",
+   "title": "The loading screen: the logo's hill, where a tree grows as the game loads, by day or by night",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/boot-scene.js",
+     "symbol": "mountBootScene, endBootScene"
+    },
+    {
+     "file": "public/play/index.html",
+     "symbol": "#boot-loader"
+    }
+   ],
+   "why": "Glitch loaded behind its globe. Austin wanted a loading screen of Groddle Afternoon's own, not one like Glitch's and the other remakes'. The six trees and the butterfly are Tiny Speck's (CC0).",
+   "ruling": "Austin 2026-12-23: \"I like the 'Watch it grow' loader. It feels more on the Groddle Afternoon brand. Could it support both dark/light mode configurations?\"",
+   "noCompare": "A loading screen of ours.",
+   "rows": []
   }
  ]
 }

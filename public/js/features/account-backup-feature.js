@@ -41,6 +41,7 @@ import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, sa
 import { formatGameDayLabel } from '../game-day.js?v=6a8d27b7';
 import { multiplayerEntryUrl } from '../game-mode.js?v=1ecf2899';
 import { markContinued, quietSession } from '../online-boot.js?v=d6efb5b8';
+import { showGrownTree } from '../boot-scene.js?v=c2c2bd0d';
 import { installCharacterSwitcher } from '../character-switcher.js?v=b90e1be0';
 import { mountChangeName } from '../change-name.js?v=6ef014e6';
 
@@ -387,6 +388,7 @@ export function showLeavingCard(doc, { title, copy }) {
   if (bar) bar.hidden = true;
   loader.classList.remove('is-error', 'is-leaving');
   loader.dataset.leaving = '1';
+  showGrownTree(doc);
   if (titleEl) titleEl.textContent = title;
   if (copyEl) copyEl.textContent = copy;
   loader.hidden = false;

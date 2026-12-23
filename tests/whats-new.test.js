@@ -249,8 +249,8 @@ describe('#745: What\'s new on the loading card', () => {
     assert.match(boot, /startWhatsNew\(document\)/);
     for (const page of ['public/play/index.html', 'public/play/online/index.html']) assert.match(read(page), /src="js\/boot-progress\.js/);
     const css = read('public/style.css');
-    assert.match(css, /\.boot-loader-card\.has-news \{ flex-wrap: wrap; width: min\(440px, 100%\);/);
-    assert.match(css, /\.boot-loader-news \{ flex: 1 0 100%;/);
+    // Watch it grow (2026-12-23): the news has the right column of the hill, under the words on a phone.
+    assert.match(css, /\.boot-loader-card \{[^}]*grid-template-columns: minmax\(0, 400px\) minmax\(0, 480px\);/);
     assert.match(css, /\.boot-loader\.is-error \.boot-loader-news \{ display: none; \}/);
   });
 });

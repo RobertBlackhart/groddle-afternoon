@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { layoutPack, normalizePrefs, ringPutOn, ringTakeOut, roomFor, slotsFilled, takeBag, giveBag, moveStack } from '../public/js/pack-slots.js?v=7a0cae5b';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { isRingClass, keyDoorRows, keyRingEnabled, keyRingPack, paperRows, ringDoorLine, setKeyRingChoice, ticketRows, cleanKeyRingSave, doorKeyRows, heldLine } from '../public/js/key-ring.js?v=34eb1660';
+import { isRingClass, keyDoorRows, keyRingEnabled, keyRingPack, paperRows, ringDoorLine, setKeyRingChoice, ticketRows, cleanKeyRingSave, doorKeyRows, heldLine } from '../public/js/key-ring.js?v=758a1869';
 
 const ring = (auto = true) => ({ takes: isRingClass, auto });
 const O = (extra = {}) => ({ capacity: 16, catalog: ITEM_CATALOG, packing: 'tight', ...extra });
@@ -159,6 +159,6 @@ test('what hangs on it, and the words beside each', () => {
   assert.equal(ringDoorLine({ key_id: 1 }, { door_key_1: 2 }, { door_key_1: 2 }), 'Yellow-Purple Triangle Key: 2 on your ring. This uses one.');
   assert.equal(ringDoorLine({ key_id: 1 }, {}, {}), 'Locked: needs a Yellow-Purple Triangle Key');
   assert.equal(ringDoorLine({}, {}, {}), '');
-  assert.deepEqual(ticketRows({ race_ticket: 2, apple: 4 }, { race_ticket: 1 }), [{ cls: 'race_ticket', name: 'race_ticket', n: 1, pack: 1 }]);
+  assert.deepEqual(ticketRows({ race_ticket: 2, apple: 4 }, { race_ticket: 1 }), [{ cls: 'race_ticket', name: '', n: 1, pack: 1 }]);
   assert.deepEqual(paperRows(['you_have_papers'], { card_carrying_qualification: 1 }).map((r) => r.state), ['In your pack', 'In order', 'Not yet']);
 });
