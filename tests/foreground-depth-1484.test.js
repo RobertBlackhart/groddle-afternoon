@@ -31,7 +31,7 @@ import {
   toggleForegroundFurniture,
 } from '../public/js/home-decor.js?v=e14e6264';
 import { nudgeFurniture } from '../public/js/home-arrange.js?v=5576d5d4';
-import { saveLayout, useLayout } from '../public/js/home-steward.js?v=087b1032';
+import { saveLayout, useLayout } from '../public/js/home-steward.js?v=92455949';
 import { bogAllPodBounds, bogPodAt } from '../public/js/bog-apartment.js?v=0bbbb735';
 
 const pub = join(import.meta.dirname, '../public');

@@ -42,9 +42,9 @@ import { HALL_ROOM_DOOR_ID, hallRoomTsid as machineRoomTsid } from '../public/js
 import { OPEN_HALL_STREETS, hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { hallStreetAt } from '../public/js/group-hall-upgrades.js?v=39c307d6';
-import { setHallDemo } from '../public/js/hall-demo.js?v=f7cffe94';
-import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=7ce2c980';
-import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=4d873fac';
+import { setHallDemo } from '../public/js/hall-demo.js?v=3a6029ff';
+import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=a8be9691';
+import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=15476dee';
 import { sceneLocationRecord } from '../public/js/scene-reload.js?v=0ee7081b';
 
 const streetJson = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));
