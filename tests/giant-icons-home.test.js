@@ -44,9 +44,9 @@ globalThis.Image = FakeImage;
 const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=61fd7b8a');
 installPixiFixes(PIXI);
 
-const { PLACE_TEXT, giantIconsFeature } = await import('../public/js/features/giant-icons-feature.js?v=6d109baf');
-const { GIANT_ICON_IDS, applyIconAct, bestowCheck, createIconState, homePlaceKey, normalizeVisitIcons, pickUpIcon, placeIcon, shiftHomeIcons } = await import('../public/js/giant-icons.js?v=b26add0d');
-const { normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=bcb7e727');
+const { PLACE_TEXT, giantIconsFeature } = await import('../public/js/features/giant-icons-feature.js?v=aedc6b2a');
+const { GIANT_ICON_IDS, applyIconAct, bestowCheck, createIconState, homePlaceKey, normalizeVisitIcons, pickUpIcon, placeIcon, shiftHomeIcons } = await import('../public/js/giant-icons.js?v=2a3a0415');
+const { normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=f43e1825');
 
 const HOME_STREET = 'RH_HOME_EXT';
 const HOME_HOUSE = 'RH_HOME_INT';

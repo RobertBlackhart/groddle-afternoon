@@ -21,7 +21,7 @@ import {
   STREET_GROUND_Y,
   drawLandscape,
   stylePreviewLayout,
-} from '../public/js/features/homes-feature.js?v=5b88db94';
+} from '../public/js/features/homes-feature.js?v=274e7b4c';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 class FakeTexture {

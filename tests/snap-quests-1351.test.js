@@ -20,15 +20,15 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { inSnapFrame, analyzeSnapSubjects } from '../public/js/snap-subjects.js?v=8ead6553';
-import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=5a3bda38';
-import { createQuestState } from '../public/js/quests.js?v=632d7322';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=cbf055ec';
+import { createQuestState } from '../public/js/quests.js?v=b522f4a3';
 import {
   acceptOffer,
   offerNeedsMet,
   pendingQuestOffers,
   routeQuestEvent,
   turnInQuest,
-} from '../public/js/quest-offers.js?v=cd4d9be0';
+} from '../public/js/quest-offers.js?v=2ba797cc';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=snap1351';
 import { mailCourierFeature } from '../public/js/features/mail-courier-feature.js?fresh=snap1351';
 

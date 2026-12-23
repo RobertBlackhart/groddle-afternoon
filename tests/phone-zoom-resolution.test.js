@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PHONE_RENDER_RESOLUTION, PHONE_ZOOM_RESOLUTION_CAP, RESOLUTION_STEP, phoneZoomResolution, renderResolution, resolutionCap } from '../public/js/render-density.js?v=397356cb';
-import { MIN_PACK_HEIGHT, stageFor } from '../public/js/location-view.js?v=b2b86807';
+import { MIN_PACK_HEIGHT, stageFor } from '../public/js/location-view.js?v=9876e1bd';
 import { recolourBakeResolution, streetBakeResolution } from '../public/js/street-render.js?v=83852f44';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

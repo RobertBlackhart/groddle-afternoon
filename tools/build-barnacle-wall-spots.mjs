@@ -37,7 +37,7 @@ import { DECO_TWINS } from '../public/js/street-render.js?v=83852f44';
 import { nudgedBarnacleSpots } from '../public/js/barnacle-nudges.js?v=159f11bf';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
 import { applyStreetFixes } from '../public/js/street-fixes.js?v=b0d20c64';
-import { resourcePlacementGroups } from '../public/js/features/resource-nodes-feature.js?v=416de758';
+import { resourcePlacementGroups } from '../public/js/features/resource-nodes-feature.js?v=30fef6c1';
 import {
   MEASURED_NODE_COVERS,
   ecologyForStreet,

@@ -31,10 +31,10 @@ import {
   createAchievementState,
   getAchievementProgress,
   seedAchievementNearCompletion,
-} from '../public/js/achievements.js?v=b0ce6517';
-import { createShrineState, donateToShrine, quoteShrineDonation } from '../public/js/shrines.js?v=e87f7e46';
-import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=70c7143f';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=5a3bda38';
+} from '../public/js/achievements.js?v=bf993070';
+import { createShrineState, donateToShrine, quoteShrineDonation } from '../public/js/shrines.js?v=92c34069';
+import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=80e9a9db';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cbf055ec';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '../public');
 

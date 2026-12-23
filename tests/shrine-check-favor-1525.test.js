@@ -18,7 +18,7 @@ import {
   shrineFavorLabelText,
   shrineFavorNeeded,
   shrinePanelMode,
-} from '../public/js/shrines.js?v=e87f7e46';
+} from '../public/js/shrines.js?v=92c34069';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const game = readFileSync(join(pub, 'game.js'), 'utf8');

@@ -49,9 +49,9 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=bc5e5d1b';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=f0a9db34';
 import { copyNote } from '../copy-picks.js?v=bd079883';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=5164187b';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=76ebe8a1';
 import { pieceLabel } from '../furniture-upgrades.js?v=857d90c1';
 import { animateStyleImg } from '../furniture-anim-img.js?v=56c314c2';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=70e1b100';
@@ -60,8 +60,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=462473ca';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=393493d5';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=dcd92e9e';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=bcb7e727';
-import { homesFeature } from './homes-feature.js?v=5b88db94';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=f43e1825';
+import { homesFeature } from './homes-feature.js?v=274e7b4c';
 import { saveStore, savedThrough } from '../save-store.js?v=e9b89017';
 import {
   SDB_PRICE_MAX,
@@ -99,7 +99,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=ef58613b';
+} from '../home-storage.js?v=197fe0e4';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -131,7 +131,7 @@ import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { GIFT_WRAPPED } from '../gifts.js?v=07b4456f';
 import { copyIcon } from '../books.js?v=090c8abd';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=74baeaf8';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=adebe710';
 
 export const HOME_STORAGE_ID = 'home-storage';
 export const CLASS_STORAGE = 'home_storage';

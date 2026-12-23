@@ -130,7 +130,7 @@ class StubGraphics extends StubContainer {
 }
 
 describe('snow spells: the view (seasons-feature)', async () => {
-  const { snowForTests, snowState } = await import('../public/js/features/seasons-feature.js?v=8c0f3e8e');
+  const { snowForTests, snowState } = await import('../public/js/features/seasons-feature.js?v=49ac4b43');
   const make = (extra = {}) => {
     const world = new StubContainer();
     const entity = Object.assign(new StubContainer(), { label: 'entities' });

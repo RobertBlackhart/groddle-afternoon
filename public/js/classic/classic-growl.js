@@ -11,7 +11,7 @@
  * this mirrors each card as it comes, in order, once. The line is its own live region, since the
  * hidden stack no longer speaks. A button in a line takes clicks and closes it (#1000).
  */
-import { uiState, onUiModeChange } from './ui-mode.js?v=4a154dc2';
+import { uiState, onUiModeChange } from './ui-mode.js?v=e02de64a';
 import { readMs } from '../read-time.js?v=3151fb1a';
 import { NOTICE_KEEP_MS } from '../notify.js?v=d4c7a9ed';
 

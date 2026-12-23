@@ -31,13 +31,13 @@ import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c696dc0a';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=c7ffdb87';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=c497dbea';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=ee626a09';
-import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=82c5046d';
+import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=4109b646';
 import { CULTIVATION_CLASSES, FURNITURE_STARTER_KIT, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=4c14cf75';
-import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt } from '../../public/js/home-decor.js?v=bc5e5d1b';
+import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt } from '../../public/js/home-decor.js?v=f0a9db34';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=97efb054';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=0ac9a0f1';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
-import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=e87f7e46';
+import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=92c34069';
 import { esc } from './parts.mjs';
 import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=5d4ea2ab';
 import { HOME_STYLES } from '../../public/js/homes.js?v=cc06a6aa';
@@ -45,14 +45,15 @@ import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?
 import { STYLE_TEXT, styleSwitchCost } from '../../public/js/home-styles.js?v=7a8a172f';
 import { HOUSE_STYLE_IDS } from '../../public/js/home-house.js?v=62a06dcb';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEVEL, TOWER_STYLES, BUILD_A_TOWER } from '../../public/js/home-tower.js?v=0b16d089';
-import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=0038e963';
+import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=295b1385';
 import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=59c1d39a';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=d1ffd282';
 import { ABODE_DEED_TIERS } from '../../public/js/abode-deed-quests.js?v=868c8370';
-import { MOVING_FEE, moveCost } from '../../public/js/home-move.js?v=39615e15';
-import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=4ddb059a';
-import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=fcf51048';
-import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=e6543363';
+import { MOVING_FEE, moveCost } from '../../public/js/home-move.js?v=5dd738c5';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=ac0c9e10';
+import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=7970b823';
+import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=600393d5';
+import { MACHINE_ROOM_LAYOUTS, MACHINE_SKILLS, altarBonusTable } from '../../public/js/machine-rooms.js?v=d8c292c2';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=69600f67';
 import { CONTRIBUTION_BADGES, SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, TROPHY_FAMILIES, soloNeed } from '../../public/js/street-jobs.js?v=6ee47fb4';
 import { SOLO_CURVE, SOLO_PANEL_LINE } from '../../public/js/street-jobs-solo.js?v=60465b24';
@@ -63,7 +64,7 @@ import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../publi
 import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=3fe4e59c';
 import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, offerDefaultCount, strikeDamageFor } from '../../public/js/rook-attack.js?v=7cc71548';
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=a03f220d';
-import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=cd4d9be0';
+import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=2ba797cc';
 import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=2c4cd597';
 import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=42b5efe9';
 import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=97efb054';
@@ -74,7 +75,7 @@ import { MAIL_COMPANIONS } from '../../public/js/mailbox.js?v=1c26fa54';
 import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=07b4456f';
 import { RARE_VENDOR_LABEL, RARE_VENDOR_STREET } from '../../public/js/rare-vendor.js?v=aac69902';
 import { LIGHT_STEPS, LIGHT_TEXT, UNDER_LIGHT_CLASSES } from '../../public/js/home-lights.js?v=a105fcb9';
-import { CABINETS } from '../../public/js/home-storage.js?v=ef58613b';
+import { CABINETS } from '../../public/js/home-storage.js?v=197fe0e4';
 import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=857d90c1';
 import { MAX_CASES_PER_HOME } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { commandsGuide } from './commands.mjs';
@@ -87,6 +88,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');
 const json = (rel) => JSON.parse(readFileSync(join(PUB, rel), 'utf8'));
 /** A file of the game's (under public/) says these words, exactly. */
+/** The three Community Machine Rooms: [the street with the door, the room], as the Encyclopedia names them. */
+const MACHINE_ROOM_DOORS = [['otterlane', 'meadow-community-machine-room'], ['middle-valley-clearing', 'forest-community-machine-room'], ['canary-send', 'besara-community-machine-room']];
+const machinesIn = (tsid) => (MACHINE_ROOM_LAYOUTS[tsid]?.machines || []).map((m) => m.classTsid).sort().join(' ');
 const says = (rel, ...words) => { const text = readFileSync(join(PUB, rel), 'utf8'); return words.every((w) => text.includes(w)); };
 /** #766: what the Door's project asks for on a house of `floors` floors and `inner` segments (classId -> count). */
 const floorReqs = (floors, inner) => Object.fromEntries(floorJobClass(floors, inner, json('assets/content/street-jobs.json').classes[DOOR_JOB]).requirements.map((r) => [r.classId, r.num]));
@@ -514,6 +518,55 @@ export const GUIDES = [
       { say: "each point takes 10 seconds off with the skill's main Giant, 7 with its second Giant and 5 with any other", ok: () => FAVOR_STUDY_SECONDS.p === 10 && FAVOR_STUDY_SECONDS.s === 7 && FAVOR_STUDY_SECONDS.u === 5 },
       { say: 'cuts at most half the time left', ok: () => says('js/skills.js', 'return Math.max(0, Math.round(unacceleratedSeconds / 2));') },
       { say: 'An emblem spends as 1,000 favor', ok: () => EMBLEM_SPEND_FAVOR === 1000 },
+    ],
+  },
+
+  /*
+   * Community Machine Rooms (Global chat 2026-12-23, Austin's pick A on Explainer dec-23-morning-calls): which
+   * streets have one was only on the Map. The machines: js/machine-rooms.js MACHINE_ROOM_LAYOUTS; the bonus:
+   * its ALTAR_BONUS_TABLES (the sign's "+5%" is a drop table on two recipes, not a multiplier).
+   */
+  {
+    slug: 'community-machine-rooms',
+    question: 'Where are the Community Machine Rooms?',
+    short: 'Community Machine Rooms',
+    answer: 'There are three, each behind a door on a street: [[streets:otterlane]] in Groddle Meadow, [[streets:middle-valley-clearing]] in Groddle Forest and [[streets:canary-send]] in Besara. Anyone can use the machines inside.',
+    icon: 'item:blockmaker',
+    words: 'community machine room machine rooms public machines machine shop shared machines fuelmaker blockmaker woodworker metal machine make boards urth blocks fuel cells where which street streets',
+    queries: ['community machine room', 'machine room', 'machine rooms', 'public machines'],
+    parts: [
+      { h: 'Where they are, and what each one has', list: [
+        '[[streets:meadow-community-machine-room]], from [[streets:otterlane]]: two [[item:blockmaker|Blockmakers]], a [[item:fuelmaker]], a [[item:woodworker]] and a [[item:metalmaker]].',
+        '[[streets:forest-community-machine-room]], from [[streets:middle-valley-clearing]]: two [[item:fuelmaker|Fuelmakers]] and a [[item:blockmaker]].',
+        '[[streets:besara-community-machine-room]], from [[streets:canary-send]]: a [[item:fuelmaker]], a [[item:blockmaker]], a [[item:metalmaker]] and a [[item:woodworker]].',
+      ] },
+      { h: 'Using the machines', list: [
+        'You need the skill for a machine: [[skills:fuelmaking_1]], [[skills:blockmaking_1]], [[skills:woodworking_1]] or [[skills:metalwork_1]].',
+        'The machines stay where they are. You can use and refuel them, but not pick them up or take them apart.',
+        'They run on [[item:fuel_cell|Fuel Cells]]. Online everyone shares the same tank, so a refill helps the next player too.',
+      ] },
+      { h: 'The +5% on the sign', p: [
+        'Each time you finish making Fuel Cells or Urth Blocks in one of these rooms you get a little extra: some mood, energy or iMG, or an item or two. Other recipes get no bonus.',
+      ] },
+      { h: 'Group halls', p: [
+        "A finished group hall has a Community Machine Room of its own, for the group's members. See [[how:build-a-group-hall]].",
+      ] },
+    ],
+    covers: () => ['streets:meadow-community-machine-room', 'streets:forest-community-machine-room', 'streets:besara-community-machine-room'],
+    facts: [
+      { say: 'There are three', ok: () => Object.keys(MACHINE_ROOM_LAYOUTS).length === 3 },
+      { say: 'each behind a door on a street', ok: (d) => MACHINE_ROOM_DOORS.every(([door, room]) => {
+        const [a, b] = [d.entries.get(`streets:${door}`)?.street?.tsid, d.entries.get(`streets:${room}`)?.street?.tsid];
+        const file = (t) => readFileSync(join(PUB, `assets/streets/${t}.json`), 'utf8');
+        return Boolean(MACHINE_ROOM_LAYOUTS[b]) && file(a).includes(b);
+      }) },
+      { say: 'two [[item:blockmaker|Blockmakers]], a [[item:fuelmaker]], a [[item:woodworker]] and a [[item:metalmaker]]', ok: () => machinesIn('GCR101Q98A12EHH') === 'blockmaker blockmaker fuelmaker metalmaker woodworker' },
+      { say: 'two [[item:fuelmaker|Fuelmakers]] and a [[item:blockmaker]]', ok: () => machinesIn('GIF16EM56A12FSB') === 'blockmaker fuelmaker fuelmaker' },
+      { say: 'a [[item:fuelmaker]], a [[item:blockmaker]], a [[item:metalmaker]] and a [[item:woodworker]]', ok: () => machinesIn('GA9MU59GB792T80') === 'blockmaker fuelmaker metalmaker woodworker' },
+      { say: 'You need the skill for a machine', ok: () => Object.values(MACHINE_SKILLS).sort().join() === 'blockmaking_1,fuelmaking_1,metalwork_1,woodworking_1' },
+      { say: 'but not pick them up or take them apart', ok: () => says('js/features/machine-rooms-feature.js', 'nobody can pick them up or take them apart') },
+      { say: 'Online everyone shares the same tank', ok: () => says('js/features/machine-rooms-feature.js', 'multiplayer shared-state for fixed room machines') },
+      { say: 'making Fuel Cells or Urth Blocks', ok: () => altarBonusTable('fuelmaker', 192) === 'crafting_altar_bonus_rewards_fuel' && altarBonusTable('blockmaker', 190) === 'crafting_altar_bonus_rewards_grade_aa_block' },
     ],
   },
 
@@ -1161,7 +1214,7 @@ export const GUIDES = [
       { say: `from ${n0(CULTIVATION_CLASSES.proto_patch.baseCost)} for a Patch`, ok: () => CULT.every((c) => c.baseCost >= CULTIVATION_CLASSES.proto_patch.baseCost || c.minLevel > 0) && CULTIVATION_CLASSES.proto_patch.minLevel === 0 },
       { say: 'five tabs: Pack, Furniture, Walls, Floors and Ceilings. It opens on Furniture', ok: () => says('js/features/homes-feature.js', "const DECOR_TABS = Object.freeze([['pack', 'Pack'], ['furniture', 'Furniture'], ['wall', 'Walls'], ['floor', 'Floors'], ['ceiling', 'Ceilings']]);", "if (next === 'decorate' && (!tab || tab === 'house' || tab === 'pack')) tab = 'furniture';") },
       { say: 'click in the room to place it. Esc cancels.', ok: () => says('js/features/homes-feature.js', "'Click in the room to place it. Esc cancels.'") },
-      { say: 'Move, Flip, In front and Behind (which piece is drawn over the other) and Pick up', ok: () => says('js/features/homes-feature.js', "{ label: 'Move', attrs: { 'data-home-action': 'move' },", "{ label: 'Flip', disabled: !def.canFlip,", "{ label: 'In front', title: 'Draw it in front of the pieces it overlaps',", "{ label: 'Behind', title: 'Draw it behind the pieces it overlaps',", "{ label: 'Pick up', attrs: { 'data-home-action': 'pickup' },") },
+      { say: 'Move, Flip, In front and Behind (which piece is drawn over the other) and Pick up', ok: () => says('js/features/homes-feature.js', "{ label: 'Move', attrs: { 'data-home-action': 'move' },", "{ label: 'Flip', disabled: !canFlipPiece(item),", "{ label: 'In front', title: 'Draw it in front of the pieces it overlaps',", "{ label: 'Behind', title: 'Draw it behind the pieces it overlaps',", "{ label: 'Pick up', attrs: { 'data-home-action': 'pickup' },") },
       { say: 'To stand a piece nearer the wall or nearer you, drag it up or down; some pieces have only one place to stand', ok: () => standSetAt('furniture_floorlamp', restY('furniture_floorlamp', 'bookshelf')) === 'bookshelf' && standSetAt('furniture_floorlamp', restY('furniture_floorlamp', 'front')) === 'front' && standSetAt('furniture_bed', restY('furniture_bed', 'front')) === 'bookshelf' },
       { say: 'Wallpaper goes on the whole room, or on one wall segment', ok: () => says('js/home-decor.js', 'homes_set_ceiling). Wallpaper goes on the whole room, or with `segment` on one') },
       { say: 'Swatches are free to apply.', ok: () => says('js/features/homes-feature.js', 'Swatches are free to apply.') },
@@ -1209,7 +1262,7 @@ export const GUIDES = [
         'With a copy in your pack, click the board and buy it for 2,000 currants.',
       ] },
       { h: 'Good to know', list: [
-        'Doon Way Treehouses has 3 blocks of 7 lots, in a row: a signpost at the end of each block leads on to the next. The other four quarters have one block of 7 lots each. Every lot nobody holds is for sale.',
+        'Doon Way Treehouses and Tii Street Treehouses each have 3 blocks of 7 lots, in a row: a signpost at the end of each block leads on to the next. The other three quarters have one block of 7 lots each. Every lot nobody holds is for sale.',
         'Tii Street\'s treehouses stand on the forest floor; the others hang up in the pines.',
         'Fairgower Lane and Vuos Bosca are street projects: until one is built, the road there is closed, and so are its treehouses. The Groddle Gazette lists their lots once the road opens.',
         'Without a copy, the board tells you which region today\'s copy blew into.',
@@ -1225,8 +1278,8 @@ export const GUIDES = [
       { say: 'Everyone can take one copy a day', ok: () => says('js/features/gazette-feature.js', 'if (slice.day === day) {') },
       { say: 'for 2,000 currants', ok: () => TREEHOUSE_PRICE === 2000 },
       ...[1100, 1200, 1300].map((n, i) => ({ say: `${n} block`, ok: () => TREEHOUSE_BLOCKS[i]?.label === `Doon Way Treehouses, ${n} block` })),
-      { say: 'Doon Way Treehouses has 3 blocks of 7 lots', ok: () => TREEHOUSE_QUARTERS[0].label === 'Doon Way Treehouses' && TREEHOUSE_QUARTERS[0].blocks.length === 3 && TREEHOUSE_BLOCKS.every((b) => b.lots.length === 7) },
-      { say: 'The other four quarters have one block of 7 lots each', ok: () => TREEHOUSE_QUARTERS.length === 5 && TREEHOUSE_QUARTERS.slice(1).every((q) => q.blocks.length === 1) },
+      { say: 'Doon Way Treehouses and Tii Street Treehouses each have 3 blocks of 7 lots', ok: () => [0, 3].map((i) => TREEHOUSE_QUARTERS[i].label).join() === 'Doon Way Treehouses,Tii Street Treehouses' && [0, 3].every((i) => TREEHOUSE_QUARTERS[i].blocks.length === 3) && TREEHOUSE_BLOCKS.every((b) => b.lots.length === 7) },
+      { say: 'The other three quarters have one block of 7 lots each', ok: () => TREEHOUSE_QUARTERS.length === 5 && TREEHOUSE_QUARTERS.every((q) => q.blocks.length === (['DW', 'TS'].includes(q.id) ? 3 : 1)) },
       { say: "Tii Street's treehouses stand on the forest floor", ok: () => TREEHOUSE_QUARTERS.map((q) => q.layout).join(' ') === 'hanging hanging hanging ground hanging' && TREEHOUSE_QUARTERS[3].parentLabel === 'Tii Street' },
       ...TREEHOUSE_QUARTERS.slice(1).map((q) => ({ say: q.label, ok: () => q.blocks[0].label === `${q.label}, 1100 block` })),
       // Austin 2026-12-09: Fairgower Lane is street project 43; its quarter is closed with its road (js/home-quarter-road.js).
@@ -1251,7 +1304,7 @@ export const GUIDES = [
     short: 'Building a Group Hall',
     answer: `A group claims one of the ${words[hallsCount]} hall lots, its members and friends bring what the hall asks for, and once it is built the group has its own hall street to meet in.`,
     icon: `streets:${slugOf(HALL_STREETS[692].name)}`,
-    words: 'group hall halls group location clubhouse claim lot marker build members hall room machine room officer administrator',
+    words: 'group hall halls group location clubhouse claim lot marker build members hall room officer administrator',
     queries: ['group hall', 'group halls', 'build a group hall'],
     parts: [
       { h: 'Step by step', steps: [

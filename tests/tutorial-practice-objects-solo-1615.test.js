@@ -26,7 +26,7 @@ import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsSho
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=2bce4136';
 import { createTrantState } from '../public/js/trants.js?v=b9577da7';
 import { getVerbsFor } from '../public/content.js?v=49898c68';
-import { newxpFeature } from '../public/js/features/newxp-feature.js?v=903fdbcf';
+import { newxpFeature } from '../public/js/features/newxp-feature.js?v=7e66fbf9';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?fresh=t1615';
 
 const root = join(import.meta.dirname, '..');

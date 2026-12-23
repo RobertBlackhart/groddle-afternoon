@@ -24,7 +24,7 @@
  *   (RightSideView.as 1166). The choice is kept on this device; it is closed by default.
  * Everything here shows only under Classic (inline display, so Modern is untouched).
  */
-import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=4a154dc2';
+import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=e02de64a';
 import { classicArtUrl } from './classic-art.js?v=37201593';
 import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=5c0cf06e';
 import { handleChatHoverFocus } from '../ui/social-drawer.js?v=aa27ff29';

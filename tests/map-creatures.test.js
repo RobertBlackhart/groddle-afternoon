@@ -20,7 +20,7 @@ import {
   CREATURE_LIMITS, HELLO_VERB, clipFrame, createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, frameBox, normaliseCreature, sheetFrames,
 } from '../public/js/map-creatures.js?v=aa87738c';
 import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=882a5eec';
-import { lampShare } from '../public/js/features/map-creatures-feature.js?v=1c87e5f5';
+import { lampShare } from '../public/js/features/map-creatures-feature.js?v=a674765c';
 import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=74f8b8ad';
 import { playerRefusal } from '../public/js/builder/player-mode.js?v=ba5f618c';
 import { HAS_PHP, PHP } from './php.js';
