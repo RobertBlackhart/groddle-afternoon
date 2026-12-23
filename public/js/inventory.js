@@ -5,12 +5,19 @@
 
 /** @typedef {Record<string, number>} Inventory */
 
-/** Canonical icon path for a class_tsid (OGA iconic extract). */
 import { metabolicGain, moodMax, shiftMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { ITEM_NAMES } from './item-names-data.js?v=0553cee9';
+/** Icons that are no file of the game's: a community map's own items (features/map-real-feature.js), class to address. */
+const OWN_ICONS = new Map();
+export function setItemIcon(classTsid, url) {
+  OWN_ICONS.set(classTsid, url);
+  if (ITEM_CATALOG[classTsid]) ITEM_CATALOG[classTsid].icon = url;
+}
+/** Canonical icon path for a class_tsid (OGA iconic extract). */
 export function itemIcon(classTsid) {
   if (!classTsid) return 'assets/sprites/icons/apple.webp';
+  if (OWN_ICONS.has(classTsid)) return OWN_ICONS.get(classTsid);
   return `assets/sprites/icons/${classTsid}.webp`;
 }
 

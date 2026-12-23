@@ -15,7 +15,7 @@
  * QA (solo): /play/?autostart=1&fresh=1&questoffer=off&qa=testerlab[&labtier=1..5]
  */
 
-import { addItem, ensureItem } from '../inventory.js?v=2f6c65d7';
+import { addItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { offMapStreet } from '../map-graph.js?v=f58ba7bb';
@@ -35,10 +35,10 @@ import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
 import { ownStaffPlaque } from '../staff-plaque.js?v=7e9eb358';
 import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=dd9c37ce';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=66115634';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=d4e2e8db';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=57409fb3';
-import { libraryJob } from '../group-hall-library.js?v=ee00b593';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=4a368cc1';
+import { libraryJob } from '../group-hall-library.js?v=5a55ee96';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,

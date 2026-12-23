@@ -32,7 +32,7 @@
  *   its SVG frames on a dense screen, else its 2x sheet).
  */
 
-import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
 import {

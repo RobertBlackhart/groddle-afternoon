@@ -19,7 +19,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 import { imageSize } from '../tools/image-size.mjs';
-import { ROCK_CATALOG, ROCK_SHAPES, ROCK_SHAPE_SHEETS, rockShapeSheet } from '../public/js/mining.js?v=e6629669';
+import { ROCK_CATALOG, ROCK_SHAPES, ROCK_SHAPE_SHEETS, rockShapeSheet } from '../public/js/mining.js?v=00476de8';
 import {
   BIG_THING_GROUPS,
   BIG_THING_MAX_SLOPE,
@@ -38,7 +38,7 @@ import {
   rockShapeFor,
   rockSpawnPlan,
   setStreetEcologyCatalog,
-} from '../public/js/street-ecology.js?v=1825cba8';
+} from '../public/js/street-ecology.js?v=2bce4136';
 import { PAPER_TREE_SPOTS, PEAT_SPOTS, ROCK_BERYL_SPOTS, ROCK_DULLITE_SPOTS, ROCK_METAL_SPOTS, ROCK_SPARKLY_SPOTS } from '../public/js/node-spots-data.js?v=97d4281c';
 import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';

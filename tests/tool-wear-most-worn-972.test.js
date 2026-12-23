@@ -14,12 +14,12 @@ import {
   toolCopies,
   toolCopyInUse,
   useToolCondition,
-} from '../public/js/tools.js?v=4d3578e7';
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=1197ae05';
-import { findWorkingPick } from '../public/js/mining.js?v=e6629669';
+} from '../public/js/tools.js?v=462473ca';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=fe8b247a';
+import { findWorkingPick } from '../public/js/mining.js?v=00476de8';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { RECIPE_CATALOG, setRecipeCatalog, toolRunsLeft } from '../public/js/making.js?v=b3db2102';
+import { RECIPE_CATALOG, setRecipeCatalog, toolRunsLeft } from '../public/js/making.js?v=797389bf';
 
 setRecipeCatalog(JSON.parse(readFileSync(join(import.meta.dirname, '..', 'public/assets/content/recipes.json'), 'utf8')));
 

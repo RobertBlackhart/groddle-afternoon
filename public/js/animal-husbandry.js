@@ -34,8 +34,8 @@
  *   (rolled with the shared js/drop-tables.js runDropTable).
  */
 
-import { itemName } from './item-names.js?v=76538c9e';
-import { ITEM_CATALOG, ensureItem, getItemUseInfo } from './inventory.js?v=2f6c65d7';
+import { itemName } from './item-names.js?v=02574403';
+import { ITEM_CATALOG, ensureItem, getItemUseInfo } from './inventory.js?v=f2b875a0';
 import { DROP_TABLES, applyDropResult, rollDropTable } from './drop-tables.js?v=174f3013';
 import { gainMetabolic, loseEnergy, loseMood } from './metabolics.js?v=48f784bf';
 import {
@@ -46,14 +46,14 @@ import {
   sanitizeObjectName,
 } from './object-names.js?v=7bf96d88';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
-import { musicblockItemMeta } from './musicblocks.js?v=32a5ee5d';
+import { musicblockItemMeta } from './musicblocks.js?v=9ea64a83';
 import { isEnchantedForest } from './enchanted-forests.js?v=f280df86';
 import { isSymphoniousTsid } from './symphonious-maximus.js?v=3c61f67b';
 import { isMissingFloorTsid } from './hidden-floors.js?v=b1c7b6cb';
 import { stationByTsid } from './subway.js?v=132d381e';
 import { ensurePiggyMood, piggyTwiceDailyTick, satePiggy } from './animal-mood.js?v=c8cc8797';
 import { isCrowdSad } from './animal-crowding.js?v=748586dd';
-import { ecologyForStreet } from './street-ecology.js?v=1825cba8';
+import { ecologyForStreet } from './street-ecology.js?v=2bce4136';
 import { filterText } from './word-filter.js?v=bbb92ee0';
 import { getGameDayKey } from './game-day.js?v=6a8d27b7';
 

@@ -20,8 +20,8 @@ import {
   getWater,
   getWaterState,
 } from '../public/js/water-cooler.js?v=1cf1b040';
-import { addItem, countItem, removeItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { COOLER_X, DRINK_VERB, GET_WATER_VERB, bureaucraticHallsFeature } from '../public/js/features/bureaucratic-halls-feature.js?v=9a914b8f';
+import { addItem, countItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
+import { COOLER_X, DRINK_VERB, GET_WATER_VERB, bureaucraticHallsFeature } from '../public/js/features/bureaucratic-halls-feature.js?v=f7cdafac';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9f659afe';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

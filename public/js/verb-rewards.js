@@ -18,7 +18,7 @@
  */
 import { gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
-import { itemName } from './item-names.js?v=76538c9e';
+import { itemName } from './item-names.js?v=02574403';
 export const VERB_REWARDS = {
   'npc_piggy:pet': {
     energyCost: 4,

@@ -247,7 +247,7 @@ try {
         'pageGuest' => [$pageOut['status'], $pageOut['headers']['cache-control'] ?? null, $card($html($pageOut), $a) !== '', $card($html($pageOut), $b) !== '', str_contains($html($pageOut), 'Ada Secret'),
             str_contains($card($html($pageOut), $a), 'data-map-play="online"'), str_contains($card($html($pageOut), $a), 'href="/play/?mapdraft=' . $a . '"'), str_contains($card($html($pageOut), $a), 'data-map-vote '), str_contains($html($pageOut), 'Sign in to play as your own character and to vote'), str_contains($html($pageOut), 'opened the map maker to everyone whose reports have helped the game')],
         'pageCy' => [$pageCy['status'], str_contains($card($html($pageCy), $a), 'Play as Zz Cy'), str_contains($card($html($pageCy), $a), 'href="/play/?mapdraft=' . $a . '&amp;as=online"'), str_contains($card($html($pageCy), $a), 'data-map-votes="not_played"'), str_contains($card($html($pageCy), $a), 'data-map-vote ')],
-        'pageAda' => [$pageAda['status'], str_contains($card($html($pageAda), $a), 'data-map-votes="own"'), str_contains($card($html($pageAda), $a), '(you)'), str_contains($html($pageAda), 'opened the map maker to everyone whose reports have helped the game')],
+        'pageAda' => [$pageAda['status'], str_contains($card($html($pageAda), $a), 'data-map-votes="not_played"'), str_contains($card($html($pageAda), $a), '(you)'), str_contains($html($pageAda), 'opened the map maker to everyone whose reports have helped the game')],
     ];
 
     // == Playing: the bundle and the art, for anyone, on a shared map only ==
@@ -280,10 +280,16 @@ try {
         'alt' => $votes($alt),
         'altRows' => $count($a),
         'cyOnB' => $votes($cyOnB),
-        'own' => (static function () use ($play, $vote, $votes, $a): array {
+        'own' => (static function () use ($play, $vote, $votes, $short, $a, $db, $count): array {
+            $db->execute('DELETE FROM ' . $db->table(MapVotes::PLAYS) . ' WHERE map_id = ? AND user_id IN (?, ?)', [$a, ADA, ADA2]);
+            $early = $short($vote(ADA, $a));
             $play(ADA, $a);
             $play(ADA2, $a);
-            return [$votes($vote(ADA, $a)), $votes($vote(ADA2, $a))];
+            $got = [$early, $votes($vote(ADA, $a)), $votes($vote(ADA2, $a))];
+            foreach ([MapVotes::VOTES, MapVotes::LOG] as $table) {
+                $db->execute('DELETE FROM ' . $db->table($table) . ' WHERE map_id = ? AND user_id IN (?, ?)', [$a, ADA, ADA2]);
+            }
+            return [...$got, $count($a)];
         })(),
         'bea' => (static function () use ($play, $vote, $votes, $a): array {
             $p = $play(BEA, $a);
@@ -335,6 +341,7 @@ try {
     $f3 = $form(CY2, $a, ['_wpnonce' => $nonce, 'do' => 'up']);
     $f4 = $form(0, $a, ['do' => 'up']);
     $f5 = $form(ADA, $a, ['_wpnonce' => Nonce::create(ADA, 'token-' . ADA), 'do' => 'up']);
+    $db->execute('DELETE FROM ' . $db->table(MapVotes::VOTES) . ' WHERE map_id = ? AND user_id = ?', [$a, ADA]);
     $loc = static fn (array $r): array => [$r['status'], $r['headers']['location'] ?? null];
     $out['form'] = ['back' => $loc($f1), 'badNonce' => $loc($f2), 'up' => $loc($f3), 'guest' => $loc($f4), 'own' => $loc($f5), 'count' => $count($a), 'said' => str_contains($html($listing(CY2, ['vote' => 'voted'])), 'data-maps-said="voted"')];
 

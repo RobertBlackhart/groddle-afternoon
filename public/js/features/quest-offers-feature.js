@@ -117,15 +117,15 @@ import {
   COLD_COMFORT_LEAVE_TEXT,
   HOME_TREE_GROWN_TEXT,
   SEED_TO_SCYTHE,
-} from '../quest-offers.js?v=bf4ff17e';
+} from '../quest-offers.js?v=22f6bf7b';
 import { PEAT_TEXT, retireSoloPeatQuest } from '../peat-quest.js?v=654cdb1b';
 import { retireDeadQuests, retiredQuestLine } from '../retired-quests.js?v=61758261';
 import { STATION_QUEST, settleStationQuest } from '../meditation-station.js?v=0fa61e10';
 import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=40bb2830';
 import { questRequirementText, renderQuestText, withQuestMarkup } from '../quest-text.js?v=92213536';
-import { addItem, removeItem, countItem } from '../inventory.js?v=2f6c65d7';
+import { addItem, removeItem, countItem } from '../inventory.js?v=f2b875a0';
 import { getQuestCatalog } from '../content-catalogs.js?v=9f659afe';
-import { ecologyForStreet } from '../street-ecology.js?v=1825cba8';
+import { ecologyForStreet } from '../street-ecology.js?v=2bce4136';
 import { isSavannaHub } from '../juju-bandits.js?v=c350ebba';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
@@ -351,8 +351,8 @@ function emergencySnoozed(engine, now = Date.now()) {
   return true;
 }
 
-/** Accept an offer (the card's accept, or a put-off quest's Try it): in the log and started. */
-function acceptCard(engine, classTsid, def, { gated = false } = {}) {
+/** Accept an offer (the card's accept, or a put-off quest's Try it): in the log and started. A map's own quests too (map-real-feature.js). */
+export function acceptCard(engine, classTsid, def, { gated = false } = {}) {
   // main.js doQuestConversationChoice 6040-6046 / doQuestBegin: starting while dead fails
   // ("You are dead!"); the quest stays in the log, accepted, not started (G255).
   const dead = def.needsStart ? deadStartError(engine) : '';

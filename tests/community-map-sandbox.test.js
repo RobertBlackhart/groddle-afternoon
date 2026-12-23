@@ -89,7 +89,7 @@ describe('community maps: a player\'s map never touches the real save', { skip: 
         await tab.waitForTimeout(3000);
         const map = await tab.evaluate((k) => ({
           practice: window.groddlePractice === true,
-          banner: document.getElementById('draft-banner')?.textContent || '',
+          banner: (document.getElementById('draft-banner')?.innerText || '').replace(/\n/g, ''),
           bannerHref: document.querySelector('#draft-banner a')?.getAttribute('href') || '',
           data: document.querySelector('canvas')?.dataset.communityMap || '',
           street: window.groddleQA.snapshot().street.tsid,

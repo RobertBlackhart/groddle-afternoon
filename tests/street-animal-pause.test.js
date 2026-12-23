@@ -12,10 +12,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { actMessage } from '../public/js/street-objects.js?v=37c52544';
-import { pathTime } from '../public/js/street-creatures.js?v=8ab219f2';
+import { actMessage } from '../public/js/street-objects.js?v=56103cd3';
+import { pathTime } from '../public/js/street-creatures.js?v=db4f6009';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=6a8d27b7';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=b554d9e8';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=edfcf3a7';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
-import { buybackRoom, normalizeBuyback } from '../public/js/home-buyback.js?v=50be238b';
+import { buybackRoom, normalizeBuyback } from '../public/js/home-buyback.js?v=4fef4201';
 import { Display, FakeEl, chain, fakePixi } from './fake-scene.js';
 
 class FakeSource { constructor() { this.destroyed = false; } emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }
@@ -68,8 +68,8 @@ const {
   setBogApartmentLayout,
   setBogExit,
   snapPlacement,
-} = await import('../public/js/home-decor.js?v=41d385c0');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=99defee9');
+} = await import('../public/js/home-decor.js?v=2fa16865');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=11277d4b');
 
 after(() => {
   setBogApartment(false);

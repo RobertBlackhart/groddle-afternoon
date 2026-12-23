@@ -23,10 +23,10 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=2337ff64';
-import { createToolConditionState } from '../public/js/tools.js?v=4d3578e7';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=1e7ef81f';
+import { createToolConditionState } from '../public/js/tools.js?v=462473ca';
 import { createQuestState } from '../public/js/quests.js?v=40bb2830';
-import { countItem } from '../public/js/inventory.js?v=2f6c65d7';
+import { countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const engineDir = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');

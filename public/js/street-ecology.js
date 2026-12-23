@@ -943,7 +943,8 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
       featureCounts: featureCountsFrom(counts),
       resourceNodeClasses: expandResourceClasses(counts, spots),
       ...spotFields(spots, measuredTreeSpots(tsid), measuredWoodTreeSpots(tsid)),
-      ...shrineSpotField(entry.giantId ? tsid : null),
+      // A community map's shrine stands where its maker put it (js/map-real.js withShrine).
+      ...(entry.giantId && Number.isFinite(entry.shrineSpot?.x) && Number.isFinite(entry.shrineSpot?.y) ? { shrineSpot: { x: entry.shrineSpot.x, y: entry.shrineSpot.y } } : shrineSpotField(entry.giantId ? tsid : null)),
     }, entry, indoorAnimals);
   }
   // A feature-built row for a rebuilt street may lift the rendering caps to its

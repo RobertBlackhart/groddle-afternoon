@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TROPHY_DECOR, TROPHY_FIND_TEXT, TROPHY_WHERE_TEXT, trophyGotText, isTrophyDecor, placedTrophies, trophyOfBadge } from '../public/js/home-trophies.js?v=fb89af9a';
+import { TROPHY_DECOR, TROPHY_FIND_TEXT, TROPHY_WHERE_TEXT, trophyGotText, isTrophyDecor, placedTrophies, trophyOfBadge } from '../public/js/home-trophies.js?v=32b2753f';
 import {
   createHomeDecorState,
   displayDeposit,
@@ -26,19 +26,19 @@ import {
   renderOrder,
   stackSurfaceAt,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=41d385c0';
-import { cabinetRefusal } from '../public/js/home-storage.js?v=20aca1da';
-import { canSellClass } from '../public/js/home-street-mp.js?v=a1ecac52';
-import { filterTiles, furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=e42e6043';
+} from '../public/js/home-decor.js?v=2fa16865';
+import { cabinetRefusal } from '../public/js/home-storage.js?v=97f61a4c';
+import { canSellClass } from '../public/js/home-street-mp.js?v=c605e144';
+import { filterTiles, furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=de9ad356';
 import { hasUpgrades, upgradeVerb } from '../public/js/furniture-upgrades.js?v=857d90c1';
 import { NO_SLOT_CLASSES } from '../public/js/pack-slots-data.js?v=27047263';
 import { layoutPack, takesNoSlot } from '../public/js/pack-slots.js?v=96767d14';
 import { WORLD_ART } from '../public/js/world-art-list.js?v=538276fc';
-import { homeTrophyCount, isTrophyClass } from '../public/js/features/item-verbs-feature.js?v=2c0566e3';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=99defee9';
-import { planStreetTrophies } from '../public/js/street-jobs.js?v=d68a5a92';
+import { homeTrophyCount, isTrophyClass } from '../public/js/features/item-verbs-feature.js?v=b3f45a19';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=11277d4b';
+import { planStreetTrophies } from '../public/js/street-jobs.js?v=6ee47fb4';
 import { planEggTrophy } from '../public/js/seasons.js?v=f56d18d5';
-import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=cebf5ad6';
+import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=51d267c0';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9f659afe';
 import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=d74231cb';
 

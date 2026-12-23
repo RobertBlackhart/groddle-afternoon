@@ -42,9 +42,9 @@
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=88a6c9da';
 import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=1026d822';
 import { nearestSurfaceY } from '../walk-surface.js?v=7b735c25';
-import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=e8f02c9a';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
-import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=4d3578e7';
+import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=66db06fe';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
+import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=462473ca';
 import { noteArrivedWords } from '../copy-tags.js?v=0824b483';
 import { getGameDayKey } from '../game-day.js?v=6a8d27b7';
 import { runStreetTransition } from '../screen-fx.js?v=6286c524';
@@ -135,13 +135,13 @@ import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteVie
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=ed125611';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=d214cfc0';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
-import { butlerApi } from './butler-feature.js?v=e0adcf4d';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=05c358bc';
+import { butlerApi } from './butler-feature.js?v=6b0a653f';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=5d657938';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=1c26fa54';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
-import { markStreetEntity } from '../street-render.js?v=2fec9af1';
+import { markStreetEntity } from '../street-render.js?v=95aa0f01';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';
 const PLAYER_ID = 'player';

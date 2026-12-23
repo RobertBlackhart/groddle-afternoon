@@ -64,8 +64,8 @@ import { requireServer, serverPath } from './repos.mjs';
 
 import { readItemTags, readItems } from './inventory/gsjs-data.mjs';
 import { buildItemFloats } from './build-item-floats.mjs';
-import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=4d3578e7';
-import { PIGGY_CROP_SEEDS } from '../public/js/animal-husbandry.js?v=0265fccd';
+import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=462473ca';
+import { PIGGY_CROP_SEEDS } from '../public/js/animal-husbandry.js?v=69e919f5';
 import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
 import { COPY_TAG_RULES } from '../public/js/copy-tags.js?v=0824b483';
 import { KEEPSAKE, STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
@@ -76,7 +76,7 @@ import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=c2020e96';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=80989f10';
 import { BOOK_CLASS, BOOK_ITEM } from '../public/js/books.js?v=090c8abd';
-import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=bb9d22fe';
+import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=e4ef4a89';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const GSJS = join(root, '..', 'glitch-GameServerJS');

@@ -4,15 +4,20 @@
  * the street JSON of builder streets (`emitters[]`, `rumble`); they are not GSJS location events
  * (Q9 stays open) and no shipped street has them.
  *
- *   emitter  { id: 'fx_<n>', kind: 'steam' | 'lava' | 'embers', layer?, x, y, sprite?, rate, size,
- *              height, spread?, period?: [min, max], burst?, hidden? }
+ *   emitter  { id: 'fx_<n>', kind: 'steam' | 'lava' | 'embers' | 'fall', layer?, x, y, sprite?, frame?, rate,
+ *              size, height, spread?, period?: [min, max], burst?, hidden?, when? }
  *            x, y is the vent's mouth in its layer's space, as a deco's anchor is (the middleground
  *            in world px, other layers layer-local); rate is particles a second while it puffs;
  *            size the particle's size in px; height how high the plume rises or the squirt flies;
  *            spread degrees either side of straight up; period the seconds from one burst's start
  *            to the next (a random pick in the range each time) and burst the seconds a burst
  *            lasts. Without a period it never stops. sprite names the particle's art (library or
- *            the zone's own gz_ art); without one a soft built-in shape is drawn.
+ *            the zone's own gz_ art), frame [x, y, w, h] a crop of it; without one a soft built-in
+ *            shape is drawn. when: conditions of the map's (js/map-routines.js MAP_CONDITION).
+ *   fall     leaves, petals and snow drifting down { ..., w, sway?, speed? }: x, y is the middle of the
+ *            line they fall from, w how wide it is, height how far down they go, speed px a second, sway
+ *            px from side to side. rate is a second over all of w. It has been falling for a while when
+ *            the street opens, and only the stretch near the camera is ever drawn (FALL_SPAN)
  *   rumble   { every: [min, max], duration, strength, sound? }  seconds between rumbles, seconds a
  *            rumble lasts, the shake's size in px; the camera shakes through the engine's per-frame
  *            camera offset (game.js nudgeCamera). sound (default true) plays ROCKS_DISAPPEAR, Tiny
@@ -28,21 +33,23 @@
  * (createStreetEffects) by the game (js/features/zone-effects-feature.js), the editor and the
  * render page (/builder-render/).
  */
+import { MAP_CONDITION } from './map-routines.js?v=0746368a';
 import { worldToScreen } from './street-model.js?v=ddb8ecaf';
-import { textureFromUrl, isLoaded, isFailed, onLoaded } from './textures.js?v=70e1b100';
+import { frameTexture, textureFromUrl, isLoaded, isFailed, onLoaded } from './textures.js?v=70e1b100';
 
-export const EFFECT_KINDS = Object.freeze(['steam', 'lava', 'embers']);
+export const EFFECT_KINDS = Object.freeze(['steam', 'lava', 'embers', 'fall']);
 /** Plain words for each kind (inspector, CLI, guide). */
-export const EFFECT_WORDS = Object.freeze({ steam: 'Steam vent', lava: 'Lava squirt', embers: 'Embers' });
+export const EFFECT_WORDS = Object.freeze({ steam: 'Steam vent', lava: 'Lava squirt', embers: 'Embers', fall: 'Falling leaves or snow' });
 /** A new emitter of each kind, as the editor and `cli.mjs effect` place it. */
 export const EFFECT_DEFAULTS = Object.freeze({
   steam: Object.freeze({ rate: 6, size: 70, height: 260, spread: 12, period: Object.freeze([6, 10]), burst: 3.5 }),
   lava: Object.freeze({ rate: 8, size: 26, height: 220, spread: 18, period: Object.freeze([4, 9]), burst: 1.2 }),
   embers: Object.freeze({ rate: 3, size: 12, height: 320, spread: 30 }),
+  fall: Object.freeze({ rate: 4, size: 14, height: 500, spread: 0, w: 800, sway: 30, speed: 60 }),
 });
 /** Each field's range (the schema's, $defs/emitter and $defs/rumble). */
 export const EFFECT_RANGES = Object.freeze({
-  rate: [0.2, 40], size: [4, 240], height: [10, 1200], spread: [0, 90], period: [0.5, 120], burst: [0.1, 60],
+  rate: [0.2, 40], size: [4, 240], height: [10, 1200], spread: [0, 90], period: [0.5, 120], burst: [0.1, 60], fallHeight: [10, 3000], w: [40, 6000], sway: [0, 200], speed: [10, 300],
 });
 export const RUMBLE_RANGES = Object.freeze({ every: [4, 600], duration: [0.2, 6], strength: [1, 24] });
 export const RUMBLE_DEFAULTS = Object.freeze({ every: Object.freeze([14, 30]), duration: 1.6, strength: 6 });
@@ -50,6 +57,8 @@ export const RUMBLE_DEFAULTS = Object.freeze({ every: Object.freeze([14, 30]), d
 export const EFFECT_LIMITS = Object.freeze({ emitters: 40, particles: 400, overdraw: 4, rumbleShare: 0.34, rumbleStrong: 16 });
 export const RUMBLE_SOUND = 'ROCKS_DISAPPEAR';
 const WIDE_AREA = 960 * 540;
+/** The widest stretch of a fall that is ever drawn, px: the widest view and a bit either side. */
+export const FALL_SPAN = 1500;
 /** Lava's gravity in px/s² (a squirt's flight is height-driven, so this sets only its pace). */
 const LAVA_G = 1500;
 
@@ -61,9 +70,12 @@ export function normaliseEmitter(e) {
   const kind = EFFECT_KINDS.includes(e?.kind) ? e.kind : 'steam';
   const d = EFFECT_DEFAULTS[kind];
   const R = EFFECT_RANGES;
-  const period = Array.isArray(e?.period) && e.period.length === 2
+  // A fall never stops: it has no bursts.
+  const period = kind !== 'fall' && Array.isArray(e?.period) && e.period.length === 2
     ? [clamp(num(e.period[0], 5), ...R.period), clamp(num(e.period[1], 5), ...R.period)].sort((a, b) => a - b)
     : null;
+  const fall = kind === 'fall';
+  const frame = Array.isArray(e?.frame) && e.frame.length === 4 && e.frame.every((v) => Number.isFinite(Number(v)) && Number(v) >= 0) && e.frame[2] > 0 && e.frame[3] > 0 ? e.frame.map(Number) : null;
   return {
     id: String(e?.id || ''),
     kind,
@@ -73,16 +85,21 @@ export function normaliseEmitter(e) {
     sprite: typeof e?.sprite === 'string' && e.sprite ? e.sprite : null,
     rate: clamp(num(e?.rate, d.rate), ...R.rate),
     size: clamp(num(e?.size, d.size), ...R.size),
-    height: clamp(num(e?.height, d.height), ...R.height),
+    height: clamp(num(e?.height, d.height), ...(fall ? R.fallHeight : R.height)),
     spread: clamp(num(e?.spread, d.spread), ...R.spread),
     period,
     burst: period ? Math.min(clamp(num(e?.burst, d.burst ?? 2), ...R.burst), period[0]) : null,
     hidden: e?.hidden === true,
+    ...(fall ? { w: clamp(num(e?.w, d.w), ...R.w), sway: clamp(num(e?.sway, d.sway), ...R.sway), speed: clamp(num(e?.speed, d.speed), ...R.speed) } : {}),
+    ...(frame ? { frame } : {}),
+    ...(Array.isArray(e?.when) && e.when.length ? { when: e.when.map(String).filter((c) => MAP_CONDITION.test(c)) } : {}),
   };
 }
 
 /** PURE: the reduced-motion version: half as many particles, a lower plume, slower. */
 export function calmEmitter(n) {
+  // Far fewer, straight down: what falls still says what season it is.
+  if (n.kind === 'fall') return { ...n, rate: Math.max(EFFECT_RANGES.rate[0], n.rate * 0.25), sway: 0, calm: true };
   return { ...n, rate: Math.max(EFFECT_RANGES.rate[0], n.rate * 0.5), height: n.height * 0.6, calm: true };
 }
 
@@ -90,11 +107,14 @@ export function calmEmitter(n) {
 export function particleLife(n) {
   if (n.kind === 'lava') return (2 * Math.sqrt(2 * LAVA_G * n.height)) / LAVA_G + 0.35;
   if (n.kind === 'embers') return 2.6;
+  if (n.kind === 'fall') return n.height / n.speed;
   return 2.4;
 }
 
 /** PURE: the most particles an emitter has alive at once (its pool's size). */
 export function emitterPool(n) {
+  // Only the stretch by the camera is there, so a wide street costs no more than a wide view of it.
+  if (n.kind === 'fall') return Math.max(1, Math.min(EFFECT_LIMITS.particles, Math.round(n.rate * particleLife(n) * Math.min(1, FALL_SPAN / n.w))));
   return Math.max(1, Math.ceil(n.rate * particleLife(n) * (n.kind === 'steam' ? 1.2 : 1)));
 }
 
@@ -235,6 +255,10 @@ function builtInTexture(PIXI, kind) {
     grad.addColorStop(0, 'rgba(255,250,200,1)');
     grad.addColorStop(0.4, 'rgba(255,180,60,0.9)');
     grad.addColorStop(1, 'rgba(255,90,20,0)');
+  } else if (kind === 'fall') {
+    grad.addColorStop(0, 'rgba(255,255,255,0.95)');
+    grad.addColorStop(0.45, 'rgba(250,252,255,0.8)');
+    grad.addColorStop(1, 'rgba(240,246,255,0)');
   } else {
     grad.addColorStop(0, 'rgba(255,255,255,0.85)');
     grad.addColorStop(0.55, 'rgba(236,236,240,0.45)');
@@ -303,16 +327,70 @@ export function createStreetEffects(street, PIXI, view, opts = {}) {
       s.anchor.set(0.5);
       s.visible = false;
       s.fx = { live: false, age: 0, life: 1, vx: 0, vy: 0, x: 0, y: 0, spin: 0, s0: 1, s1: 1 };
-      if (n.kind !== 'steam') s.blendMode = 'add';
+      if (n.kind === 'lava' || n.kind === 'embers') s.blendMode = 'add';
       box.addChild(s);
       pool.push(s);
     }
-    if (tex && !isLoaded(tex)) onLoaded(tex.source || tex, () => { for (const s of pool) if (!s.destroyed) s.texture = tex; });
     const anchor = emitterAnchor(street, n);
     const rnd = seededRandom(`${seed}|${n.id}`);
     const first = n.period ? rnd() * n.period[0] : 0;
-    emitters.push({ n, box, lc, pool, anchor, rnd, tex, next: first, until: n.period ? -1 : Infinity, t: 0, owed: 0, cursor: 0, live: 0 });
+    const em = { n, box, lc, pool, anchor, rnd, tex, cut: null, next: first, until: n.period ? -1 : Infinity, t: 0, owed: 0, cursor: 0, live: 0 };
+    emitters.push(em);
+    // Its own picture, or a crop of it, once the file is here.
+    const dress = () => {
+      if (box.destroyed) return;
+      if (n.frame) em.cut = frameTexture(tex, new PIXI.Rectangle(...n.frame));
+      for (const s of pool) if (!s.destroyed) s.texture = em.cut || tex;
+    };
+    if (tex && isLoaded(tex)) { if (n.frame) dress(); } else if (tex) onLoaded(tex.source || tex, dress);
+    if (n.kind === 'fall') for (const s of pool) drop(em, s, rnd());
   }
+  /** One more leaf (or flake) from the top, `share` of the way down already. */
+  function drop(em, s, share = 0) {
+    const { n, rnd } = em;
+    const f = s.fx;
+    const wide = Math.min(n.w, em.span || FALL_SPAN);
+    if (!f.live) em.live += 1;
+    f.live = true;
+    f.life = particleLife(n) * (0.85 + rnd() * 0.3);
+    f.age = share * f.life;
+    // Somewhere along the stretch that is there now; `away` is how far it swings.
+    f.x = (em.left ?? em.anchor.x - n.w / 2) + rnd() * wide;
+    f.vx = n.sway * (0.5 + rnd() * 0.5);
+    f.vy = 0.5 + rnd() * 0.5;
+    f.y = rnd() * Math.PI * 2;
+    f.spin = n.calm ? 0 : (rnd() - 0.5) * 1.6;
+    f.s0 = (0.7 + rnd() * 0.5) * n.size;
+    f.s1 = f.s0;
+    s.rotation = rnd() * Math.PI * 2;
+    s.visible = true;
+  }
+  /** What falls: always the same number of them, each beginning again at the top, kept to the stretch by the camera. */
+  const stepFall = (em, dt, cam) => {
+    const { n, pool, anchor } = em;
+    const lo = anchor.x - n.w / 2;
+    if (cam) {
+      const wide = Math.min(n.w, Math.max(FALL_SPAN, cam.w + 2 * (n.size + n.sway)));
+      em.span = wide;
+      em.left = clamp(cam.x - (em.lc.x || 0) + cam.w / 2 - wide / 2, lo, lo + n.w - wide);
+    } else if (em.left === undefined) { em.span = Math.min(n.w, FALL_SPAN); em.left = anchor.x - em.span / 2; }
+    em.t += dt;
+    for (let i = 0; i < pool.length; i += 1) {
+      const s = pool[i];
+      const f = s.fx;
+      f.age += dt;
+      if (f.age >= f.life) drop(em, s);
+      // One the camera has left behind comes in again on the other side, as far down as it was.
+      if (f.x < em.left || f.x > em.left + em.span) f.x = em.left + ((((f.x - em.left) % em.span) + em.span) % em.span);
+      const p = f.age / f.life;
+      s.x = f.x + Math.sin(f.age * f.vy + f.y) * f.vx;
+      s.y = anchor.y + p * n.height;
+      s.rotation += f.spin * dt;
+      s.alpha = p < 0.05 ? p / 0.05 : p > 0.88 ? (1 - p) / 0.12 : 1;
+      s.scale.set(f.s0 / Math.max(s.texture?.width || 64, s.texture?.height || 64));
+    }
+  };
+
   const rumble = street?.rumble ? createRumbleClock(street.rumble, seed, { reduced }) : null;
   let shown = true;
 
@@ -358,8 +436,9 @@ export function createStreetEffects(street, PIXI, view, opts = {}) {
     return false;
   };
 
-  const step = (em, dt, boost) => {
+  const step = (em, dt, boost, cam = null) => {
     const { n, pool } = em;
+    if (n.kind === 'fall') { stepFall(em, dt, cam); return; }
     em.t += dt;
     // The burst clock.
     let on = true;
@@ -423,6 +502,12 @@ export function createStreetEffects(street, PIXI, view, opts = {}) {
 
   const onScreen = (em, cam) => {
     if (!cam) return true;
+    if (em.n.kind === 'fall') {
+      const half = em.n.w / 2 + em.n.sway + em.n.size;
+      const cx = em.anchor.x + (em.lc.x || 0);
+      const cy = em.anchor.y + (em.lc.y || 0);
+      return cx + half > cam.x && cx - half < cam.x + cam.w && cy + em.n.height + em.n.size > cam.y && cy - em.n.size < cam.y + cam.h;
+    }
     const m = em.n.height + em.n.size * 2;
     const x = em.anchor.x + (em.lc.x || 0);
     const y = em.anchor.y + (em.lc.y || 0);
@@ -432,6 +517,11 @@ export function createStreetEffects(street, PIXI, view, opts = {}) {
   return {
     rumble,
     emitters,
+    /** Whether one with a `when` is there now; it comes and goes with a short fade (`atOnce` as a street opens). */
+    here(em, on, atOnce = false) {
+      em.here = on;
+      if (atOnce || em.seen === undefined) { em.seen = Number(on); em.box.alpha = em.seen; }
+    },
     /** Move everything on by dtMs; returns the rumble's frame ({ dx, dy, k, started }) or null. */
     update(dtMs, cam = null) {
       const dt = Math.max(0, Math.min(0.1, (Number(dtMs) || 0) / 1000));
@@ -439,9 +529,13 @@ export function createStreetEffects(street, PIXI, view, opts = {}) {
       const boost = r?.active ? 1 + r.k : 1;
       for (let i = 0; i < emitters.length; i += 1) {
         const em = emitters[i];
-        const on = shown && onScreen(em, cam);
+        if (em.seen !== undefined && em.seen !== Number(em.here)) {
+          em.seen = Math.max(0, Math.min(1, em.seen + (em.here ? dt : -dt) / 0.45));
+          em.box.alpha = em.seen;
+        }
+        const on = shown && em.seen !== 0 && onScreen(em, cam);
         em.box.on = on;
-        if (on) step(em, dt, boost);
+        if (on) step(em, dt, boost, cam);
       }
       return r;
     },
@@ -462,7 +556,10 @@ export function createStreetEffects(street, PIXI, view, opts = {}) {
       return { emitters: emitters.length, live: emitters.reduce((n, em) => n + em.live, 0), pooled: emitters.reduce((n, em) => n + em.pool.length, 0), running: emitters.filter((em) => em.box.on).length, rumble: Boolean(rumble), reduced };
     },
     destroy() {
-      for (const em of emitters) if (!em.box.destroyed) em.box.destroy({ children: true });
+      for (const em of emitters) {
+        if (!em.box.destroyed) em.box.destroy({ children: true });
+        if (em.cut && !em.cut.destroyed) em.cut.destroy(false);
+      }
       emitters.length = 0;
     },
   };

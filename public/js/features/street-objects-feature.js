@@ -176,18 +176,18 @@ import {
   treeSkill,
   usedToday,
   waitingIds,
-} from '../street-objects.js?v=37c52544';
+} from '../street-objects.js?v=56103cd3';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
-import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=e6629669';
-import { countItem, removeItem } from '../inventory.js?v=2f6c65d7';
+import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=00476de8';
+import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
-import { quoteWoodTreeHarvest } from '../woodcutting.js?v=cf12dd35';
-import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=3cba8e38';
-import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=fba62826';
-import { applyKinshipUses, highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=94a3f8c1';
+import { quoteWoodTreeHarvest } from '../woodcutting.js?v=3d3788f6';
+import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=1b6c6182';
+import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=5a44cfda';
+import { applyKinshipUses, highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=c7194784';
 import { CREW_NODES } from '../help-dig.js?v=7a854b00';
-import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=1825cba8';
-import { INCUBATION, PIGGY_FEED, incubationLostNotice, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=0265fccd';
+import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=2bce4136';
+import { INCUBATION, PIGGY_FEED, incubationLostNotice, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=69e919f5';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import {
   applyCreatureState,
@@ -214,7 +214,7 @@ import {
   dragonWalkAt,
   kittyWalkAt,
   walkerSpan,
-} from '../street-creatures.js?v=8ab219f2';
+} from '../street-creatures.js?v=db4f6009';
 
 export const STREET_OBJECTS_FEATURE_ID = 'street-objects';
 const RECONCILE_MS = 250;

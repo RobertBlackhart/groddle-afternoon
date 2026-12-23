@@ -32,14 +32,14 @@ import {
   isStorageClass,
   normalizeContents,
   storagePickupLock,
-} from '../public/js/home-storage.js?v=20aca1da';
+} from '../public/js/home-storage.js?v=97f61a4c';
 import {
   createHomeDecorState,
   furnitureDef,
   listPlaceable,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=41d385c0';
+} from '../public/js/home-decor.js?v=2fa16865';
 import {
   BONUS_CARDS,
   FURNITURE_UPGRADES,
@@ -223,7 +223,7 @@ describe('Refrigerator (I489 / #1329)', () => {
       routeQuestEvent,
       syncItemRequirements,
       turnInQuest,
-    } = await import('../public/js/quest-offers.js?v=bf4ff17e');
+    } = await import('../public/js/quest-offers.js?v=22f6bf7b');
 
     resetContentCatalogs();
     await loadContentCatalogsFromDir(join(PUB, 'assets/content'));

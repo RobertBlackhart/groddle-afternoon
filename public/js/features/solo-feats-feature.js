@@ -94,7 +94,8 @@
  * owed lists (qurazyOwed, questOwed) of older saves are read into it once.
  */
 
-import { addItem } from '../inventory.js?v=2f6c65d7';
+import { communityMap } from '../community-map.js?v=d452f4a4';
+import { addItem } from '../inventory.js?v=f2b875a0';
 import { qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { GAME_DAY_MS, getGameDayKey } from '../game-day.js?v=6a8d27b7';
 import {
@@ -146,7 +147,7 @@ import {
 } from '../feat-owed.js?v=d13b6372';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { GIANTS } from '../shrines.js?v=6fa38ba6';
+import { GIANTS } from '../shrines.js?v=e1adad14';
 import {
   MP_DONATIONS,
   MP_TEXT,
@@ -1351,6 +1352,9 @@ function restoreOwed(slice) {
 
 // —— Feature ————————————————————————————————————————————————————————————
 
+/** A community map is a place of its own: what is done there counts toward no Feat of the world's (Austin 2026-12-22). */
+const offTheWorld = () => Boolean(communityMap());
+
 export const soloFeatsFeature = {
   id: SOLO_FEATS_ID,
 
@@ -1397,13 +1401,13 @@ export const soloFeatsFeature = {
 
   /** engine.featsIncrement(featId, amount, opts): pc.feats_increment. */
   featsIncrement(featId, amount, opts, engine) {
-    if (!engine || !FEAT_BY_ID[featId]) return null;
+    if (!engine || !FEAT_BY_ID[featId] || offTheWorld()) return null;
     return increment(engine, featId, amount, opts || {});
   },
 
   /** detail (feature-host event): { animal } on Piggy and Batterfly feeds. */
   onEvent(counter, amount, engine, detail) {
-    onFeatEvent(engine, counter, amount, detail);
+    if (!offTheWorld()) onFeatEvent(engine, counter, amount, detail);
   },
 
   onStreetEnter(street, engine) {
@@ -1439,7 +1443,7 @@ export const soloFeatsFeature = {
   },
 
   onTick(dtMs, now, engine) {
-    if (!engine.started) return;
+    if (!engine.started || offTheWorld()) return;
     // catalog_buffs.js nekkid on_apply / on_remove: the streak starts where you strip.
     const bare = nekkid(engine);
     if (bare && !entry) entry = playerPoint(engine);

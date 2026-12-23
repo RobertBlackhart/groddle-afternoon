@@ -25,6 +25,9 @@
  * online character (&as=online, js/map-visit.js) is the same store, seeded from the online save
  * after it is emptied; its badge says the character is untouched.
  *
+ * What such a map remembers of a visit (js/map-memory.js: its quests and what it gave) is no part of the save: its
+ * keys (groddle-map:*) pass through to the real store, so they outlive the tab.
+ *
  * One entered from a solo game (&as=solo, js/map-gates.js) reads the player's own save through, as the level-up
  * preview below does, and writes only to the copy.
  *
@@ -104,7 +107,9 @@
   // A map play keeps its own store (a level builder ?draft= keeps the plain one, as before).
   const PREFIX = showroom ? 'groddle-practice:showroom:' : lab ? 'groddle-practice:lab:' : edge ? 'groddle-practice:edge:' : mapPlay && !params.has('draft') ? 'groddle-practice:map:' : preview ? 'groddle-practice:preview:' : 'groddle-practice:';
   const READ_THROUGH = new Set(['groddle.avatar.appearance.v1', 'groddle.audio.muted']);
-  const passThrough = (k) => (edge && k.startsWith('groddle.edgereview.')) || (lab && k.startsWith('groddle.climblab.'));
+  // A map with quests or items of its own is remembered in this browser (js/map-memory.js), its own keys only.
+  const mapMemory = mapPlay || params.has('draft');
+  const passThrough = (k) => (mapMemory && k.startsWith('groddle-map:')) || (edge && k.startsWith('groddle.edgereview.')) || (lab && k.startsWith('groddle.climblab.'));
   let real = null;
   let tab = null;
   try { real = window.localStorage; } catch { real = null; }

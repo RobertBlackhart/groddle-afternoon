@@ -28,18 +28,18 @@
  * (status:dishes/dressed/laid), feastLast, feastList (the Look list's row count, or closed).
  */
 
-import { itemName } from '../item-names.js?v=76538c9e';
-import { addItem, countItem, ensureItem, itemIcon, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
-import { giveTrophy } from '../home-trophies.js?v=fb89af9a';
+import { itemName } from '../item-names.js?v=02574403';
+import { addItem, countItem, ensureItem, itemIcon, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
+import { giveTrophy } from '../home-trophies.js?v=32b2753f';
 import { getGameDayKey } from '../game-day.js?v=6a8d27b7';
-import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=b3db2102';
+import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=797389bf';
 import { activeSeasons, parseSeasonDate, potLuckWindow, seasonYearKey } from '../seasons.js?v=f56d18d5';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=7b735c25';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { SEED_CATALOG } from '../garden.js?v=5c31dc98';
+import { SEED_CATALOG } from '../garden.js?v=68b56577';
 import { openListDialog } from '../ui/storage-windows.js?v=9c25f6af';
 import { feastDayKey, servingsText } from '../feast-day.js?v=8fac8ba7';
 import {

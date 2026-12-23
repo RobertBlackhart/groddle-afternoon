@@ -9,7 +9,7 @@
  *     from (onBackClick 566+); the finished pane's Done reads "Back to making <parent>" (380-388).
  */
 
-import { itemName as nameOfItem } from './item-names.js?v=76538c9e';
+import { itemName as nameOfItem } from './item-names.js?v=02574403';
 
 /** StringUtil.aOrAn: "a Knife & Board", "an Awesome Pot". */
 export function aOrAn(word) {

@@ -21,16 +21,16 @@ import { join } from 'node:path';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import {
-  EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_SOUND, normaliseEmitter, calmEmitter, emitterPool, effectsCost,
+  FALL_SPAN, EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_SOUND, normaliseEmitter, calmEmitter, emitterPool, effectsCost,
   createRumbleClock, rumbleShare, rumbleEnvelope, createStreetEffects, seededRandom,
-} from '../public/js/street-effects.js?v=0f183d76';
-import { zoneEffectsFeature } from '../public/js/features/zone-effects-feature.js?v=e10f4742';
-import { useDraftArt } from '../public/js/builder/draft-play.js?v=d74021dd';
+} from '../public/js/street-effects.js?v=5cbaf942';
+import { zoneEffectsFeature } from '../public/js/features/zone-effects-feature.js?v=0a811d3a';
+import { useDraftArt } from '../public/js/builder/draft-play.js?v=8ac454cd';
 import { run, effectOps, rumbleOps, effectsReport, placeOps, ladderTiling, LADDER_TILINGS } from '../tools/builder/cli.mjs';
 import * as textures from '../public/js/textures.js?v=70e1b100';
-import { installNewArt } from '../public/js/builder/new-art.js?v=017d1fa8';
+import { installNewArt } from '../public/js/builder/new-art.js?v=b3464462';
 import { newStreet } from '../public/js/builder/templates.js?v=17498565';
-import { kindChange, costWords } from '../public/js/builder/editor-effects.js?v=ab29bc73';
+import { kindChange, costWords } from '../public/js/builder/editor-effects.js?v=6a2c7170';
 import { HAS_PHP, PHP } from './php.js';
 
 const json = (p) => JSON.parse(readFileSync(join(GAME_DIR, p), 'utf8'));
@@ -119,6 +119,17 @@ describe('zone effects: the pure half (js/street-effects.js)', () => {
     assert.equal(createRumbleClock(null, 'x').step(1).dx, 0);
   });
 
+  it('what falls: wide, no bursts, costs only the stretch by the camera, and calmer for those who ask', () => {
+    const n = normaliseEmitter({ id: 'fx_1', kind: 'fall', x: 0, y: -900, w: 4000, height: 800, rate: 20, period: [3, 4], frame: [0, 0, 32, 32] });
+    assert.deepEqual([n.w, n.sway, n.speed, n.period, n.frame], [4000, 30, 60, null, [0, 0, 32, 32]]);
+    assert.equal(emitterPool(n), Math.round(20 * (800 / 60) * (FALL_SPAN / 4000)));
+    assert.equal(emitterPool({ ...n, w: 1000 }), Math.round(20 * (800 / 60)));
+    assert.deepEqual([calmEmitter(n).sway, calmEmitter(n).height], [0, 800]);
+    assert.ok(emitterPool(calmEmitter(n)) < emitterPool(n) / 3);
+    assert.equal('w' in normaliseEmitter({ kind: 'steam', x: 0, y: 0, w: 300 }), false, 'only what falls has a width');
+    assert.equal(normaliseEmitter({ kind: 'steam', x: 0, y: 0, height: 3000 }).height, 1200);
+  });
+
   it('seeded random is deterministic per seed', () => {
     const a = seededRandom('x');
     const b = seededRandom('x');
@@ -171,6 +182,27 @@ describe('zone effects: the view (pooled sprites)', () => {
     const still = createStreetEffects(s, PIXI, fakeView(PIXI, s), { reduced: false, always: true });
     still.simulate(2.2);
     assert.ok(still.emitters.every((em) => em.live > 0), 'every emitter puffing in a still');
+  });
+
+  it('it is snowing already when the street opens, and stays with the camera across a wide street', () => {
+    const w = street({ emitters: [{ id: 'fx_1', kind: 'fall', x: 0, y: -900, w: 5000, height: 700, rate: 20, sway: 20 }] });
+    const { PIXI, made } = fakePixi();
+    const fx = createStreetEffects(w, PIXI, fakeView(PIXI, w), { reduced: false });
+    const [em] = fx.emitters;
+    const lo = em.anchor.x - 2500;
+    const sprites = made.sprites;
+    for (const x of [lo + 200, lo + 260, lo + 4000]) {
+      fx.update(16, { x, y: em.anchor.y, w: 1000, h: 700 });
+      const seen = em.pool.filter((p) => p.x > x && p.x < x + 1000);
+      assert.equal(em.live, em.pool.length);
+      assert.ok(seen.length > em.pool.length * 0.45, `${seen.length} of ${em.pool.length} in view at ${x}`);
+      assert.ok(Math.max(...seen.map((p) => p.y)) - Math.min(...seen.map((p) => p.y)) > 500, 'all the way down');
+    }
+    for (let i = 0; i < 1500; i += 1) fx.update(33, { x: lo + 4000, y: em.anchor.y, w: 1000, h: 700 });
+    assert.ok(em.pool.every((p) => p.x >= lo - 20 && p.x <= lo + 5020 && p.y >= em.anchor.y && p.y <= em.anchor.y + 700));
+    assert.equal(made.sprites, sprites);
+    fx.update(16, { x: lo + 4000, y: em.anchor.y + 2000, w: 1000, h: 700 });
+    assert.equal(fx.stats().running, 0, 'below it all');
   });
 
   it('a rumble boosts the emitters while it shakes, and comes back as the frame\'s offset', () => {
@@ -295,7 +327,7 @@ describe('the site keeps effects and hands the play-test its art (groddle-aftern
     return z;
   };
   it('the store\'s check passes effects and refuses a bad one', () => {
-    const check = (z) => JSON.parse(php(`require ${JSON.stringify(SITE_DIR)} . '/src/BuilderOpError.php'; require ${JSON.stringify(SITE_DIR)} . '/src/BuilderOps.php'; echo json_encode(Groddle\\Minn\\BuilderOps::check(json_decode(stream_get_contents(STDIN), false), 'mossy-hollow'));`, z));
+    const check = (z) => JSON.parse(php(`require ${JSON.stringify(SITE_DIR)} . '/src/BuilderOpError.php'; require ${JSON.stringify(SITE_DIR)} . '/src/BuilderOps.php'; require ${JSON.stringify(SITE_DIR)} . '/src/MapReal.php'; echo json_encode(Groddle\\Minn\\BuilderOps::check(json_decode(stream_get_contents(STDIN), false), 'mossy-hollow'));`, z));
     assert.deepEqual(check(zone()), []);
     const bad = zone();
     bad.streets[0].street.emitters.push({ id: 'fx_2', kind: 'smoke', x: 0, y: 0 });
@@ -307,7 +339,7 @@ describe('the site keeps effects and hands the play-test its art (groddle-aftern
   it('the play bundle carries the zone\'s new art by name and sha256, nothing else', () => {
     const z = zone();
     z.assets.gz_ai_basalt_ledge_small = { origin: 'new', licence: 'ai-generated', sha256: 'b'.repeat(64), author: 'x' };
-    const out = JSON.parse(php(`require ${JSON.stringify(SITE_DIR)} . '/src/AdminBuilder.php'; echo json_encode(Groddle\\Minn\\AdminBuilder::bundle(json_decode(stream_get_contents(STDIN), false)));`, z));
+    const out = JSON.parse(php(`require ${JSON.stringify(SITE_DIR)} . '/src/AdminBuilder.php'; require ${JSON.stringify(SITE_DIR)} . '/src/MapReal.php'; echo json_encode(Groddle\\Minn\\AdminBuilder::bundle(json_decode(stream_get_contents(STDIN), false)));`, z));
     assert.deepEqual(out.art, { gz_ai_basalt_ledge_small: { sha256: 'b'.repeat(64) } });
     assert.deepEqual(out.streets[z.streets[0].street.tsid].rumble, z.streets[0].street.rumble);
   });

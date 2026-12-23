@@ -9,12 +9,12 @@ import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { VENDOR_FINDER_TEXT, vendorFinderRows, vendorKinds, vendorRowWhere } from '../public/js/vendor-finder.js?v=88674782';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=697cfbac';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=1825cba8';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=32ab73e6';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=2bce4136';
 import { findRoute } from '../public/js/map-routes.js?v=7e5e5882';
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=85f922cb';
-import { selectVendorProfile } from '../public/js/vendor.js?v=3879ddde';
+import { selectVendorProfile } from '../public/js/vendor.js?v=42b5efe9';
 import { PUBLIC_HUBS, unlistedStreet } from '../public/js/map-graph.js?v=f58ba7bb';
 import { isPrivateStreet } from '../public/js/private-streets.js?v=e0a38930';
 

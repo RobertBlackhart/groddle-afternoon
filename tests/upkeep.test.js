@@ -32,13 +32,13 @@ import {
   upkeepRunning,
 } from '../public/js/upkeep.js?v=3b531a5b';
 import { applyTowerLobbyLook, TOWER_RESTORE_CLASSES, TOWER_RESTORES } from '../public/js/apartment-tower-restore.js?v=f0ef2589';
-import { featuredTitle } from '../public/js/featured-project.js?v=fa27a4a3';
-import { isSharedJob } from '../public/js/street-jobs-mp.js?v=1577ec61';
-import { boardStreets, projectEntry } from '../public/js/projects-tracker.js?v=b56875c0';
-import { jobRewardsText, normalizeStreetJobState, PHASE_WINNER_COUNTER } from '../public/js/street-jobs.js?v=d68a5a92';
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=b7db2793';
-import { upkeepFeature } from '../public/js/features/upkeep-feature.js?v=b5e8fff6';
-import { createToolConditionState } from '../public/js/tools.js?v=4d3578e7';
+import { featuredTitle } from '../public/js/featured-project.js?v=3074288c';
+import { isSharedJob } from '../public/js/street-jobs-mp.js?v=5c8cf18d';
+import { boardStreets, projectEntry } from '../public/js/projects-tracker.js?v=54ab8831';
+import { jobRewardsText, normalizeStreetJobState, PHASE_WINNER_COUNTER } from '../public/js/street-jobs.js?v=6ee47fb4';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=ee26b983';
+import { upkeepFeature } from '../public/js/features/upkeep-feature.js?v=9fe0cebd';
+import { createToolConditionState } from '../public/js/tools.js?v=462473ca';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP } from './php.js';

@@ -9,9 +9,9 @@ import { before, beforeEach, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=98577315';
-import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=5af6e3b9';
-import { RECIPE_CATALOG, ensureMakingItems, makingSkillAdjustments, recipeEnergyCost, setRecipeCatalog } from '../public/js/making.js?v=b3db2102';
+import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=471a1676';
+import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=ff7a3d42';
+import { RECIPE_CATALOG, ensureMakingItems, makingSkillAdjustments, recipeEnergyCost, setRecipeCatalog } from '../public/js/making.js?v=797389bf';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9f659afe';
 
 const pub = join(import.meta.dirname, '..', 'public');

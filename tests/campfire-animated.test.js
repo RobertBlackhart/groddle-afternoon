@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { isAnimatedDeco } from '../public/js/deco-anim.js?v=083e06ce';
 import { SNOWED_IN_TSID } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
 import { WINTER_WALK_TSID } from '../public/js/winter-walk-streets.js?v=bd12ea10';
-import { ANIMATED_CAMP_PIECES, CAMP_PIECES } from '../public/js/quest-rooms/juju-camp.js?v=1081ca84';
+import { ANIMATED_CAMP_PIECES, CAMP_PIECES } from '../public/js/quest-rooms/juju-camp.js?v=b82dca12';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const FIRE = 'juju_grandma_campfire_01a_al1';

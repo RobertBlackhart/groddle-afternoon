@@ -11,13 +11,13 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import '../public/js/features/index.js?v=c0c99b07'; // the item catalog
-import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
-import { questInstancesFeature as feat } from '../public/js/features/quest-instances-feature.js?v=9a5a586e';
-import { metaOf } from '../public/js/features/home-storage-feature.js?v=105c68f2';
-import { cabinetRefusal } from '../public/js/home-storage.js?v=20aca1da';
-import { HUNT_KEY, ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=1081ca84';
-import { keepsakeReason } from '../public/js/keepsakes.js?v=16ee72d3';
+import '../public/js/features/index.js?v=02a8885d'; // the item catalog
+import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
+import { questInstancesFeature as feat } from '../public/js/features/quest-instances-feature.js?v=da5824e0';
+import { metaOf } from '../public/js/features/home-storage-feature.js?v=247caba3';
+import { cabinetRefusal } from '../public/js/home-storage.js?v=97f61a4c';
+import { HUNT_KEY, ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=b82dca12';
+import { keepsakeReason } from '../public/js/keepsakes.js?v=71c1b6d2';
 
 const PW = 'juju_paperweight';
 const Q1 = 'help_juju_bandits';

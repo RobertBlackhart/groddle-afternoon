@@ -13,12 +13,12 @@ import vm from 'node:vm';
 import { CLIMB_LAB_TSID, CLIMB_TUNING } from '../public/js/climb-lab.js?v=418ca8ac';
 import { startClimbLab } from '../public/js/climb-lab-boot.js?v=a2e0b9a5';
 import { climbLabStreet } from '../public/js/climb-lab-street.js?v=8abac868';
-import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=a93bc862';
+import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=097847a6';
 import { canUseOnlineReports, reportContext } from '../public/js/features/bug-report-feature.js?v=9531c427';
 import { bootMapVisit, clearMapVisit, mapVisit, mapVisitParams } from '../public/js/map-visit.js?v=a6bd313e';
 import { createBrowserSaveStore } from '../public/js/save-store.js?v=e9b89017';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=64753264';
-import { countItem } from '../public/js/inventory.js?v=2f6c65d7';
+import { countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

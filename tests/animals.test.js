@@ -11,9 +11,9 @@ import {
   feedAnimal,
   resetAnimalDay,
   animalStatusLabel,
-} from '../public/js/animals.js?v=fba62826';
-import { getVerbsFor, runVerb } from '../public/content.js?v=6c3de519';
-import { actionDurationFor, actionLabelFor, ACTION_DURATION_MS } from '../public/js/action-timing.js?v=df80694f';
+} from '../public/js/animals.js?v=5a44cfda';
+import { getVerbsFor, runVerb } from '../public/content.js?v=02035e81';
+import { actionDurationFor, actionLabelFor, ACTION_DURATION_MS } from '../public/js/action-timing.js?v=a1bfbf65';
 
 const here = dirname(fileURLToPath(import.meta.url));
 

@@ -47,14 +47,14 @@
  * street the server doesn't share keep the save's own plots, as before.
  */
 
-import { itemName as nameOfItem } from '../item-names.js?v=76538c9e';
-import { ensureItem } from '../inventory.js?v=2f6c65d7';
+import { itemName as nameOfItem } from '../item-names.js?v=02574403';
+import { ensureItem } from '../inventory.js?v=f2b875a0';
 import { isItemFloor, platformYAt } from '../street-model.js?v=ddb8ecaf';
-import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, getStreetEcologyCatalog, streetEcologyAliases } from '../street-ecology.js?v=1825cba8';
+import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, getStreetEcologyCatalog, streetEcologyAliases } from '../street-ecology.js?v=2bce4136';
 import { trantStatusLabel } from '../trants.js?v=b9577da7';
 import { loadTrantLook, trantLook } from '../trant-looks.js?v=18c3fafa';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
-import { woodTreeStatusLabel } from '../woodcutting.js?v=cf12dd35';
+import { woodTreeStatusLabel } from '../woodcutting.js?v=3d3788f6';
 import {
   GROWN_TREE_LABELS,
   SEASONED_BEANS,
@@ -75,12 +75,12 @@ import {
   soilSpawnClasses,
   soilSpritePaths,
   tickPlot,
-} from '../patches.js?v=eacee308';
+} from '../patches.js?v=c3529e10';
 import { frameTexture, keepRetrying, loadKeptTexture, onArrives, textureFromUrl } from '../textures.js?v=70e1b100';
-import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=4d3578e7';
-import { effectTokens } from '../notify.js?v=504a2fc6';
+import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=462473ca';
+import { effectTokens } from '../notify.js?v=d4c7a9ed';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { plotSignature, replayRng } from '../shared-patches.js?v=2f22c68e';
+import { plotSignature, replayRng } from '../shared-patches.js?v=b624ab4d';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
 

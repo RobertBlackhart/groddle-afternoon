@@ -55,7 +55,7 @@
  */
 
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=88a6c9da';
-import { itemName } from '../item-names.js?v=76538c9e';
+import { itemName } from '../item-names.js?v=02574403';
 import {
   BAGS_NEEDED,
   BAG_REMINDER_MS,
@@ -154,14 +154,14 @@ import {
 } from '../newxp.js?v=c2020e96';
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=a4ba8d6a';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=34876cac';
 import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=f8e1e050';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=0ac9a0f1';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
 import { assignQuest, completeQuest } from '../quests.js?v=40bb2830';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=bf4ff17e';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=22f6bf7b';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -180,8 +180,8 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } fro
 import { upgradeSource } from '../sprite-hires.js?v=3d11e1e4';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=b5d26d9a';
-import { HOME_MACHINE } from '../home-ticket.js?v=e297bb4e';
-import { createAnimalState } from '../animals.js?v=fba62826';
+import { HOME_MACHINE } from '../home-ticket.js?v=84869762';
+import { createAnimalState } from '../animals.js?v=5a44cfda';
 import {
   AK_ANIMALS,
   AK_BUBBLE,

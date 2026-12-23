@@ -12,7 +12,7 @@
  * third of Glitch's 20 s); rock chunks 50 → deplete/respawn.
  */
 
-import { itemCount } from './item-names.js?v=76538c9e';
+import { itemCount } from './item-names.js?v=02574403';
 import {
   addItem,
   removeItem,
@@ -20,8 +20,8 @@ import {
   ensureItem,
   itemIcon,
   ITEM_CATALOG,
-} from './inventory.js?v=2f6c65d7';
-import { GRINDER_TOOLS, canUseTool, firstWorkingTool, useToolCondition } from './tools.js?v=4d3578e7';
+} from './inventory.js?v=f2b875a0';
+import { GRINDER_TOOLS, canUseTool, firstWorkingTool, useToolCondition } from './tools.js?v=462473ca';
 import { SKILL_PACKAGES, skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import { pace, rockRespawnMs } from './pace.js?v=c07dfbd8';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';

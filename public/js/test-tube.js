@@ -30,8 +30,8 @@
  * never take away what a save already has. js/features/compound-discovery-feature.js stamps once per
  * save: a save that existed before the stamp keeps all sixteen; a new character starts with none.
  */
-import { addItem, countItem, ITEM_CATALOG, removeItem } from './inventory.js?v=2f6c65d7';
-import { makingRequiredSkill, pluralizeItem, RECIPE_CATALOG } from './making.js?v=b3db2102';
+import { addItem, countItem, ITEM_CATALOG, removeItem } from './inventory.js?v=f2b875a0';
+import { makingRequiredSkill, pluralizeItem, RECIPE_CATALOG } from './making.js?v=797389bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
 

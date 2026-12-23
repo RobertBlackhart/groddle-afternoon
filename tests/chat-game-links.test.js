@@ -27,7 +27,7 @@ import {
 } from '../public/js/chat-game-links.js?v=de87fe7b';
 import { GAME_LINK_EVENT, appendLinkedText, bindChatLinks, setGameLinkLabels } from '../public/js/chat-links.js?v=bb3e768f';
 import { chatBubbleText } from '../public/js/ui/chat-input.js?v=5c0cf06e';
-import { chatGameLinksFeature, expandForSend, followChatLink, insertChatLink } from '../public/js/features/chat-game-links-feature.js?v=c95290a0';
+import { chatGameLinksFeature, expandForSend, followChatLink, insertChatLink } from '../public/js/features/chat-game-links-feature.js?v=786a4025';
 import { page } from './social-fake-dom.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -46,18 +46,18 @@
  * giftDrag (none|dragging|over:<id>); window.groddleGifts.
  */
 
-import { itemName } from '../item-names.js?v=76538c9e';
+import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=2f6c65d7';
-import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4d3578e7';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
+import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=462473ca';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=dcd92e9e';
-import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=a58a2b99';
+import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=bd079883';
 import { isBagClass, unitPlaces, unitRankAt } from '../pack-slots.js?v=96767d14';
 import { createMinnAccount } from '../minn-account.js?v=88468360';
 import { createItemPicker } from '../ui/item-picker.js?v=332f48b8';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=7bb4d9bc';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=3dd8f90d';
 import { noteDropWire } from '../ground-notes.js?v=d214cfc0';
 import {
   BOX_KEEP,
@@ -85,12 +85,12 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=1563ee24';
+} from '../gifts.js?v=07b4456f';
 import { saveStore, savedThrough } from '../save-store.js?v=e9b89017';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
-import { draggedHere, draggedStack } from '../drag-stack.js?v=73c3861c';
+import { draggedHere, draggedStack } from '../drag-stack.js?v=393493d5';
 import { ownGroundPlaces } from '../ground-stacks.js?v=22792362';
 import { copyIcon } from '../books.js?v=090c8abd';
 

@@ -29,8 +29,8 @@
  * &discovery=off quiets any route). Canvas: itemDiscoveryStamped, itemDiscoverySeen,
  * itemDiscoveryLast (class:shown:iMG), itemDiscoveryCount, itemDiscoveryQuiet.
  */
-import { itemName } from '../item-names.js?v=76538c9e';
-import { ITEM_CATALOG, addItem, ensureItem } from '../inventory.js?v=2f6c65d7';
+import { itemName } from '../item-names.js?v=02574403';
+import { ITEM_CATALOG, addItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=c2020e96';
 import {
@@ -201,6 +201,12 @@ export const itemDiscoveryFeature = {
   suppressDiscovery(cls) {
     if (typeof cls !== 'string' || seen.has(cls)) return true;
     suppressNext.set(cls, (suppressNext.get(cls) || 0) + 1);
+    return true;
+  },
+
+  /** What is being put back into the pack (a community map's visit taken up again) was discovered when it was found. */
+  itemsPutBack(classes) {
+    for (const cls of classes || []) seen.add(String(cls));
     return true;
   },
 

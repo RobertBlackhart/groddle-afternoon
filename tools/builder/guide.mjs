@@ -4,20 +4,21 @@
  * module the validator and the game use (avatar-step.js, reach-graph.js, validate.js, ops.js, the
  * style profiles), so the card cannot drift from what is checked.
  */
-import { GADGET_DEFAULTS, GADGET_KINDS, GADGET_RANGES, GADGET_WORDS } from '../../public/js/map-gadgets.js?v=88e264ad';
-import { CREATURE_LIMITS, CREATURE_RANGES, MOVE_WORDS } from '../../public/js/map-creatures.js?v=956f93d8';
+import { MAP_EVENTS, REAL_LIMITS } from '../../public/js/map-real.js?v=6c6dc155';
+import { GADGET_DEFAULTS, GADGET_KINDS, GADGET_RANGES, GADGET_WORDS } from '../../public/js/map-gadgets.js?v=ccb3f4e0';
+import { CREATURE_LIMITS, CREATURE_RANGES, MOVE_WORDS } from '../../public/js/map-creatures.js?v=f70b8327';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME_DIR } from '../repos.mjs';
 import { GRAVITY, JUMP_SPEED, WALK_MAX, FLOOR_ACCEL, AIR_ACCEL_ADD, FRICTION_THRESH, STREET_PHYSICS_TERMINAL_VY, AVATAR_BODY_H, GROUND_SNAP, NORMAL_BUFF } from '../../public/js/avatar-step.js?v=b61c9a54';
-import { FLOAT_REACH, FLOAT_OPEN, FLOOR_SKIRT } from '../../public/js/builder/ground.js?v=2cd66dfd';
-import { RULES, LIMITS, MIN_VIEW, PARALLAX_VIEW, LICENCES, plainApex, LEDGE_RISE } from '../../public/js/builder/validate.js?v=71516549';
-import { REACH_LIMITS, POST_REACH_X, POST_BELOW, DOOR_REACH_X, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetWorld, jumpArc } from '../../public/js/builder/reach-graph.js?v=420752f2';
-import { OP_NAMES } from '../../public/js/builder/ops.js?v=f311eb3f';
+import { FLOAT_REACH, FLOAT_OPEN, FLOOR_SKIRT } from '../../public/js/builder/ground.js?v=6f812130';
+import { RULES, LIMITS, MIN_VIEW, PARALLAX_VIEW, LICENCES, plainApex, LEDGE_RISE } from '../../public/js/builder/validate.js?v=d52bcab3';
+import { REACH_LIMITS, POST_REACH_X, POST_BELOW, DOOR_REACH_X, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetWorld, jumpArc } from '../../public/js/builder/reach-graph.js?v=b271ce9a';
+import { OP_NAMES } from '../../public/js/builder/ops.js?v=e1ff1118';
 import { LAYER_ROLES } from '../../public/js/builder/layer-role.js?v=e585f610';
 import { POPULATION_CLASSES } from '../../public/js/builder/zone.js?v=7e2fc46a';
 import { SCOPES, RATES, RENDER } from './limits.mjs';
-import { EFFECT_KINDS, EFFECT_WORDS, EFFECT_DEFAULTS, EFFECT_RANGES, EFFECT_LIMITS, RUMBLE_RANGES, RUMBLE_DEFAULTS, RUMBLE_SOUND } from '../../public/js/street-effects.js?v=0f183d76';
+import { EFFECT_KINDS, EFFECT_WORDS, EFFECT_DEFAULTS, EFFECT_RANGES, EFFECT_LIMITS, RUMBLE_RANGES, RUMBLE_DEFAULTS, RUMBLE_SOUND } from '../../public/js/street-effects.js?v=5cbaf942';
 
 /** Spec 2.1: where each kind of thing is measured. */
 export const SPACES = Object.freeze([
@@ -94,27 +95,33 @@ export function builderGuide() {
     effects: {
       what: 'Zone ambient effects (spec 15 Q12): emitters placed like decos, and a street-wide earthquake rumble. Zone streets only, solo only; prefers-reduced-motion turns the shake off and calms the emitters.',
       kinds: Object.fromEntries(EFFECT_KINDS.map((k) => [k, { words: EFFECT_WORDS[k], defaults: EFFECT_DEFAULTS[k] }])),
-      fields: { rate: 'particles a second while it puffs', size: 'a particle\'s size in px', height: 'how high the plume rises or the squirt flies, px', spread: 'degrees either side of straight up', period: '[min, max] seconds from one burst\'s start to the next; leave it out to never stop', burst: 'seconds a burst lasts (at most the shortest period)', sprite: 'optional particle art (library or gz_); the built-in soft shape otherwise', layer: 'which layer it draws with (just above that layer\'s decos)' },
+      fields: { rate: 'particles a second while it puffs', size: 'a particle\'s size in px', height: 'how high the plume rises or the squirt flies, px', spread: 'degrees either side of straight up', period: '[min, max] seconds from one burst\'s start to the next; leave it out to never stop', burst: 'seconds a burst lasts (at most the shortest period)', sprite: 'optional particle art (library or gz_); the built-in soft shape otherwise', layer: 'which layer it draws with (just above that layer\'s decos)', 'w, sway, speed': 'fall only (leaves, petals, snow): how wide the line it falls from is (x, y its middle), px it swings, px a second; height is how far down it goes', frame: '[x, y, w, h], a crop of the sprite', when: 'conditions of the map\'s: it is there only while they hold' },
       ranges: EFFECT_RANGES,
       rumble: { ranges: RUMBLE_RANGES, defaults: RUMBLE_DEFAULTS, sound: RUMBLE_SOUND, fields: { every: '[min, max] seconds between rumbles', duration: 'seconds a rumble lasts', strength: 'the camera shake in px', sound: 'false for a silent rumble' } },
       limits: EFFECT_LIMITS,
-      cli: ['effect --street k --kind steam --x 0 --y -60', 'set <street>/fx_1 rate=4 period=[5,9]', 'rm <street>/fx_1', 'rumble --street k --every 14,30 --duration 1.6 --strength 6', 'effects --street k'],
+      cli: ['effect --street k --kind steam --x 0 --y -60', 'effect --street k --kind fall --x 0 --y -700 --w 3000 --height 700 --rate 12', 'set <street>/fx_1 rate=4 period=[5,9]', 'rm <street>/fx_1', 'rumble --street k --every 14,30 --duration 1.6 --strength 6', 'effects --street k'],
       ops: 'emitter.add {street, emitter: {kind, layer, x, y, ...}}, emitter.set {street, id, set}, emitter.remove {street, id}; street.set {street, set: {rumble}}',
     },
     creatures: {
       what: 'A map maker\'s own animals and moving things (js/map-creatures.js): a sheet of frames placed among a layer\'s decos, that stands, strolls, swims or passes by, and answers a click with a clip and a line. Zone streets only, solo only. They never give or take anything.',
       moves: MOVE_WORDS,
-      fields: { sprite: 'its picture (your upload, or a library deco)', 'x, y': 'its feet, as a deco\'s anchor', 'w, h': 'the size one whole frame is drawn at', z: 'its place among the layer\'s decos: a fence at a higher z stands in front', sheet: '{cols, rows} an even grid, or {w, h, rects: [[x, y, w, h, ox, oy]]} packed frames, in the sheet\'s px', clips: '{idle: {from, count, fps}, walk, hello, and its tricks}', move: '{kind, from, to, speed, rise}', rest: '[min, max] seconds between walks and habits', habits: 'clips it plays by itself', name: 'makes it someone to click', about: 'the line under the name', says: 'its answers to a hello, in turn', verbs: '[{label, clip, says}]', guide: 'false leaves it out of the map\'s field guide', glow: 'a light: comes up over the night as the sky darkens' },
+      fields: { sprite: 'its picture (your upload, or a library deco)', 'x, y': 'its feet, as a deco\'s anchor', 'w, h': 'the size one whole frame is drawn at', z: 'its place among the layer\'s decos: a fence at a higher z stands in front', sheet: '{cols, rows} an even grid, or {w, h, rects: [[x, y, w, h, ox, oy]]} packed frames, in the sheet\'s px', clips: '{idle: {from, count, fps}, walk, hello, and its tricks}', move: '{kind, from, to, speed, rise}, or {kind: "path", points: [[x, y, wait]], speed, loop: "round" | "back"}: point to point, up a tree with its climb and cling clips', when: 'conditions: it is there only while they hold', flicker: 'a glow that wavers like a fire', rest: '[min, max] seconds between walks and habits', habits: 'clips it plays by itself', name: 'makes it someone to click', about: 'the line under the name', says: 'its answers to a hello, in turn', verbs: '[{label, clip, says}]', guide: 'false leaves it out of the map\'s field guide', glow: 'a light: comes up over the night as the sky darkens' },
       ranges: CREATURE_RANGES,
       limits: CREATURE_LIMITS,
       ops: 'creature.add {street, creature: {...}}, creature.set {street, id, set, unset}, creature.remove {street, id}; street.set {street, set: {ownLight: true}} keeps a place indoors its own light',
     },
     gadgets: {
-      what: 'Lava, steam lifts and rafts (js/map-gadgets.js), the moving parts of a made street. Zone streets only, solo only. They only move the avatar: lava and mud toss it back where it last stood, unhurt. The reach map knows them: a raft counts as a floor along its way, a lift or a vent as a ladder, a pool as nowhere to stand.',
+      what: 'Lava, steam lifts and rafts (js/map-gadgets.js), the moving parts of a made street. Zone streets only, solo only. They only move the avatar: lava and mud toss it back where it last stood, unhurt; a floor is a plain still one, for a bridge that is there only `when` the map says so. The reach map knows them: a raft counts as a floor along its way, a lift or a vent as a ladder, a pool as nowhere to stand.',
       kinds: Object.fromEntries(GADGET_KINDS.map((k) => [k, { words: GADGET_WORDS[k], defaults: GADGET_DEFAULTS[k] }])),
-      fields: { 'x, y': 'its middle: a pool\'s surface, a vent\'s mouth, where feet stand on a raft', w: 'its width', look: 'a pool: lava, mud or water', rise: 'a vent: how high it lifts, px', 'on, off': 'a vent: seconds it blows and rests (off 0: always)', 'x2, y2': 'a mover: the other end of its way', secs: 'a mover: seconds a way', wait: 'a mover: seconds at each end', z: 'its place among the middleground\'s decos', sprite: 'its picture (your upload, or a library deco); without one the game draws a plain one', pic: '{w, h, drop}: the size one picture is drawn at, and how far its foot is under y', 'sheet, fps': 'frames, as a creature\'s sheet, all looping' },
+      fields: { 'x, y': 'its middle: a pool\'s surface, a vent\'s mouth, where feet stand on a raft', w: 'its width', look: 'a pool: lava, mud or water', rise: 'a vent: how high it lifts, px', 'on, off': 'a vent: seconds it blows and rests (off 0: always)', 'x2, y2': 'a mover: the other end of its way; a floor that slopes: its other end (x, y is then one end)', when: 'conditions of the map\'s (map:, has:, quest:): it is there, floor and all, only while they hold', secs: 'a mover: seconds a way', wait: 'a mover: seconds at each end', z: 'its place among the middleground\'s decos', sprite: 'its picture (your upload, or a library deco); without one the game draws a plain one', pic: '{w, h, drop}: the size one picture is drawn at, and how far its foot is under y', 'sheet, fps': 'frames, as a creature\'s sheet, all looping' },
       ranges: GADGET_RANGES,
       ops: 'gadget.add {street, gadget: {...}}, gadget.set {street, id, set, unset}, gadget.remove {street, id}',
+    },
+    own: {
+      what: 'A community map\'s own items, badges, stations, recipes, shops and quests (js/map-real.js), on the zone itself, in the game\'s own pack, badge window, Make window and quest log while the map plays. The visit is a copy: nothing in it is the player\'s, and it is kept in their browser. docs/maps/agents.md has a whole quest worked through.',
+      fields: { journal: '{name}', items: '[{id, name, plural, about, pic, stack, cost, keep, eat}]', badges: '[{id, name, about, says, pic, rewards}]', stations: '[{id, name, pic}]', recipes: '[{id, at, name, takes, gives, secs, energy, img, secret}]', shops: '[{id, name, sells: [{id, price}], buys}]', 'street.shrine': '{giant, x, y}: one of the game\'s shrines', quests: '[{id, title, about, from, offer: [{says, answer}], start, repeat, steps: [{text, when, count}], rewards, done}]', 'a connect\'s when, why': 'an arm that opens once they hold, and what pressing it says until then' },
+      limits: REAL_LIMITS, events: MAP_EVENTS,
+      ops: 'item.set {item, at?}, item.remove {id}, and the same for badge, station, recipe, shop and quest; journal.set {journal | null}',
     },
     ground: {
       what: "Standing a street on the ground (lane GROUNDED): the floor's art runs past the street's bottom edge, a low ledge (the surface below within `reach` px) stands on something, a high one sits against a wall or floats (the zone's choice). ART-001 warns about a low ledge whose art has more than `open` px of open space under it, unless the zone's ledges are floating.",

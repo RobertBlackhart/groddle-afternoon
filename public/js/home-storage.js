@@ -53,9 +53,9 @@
 
 import { priceText } from './price.js?v=35cd2331';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=0824b483';
-import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=54696715';
-import { canBeTraded } from './tradeable.js?v=66736859';
-import { ITEM_CATALOG } from './inventory.js?v=2f6c65d7';
+import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=59c1d39a';
+import { canBeTraded } from './tradeable.js?v=8d4b8b64';
+import { ITEM_CATALOG } from './inventory.js?v=f2b875a0';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
 import { FRIDGE_FOOD_CLASSES } from './pack-slots-data.js?v=27047263';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_SLOTS } from './refrigerator.js?v=80989f10';

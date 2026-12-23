@@ -8,10 +8,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
-import { createPlot, performPlotVerb, plotVerbGains } from '../public/js/patches.js?v=eacee308';
-import { createToolConditionState } from '../public/js/tools.js?v=4d3578e7';
-import { logPlotVerb, plotVerbLogEntry } from '../public/js/features/patches-feature.js?v=4d9084bd';
-import { gainLineText } from '../public/js/notify.js?v=504a2fc6';
+import { createPlot, performPlotVerb, plotVerbGains } from '../public/js/patches.js?v=c3529e10';
+import { createToolConditionState } from '../public/js/tools.js?v=462473ca';
+import { logPlotVerb, plotVerbLogEntry } from '../public/js/features/patches-feature.js?v=c1a39a1c';
+import { gainLineText } from '../public/js/notify.js?v=d4c7a9ed';
 
 const ctx = (inv) => ({
   inv, pc: { energy: 100, mood: 50, xp: 0, imagination: 0, currants: 0 },

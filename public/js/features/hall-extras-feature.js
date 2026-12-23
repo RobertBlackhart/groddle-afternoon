@@ -14,28 +14,28 @@
  * (CARD_ART). The hopper is still Tiny Speck's Barrel Cabinet (a CC0 item icon, data-art-slot hall-hopper).
  */
 
-import { itemName } from '../item-names.js?v=76538c9e';
+import { itemName } from '../item-names.js?v=02574403';
 import {
   CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, HOPPER_ART, HOPPER_WORLD_X, POOL_RULE,
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
-} from '../hall-extras.js?v=bf550dfb';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=03a12c33';
+} from '../hall-extras.js?v=c0d3b37a';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=a278e62f';
 import { hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=79811535';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=cdc086d8';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=2f6c65d7';
-import { RECIPE_CATALOG } from '../making.js?v=b3db2102';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
+import { RECIPE_CATALOG } from '../making.js?v=797389bf';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
 import { anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
 import { worldToScreen } from '../street-model.js?v=ddb8ecaf';
 import { nearestSurfaceY } from '../walk-surface.js?v=7b735c25';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
-import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=57409fb3';
+import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=4a368cc1';
 import { BANNER_CREST } from '../group-hall-furniture.js?v=b729949d';
-import { setChatAvatarHook } from '../ui/social-drawer.js?v=0d9fd8fb';
-import { markStreetEntity } from '../street-render.js?v=2fec9af1';
+import { setChatAvatarHook } from '../ui/social-drawer.js?v=aa27ff29';
+import { markStreetEntity } from '../street-render.js?v=95aa0f01';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
 

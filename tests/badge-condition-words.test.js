@@ -18,7 +18,7 @@ import {
   isPlayerWords,
 } from '../public/js/achievements.js?v=d74231cb';
 import { ACHIEVEMENT_CONDITION_WORDS } from '../public/js/achievement-words.js?v=cb387b3b';
-import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
+import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9f659afe';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '../public');

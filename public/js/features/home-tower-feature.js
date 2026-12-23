@@ -48,14 +48,14 @@
  *   towerWork, towerAutoplay, towerSecrets, towerRock, towerVisited, towerTopY (street).
  */
 
-import { itemName } from '../item-names.js?v=76538c9e';
+import { itemName } from '../item-names.js?v=02574403';
 import { playOverlay } from '../overlays.js?v=7c8cc032';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=2f6c65d7';
-import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=4d3578e7';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=bf4ff17e';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
+import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=462473ca';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=22f6bf7b';
 import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=9f659afe';
-import { listRecipesProducing } from '../making.js?v=b3db2102';
-import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=f960cf80';
+import { listRecipesProducing } from '../making.js?v=797389bf';
+import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=f57a918e';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import {
@@ -121,9 +121,9 @@ import {
   towerSecretText,
   towerSpotsFor,
   workCheck,
-} from '../home-tower.js?v=6b066e49';
+} from '../home-tower.js?v=0b16d089';
 import { OBJECT_NAME_NEEDS_MSG, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
-import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=089afd57';
+import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=dce86992';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=6b81d39a';

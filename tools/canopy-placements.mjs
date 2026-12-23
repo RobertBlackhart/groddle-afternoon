@@ -29,9 +29,9 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=1825cba8';
+} from '../public/js/street-ecology.js?v=2bce4136';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
-import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=d68a5a92';
+import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=6ee47fb4';
 import { creatureRequests, setCreatureEcology } from './build-realtime-objects.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { SITE_DIR, skipWithoutServer, skipWithoutSite, SERVER_DIR } from '../tools/repos.mjs';
-import { addItem, countItem, createInventory, ensureItem, ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
+import { addItem, countItem, createInventory, ensureItem, ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import {
   TOOL_CONDITION_CATALOG,
   bindToolInventory,
@@ -32,7 +32,7 @@ import {
   setCopyTag,
   syncToolCopies,
   takeToolCopy,
-} from '../public/js/tools.js?v=4d3578e7';
+} from '../public/js/tools.js?v=462473ca';
 import {
   SCRIPT_CLASS,
   SCRIPT_ITEM,
@@ -45,11 +45,11 @@ import {
   scriptTitle,
   useScript,
 } from '../public/js/teleportation.js?v=dcd92e9e';
-import { teleportationFeature as feature } from '../public/js/features/teleportation-feature.js?v=ce409125';
-import { cleanContents, createDroppedItemState, dropInventoryStack, pickupDroppedStack, placeDroppedBag } from '../public/js/world-items.js?v=b4f66554';
-import { cabinetPut, cabinetTake, cleanHeldList, normalizeContents } from '../public/js/home-storage.js?v=20aca1da';
-import { normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=5030d0e0';
-import { goodsWithHeldTags, normalizeGoods } from '../public/js/trade.js?v=7304fc8f';
+import { teleportationFeature as feature } from '../public/js/features/teleportation-feature.js?v=b01bc3cf';
+import { cleanContents, createDroppedItemState, dropInventoryStack, pickupDroppedStack, placeDroppedBag } from '../public/js/world-items.js?v=65cc59e6';
+import { cabinetPut, cabinetTake, cleanHeldList, normalizeContents } from '../public/js/home-storage.js?v=97f61a4c';
+import { normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=445c8cb3';
+import { goodsWithHeldTags, normalizeGoods } from '../public/js/trade.js?v=601c820a';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');

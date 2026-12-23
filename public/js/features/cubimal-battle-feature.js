@@ -30,13 +30,13 @@
  */
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=88a6c9da';
-import { addItem, countItem, removeItem } from '../inventory.js?v=2f6c65d7';
+import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=4d3578e7';
+import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=462473ca';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=7b735c25';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b5d26d9a';
-import { CUBIMAL_RACE, cubimalArticle, cubimalInfo, cubimalRaceSheet } from '../cubimals.js?v=c10d051f';
+import { CUBIMAL_RACE, cubimalArticle, cubimalInfo, cubimalRaceSheet } from '../cubimals.js?v=a3d243c6';
 import {
   CUBIMAL_BATTLE,
   battleStyleOfVerb,
@@ -47,7 +47,7 @@ import {
   cubimalEgo,
   cubimalTagName,
   cubimalTagWith,
-} from '../cubimal-battle.js?v=2c0b9d50';
+} from '../cubimal-battle.js?v=9001ce17';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 
 export const CUBIMAL_BATTLE_FEATURE_ID = 'cubimal-battle';

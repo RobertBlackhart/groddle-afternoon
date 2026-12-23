@@ -24,7 +24,7 @@
  * window.groddleHouseFile { url, title, problems, counts }.
  */
 
-import { ITEM_CATALOG } from './inventory.js?v=2f6c65d7';
+import { ITEM_CATALOG } from './inventory.js?v=f2b875a0';
 import { ownGroundPlaces } from './ground-stacks.js?v=22792362';
 import { isSolo } from './game-mode.js?v=1ecf2899';
 import { SNAPSHOTTERY } from './snaps.js?v=b581ad49';
@@ -40,7 +40,7 @@ import {
   parseHouseFileText,
   resolveHouseFileUrl,
   validateHouseFile,
-} from './house-file.js?v=e87ae189';
+} from './house-file.js?v=b2de22e9';
 
 const REPORT_LINES = 6;
 /** G1286: the report's line when the practice copy was given Snapshottery. */

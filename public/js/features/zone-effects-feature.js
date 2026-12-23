@@ -13,7 +13,8 @@
  *
  * Canvas data: zoneFx (emitters,live,pooled) and zoneRumble (on|off) for QA.
  */
-import { createStreetEffects, RUMBLE_SOUND } from '../street-effects.js?v=0f183d76';
+import { createStreetEffects, RUMBLE_SOUND } from '../street-effects.js?v=5cbaf942';
+import { holdsNow, openVisit } from '../map-memory.js?v=123f864d';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
 import { isSolo, resolveGameMode } from '../game-mode.js?v=1ecf2899';
 
@@ -27,6 +28,15 @@ function drop() {
   fx = null;
 }
 
+/** An effect with a `when` (js/map-real.js) is there only while the visit says so. */
+function comeAndGo(atOnce = false) {
+  for (const em of fx.emitters) {
+    if (!em.n.when) continue;
+    const on = holdsNow(em.n.when);
+    if (atOnce || on !== em.here) fx.here(em, on, atOnce);
+  }
+}
+
 export const zoneEffectsFeature = {
   id: ZONE_EFFECTS_FEATURE_ID,
 
@@ -38,6 +48,8 @@ export const zoneEffectsFeature = {
     const PIXI = engine.PIXI || globalThis.PIXI;
     if (!view || !PIXI) return;
     fx = createStreetEffects(street, PIXI, view, { available: engine.decoAvailable || null });
+    if (fx.emitters.some((em) => em.n.when)) openVisit();
+    comeAndGo(true);
     engine.setData?.('zoneRumble', fx.rumble ? 'on' : 'off');
   },
 
@@ -47,6 +59,7 @@ export const zoneEffectsFeature = {
 
   onTick(dtMs, now, engine) {
     if (!fx) return;
+    comeAndGo();
     const r = fx.update(dtMs, engine.camera);
     if (r) {
       if (r.started && fx.rumble.rumble.sound) engine.playSound?.(RUMBLE_SOUND, { volume: 0.55 });

@@ -20,18 +20,18 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createMapsApi } from '../public/js/builder/api.js?v=d3f93eb4';
-import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=6c7f996d';
+import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=fe3ea527';
 import {
   CC0_TICK, PLAYER_ART_ORIGIN, artOwner, artQuota, artQuotaWords, isPlayerArt, isPlayerArtName, mapArtUsage, partName,
   partRefusal, playerArtName, maxUploadBytes, playerArtProblems, playerArtUrl, shownArtName, uploadBody, uploadRefusal,
-} from '../public/js/builder/player-art.js?v=2aed5970';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=daee3ebd';
-import { validateZone } from '../public/js/builder/validate.js?v=71516549';
-import { newArtRows, thumbUrl } from '../public/js/builder/deco-search.js?v=a3869a50';
-import { newArtUrl, withNewArt, provenanceSection, provenanceRows } from '../public/js/builder/new-art.js?v=017d1fa8';
-import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=d74021dd';
+} from '../public/js/builder/player-art.js?v=c94ac1c3';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=02fffd50';
+import { validateZone } from '../public/js/builder/validate.js?v=d52bcab3';
+import { newArtRows, thumbUrl } from '../public/js/builder/deco-search.js?v=fc2c982c';
+import { newArtUrl, withNewArt, provenanceSection, provenanceRows } from '../public/js/builder/new-art.js?v=b3464462';
+import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=8ac454cd';
 import { sharedMapRows, sharedPlayUrl, sharedByline } from '../public/js/builder/shared-maps.js?v=55c66404';
-import { reportLines, ownerOfDraft } from '../public/js/builder/editor-player-art.js?v=0c5a5688';
+import { reportLines, ownerOfDraft } from '../public/js/builder/editor-player-art.js?v=30b8e728';
 import { packZone, packArt, packProblems, ownerArtName } from '../tools/maps/export-draft.mjs';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
@@ -83,7 +83,7 @@ describe('a player\'s own art: names, the tick, the quota (js/builder/player-art
     assert.equal(partRefusal('mossy_stone', 7), '');
   });
 
-  it('the tick is the ruling\'s words; an upload without it, a name, a file, or past 8 MB, 100 pieces or 32 MB is refused before it is sent', () => {
+  it('the tick is the ruling\'s words; an upload without it, a name, a file, or past 8 MB, 160 pieces or 32 MB is refused before it is sent', () => {
     assert.equal(CC0_TICK, 'I made this art, or it is already CC0, and I dedicate it to the public domain (CC0).');
     const ok = { tick: true, part: 'mossy_stone', size: 1000, usage: { pieces: 0, bytes: 0 } };
     assert.equal(uploadRefusal(ok), '');
@@ -94,7 +94,7 @@ describe('a player\'s own art: names, the tick, the quota (js/builder/player-art
     // The route's 7,000,000 byte body cap (PlayerMaps::MAX_ART_BODY) holds the largest file as base64.
     assert.ok(Math.ceil(maxUploadBytes() / 3) * 4 + 8000 <= 7_000_000);
     assert.equal(uploadRefusal({ ...ok, size: maxUploadBytes() }), '');
-    assert.match(uploadRefusal({ ...ok, usage: { pieces: PLAYER_LIMITS.artPieces, bytes: 0 } }), /100 pieces/);
+    assert.match(uploadRefusal({ ...ok, usage: { pieces: PLAYER_LIMITS.artPieces, bytes: 0 } }), /160 pieces/);
     assert.match(uploadRefusal({ ...ok, usage: { pieces: 3, bytes: PLAYER_LIMITS.artMB * 1024 * 1024 } }), /32 of 32 MB/);
   });
 
@@ -104,8 +104,8 @@ describe('a player\'s own art: names, the tick, the quota (js/builder/player-art
     assert.deepEqual(mapArtUsage(z, { pieces: 2, bytes: 3 * 1048576 }), { pieces: 2, bytes: 3 * 1048576 });
     const q = artQuota({ pieces: 27, bytes: 12.3 * 1048576 });
     assert.deepEqual([q.maxPieces, q.maxMB, q.full], [PLAYER_LIMITS.artPieces, PLAYER_LIMITS.artMB, false]);
-    assert.deepEqual(artQuotaWords(q), { pieces: '27 of 100 pieces', mb: '12 of 32 MB' });
-    assert.deepEqual(artQuotaWords(artQuota({ pieces: 1, bytes: 2.44 * 1048576 })), { pieces: '1 of 100 pieces', mb: '2.4 of 32 MB' });
+    assert.deepEqual(artQuotaWords(q), { pieces: '27 of 160 pieces', mb: '12 of 32 MB' });
+    assert.deepEqual(artQuotaWords(artQuota({ pieces: 1, bytes: 2.44 * 1048576 })), { pieces: '1 of 160 pieces', mb: '2.4 of 32 MB' });
     assert.equal(artQuota({ pieces: PLAYER_LIMITS.artPieces, bytes: 0 }).full, true);
   });
 
@@ -191,9 +191,9 @@ describe('the validator\'s community profile with a map\'s own art (validate.js)
     assert.ok(rules(z).some((f) => f.rule === 'AST-008' && f.at === 'asset:gz_ai_t3_ember'));
     assert.ok(rules(withOwnArt({ row: { licence: 'own-work-CC0', author: '' } })).some((f) => f.rule === 'AST-004'));
   });
-  it('more than 100 pieces or 32 MB of the map\'s own art is a PRF-001 error; its pieces count in texture memory', () => {
+  it('more than 160 pieces or 32 MB of the map\'s own art is a PRF-001 error; its pieces count in texture memory', () => {
     const z = withOwnArt();
-    const many = rules(z, { artUsage: { pieces: 101, bytes: 33 * 1048576 } }).filter((f) => f.rule === 'PRF-001');
+    const many = rules(z, { artUsage: { pieces: 161, bytes: 33 * 1048576 } }).filter((f) => f.rule === 'PRF-001');
     assert.deepEqual(many.map((f) => [f.at, f.severity]).sort(), [['art/bytes', 'error'], ['art/pieces', 'error']]);
     // A 4,000 by 4,000 piece three times over: 3 x 64 MB of texture memory, past the player's 160.
     const heavy = withOwnArt({ row: { w: 4000, h: 4000 } });
@@ -340,8 +340,8 @@ describe('tools/maps/export-draft.mjs: a builder draft as a player\'s map pack',
   it('refuses without an owner or a title; a pack past the limits has problems', () => {
     assert.throws(() => packZone(builderDraft(), { owner: 0 }), /--owner/);
     assert.throws(() => packZone({ ...builderDraft(), title: '' }, { owner: 1 }), /title/);
-    const art = Object.fromEntries(Array.from({ length: 101 }, (_, i) => [`gz_u1_p${i}`, { file: 'x', bytes: 500000 }]));
-    assert.deepEqual(packProblems({ zone: { streets: [1, 2, 3, 4, 5, 6, 7] }, art }), ['7 streets (at most 6).', '101 pieces of art (at most 100).', '48.2 MB of art (at most 32).']);
+    const art = Object.fromEntries(Array.from({ length: 161 }, (_, i) => [`gz_u1_p${i}`, { file: "x", bytes: 314000 }]));
+    assert.deepEqual(packProblems({ zone: { streets: [1, 2, 3, 4, 5, 6, 7, 8, 9] }, art }), ['9 streets (at most 8).', '161 pieces of art (at most 160).', '48.2 MB of art (at most 32).']);
   });
 });
 

@@ -23,12 +23,12 @@
  *   Canvas data: hallTour ("<id>:<offered|active|done>" and the steps counted), hallTourLast.
  */
 import { HALL_TOUR_DEF, HALL_TOUR_EVENTS, HALL_TOUR_QUEST, actSteps, hallTourToOffer, placeCounts, stepOpen, tourPlace } from '../hall-tour-quest.js?v=fadfafae';
-import { acceptOffer } from '../quest-offers.js?v=bf4ff17e';
+import { acceptOffer } from '../quest-offers.js?v=22f6bf7b';
 import { parseQuestConversation } from '../quests.js?v=40bb2830';
-import { addItem, countItem } from '../inventory.js?v=2f6c65d7';
+import { addItem, countItem } from '../inventory.js?v=f2b875a0';
 import { OPEN_HALL_STREETS, hallFeatures } from '../group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS, hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
-import { hallDemo } from '../hall-demo.js?v=03a12c33';
+import { hallDemo } from '../hall-demo.js?v=a278e62f';
 
 export const HALL_TOUR_FEATURE_ID = 'hall-tour';
 

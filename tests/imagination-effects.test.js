@@ -20,15 +20,15 @@ import {
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=0ac9a0f1';
 import { REMAKE_STATUS_RULES, isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 import { applyRewards } from '../public/js/quests.js?v=40bb2830';
-import { createInventory, countItem, ensureItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { createMineRock, miningProfile, mineRock, smeltMetalRocks } from '../public/js/mining.js?v=e6629669';
-import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=b3db2102';
-import { createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=4d3578e7';
-import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=cf12dd35';
-import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=94a3f8c1';
-import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=5c31dc98';
-import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=3879ddde';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=e42cb3ff';
+import { createInventory, countItem, ensureItem } from '../public/js/inventory.js?v=f2b875a0';
+import { createMineRock, miningProfile, mineRock, smeltMetalRocks } from '../public/js/mining.js?v=00476de8';
+import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=797389bf';
+import { createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=462473ca';
+import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=3d3788f6';
+import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=c7194784';
+import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=68b56577';
+import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=42b5efe9';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=e5f67bf0';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=9f659afe';
 import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=ed68dd24';
 

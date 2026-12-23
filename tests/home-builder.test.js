@@ -28,7 +28,7 @@ import {
   placeCostText,
   touchTileMove,
   trayFilters,
-} from '../public/js/ui/home-builder.js?v=e42e6043';
+} from '../public/js/ui/home-builder.js?v=de9ad356';
 import {
   INTERIOR,
   createHomeDecorState,
@@ -38,7 +38,7 @@ import {
   placeFurniture,
   stackSurfaceAt,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=41d385c0';
+} from '../public/js/home-decor.js?v=2fa16865';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
 
 const root = join(import.meta.dirname, '..');

@@ -28,7 +28,7 @@ globalThis.PIXI ??= PIXI;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: () => ({ getContext: () => ({}) }) };
 
-const { DIRT_PILE_EARTH, STREET_KEY, TAKEN_KEY, leftOf, room } = await import('../public/js/quest-rooms/soil-appreciation.js?v=7e0242ab');
+const { DIRT_PILE_EARTH, STREET_KEY, TAKEN_KEY, leftOf, room } = await import('../public/js/quest-rooms/soil-appreciation.js?v=245a2ae1');
 
 /** The room's ctx, with a pack that holds `room` more items in all (Infinity: any number). */
 function makeCtx(memory, { room: space = Infinity } = {}) {

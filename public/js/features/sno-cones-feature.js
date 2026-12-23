@@ -24,9 +24,9 @@
  *   Canvas: snoConeLast, snoConeEaten.
  */
 
-import { addItem, countItem, removeItem } from '../inventory.js?v=2f6c65d7';
+import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=6a8d27b7';
-import { listDroppedStacks } from '../world-items.js?v=b4f66554';
+import { listDroppedStacks } from '../world-items.js?v=65cc59e6';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import {
   SNO_CONES,

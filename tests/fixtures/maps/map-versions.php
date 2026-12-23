@@ -274,7 +274,7 @@ try {
         'odd' => array_map(static fn (string $n): array => $short($v(0, $id, $n)), ['3', '0', '01', '-1', 'x', '99999999999999999999', "1' OR 1=1"]),
         'notes' => array_column($v(0, $id)['body']['draft']['versions'] ?? [], 'note'),
         'art' => [$file(0, $id, $oneSha)[0], $file(0, $id, $twoSha)[0]], 'bundleArt' => [array_keys($v(0, $id, '1')['body']['art']), array_keys($v(0, $id)['body']['art'])],
-        'card' => [str_contains($card, '/play/?mapdraft=' . $id . '&amp;v=1'), str_contains($card, 'v=2'), substr_count($card, 'Play opens this one'), str_contains($card, 'The first zoo')],
+        'card' => [str_contains($card, '/play/?mapdraft=' . $id . '&amp;v=1'), str_contains($card, '&amp;v=2"'), substr_count($card, 'Play opens this one'), str_contains($card, 'The first zoo')],
         'shared' => [$shared(0)['body']['maps'][0]['version'] ?? null, $shared(0)['body']['maps'][0]['title'] ?? null], 'plays' => (int) $db->value('SELECT COUNT(*) FROM ' . $db->table(MapVotes::PLAYS) . ' WHERE map_id = ? AND user_id = ?', [$id, CY]),
     ];
 
@@ -403,6 +403,36 @@ try {
     ];
     $card = $listing(0);
     $out['names']['card'] = [str_contains($card, '&amp;v=2.1"') || str_contains($card, '&amp;v=2"'), str_contains($card, '>v2.1, newest<'), str_contains($card, '>Play v2<')];
+    // == Votes are for a version, and the map's count is one over all of them (CY's is from before they were tracked) ==
+    foreach ([ADA, BEA, CY, DEE] as $id) {
+        $db->execute('REPLACE INTO ' . $db->table(Groddle\Minn\MultiplayerSave::TABLE) . ' (user_id, data, updated_at, level) VALUES (?, ?, ?, ?)', [$id, '{}', $at($now), 6]);
+        $db->execute('UPDATE ' . $db->table('users') . ' SET user_registered = ? WHERE ID = ?', [$at($now - 10 * 86400), $id]);
+    }
+    $db->execute('INSERT IGNORE INTO ' . $db->table(MapVotes::PLAYS) . ' (map_id, user_id, day) VALUES (?, ?, ?)', [$z, CY, gmdate('Y-m-d', $now - 86400)]);
+    $db->execute('DELETE FROM ' . $db->table(MapVotes::VERSION_PLAYS));
+    $tally = static function () use ($db, $z): array {
+        $list = (new MapVersions($db))->of($z);
+        return [MapVotes::counts($db, [$z])[$z], array_combine(array_column($list, 'name'), array_column(MapVotes::withVotes($db, [$z => $list])[$z], 'votes'))];
+    };
+    $cast = static function (int $as, bool $up, string $ver = '') use ($seams, $request, $z): array {
+        try {
+            $r = MapVotes::change($seams($as, $request(Method::Post, '/')), $z, $up, 'player', $as, null, $ver);
+            return [$r['votes'], $r['version'], $r['versionVotes'], $r['mine']['voted']];
+        } catch (Minn\RestError $e) {
+            return [$e->errorCode];
+        }
+    };
+    $out['votes'] = ['before' => $tally(), 'unplayed' => $cast(BEA, true, '2')];
+    $v(BEA, $z, '2');
+    $v(BEA, $z);
+    $out['votes'] += ['two' => $cast(BEA, true, '2'), 'main' => $cast(BEA, true), 'twice' => $cast(BEA, true, '2'), 'notOne' => $cast(BEA, true, '1'), 'none' => $cast(BEA, true, '9'), 'after' => $tally()];
+    $v(CY, $z);
+    $out['votes'] += ['old' => $cast(CY, true), 'oldTally' => $tally(), 'mine' => [$v(CY, $z, '1')['body']['draft']['vote']['voted'], $v(CY, $z, '2')['body']['draft']['vote']['voted'], $v(CY, $z)['body']['draft']['vote']['voted']]];
+    $out['votes'] += ['back' => $cast(BEA, false, '2'), 'backAll' => $cast(BEA, false), 'left' => $tally(), 'oldBack' => $cast(CY, false, '1'), 'end' => $tally(), 'card' => str_contains($listing(0), '1 up-vote for v2.1.'),
+        // Each version has a button of its own (Austin 2026-12-22): on the one voted for, up on one played, locked on one not played; a maker's too.
+        'buttons' => [preg_match_all('/data-map-v="([^"]+)".*?aria-pressed="(\w+)"/', $listing(CY), $b) ? array_combine($b[1], $b[2]) : [], preg_match_all('/data-map-v="([^"]+)"/', $listing(ADA)), substr_count($listing(ADA), 'data-map-votes="not_played"')],
+        'each' => array_map(static fn (array $m): ?string => $m['why'], MapVotes::mineByVersion($db, [$z => ADA], [$z => (new MapVersions($db))->of($z)], 'player', BEA)[$z]),
+        'rows' => (int) $db->value('SELECT COUNT(*) FROM ' . $db->table(MapVotes::VERSION_VOTES) . ' WHERE map_id = ?', [$z])];
     $ops(ADA, $z, [['op' => 'zone.set', 'set' => ['title' => 'Next Zoo']]], $revOf($z));
     foreach (['01', '2.0', '0', '100', '2.1.1', 'v3', '-1', "3\n4", 2.1, ['3']] as $bad) {
         $out['names']['bad'][] = $short($keep(ADA, $z, ['name' => $bad]));

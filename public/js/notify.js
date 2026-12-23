@@ -27,7 +27,7 @@
 
 import { holdMs } from './read-time.js?v=3151fb1a';
 import { htmlToText } from './html-text.js?v=6bbf4d1f';
-import { itemName } from './item-names.js?v=76538c9e';
+import { itemName } from './item-names.js?v=02574403';
 
 export const NOTICE_LIMIT = 2;
 /** GrowlQueue.as 25-30: a growl held 4 s. Ticket 69: a longer line holds its reading time (js/read-time.js). */

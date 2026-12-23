@@ -8,11 +8,13 @@
  * - Every frame, after the avatar's step: moves them on, carries whoever stands on a raft, lifts whoever
  *   is in a blowing vent, and tosses feet that are under a pool's surface back to the last spot they
  *   stood on. During the toss this feature moves the avatar (`ownsAvatarMove`, as the Climb Lab does).
+ * - One with a `when` (js/map-real.js) is there, floor and all, only while the visit says so.
  * - Nothing is taken, given or saved. Zone streets only (GZ tsids) and solo only, as the creatures.
  *
  * Canvas data: mapGadgets (all,ready), mapTossed (how many tosses), mapRiding (the raft's id), mapMovers (id:x:y of each).
  */
-import { createMapGadgets, inPool, tossPath, TOSS_WORDS, ventLift } from '../map-gadgets.js?v=88e264ad';
+import { createMapGadgets, inPool, tossPath, TOSS_WORDS, ventLift } from '../map-gadgets.js?v=ccb3f4e0';
+import { holdsNow, openVisit } from '../map-memory.js?v=123f864d';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
 import { isSolo, resolveGameMode } from '../game-mode.js?v=1ecf2899';
 
@@ -47,7 +49,25 @@ function join(engine) {
   const now = engine.platforms;
   if (!Array.isArray(now)) return;
   lines = now;
-  for (const g of live.gadgets) if (g.line && !now.includes(g.line)) now.push(g.line);
+  for (const g of live.gadgets) {
+    if (!g.line) continue;
+    const i = now.indexOf(g.line);
+    if (g.here && i < 0) now.push(g.line);
+    else if (!g.here && i >= 0) now.splice(i, 1);
+  }
+}
+
+/** What is there now, as the visit has it. `atOnce`: the street is only opening. Answers whether any came or went. */
+function comeAndGo(atOnce = false) {
+  let changed = false;
+  for (const g of live.gadgets) {
+    if (!g.n.when) continue;
+    const on = holdsNow(g.n.when);
+    if (on === g.here && !atOnce) continue;
+    live.here(g, on, atOnce);
+    changed = true;
+  }
+  return changed;
 }
 
 const owner = {
@@ -79,6 +99,8 @@ export const mapGadgetsFeature = {
     const PIXI = engine.PIXI || globalThis.PIXI;
     if (!view || !PIXI) return;
     live = createMapGadgets(street, PIXI, view, { available: engine.decoAvailable || null });
+    if (live.gadgets.some((g) => g.n.when)) openVisit();
+    comeAndGo(true);
     live.update(0);
     join(engine);
   },
@@ -93,10 +115,10 @@ export const mapGadgetsFeature = {
 
   onTick(dtMs, now, engine) {
     if (!live) return;
-    if (engine.platforms !== lines) join(engine);
+    if (comeAndGo() || engine.platforms !== lines) join(engine);
     const p = engine.player;
     // Who stands on a raft, before it moves.
-    const on = p?.onGround && !toss ? live.gadgets.find((g) => g.line && Math.abs(p.y - g.line.y1) < 3 && p.x >= g.line.x1 - 6 && p.x <= g.line.x2 + 6) : null;
+    const on = p?.onGround && !toss ? live.gadgets.find((g) => g.n.kind === 'mover' && g.here && Math.abs(p.y - g.line.y1) < 3 && p.x >= g.line.x1 - 6 && p.x <= g.line.x2 + 6) : null;
     live.update(dtMs, engine.camera);
     riding = on?.n.id || '';
     if (p && !toss) {
@@ -106,7 +128,7 @@ export const mapGadgetsFeature = {
       }
       let inSteam = false;
       for (const g of live.gadgets) {
-        if (g.n.kind !== 'vent' || !g.blow) continue;
+        if (g.n.kind !== 'vent' || !g.blow || !g.here) continue;
         const vy = ventLift(g.n, g.at, p, lines);
         if (vy === null) continue;
         if (p.onGround && !lifted) engine.playSound?.('TRIPLE_JUMP', { volume: 0.45 });
@@ -117,8 +139,10 @@ export const mapGadgetsFeature = {
         p.onGround = false;
       }
       lifted = inSteam;
-      const pools = live.gadgets.filter((g) => g.n.kind === 'pool');
-      if (p.onGround && !on && !pools.some((g) => Math.abs(p.x - g.at.x) < g.n.w / 2 + BANK && Math.abs(p.y - g.at.y) < 90 && !lines.some((q) => q.y1 === q.y2 && Math.abs(q.y1 - p.y) < 3 && p.x > q.x1 + BANK && p.x < q.x2 - BANK))) safe = { x: p.x, y: p.y };
+      const pools = live.gadgets.filter((g) => g.n.kind === 'pool' && g.here);
+      // Nor a bridge that may be gone when you need it.
+      const shaky = live.gadgets.some((g) => g.n.when && g.line && g.here && p.x >= g.line.x1 - 6 && p.x <= g.line.x2 + 6 && p.y > Math.min(g.line.y1, g.line.y2) - 6 && p.y < Math.max(g.line.y1, g.line.y2) + 6);
+      if (p.onGround && !on && !shaky && !pools.some((g) => Math.abs(p.x - g.at.x) < g.n.w / 2 + BANK && Math.abs(p.y - g.at.y) < 90 && !lines.some((q) => q.y1 === q.y2 && Math.abs(q.y1 - p.y) < 3 && p.x > q.x1 + BANK && p.x < q.x2 - BANK))) safe = { x: p.x, y: p.y };
       const hit = pools.find((g) => inPool(g.n, g.at, p.x, p.y));
       if (hit) {
         const back = safe || nearest(p, lines);
@@ -137,7 +161,7 @@ export const mapGadgetsFeature = {
       engine.setData?.('mapGadgets', `${s.gadgets},${s.ready}`);
       engine.setData?.('mapTossed', String(tossed));
       engine.setData?.('mapRiding', riding);
-      engine.setData?.('mapMovers', live.gadgets.filter((g) => g.line).map((g) => `${g.n.id}:${Math.round(g.at.x)}:${Math.round(g.at.y)}`).join(' '));
+      engine.setData?.('mapMovers', live.gadgets.filter((g) => g.n.kind === 'mover').map((g) => `${g.n.id}:${Math.round(g.at.x)}:${Math.round(g.at.y)}`).join(' '));
     }
   },
 

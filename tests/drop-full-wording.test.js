@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DROP_TEXT, dropRefusalText, fullPlaceName } from '../public/js/drops-mp.js?v=5030d0e0';
+import { DROP_TEXT, dropRefusalText, fullPlaceName } from '../public/js/drops-mp.js?v=445c8cb3';
 
 describe('the full refusal names the place', () => {
   it('house, Tower floor, street', () => {

@@ -5,7 +5,7 @@
  * Tools whose GSJS points_capacity is 0 remain intentionally wear-free.
  */
 
-import { itemName as nameOfItem } from './item-names.js?v=76538c9e';
+import { itemName as nameOfItem } from './item-names.js?v=02574403';
 import { GAME_MODE } from './game-mode.js?v=1ecf2899';
 import { repairGivesMood } from './imagination-effects.js?v=97efb054';
 import { energyMax, gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';

@@ -17,7 +17,7 @@
  * builds DOM with the element helper it is given).
  */
 
-import { PLAYER_ART_ORIGIN, playerArtUrl, playerArtProblems, artOwner } from './player-art.js?v=2aed5970';
+import { PLAYER_ART_ORIGIN, playerArtUrl, playerArtProblems, artOwner } from './player-art.js?v=c94ac1c3';
 
 export const LICENCE_POLICY = Object.freeze({
   licences: Object.freeze({

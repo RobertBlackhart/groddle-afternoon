@@ -22,14 +22,14 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { hasItemName, itemCount, itemGain, itemName, itemNameMisses, readableId } from '../public/js/item-names.js?v=76538c9e';
+import { hasItemName, itemCount, itemGain, itemName, itemNameMisses, readableId } from '../public/js/item-names.js?v=02574403';
 import { ITEM_NAMES } from '../public/js/item-names-data.js?v=0553cee9';
-import { listRockTypes } from '../public/js/mining.js?v=e6629669';
+import { listRockTypes } from '../public/js/mining.js?v=00476de8';
 import { TRANT_META } from '../public/js/trants.js?v=b9577da7';
-import { SEED_CATALOG } from '../public/js/garden.js?v=5c31dc98';
-import { ITEM_TRANSFORMS } from '../public/js/item-transforms.js?v=c397da01';
-import { formatActivityLine } from '../public/js/verb-rewards.js?v=e08c2727';
-import { effectTokens } from '../public/js/notify.js?v=504a2fc6';
+import { SEED_CATALOG } from '../public/js/garden.js?v=68b56577';
+import { ITEM_TRANSFORMS } from '../public/js/item-transforms.js?v=f8c2c5eb';
+import { formatActivityLine } from '../public/js/verb-rewards.js?v=d3094071';
+import { effectTokens } from '../public/js/notify.js?v=d4c7a9ed';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');

@@ -13,9 +13,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { createInventory } from '../public/js/inventory.js?v=2f6c65d7';
-import { createToolConditionState } from '../public/js/tools.js?v=4d3578e7';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=55e842e8';
+import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
+import { createToolConditionState } from '../public/js/tools.js?v=462473ca';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=3d23f0b4';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const body = (name) => {

@@ -16,7 +16,7 @@
  *   a piece is held to the intake's own MAX_BYTES and MAX_SIDE.
  * - Only art uploaded into this draft by its owner may be named by asset.set or a deco's sprite.
  */
-import { PLAYER_LIMITS } from './limits.js?v=6c7f996d';
+import { PLAYER_LIMITS } from './limits.js?v=fe3ea527';
 
 /** The origin of a player's own art in a zone's assets{} (the site's BuilderAssets origin `player`). */
 export const PLAYER_ART_ORIGIN = 'player';

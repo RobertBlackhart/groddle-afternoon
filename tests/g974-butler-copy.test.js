@@ -15,11 +15,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { giftOffer, giveGiftTo, nextHandover, normalizeButlerState, normalizeParcelBox, setGift, stackCopy } from '../public/js/butler.js?v=216799da';
-import { applyButlerStock, mergeParcels, normalizeButlerStock, normalizeGiftAnswer, normalizeParcels } from '../public/js/neighbours-mp.js?v=1b43bbe3';
-import { leavingWire, receiveWire } from '../public/js/copy-picks.js?v=a58a2b99';
-import { bindToolInventory, copyTags, createToolConditionState, setCopyTag, setToolRemaining, toolCopies } from '../public/js/tools.js?v=4d3578e7';
-import { addItem, createInventory } from '../public/js/inventory.js?v=2f6c65d7';
+import { giftOffer, giveGiftTo, nextHandover, normalizeButlerState, normalizeParcelBox, setGift, stackCopy } from '../public/js/butler.js?v=08f06ec1';
+import { applyButlerStock, mergeParcels, normalizeButlerStock, normalizeGiftAnswer, normalizeParcels } from '../public/js/neighbours-mp.js?v=644632c6';
+import { leavingWire, receiveWire } from '../public/js/copy-picks.js?v=bd079883';
+import { bindToolInventory, copyTags, createToolConditionState, setCopyTag, setToolRemaining, toolCopies } from '../public/js/tools.js?v=462473ca';
+import { addItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { createMinnAccount } from '../public/js/minn-account.js?v=88468360';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

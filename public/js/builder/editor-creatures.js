@@ -17,8 +17,9 @@
  *
  * Every change is an op (creature.set), so undo, autosave and an agent's edits work as for all else.
  */
-import { manners, verbRoutines } from './editor-routine.js?v=82efc961';
-import { CLIP_NAME, CREATURE_LIMITS, CREATURE_RANGES, MOVE_DEFAULTS, MOVE_KINDS, MOVE_WORDS, normaliseCreature, sheetFrames } from '../map-creatures.js?v=956f93d8';
+import { whenChips } from './editor-quests.js?v=7ea90619';
+import { manners, verbRoutines } from './editor-routine.js?v=f6445290';
+import { CLIP_NAME, CREATURE_LIMITS, CREATURE_RANGES, PATH_POINTS, MOVE_DEFAULTS, MOVE_KINDS, MOVE_WORDS, normaliseCreature, sheetFrames } from '../map-creatures.js?v=f70b8327';
 
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
 
@@ -66,7 +67,7 @@ export function frameSize(row, cols = 1, rows = 1) {
 
 /**
  * ctx: { el, field, numberInput, item, id, layers (front first), dis, arts ([{ name, words, w, h }] the
- * map's own pictures), things (what is handed over on the map: zoneThings), words(name), set(patch, label), unset(keys, label), say(text, tone) }.
+ * map's own pictures), things (what is held in the hands on the map: zoneThings), finder (editor-items.js), zone, btn, words(name), set(patch, label), unset(keys, label), say(text, tone) }.
  */
 export function creatureInspector(ctx) {
   const { el, field, numberInput, item, dis } = ctx;
@@ -105,6 +106,10 @@ export function creatureInspector(ctx) {
   const rows = item.sheet?.rows || 1;
   const frames = sheetFrames(item.sheet);
   const report = el('p', { class: 'builder-warn', role: 'status', hidden: true });
+  // Its own flags, for "Only while".
+  const flags = [...new Set([...n.verbs.flatMap((v) => [v, v.after].flat().flatMap((x) => x?.sets || [])), ...(n.near?.sets || [])].filter((f) => !/^-|^map:/.test(f)))];
+  const path = item.move?.kind === 'path' ? item.move : null;
+  const setPoints = (points) => ctx.set({ move: { ...path, points }, x: points[0][0], y: points[0][1] }, 'path');
   const setMove = (patch) => ctx.set({ move: { ...item.move, ...patch } }, 'move');
   const wide = Math.round(Math.max(120, n.w));
   return el('section', { class: 'builder-creature', 'aria-label': 'Creature', 'data-builder-creature': ctx.id },
@@ -136,9 +141,20 @@ export function creatureInspector(ctx) {
     check('flip', item.flip, 'Faces left', (on) => (on ? ctx.set({ flip: true }, 'flip') : ctx.unset(['flip'], 'flip'))),
     pick('move', 'Moves', [['', 'Stays where it is'], ...MOVE_KINDS.map((k) => [k, MOVE_WORDS[k]])], n.move?.kind || '', (v) => {
       if (!v) ctx.unset(['move'], 'move');
-      else ctx.set({ move: { kind: v, from: item.move?.from ?? item.x - wide, to: item.move?.to ?? item.x + wide, ...MOVE_DEFAULTS[v] } }, 'move');
+      else if (v === 'path') ctx.set({ move: { kind: v, points: [[item.x, item.y, 2], [item.x + wide, item.y, 2]], loop: 'back', ...MOVE_DEFAULTS[v] } }, 'move');
+      else ctx.set({ move: { kind: v, from: path ? item.x - wide : item.move?.from ?? item.x - wide, to: path ? item.x + wide : item.move?.to ?? item.x + wide, ...MOVE_DEFAULTS[v] } }, 'move');
     }),
-    n.move ? el('div', { class: 'builder-grid' },
+    path && n.move ? el('div', { 'data-builder-path': '' },
+      el('div', { class: 'builder-grid' }, num('speed', 'Speed (px a second)', n.move.speed, (v) => setMove({ speed: clamp(v, CREATURE_RANGES.speed) }), { min: '2' }), pick('loop', 'At the last point', [['back', 'Goes back the way it came'], ['round', 'Goes on to the first']], n.move.loop, (loop) => setMove({ loop }))),
+      ...path.points.map((p, i) => el('div', { class: 'builder-grid' },
+        num(`p${i}-x`, `Point ${i + 1}: x`, p[0], (v) => setPoints(path.points.map((q, j) => (j === i ? [Math.round(v), ...q.slice(1)] : q)))),
+        num(`p${i}-y`, 'y', p[1], (v) => setPoints(path.points.map((q, j) => (j === i ? [q[0], Math.round(v), ...q.slice(2)] : q)))),
+        num(`p${i}-wait`, 'Waits (s)', p[2] || 0, (v) => setPoints(path.points.map((q, j) => (j === i ? [q[0], q[1], clamp(v, CREATURE_RANGES.wait)] : q))), { min: '0', step: '0.5' }))),
+      dis.disabled ? null : el('div', { class: 'builder-row' },
+        path.points.length < PATH_POINTS[1] ? ctx.btn('Add a point', { class: 'builder-mini', name: 'cr-point-add', onclick: () => { const [x, y] = path.points.at(-1); setPoints([...path.points, [x + 80, y, 1]]); } }) : null,
+        path.points.length > PATH_POINTS[0] ? ctx.btn('Take the last one out', { class: 'builder-mini', name: 'cr-point-remove', onclick: () => setPoints(path.points.slice(0, -1)) }) : null),
+      el('p', { class: 'builder-sub', text: 'Drag the points on the street. On a steep stretch, a trunk say, it plays its climb clip, upside down on the way down, and its cling clip while it waits there.' })) : null,
+    n.move && !path ? el('div', { class: 'builder-grid' },
       num('from', 'From x', n.move.from, (v) => setMove({ from: Math.round(v) })),
       num('to', 'To x', n.move.to, (v) => setMove({ to: Math.round(v) })),
       num('speed', 'Speed (px a second)', n.move.speed, (v) => setMove({ speed: clamp(v, CREATURE_RANGES.speed) }), { min: '2' }),
@@ -172,6 +188,8 @@ export function creatureInspector(ctx) {
     }) : null,
     check('guide', n.guide || (!n.name && item.guide !== false), 'In the map\'s field guide', (on) => (on ? ctx.unset(['guide'], 'guide') : ctx.set({ guide: false }, 'guide'))),
     check('glow', item.glow, 'A light: it glows once the sky darkens', (on) => (on ? ctx.set({ glow: true }, 'glow') : ctx.unset(['glow'], 'glow'))),
+    item.glow ? check('flicker', item.flicker, 'It wavers, as a fire\'s light does', (on) => (on ? ctx.set({ flicker: true }, 'flicker') : ctx.unset(['flicker'], 'flicker'))) : null,
+    whenChips(ctx, { name: 'cr-when', label: 'It is there only while', when: item.when, own: flags, set: (when) => orUnset('when', 'only while')(when) }),
     check('hidden', item.hidden, 'Hidden in the game', (on) => (on ? ctx.set({ hidden: true }, 'hidden') : ctx.unset(['hidden'], 'hidden'))),
-    el('p', { class: 'builder-sub', text: 'Drag its feet to move it; the two arrows are how far it walks. What it hands over is for the visit only: nothing on a map reaches a player\'s pack.' }));
+    el('p', { class: 'builder-sub', text: 'Drag its feet to move it; the two arrows are how far it walks. What it gives is real while your map is played, and stays on it.' }));
 }

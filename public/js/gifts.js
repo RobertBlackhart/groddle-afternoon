@@ -36,12 +36,12 @@
  * slots ({ c, n, r?, t? }); the ledger moves the bag and every class inside at once or nothing.
  */
 
-import { itemName as nameOfItem } from './item-names.js?v=76538c9e';
-import { cleanCopyTag } from './tools.js?v=4d3578e7';
+import { itemName as nameOfItem } from './item-names.js?v=02574403';
+import { cleanCopyTag } from './tools.js?v=462473ca';
 import { noteArrivedWords } from './copy-tags.js?v=0824b483';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
-import { keepsakeReason } from './keepsakes.js?v=16ee72d3';
+import { keepsakeReason } from './keepsakes.js?v=71c1b6d2';
 
 export const GIFT_BOX = 'bag_gift_box';
 export const GIFT_WRAPPED = 'bag_gift_box_wrapped';

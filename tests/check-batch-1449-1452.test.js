@@ -23,7 +23,7 @@ import {
   normalizeYardActs,
   normalizeYardView,
   visitorAnimalState,
-} from '../public/js/yard-verbs-mp.js?v=2e5757f2';
+} from '../public/js/yard-verbs-mp.js?v=fb3c3a18';
 import { getGameDayKey } from '../public/js/game-day.js?v=6a8d27b7';
 import { PARCEL } from '../public/js/mail-courier.js?v=6a29959d';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
@@ -33,10 +33,10 @@ import {
   cubimalFor,
   giveCubimalVerb,
   questVerbsFeature,
-} from '../public/js/features/quest-verbs-feature.js?v=3b8799ec';
+} from '../public/js/features/quest-verbs-feature.js?v=c7191473';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=9f659afe';
 import { createQuestState } from '../public/js/quests.js?v=40bb2830';
-import { acceptOffer } from '../public/js/quest-offers.js?v=bf4ff17e';
+import { acceptOffer } from '../public/js/quest-offers.js?v=22f6bf7b';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -245,7 +245,7 @@ describe('#1449: visitor butter_up (Chicken) and server-backed sing_to (Butterfl
     };
 
     try {
-      const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=37469fe2');
+      const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=49190885');
       yardVerbsMpFeature.onStreetClear();
       yardVerbsMpFeature.onTick(16, 1000, engine);
       assert.equal(await waitFor(() => registered.length === 3), true, 'visited home animals drew');
@@ -395,7 +395,7 @@ describe('#1452: Mail Dispatcher pickup frog, cubimalFor aliases, and Encycloped
     globalThis.document = { baseURI: 'http://groddle.test/', createElement: () => ({ getContext() {} }) };
 
     try {
-      const { mailCourierFeature } = await import('../public/js/features/mail-courier-feature.js?v=d19920da');
+      const { mailCourierFeature } = await import('../public/js/features/mail-courier-feature.js?v=bc3e5f00');
       questVerbsFeature.restore({});
       mailCourierFeature.restore({});
 

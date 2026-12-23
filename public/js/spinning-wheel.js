@@ -6,9 +6,9 @@
  * - items/include/shrines.js
  */
 
-import { itemName } from './item-names.js?v=76538c9e';
-import { addItem, ensureItem, removeItem } from './inventory.js?v=2f6c65d7';
-import { musicblockItemMeta } from './musicblocks.js?v=32a5ee5d';
+import { itemName } from './item-names.js?v=02574403';
+import { addItem, ensureItem, removeItem } from './inventory.js?v=f2b875a0';
+import { musicblockItemMeta } from './musicblocks.js?v=9ea64a83';
 import { collectionDropGroup, pickWeightedDropRow } from './collection-trophies.js?v=a67c4657';
 
 export const GAMESHOW_TICKET_ID = 'gameshow_ticket';

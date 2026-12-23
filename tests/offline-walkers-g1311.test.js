@@ -13,13 +13,13 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { OFFLINE_LINE, RECONNECTING_LINE } from '../public/js/online-request.js?v=5fa7a635';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=b554d9e8';
-import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=6b582d11';
-import { crabsFeature } from '../public/js/features/crabs-feature.js?v=6b68207e';
-import { fireDragonFeature } from '../public/js/features/fire-dragon-feature.js?v=39c49965';
-import { setWildlifeCatalog } from '../public/js/wildlife.js?v=e8f02c9a';
-import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=32a5ee5d';
-import { createInventory } from '../public/js/inventory.js?v=2f6c65d7';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=edfcf3a7';
+import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=646152d5';
+import { crabsFeature } from '../public/js/features/crabs-feature.js?v=af739d40';
+import { fireDragonFeature } from '../public/js/features/fire-dragon-feature.js?v=2dd86f5d';
+import { setWildlifeCatalog } from '../public/js/wildlife.js?v=66db06fe';
+import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=9ea64a83';
+import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 
 /** Hechey Track: one of the eight archived crab streets. */
 const STREET = 'GLI2V0UN7RD1T2J';

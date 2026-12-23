@@ -52,13 +52,13 @@
  *     data-help-mine-companion (the last companion swing: name:chunks).
  */
 
-import { MINING_COSTS, ROCK_CATALOG, crumbleRock, findWorkingPick, miningProfile, miningToolWear, setMiningBuffs } from '../mining.js?v=e6629669';
-import { rockId } from '../street-objects.js?v=37c52544';
-import { addItem, removeItem } from '../inventory.js?v=2f6c65d7';
+import { MINING_COSTS, ROCK_CATALOG, crumbleRock, findWorkingPick, miningProfile, miningToolWear, setMiningBuffs } from '../mining.js?v=00476de8';
+import { rockId } from '../street-objects.js?v=56103cd3';
+import { addItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { MEGA_ROCK_CHUNKS } from '../imagination-effects.js?v=97efb054';
 import { crowdScaleX } from '../avatar-anims.js?v=88190182';
 import { frameTexture, loadTexture } from '../textures.js?v=70e1b100';
-import { acceptOffer } from '../quest-offers.js?v=bf4ff17e';
+import { acceptOffer } from '../quest-offers.js?v=22f6bf7b';
 import { CREW_NODES, CREW_VERBS, HELP_DIG_COUNTER, HELP_DIG_LABEL, HELP_SCRAPE_LABEL, digHelpFrom, helpDigMessage, helpScrapeMessage, othersDigging } from '../help-dig.js?v=7a854b00';
 import {
   COMPANION_MINE_RULES,

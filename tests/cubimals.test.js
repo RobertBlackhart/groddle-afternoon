@@ -19,14 +19,14 @@ import {
   openCubimalPackage,
   selectCubimal,
   setCubimalFree,
-} from '../public/js/cubimals.js?v=c10d051f';
+} from '../public/js/cubimals.js?v=a3d243c6';
 import {
   ITEM_CATALOG,
   addItem,
   countItem,
   createInventory,
   listPackItemSlots,
-} from '../public/js/inventory.js?v=2f6c65d7';
+} from '../public/js/inventory.js?v=f2b875a0';
 import {
   applyAchievementProgress,
   createAchievementState,

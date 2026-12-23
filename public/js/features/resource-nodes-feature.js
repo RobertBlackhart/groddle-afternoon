@@ -76,12 +76,12 @@
  * last release: released:respawned|new:<key>, or failed:<reason>).
  */
 
-import { itemCount } from '../item-names.js?v=76538c9e';
-import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=2f6c65d7';
-import { setToolRemaining, toolCopies } from '../tools.js?v=4d3578e7';
+import { itemCount } from '../item-names.js?v=02574403';
+import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=f2b875a0';
+import { setToolRemaining, toolCopies } from '../tools.js?v=462473ca';
 import { isItemFloor, platformYAt } from '../street-model.js?v=ddb8ecaf';
 import { hiresSpriteUrl } from '../sprite-hires.js?v=3d11e1e4';
-import { rollResourceNodeDrop } from './drops-feature.js?v=35f0290d';
+import { rollResourceNodeDrop } from './drops-feature.js?v=d680fd0d';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { resourceNodeResponseKey, verbResponse } from '../verb-responses.js?v=97df8351';
@@ -92,7 +92,7 @@ import { slothTrees } from '../sloth-trees.js?v=775bef07';
 import { DEMO_SLOTH, SLOTH_GRIP, SLOTH_REACH, slothGeometry } from '../sloth-geometry.js?v=c1b4e6f3';
 import { avatarHitBox, boxesTouch } from '../reach.js?v=1cb48301';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
-import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=fb33b9e8';
+import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=a6bd6f31';
 import {
   DUST_TRAP_DROP_ITEM_DEFS,
   ORGANELLE_OVERLAY,
@@ -125,16 +125,16 @@ import {
   takeDueSnails,
   tickResourceNode,
   springDustTrapsOnArrival,
-} from '../resource-nodes.js?v=1197ae05';
+} from '../resource-nodes.js?v=fe8b247a';
 import { frameTexture as sheetFrameTexture, loadKeptTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
-import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=bf4ff17e';
+import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=22f6bf7b';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=7c8cc032';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=b5d26d9a';
 import { playItemOverlay } from '../item-overlay.js?v=49e32bef';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=f1fceb7c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { salmonSwimAt } from '../street-creatures.js?v=8ab219f2';
+import { salmonSwimAt } from '../street-creatures.js?v=db4f6009';
 import { GAME_EPOCH_MS } from '../game-day.js?v=6a8d27b7';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre } from '../sprite-feet.js?v=457393b9';

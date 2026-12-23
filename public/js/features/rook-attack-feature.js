@@ -57,13 +57,13 @@
  *   armed:<s> | busy | start | active | qa), rookArmor, rookBalmPoints, rookDemo, rookArt, rookStats.
  */
 
-import { itemName } from '../item-names.js?v=76538c9e';
+import { itemName } from '../item-names.js?v=02574403';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
+import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=b8570511';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=7b735c25';
-import { donationValueFor } from '../shrines.js?v=6fa38ba6';
+import { donationValueFor } from '../shrines.js?v=e1adad14';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
 import {
@@ -130,8 +130,8 @@ import {
   syncObjs,
 } from '../rook-mp.js?v=a03f220d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=3de9f317';
-import { migrateClassValue } from '../tools.js?v=4d3578e7';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=9035b43a';
+import { migrateClassValue } from '../tools.js?v=462473ca';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=0de74b2e';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';

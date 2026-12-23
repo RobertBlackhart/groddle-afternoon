@@ -58,3 +58,18 @@ export function setPlayRegion(next) {
 export function playRegionNow() {
   return region;
 }
+
+let story = null;
+
+/**
+ * What the map or draft being played is made of beside its streets (js/map-real.js mapPlan): { id, version, plan }.
+ * js/builder/draft-play.js sets it; js/map-memory.js and features/map-real-feature.js read it.
+ */
+export function setMapStory(next) {
+  story = next?.plan ? Object.freeze({ id: String(next.id || ''), version: next.version || null, plan: next.plan }) : null;
+  return story;
+}
+
+export function mapStory() {
+  return story;
+}

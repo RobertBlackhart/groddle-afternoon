@@ -3,7 +3,7 @@
  * Prices adapted from Glitch economy feel (GSJS street_spirit patterns).
  */
 
-import { itemName } from './item-names.js?v=76538c9e';
+import { itemName } from './item-names.js?v=02574403';
 import { adjustedVendorPayout, adjustedVendorPrice } from './imagination-effects.js?v=97efb054';
 import {
   addItem,
@@ -12,9 +12,9 @@ import {
   listPackSlots,
   ITEM_CATALOG,
   ensureItem,
-} from './inventory.js?v=2f6c65d7';
-import { gardenVendorOffers } from './garden.js?v=5c31dc98';
-import { miningVendorOffers } from './mining.js?v=e6629669';
+} from './inventory.js?v=f2b875a0';
+import { gardenVendorOffers } from './garden.js?v=68b56577';
+import { miningVendorOffers } from './mining.js?v=00476de8';
 
 import { STORE_CATALOG, ITEM_BASE_COSTS, NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';

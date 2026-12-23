@@ -10,9 +10,9 @@
  *
  * No DOM; Pixi only through the Graphics handed in.
  */
-import { geoShape, permName, dashes, wallSides, shapeBounds } from './geometry-handles.js?v=bad0b78e';
-import { normaliseGadget } from '../map-gadgets.js?v=88e264ad';
-import { normaliseEmitter } from '../street-effects.js?v=0f183d76';
+import { geoShape, permName, dashes, wallSides, shapeBounds } from './geometry-handles.js?v=c51fdaf7';
+import { floorLine, normaliseGadget } from '../map-gadgets.js?v=ccb3f4e0';
+import { normaliseEmitter } from '../street-effects.js?v=5cbaf942';
 
 export const OVERLAY_COLOURS = Object.freeze({
   Floor: 0x3ddc84, Roof: 0xffb020, Soft: 0x7cc4ff, Hard: 0xff5a5a, wall: 0xe879f9, ladder: 0x22d3ee, post: 0xfde047,
@@ -52,7 +52,14 @@ export function drawCreatureMarkers(g, s, { px = (n) => n, shown = (kind, item) 
     const on = px(5);
     strokeSegs(g, [...dashes(x1, sh.y1, x2, sh.y1, on, on), ...dashes(x2, sh.y1, x2, sh.y2, on, on), ...dashes(x2, sh.y2, x1, sh.y2, on, on), ...dashes(x1, sh.y2, x1, sh.y1, on, on)], { width: px(1.5), color: colour, alpha: item.hidden ? 0.4 : 0.9 });
     g.circle(sh.x, sh.y2, px(4)).fill({ color: colour });
-    if (item.move) {
+    if (item.move?.kind === 'path') {
+      const P = item.move.points || [];
+      const at = (p) => [sh.x + p[0] - item.x, sh.y2 + p[1] - item.y];
+      const ends = item.move.loop === 'round' ? [...P, P[0]] : P;
+      ends.forEach((p, i) => (i ? g.lineTo(...at(p)) : g.moveTo(...at(p))));
+      g.stroke({ width: px(2), color: colour });
+      for (const p of P) g.circle(...at(p), px(3)).fill({ color: colour });
+    } else if (item.move) {
       const a = sh.x + item.move.from - item.x;
       const b = sh.x + item.move.to - item.x;
       g.moveTo(a, sh.y2).lineTo(b, sh.y2).moveTo(a, sh.y2 - px(6)).lineTo(a, sh.y2 + px(6)).moveTo(b, sh.y2 - px(6)).lineTo(b, sh.y2 + px(6)).stroke({ width: px(2), color: colour });
@@ -62,7 +69,7 @@ export function drawCreatureMarkers(g, s, { px = (n) => n, shown = (kind, item) 
 
 /** Gadgets (js/map-gadgets.js): a pool's surface, a steam lift's column, a raft and the line it goes along. */
 export function drawGadgetMarkers(g, s, { px = (n) => n, shown = (kind, item) => item } = {}) {
-  const colours = { lava: 0xff7a1a, mud: 0xb98a63, water: 0x5fd0e0, vent: 0xe5e7eb, mover: 0x9ae66e };
+  const colours = { lava: 0xff7a1a, mud: 0xb98a63, water: 0x5fd0e0, vent: 0xe5e7eb, mover: 0x9ae66e, floor: 0xd8b48a };
   for (const raw of s.gadgets || []) {
     const item = shown('gadget', raw);
     const n = normaliseGadget(item);
@@ -75,6 +82,10 @@ export function drawGadgetMarkers(g, s, { px = (n) => n, shown = (kind, item) =>
     } else if (n.kind === 'vent') {
       strokeSegs(g, [...dashes(x1, sh.y1, x1, sh.y2, px(7), px(6)), ...dashes(x2, sh.y1, x2, sh.y2, px(7), px(6)), ...dashes(x1, sh.y1, x2, sh.y1, px(7), px(6))], line);
       g.poly([sh.x, sh.y1 - px(12), sh.x - px(7), sh.y1, sh.x + px(7), sh.y1]).fill({ color: colour });
+    } else if (n.kind === 'floor') {
+      const f = floorLine(n);
+      const [ox, oy] = [sh.x - n.x, sh.y1 - n.y];
+      g.moveTo(f.x1 + ox, f.y1 + oy).lineTo(f.x2 + ox, f.y2 + oy).stroke({ ...line, width: px(4), alpha: n.when ? 0.6 : line.alpha });
     } else {
       const [dx, dy] = [n.x2 - n.x, n.y2 - n.y];
       g.moveTo(x1, sh.y1).lineTo(x2, sh.y1).stroke({ ...line, width: px(4) });

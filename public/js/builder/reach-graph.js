@@ -31,7 +31,7 @@
  *
  * Pure: no DOM, no Pixi.
  */
-import { gadgetReach } from '../map-gadgets.js?v=88e264ad';
+import { gadgetReach } from '../map-gadgets.js?v=ccb3f4e0';
 import { platformsScreen, barriersScreen, wallsScreen, isStandable, platformYAt, resolveGround, ladderTopDeck, worldToScreen, streetWidth, streetHeight, navigableSignposts, isBuriedSignpost, blockBarrierCrossing, LADDER_GRAB_BELOW, avatarHeadReach } from '../street-model.js?v=ddb8ecaf';
 import { stepAvatar, avatarGround, steerAccel, steerBody, FLOOR_ACCEL_ADD, NORMAL_BUFF, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO, UNDER_LINE_SLACK, FOOT_RADIUS, STREET_END_FEET } from '../avatar-step.js?v=b61c9a54';
 import { ladderTopSignpostLadder } from '../ladder-top-signposts.js?v=97916ab9';
@@ -92,12 +92,13 @@ export function streetBuff(street) {
  * `tripleJump`: every launch rises as a triple jump does (twice vy_max, avatar-step.js
  * streetPhysicsFreeFall), for a run whose `buff.jump` is a triple jump's multiplier
  * (tools/ecology/build-unreached-floors.mjs); off, the plain-jump model of REACH_LIMITS.
+ * `always`: without the floors that come and go (js/map-gadgets.js gadgetReach).
  * `maxFrames`: a longer arc than MAX_FRAMES, for a place whose falls take longer (tests/room-traps.test.js).
  */
-export function streetWorld(street, { buff = null, scale = null, tripleJump = false, maxFrames = null, gravityFlip = false } = {}) {
+export function streetWorld(street, { buff = null, scale = null, tripleJump = false, maxFrames = null, gravityFlip = false, always = false } = {}) {
   const b = streetBuff(street);
   // A made street's rafts and lifts (js/map-gadgets.js) stand in as floors and ladders; its lava as nowhere.
-  const gadgets = street.gadgets?.length ? gadgetReach(street) : null;
+  const gadgets = street.gadgets?.length ? gadgetReach(street, { always }) : null;
   if (gadgets) street = { ...street, platforms: [...street.platforms, ...gadgets.platforms], ladders: [...(street.ladders || []), ...gadgets.ladders] };
   const pools = (gadgets?.pools || []).map((p) => ({ x1: p.x1 - street.bounds.l, x2: p.x2 - street.bounds.l, y: p.y - street.bounds.t }));
   const lines = platformsScreen(street);

@@ -33,9 +33,9 @@
  * event); window.groddleGreeters (check, summon, answer, rate, optIn, optOut, load, state).
  */
 
-import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { countWords } from '../words.js?v=274023af';
-import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=32a5ee5d';
+import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=9ea64a83';
 import {
   BACKUP_ASK_SECONDS,
   BADGE,
@@ -60,9 +60,9 @@ import {
 } from '../greeters.js?v=4e79254e';
 import { createMinnAccount } from '../minn-account.js?v=88468360';
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
-import { readHomeStreet } from '../neighbours-mp.js?v=1b43bbe3';
+import { readHomeStreet } from '../neighbours-mp.js?v=644632c6';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { giveCarriedNote } from './street-furniture-feature.js?v=7bb4d9bc';
+import { giveCarriedNote } from './street-furniture-feature.js?v=3dd8f90d';
 import { peopleWindow, swBtn, swIcon, swRow } from '../ui/social-window.js?v=2e92b059';
 
 export const GREETERS_FEATURE_ID = 'greeters';

@@ -31,7 +31,7 @@ import { readFileSync } from 'node:fs';
 import { loadContentCatalogsFromDir } from '../../public/js/content-catalogs.js?v=9f659afe';
 import { skillAuditTable } from '../../public/js/skill-tree.js?v=7073da11';
 import { CONVERSATIONS } from '../../public/js/conversations-data.js?v=f11b7e02';
-import { MUSICBLOCK_CATALOG } from '../../public/js/musicblocks.js?v=32a5ee5d';
+import { MUSICBLOCK_CATALOG } from '../../public/js/musicblocks.js?v=9ea64a83';
 import { SELL_BACK } from '../../public/js/quarter.js?v=b4a82798';
 
 /**

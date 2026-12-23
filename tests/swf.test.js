@@ -24,10 +24,10 @@ import {
   swfVerbs,
   wrangleMessage,
 } from '../public/js/swf.js?v=6dd72036';
-import { swfFeature } from '../public/js/features/swf-feature.js?v=68aacbbb';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=3f9bffa0';
-import { FEATURES } from '../public/js/features/index.js?v=c0c99b07';
-import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
+import { swfFeature } from '../public/js/features/swf-feature.js?v=f66b37da';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=609baa09';
+import { FEATURES } from '../public/js/features/index.js?v=02a8885d';
+import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { DROP_ITEMS, DROP_TABLES } from '../public/js/drop-tables-data.js?v=c696dc0a';
 
 const here = dirname(fileURLToPath(import.meta.url));

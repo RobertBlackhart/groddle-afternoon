@@ -7,7 +7,7 @@
  * The admin builder's limits are validate.js LIMITS (spec 12); a player's map is smaller, because
  * it runs on the player's own machine and is saved on the live site:
  *
- *   streets            streets in one map (admin 40; 4 in phase A+, 6 since 2026-12-22)
+ *   streets            streets in one map (admin 40; 4 in phase A+, 6 and then 8 since 2026-12-22)
  *   boundsW, boundsH   a street's bounds (admin 8000 x 6000)
  *   layers, decos, platforms   per street (admin 24 / 1500 / 600)
  *   forkDecos          decos the street forked from a shipped one may keep (the draft's basedOn.street)
@@ -30,7 +30,7 @@
  * Plain data, no imports: the editor, the validator and the site's test read it as it is.
  */
 export const PLAYER_LIMITS = Object.freeze({
-  streets: 6,
+  streets: 8,
   boundsW: 6000,
   boundsH: 3000,
   layers: 12,
@@ -43,14 +43,14 @@ export const PLAYER_LIMITS = Object.freeze({
   writesPerMinute: 20,
   emitters: 10,
   particles: 150,
-  creatures: 48,
+  creatures: 60,
   gadgets: 16,
   rumble: 8,
   populationPerClass: 12,
   population: 40,
   quoins: 30,
   textureMB: 160,
-  artPieces: 100,
+  artPieces: 160,
   artMB: 32,
   thumbW: 640,
   thumbH: 272,

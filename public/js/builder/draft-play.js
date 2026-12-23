@@ -52,21 +52,23 @@
  */
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=85f922cb';
 import { streetWithEdits, editsOn } from './zone.js?v=7e2fc46a';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=1825cba8';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=2bce4136';
 import { createBuilderApi } from './api.js?v=d3f93eb4';
-import { installNewArt } from './new-art.js?v=017d1fa8';
-import { loadDecoManifest } from '../street-render.js?v=2fec9af1';
+import { installNewArt } from './new-art.js?v=b3464462';
+import { loadDecoManifest } from '../street-render.js?v=95aa0f01';
 import * as textureUrls from '../textures.js?v=70e1b100';
-import { setCommunityMap, setMapGuide, setPlayRegion } from '../community-map.js?v=2356251f';
+import { foldForPhone } from '../map-banner-phone.js?v=4ca4efb6';
+import { setCommunityMap, setMapGuide, setMapStory, setPlayRegion } from '../community-map.js?v=d452f4a4';
 import { playRegion } from '../map-region.js?v=bae78ddf';
 import { addVisitRoads } from '../street-graph.js?v=f8e1e050';
-import { fieldGuide } from '../map-creatures.js?v=956f93d8';
-import { isPlayerArtName, playerArtUrl } from './player-art.js?v=2aed5970';
+import { fieldGuide } from '../map-creatures.js?v=f70b8327';
+import { REAL_KEYS, mapPlan, withShrine } from '../map-real.js?v=6c6dc155';
+import { isPlayerArtName, playerArtUrl } from './player-art.js?v=c94ac1c3';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
 import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=a6bd313e';
 import { setMapWardrobe } from '../map-wardrobe.js?v=1a193c5f';
 import { gateWayBack, markGateReturn, wayOutsFrom } from '../map-gates.js?v=729cdf1c';
-import { voteButton, voteOffer } from '../map-vote.js?v=868ec2f8';
+import { voteButton, voteOffer } from '../map-vote.js?v=2533fdc3';
 import { VERSION_COPY, versionParam, versionSwitch, versionsFrom } from '../map-versions.js?v=98a098c9';
 
 export const DRAFT_REFUSED = 'That draft is not available.';
@@ -194,7 +196,9 @@ export async function startDraftPlay(search, { mode = 'solo', api = null } = {})
     await useMapArt(bundle?.art, want.draft);
   }
   const eco = getStreetEcologyCatalog();
-  setStreetEcologyCatalog({ ...eco, streets: { ...(eco?.streets || {}), ...(bundle.ecology || {}) } });
+  // A street's shrine is the game's own, stood by its planner (js/map-real.js).
+  const shrines = Object.fromEntries(tsids.map((t) => [t, withShrine(streets[t], bundle.ecology?.[t] || null)]).filter(([t, row]) => row && streets[t]?.shrine));
+  setStreetEcologyCatalog({ ...eco, streets: { ...(eco?.streets || {}), ...(bundle.ecology || {}), ...shrines } });
   const key = want.street && keys[want.street] ? want.street : Object.keys(keys)[0];
   const tsid = keys[key] || tsids[0];
   const versions = map ? versionsFrom(bundle.draft) : [];
@@ -207,6 +211,9 @@ export async function startDraftPlay(search, { mode = 'solo', api = null } = {})
   setMapGuide({ title: info.title, groups: fieldGuide(tsids.map((t) => ({ ...streets[t], tsid: t }))) });
   // The clothes it lends (js/map-wardrobe.js), put on by its creatures' verbs.
   setMapWardrobe(bundle?.wardrobe, { map: want.draft.replace(/[^a-z0-9]/g, '') });
+  // Its own items, badges, recipes and quests (js/map-real.js), which the game's own systems take up
+  // (features/map-real-feature.js) and js/map-memory.js remembers.
+  setMapStory({ id: want.draft, version, plan: mapPlan({ ...Object.fromEntries(REAL_KEYS.map((k) => [k, bundle?.[k]])), title: info.title, streets: tsids.map((t) => ({ ...streets[t], tsid: t })) }) });
   // Its own region in the Map window: roads and routes (js/map-region.js). A draft that adds
   // streets to one of Tiny Speck's hubs keeps that hub's map.
   if (map || bundle?.hub?.isNew) {
@@ -306,8 +313,8 @@ export function showDraftBanner(doc, info, { voteApi = null } = {}) {
     back.style.cssText = 'color:#ffe7a0;text-decoration:underline';
     if (map && info.backTo) back.addEventListener('click', () => markGateReturn());
     note.append(back);
-    // "Vote for this map" once played (never a guest's, never on your own map: the site decides).
-    const vote = map && info.vote ? voteButton(doc, { id: info.id, offer: info.vote, api: voteApi }) : null;
+    // "Vote for this map" once played (never a guest's: the site decides).
+    const vote = map && info.vote ? voteButton(doc, { id: info.id, offer: info.vote, api: voteApi, version: info.versions?.find((x) => x.n === info.version)?.name || '' }) : null;
     if (vote) note.append(vote);
   }
   doc.body.append(note);
@@ -317,6 +324,7 @@ export function showDraftBanner(doc, info, { voteApi = null } = {}) {
   // On a phone the stick and the Jump and Act buttons (js/touch-controls.js) sit over the pack row: the
   // banner clears them too, so a thumb on Jump never lands on the banner.
   const clearPack = () => {
+    if (note.dataset?.phone) return; // a phone's row stands under the street's name (js/map-banner-phone.js)
     const pack = doc.getElementById('pack-row') || doc.getElementById('pack-bar');
     const r = pack?.getBoundingClientRect?.();
     note.style.bottom = '12px';
@@ -330,6 +338,7 @@ export function showDraftBanner(doc, info, { voteApi = null } = {}) {
     }
     note.style.bottom = Number.isFinite(top) ? `${Math.max(12, Math.round(win.innerHeight - top + 8))}px` : '12px';
   };
+  if (map && !info.refused) foldForPhone(doc, note);
   clearPack();
   win?.addEventListener?.('resize', clearPack);
   win?.setTimeout?.(clearPack, 1500);

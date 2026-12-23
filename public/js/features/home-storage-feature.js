@@ -41,27 +41,27 @@
  * open one), hstLast.
  */
 
-import { itemName } from '../item-names.js?v=76538c9e';
+import { itemName } from '../item-names.js?v=02574403';
 import { MAKE_IT_YOURS_EVENTS, makeItYoursStep } from '../make-it-yours-quest.js?v=1f8151d1';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { questHoldReason } from '../keepsakes.js?v=16ee72d3';
+import { questHoldReason } from '../keepsakes.js?v=71c1b6d2';
 import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=2f6c65d7';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=41d385c0';
-import { copyNote } from '../copy-picks.js?v=a58a2b99';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=68cee20f';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=2fa16865';
+import { copyNote } from '../copy-picks.js?v=bd079883';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=96d0ad02';
 import { pieceLabel } from '../furniture-upgrades.js?v=857d90c1';
 import { animateStyleImg } from '../furniture-anim-img.js?v=56c314c2';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=70e1b100';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=96767d14';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=27047263';
-import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4d3578e7';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=73c3861c';
+import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=462473ca';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=393493d5';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=dcd92e9e';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=1b43bbe3';
-import { homesFeature } from './homes-feature.js?v=99defee9';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=644632c6';
+import { homesFeature } from './homes-feature.js?v=11277d4b';
 import { saveStore, savedThrough } from '../save-store.js?v=e9b89017';
 import {
   SDB_PRICE_MAX,
@@ -99,7 +99,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=20aca1da';
+} from '../home-storage.js?v=97f61a4c';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -111,7 +111,7 @@ import {
   isTrophyCaseClass,
   normalizeCaseTrophies,
   privateTrophies,
-} from '../old-house-storage.js?v=54696715';
+} from '../old-house-storage.js?v=59c1d39a';
 import {
   closeStorageWindow,
   openCabinetWindow,
@@ -129,9 +129,9 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
-import { GIFT_WRAPPED } from '../gifts.js?v=1563ee24';
+import { GIFT_WRAPPED } from '../gifts.js?v=07b4456f';
 import { copyIcon } from '../books.js?v=090c8abd';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=6c267a22';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=d0fac8d3';
 
 export const HOME_STORAGE_ID = 'home-storage';
 export const CLASS_STORAGE = 'home_storage';

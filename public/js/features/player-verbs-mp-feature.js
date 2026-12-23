@@ -48,17 +48,17 @@
  * window.groddlePlayerVerbs in multiplayer.
  */
 
-import { countItem, removeItem } from '../inventory.js?v=2f6c65d7';
+import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { ensureQuestOfferState } from '../quest-offers.js?v=bf4ff17e';
-import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=32a5ee5d';
+import { ensureQuestOfferState } from '../quest-offers.js?v=22f6bf7b';
+import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=9ea64a83';
 import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { GAME_DAY_MS } from '../game-day.js?v=6a8d27b7';
 import { playSheetOverlay } from '../overlay-art.js?v=b5d26d9a';
 import { showRainbow, rainbowSound } from '../overlays.js?v=7c8cc032';
-import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=3de9f317';
+import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=9035b43a';
 import {
   BEAR,
   CHARADES_BUFF,

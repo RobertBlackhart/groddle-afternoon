@@ -15,7 +15,7 @@ import { page } from './social-fake-dom.js';
 import { letterRow, sentRow } from '../public/js/player-mail.js?v=dcd3d3a8';
 import { applySiteMarks, marksToSend, PLAYER_MAIL_MARK_MAX, siteMarks } from '../public/js/mail-marks.js?v=295e4959';
 import { mergePlayerMail } from '../public/js/phone/companion-data.js?v=5c0bf8ef';
-import { createInventory } from '../public/js/inventory.js?v=2f6c65d7';
+import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

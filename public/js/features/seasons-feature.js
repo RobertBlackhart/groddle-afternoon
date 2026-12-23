@@ -37,12 +37,12 @@
  */
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=88a6c9da';
-import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
+import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { gameNow, getGameDayKey } from '../game-day.js?v=6a8d27b7';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=5c31dc98';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=5c31dc98';
-import { setSeasonalRecipeCheck } from '../making.js?v=b3db2102';
-import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=4d3578e7';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=68b56577';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=68b56577';
+import { setSeasonalRecipeCheck } from '../making.js?v=797389bf';
+import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=462473ca';
 import { cardAwaitsWords } from '../copy-tags.js?v=0824b483';
 import {
   CARD_CLASS,
@@ -112,11 +112,11 @@ import { indoorReason } from '../indoors.js?v=e803ecda';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=2e283662';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { emblemCostFor } from '../shrines.js?v=6fa38ba6';
+import { emblemCostFor } from '../shrines.js?v=e1adad14';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=174f3013';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=309ed2ae';
-import { payDrop } from './drops-feature.js?v=35f0290d';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=30f6a5aa';
+import { payDrop } from './drops-feature.js?v=d680fd0d';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=16d96ad5';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -178,7 +178,7 @@ import { playOverlay } from '../overlays.js?v=7c8cc032';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=1c26fa54';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
-import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=fb89af9a';
+import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=32b2753f';
 import { dollPackVerbs, dollQuote, dollShareLine, dollSpeakLine, isPhilosopherDoll } from '../dolls.js?v=cc9c07bf';
 
 export const SEASONS_FEATURE_ID = 'seasons';
@@ -330,8 +330,10 @@ function emptyJar(engine) {
  * its own (the home's rooms, instances, jetpack streets, the Batterflies' caves), and snow fell in every room it
  * did not name: Your Treehouse, the apartment, the Enchanted Forest hollows. Out of doors: the world's streets,
  * your home street, the house's back yard, the apartment's balcony, the treehouse's ledge and yard.
+ * A made street with weather of its own (a `fall` effect, js/street-effects.js) keeps to that.
  */
 export function snowFalls(engine) {
+  if (engine?.street?.emitters?.some((e) => e?.kind === 'fall' && !e.hidden)) return false;
   const why = typeof engine?.indoorReason === 'function'
     ? engine.indoorReason()
     : indoorReason({ street: engine?.street || null, interior: engine?.population?.interior === true });

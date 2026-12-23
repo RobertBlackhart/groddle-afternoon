@@ -21,8 +21,8 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
-import { applyOps } from '../public/js/builder/ops.js?v=f311eb3f';
-import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=6c7f996d';
+import { applyOps } from '../public/js/builder/ops.js?v=e1ff1118';
+import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=fe3ea527';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let chromium = null;
@@ -77,7 +77,7 @@ function makeSite() {
       s.zone.rev += 1;
       return json(200, { rev: s.zone.rev, changed: [...new Set((r.changed || []).map(String))] }, { ETag: `"${s.zone.rev}"` });
     }
-    if (sub === 'art' && method === 'GET') return json(200, { art: [...s.art].map(([n, a]) => ({ name: n, label: n.replace(/^gz_u7_/, ''), sha256: a.sha256, w: 165, h: 129, bytes: a.bytes.length, url: `/maps-art/${MAP_DRAFT_ID}/${a.sha256}`, placed: false })), usage: usage(), artPieces: 100, artMB: 32 });
+    if (sub === 'art' && method === 'GET') return json(200, { art: [...s.art].map(([n, a]) => ({ name: n, label: n.replace(/^gz_u7_/, ''), sha256: a.sha256, w: 165, h: 129, bytes: a.bytes.length, url: `/maps-art/${MAP_DRAFT_ID}/${a.sha256}`, placed: false })), usage: usage(), artPieces: 160, artMB: 32 });
     if (sub === 'art') {
       s.uploads.push({ name: body.name, cc0: body.cc0, tool: body.tool || null, bytes: Buffer.from(body.file2 || '', 'base64').length });
       if (body.cc0 !== true) return no(400, 'maps_art_cc0', 'Tick the box to share your art as CC0.');
@@ -214,7 +214,7 @@ describe('community maps phase A+: upload, place, play, and another tester plays
         await playA.goto(`${base}/play/?mapdraft=${MAP_DRAFT_ID}&street=lane&autostart=1&hstip=0`);
         await waitStarted(playA, LANE);
         await playA.waitForTimeout(2500);
-        seen.bannerA = await playA.evaluate(() => document.getElementById('draft-banner')?.textContent || '');
+        seen.bannerA = await playA.evaluate(() => { const n = document.getElementById('draft-banner')?.cloneNode(true); n?.querySelectorAll('style, #draft-banner-more').forEach((x) => x.remove()); return n?.textContent || ''; });
         await a.close();
 
         // —— Tester B: Shared maps, then play it ——
@@ -246,7 +246,7 @@ describe('community maps phase A+: upload, place, play, and another tester plays
             seen[`banner_${tag}_${ui}`] = await play.evaluate(() => {
               const n = document.getElementById('draft-banner');
               const r = n?.getBoundingClientRect();
-              return { text: n?.textContent || '', href: n?.querySelector('a')?.getAttribute('href') || '', inside: Boolean(r) && r.left >= 0 && r.right <= innerWidth, ui: document.documentElement.dataset.ui };
+              return { text: (() => { const c = n.cloneNode(true); c.querySelectorAll('style, #draft-banner-more').forEach((x) => x.remove()); return c.textContent; })(), href: n?.querySelector('a')?.getAttribute('href') || '', inside: Boolean(r) && r.left >= 0 && r.right <= innerWidth, ui: document.documentElement.dataset.ui };
             });
             await play.screenshot({ path: join(SHOTS, `play-shared-${tag}-${ui}.png`) });
             await play.close();
@@ -263,18 +263,18 @@ describe('community maps phase A+: upload, place, play, and another tester plays
     // The panel: preview, name from the file, the quota; the tick, the intake's refusal, then taken.
     assert.deepEqual([seen.preview.src, seen.preview.hidden, seen.preview.name], ['blob:', false, 'apple_tree_top']);
     assert.match(seen.preview.size, /^\d+ by \d+ px; it stands \d+ by \d+ px in the street\.$/);
-    assert.deepEqual([seen.preview.pieces, seen.preview.mb], ['0 of 100 pieces', '0 of 32 MB']);
+    assert.deepEqual([seen.preview.pieces, seen.preview.mb], ['0 of 160 pieces', '0 of 32 MB']);
     assert.match(seen.noTick, /dedicate the art to the public domain \(CC0\)/);
     assert.equal(site.uploads[0]?.name, 'square_box', 'nothing was sent without the tick');
     assert.match(seen.refused, /Refused: Square edges/);
     assert.match(seen.taken, /Taken as apple_tree_top\..*Warning: The art's visible bottom/s);
-    assert.equal(seen.quota[0], '1 of 100 pieces');
+    assert.equal(seen.quota[0], '1 of 160 pieces');
     assert.deepEqual(site.uploads.map((u) => [u.name, u.cc0, u.tool]), [['square_box', true, 'A drawing app'], ['apple_tree_top', true, 'A drawing app']]);
     assert.ok(seen.phoneDialog.left >= 0 && seen.phoneDialog.right <= seen.phoneDialog.vw, JSON.stringify(seen.phoneDialog));
     // Placed from the picker under its own name, saved with its asset row; shared.
     assert.equal(seen.pick.label, 'apple_tree_top');
     assert.match(seen.pick.src, new RegExp(`^/maps-art/${MAP_DRAFT_ID}/[0-9a-f]{64}$`));
-    assert.match(seen.meter, /^1 of 100 pieces, 0\.\d of 32 MB$/);
+    assert.match(seen.meter, /^1 of 160 pieces, 0\.\d of 32 MB$/);
     assert.equal(seen.placed, true);
     assert.deepEqual([seen.inspector.heading, seen.inspector.warns], ['Your own art', 0], seen.inspector.text);
     assert.match(seen.inspector.text, /CC0 1\.0, dedicated by its maker.*Made byZz Ada.*Made withA drawing app/s);

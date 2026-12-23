@@ -13,11 +13,11 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VOTE_COPY, createMapVoteApi, voteButton, voteButtonState, voteOffer } from '../public/js/map-vote.js?v=868ec2f8';
-import { showDraftBanner, startDraftPlay } from '../public/js/builder/draft-play.js?v=d74021dd';
-import { setCommunityMap } from '../public/js/community-map.js?v=2356251f';
+import { VOTE_COPY, createMapVoteApi, voteButton, voteButtonState, voteOffer } from '../public/js/map-vote.js?v=2533fdc3';
+import { showDraftBanner, startDraftPlay } from '../public/js/builder/draft-play.js?v=8ac454cd';
+import { setCommunityMap } from '../public/js/community-map.js?v=d452f4a4';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=85f922cb';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=1825cba8';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=2bce4136';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -160,10 +160,10 @@ describe('the banner of a map play (js/builder/draft-play.js)', () => {
     assert.deepEqual([note.children.at(-1).textContent, note.children.at(-1).attrs['aria-pressed']], ['You voted', 'true']);
   });
 
-  it('no button for a guest, the map\'s owner, a player who has not played it, or a site that sends no vote', async () => {
+  it('no button for a guest, a player below the minimum, one who has not played it, or a site that sends no vote', async () => {
     for (const vote of [
       { votes: 2, voted: false, played: false, canVote: false, why: 'signed_out' },
-      { votes: 2, voted: false, played: true, canVote: false, why: 'own' },
+      { votes: 2, voted: false, played: true, canVote: false, why: 'level' },
       { votes: 2, voted: false, played: false, canVote: false, why: 'not_played' },
       null,
       undefined,
@@ -183,6 +183,6 @@ describe('the banner of a map play (js/builder/draft-play.js)', () => {
     assert.match(src, /button\.addEventListener\('click'/);
     assert.equal((src.match(/calls\.(vote|unvote)\(/g) || []).length, 2, 'the only calls are in the click handler');
     const play = readFileSync(join(root, 'public/js/builder/draft-play.js'), 'utf8');
-    assert.match(play, /voteButton\(doc, \{ id: info\.id, offer: info\.vote, api: voteApi \}\)/);
+    assert.match(play, /voteButton\(doc, \{ id: info\.id, offer: info\.vote, api: voteApi, version: info\.versions\?\.find\(\(x\) => x\.n === info\.version\)\?\.name \|\| '' \}\)/, 'for the version being played, by its name (Austin 2026-12-22)');
   });
 });

@@ -51,10 +51,10 @@
  *     data-supply-permits).
  */
 
-import { itemName } from '../item-names.js?v=76538c9e';
+import { itemName } from '../item-names.js?v=02574403';
 import { priceText } from '../price.js?v=35cd2331';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
-import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag } from '../tools.js?v=4d3578e7';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
+import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag } from '../tools.js?v=462473ca';
 import {
   MACHINE_ASSEMBLIES,
   MACHINE_IDS,
@@ -88,10 +88,10 @@ import {
   stillStatusLine,
   stillStopsAt,
   stillWaitsToStart,
-} from '../machines.js?v=16b45b06';
+} from '../machines.js?v=3f748fb5';
 import { STILL_ART_BOX, STILL_ART_CELL, stillArtFrame, stillArtState, stillSheetDef } from '../still-art.js?v=2eeb65ff';
 import { createSheetLoader } from '../sprite-sheets.js?v=1a21bab1';
-import { HERB_SEEDS, ITEM_TRANSFORMS, listTransformVerbs, runTransform, transformVerbCount } from '../item-transforms.js?v=c397da01';
+import { HERB_SEEDS, ITEM_TRANSFORMS, listTransformVerbs, runTransform, transformVerbCount } from '../item-transforms.js?v=f8c2c5eb';
 import {
   BUREAUCRACY_ITEMS,
   HALL_STREETS,
@@ -100,7 +100,7 @@ import {
   clerkOffers,
   completePapers,
   completePapersCheck,
-} from '../bureaucracy.js?v=d158a7b5';
+} from '../bureaucracy.js?v=952e6b19';
 import { STEWARD_DOC, STEWARD_DOC_DESC, STEWARD_DOC_LABEL, STEWARD_FEE, STEWARD_TEXT, signCheck } from '../stewards-qualification.js?v=71ab04ef';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=70e1b100';
 import { setMetalMakingMusic } from '../sound-moments.js?v=b83975f8';

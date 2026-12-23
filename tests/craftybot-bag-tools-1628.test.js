@@ -18,9 +18,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as C from '../public/js/craftybot.js?v=779e4b2d';
-import { getToolCondition } from '../public/js/tools.js?v=4d3578e7';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=cf0308b3';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=99defee9';
+import { getToolCondition } from '../public/js/tools.js?v=462473ca';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=5aa1407c';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=11277d4b';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

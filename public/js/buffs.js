@@ -14,7 +14,7 @@ import { BUFF_ICONS, CONSUME_BUFFS, GANDLEVERY_MUNCH, SYSTEM_BUFF_ITEMS } from '
 import { ITEM_VERBS } from './item-verbs.js?v=d503a7dd';
 import { SEASON_FOOD_BUFFS } from './seasons.js?v=f56d18d5';
 import { REMAKE_BUFFS } from './brillah-color.js?v=f0af2810';
-import { CRABATO_JUICE, CRABATO_JUICE_USE, CRAB_STATE_OF_MIND } from './crabs.js?v=25e21eec';
+import { CRABATO_JUICE, CRABATO_JUICE_USE, CRAB_STATE_OF_MIND } from './crabs.js?v=e2383bbd';
 
 const SECOND = 1000;
 

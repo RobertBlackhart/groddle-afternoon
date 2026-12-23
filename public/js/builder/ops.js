@@ -45,7 +45,12 @@
  *                                             fx_<n>), as the geometry kinds above
  *   creature.add / .remove / .set             a map maker's own animal or moving thing (creatures[],
  *                                             creature_<n>; js/map-creatures.js)
- *   gadget.add / .remove / .set               lava, a steam lift or a raft (gadgets[], gadget_<n>; js/map-gadgets.js)
+ *   item.set, badge.set, station.set, recipe.set, quest.set   { item: {id, ...}, at?, order? }   one of the map's
+ *                                             own (js/map-real.js), put in or changed by its id
+ *   item.remove, badge.remove, ...            { id }
+ *   journal.set  { journal: {name} | null, order? }           what its journal is called
+ *   gadget.add / .remove / .set               lava, a steam lift, a raft or a floor
+ *                                             (gadgets[], gadget_<n>; js/map-gadgets.js)
  *   street.set { set: { ownLight: true } }    indoors: never tinted by the night
  *   street.set { set: { ownEnds: true } }     its art runs on past its ends, so nothing is made up there
  *   street.set { set: { rumble: {every, duration, strength, sound?} } }   the street's rumble
@@ -55,6 +60,8 @@
  * Key order is kept: an inverse that puts back a field an op removed also carries `order`, the
  * object's keys as they were, so undo gives the same bytes and not just the same values.
  */
+import { REAL_KINDS, REAL_LIMITS, REAL_WORDS } from '../map-real.js?v=6c6dc155';
+import { FLAG, ITEM_REF } from '../map-routines.js?v=0746368a';
 import { OUTFIT_ID, outfitRefusal, WARDROBE_LIMITS } from '../outfit-rules.js?v=d0f70f5b';
 
 export class OpError extends Error {
@@ -73,11 +80,11 @@ export const OP_NAMES = Object.freeze([
   'creature.add', 'creature.remove', 'creature.set',
   'gadget.add', 'gadget.remove', 'gadget.set',
   'connect.add', 'connect.remove', 'connect.set',
-  'population.set', 'hubmap.set', 'wardrobe.set', 'edit.add', 'edit.remove',
+  'population.set', 'hubmap.set', 'wardrobe.set', ...Object.keys(REAL_KINDS).flatMap((k) => [`${k}.set`, `${k}.remove`]), 'journal.set', 'edit.add', 'edit.remove',
 ]);
 
 /** Top-level street fields street.set may change (geometry, layers and ids have their own ops). */
-export const STREET_FIELDS = Object.freeze(['label', 'internalLabel', 'hubId', 'hubName', 'gradient', 'musicFile', 'noMap', 'fogMap', 'bounds', 'rumble', 'ownLight', 'ownEnds']);
+export const STREET_FIELDS = Object.freeze(['label', 'internalLabel', 'hubId', 'hubName', 'gradient', 'musicFile', 'noMap', 'fogMap', 'bounds', 'rumble', 'ownLight', 'ownEnds', 'shrine']);
 export const LAYER_FIELDS = Object.freeze(['name', 'z', 'w', 'h', 'hidden', 'filters']);
 export const DECO_FIELDS = Object.freeze(['sprite', 'name', 'signText', 'x', 'y', 'w', 'h', 'z', 'r', 'flip', 'hidden', 'animated', 'alpha', 'frame']);
 const ZONE_FIELDS = Object.freeze(['title', 'notes', 'ledges']);
@@ -89,13 +96,13 @@ export const GEOMETRY = Object.freeze({
   ladder: Object.freeze({ list: 'ladders', prefix: 'ladder_', fields: Object.freeze(['x', 'y', 'w', 'h', 'tiling']) }),
   signpost: Object.freeze({ list: 'signposts', prefix: 'signpost_', fields: Object.freeze(['x', 'y', 'w', 'h']) }),
   // Zone ambient effects (js/street-effects.js): steam vents, lava squirts, embers.
-  emitter: Object.freeze({ list: 'emitters', prefix: 'fx_', fields: Object.freeze(['kind', 'layer', 'x', 'y', 'sprite', 'rate', 'size', 'height', 'spread', 'period', 'burst', 'hidden']) }),
+  emitter: Object.freeze({ list: 'emitters', prefix: 'fx_', fields: Object.freeze(['kind', 'layer', 'x', 'y', 'sprite', 'rate', 'size', 'height', 'spread', 'period', 'burst', 'hidden', 'when', 'w', 'sway', 'speed', 'frame']) }),
   // A map maker's own animals and moving things (js/map-creatures.js).
-  creature: Object.freeze({ list: 'creatures', prefix: 'creature_', fields: Object.freeze(['sprite', 'layer', 'x', 'y', 'w', 'h', 'z', 'flip', 'alpha', 'sheet', 'clips', 'move', 'rest', 'habits', 'name', 'about', 'says', 'verbs', 'guide', 'glow', 'hidden', 'friend', 'near', 'shy', 'moods']) }),
-  // Lava, steam lifts and rafts (js/map-gadgets.js).
-  gadget: Object.freeze({ list: 'gadgets', prefix: 'gadget_', fields: Object.freeze(['kind', 'look', 'x', 'y', 'w', 'x2', 'y2', 'rise', 'secs', 'wait', 'on', 'off', 'z', 'sprite', 'pic', 'sheet', 'fps', 'hidden']) }),
+  creature: Object.freeze({ list: 'creatures', prefix: 'creature_', fields: Object.freeze(['sprite', 'layer', 'x', 'y', 'w', 'h', 'z', 'flip', 'alpha', 'sheet', 'clips', 'move', 'rest', 'habits', 'name', 'about', 'says', 'verbs', 'guide', 'glow', 'hidden', 'friend', 'near', 'shy', 'moods', 'when', 'flicker', 'hearts']) }),
+  // Lava, steam lifts, rafts and floors that come and go (js/map-gadgets.js).
+  gadget: Object.freeze({ list: 'gadgets', prefix: 'gadget_', fields: Object.freeze(['kind', 'look', 'x', 'y', 'w', 'x2', 'y2', 'rise', 'secs', 'wait', 'on', 'off', 'z', 'sprite', 'pic', 'sheet', 'fps', 'hidden', 'when']) }),
 });
-export const CONNECT_FIELDS = Object.freeze(['tsid', 'label', 'hub_id', 'hidden', 'arrive']);
+export const CONNECT_FIELDS = Object.freeze(['tsid', 'label', 'hub_id', 'hidden', 'arrive', 'when', 'why']);
 /** A zone edit's fields (schema $defs/streetEdit) and its two kinds. */
 export const EDIT_FIELDS = Object.freeze(['tsid', 'op', 'signpost', 'connect', 'newSignpost']);
 export const EDIT_KINDS = Object.freeze(['add-connect', 'add-signpost']);
@@ -404,6 +411,17 @@ export function applyOp(zone, op) {
       reorder(zone, op.order);
       return { inverse, changed: ['wardrobe'] };
     }
+    case 'journal.set': {
+      const v = op.journal;
+      need(v === null || (isObj(v) && Object.keys(v).length === 1 && typeof v.name === 'string' && v.name.trim() !== '' && [...v.name].length <= REAL_WORDS.bookName), 'builder_bad_op', `journal.set needs a journal with a name of 1 to ${REAL_WORDS.bookName} characters, or null.`);
+      const before = own(zone, 'journal') ? clone(zone.journal) : null;
+      const keys = Object.keys(zone);
+      if (v === null) delete zone.journal; else zone.journal = clone(v);
+      reorder(zone, op.order);
+      const inverse = { op: 'journal.set', journal: before };
+      if (v === null && before !== null) inverse.order = keys;
+      return { inverse, changed: ['journal'] };
+    }
     case 'edit.add': {
       const e = op.edit;
       need(isObj(e) && typeof e.tsid === 'string' && EDIT_KINDS.includes(e.op), 'builder_bad_op', 'edit.add needs an edit with a tsid and an op (add-connect or add-signpost).');
@@ -436,9 +454,38 @@ export function applyOp(zone, op) {
     default: {
       const [kind, verb] = String(op.op).split('.');
       if (own(GEOMETRY, kind) && ['add', 'remove', 'set'].includes(verb)) return applyGeometryOp(zone, op, kind, verb);
+      if (own(REAL_KINDS, kind) && ['set', 'remove'].includes(verb)) return applyRealOp(zone, op, kind, verb);
       throw new OpError('builder_bad_op', `Unknown op "${op.op}".`);
     }
   }
+}
+
+/** item.*, badge.*, station.*, recipe.* and quest.*: one of the map's own, put in, changed or taken out by its id (js/map-real.js). */
+function applyRealOp(zone, op, kind, verb) {
+  const key = REAL_KINDS[kind];
+  const v = op[kind];
+  const id = verb === 'set' ? v?.id : op.id;
+  const list = Array.isArray(zone[key]) ? zone[key] : [];
+  const at = list.findIndex((x) => x?.id === id);
+  const changed = [`${kind}/${id}`];
+  if (verb === 'remove') {
+    need(at >= 0, 'builder_not_found', `There is no ${kind} "${id}".`);
+    const keys = Object.keys(zone);
+    const [was] = list.splice(at, 1);
+    const inverse = { op: `${kind}.set`, [kind]: was, at };
+    if (!list.length) { delete zone[key]; inverse.order = keys; }
+    return { inverse, changed };
+  }
+  need(isObj(v) && (kind === 'item' ? ITEM_REF : FLAG).test(String(id || '')), 'builder_bad_op', `${op.op} needs a ${kind} with an id: short lowercase words joined by _.`);
+  if (at >= 0) {
+    const [was] = list.splice(at, 1, clone(v));
+    return { inverse: { op: op.op, [kind]: was }, changed };
+  }
+  need(list.length < REAL_LIMITS[key], 'builder_bad_op', `A map has at most ${REAL_LIMITS[key]} ${key}.`);
+  if (!Array.isArray(zone[key])) zone[key] = list;
+  list.splice(Number.isInteger(op.at) ? Math.max(0, Math.min(op.at, list.length)) : list.length, 0, clone(v));
+  reorder(zone, op.order);
+  return { inverse: { op: `${kind}.remove`, id }, changed };
 }
 
 /** platform.*, barrier.*, ladder.*, signpost.*, emitter.*, creature.* and gadget.* (see the header). */

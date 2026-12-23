@@ -13,11 +13,11 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { addItem } from '../public/js/inventory.js?v=2f6c65d7';
+import { addItem } from '../public/js/inventory.js?v=f2b875a0';
 import { PACK_COPY } from '../public/js/pack-slots.js?v=96767d14';
-import { STILL, createStillState, distillInStill, collectHooch } from '../public/js/machines.js?v=16b45b06';
-import { ensureMakingItems, setMakingItemMeta } from '../public/js/making.js?v=b3db2102';
-import { bagsFeature, ROCK_NOTICE_MS } from '../public/js/features/bags-feature.js?v=3f9bffa0';
+import { STILL, createStillState, distillInStill, collectHooch } from '../public/js/machines.js?v=3f748fb5';
+import { ensureMakingItems, setMakingItemMeta } from '../public/js/making.js?v=797389bf';
+import { bagsFeature, ROCK_NOTICE_MS } from '../public/js/features/bags-feature.js?v=609baa09';
 
 const root = join(import.meta.dirname, '..');
 setMakingItemMeta(JSON.parse(readFileSync(join(root, 'public/assets/content/making-items.json'), 'utf8')));

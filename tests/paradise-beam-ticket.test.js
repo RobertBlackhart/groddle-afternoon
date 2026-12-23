@@ -23,8 +23,8 @@ import {
   paradiseTicketPlace,
   quoteParadiseTicket,
 } from '../public/js/paradise-flight.js?v=1cf12264';
-import { createInventory, addItem, countItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { puzzleScenesFeature } from '../public/js/features/puzzle-scenes-feature.js?v=77c4efbd';
+import { createInventory, addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
+import { puzzleScenesFeature } from '../public/js/features/puzzle-scenes-feature.js?v=34b894c5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TICKET = 'paradise_ticket_beam_me_down';

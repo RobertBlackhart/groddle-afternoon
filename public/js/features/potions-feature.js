@@ -78,15 +78,15 @@
  *   &potionlevel=<n> sets your level for the Draught of Wisdom.
  */
 
-import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=2f6c65d7';
+import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=6a8d27b7';
 import { gainMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { quoinDailyLimitFor } from '../quoins.js?v=34876cac';
-import { emblemCostFor } from '../shrines.js?v=6fa38ba6';
-import { GROWN_TREE_LABELS, trantsformPlotTree } from '../patches.js?v=eacee308';
-import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=2f22c68e';
-import { isPoisoned } from '../tree-poison.js?v=ef140a9a';
-import { furnitureSize } from '../home-decor.js?v=41d385c0';
+import { emblemCostFor } from '../shrines.js?v=e1adad14';
+import { GROWN_TREE_LABELS, trantsformPlotTree } from '../patches.js?v=c3529e10';
+import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=b624ab4d';
+import { isPoisoned } from '../tree-poison.js?v=0cf0d1cb';
+import { furnitureSize } from '../home-decor.js?v=2fa16865';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=0de74b2e';
 import { textureFromUrl, sourceFromUrl, frameTexture } from '../textures.js?v=70e1b100';
 import { POTION_ART } from '../potion-art.js?v=9d731b38';
@@ -147,14 +147,14 @@ import {
   usePotion,
 } from '../potions.js?v=67a0c80a';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
-import { patchesFeature } from './patches-feature.js?v=4d9084bd';
-import { homesFeature } from './homes-feature.js?v=99defee9';
-import { streetTreeIndex } from './tree-death-feature.js?v=479476f6';
-import { questRoomConverse } from './quest-instances-feature.js?v=9a5a586e';
+import { patchesFeature } from './patches-feature.js?v=c1a39a1c';
+import { homesFeature } from './homes-feature.js?v=11277d4b';
+import { streetTreeIndex } from './tree-death-feature.js?v=8594b0ed';
+import { questRoomConverse } from './quest-instances-feature.js?v=da5824e0';
 import { doorKeyOpensShort } from '../door-key-opens.js?v=4b86299e';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=3de9f317';
-import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=4d3578e7';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=9035b43a';
+import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=462473ca';
 import { anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
 import { answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { sharedStreet } from '../shared-street.js?v=52b196ba';

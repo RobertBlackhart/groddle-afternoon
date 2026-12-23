@@ -10,7 +10,7 @@
  * - Source checks: the routes and their gate, the additive schema (0.5.72, after live 0.5.71), the
  *   smoke cleanup sweeps a throwaway's votes and plays by user_id, the button's script.
  * - On a throwaway MariaDB database (tests/fixtures/maps/map-votes.php): who sees the list; who
- *   plays (guests too, a shared map only); the vote rules (not before playing, not your own login,
+ *   plays (guests too, a shared map only); the vote rules (not before playing, your own like any other,
  *   one a login across its characters, the minimum (level 5 and 3 days), take back, players only,
  *   no keys, the rate); Top; the
  *   form without JavaScript; the administrators' voters; the owner leaving the testers and the
@@ -55,7 +55,7 @@ describe('map votes in the site\'s source', { skip: !HAS_VOTES && 'this site has
     // A play is recorded only for a player's own session on a listed map: never a guest's or a key's.
     const play = site('src/PlayerMaps.php');
     const body = play.slice(play.indexOf('public function play('), play.indexOf('public static function bundle('));
-    assert.match(body, /if \(\$listed && \$standing === 'player'\) \{\s*MapVotes::recordPlay\(\$db, \$id, \$user\);/);
+    assert.match(body, /if \(\$listed && \$standing === 'player'\) \{\s*MapVotes::recordPlay\(\$db, \$id, \$user, null, \$version\);/);
     // Player words: no em dashes.
     for (const f of ['src/MapVotes.php', 'src/MapsPages.php', 'maps/maps.js']) assert.ok(!site(f).includes('—'), f);
   });
@@ -141,7 +141,7 @@ describe('map votes on a throwaway database', { skip: skipDb }, () => {
     assert.deepEqual(r.top.guestCard, [true, true], 'the count with why: sign in and play');
   });
 
-  it('/maps/ signed in: Play as <character> and Fresh character for a player who is not a tester; the vote waits for a play; the owner sees "(you)" and no vote', () => {
+  it('/maps/ signed in: Play as <character> and Fresh character for a player who is not a tester; the vote waits for a play, the owner\'s too, whose card says "(you)"', () => {
     assert.deepEqual(r.list.pageCy, [200, true, true, true, false]);
     assert.deepEqual(r.list.pageAda, [200, true, true, false], 'a tester gets no line about who the maker is open to');
   });
@@ -174,9 +174,9 @@ describe('map votes on a throwaway database', { skip: skipDb }, () => {
     assert.deepEqual(v.cyOnB, [200, null, 1, { voted: true, played: true, canVote: true, why: null }]);
   });
 
-  it('never your own: the owner and the owner\'s other character are refused; another tester may vote', () => {
+  it('your own too (Austin 2026-12-22): a maker\'s characters share one vote, and it can be taken back; another tester may vote', () => {
     const v = r.vote;
-    assert.deepEqual(v.own, [[403, 'maps_vote_own', null, null], [403, 'maps_vote_own', null, null]]);
+    assert.deepEqual(v.own, [[403, 'maps_vote_not_played'], [200, null, 2, { voted: true, played: true, canVote: true, why: null, own: true }], [200, null, 2, { voted: true, played: true, canVote: true, why: null, own: true }], 1]);
     assert.deepEqual(v.bea, [true, [200, null, 2, { voted: true, played: true, canVote: true, why: null }]]);
   });
 
@@ -227,7 +227,7 @@ describe('map votes on a throwaway database', { skip: skipDb }, () => {
     assert.deepEqual(f.badNonce, [303, `/maps/?vote=failed#map-${a}`]);
     assert.deepEqual(f.up, [303, `/maps/?vote=voted#map-${a}`]);
     assert.deepEqual(f.guest, [303, `/maps/?vote=signed_out#map-${a}`]);
-    assert.deepEqual(f.own, [303, `/maps/?vote=own#map-${a}`]);
+    assert.deepEqual(f.own, [303, `/maps/?vote=voted#map-${a}`]);
     assert.equal(f.count, 2);
     assert.equal(f.said, true);
   });

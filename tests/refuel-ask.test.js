@@ -14,12 +14,12 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { REFUEL_COUNT_TITLE, machineTank, refuelCount, roomMachineVerbs } from '../public/js/machine-rooms.js?v=c8dedfc9';
-import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=4de73a94';
-import { refuelMachine } from '../public/js/machines.js?v=16b45b06';
-import { createInventory, countItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=4d3578e7';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=e13b93c4';
+import { REFUEL_COUNT_TITLE, machineTank, refuelCount, roomMachineVerbs } from '../public/js/machine-rooms.js?v=6c48e8fa';
+import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=62db42e4';
+import { refuelMachine } from '../public/js/machines.js?v=3f748fb5';
+import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
+import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=462473ca';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=8332e737';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

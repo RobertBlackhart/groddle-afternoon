@@ -12,10 +12,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { createInventory, countItem, ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
+import { createInventory, countItem, ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
-import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=3879ddde';
-import { rareStoreProfile, ensureRareItems } from '../public/js/quest-rooms/penalty.js?v=6c267a22';
+import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=42b5efe9';
+import { rareStoreProfile, ensureRareItems } from '../public/js/quest-rooms/penalty.js?v=d0fac8d3';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');

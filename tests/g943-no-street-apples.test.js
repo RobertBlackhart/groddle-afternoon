@@ -15,10 +15,10 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { populationForStreet } from '../public/js/street-ecology.js?v=1825cba8';
-import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=e42cb3ff';
-import { getVerbsFor } from '../public/content.js?v=6c3de519';
-import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
+import { populationForStreet } from '../public/js/street-ecology.js?v=2bce4136';
+import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=e5f67bf0';
+import { getVerbsFor } from '../public/content.js?v=02035e81';
+import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

@@ -7,20 +7,28 @@
  *   and say a line. No verb gives or takes anything of the player's, and nothing is saved.
  * - A creature with a routine (js/map-routines.js) also remembers this visit: verbs that want something
  *   first, a thing to carry to someone else (js/map-hands.js), what happens later, moods, noticing you, and
- *   hiding from anyone who runs about. The memory is this module's, one map at a time, gone with the page.
+ *   hiding from anyone who runs about. The memory is one map's at a time, gone with the page.
+ * - What a routine does with real things (items, energy, iMG, quests, recipes) goes through the game's own systems
+ *   (features/map-real-feature.js), and a verb with `secs` is the game's own timed verb: its bar, its cancel.
+ * - A map with quests, badges or recipes of its own (js/map-real.js) has a journal (js/map-journal.js) on the
+ *   banner, a view of the game's own quest log and badges with the field guide as a page of it, and is
+ *   remembered in this browser (js/map-memory.js).
  * - `glow` pieces (a lamp's light) are drawn over the Dametime wash and come up as it darkens; on a
  *   street with its own light they are always lit.
  * - Zone streets only (GZ tsids) and solo only, as zone-effects-feature.js.
  *
  * Canvas data: mapCreatures (all,ready,shown), mapGuide (met/all), mapCreatureLast (id:verb), mapHands
- * (the thing you hold), mapFriends.
+ * (the thing you hold), mapFriends, mapHearts (all of them).
  */
 import { mapOutfit, wearOutfit, wornOutfit } from '../map-wardrobe.js?v=1a193c5f';
-import { createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=956f93d8';
-import { createFieldGuide, GUIDE_COPY } from '../map-field-guide.js?v=67df3af5';
-import { communityMap, mapGuide } from '../community-map.js?v=2356251f';
-import { createVisit, ROUTINE_COPY } from '../map-routines.js?v=6ad6182d';
-import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=40365efa';
+import { createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=f70b8327';
+import { createFieldGuide, GUIDE_COPY, heartsOf } from '../map-field-guide.js?v=882a5eec';
+import { mapGuide, mapStory } from '../community-map.js?v=d452f4a4';
+import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=123f864d';
+import { createMapBook } from '../map-journal.js?v=461f38ba';
+import { layItems, offerMapQuest, openMapShop, openStation, pay, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=cf65b901';
+import { ROUTINE_COPY } from '../map-routines.js?v=0746368a';
+import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=f155543e';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
 import { isSolo, resolveGameMode } from '../game-mode.js?v=1ecf2899';
 
@@ -39,10 +47,14 @@ let lights = null;
 let tsid = '';
 let ownLight = false;
 let targets = new Map();
+/** Those that only notice: no name and no verbs, so nothing to point at. */
+let markers = [];
 let guide = null;
-/** This visit's memory (js/map-routines.js), and whose it is. */
+/** This visit's memory (js/map-routines.js, opened by js/map-memory.js). */
 let visit = null;
-let visitOf = '';
+/** Its journal, on a map that has one (js/map-journal.js). */
+let book = null;
+let leaving = false;
 /** What lies on this street: thing record → { view, target }. */
 let lying = new Map();
 /** What you hold, as drawn: { thing, view }. */
@@ -67,6 +79,7 @@ function drop(engine) {
   live?.destroy();
   live = null;
   targets = new Map();
+  markers = [];
   if (lights && !lights.destroyed) lights.destroy({ children: true });
   lights = null;
 }
@@ -157,27 +170,89 @@ function setMoods(engine) {
         c.mood = m;
         c.mind.mood(m);
       }
-      const about = m?.about || n.about;
-      if (target.subtitle !== about) target.subtitle = about;
     }
+    if (n.moods || n.hearts) {
+      const about = c.mood?.about || n.about;
+      const line = n.hearts ? `${heartsOf(visit.hearts(keyOf(c)), n.hearts.max)}${about ? ` ${about}` : ''}` : about;
+      if (target.subtitle !== line) target.subtitle = line;
+    }
+    if (c.comes) target.absent = !c.here;
     if (n.shy) {
       const hides = visit.hiding(keyOf(c));
       c.mind.hide(hides, n.shy.hide);
       // Not there to be found while it is out of sight.
-      target.absent = hides && !n.shy.hide;
+      target.absent = (hides && !n.shy.hide) || !c.here;
     }
     if (c.routine) engine.refreshVerbMenu?.(target);
   }
 }
 
+/** Who is there now, of those that come and go (`when`, `gone`): the named and the unnamed, and the lights. */
+function comeAndGo(atOnce = false) {
+  const now = Date.now();
+  for (const c of live.creatures) {
+    if (!c.comes) continue;
+    // One that is `gone` finishes what it was doing first.
+    const on = visit.all(keyOf(c), c.n.when) && !(visit.away(c.n, keyOf(c), now) && now >= (c.lingers || 0));
+    if (atOnce || on !== c.here) live.here(c, on, atOnce);
+  }
+}
+
+/** Quests a creature offers open with its own picture on the card. */
+function offer(engine, c, id) {
+  offerMapQuest(id, { by: c.n.name, picture: pictureOf(c.frames?.[c.n.clips.idle.from], 160) });
+  book?.flash();
+}
+
+/** The journal on the banner, once a page: what it does is the real thing (features/map-real-feature.js). */
+function openBook(engine) {
+  const plan = mapStory()?.plan;
+  if (book || !plan?.keeps || typeof document === 'undefined') return;
+  const banner = document.getElementById('draft-banner');
+  if (!banner) return;
+  book = createMapBook(document, {
+    name: plan.journal.name,
+    has: { quests: plan.quests.size > 0, badges: plan.badges.size > 0, makings: plan.items.size > 0 || plan.recipes.size > 0 },
+    read: () => realRows() || { quests: [], badges: [], makings: [] },
+    guide,
+    act: {
+      pin: pinMapQuest,
+      offer: (id) => offerMapQuest(id),
+      make: (at) => openStation(at),
+      log: () => document.getElementById('quest-btn')?.click(),
+      over() {
+        forgetVisit();
+        globalThis.location?.reload();
+      },
+    },
+  });
+  book.mount(banner);
+  setQuestDone((q) => {
+    if (q.done.wear && mapOutfit(q.done.wear) && wornOutfit()?.id !== q.done.wear) { wearOutfit(q.done.wear); showWorn(); }
+    book?.flash();
+  });
+  if (!leaving) {
+    leaving = true;
+    globalThis.addEventListener?.('pagehide', () => keepVisit(Date.now(), true));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) keepVisit(Date.now(), true); });
+  }
+}
+
 /** Something a creature does by itself, now or later: its clip, its line, its sound. */
-function act(engine, c, target, { clip, says, sound, face = 0 }) {
-  const secs = c.mind.play(clip, { face });
+function act(engine, c, target, { clip, says, sound, face = 0, played = false }) {
+  // A timed verb's clip has played already, while its bar ran.
+  const secs = played ? 0 : c.mind.play(clip, { face });
   if (sound) engine.playSound?.(sound);
   if (!says) return;
   const ms = sayFor(says);
   engine.say?.(target, says, ms);
   c.mind.hold(Math.max(0, ms / 1000 - secs));
+}
+
+const verbIndex = (id) => Number(/^creature_(\d+)$/.exec(String(id))?.[1] ?? -1);
+function tooTired(engine, line) {
+  engine.toast?.(line, 2600);
+  engine.playSound?.('CLICK_FAILURE', { volume: 0.45 });
 }
 
 /** One moment of the routines: what has come due, who notices you, who hides. */
@@ -194,8 +269,9 @@ function routines(dtMs, now, engine) {
   for (const d of visit.due(now)) {
     changed = true;
     const at = d.tsid === tsid ? [...targets].find(([, c]) => keyOf(c) === d.key) : null;
-    if (at && !visit.hiding(d.key)) act(engine, at[1], at[0], d);
+    if (at && at[1].here && !visit.hiding(d.key)) act(engine, at[1], at[0], d);
     if (d.friend) befriend(engine, d.key, d.name);
+    if (d.drops) layItems(engine, d.tsid, d.drops);
   }
   const busyWith = engine.interactionTarget?.();
   for (const [target, c] of targets) {
@@ -203,16 +279,28 @@ function routines(dtMs, now, engine) {
     const x = c.sprite.x + (c.lc?.x || 0);
     const y = c.sprite.y + (c.lc?.y || 0);
     const key = keyOf(c);
-    if (c.n.layer === 'middleground') visit.stood(key, x, c.n.move?.kind === 'float' ? y - c.mind.out.dy : y);
-    if (!c.n.near && !c.n.shy) continue;
+    if (c.n.layer === 'middleground') {
+      // One that climbs leaves things at the lowest place it goes, where you can reach them.
+      const low = c.n.move?.kind === 'path' ? c.n.move.points.reduce((a, b) => (b[1] > a[1] ? b : a)) : null;
+      if (low) visit.stood(key, c.anchor.x + low[0] - c.n.x, c.anchor.y + low[1] - c.n.y);
+      else visit.stood(key, x, c.n.move?.kind === 'float' ? y - c.mind.out.dy : y);
+    }
+    if ((!c.n.near && !c.n.shy) || !c.here) continue;
     const seen = visit.sense(c.n, key, { dx: p.x - x, dy: p.y - y, speed: feet.speed, dt, now, calm: busyWith === target });
     if (!seen) continue;
     changed = true;
     act(engine, c, target, { ...seen, face: c.n.move ? Math.sign(p.x - x) : 0 });
     if (seen.friend) befriend(engine, key, c.n.name);
   }
+  // A marker nobody can talk to (no name, no verbs) still notices you: "you have been here".
+  for (const c of markers) {
+    if (!c.here || c.sprite.destroyed) continue;
+    if (visit.sense(c.n, keyOf(c), { dx: p.x - c.sprite.x - (c.lc?.x || 0), dy: p.y - c.sprite.y - (c.lc?.y || 0), speed: feet.speed, dt, now })) changed = true;
+  }
+  comeAndGo();
   setMoods(engine);
   if (changed) { showThings(engine); publish(engine); }
+  keepVisit();
   if (held && !held.view.sprite.destroyed) {
     // At hand height, on the side they last went: over the head is where bubbles go.
     held.view.sprite.x = p.x + feet.side * 26;
@@ -223,7 +311,8 @@ function routines(dtMs, now, engine) {
 
 function meet(engine, c) {
   if (!c.n.guide || !guide) return;
-  const r = guide.meet(`${tsid}/${c.n.id}`, portrait(c));
+  visit.meet(keyOf(c));
+  const r = guide.meet(keyOf(c), portrait(c));
   if (!r.fresh) return;
   if (r.done) {
     engine.playSound?.('QUEST_COMPLETE');
@@ -263,6 +352,7 @@ function publish(engine) {
   engine.setData?.('mapWorn', wornOutfit()?.id || '');
   engine.setData?.('mapHands', visit?.hands?.id || '');
   engine.setData?.('mapFriends', visit ? String(visit.friends) : '');
+  engine.setData?.('mapHearts', visit ? String(visit.warm.reduce((n, [, h]) => n + h, 0)) : '');
 }
 
 export const mapCreaturesFeature = {
@@ -271,35 +361,42 @@ export const mapCreaturesFeature = {
   onStreetEnter(street, engine) {
     drop(engine);
     // A visit goes on through a street where nobody lives: what you hold is still in your hands.
-    if (!(street?.creatures?.length || visit) || !isZoneTsid(street.tsid) || !isSolo(resolveGameMode())) return;
+    if (!(street?.creatures?.length || visit || mapStory()?.plan.keeps) || !isZoneTsid(street.tsid) || !isSolo(resolveGameMode())) return;
     const view = engine.streetView;
     const PIXI = engine.PIXI || globalThis.PIXI;
     if (!view || !PIXI) return;
     tsid = street.tsid;
-    const map = communityMap();
-    const whose = `${map?.id || mapGuide()?.title || ''}#${map?.version ?? ''}`;
-    if (!visit || visitOf !== whose) { visit = createVisit(); visitOf = whose; }
+    visit = openVisit();
     ownLight = Boolean(street.ownLight);
     lights = street.creatures?.some((c) => c?.glow) ? lightsLayer(engine, PIXI) : null;
     live = createMapCreatures(street, PIXI, view, { available: engine.decoAvailable || null, lights });
     for (const c of live.creatures) {
-      if (!creatureVerbs(c.n).length || c.n.glow) continue;
+      c.comes = Boolean(c.n.when || c.n.verbs.some((v) => v.gone));
+      if (!creatureVerbs(c.n).length || c.n.glow) {
+        if (c.n.near) markers.push(c);
+        continue;
+      }
       // The hover rim needs the pointer to reach into the creature's own layer.
       if (c.lc) c.lc.interactiveChildren = true;
       const target = engine.register({ classId: MAP_CREATURE_CLASS, featureId: MAP_CREATURES_FEATURE_ID, label: c.n.name, subtitle: c.n.about, sprite: c.sprite, creature: c, turn: 0 });
       targets.set(target, c);
       visit.know(keyOf(c), c.n);
-      c.routine = Boolean(c.n.near || c.n.shy || c.n.moods || c.n.friend || c.n.verbs.some((v) => v.needs || v.takes || v.gives || v.after || v.sets || v.once));
+      c.routine = Boolean(c.n.when || c.n.near || c.n.shy || c.n.moods || c.n.friend || c.n.hearts || c.n.verbs.some((v) => Object.keys(v).some((k) => !['label', 'clip', 'says', 'wear', 'tip', 'sound'].includes(k))));
     }
     const p = engine.player;
     if (p) Object.assign(feet, { x: p.x, y: p.y, px: p.x, py: p.y, speed: 0 });
+    comeAndGo(true);
     showThings(engine);
     setMoods(engine);
-    const book = mapGuide();
-    if (!guide && book) {
-      guide = createFieldGuide(document, book.groups, { title: book.title });
-      guide?.mount(document.getElementById('draft-banner'));
+    const who = mapGuide();
+    if (!guide && who) {
+      guide = createFieldGuide(document, who.groups, { title: who.title });
+      // On a map with a journal it is a page of that.
+      if (!mapStory()?.plan.keeps) guide?.mount(document.getElementById('draft-banner'));
+      if (remembers()) guide?.restore(visit.met, visit.pals);
     }
+    for (const [key, n] of visit.warm) guide?.hearts(key, n);
+    openBook(engine);
     publish(engine);
   },
 
@@ -319,6 +416,9 @@ export const mapCreaturesFeature = {
     live.update(dtMs, engine.camera, lampShare(wash?.visible ? wash.alpha : 0, ownLight));
     if (now - lastData > 500) {
       lastData = now;
+      // Someone met on an earlier visit is a paw print in the guide until they are seen again.
+      if (guide && remembers()) for (const d of targets.values()) if (guide.faceless(keyOf(d)) && d.ready) guide.picture(keyOf(d), portrait(d));
+      book?.refresh();
       publish(engine);
     }
   },
@@ -354,35 +454,72 @@ export const mapCreaturesFeature = {
       meet(engine, c);
       if (friend) befriend(engine, key, c.n.name);
     } else {
-      const i = Number(/^creature_(\d+)$/.exec(String(verbId))?.[1] ?? -1);
+      const i = verbIndex(verbId);
       const wear = c.n.verbs[i]?.wear;
       if (wear && !mapOutfit(wear)) { engine.toast?.('That one is out being mended.', 3000); return true; }
       const off = Boolean(wear) && wornOutfit()?.id === wear;
+      const verb = c.n.verbs[i];
       const did = visit.choose(c.n, key, i, at, Date.now());
       if (!did) return true;
+      if (did.tired) { tooTired(engine, ROUTINE_COPY.tired); return true; }
       // One of the map's outfits (js/map-wardrobe.js): on, or off again when it is the one worn.
       if (did.wear) {
         wearOutfit(did.wear);
         showWorn();
         if (off) return true;
       }
-      act(engine, c, target, { ...did, face });
+      act(engine, c, target, { ...did, ...(did.heart?.says ? { says: did.heart.says } : {}), face, played: Boolean(verb?.secs && did.ok) });
+      if (did.ok && verb?.gone) c.lingers = Date.now() + Math.min(1500, (c.n.clips[did.clip] ? c.n.clips[did.clip].count / c.n.clips[did.clip].fps : 0.3) * 1000);
+      if (did.ok) pay(engine, did, { base: `${c.n.name}: ${verb.label}`, from: c.sprite });
+      if (did.heart) {
+        engine.floatText?.(c.sprite.x + (c.lc?.x || 0), c.sprite.y + (c.lc?.y || 0) - c.n.h - 12, '♥', 0xff8fb3);
+        guide?.hearts(key, did.heart.n);
+      }
+      if (did.teaches) teach(did.teaches);
+      if (did.gains && !did.sound) engine.playSound?.('ITEM_PICKUP');
       if (did.gave) {
         if (!did.sound) engine.playSound?.('ITEM_PICKUP');
         engine.toast?.(did.left ? ROUTINE_COPY.swapped(did.gave.name, did.left.name) : ROUTINE_COPY.holding(did.gave.name), 3000);
-      } else if (did.took && !did.sound) engine.playSound?.('ITEM_GIVE');
+      } else if ((did.took || did.spent) && !did.sound) engine.playSound?.('ITEM_GIVE');
       showThings(engine);
       meet(engine, c);
       if (did.friend) befriend(engine, key, c.n.name);
+      if (did.offers) offer(engine, c, did.offers);
+      else if (did.make) openStation(did.make);
+      else if (did.shop) openMapShop(did.shop);
+      else if (did.open === 'map') engine.openMap?.();
+      else if (did.open === 'quests') document.getElementById('quest-btn')?.click();
+      else if (did.open) book?.open();
     }
+    comeAndGo();
     setMoods(engine);
     last = `${c.n.id}:${verbId}`;
     publish(engine);
     return true;
   },
 
+  /** Too tired is said before the bar starts, as an animal's is (game.js beginVerbAction). */
+  verbRefusedNow(target, verbId) {
+    const c = targets.get(target);
+    return (c && visit?.tooTired(c.n, verbIndex(verbId))) || null;
+  },
+
+  /** A timed verb: its clip goes on for as long as the bar does; called off, it stops. */
+  verbStarted(target, verb, engine) {
+    const c = targets.get(target);
+    const v = c?.n.verbs[verbIndex(verb?.id)];
+    if (!v?.secs) return null;
+    const face = c.n.move ? Math.sign((engine.player?.x ?? c.sprite.x) - c.sprite.x) : 0;
+    if (v.clip) c.mind.play(v.clip, { face, secs: v.secs }); else c.mind.hold(v.secs, face);
+    return null;
+  },
+  verbCancelled(target) {
+    targets.get(target)?.mind.stop();
+    return null;
+  },
+
   /** QA / tests. */
   _state() {
-    return { live, lights, targets, guide, last, visit, lying, held, feet };
+    return { live, lights, targets, guide, last, visit, lying, held, feet, book };
   },
 };

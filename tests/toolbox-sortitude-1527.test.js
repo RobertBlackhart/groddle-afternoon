@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { layoutPack } from '../public/js/pack-slots.js?v=96767d14';
-import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=2f6c65d7';
+import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
 
 const OPTS = { catalog: ITEM_CATALOG, isTool: isToolItem, order: Object.keys(ITEM_CATALOG) };
 const CARD = { ...OPTS, sortitude: true };

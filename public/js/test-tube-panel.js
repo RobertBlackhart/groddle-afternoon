@@ -15,8 +15,8 @@
  * The rules are js/test-tube.js. The DOM is the Make window's own (#make-detail, #make-progress,
  * #make-result), so nothing is added to the pages.
  */
-import { itemName } from './item-names.js?v=76538c9e';
-import { countItem, ITEM_CATALOG } from './inventory.js?v=2f6c65d7';
+import { itemName } from './item-names.js?v=02574403';
+import { countItem, ITEM_CATALOG } from './inventory.js?v=f2b875a0';
 import {
   EXPERIMENT_ELEMENTS,
   EXPERIMENT_PROGRESS_LINE,
@@ -30,7 +30,7 @@ import {
   setSlotCount,
   slotMax,
   slotsToInputs,
-} from './test-tube.js?v=52bc5e8e';
+} from './test-tube.js?v=6857f75c';
 
 /** MakingRecipeUI.as 64. */
 export const TRY_TILE_LABEL = 'Try to make something new';

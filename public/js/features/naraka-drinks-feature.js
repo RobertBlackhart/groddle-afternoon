@@ -20,9 +20,9 @@
  */
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=88a6c9da';
-import { itemName } from '../item-names.js?v=76538c9e';
-import { addItem, ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
-import { narakaStreet } from '../hell.js?v=23c094d6';
+import { itemName } from '../item-names.js?v=02574403';
+import { addItem, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
+import { narakaStreet } from '../hell.js?v=ee626a09';
 import {
   narakaDrinkInReach,
   narakaDrinkPoint,

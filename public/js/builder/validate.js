@@ -47,21 +47,22 @@
  *     error there (the site refuses it too), near one stays a warning.
  */
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=420752f2';
+import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=b271ce9a';
 import { platformsScreen, barriersScreen, isStandable, isSolidFromBelow, isItemFloor, assertStreetGeometry, avatarHeadReach, platformYAt, worldToScreen, streetWidth, streetHeight } from '../street-model.js?v=ddb8ecaf';
-import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=1825cba8';
+import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=2bce4136';
 import { jumpApex } from '../avatar-step.js?v=b61c9a54';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
-import { normaliseGadget } from '../map-gadgets.js?v=88e264ad';
-import { creatureSprites, routineProblems, thingsOf } from '../map-routines.js?v=6ad6182d';
-import { normaliseCreature } from '../map-creatures.js?v=956f93d8';
-import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=0f183d76';
-import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=017d1fa8';
-import { postOffFloor, offFloorWords } from './posts.js?v=2b2ec56b';
-import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=2cd66dfd';
-import { PLAYER_LIMITS } from './limits.js?v=6c7f996d';
-import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=2aed5970';
+import { normaliseGadget } from '../map-gadgets.js?v=ccb3f4e0';
+import { REAL_KEYS, mapCan, realProblems, realSprites } from '../map-real.js?v=6c6dc155';
+import { aftersOf, creatureSprites, routineProblems, thingsOf } from '../map-routines.js?v=0746368a';
+import { normaliseCreature } from '../map-creatures.js?v=f70b8327';
+import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=5cbaf942';
+import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=b3464462';
+import { postOffFloor, offFloorWords } from './posts.js?v=69d4a18a';
+import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=6f812130';
+import { PLAYER_LIMITS } from './limits.js?v=fe3ea527';
+import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=c94ac1c3';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';
 
 export const RULES = Object.freeze({
@@ -118,6 +119,15 @@ export const RULES = Object.freeze({
   'CRT-004': ['warn', 'Asks for a thing nothing gives'],
   'CRT-005': ['warn', 'Waits for a flag nothing sets'],
   'CRT-006': ['warn', 'A verb nobody can ever do'],
+  // A map's quests and what comes and goes with them (js/map-real.js): warnings too.
+  'QST-001': ['warn', 'Quest nobody can do'],
+  'QST-002': ['warn', 'Never there, or never opens'],
+  'QST-003': ['warn', 'Names something the map does not have'],
+  'QST-004': ['warn', 'Two of an id'],
+  'QST-005': ['info', 'Only way out has to be opened'],
+  'QST-006': ['info', 'Made and never used'],
+  'QST-007': ['warn', 'Comes from nowhere, or goes nowhere'],
+  'QST-008': ['warn', 'A price that makes no sense'],
   // Lava, steam lifts and rafts (js/map-gadgets.js).
   'GDG-001': ['warn', 'Gadget off the street'],
   'GDG-002': ['warn', 'Raft goes nowhere'],
@@ -428,6 +438,19 @@ export function reachFindings(key, street, arrivals, { want = () => true, reach 
   return { findings, reach: r };
 }
 
+/**
+ * PURE: words for a street a visitor can only leave once something on the map has changed (a bridge that is
+ * built, an arm that opens: js/map-real.js), or '' when there is always a way.
+ */
+function shutIn(street, arrivals, now) {
+  const arms = (street.signposts || []).flatMap((p) => (p.connects || []).filter((c) => !c.hidden).map((c) => ({ id: p.id, shut: Boolean(c.when?.length) })));
+  const comes = (street.gadgets || []).some((g) => g?.when?.length);
+  if ((!comes && !arms.some((a) => a.shut)) || !now.targets.some((t) => t.reached)) return '';
+  const r = comes ? reachStreet(street, arrivals, { jumpGrab: true, always: true }) : now;
+  const open = r.targets.some((t) => t.reached && (t.kind === 'door' || arms.some((a) => a.id === t.id && !a.shut)));
+  return open ? '' : 'Whoever comes here can only leave by a way that has to be opened first.';
+}
+
 // —— The whole zone ——
 
 /** PURE: validate a zone. See the header for ctx. */
@@ -593,7 +616,9 @@ export function validateZone(zone, ctx = {}) {
         const a = emitterAnchor(s, n);
         const lw = n.layer === 'middleground' ? W : Number(layer.w) || W;
         const lh = n.layer === 'middleground' ? H : Number(layer.h) || H;
-        if (a.x < 0 || a.x > lw || a.y < 0 || a.y > lh) f('FX-002', e.id, `Effect ${e.id} sits at ${n.x}, ${n.y}, outside its layer (${n.layer}, ${lw} by ${lh}), so nobody will see it.`, n.layer === 'middleground' ? pt(a.x, a.y) : null, { x: n.x, y: n.y }, 'Move it onto the layer.');
+        // What falls may begin over the top of the street: it is seen on the way down.
+        const off = n.kind === 'fall' ? a.x + n.w / 2 < 0 || a.x - n.w / 2 > lw || a.y > lh || a.y + n.height < 0 : a.x < 0 || a.x > lw || a.y < 0 || a.y > lh;
+        if (off) f('FX-002', e.id, `Effect ${e.id} sits at ${n.x}, ${n.y}, outside its layer (${n.layer}, ${lw} by ${lh}), so nobody will see it.`, n.layer === 'middleground' ? pt(a.x, a.y) : null, { x: n.x, y: n.y }, 'Move it onto the layer.');
         if (Array.isArray(e.period) && Number(e.burst) > Math.min(...e.period.map(Number))) f('FX-004', e.id, `Effect ${e.id} bursts for ${e.burst} s but restarts every ${e.period.join(' to ')} s; the burst is trimmed to ${n.burst} s.`, null, { burst: e.burst, period: e.period }, 'Shorten the burst, or leave out the period to keep it going.');
       }
     }
@@ -613,11 +638,11 @@ export function validateZone(zone, ctx = {}) {
         const at = mid ? { x: n.x - s.bounds.l, y: n.y - s.bounds.t } : { x: n.x, y: n.y };
         const lw = mid ? W : Number(layer.w) || W;
         const lh = mid ? H : Number(layer.h) || H;
-        if (n.move?.kind !== 'pass' && (at.x < 0 || at.x > lw || at.y < 0 || at.y > lh + 200)) f('CRT-002', c.id, `${who} stands at ${n.x}, ${n.y}, outside its layer (${n.layer}, ${lw} by ${lh}), so nobody will see it.`, mid ? pt(at.x, at.y) : null, { x: n.x, y: n.y }, 'Move it onto the layer.');
-        const asked = [...(Array.isArray(c.habits) ? c.habits : []), ...(Array.isArray(c.verbs) ? c.verbs.flatMap((v) => [v?.clip, v?.refuse?.clip, v?.after?.clip]) : []), ...(Array.isArray(c.moods) ? c.moods.flatMap((m) => [m?.idle, m?.walk, m?.hello, m?.refuse]) : []), c.near?.clip, c.shy?.hide].filter(Boolean);
+        if (n.move?.kind !== 'pass' && n.move?.kind !== 'path' && (at.x < 0 || at.x > lw || at.y < 0 || at.y > lh + 200)) f('CRT-002', c.id, `${who} stands at ${n.x}, ${n.y}, outside its layer (${n.layer}, ${lw} by ${lh}), so nobody will see it.`, mid ? pt(at.x, at.y) : null, { x: n.x, y: n.y }, 'Move it onto the layer.');
+        const asked = [...(Array.isArray(c.habits) ? c.habits : []), ...(Array.isArray(c.verbs) ? c.verbs.flatMap((v) => [v?.clip, v?.refuse?.clip, ...aftersOf(v).map((a) => a.clip)]) : []), ...(Array.isArray(c.moods) ? c.moods.flatMap((m) => [m?.idle, m?.walk, m?.hello, m?.refuse]) : []), c.near?.clip, c.shy?.hide].filter(Boolean);
         const missing = asked.filter((k) => !c.clips?.[k]);
         if (missing.length) f('CRT-003', c.id, `${who} plays ${missing.join(' and ')}, which is not one of its clips.`, null, { missing }, 'Name a clip it has, or add the clip.');
-        const said = [c.name, c.about, ...(c.says || []), ...(c.verbs || []).flatMap((v) => [v?.label, v?.says, v?.tip, v?.why, v?.refuse?.says, v?.after?.says]), ...thingsOf(c).map((t) => t.thing.name), ...(Array.isArray(c.moods) ? c.moods.flatMap((m) => [m?.about, ...(m?.says || [])]) : []), ...(c.near?.says || [])].filter((t) => typeof t === 'string');
+        const said = [c.name, c.about, ...(c.says || []), ...(c.verbs || []).flatMap((v) => [v?.label, v?.says, v?.tip, v?.why, v?.refuse?.says, ...aftersOf(v).map((a) => a.says)]), ...thingsOf(c).flatMap((t) => [t.thing.name, t.thing.about]), ...(Array.isArray(c.moods) ? c.moods.flatMap((m) => [m?.about, ...(m?.says || [])]) : []), ...(c.near?.says || []), ...(Array.isArray(c.hearts?.at) ? c.hearts.at.map((h) => h?.says) : [])].filter((t) => typeof t === 'string');
         for (const t of said) {
           const bad = badWords(t);
           if (bad.length) f('TXT-001', c.id, `${who} says "${t}", which uses ${bad.join(' and ')}.`, null, { words: bad }, 'Reword it.');
@@ -632,7 +657,7 @@ export function validateZone(zone, ctx = {}) {
         if (!raw || typeof raw !== 'object') continue;
         const n = normaliseGadget(raw);
         const off = (x, y) => x < s.bounds.l || x > s.bounds.r || y < s.bounds.t || y > s.bounds.b + 40;
-        if (off(n.x, n.y) || (n.kind === 'mover' && off(n.x2, n.y2))) f('GDG-001', raw.id, `Gadget ${raw.id} is at ${n.x}, ${n.y}, off the street.`, pt(n.x - s.bounds.l, n.y - s.bounds.t), { x: n.x, y: n.y }, 'Move it onto the street.');
+        if (off(n.x, n.y) || (n.x2 !== undefined && off(n.x2, n.y2))) f('GDG-001', raw.id, `Gadget ${raw.id} is at ${n.x}, ${n.y}, off the street.`, pt(n.x - s.bounds.l, n.y - s.bounds.t), { x: n.x, y: n.y }, 'Move it onto the street.');
         if (n.kind === 'mover' && n.x === n.x2 && n.y === n.y2) f('GDG-002', raw.id, `Gadget ${raw.id} is a raft with nowhere to go.`, pt(n.x - s.bounds.l, n.y - s.bounds.t), {}, 'Give it x2, y2: the other end of its way.');
       }
     }
@@ -649,6 +674,8 @@ export function validateZone(zone, ctx = {}) {
       if (!arr.length) arr = fallbackArrivals(s);
       const r = reachFindings(key, s, arr, { want, zoneStreet: true });
       reach[key] = r.reach;
+      const shut = want('QST-005') ? shutIn(s, arr, r.reach) : null;
+      if (shut) f('QST-005', 'ways', shut, null, {}, 'Fine when that is the idea. Make sure what opens it is on this side.');
       findings.push(...r.findings);
     }
 
@@ -771,8 +798,21 @@ export function validateZone(zone, ctx = {}) {
   for (const row of streets) for (const e of row.street?.emitters || []) if (typeof e?.sprite === 'string' && e.sprite) used.add(e.sprite);
   for (const row of streets) for (const c of [...(row.street?.creatures || []), ...(row.street?.gadgets || [])]) if (typeof c?.sprite === 'string' && c.sprite) used.add(c.sprite);
   for (const row of streets) for (const c of row.street?.creatures || []) for (const name of creatureSprites(c)) used.add(name);
+  for (const name of realSprites(zone)) {
+    used.add(name);
+    if (ctx.library && !ctx.library.has(name) && !ctx.library.has(ctx.twins?.[name]) && !zone.assets?.[name]) add('AST-001', null, 'items', `An item, a badge or a station uses ${name}, which is neither in the library nor in this zone's art.`, null, { sprite: name }, 'Pick a library deco, or add the art.');
+  }
+  // Every word a visitor reads in the map's own things, and on its arms.
+  const wordsIn = (v) => (Array.isArray(v) ? v.flatMap(wordsIn) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => (typeof x === 'string' ? (['name', 'plural', 'about', 'says', 'title', 'from', 'answer', 'text'].includes(k) ? [x] : []) : wordsIn(x))) : []);
+  const said = [...REAL_KEYS.flatMap((k) => wordsIn(zone?.[k])), ...streets.flatMap((row) => (row.street?.signposts || []).flatMap((p) => (p.connects || []).map((c) => c?.why)))].filter((t) => typeof t === 'string' && t);
+  for (const t of new Set(said)) {
+    const bad = badWords(t);
+    if (bad.length) add('TXT-001', null, 'quests', `The map's own things or a road say "${t}", which uses ${bad.join(' and ')}.`, null, { words: bad }, 'Reword it.', t);
+    else if (community && hasBadWord(t)) add('TXT-003', null, 'quests', `The map's own things or a road say "${t}", which has a word the filter catches.`, null, {}, 'Pick different words.', t);
+  }
+  for (const p of realProblems(zone)) add(p.code, p.street, p.id, p.words, null, {}, p.fix, p.words);
   // What a creature's routine asks for that the map never gives (js/map-routines.js).
-  for (const p of routineProblems(streets.map((row) => ({ key: row.key, creatures: row.street?.creatures })), normaliseCreature)) add(p.code, p.street, p.id, p.words, null, {}, p.fix, p.words);
+  for (const p of routineProblems(streets.map((row) => ({ key: row.key, creatures: row.street?.creatures })), normaliseCreature, mapCan(zone))) add(p.code, p.street, p.id, p.words, null, {}, p.fix, p.words);
   for (const name of used) {
     const a = zone.assets?.[name];
     if (!a) {

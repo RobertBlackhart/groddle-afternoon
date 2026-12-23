@@ -49,7 +49,7 @@
  * multiplayer server (0 other players online) keep stand-in mourning active.
  */
 
-import { HELL_QUESTS, normalizeHellState } from './hell.js?v=23c094d6';
+import { HELL_QUESTS, normalizeHellState } from './hell.js?v=ee626a09';
 import { LOCAL_COMPANION_PROFILES } from './local-companions.js?v=188f756c';
 
 export const HELL_TICKETS_VERSION = 1;

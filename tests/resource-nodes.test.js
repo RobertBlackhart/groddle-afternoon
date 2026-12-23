@@ -38,14 +38,14 @@ import {
   RESOURCE_DROP_TABLES,
   DUST_TRAP_RARE_KEY_CHANCE,
   DUST_TRAP_DROP_ITEM_DEFS
-} from '../public/js/resource-nodes.js?v=1197ae05';
-import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
+} from '../public/js/resource-nodes.js?v=fe8b247a';
+import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import {
   TOOL_CONDITION_CATALOG,
   createToolConditionState,
   getToolCondition,
   setToolRemaining,
-} from '../public/js/tools.js?v=4d3578e7';
+} from '../public/js/tools.js?v=462473ca';
 import {
   setStreetEcologyCatalog,
   ecologyForStreet,
@@ -53,7 +53,7 @@ import {
   measuredNodeSpots,
   PLANNED_NODE_CAPS,
   RESOURCE_NODE_CLASSES,
-} from '../public/js/street-ecology.js?v=1825cba8';
+} from '../public/js/street-ecology.js?v=2bce4136';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(__dirname, '../public');

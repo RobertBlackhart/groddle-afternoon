@@ -12,8 +12,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { DOOR_ART, DOOR_LOOKS, createStreetMinimap, doorArtName, doorLook, doorMarks, markArt, sceneDoorMarks, withDoorArt } from '../public/js/ui/street-minimap.js?fresh=minimap-door-icons';
-import { phoneSignRows } from '../public/js/features/street-minimap-feature.js?v=55d3c21d';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=96b927b3';
+import { phoneSignRows } from '../public/js/features/street-minimap-feature.js?v=2b6d9f89';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=0f47f9be';
 import { imageSize } from '../tools/image-size.mjs';
 import { python311 } from './python311.js';
 

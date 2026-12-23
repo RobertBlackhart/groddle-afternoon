@@ -8,9 +8,9 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { ASLEEP_TEXT } from '../public/js/features/realtime-feature.js?v=4fe81015';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=0d9fd8fb';
-import { createNotifier } from '../public/js/notify.js?v=504a2fc6';
+import { ASLEEP_TEXT } from '../public/js/features/realtime-feature.js?v=bc9b565c';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=aa27ff29';
+import { createNotifier } from '../public/js/notify.js?v=d4c7a9ed';
 import { memoryStore, page as fakePage } from './social-fake-dom.js';
 
 describe('#670: the Classic Local Chat / Activity pane says the asleep line once', () => {

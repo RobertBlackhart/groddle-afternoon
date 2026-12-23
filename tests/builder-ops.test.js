@@ -10,10 +10,10 @@ import { describe, it } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GEOMETRY, OP_NAMES, OpError, applyOp, applyOps, nextDecoId, nextGeometryId, opsSummary } from '../public/js/builder/ops.js?v=f311eb3f';
+import { GEOMETRY, OP_NAMES, OpError, applyOp, applyOps, nextDecoId, nextGeometryId, opsSummary } from '../public/js/builder/ops.js?v=e1ff1118';
 import { DEFAULT_GRADIENT, forkOps, forkStreet, newTsid, relayerPosition, streetKeyFrom } from '../public/js/builder/zone.js?v=7e2fc46a';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
-import { DECO_TWINS } from '../public/js/street-render.js?v=2fec9af1';
+import { DECO_TWINS } from '../public/js/street-render.js?v=95aa0f01';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -391,7 +391,7 @@ describe('fork (js/builder/zone.js)', () => {
 
 describe('the site applies the same ops (groddle-afternoon-site src/BuilderOps.php)', { skip: skipWithoutSite || (!hasPhp && 'no php') }, () => {
   const php = (zone, ops) => {
-    const code = `require ${JSON.stringify(SITE_DIR)} . '/src/BuilderOpError.php'; require ${JSON.stringify(SITE_DIR)} . '/src/BuilderOps.php';
+    const code = `require ${JSON.stringify(SITE_DIR)} . '/src/BuilderOpError.php'; require ${JSON.stringify(SITE_DIR)} . '/src/BuilderOps.php'; require ${JSON.stringify(SITE_DIR)} . '/src/MapReal.php';
       $in = json_decode(stream_get_contents(STDIN), false);
       $out = [];
       foreach ($in->ops as $op) { try { $r = Groddle\\Minn\\BuilderOps::apply($in->zone, $op); $out[] = $r['inverse']; } catch (Groddle\\Minn\\BuilderOpError $e) { $out[] = ['error' => $e->errorCode]; } }
@@ -460,7 +460,7 @@ describe('the site applies the same ops (groddle-afternoon-site src/BuilderOps.p
   });
 
   it('checks the shape and limits before anything is kept', () => {
-    const code = (zone, id) => JSON.parse(execFileSync(PHP, ['-r', `require ${JSON.stringify(SITE_DIR)} . '/src/BuilderOpError.php'; require ${JSON.stringify(SITE_DIR)} . '/src/BuilderOps.php'; echo json_encode(Groddle\\Minn\\BuilderOps::check(json_decode(stream_get_contents(STDIN), false), ${JSON.stringify(id)}));`], { input: JSON.stringify(zone) }).toString());
+    const code = (zone, id) => JSON.parse(execFileSync(PHP, ['-r', `require ${JSON.stringify(SITE_DIR)} . '/src/BuilderOpError.php'; require ${JSON.stringify(SITE_DIR)} . '/src/BuilderOps.php'; require ${JSON.stringify(SITE_DIR)} . '/src/MapReal.php'; echo json_encode(Groddle\\Minn\\BuilderOps::check(json_decode(stream_get_contents(STDIN), false), ${JSON.stringify(id)}));`], { input: JSON.stringify(zone) }).toString());
     const zone = json('tests/fixtures/builder/mossy-hollow.zone.json');
     assert.deepEqual(code(zone, 'mossy-hollow'), []);
     assert.deepEqual(code(forkedZone(), 'zz-test'), []);

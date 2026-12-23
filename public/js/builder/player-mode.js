@@ -19,9 +19,10 @@
  * Play-testing opens /play/?mapdraft=<id>&street=<key>[&streetx=&streety=] (js/builder/draft-play.js).
  */
 import { streetRows } from './api.js?v=d3f93eb4';
-import { creatureSprites } from '../map-routines.js?v=6ad6182d';
+import { REAL_KINDS } from '../map-real.js?v=6c6dc155';
+import { creatureSprites } from '../map-routines.js?v=0746368a';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';
-import { PLAYER_ART_ORIGIN, isPlayerArtName } from './player-art.js?v=2aed5970';
+import { PLAYER_ART_ORIGIN, isPlayerArtName } from './player-art.js?v=c94ac1c3';
 
 /** The hub every player map sits in (plan 2.2; the schema's hubId is 1 to 4 digits). */
 export const PLAYER_HUB_ID = '899';
@@ -117,14 +118,19 @@ export function playerRefusal(ops, zone) {
     if (kind === 'deco.set' && foreign(op.set?.sprite)) return WORDS.art;
     if (kind === 'creature.add' && creatureSprites(op.creature).some(foreign)) return WORDS.art;
     if (kind === 'creature.set' && creatureSprites(op.set).some(foreign)) return WORDS.art;
+    if (kind === 'emitter.add' && op.emitter?.sprite && foreign(op.emitter.sprite)) return WORDS.art;
+    if (kind === 'emitter.set' && op.set?.sprite && foreign(op.set.sprite)) return WORDS.art;
     if (kind === 'gadget.add' && op.gadget?.sprite && foreign(op.gadget.sprite)) return WORDS.art;
     if (kind === 'gadget.set' && op.set?.sprite && foreign(op.set.sprite)) return WORDS.art;
     if (kind === 'zone.set' && op.set && 'title' in op.set && titleRefusal(op.set.title)) return WORDS.title;
     if (kind === 'wardrobe.set' && op.outfit && titleRefusal(op.outfit.name)) return WORDS.title;
+    if (kind === 'journal.set' && op.journal && titleRefusal(op.journal.name)) return WORDS.title;
+    const own1 = /^(\w+)\.set$/.exec(String(kind))?.[1];
+    if (own1 && REAL_KINDS[own1] && (foreign(op[own1]?.pic?.sprite))) return WORDS.art;
     if (kind === 'street.set' && op.set && 'hubId' in op.set && String(op.set.hubId) !== PLAYER_HUB_ID) return WORDS['hub.set'];
     if (kind === 'street.add' && op.draftStreet?.street && String(op.draftStreet.street.hubId) !== PLAYER_HUB_ID) return WORDS['hub.set'];
     if (kind === 'street.add' && (op.draftStreet?.street?.layers || []).some((l) => (l?.decos || []).some((d) => foreign(d?.sprite)))) return WORDS.art;
-    if (kind === 'street.add' && [...(op.draftStreet?.street?.creatures || []).flatMap(creatureSprites), ...(op.draftStreet?.street?.gadgets || []).map((g) => g?.sprite).filter(Boolean)].some(foreign)) return WORDS.art;
+    if (kind === 'street.add' && [...(op.draftStreet?.street?.creatures || []).flatMap(creatureSprites), ...[...(op.draftStreet?.street?.gadgets || []), ...(op.draftStreet?.street?.emitters || [])].map((g) => g?.sprite).filter(Boolean)].some(foreign)) return WORDS.art;
     if (kind === 'connect.add' && out(op.connect?.tsid)) return WORDS.out;
     if (kind === 'connect.set' && out(op.set?.tsid)) return WORDS.out;
     if (kind === 'signpost.add' && (op.signpost?.connects || []).some((c) => out(c?.tsid))) return WORDS.out;

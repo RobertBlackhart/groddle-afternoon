@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=0d9fd8fb';
-import { createNotifier } from '../public/js/notify.js?v=504a2fc6';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=aa27ff29';
+import { createNotifier } from '../public/js/notify.js?v=d4c7a9ed';
 import { memoryStore, page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

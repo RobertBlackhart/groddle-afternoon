@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createInventory, countItem } from '../public/js/inventory.js?v=2f6c65d7';
-import { SEED_CATALOG } from '../public/js/garden.js?v=5c31dc98';
+import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
+import { SEED_CATALOG } from '../public/js/garden.js?v=68b56577';
 import {
   HASHED_VENDOR_KEYS,
   VENDOR_PROFILES,
@@ -16,7 +16,7 @@ import {
   vendorBuy,
   vendorSell,
   vendorSellValue,
-} from '../public/js/vendor.js?v=3879ddde';
+} from '../public/js/vendor.js?v=42b5efe9';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../public');

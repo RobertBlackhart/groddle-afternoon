@@ -32,15 +32,15 @@ import { GAME_DIR } from '../repos.mjs';
 import { signKey, parseKey, parseEnv, configDir, canonicalQuery } from './sign.mjs';
 import { catalog, searchDecos, styleProfile, styleProfiles } from './catalog.mjs';
 import { builderGuide } from './guide.mjs';
-import { applyOps, applyOp, nextDecoId, nextGeometryId, findGeometry, findDeco, GEOMETRY, OpError, OP_NAMES } from '../../public/js/builder/ops.js?v=f311eb3f';
+import { applyOps, applyOp, nextDecoId, nextGeometryId, findGeometry, findDeco, GEOMETRY, OpError, OP_NAMES } from '../../public/js/builder/ops.js?v=e1ff1118';
 import { forkStreet, forkGapList, forkOps, newTsid, libraryAsset, linkEdit, editsOn } from '../../public/js/builder/zone.js?v=7e2fc46a';
 import { newStreet, newStreetOps, newHub, nextHubId, mapWithStreet, mapWithoutStreet, TEMPLATES, DEFAULT_MAP_COLOURS } from '../../public/js/builder/templates.js?v=17498565';
-import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=bad0b78e';
-import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=2b2ec56b';
+import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=c51fdaf7';
+import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=69d4a18a';
 import { platformsScreen, isStandable } from '../../public/js/street-model.js?v=ddb8ecaf';
-import { DECO_TWINS } from '../../public/js/street-render.js?v=2fec9af1';
-import { groundOps, floatingLines, FLOAT_REACH } from '../../public/js/builder/ground.js?v=2cd66dfd';
-import { EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_DEFAULTS, effectsCost, normaliseEmitter, rumbleShare } from '../../public/js/street-effects.js?v=0f183d76';
+import { DECO_TWINS } from '../../public/js/street-render.js?v=95aa0f01';
+import { groundOps, floatingLines, FLOAT_REACH } from '../../public/js/builder/ground.js?v=6f812130';
+import { EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_DEFAULTS, effectsCost, normaliseEmitter, rumbleShare } from '../../public/js/street-effects.js?v=5cbaf942';
 import { mapsSettings, createMapsClient } from './maps-client.mjs';
 import { runMaps, mapsTarget, rememberMap, rememberedMap, MAPS_HELP } from './cli-maps.mjs';
 
@@ -693,7 +693,7 @@ export function pair(text, name) {
  * emitter.add with the kind's defaults for whatever is not given, and the provenance row of a
  * library particle sprite the zone has no row for. `always` drops the period (it never stops).
  */
-export function effectOps(zone, { street: key, kind, layer = 'middleground', x, y, sprite = null, rate, size, height, spread, period, burst, always = false }, rows = catalog()) {
+export function effectOps(zone, { street: key, kind, layer = 'middleground', x, y, sprite = null, rate, size, height, spread, period, burst, always = false, w, sway, speed }, rows = catalog()) {
   const row = streetOf(zone, key);
   if (!EFFECT_KINDS.includes(kind)) throw new CliError(`--kind is one of ${EFFECT_KINDS.join(', ')}.`);
   if (!(row.street.layers || []).some((l) => l.id === layer)) throw new CliError(`Street "${key}" has no layer "${layer}". Its layers: ${(row.street.layers || []).map((l) => l.id).join(', ')}.`, { code: 'builder_not_found' });
@@ -705,7 +705,8 @@ export function effectOps(zone, { street: key, kind, layer = 'middleground', x, 
   emitter.size = size ?? d.size;
   emitter.height = height ?? d.height;
   emitter.spread = spread ?? d.spread;
-  const per = always ? null : period ?? (d.period ? [...d.period] : null);
+  if (kind === 'fall') Object.assign(emitter, { w: w ?? d.w, sway: sway ?? d.sway, speed: speed ?? d.speed });
+  const per = always || kind === 'fall' ? null : period ?? (d.period ? [...d.period] : null);
   if (per) {
     emitter.period = per;
     emitter.burst = burst ?? d.burst ?? Math.min(2, per[0]);
@@ -773,7 +774,7 @@ export const HELP = `Groddle level builder (docs/level-builder/spec.md 8.2)
   link-world <street> --from <shipped tsid> [--post id] [--back id]   (a post with room: the game shows four arms)
   populate --street k npc_piggy=2 trant_fruit=1 [--quoins 6]
   hub map --street k --line x1,y1,x2,y2
-  effect --street k --kind steam|lava|embers --x --y [--layer middleground] [--rate --size --height --spread]
+  effect --street k --kind steam|lava|embers|fall --x --y [--layer middleground] [--rate --size --height --spread] [--w --sway --speed]
          [--period 6,10 --burst 3 | --always] [--sprite gz_x]   a zone ambient effect (set/rm it by its fx_ id)
   rumble --street k [--every 14,30 --duration 1.6 --strength 6 --quiet] | --off   the street's earthquake rumble
   ground --street k [--floor gz_x] [--support gz_y] [--wall gz_z] [--stretch] [--dry-run]   stand a street on the ground: floor art
@@ -1088,6 +1089,7 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
           x: num(flags.x, 'x'), y: num(flags.y, 'y'), sprite: typeof flags.sprite === 'string' ? flags.sprite : null,
           rate: num(flags.rate, 'rate', { optional: true }), size: num(flags.size, 'size', { optional: true }),
           height: num(flags.height, 'height', { optional: true }), spread: num(flags.spread, 'spread', { optional: true }),
+          w: num(flags.w, 'w', { optional: true }), sway: num(flags.sway, 'sway', { optional: true }), speed: num(flags.speed, 'speed', { optional: true }),
           period: flags.period !== undefined ? pair(flags.period, 'period') : undefined, burst: num(flags.burst, 'burst', { optional: true }),
           always: flags.always === true,
         });
@@ -1194,7 +1196,7 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
       let report;
       let rev;
       if (local()) {
-        const { validateZone } = await import('../../public/js/builder/validate.js?v=71516549');
+        const { validateZone } = await import('../../public/js/builder/validate.js?v=d52bcab3');
         const { loadValidatorContext } = await import('./validator-context.mjs');
         const zone = readJson(resolve(flags.file));
         rev = zone.rev;

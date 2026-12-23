@@ -8,6 +8,8 @@
  *   out are refused with "Leave the map from the banner." (the banner's link goes back to the map
  *   maker). So a player never walks out into a fresh practice copy of Ur and wonders why their
  *   pack is empty.
+ * - A signpost's arm with a `when` opens once the visit has what it asks (js/map-real.js); until then
+ *   pressing it says why.
  * - No quests: every quest offer is held, as on a level builder ?draft= (quest-offers-feature).
  * - No Rook: a natural attack never starts while a map plays (rook-attack-feature asks rookHold).
  *
@@ -15,17 +17,24 @@
  * one this feature has no opinion. The whole play is a fresh practice copy (js/practice-mode.js),
  * so nothing done here reaches the player's saved game.
  */
-import { communityMap, travelAllowed, LEAVE_FROM_BANNER } from '../community-map.js?v=2356251f';
+import { communityMap, travelAllowed, LEAVE_FROM_BANNER } from '../community-map.js?v=d452f4a4';
+import { closedArm } from '../map-real.js?v=6c6dc155';
+import { openVisit } from '../map-memory.js?v=123f864d';
 
 export const COMMUNITY_MAP_FEATURE_ID = 'community-map';
 
 export const communityMapFeature = {
   id: COMMUNITY_MAP_FEATURE_ID,
 
-  travelGate(tsid) {
+  travelGate(tsid, engine, meta = {}) {
     const map = communityMap();
-    if (!map || travelAllowed(map, tsid)) return null;
-    return { ok: false, msg: LEAVE_FROM_BANNER };
+    if (!map) return null;
+    if (!travelAllowed(map, tsid)) return { ok: false, msg: LEAVE_FROM_BANNER };
+    // A signpost's arm that is not open yet (js/map-real.js) says why. The Map's own hops go only where you have been.
+    const [street, p] = [engine?.street, engine?.player];
+    const at = p && street?.bounds ? { x: p.x + street.bounds.l, y: p.y + street.bounds.t } : null;
+    const why = meta.via === 'signpost' ? closedArm(street, tsid, openVisit().all, at) : null;
+    return why ? { ok: false, msg: why } : null;
   },
 
   // The trip home (game.js teleportHome) asks this, not travelGate: refused whether or not the

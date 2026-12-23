@@ -77,7 +77,7 @@ const GAME_SELECTS = {
 };
 /** The level builder's selects (its own page, /console/builder/, js/builder/editor.js). */
 const BUILDER_SELECTS = {
-  'public/js/builder/editor.js': 6,
+  'public/js/builder/editor.js': 7, // the seventh: a street's shrine (community maps' real systems)
   'public/js/builder/editor-effects.js': 2,
   'public/js/builder/editor-picker.js': 5,
   'public/js/builder/editor-zone.js': 5,
@@ -86,6 +86,9 @@ const BUILDER_SELECTS = {
   // The map maker's animals and gadgets panels: one maker each, in the editor root the combobox watches.
   'public/js/builder/editor-creatures.js': 1,
   'public/js/builder/editor-gadgets.js': 1,
+  // A map's own things and its quests: one maker each, in the same editor root.
+  'public/js/builder/editor-own.js': 1,
+  'public/js/builder/editor-quests.js': 1,
 };
 
 const SELECT = /<select\b|createElement\(\s*['"]select['"]|\bel\(\s*(?:doc,\s*)?['"]select['"]/g;

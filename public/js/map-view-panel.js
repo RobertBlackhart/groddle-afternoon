@@ -23,6 +23,7 @@
  * The weather names are weather.js's (tests/map-view-799.test.js holds the two lists equal);
  * this file never loads the weather modules itself (game.js is their one gate).
  */
+import { bannerFolded } from './map-banner-phone.js?v=4ca4efb6';
 
 /** Auto, then every preset in weather.js's order, with its label. */
 export const MAP_VIEW_WEATHER = Object.freeze([
@@ -226,6 +227,15 @@ export function mountMapViewPanel(doc, host = {}) {
     const banner = doc.getElementById('draft-banner');
     const r = banner?.getBoundingClientRect?.();
     const h = win?.innerHeight || 0;
+    // On a phone it is one of the things behind the row's Map button, and hangs under it.
+    const phone = bannerFolded(doc);
+    wrap.style.display = phone && panel.hidden && !banner.classList.contains('is-open') ? 'none' : 'flex';
+    if (phone && r && h) {
+      Object.assign(wrap.style, { left: `${Math.round(r.left)}px`, bottom: 'auto', top: `${Math.round(r.bottom + 6)}px` });
+      panel.style.maxHeight = `${Math.max(140, Math.round(h - r.bottom - 6 - 12 - (toggle.offsetHeight || 34) - 6))}px`;
+      return;
+    }
+    wrap.style.top = '';
     if (r && r.height > 0 && h) {
       wrap.style.left = `${Math.max(12, Math.round(r.left))}px`;
       wrap.style.bottom = `${Math.max(12, Math.round(h - r.top + 6))}px`;
@@ -246,6 +256,7 @@ export function mountMapViewPanel(doc, host = {}) {
   }
   function closePanel() {
     panel.hidden = true;
+    if (bannerFolded(doc)) place();
     toggle.setAttribute('aria-expanded', 'false');
     clearInterval(ticker);
     ticker = 0;
@@ -291,7 +302,7 @@ export function mountMapViewPanel(doc, host = {}) {
   const bannerNow = doc.getElementById('draft-banner');
   if (bannerNow && typeof win?.MutationObserver === 'function') {
     moves = new win.MutationObserver(place);
-    moves.observe(bannerNow, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+    moves.observe(bannerNow, { attributes: true, attributeFilter: ['style', 'class', 'hidden', 'data-phone'] });
   }
   let sizes = null;
   if (bannerNow && typeof win?.ResizeObserver === 'function') {

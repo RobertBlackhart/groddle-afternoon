@@ -38,18 +38,18 @@ import { requireServer, serverPath } from './repos.mjs';
 
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=85f922cb';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=1825cba8';
-import { ITEM_CATALOG } from '../public/js/inventory.js?v=2f6c65d7';
-import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=b3db2102';
-import { SHRINE_ITEM_BASE_COSTS, donationValueFor, giantForStreet } from '../public/js/shrines.js?v=6fa38ba6';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=2bce4136';
+import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
+import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=797389bf';
+import { SHRINE_ITEM_BASE_COSTS, donationValueFor, giantForStreet } from '../public/js/shrines.js?v=e1adad14';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=0f856000';
-import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=4d3578e7';
+import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=462473ca';
 import { placementRequests } from './build-realtime-objects.mjs';
 import { streetIsRookable } from '../public/js/rook-attack.js?v=7cc71548';
 import { rebuiltRoomEcology } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
 import { winterStreetEcology } from '../public/js/winter-walk-streets.js?v=bd12ea10';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
-import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=d68a5a92';
+import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=6ee47fb4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

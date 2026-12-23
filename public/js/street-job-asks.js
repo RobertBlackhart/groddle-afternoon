@@ -17,7 +17,7 @@
  *   links to (js/encyclopedia-links.js). An item with no page gets no link; nothing is made up here.
  */
 
-import { itemName as nameOfItem } from './item-names.js?v=76538c9e';
+import { itemName as nameOfItem } from './item-names.js?v=02574403';
 import { SITE_PAGE_WHERE } from './site-pages.js?v=639cc988';
 
 export const JOB_ASK_TEXT = Object.freeze({

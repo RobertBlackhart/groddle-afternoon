@@ -96,7 +96,7 @@ globalThis.fetch = async (url) => {
 };
 const { auctionsFeature } = await import('../public/js/features/auctions-feature.js?fresh=r975');
 const { addItem } = await import('../public/js/inventory.js?fresh=r975');
-const { bindToolInventory, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=4d3578e7');
+const { bindToolInventory, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=462473ca');
 const { scriptTag } = await import('../public/js/teleportation.js?v=dcd92e9e');
 
 const inv = {};
@@ -144,8 +144,8 @@ describe('#975 Add to trade from a copy\'s own card', () => {
   });
 
   it('the copy given is that copy: the Drifa script\'s words ride with it', async () => {
-    const { draggedStack } = await import('../public/js/drag-stack.js?v=73c3861c');
-    const { bindToolInventory, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=4d3578e7');
+    const { draggedStack } = await import('../public/js/drag-stack.js?v=393493d5');
+    const { bindToolInventory, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=462473ca');
     const { scriptTag } = await import('../public/js/teleportation.js?v=dcd92e9e');
     const pack = {};
     addItem(pack, 'teleportation_script', 2);

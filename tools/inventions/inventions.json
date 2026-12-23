@@ -16988,6 +16988,62 @@
    "ruling": "Austin 2026-12-22 (The Groddle Zoo v2)",
    "noCompare": "The pictures are each map maker's own.",
    "rows": []
+  },
+  {
+   "id": "map-quests",
+   "title": "A community map can have its own items, badges, recipes, shops, shrines and quests on the game's own systems, with a journal, and remember a visit in the browser",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-real.js",
+     "symbol": "mapPlan"
+    },
+    {
+     "file": "public/js/map-journal.js",
+     "symbol": "createMapBook"
+    },
+    {
+     "file": "public/js/map-memory.js",
+     "symbol": "openVisit"
+    },
+    {
+     "file": "public/js/builder/editor-quests.js",
+     "symbol": "whenChips"
+    }
+   ],
+   "why": "Austin 2026-12-22: \"If you need to expand the map engine or the map maker in any ways, feel free to do so. One thing you might need to expand it is for custom items or maybe custom quest to be tied to a community map.\" \"All tied into all of the existing Groddle systems: quests, badges, rewards, unlocks, items and etc.\" A map plays as a practice copy: nothing on it ever reaches the player's own pack, currants, badges or save (Austin 2026-12-22: \"nothing on the community map should come home\").",
+   "ruling": "Austin 2026-12-22 (the trails map)",
+   "noCompare": "The words and the pictures are each map maker's own.",
+   "rows": []
+  },
+  {
+   "id": "map-changing-world",
+   "title": "On a community map things come and go with what you have done: a bridge that gets built, a road that opens, a squirrel up its tree, a fire that wavers, leaves and snow that fall",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-creatures.js",
+     "symbol": "createPathWalk"
+    },
+    {
+     "file": "public/js/map-gadgets.js",
+     "symbol": "floorLine"
+    },
+    {
+     "file": "public/js/street-effects.js",
+     "symbol": "stepFall"
+    },
+    {
+     "file": "public/js/map-real.js",
+     "symbol": "closedArm"
+    }
+   ],
+   "why": "Austin 2026-12-22: \"If you need to expand the map engine or the map maker in any ways, feel free to do so. One thing you might need to expand it is for custom items or maybe custom quest to be tied to a community map.\" They stand on players' maps only, never on a street of Ur.",
+   "ruling": "Austin 2026-12-22 (the trails map)",
+   "noCompare": "The pictures are each map maker's own.",
+   "rows": []
   }
  ]
 }

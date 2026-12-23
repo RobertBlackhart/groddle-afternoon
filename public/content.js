@@ -3,10 +3,10 @@
  * Simplified conditions/handlers for the Groddle spike.
  */
 
-import { getVerbReward, applyVerbReward, formatActivityLine } from './js/verb-rewards.js?v=e08c2727';
+import { getVerbReward, applyVerbReward, formatActivityLine } from './js/verb-rewards.js?v=d3094071';
 import { grantMoodXp } from './js/mood-xp.js?v=ef83f02b';
 import { superHarvestWords } from './js/words.js?v=274023af';
-import { itemName } from './js/item-names.js?v=76538c9e';
+import { itemName } from './js/item-names.js?v=02574403';
 import {
   TRANT_META,
   resolveArborologyPackage,
@@ -17,7 +17,7 @@ import {
 import {
   quoteTrantCare,
   performTrantCare,
-} from './js/trant-care.js?v=3cba8e38';
+} from './js/trant-care.js?v=1b6c6182';
 import {
   listPlantableSeeds,
   plantSeedChoices,
@@ -40,8 +40,8 @@ import {
   GARDEN_FERTILIZE_MS,
   fertilizeCheck,
   fertilizePlot,
-} from './js/garden.js?v=5c31dc98';
-import { firstWorkingTool, HOE_TOOLS, WATERING_CAN_TOOLS } from './js/tools.js?v=4d3578e7';
+} from './js/garden.js?v=68b56577';
+import { firstWorkingTool, HOE_TOOLS, WATERING_CAN_TOOLS } from './js/tools.js?v=462473ca';
 import { miningGemHint } from './js/gem-hints.js?v=01a8d317';
 import {
   ROCK_CATALOG,
@@ -55,29 +55,29 @@ import {
   noPickLine,
   rockStatusLabel,
   ensureMiningItems,
-} from './js/mining.js?v=e6629669';
+} from './js/mining.js?v=00476de8';
 import { takeToolChoice } from './js/tool-choice.js?v=e0dcb60e';
 import {
   ANIMAL_CLASS_IDS,
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=fba62826';
+} from './js/animals.js?v=5a44cfda';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
   performAnimalKinship,
   highestAnimalKinshipRank,
-} from './js/animal-kinship.js?v=94a3f8c1';
-import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=32a5ee5d';
+} from './js/animal-kinship.js?v=c7194784';
+import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=9ea64a83';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {
   ensureWoodTreeState,
   quoteWoodTreeHarvest,
   harvestWoodTree,
   woodTreeStatusLabel,
-} from './js/woodcutting.js?v=cf12dd35';
-import { findWorkingRookTool } from './js/rook-woods.js?v=296a3474';
+} from './js/woodcutting.js?v=3d3788f6';
+import { findWorkingRookTool } from './js/rook-woods.js?v=4f0f0a46';
 import {
   HERDKEEPING,
   INCUBATION,
@@ -87,7 +87,7 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=0265fccd';
+} from './js/animal-husbandry.js?v=69e919f5';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=00eec4db';
@@ -95,7 +95,7 @@ import { levelInfoForXp } from './js/progression.js?v=05ff0260';
 import { getGameDayKey } from './js/game-day.js?v=6a8d27b7';
 import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=96767d14';
 import { hasPouch } from './js/elemental-pouch.js?v=12e58c61';
-import { ITEM_CATALOG, countItem } from './js/inventory.js?v=2f6c65d7';
+import { ITEM_CATALOG, countItem } from './js/inventory.js?v=f2b875a0';
 import { slugsFromEffects } from './js/speech-slugs.js?v=2fb98575';
 import { animalResponseKey, failureResponseKey, trantCareResponseKey, rockResponseKey, verbResponse } from './js/verb-responses.js?v=97df8351';
 

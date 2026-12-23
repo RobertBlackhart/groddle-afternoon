@@ -18,9 +18,9 @@
  * Canvas data: machineArtState (the frozen state or ''), machineArtDemo.
  */
 
-import { addItem, countItem } from '../inventory.js?v=2f6c65d7';
-import { ensureToolCondition } from '../tools.js?v=4d3578e7';
-import { MACHINE_SKILLS } from '../machine-rooms.js?v=c8dedfc9';
+import { addItem, countItem } from '../inventory.js?v=f2b875a0';
+import { ensureToolCondition } from '../tools.js?v=462473ca';
+import { MACHINE_SKILLS } from '../machine-rooms.js?v=6c48e8fa';
 import { freezeMachineState, isMachineArt } from '../machine-art.js?v=074bc9de';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';

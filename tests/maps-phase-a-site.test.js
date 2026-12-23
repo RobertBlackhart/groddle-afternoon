@@ -73,9 +73,9 @@ describe('the players\' map maker in the site\'s source (groddle-afternoon-site)
     const table = ops.slice(ops.indexOf('public const PLAYER_LIMITS = ['), ops.indexOf('];', ops.indexOf('public const PLAYER_LIMITS = [')));
     const rows = Object.fromEntries([...table.matchAll(/'(\w+)' => (\d+)/g)].map((m) => [m[1], Number(m[2])]));
     assert.deepEqual(rows, {
-      streets: 6, boundsW: 6000, boundsH: 3000, layers: 12, decos: 800, forkDecos: 1500, platforms: 200, connects: 4,
-      zoneBytes: 524288, opsPerBatch: 200, writesPerMinute: 20, emitters: 10, particles: 150, creatures: 48, gadgets: 16, rumble: 8,
-      populationPerClass: 12, population: 40, quoins: 30, textureMB: 160, artPieces: 100, artMB: 32, thumbW: 640, thumbH: 272, thumbBytes: 153600,
+      streets: 8, boundsW: 6000, boundsH: 3000, layers: 12, decos: 800, forkDecos: 1500, platforms: 200, connects: 4,
+      zoneBytes: 524288, opsPerBatch: 200, writesPerMinute: 20, emitters: 10, particles: 150, creatures: 60, gadgets: 16, rumble: 8,
+      populationPerClass: 12, population: 40, quoins: 30, textureMB: 160, artPieces: 160, artMB: 32, thumbW: 640, thumbH: 272, thumbBytes: 153600,
     });
     assert.match(ops, /public static function check\(mixed \$zone, string \$id, array \$limits = self::LIMITS, \?string \$forkTsid = null\): array/);
   });
@@ -137,7 +137,7 @@ describe('the players\' map maker on a throwaway database', { skip: skipDb }, ()
     assert.equal(r.me.status, 200);
     const b = r.me.body;
     assert.deepEqual([b.enabled, b.allowed, b.reason, b.drafts, b.maxDrafts, b.hubId], [true, true, null, [], 5, '899']);
-    assert.equal(b.limits.streets, 6);
+    assert.equal(b.limits.streets, 8);
     assert.equal(b.limits.writesPerMinute, 20);
   });
 
@@ -195,7 +195,7 @@ describe('the players\' map maker on a throwaway database', { skip: skipDb }, ()
     assert.deepEqual(r.limits.batch, [413, 'builder_too_large', 'At most 200 ops in a batch.']);
     assert.equal(r.limits.popOk[0], 200, r.limits.popOk[2]);
     assert.deepEqual(r.limits.fourStreets, [200, null]);
-    assert.deepEqual(r.limits.fiveStreets, [422, 'builder_invalid', 'At most 6 streets in a zone.']);
+    assert.deepEqual(r.limits.fiveStreets, [422, 'builder_invalid', 'At most 8 streets in a zone.']);
   });
 
   it('nobody touches another\'s map: another tester gets 404s and never sees it; a non-tester 403; signed out 401; an administrator\'s draft is no player\'s', () => {

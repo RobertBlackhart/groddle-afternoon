@@ -70,12 +70,12 @@
  * count(c), me(), dev(opts) for a server started with GRODDLE_PATCHES_DEV=1.
  */
 
-import { itemName } from '../item-names.js?v=76538c9e';
-import { addItem, countItem, ITEM_CATALOG } from '../inventory.js?v=2f6c65d7';
+import { itemName } from '../item-names.js?v=02574403';
+import { addItem, countItem, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=e9b89017';
-import { patchesFeature } from './patches-feature.js?v=4d9084bd';
+import { patchesFeature } from './patches-feature.js?v=c1a39a1c';
 import {
   COPY,
   GRANT_CLASSES,
@@ -100,7 +100,7 @@ import {
   sharedTreeReady,
   sharedTreeSkill,
   TRANTSFORM_VERB,
-} from '../shared-patches.js?v=2f22c68e';
+} from '../shared-patches.js?v=b624ab4d';
 
 export const SHARED_PATCHES_FEATURE_ID = 'shared-patches';
 const SYNC_RETRY_MS = 3000;

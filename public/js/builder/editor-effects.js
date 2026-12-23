@@ -11,7 +11,8 @@
  * with the game's own code. Every change is an op (emitter.set, street.set { rumble }), so undo,
  * autosave and an agent's edits work as for everything else. DOM only through ctx.el.
  */
-import { EFFECT_KINDS, EFFECT_WORDS, EFFECT_DEFAULTS, EFFECT_RANGES, EFFECT_LIMITS, RUMBLE_DEFAULTS, RUMBLE_RANGES, effectsCost, normaliseEmitter, rumbleShare } from '../street-effects.js?v=0f183d76';
+import { whenChips } from './editor-quests.js?v=7ea90619';
+import { EFFECT_KINDS, EFFECT_WORDS, EFFECT_DEFAULTS, EFFECT_RANGES, EFFECT_LIMITS, RUMBLE_DEFAULTS, RUMBLE_RANGES, effectsCost, normaliseEmitter, rumbleShare } from '../street-effects.js?v=5cbaf942';
 
 const round2 = (n) => Math.round(Number(n) * 100) / 100;
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
@@ -21,7 +22,7 @@ export function kindChange(item, kind) {
   const from = EFFECT_DEFAULTS[item.kind] || {};
   const to = EFFECT_DEFAULTS[kind] || {};
   const set = { kind };
-  for (const k of ['rate', 'size', 'height', 'spread']) if (item[k] === undefined || item[k] === from[k]) set[k] = to[k];
+  for (const k of ['rate', 'size', 'height', 'spread', ...(kind === 'fall' ? ['w', 'sway', 'speed'] : [])]) if (item[k] === undefined || item[k] === from[k]) set[k] = to[k];
   return set;
 }
 
@@ -42,7 +43,9 @@ export function effectInspector(ctx) {
   const R = EFFECT_RANGES;
   const num = (name, label, value, range, fn, step = '1') => field(label, numberInput(`fx-${name}`, value, (v) => fn(clamp(v, range)), { min: String(range[0]), max: String(range[1]), step, ...dis }));
   const kindPick = el('select', { name: 'fx-kind', ...dis }, ...EFFECT_KINDS.map((k) => el('option', { value: k, selected: k === n.kind ? true : null }, EFFECT_WORDS[k])));
-  kindPick.addEventListener('change', () => ctx.set(kindChange(item, kindPick.value), 'effect kind'));
+  const fall = n.kind === 'fall';
+  // Only what falls has a width, a sway and a speed.
+  kindPick.addEventListener('change', () => ctx.set(kindChange(item, kindPick.value), 'effect kind', kindPick.value === 'fall' ? ['period', 'burst'] : ['w', 'sway', 'speed']));
   const layerPick = el('select', { name: 'fx-layer', ...dis }, ...ctx.layers.map((l) => el('option', { value: l.id, selected: l.id === n.layer ? true : null }, l.name || l.id)));
   layerPick.addEventListener('change', () => ctx.set({ layer: layerPick.value }, 'effect layer'));
   const always = el('input', { type: 'checkbox', name: 'fx-always', checked: n.period ? null : true, ...dis });
@@ -69,17 +72,22 @@ export function effectInspector(ctx) {
     el('div', { class: 'builder-grid' }, field('Kind', kindPick), field('Layer', layerPick)),
     el('div', { class: 'builder-grid' },
       field(n.layer === 'middleground' ? 'x' : 'x (layer)', numberInput('fx-x', item.x, (v) => ctx.set({ x: Math.round(v) }), dis)),
-      field(n.layer === 'middleground' ? 'y (mouth)' : 'y (layer)', numberInput('fx-y', item.y, (v) => ctx.set({ y: Math.round(v) }), dis))),
+      field(n.layer === 'middleground' ? (fall ? 'y (top)' : 'y (mouth)') : 'y (layer)', numberInput('fx-y', item.y, (v) => ctx.set({ y: Math.round(v) }), dis))),
     el('div', { class: 'builder-grid' },
       num('rate', 'Per second', n.rate, R.rate, (v) => ctx.set({ rate: round2(v) }), '0.5'),
       num('size', 'Size (px)', n.size, R.size, (v) => ctx.set({ size: Math.round(v) })),
-      num('height', n.kind === 'lava' ? 'Squirt height' : 'Rises (px)', n.height, R.height, (v) => ctx.set({ height: Math.round(v) }), '10'),
-      num('spread', 'Spread (deg)', n.spread, R.spread, (v) => ctx.set({ spread: Math.round(v) }))),
-    el('label', { class: 'builder-check' }, always, ' Always on (no pauses)'),
+      num('height', n.kind === 'lava' ? 'Squirt height' : fall ? 'Falls (px)' : 'Rises (px)', n.height, fall ? R.fallHeight : R.height, (v) => ctx.set({ height: Math.round(v) }), '10'),
+      ...(fall ? [
+        num('w', 'Width (px)', n.w, R.w, (v) => ctx.set({ w: Math.round(v) }), '20'),
+        num('sway', 'Sways (px)', n.sway, R.sway, (v) => ctx.set({ sway: Math.round(v) }), '5'),
+        num('speed', 'Speed (px a second)', n.speed, R.speed, (v) => ctx.set({ speed: Math.round(v) }), '5'),
+      ] : [num('spread', 'Spread (deg)', n.spread, R.spread, (v) => ctx.set({ spread: Math.round(v) }))])),
+    fall ? null : el('label', { class: 'builder-check' }, always, ' Always on (no pauses)'),
     bursts,
-    field('Particle art', sprite),
+    field(fall ? 'Picture of one' : 'Particle art', sprite),
+    whenChips(ctx, { name: 'fx-when', label: 'It is there only while', when: item.when, set: (when) => (when ? ctx.set({ when }, 'only while') : ctx.unset(['when'], 'only while')) }),
     el('label', { class: 'builder-check' }, hid, ' Hidden in the game'),
-    el('p', { class: 'builder-sub', text: `${EFFECT_WORDS[n.kind]}: drag its ring to move it. ${n.layer === 'middleground' ? 'Street x, y of the vent\'s mouth.' : 'Layer-local x, y, as decos on that layer.'} Under reduced motion it runs at half the rate and lower.` }),
+    el('p', { class: 'builder-sub', text: `${EFFECT_WORDS[n.kind]}: drag its ring to move it. ${n.layer === 'middleground' ? (fall ? 'Street x, y of the middle of the line it falls from.' : 'Street x, y of the vent\'s mouth.') : 'Layer-local x, y, as decos on that layer.'} ${fall ? 'Under reduced motion there are far fewer, and they do not sway.' : 'Under reduced motion it runs at half the rate and lower.'}` }),
     el('p', { class: 'builder-sub', 'data-fx-cost': '', text: costWords(ctx.street) }));
 }
 

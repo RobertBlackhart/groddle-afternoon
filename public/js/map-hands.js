@@ -5,7 +5,7 @@
  */
 import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
 import { frameTexture, holdTexture, isLoaded, onLoaded, releaseTexture } from './textures.js?v=70e1b100';
-import { ROUTINE_COPY } from './map-routines.js?v=6ad6182d';
+import { ROUTINE_COPY } from './map-routines.js?v=0746368a';
 
 const DECOS = 'assets/decos/groddle/';
 
@@ -46,8 +46,26 @@ export function thingSprite(PIXI, thing, { max = Infinity } = {}) {
   };
 }
 
-/** A texture as a small canvas `size` px square, or null when its picture is not a bitmap here. */
-export function pictureOf(tex, size) {
+/** A thing's (or a patch's) picture as a canvas `size` px square, drawn once its file has landed; null without one. */
+export function thingPicture(doc, thing, size) {
+  if (!thing?.pic || !doc?.createElement) return null;
+  const out = doc.createElement('canvas');
+  out.width = size;
+  out.height = size;
+  out.setAttribute('aria-hidden', 'true');
+  const whole = holdTexture(`${DECOS}${thing.pic.sprite}.png`);
+  const draw = () => {
+    const [x, y, width, height] = thing.pic.frame || [0, 0, whole.width, whole.height];
+    const pic = pictureOf({ source: whole.source, frame: { x, y, width, height } }, size, true);
+    if (pic) out.getContext('2d').drawImage(pic, 0, 0);
+    releaseTexture(whole);
+  };
+  if (isLoaded(whole)) draw(); else onLoaded(whole.source, draw);
+  return out;
+}
+
+/** A texture as a small canvas `size` px square (`middle`: centred, not standing), or null when its picture is not a bitmap here. */
+export function pictureOf(tex, size, middle = false) {
   try {
     const res = tex?.source?.resource;
     if (!res || typeof document === 'undefined') return null;
@@ -57,7 +75,7 @@ export function pictureOf(tex, size) {
     out.width = size;
     out.height = size;
     const s = Math.min(size / f.width, size / f.height);
-    out.getContext('2d').drawImage(res, f.x * k, f.y * k, f.width * k, f.height * k, (size - f.width * s) / 2, size - f.height * s, f.width * s, f.height * s);
+    out.getContext('2d').drawImage(res, f.x * k, f.y * k, f.width * k, f.height * k, (size - f.width * s) / 2, (size - f.height * s) / (middle ? 2 : 1), f.width * s, f.height * s);
     out.setAttribute('aria-hidden', 'true');
     return out;
   } catch {

@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { addItem, countItem, createInventory, removeItem } from '../public/js/inventory.js?v=2f6c65d7';
+import { addItem, countItem, createInventory, removeItem } from '../public/js/inventory.js?v=f2b875a0';
 import {
   TOOL_CONDITION_CATALOG,
   bindToolInventory,
@@ -22,10 +22,10 @@ import {
   setCopyTag,
   setToolRemaining,
   toolCopies,
-} from '../public/js/tools.js?v=4d3578e7';
-import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, pickRanks, takeCopies } from '../public/js/copy-picks.js?v=a58a2b99';
+} from '../public/js/tools.js?v=462473ca';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, pickRanks, takeCopies } from '../public/js/copy-picks.js?v=bd079883';
 import { scriptTag } from '../public/js/teleportation.js?v=dcd92e9e';
-import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=04954771';
+import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=df5c487c';
 import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=1c26fa54';
 
 const root = join(import.meta.dirname, '..');

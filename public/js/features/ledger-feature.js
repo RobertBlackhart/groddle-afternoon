@@ -17,7 +17,7 @@
  * window.groddleLedger.corrections.
  */
 
-import { countItem, removeItem } from '../inventory.js?v=2f6c65d7';
+import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { LEDGER_CORRECTED_EVENT } from '../save-store.js?v=e9b89017';
 
 export const LEDGER_FEATURE_ID = 'ledger';

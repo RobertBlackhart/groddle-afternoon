@@ -20,11 +20,11 @@ import {
   pickUpFurniture,
   placeFurniture,
   snapPlacement,
-} from '../public/js/home-decor.js?v=41d385c0';
-import { furniturePane } from '../public/js/ui/home-builder.js?v=e42e6043';
+} from '../public/js/home-decor.js?v=2fa16865';
+import { furniturePane } from '../public/js/ui/home-builder.js?v=de9ad356';
 import { layoutPack, stackMaxOf, takesNoSlot } from '../public/js/pack-slots.js?v=96767d14';
-import { vendorBuy } from '../public/js/vendor.js?v=3879ddde';
-import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=54696715';
+import { vendorBuy } from '../public/js/vendor.js?v=42b5efe9';
+import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=59c1d39a';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=ecef7569';
 import { buildCatalog, readInventory, staleOverrideNotes } from '../tools/catalog/build.mjs';
 import { loadWhyNot } from '../tools/catalog/why-not.mjs';

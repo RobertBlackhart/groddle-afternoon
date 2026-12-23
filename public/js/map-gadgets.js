@@ -1,7 +1,7 @@
 /**
  * COMMUNITY MAPS: gadgets, the moving parts of a made street (Austin 2026-12-22, Old Smoulder the volcano).
  * Zone content like the creatures (js/map-creatures.js), carried by the street JSON of builder streets
- * (`gadgets[]`); no shipped street has them. Three kinds, each anchored at its middle:
+ * (`gadgets[]`); no shipped street has them. Four kinds, each anchored at its middle:
  *
  *   gadget { id: 'gadget_<n>', kind, x, y, w, z?, sprite?, pic?, sheet?, fps?, hidden?, ... }
  *     pool    lava, mud or water at y, w wide: feet that go under it are tossed back to where they last
@@ -11,10 +11,14 @@
  *             without them)
  *     mover   a raft or a lift: a floor w wide at y whose middle goes from x, y to x2, y2 and back, `secs` a
  *             way with `wait` seconds at each end. It carries whoever stands on it
+ *     floor   a plain floor that keeps still (a bridge somebody builds): w wide at y, or from x, y to x2, y2,
+ *             its two ends, when it slopes (its picture is not turned: draw the slope)
+ *     when    conditions of the whole map's (js/map-routines.js MAP_CONDITION): it is there only while they
+ *             hold, its floor too, and fades in and out
  *     sprite  its picture (the maker's own upload, or a library deco): a pool's is laid side by side across
  *             it, a vent's is one puff of its steam, a mover's is the thing you ride
  *     pic     { w, h, drop } the size one picture is drawn at, and how far its foot is under y (a pool's
- *             surface, a mover's walking top)
+ *             surface, a mover's or a floor's walking top)
  *     sheet   frames of the picture, as a creature's sheet, all looping at `fps`
  *
  * Nothing here gives, takes or hurts: a gadget only moves the avatar.
@@ -25,18 +29,20 @@
  * across depends on them.
  */
 import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
-import { frameBox, sheetFrames } from './map-creatures.js?v=956f93d8';
+import { COMES, frameBox, sheetFrames } from './map-creatures.js?v=f70b8327';
+import { MAP_CONDITION, ROUTINE_LIMITS } from './map-routines.js?v=0746368a';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, onLoaded } from './textures.js?v=70e1b100';
-import { prefersReducedMotion } from './street-effects.js?v=0f183d76';
+import { prefersReducedMotion } from './street-effects.js?v=5cbaf942';
 
-export const GADGET_KINDS = Object.freeze(['pool', 'vent', 'mover']);
+export const GADGET_KINDS = Object.freeze(['pool', 'vent', 'mover', 'floor']);
 /** Plain words for each kind (inspector, CLI, guide). */
-export const GADGET_WORDS = Object.freeze({ pool: 'Lava, mud or water', vent: 'Steam lift', mover: 'Raft or lift' });
+export const GADGET_WORDS = Object.freeze({ pool: 'Lava, mud or water', vent: 'Steam lift', mover: 'Raft or lift', floor: 'Floor or bridge' });
 export const POOL_LOOKS = Object.freeze(['lava', 'mud', 'water']);
 export const GADGET_DEFAULTS = Object.freeze({
   pool: Object.freeze({ w: 200, look: 'lava', z: 28 }),
   vent: Object.freeze({ w: 120, rise: 300, z: 46 }),
   mover: Object.freeze({ w: 160, secs: 6, wait: 1.5, z: 38 }),
+  floor: Object.freeze({ w: 200, z: 28 }),
 });
 /** Each number's range (the schema's, $defs/gadget). */
 export const GADGET_RANGES = Object.freeze({ w: [40, 3000], rise: [60, 1500], secs: [1, 60], wait: [0, 30], on: [0.5, 60], off: [0, 60], fps: [1, 30], size: [4, 2400], drop: [-600, 600], way: 3000 });
@@ -73,7 +79,19 @@ export function normaliseGadget(g) {
     out.secs = within(g?.secs, d.secs, R.secs);
     out.wait = within(g?.wait, d.wait, R.wait);
   }
+  if (kind === 'floor' && num(g?.x2, null) !== null && num(g?.y2, null) !== null && Number(g.x2) !== x) {
+    out.x2 = clamp(num(g.x2, x), x - R.way, x + R.way);
+    out.y2 = clamp(num(g.y2, y), y - R.way, y + R.way);
+    out.w = Math.abs(out.x2 - x);
+  }
+  if (Array.isArray(g?.when) && g.when.length) out.when = g.when.map(String).filter((c) => MAP_CONDITION.test(c)).slice(0, ROUTINE_LIMITS.flags);
   return out;
+}
+
+/** PURE: a floor gadget's line, left end first: { x1, y1, x2, y2 }. */
+export function floorLine(n) {
+  if (n.x2 === undefined) return { x1: n.x - n.w / 2, y1: n.y, x2: n.x + n.w / 2, y2: n.y };
+  return n.x <= n.x2 ? { x1: n.x, y1: n.y, x2: n.x2, y2: n.y2 } : { x1: n.x2, y1: n.y2, x2: n.x, y2: n.y };
 }
 
 /** PURE: where a mover's middle is `t` seconds in: it waits at one end, eases across, waits, eases back. */
@@ -135,18 +153,20 @@ export function tossPath(a, b) {
 /**
  * PURE: what a street's gadgets mean to the reach map (js/builder/reach-graph.js): the floors and ladders
  * they stand in for (a level raft is a floor along its whole way, a lift or a vent a ladder), and the pools
- * nobody stands in. World space, as the street's own.
+ * nobody stands in. World space, as the street's own. One with a `when` counts as there, unless `always`: then
+ * only what is there from the start and stays.
  */
-export function gadgetReach(street) {
+export function gadgetReach(street, { always = false } = {}) {
   const platforms = [];
   const ladders = [];
   const pools = [];
   const floor = (id, x, y, w) => ({ id, x1: x - w / 2, y1: y, x2: x + w / 2, y2: y, pc_perm: -1, item_perm: 0 });
   for (const raw of street?.gadgets || []) {
     const n = normaliseGadget(raw);
-    if (n.hidden) continue;
-    if (n.kind === 'pool') pools.push({ x1: n.x - n.w / 2, x2: n.x + n.w / 2, y: n.y });
-    else if (n.kind === 'vent') {
+    if (n.hidden || (always && n.when?.length)) continue;
+    if (n.kind === 'floor') platforms.push({ id: `${n.id}:floor`, ...floorLine(n), pc_perm: -1, item_perm: 0 });
+    // A pool that comes and goes may be gone: never in anyone's way for good.
+    else if (n.kind === 'pool') { if (!n.when?.length) pools.push({ x1: n.x - n.w / 2, x2: n.x + n.w / 2, y: n.y }); } else if (n.kind === 'vent') {
       platforms.push(floor(`${n.id}:mouth`, n.x, n.y, n.w));
       ladders.push({ id: `${n.id}:up`, x: n.x, y: n.y, w: n.w, h: n.rise });
     } else if (Math.abs(n.y2 - n.y) > 130) {
@@ -166,6 +186,7 @@ export function newGadget(kind, x, y) {
   const Y = Math.round(y);
   if (kind === 'vent') return { kind, x: X, y: Y, w: GADGET_DEFAULTS.vent.w, rise: GADGET_DEFAULTS.vent.rise };
   if (kind === 'mover') return { kind, x: X - 150, y: Y - 40, x2: X + 150, y2: Y - 40, w: GADGET_DEFAULTS.mover.w, secs: GADGET_DEFAULTS.mover.secs };
+  if (kind === 'floor') return { kind, x: X, y: Y, w: GADGET_DEFAULTS.floor.w };
   return { kind: 'pool', look: 'lava', x: X, y: Y, w: GADGET_DEFAULTS.pool.w };
 }
 
@@ -199,14 +220,19 @@ function plain(PIXI, n) {
     const [body, top, hot] = LOOKS[n.look];
     g.rect(-n.w / 2, 0, n.w, 90).fill({ color: body }).rect(-n.w / 2, 0, n.w, 14).fill({ color: top }).rect(-n.w / 2, 0, n.w, 4).fill({ color: hot });
   } else if (n.kind === 'mover') g.roundRect(-n.w / 2, 0, n.w, 34, 12).fill({ color: 0x4a4250 }).roundRect(-n.w / 2, 0, n.w, 12, 6).fill({ color: 0x7d7285 });
-  else g.ellipse(0, 0, n.w / 2, 9).fill({ color: 0x3d3743 });
+  else if (n.kind === 'floor') {
+    // Its middle is the box's: a plank from end to end.
+    const { x1, y1, x2, y2 } = floorLine(n);
+    const [a, h] = [(x2 - x1) / 2, (y2 - y1) / 2];
+    g.poly([-a, -h, a, h, a, h + 16, -a, -h + 16]).fill({ color: 0x8a6a48 }).poly([-a, -h, a, h, a, h + 4, -a, -h + 4]).fill({ color: 0xb58d62 });
+  } else g.ellipse(0, 0, n.w / 2, 9).fill({ color: 0x3d3743 });
   return g;
 }
 
 /**
  * Builds a street's gadgets into a street view (street-render.js buildStreetView's root), on the
  * middleground among its decos. opts: { decoBase, available, reduced }. Each: { n, at: { x, y } (screen px,
- * now), dx, dy (moved this update), blow, line (a mover's floor, for the street's platforms) }.
+ * now), dx, dy (moved this update), blow, line (a mover's or a floor's, for the street's platforms), here }.
  */
 export function createMapGadgets(street, PIXI, view, opts = {}) {
   const calm = opts.reduced ?? prefersReducedMotion();
@@ -220,15 +246,20 @@ export function createMapGadgets(street, PIXI, view, opts = {}) {
   for (const raw of street?.gadgets || []) {
     const n0 = normaliseGadget(raw);
     if (n0.hidden || !lc) continue;
-    const n = { ...n0, x: n0.x - l, y: n0.y - top, ...(n0.kind === 'mover' ? { x2: n0.x2 - l, y2: n0.y2 - top } : {}) };
+    const n = { ...n0, x: n0.x - l, y: n0.y - top, ...(n0.x2 !== undefined ? { x2: n0.x2 - l, y2: n0.y2 - top } : {}) };
     const box = new PIXI.Container();
     box.eventMode = 'none';
     box.zIndex = n.z;
     box.ownCull = true;
     box.mapGadget = n.id;
     lc.addChild(box);
-    const g = { n, box, at: { x: n.x, y: n.y }, dx: 0, dy: 0, blow: 0, warn: false, sprites: [], puffs: [], frames: null, whole: null, frame: -1, line: null };
+    const g = { n, box, at: { x: n.x, y: n.y }, dx: 0, dy: 0, blow: 0, warn: false, sprites: [], puffs: [], frames: null, whole: null, frame: -1, line: null, here: true, seen: 1 };
     if (n.kind === 'mover') g.line = { id: n.id, x1: n.x - n.w / 2, y1: n.y, x2: n.x + n.w / 2, y2: n.y, pcPerm: -1, itemPerm: 0, gadget: true };
+    if (n.kind === 'floor') {
+      const l1 = floorLine(n);
+      g.line = { id: n.id, ...l1, pcPerm: -1, itemPerm: 0, gadget: true };
+      g.at = { x: (l1.x1 + l1.x2) / 2, y: (l1.y1 + l1.y2) / 2 };
+    }
     const has = n.sprite && !(opts.available && !opts.available.has(n.sprite));
     const pic = n.pic || { w: n.kind === 'pool' ? 200 : n.w, h: 100, drop: 0 };
     if (n.kind === 'vent') {
@@ -295,7 +326,8 @@ export function createMapGadgets(street, PIXI, view, opts = {}) {
     const { n, box, at } = g;
     box.x = at.x;
     box.y = at.y;
-    let on = shown;
+    box.alpha = g.seen;
+    let on = shown && g.seen > 0;
     if (on && cam) {
       const x = at.x + lc.x;
       const y = at.y + lc.y;
@@ -313,10 +345,17 @@ export function createMapGadgets(street, PIXI, view, opts = {}) {
 
   return {
     gadgets,
+    /** Whether one with a `when` is there now; its picture comes and goes with a short fade. */
+    here(g, on, atOnce = false) {
+      g.here = on;
+      if (atOnce) g.seen = Number(on);
+    },
     /** Move everything on by dtMs, each mover's floor with it. */
     update(dtMs, cam = null) {
-      t += clamp((Number(dtMs) || 0) / 1000, 0, 0.1);
+      const dt = clamp((Number(dtMs) || 0) / 1000, 0, 0.1);
+      t += dt;
       for (const g of gadgets) {
+        if (g.seen !== Number(g.here)) g.seen = calm ? Number(g.here) : clamp(g.seen + (g.here ? dt : -dt) / COMES, 0, 1);
         if (g.n.kind === 'mover') {
           const { x, y } = g.at;
           moverAt(g.n, t, g.at);

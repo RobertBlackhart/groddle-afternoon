@@ -21,7 +21,7 @@
  *   energyMax).
  */
 
-import { addItem } from './inventory.js?v=2f6c65d7';
+import { addItem } from './inventory.js?v=f2b875a0';
 import { energyMax, forceMetabolic, moodMax } from './metabolics.js?v=48f784bf';
 
 export const ADMIN_TEXT_MAX = 500;

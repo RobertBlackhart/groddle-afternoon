@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { STILL, createStillState, stillStatusLine } from '../public/js/machines.js?v=16b45b06';
-import { YARD_MAX_LEG_PX, yardPlan } from '../public/js/yard-wander.js?v=113804cd';
+import { STILL, createStillState, stillStatusLine } from '../public/js/machines.js?v=3f748fb5';
+import { YARD_MAX_LEG_PX, yardPlan } from '../public/js/yard-wander.js?v=9a4e7861';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

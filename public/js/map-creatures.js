@@ -5,7 +5,7 @@
  *
  *   creature { id: 'creature_<n>', sprite, layer?, x, y, w, h, z?, flip?, alpha?, sheet?, clips?,
  *              move?, rest?, habits?, name?, about?, says?, verbs?, guide?, glow?, hidden?,
- *              friend?, near?, shy?, moods? }
+ *              friend?, near?, shy?, moods?, when?, flicker? }
  *     sprite  its picture: one drawing, or a sheet of frames (the maker's own upload, or a library deco)
  *     x, y    its feet, as a deco's anchor (the middleground in world px, other layers layer-local)
  *     w, h    the size one whole frame is drawn at
@@ -17,7 +17,10 @@
  *             while it moves, `hello` plays when a player says hello; others are its tricks
  *     move    { kind: 'walk' | 'float' | 'pass', from, to, speed, rise?, ground? }. walk: strolls between two
  *             x's and rests; with ground: true it goes up and down with the floor under it and turns back at a drop; float: swims or flies to and fro, bobbing `rise` px; pass: crosses from `from` to
- *             `to`, waits, and comes round again (a train, a cloud). Without it, it stays put
+ *             `to`, waits, and comes round again (a train, a cloud). Without it, it stays put. Or
+ *             { kind: 'path', points: [[x, y, wait?], ...], speed, loop: 'round' | 'back' }: from point to
+ *             point, needing no floor (a squirrel up a tree). On a leg steeper than 60 degrees it plays its
+ *             `climb` clip, upside down on the way down, and `cling` while it waits on one
  *     rest    [min, max] seconds between its walks and habits
  *     habits  clips it plays by itself now and then
  *     name    makes it someone: a click opens its menu, and the map's field guide counts it
@@ -27,7 +30,9 @@
  *             to keep. A verb may also want something first, hand something over and be remembered: that, and
  *             friend, near, shy and moods, are its routine (js/map-routines.js)
  *     guide   false: a thing with a name that the field guide leaves out (a fountain)
- *     glow    a light: hidden by day, it comes up over the world's night wash as the sky darkens
+ *     glow    a light: hidden by day, it comes up over the world's night wash as the sky darkens; flicker: true,
+ *             it wavers a little, as a fire's does
+ *     when    conditions (js/map-routines.js): it is there only while they hold, and fades in and out
  *
  * Nothing here touches the player's things: a creature moves, plays and talks. Words are drawn as text.
  *
@@ -36,20 +41,25 @@
  * page. Off screen a creature keeps walking but is not drawn. Under prefers-reduced-motion it stands
  * still on its first frame until a player asks something of it.
  */
-import { normaliseRoutine, normaliseVerbRoutine } from './map-routines.js?v=6ad6182d';
+import { CONDITION, ROUTINE_LIMITS, normaliseRoutine, normaliseVerbRoutine } from './map-routines.js?v=0746368a';
 import { OUTFIT_ID } from './outfit-rules.js?v=d0f70f5b';
 import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
 import { worldToScreen } from './street-model.js?v=ddb8ecaf';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, isFailed, onLoaded } from './textures.js?v=70e1b100';
-import { seededRandom, prefersReducedMotion } from './street-effects.js?v=0f183d76';
+import { seededRandom, prefersReducedMotion } from './street-effects.js?v=5cbaf942';
 
-export const MOVE_KINDS = Object.freeze(['walk', 'float', 'pass']);
-export const MOVE_WORDS = Object.freeze({ walk: 'Strolls and rests', float: 'Swims or flies', pass: 'Passes by, again and again' });
-export const MOVE_DEFAULTS = Object.freeze({ walk: Object.freeze({ speed: 36 }), float: Object.freeze({ speed: 50, rise: 14 }), pass: Object.freeze({ speed: 90 }) });
+export const MOVE_KINDS = Object.freeze(['walk', 'float', 'pass', 'path']);
+/** A path's points, and how it goes on at its last one. */
+export const PATH_POINTS = Object.freeze([2, 12]);
+export const PATH_LOOPS = Object.freeze(['round', 'back']);
+/** How much a leg climbs for each px across before it is a climb (60 degrees). */
+const STEEP = Math.tan(Math.PI / 3);
+export const MOVE_WORDS = Object.freeze({ walk: 'Strolls and rests', float: 'Swims or flies', pass: 'Passes by, again and again', path: 'Goes from point to point, up trees too' });
+export const MOVE_DEFAULTS = Object.freeze({ walk: Object.freeze({ speed: 36 }), float: Object.freeze({ speed: 50, rise: 14 }), pass: Object.freeze({ speed: 90 }), path: Object.freeze({ speed: 60 }) });
 /** Each number's range (the schema's, $defs/creature). */
-export const CREATURE_RANGES = Object.freeze({ size: [4, 2400], speed: [2, 600], rise: [0, 200], rest: [0.5, 120], fps: [1, 30], alpha: [0.05, 1] });
+export const CREATURE_RANGES = Object.freeze({ size: [4, 2400], speed: [2, 600], rise: [0, 200], wait: [0, 120], rest: [0.5, 120], fps: [1, 30], alpha: [0.05, 1] });
 /** What one creature may carry (the schema's). */
-export const CREATURE_LIMITS = Object.freeze({ frames: 240, clips: 16, habits: 8, says: 8, line: 160, verbs: 6, label: 24, name: 40, about: 60 });
+export const CREATURE_LIMITS = Object.freeze({ frames: 240, clips: 16, habits: 8, says: 8, line: 160, verbs: 12, label: 24, name: 40, about: 60 });
 export const CLIP_NAME = /^[a-z][a-z0-9_]{0,23}$/;
 /** The verb every named creature has. */
 export const HELLO_VERB = Object.freeze({ id: 'creature_hello', label: 'Say hello' });
@@ -63,6 +73,16 @@ export function sheetFrames(sheet) {
   if (Array.isArray(sheet?.rects)) return Math.max(1, sheet.rects.length);
   if (sheet && num(sheet.cols, 0) > 0 && num(sheet.rows, 0) > 0) return Math.max(1, Math.floor(sheet.cols) * Math.floor(sheet.rows));
   return 1;
+}
+
+/** PURE: a path's points as [x, y, wait], and how it loops; null with fewer than two. */
+function normalisePath(m, speed) {
+  const R = CREATURE_RANGES;
+  const points = (Array.isArray(m.points) ? m.points : []).filter((p) => Array.isArray(p) && Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1]))).slice(0, PATH_POINTS[1])
+    .map((p) => [Number(p[0]), Number(p[1]), clamp(num(p[2], 0), ...R.wait)]);
+  if (points.length < PATH_POINTS[0]) return null;
+  const xs = points.map((p) => p[0]);
+  return { kind: 'path', points, loop: PATH_LOOPS.includes(m.loop) ? m.loop : 'back', speed, from: Math.min(...xs), to: Math.max(...xs), rise: 0 };
 }
 
 /** PURE: a creature with every field filled in and kept in range. */
@@ -79,7 +99,7 @@ export function normaliseCreature(c) {
   if (!clips.idle) clips.idle = { from: 0, count: 1, fps: 10 };
   const kind = MOVE_KINDS.includes(c?.move?.kind) ? c.move.kind : null;
   const x = num(c?.x, 0);
-  const move = kind ? {
+  const move = kind === 'path' ? normalisePath(c.move, clamp(num(c.move.speed, MOVE_DEFAULTS.path.speed), ...R.speed)) : kind ? {
     kind,
     from: num(c.move.from, x),
     to: num(c.move.to, x),
@@ -116,6 +136,8 @@ export function normaliseCreature(c) {
     guide: Boolean(name) && c?.guide !== false,
     glow: c?.glow === true,
     hidden: c?.hidden === true,
+    ...(c?.glow === true && c.flicker === true ? { flicker: true } : {}),
+    ...(Array.isArray(c?.when) && c.when.length ? { when: c.when.map(String).filter((w) => CONDITION.test(w)).slice(0, ROUTINE_LIMITS.flags) } : {}),
     ...normaliseRoutine(c, clips, L),
   };
 }
@@ -126,7 +148,7 @@ export function creatureVerbs(n, wearing = '', rows = null) {
   const hello = n.guide || n.says.length || n.clips.hello || n.moods?.some((m) => m.says.length) ? [{ ...HELLO_VERB, enabled: true, reason: '' }] : [];
   return [...hello, ...(rows || n.verbs.map((v, i) => ({ i, enabled: true, reason: '', tip: v.tip }))).map(({ i, enabled, reason, tip }) => {
     const v = n.verbs[i];
-    return { id: `creature_${i}`, label: v.wear && v.wear === wearing ? 'Take it off' : v.label, enabled, reason, ...(tip ? { tooltip: tip } : {}) };
+    return { id: `creature_${i}`, label: v.wear && v.wear === wearing ? 'Take it off' : v.label, enabled, reason, ...(v.secs ? { durationMs: Math.round(v.secs * 1000) } : {}), ...(tip ? { tooltip: tip } : {}) };
   })];
 }
 
@@ -213,9 +235,72 @@ export function walkGround(n, platforms) {
   };
 }
 
+/** PURE: whether a leg from a to b is a climb. */
+export const steepLeg = (a, b) => Math.abs(b[1] - a[1]) > STEEP * Math.abs(b[0] - a[0]);
+
+/**
+ * PURE: a walk along a path's points. step(d) goes d seconds on; `at` is where it is now: { x, y, face, steep,
+ * down, waiting (seconds left at a point) }. `rests`: it stood at a point this step.
+ * `stop` keeps it at the next point it comes to.
+ */
+export function createPathWalk(m, face = 1) {
+  const P = m.points;
+  let i = 0;
+  let dir = 1;
+  let gone = 0;
+  const next = () => (m.loop === 'round' ? (i + 1) % P.length : i + dir);
+  const at = { x: P[0][0], y: P[0][1], face, steep: false, down: false, waiting: P[0][2], stop: false, rests: true };
+  /** The way it holds itself on the leg from a to b. */
+  const turn = (a, b) => {
+    const dx = b[0] - a[0];
+    at.steep = steepLeg(a, b);
+    at.down = at.steep && b[1] > a[1];
+    // Going down a trunk that leans, it keeps to the side it went up on.
+    if (Math.abs(dx) > 1) at.face = Math.sign(dx) * (at.down ? -1 : 1);
+  };
+  /** Stood at point i: still on the trunk only when the leg behind and the one ahead both climb. */
+  const land = (from) => {
+    const there = steepLeg(from, P[i]) && steepLeg(P[i], P[next()]);
+    if (!there) { at.steep = false; at.down = false; }
+  };
+  return {
+    at,
+    step(d) {
+      let left = d;
+      at.rests = false;
+      for (let n = 0; n < P.length + 1 && left > 0; n += 1) {
+        if (gone === 0 && (at.waiting > 0 || at.stop)) {
+          const w = Math.min(at.waiting, left);
+          at.waiting -= w;
+          left -= w;
+          if (at.stop || at.waiting > 0 || left <= 0) { at.rests = true; return at; }
+        }
+        const a = P[i];
+        const j = next();
+        const b = P[j];
+        const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (gone === 0 && long > 0) turn(a, b);
+        const go = Math.min(long - gone, m.speed * left);
+        gone += go;
+        left -= go / m.speed;
+        const k = long > 0 ? gone / long : 1;
+        at.x = a[0] + (b[0] - a[0]) * k;
+        at.y = a[1] + (b[1] - a[1]) * k;
+        if (gone < long - 1e-6) return at;
+        i = j;
+        gone = 0;
+        if (m.loop !== 'round' && (i === P.length - 1 || i === 0)) dir = i === 0 ? 1 : -1;
+        at.waiting = b[2];
+        if (at.waiting > 0 || at.stop) land(a);
+      }
+      return at;
+    },
+  };
+}
+
 /**
  * PURE: a creature's mind. `step(dt)` moves it on and returns this moment in `out`: { x (the same px as
- * its x), dy, face (1 right, -1 left), frame, shown }. `play(clip, { face })` plays a clip once now (a
+ * its x), dy, face (1 right, -1 left), up (-1: upside down, coming down a trunk), frame, shown }. `play(clip, { face })` plays a clip once now (a
  * verb), over whatever it was doing; `hold(seconds)` keeps it standing. `mood({ idle, walk, still })` names
  * the clips it stands and walks in and whether it stays put (null: its own); `hide(on, clip)` sends it into
  * hiding, held on that clip's last frame, or not shown at all without one. `calm`: reduced motion. `platforms`:
@@ -228,7 +313,7 @@ export function createCreatureMind(n, seed = '', { calm = false, platforms = nul
   const lo = floor ? floor.from : n.move ? Math.min(n.move.from, n.move.to) : n.x;
   const hi = floor ? floor.to : n.move ? Math.max(n.move.from, n.move.to) : n.x;
   const start = n.flip ? -1 : 1;
-  const out = { x: n.x, dy: 0, face: start, frame: n.clips.idle.from, shown: true, fade: 1 };
+  const out = { x: n.x, dy: 0, face: start, up: 1, frame: n.clips.idle.from, shown: true, fade: 1 };
   let idleClip = n.clips.idle;
   let walkClip = n.clips.walk || n.clips.idle;
   let still = false;
@@ -250,25 +335,46 @@ export function createCreatureMind(n, seed = '', { calm = false, platforms = nul
     // Somewhere along its way when the street opens, so a train is not always at the station.
     out.x = n.move.from + (n.move.to - n.move.from) * rnd();
   }
+  const walkway = n.move?.kind === 'path' ? createPathWalk(n.move, start) : null;
+  if (walkway) {
+    mode = 'path';
+    until = t + walkway.at.waiting * rnd();
+    out.x = walkway.at.x;
+    out.dy = walkway.at.y - n.y;
+  }
   const settle = (next, wait) => { mode = next; until = t + wait; };
+  /** What it stands in where it is: on a trunk it hangs on. */
+  const standing = () => {
+    const hangs = walkway?.at.steep && n.clips.cling;
+    if (walkway) out.up = hangs && walkway.at.down ? -1 : 1;
+    return hangs || idleClip;
+  };
   return {
     out,
     get mode() { return once ? 'once' : mode; },
-    play(name, { face = 0 } = {}) {
+    /** A clip once now, or over and over for `secs`. */
+    play(name, { face = 0, secs = 0 } = {}) {
       const clip = n.clips[name];
-      if (face) out.face = face;
+      if (face && !walkway?.at.steep) out.face = face;
       if (!clip) { held = Math.max(held, 1.5); return 0; }
-      once = { clip, at: clock };
-      return clip.count / clip.fps;
+      out.up = 1;
+      once = { clip, at: clock, ...(secs ? { secs } : {}) };
+      return secs || clip.count / clip.fps;
+    },
+    /** Leave off what it was asked to do (a verb called off). */
+    stop() {
+      if (once?.secs) once.secs = 0.001;
+      held = 0;
     },
     hold(seconds, face = 0) {
       held = Math.max(held, seconds);
-      if (face) out.face = face;
+      if (face && !walkway?.at.steep) out.face = face;
     },
     mood(m) {
       idleClip = n.clips[m?.idle] || n.clips.idle;
       walkClip = n.clips[m?.walk] || n.clips.walk || n.clips.idle;
       still = m?.still === true;
+      if (walkway) walkway.at.stop = still;
       if (still && mode === 'walk') settle('rest', span(n.rest));
     },
     hide(on, name = null) {
@@ -277,7 +383,7 @@ export function createCreatureMind(n, seed = '', { calm = false, platforms = nul
       hideClip = on && n.clips[name] ? { clip: n.clips[name], at: clock } : null;
       once = null;
       held = 0;
-      if (!on) { clock = 0; if (mode !== 'pass') settle('rest', span(n.rest)); }
+      if (!on) { clock = 0; if (mode !== 'pass' && !walkway) settle('rest', span(n.rest)); }
     },
     step(dt) {
       const d = clamp(num(dt, 0), 0, 0.25);
@@ -293,20 +399,41 @@ export function createCreatureMind(n, seed = '', { calm = false, platforms = nul
       }
       if (once) {
         const at = clock - once.at;
-        out.frame = clipFrame(once.clip, at, false);
-        if (at >= once.clip.count / once.clip.fps) {
+        out.frame = clipFrame(once.clip, at, Boolean(once.secs));
+        if (at >= (once.secs || once.clip.count / once.clip.fps)) {
           once = null;
           clock = 0;
-          settle(n.move?.kind === 'pass' && !calm ? 'pass' : 'rest', span(n.rest));
+          if (!walkway) settle(n.move?.kind === 'pass' && !calm ? 'pass' : 'rest', span(n.rest));
         } else return out;
       }
       if (calm) { out.frame = idleClip.from; held = 0; return out; }
       if (held > 0) {
         held -= d;
-        if (n.move?.kind !== 'pass') { out.frame = clipFrame(idleClip, clock); return out; }
+        if (n.move?.kind !== 'pass') { out.frame = clipFrame(standing(), clock); return out; }
       }
       t += d;
       const m = n.move;
+      if (walkway) {
+        const was = walkway.at.rests;
+        const w = walkway.step(d);
+        out.x = w.x;
+        out.dy = w.y - n.y;
+        if (w.rests) {
+          out.frame = clipFrame(standing(), clock);
+          // Now and then it does something of its own while it waits, on its feet.
+          if (!was) until = rnd() < 0.6 ? t + w.waiting * 0.6 * rnd() : Infinity;
+          else if (n.habits.length && !w.steep && t >= until && (w.waiting > 0.5 || w.stop)) {
+            once = { clip: n.clips[n.habits[Math.floor(rnd() * n.habits.length)]], at: clock };
+            until = w.stop ? t + span(n.rest) : Infinity;
+          }
+          return out;
+        }
+        out.face = w.face;
+        const climbs = w.steep && n.clips.climb;
+        out.up = climbs && w.down ? -1 : 1;
+        out.frame = clipFrame(climbs || walkClip, clock);
+        return out;
+      }
       if (m?.kind === 'pass') {
         if (mode === 'rest') {
           out.shown = false;
@@ -368,11 +495,14 @@ export function createCreatureMind(n, seed = '', { calm = false, platforms = nul
 export function fieldGuide(streets) {
   const out = [];
   for (const s of streets || []) {
-    const who = (s?.creatures || []).map(normaliseCreature).filter((n) => n.guide && !n.hidden).map((n) => ({ key: `${s.tsid}/${n.id}`, name: n.name, about: n.about, ...(n.friend ? { friend: true } : {}) }));
+    const who = (s?.creatures || []).map(normaliseCreature).filter((n) => n.guide && !n.hidden).map((n) => ({ key: `${s.tsid}/${n.id}`, name: n.name, about: n.about, ...(n.friend ? { friend: true } : {}), ...(n.hearts ? { hearts: n.hearts.max } : {}) }));
     if (who.length) out.push({ tsid: s.tsid, label: s.label || '', who });
   }
   return out;
 }
+
+/** Seconds something with a `when` takes to come or go. */
+export const COMES = 0.45;
 
 // —— The view (Pixi) ——
 
@@ -411,7 +541,7 @@ export function createMapCreatures(street, PIXI, view, opts = {}) {
     into.addChild(spr);
     // Held, and given back when the street goes: a map's sheets are big, and a visitor walks through them all.
     const whole = holdTexture(`${decoBase}${n.sprite}.png`);
-    const c = { n, sprite: spr, lc, whole, anchor, mind: createCreatureMind(n, seed, { calm, platforms: n.layer === 'middleground' ? street?.platforms : null }), frames: null, at: -1, k: 1, face: 1, ready: false };
+    const c = { n, sprite: spr, lc, whole, anchor, mind: createCreatureMind(n, seed, { calm, platforms: n.layer === 'middleground' ? street?.platforms : null }), frames: null, at: -1, k: 1, face: 1, up: 1, ready: false, ay: spr.anchor.y, here: true, seen: 1 };
     const cut = () => {
       if (spr.destroyed) return;
       const src = whole.source;
@@ -437,6 +567,17 @@ export function createMapCreatures(street, PIXI, view, opts = {}) {
     else onLoaded(whole.source, cut);
   }
 
+  /** Whether it is the right way up, and its anchor and hit box with it. */
+  const turnOver = (c, up) => {
+    const spr = c.sprite;
+    c.up = up;
+    spr.anchor.y = up < 0 ? 1 - c.ay : c.ay;
+    spr._worldHitBelow = up < 0 ? spr._worldHitH * (1 - 2 * c.ay) : 0;
+  };
+  /** A fire's light: a slow waver with a quicker one on it, never far from full. */
+  const waver = (c) => (calm ? 1 : 0.86 + 0.09 * Math.sin(burn * 5.1 + c.anchor.x) + 0.05 * Math.sin(burn * 13.7 + c.anchor.x * 2));
+  let burn = 0;
+
   const place = (c, cam, night) => {
     const { n, sprite: spr } = c;
     if (!c.ready || spr.destroyed) return;
@@ -445,10 +586,11 @@ export function createMapCreatures(street, PIXI, view, opts = {}) {
     const ox = n.glow && c.lc && n.layer !== 'middleground' ? c.lc.x || 0 : 0;
     spr.x = c.anchor.x + (o.x - n.x) + ox;
     spr.y = c.anchor.y + o.dy;
-    spr.scale.set(c.kx * o.face, c.ky);
-    if (n.glow) spr.alpha = n.alpha * night;
-    else if (n.shy) spr.alpha = n.alpha * o.fade;
-    let on = shown && o.shown && (!n.glow || night > 0.01);
+    if (o.up !== c.up) turnOver(c, o.up);
+    spr.scale.set(c.kx * o.face, c.ky * o.up);
+    if (n.glow) spr.alpha = n.alpha * night * c.seen * (n.flicker ? waver(c) : 1);
+    else if (n.shy || n.when) spr.alpha = n.alpha * o.fade * c.seen;
+    let on = shown && o.shown && (!n.glow || night > 0.01) && c.seen > 0;
     if (on && cam) {
       const x = spr.x + (n.glow ? 0 : c.lc.x || 0);
       const y = spr.y + (n.glow ? 0 : c.lc.y || 0);
@@ -459,11 +601,19 @@ export function createMapCreatures(street, PIXI, view, opts = {}) {
 
   return {
     creatures,
+    /** Whether one with a `when` is there now; it comes and goes with a short fade (`at once` as a street opens). */
+    here(c, on, atOnce = false) {
+      c.here = on;
+      if (atOnce) c.seen = Number(on);
+    },
     /** Move everyone on by dtMs. `night` 0..1: how much of the lamps shows. */
     update(dtMs, cam = null, night = 0) {
       const dt = Math.max(0, Math.min(0.1, (Number(dtMs) || 0) / 1000));
+      burn += dt;
       for (let i = 0; i < creatures.length; i += 1) {
-        creatures[i].mind.step(dt);
+        const c = creatures[i];
+        if (c.seen !== Number(c.here)) c.seen = calm ? Number(c.here) : clamp(c.seen + (c.here ? dt : -dt) / COMES, 0, 1);
+        c.mind.step(dt);
         place(creatures[i], cam, night);
       }
     },

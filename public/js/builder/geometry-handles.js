@@ -23,8 +23,8 @@ import { isStandable, platformsScreen } from '../street-model.js?v=ddb8ecaf';
 import { decoBox, handlePoints, resizeBy } from './handles.js?v=91e25bb9';
 import { floorUnder } from './zone.js?v=7e2fc46a';
 import { arrivalInTarget, streetAliases } from '../location-navigation.js?v=e9221d85';
-import { newGadget, normaliseGadget } from '../map-gadgets.js?v=88e264ad';
-import { EFFECT_DEFAULTS } from '../street-effects.js?v=0f183d76';
+import { newGadget, normaliseGadget } from '../map-gadgets.js?v=ccb3f4e0';
+import { EFFECT_DEFAULTS } from '../street-effects.js?v=5cbaf942';
 
 export const GEO_KINDS = Object.freeze(['platform', 'barrier', 'ladder', 'signpost', 'emitter', 'creature', 'gadget']);
 export const GEO_LIST = Object.freeze({ platform: 'platforms', barrier: 'barriers', ladder: 'ladders', signpost: 'signposts', emitter: 'emitters', creature: 'creatures', gadget: 'gadgets' });
@@ -183,11 +183,12 @@ export function geoHandles(street, kind, item, zoom = 1) {
   if (kind === 'barrier') return [{ id: 'top', x: s.x, y: s.y1 }, { id: 'bottom', x: s.x, y: s.y2 }];
   if (kind === 'ladder') return [{ id: 'bottom', x: s.x, y: s.y2 }, { id: 'height', x: s.x, y: s.y1 }];
   if (kind === 'emitter') return [{ id: 'mouth', x: s.x, y: s.y2 }];
+  if (kind === 'creature' && item.move?.kind === 'path') return [{ id: 'feet', x: s.x, y: s.y2 }, ...(item.move.points || []).slice(1).map((p, i) => ({ id: `point${i + 1}`, x: s.x + p[0] - item.x, y: s.y2 + p[1] - item.y }))];
   if (kind === 'creature') return [{ id: 'feet', x: s.x, y: s.y2 }, ...(item.move ? ['from', 'to'].map((id) => ({ id, x: s.x + item.move[id] - item.x, y: s.y2 })) : [])];
   if (kind === 'gadget') {
     const n = normaliseGadget(item);
     if (n.kind === 'vent') return [{ id: 'middle', x: s.x, y: s.y2 }, { id: 'rise', x: s.x, y: s.y1 }];
-    if (n.kind === 'mover') return [{ id: 'middle', x: s.x, y: s.y1 }, { id: 'end', x: s.x + n.x2 - n.x, y: s.y1 + n.y2 - n.y }];
+    if (n.kind === 'mover' || n.x2 !== undefined) return [{ id: 'middle', x: s.x, y: s.y1 }, { id: 'end', x: s.x + n.x2 - n.x, y: s.y1 + n.y2 - n.y }];
     return [{ id: 'middle', x: s.x, y: s.y1 }, { id: 'left', x: s.x - n.w / 2, y: s.y1 }, { id: 'right', x: s.x + n.w / 2, y: s.y1 }];
   }
   return handlePoints(s.box, zoom).filter((h) => h.id !== 'rotate');
@@ -226,6 +227,8 @@ export function dragHandle(street, kind, item, handle, from, to, { level = false
     return { x: r0(item.x + dx), y: r0(item.y + dy) };
   }
   if (kind === 'emitter') return { x: r0(item.x + dx), y: r0(item.y + dy) };
+  const point = kind === 'creature' ? /^point(\d+)$/.exec(handle) : null;
+  if (point) return { move: { ...item.move, points: item.move.points.map((p, i) => (i === Number(point[1]) ? [r0(p[0] + dx), r0(p[1] + dy), ...p.slice(2)] : p)) } };
   if (kind === 'creature') return handle === 'feet' ? moveBy(kind, item, dx, dy) : { move: { ...item.move, [handle]: r0(item.move[handle] + dx) } };
   if (kind === 'gadget') {
     const n = normaliseGadget(item);
@@ -249,9 +252,10 @@ export function dragHandle(street, kind, item, handle, from, to, { level = false
 export function moveBy(kind, item, dx, dy) {
   if (kind === 'platform') return { x1: r0(item.x1 + dx), y1: r0(item.y1 + dy), x2: r0(item.x2 + dx), y2: r0(item.y2 + dy) };
   // A creature takes its walk with it.
+  if (kind === 'creature' && item.move?.kind === 'path') return { x: r0(item.x + dx), y: r0(item.y + dy), move: { ...item.move, points: (item.move.points || []).map((p) => [r0(p[0] + dx), r0(p[1] + dy), ...p.slice(2)]) } };
   if (kind === 'creature' && item.move) return { x: r0(item.x + dx), y: r0(item.y + dy), move: { ...item.move, from: r0(item.move.from + dx), to: r0(item.move.to + dx) } };
   // A raft takes the far end of its way with it.
-  if (kind === 'gadget' && item.kind === 'mover') return { x: r0(item.x + dx), y: r0(item.y + dy), x2: r0((item.x2 ?? item.x) + dx), y2: r0((item.y2 ?? item.y) + dy) };
+  if (kind === 'gadget' && (item.kind === 'mover' || (item.kind === 'floor' && item.x2 !== undefined))) return { x: r0(item.x + dx), y: r0(item.y + dy), x2: r0((item.x2 ?? item.x) + dx), y2: r0((item.y2 ?? item.y) + dy) };
   return { x: r0(item.x + dx), y: r0(item.y + dy) };
 }
 
@@ -314,7 +318,7 @@ export function newCreature(street, art, p) {
 export function newEmitter(street, kind, p) {
   const spot = floorUnder(platformsScreen(street), p.x, p.y, isStandable) || { x: p.x, y: p.y };
   const d = EFFECT_DEFAULTS[kind] || EFFECT_DEFAULTS.steam;
-  const item = { kind: EFFECT_DEFAULTS[kind] ? kind : 'steam', layer: 'middleground', x: r0(spot.x + street.bounds.l), y: r0(spot.y + street.bounds.t), rate: d.rate, size: d.size, height: d.height, spread: d.spread };
+  const item = { kind: EFFECT_DEFAULTS[kind] ? kind : 'steam', layer: 'middleground', x: r0(spot.x + street.bounds.l), y: r0(spot.y + street.bounds.t), rate: d.rate, size: d.size, height: d.height, spread: d.spread, ...(d.w ? { w: d.w, sway: d.sway, speed: d.speed } : {}) };
   if (d.period) {
     item.period = [...d.period];
     item.burst = d.burst;

@@ -35,7 +35,8 @@ A **map** (the routes call it a draft, or a zone) is one JSON document:
 | `title` | the map's name, 1 to 48 characters |
 | `rev` | the revision, one higher after every saved batch of ops |
 | `hub` | the region the streets sit in: always hub `899`, named after the map (the site keeps it so) |
-| `streets[]` | up to 6 streets: `{key, street, population}` |
+| `streets[]` | up to 8 streets: `{key, street, population}` |
+| `items`, `badges`, `stations`, `recipes`, `shops`, `quests`, `journal` | the map's own things to find, earn, make, sell and do, and what its journal is called, if you want them |
 | `assets{}` | one provenance row for every picture the map uses |
 
 A **street** is a wide picture you walk through from left to right (or climb up), made of:
@@ -46,9 +47,9 @@ A **street** is a wide picture you walk through from left to right (or climb up)
 - **barriers** (walls) that stop you walking through, and **ladders** you climb with Up.
 - **signposts**: the only way between streets. Each arm of a signpost is a **connect** that names another street of the same map by its `tsid`, and where you `arrive` there.
 - **population**: what lives there (`npc_piggy`, `trant_fruit`, `rock_metal_1` and more) and how many quoins (the coins that float about). The game places them on the floors at play time.
-- **creatures**: your own animals and moving things, drawn as a sheet of frames, that stand, stroll, swim or pass by, and answer a click with a trick and a line.
-- **gadgets**: lava, mud or deep water that tosses players back out, steam that lifts them, rafts and lifts that carry them.
-- **emitters** (steam, lava, embers) and a **rumble** (the camera shakes now and then), if you want them.
+- **creatures**: your own animals and moving things, drawn as a sheet of frames, that stand, stroll, swim, pass by or climb a tree, and answer a click with a trick and a line.
+- **gadgets**: lava, mud or deep water that tosses players back out, steam that lifts them, rafts and lifts that carry them, floors that come and go.
+- **emitters** (steam, lava, embers, falling leaves or snow) and a **rumble** (the camera shakes now and then), if you want them.
 
 Coordinates:
 
@@ -256,7 +257,7 @@ The upload keeps the picture but does not put it in the map yet: send the answer
 | 422 `builder_asset_refused` | a check failed: `data.report` says which and why |
 | 409 `builder_asset_name_taken` | that name holds another picture |
 | 409 `maps_art_removed` | a moderator removed that picture |
-| 413 `maps_art_quota` | the map has 100 pieces or 32 MB of its own art |
+| 413 `maps_art_quota` | the map has 160 pieces or 32 MB of its own art |
 | 413 `builder_too_large` | the request is over 7,000,000 bytes (keep a file under about 5 MB) |
 | 429 `maps_rate` | more than 10 uploads a minute, or 20 an hour through a key |
 
@@ -273,7 +274,7 @@ curl -s "$API/drafts/m7-a1b2c3/art" -H "$AUTH"
 ```json
 {"art": [{"name": "gz_u7_mossy_stump", "label": "mossy_stump", "sha256": "9f2c...", "w": 240, "h": 180,
   "bytes": 18234, "url": "/maps-art/m7-a1b2c3/9f2c...", "placed": true}],
- "usage": {"pieces": 1, "bytes": 18234}, "artPieces": 40, "artMB": 16}
+ "usage": {"pieces": 1, "bytes": 18234}, "artPieces": 160, "artMB": 32}
 ```
 
 CLI: `cli assets`
@@ -464,6 +465,12 @@ CLI: `cli populate --street lane npc_piggy=2 trant_fruit=1 --quoins 6`
 {"op": "street.set", "street": "lane", "set": {"rumble": {"every": [14, 30], "duration": 1.6, "strength": 6}}}
 ```
 
+Leaves, petals or snow drifting down (`fall`): `x`, `y` is the middle of the line they fall from, `w` how wide it is (40 to 6000), `height` how far down they go (up to 3000), `speed` px a second, `sway` px from side to side. `sprite` is one leaf, and `frame` crops it out of a sheet. `rate` is a second over the whole width; only the stretch near the camera is ever drawn, and that is what counts against the 150 alive. Put one on a front layer and one on the middleground for depth.
+
+```json
+{"op": "emitter.add", "street": "lane", "emitter": {"kind": "fall", "layer": "middleground", "x": 0, "y": -900, "w": 2000, "height": 840, "rate": 6, "size": 16, "sway": 40, "speed": 55}}
+```
+
 CLI: `cli effect --street lane --kind steam --x 800 --y -60`, `cli rumble --street lane`.
 
 **Creatures** (your own animals and moving things). Upload a picture first: one drawing, or a sheet of frames in an even grid, read left to right and down, every frame the same size with the feet at its bottom middle. Then place it:
@@ -482,15 +489,16 @@ CLI: `cli effect --street lane --kind steam --x 800 --y -60`, `cli rumble --stre
 - `w`, `h` is the size one whole frame is drawn at; draw it facing right. `z` is its place among the layer's decos: a fence at `z` 30 stands in front of a goat at 25, which stands in front of a shed at 12.
 - Clips: `idle` loops while it stands, `walk` while it moves, `hello` plays when a player says hello; any other name is a trick for `habits` (now and then, by itself) and `verbs`.
 - `move.kind`: `walk` strolls between two x's and rests; `float` swims or flies to and fro, bobbing `rise` px; `pass` crosses from `from` to `to`, waits, and comes round again (a train, a cloud). Leave `move` out and it stays put.
+- `{"kind": "path", "points": [[x, y, wait], ...], "speed": 90, "loop": "back"}` goes from point to point, 2 to 12 of them, needing no floor (`loop` `round` goes on from the last to the first). On a leg steeper than 60 degrees it plays its `climb` clip, upside down on the way down, and `cling` while it waits on one: draw both facing the trunk on its right. That is a squirrel and its tree.
 - A `name` makes it someone: a click opens its menu, and the map gets a **field guide** that counts who the player has met (`"guide": false` leaves a named thing, a fountain say, out of it). Without a name it is scenery.
-- `"glow": true` makes it a light: hidden by day, it comes up as the sky darkens (a lamp's glow, drawn on black or transparent).
+- `"glow": true` makes it a light: hidden by day, it comes up as the sky darkens (a lamp's glow, drawn on black or transparent). `"flicker": true` with it wavers, as a fire's light does.
 - To save space pack the frames yourself: `"sheet": {"w": 300, "h": 220, "rects": [[x, y, w, h, ox, oy], ...]}`, each frame's box in the picture and where it sits in the whole `w` by `h` frame, all in the picture's own pixels.
-- Its verbs play and talk, and may hand things over for the visit (below). Nothing on a map reaches a player's pack, currants or skills. The words follow the same rules as titles.
+- Its verbs play and talk, and may give things, cost energy and pay iMG (below). All of it is real while the map is played, and none of it leaves the map. The words follow the same rules as titles.
 - `"ground": true` in a `walk`'s `move` makes it go up and down with the floor under it and turn back at a drop.
 - Where players start: `{"op": "editor.set", "street": "lane", "editor": {"spawn": {"x": 700, "y": 940}}}` (screen space, on a floor, as an arrival). The first street of the map is the one that opens.
 - Indoors: `{"op": "street.set", "street": "lane", "set": {"ownLight": true}}` keeps a street out of the night.
 
-**A routine: animals worth getting to know.** The best animals are not a joke you click once. They want something first, turn you down until they have it, remember you, make something, and only talk to you once they trust you. Everything here is optional, lasts for the visit, and is never saved.
+**A routine: animals worth getting to know.** The best animals are not a joke you click once. They want something first, turn you down until they have it, remember you, make something, and only talk to you once they trust you. Everything here is optional and lasts for the visit. A map with quests or a rucksack (below) remembers it in the visitor's own browser; nothing is ever saved to the player.
 
 ```json
 {"op": "creature.set", "street": "lane", "id": "creature_4", "set": {
@@ -515,11 +523,13 @@ CLI: `cli effect --street lane --kind steam --x 800 --y -60`, `cli rumble --stre
 
 - **Flags** are what it remembers: your own lowercase words (`petted`). `needs` and `when` list what must hold: `"petted"`, `"!asleep"` (not), `"map:bell_rung"` (remembered by the whole map), `"has:bun"` (it is in the visitor's hands). `sets` puts flags up, or takes one down: `"-hungry"`. `met` comes by itself with a hello, `hiding` while it hides.
 - **Things.** A visitor holds one thing at a time. `gives` puts one in their hands, `takes` uses it up by its `id`. A thing put down, or swapped, lies where they stood, so nothing is ever lost. `pic` may crop a sheet with `"frame": [x, y, w, h]`.
-- **Not yet.** While `needs` are not met: `refuse` (they may try, and are told off), or `why` (the verb is greyed, with this reason), or `"hide": true` (it is not on the menu). When only the thing is missing the game says which one to bring.
+- **Not yet.** While `needs` are not met: `refuse` (they may try, and are told off), or `why` (the verb is greyed, with this reason), or `"hide": true` (it is not on the menu whenever it can't be done), or `"hide": "needs"` (not on the menu until the needs hold, then greyed while something is still to be brought). When only the thing is missing the game says which one to bring.
 - **Later.** `after` happens `secs` seconds on, even if they have left the street; what it `gives` waits at the animal's feet.
 - **Moods.** The first whose `when` holds is the one it is in: its lines (`says`), its words under the name (`about`), the clips it stands, walks, greets and refuses in (`idle`, `walk`, `hello`, `refuse`), and `still` to stop it strolling.
 - **Manners.** `near` notices a visitor within `dist` px. `shy` hides from anyone running about within `run` px, and comes out once they stand still for `back` seconds: in the clip `hide`, held at its end, or out of sight without one. `friend` names the flag that means you are friends, and the field guide counts them.
-- `sound` is one of the game's own: the list is `routineSound` in the schema. Up to 6 verbs, 6 moods and 10 flags at a time.
+- `sound` is one of the game's own: the list is `routineSound` in the schema. Up to 12 verbs, 6 moods and 10 flags at a time.
+- **Later, more than once.** `after` may be a list of up to 4, each later than the last (golden at 8 seconds, black at 14). `"cancel": true` on another verb drops whatever is still to come from that creature: pulled out in time.
+- `"open": "map"` on a verb opens the Map (a trail board you can read), `"journal"` the journal, `"quests"` the quest log.
 - The checks tell you when a thing is asked for that nothing gives (CRT-004), a flag waited for that nothing sets (CRT-005), or a verb nobody can ever do (CRT-006).
 
 **Lava, steam lifts and rafts** (gadgets). They move the player and do nothing else: nobody is hurt and nothing is lost.
@@ -535,6 +545,58 @@ CLI: `cli effect --street lane --kind steam --x 800 --y -60`, `cli rumble --stre
 - A `vent` lifts whoever steps in, `rise` px up from `y`. End a ledge 20 to 40 px beside its top so they can steer onto it. `on` and `off` make it blow and rest; a floor across the column stops the steam there.
 - Give it your own picture with `sprite`, `pic` (`{"w": 184, "h": 84, "drop": 60}`: the size it is drawn at, and how far its foot is under `y`) and, for moving pictures, `sheet` and `fps` as a creature has. A pool's picture is laid side by side across it, so its left and right edges must join. A vent's is one puff of steam. Without a picture the game draws a plain one.
 - The checks know them: a raft counts as a floor along its way, a lift or a vent as a ladder, and lava as nowhere to stand.
+
+**Items, quests and a living: a map on the game's own systems.** For a map people come back to. Your items go in the visitor's real pack, your quests are on the real card and in the real log, your badges are in the badge window, your recipes in the Make window, and your shops are the game's store. A map is always played as a practice copy, so none of it ever reaches a player's saved game. What a visitor did on your map is kept in their own browser, and the journal has a way to start over. A map with `items` of its own starts them with empty bags.
+
+Make the loop easy to see: an animal gives something, the something makes something better, and that can be eaten, sold or given to a shrine. Here is one, worked through:
+
+```json
+{"op": "journal.set", "journal": {"name": "Trail journal"}}
+{"op": "item.set", "item": {"id": "pinecone", "name": "Pine Cone", "about": "Mostly corners.", "cost": 4, "pic": {"sprite": "gz_u7_cone", "w": 40, "h": 40}}}
+{"op": "item.set", "item": {"id": "flapjack", "name": "Trail Flapjack", "cost": 30, "pic": {"sprite": "gz_u7_flapjack", "w": 40, "h": 40},
+  "eat": {"verb": "Eat", "energy": 25, "mood": 10, "says": "Chewy. Very chewy."}}}
+{"op": "station.set", "station": {"id": "kitchen", "name": "Camp Kitchen"}}
+{"op": "recipe.set", "recipe": {"id": "flapjack", "at": "kitchen", "takes": [{"id": "pinecone", "n": 4}, {"id": "grain", "n": 2}],
+  "gives": "flapjack", "secs": 3, "energy": 3, "img": 5}}
+{"op": "shop.set", "shop": {"id": "stump", "name": "Marten's Stump", "sells": [{"id": "grain", "price": 5}]}}
+{"op": "badge.set", "badge": {"id": "baker", "name": "Camp Baker", "about": "Fed somebody.", "pic": {"sprite": "gz_u7_badge", "w": 60, "h": 60}, "rewards": {"img": 50}}}
+{"op": "street.set", "street": "lane", "set": {"shrine": {"giant": "pot", "x": 1200}}}
+{"op": "creature.set", "street": "lane", "id": "creature_6", "set": {"name": "Tuppence", "about": "Squirrel", "hearts": {"max": 3, "at": [
+    {"n": 1, "says": "You are all right, you are.", "gives": {"id": "pinecone", "n": 5}}]}, "verbs": [
+  {"label": "Go foraging", "secs": 2, "energy": -3, "img": 2, "every": "day", "times": 5, "gives": {"id": "pinecone", "n": 2}, "maybe": [{"id": "plank", "chance": 0.3}]},
+  {"label": "Scratch her ears", "secs": 1, "mood": 2, "hearts": 1, "every": "day"},
+  {"label": "Ask what is wrong", "offers": "supper"}]}}
+{"op": "creature.set", "street": "lane", "id": "creature_7", "set": {"name": "Kitchen corner", "guide": false, "when": ["!map:kitchen"], "verbs": [
+  {"label": "Build the kitchen", "takes": [{"id": "plank", "n": 3}, {"id": "pinecone", "n": 2}], "secs": 4, "energy": -10, "sets": ["map:kitchen"], "once": true}]}}
+{"op": "creature.set", "street": "lane", "id": "creature_8", "set": {"name": "Camp kitchen", "guide": false, "when": ["map:kitchen"], "verbs": [{"label": "Cook", "make": "kitchen"}]}}
+{"op": "creature.set", "street": "lane", "id": "creature_9", "set": {"name": "Marten", "verbs": [{"label": "Buy and sell", "shop": "stump"}]}}
+{"op": "quest.set", "quest": {"id": "supper", "title": "Something for Supper", "from": "Tuppence",
+  "about": "The camp has a kitchen corner and no kitchen.",
+  "offer": [{"says": "I can smell nothing cooking. That is the problem.", "answer": "Oh dear"}, {"says": "Build us a kitchen and bake two flapjacks?", "answer": "I will"}],
+  "steps": [{"text": "Build the kitchen", "when": ["map:kitchen"]}, {"text": "Bake flapjacks", "count": {"make": "flapjack", "n": 2}}, {"text": "Sell one", "count": {"sell": "flapjack", "n": 1}}],
+  "rewards": {"img": 100, "currants": 50, "favor": {"giant": "pot", "points": 5}, "badge": "baker"},
+  "done": {"says": [{"says": "Now it smells like a camp.", "answer": "You are welcome"}]}}}
+{"op": "gadget.add", "street": "lane", "gadget": {"kind": "floor", "x": 900, "y": -70, "w": 260, "when": ["quest:supper:done"]}}
+{"op": "connect.set", "street": "lane", "signpost": "signpost_1", "at": 0, "set": {"when": ["quest:supper:done"], "why": "The bridge is out."}}
+```
+
+Each of `item.set`, `badge.set`, `station.set`, `recipe.set`, `shop.set` and `quest.set` puts one in, or replaces the one with the same `id`. `item.remove` and the others take one out by its `id`.
+
+- **Items.** Name your own by their `id`, or use any of the game's by its class (`plank`, `grain`, `egg_plain`). `"plank"` is one, `{"id": "plank", "n": 3}` is three. `cost` is what it is worth: a shop pays about two thirds of it, a shrine gives a tenth of it in favor. `stack` is how many fit a slot (50). `"keep": true` makes a keepsake that can't be dropped, sold or given away. `eat` makes it food or drink.
+- **A verb that is work.** `secs` is the game's progress bar, with the verb's clip going meanwhile. `energy` (minus costs), `mood` and `img` are felt at the end; without the energy they are told they are too tired. `every` is `"day"` (a game day, four hours) or a number of seconds, and `times` how often in it. `"gone": true` with it sends the creature itself away until then: a stick on the path that is there again tomorrow. `maybe` is luck: `chance` 0.3 is three times in ten.
+- **What changes hands.** `gives` is one item or a list of up to 4, and goes in the pack. `takes` is one or up to 4, all at once. A thing written out with a `name` and a `pic` is the older kind: held in the hands, one at a time.
+- **Hearts.** `"hearts": 1` on a verb wins one, at most one a game day for each creature. What each brings is in the creature's `hearts.at`, once. `hearts:2` is a condition for that creature.
+- **A quest** is offered by a verb with `offers`, which is there only while the quest can be taken (its `start` holds, and it is not under way or done). With a `start` and nobody to offer it, it asks by itself. `offer` is what they say, a card a line, each with its button. `"repeat": "day"` lets it be done again the next game day.
+- **Steps** tick when their `when` holds and their `count` is reached, in any order. A count is one of `item` (so many held at once), `make` (an item, or one of your recipes), `sell` and `donate` (an item, or `"any"`), `flag` (times a `map:` flag was put up) and `event` (something of the game's own: `npc_piggy:pet`, `npc_piggy:nibble`, `npc_chicken:squeeze`, `npc_butterfly:massage`, `npc_butterfly:milk`, `trants_harvested:trant_fruit` and the other trees, `trants_harvested:wood_tree`, `quoins_collected`).
+- **Recipes** are made at a station, opened by a verb with `make`. 1 to 6 seconds each. `"secret": true` keeps one out of the window until a verb, a heart (`teaches`) or a quest (`rewards.recipes`) teaches it.
+- **Shops** are opened by a verb with `shop`. They sell what is in `sells`, for `price` or what it is worth, and buy whatever visitors bring unless `"buys": false`.
+- **A shrine**: one a street, the game's own, on the floor under `x` (or at `y`).
+- **Conditions** for the whole map: `map:<flag>`, `has:<item>`, `has:<item>:<n>`, `quest:<id>` (under way or done), `quest:<id>:now`, `quest:<id>:done`, `badge:<id>`, `knows:<recipe>`, `level:<n>`, `skill:<class>`, `time:day`, `time:night`, each with `!` for not. A quest, a gadget, an effect and a signpost's arm take only these; a creature takes its own flags and `hearts:<n>` too.
+- **When**: a creature, a gadget or an effect with `when` is there only while it holds, and fades in and out. A signpost's arm with `when` always shows, and says its `why` until it opens.
+- **A floor** (gadget): a plain still one, `w` wide with its middle at `x`, `y`; or give it `x2`, `y2` and it slopes from one end to the other (draw the slope: the picture is not turned). With a `when` it is the bridge somebody builds.
+- **The journal** is on the visit's banner: the quests, the badges, the field guide, and Makings, which works out from your map where each item comes from, what it makes and what it is worth. You write none of that.
+- **Prices that make sense.** Tiny Speck's own recipes make things worth about 1.3 to 1.6 times what goes in. The checks tell you when an item comes from nowhere or goes nowhere (QST-007), and when a recipe loses, pays too well, or prints money with a shop beside it (QST-008).
+- They also tell you when a quest can never be done (QST-001), something is never there (QST-002), a name leads nowhere (QST-003), and when a street can only be left by a way that has to be opened first (QST-005).
 
 **The region map.** While a map plays it is a region of its own: the Map (M) opens on it with every street as a road, the player's star on the one they stand on, routes and a free hop back to any street they have walked to. It is not on the World map. All of that comes by itself. To lay the roads out and paint it:
 
@@ -573,7 +635,7 @@ A map is held to these limits on every write:
 | Limit | Value |
 |---|---|
 | maps a player may have | 5 |
-| streets in a map | 6 |
+| streets in a map | 8 |
 | a street's size | 6000 wide, 3000 high at most (the shipped streets are mostly 2500 to 6000 wide, 1000 high; a climb about 2400 high) |
 | layers, decos, platforms on a street | 12, 800, 200 |
 | decos a street copied from the game may keep | 1500 |
@@ -582,11 +644,13 @@ A map is held to these limits on every write:
 | ops in one batch | 200 |
 | population on a street | 12 of one class, 40 in all, 30 quoins |
 | effects on a street | 10 emitters, 150 particles alive |
-| creatures on a street | 48, each up to 240 frames |
-| gadgets on a street (lava, steam lifts, rafts) | 16 |
+| creatures on a street | 60, each up to 240 frames |
+| gadgets on a street (lava, steam lifts, rafts, floors) | 16 |
+| items, badges, recipes, stations, shops in a map | 48, 16, 32, 6, 6 |
+| quests in a map, steps in a quest | 16, 8 |
 | rumble | 8 px of shake |
 | texture memory on a street | 160 MB (your own art counts) |
-| your own art in a map | 100 pieces, 32 MB kept |
+| your own art in a map | 160 pieces, 32 MB kept |
 
 The allowlist (the site refuses anything else with 403 `maps_op_not_allowed`):
 

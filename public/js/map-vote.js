@@ -2,16 +2,17 @@
  * COMMUNITY MAPS: "Vote for this map" in the banner of a map being played (lane mapvote; Austin
  * 2026-11-29: "Everyone should be able to vote on maps"). The rules are the site's
  * (groddle-afternoon-site src/MapVotes.php): up only, one a player (a login: alternate characters
- * share it), after playing the map, never on your own.
+ * share it), after playing the map; makers too (Austin 2026-12-22).
  *
  * - When the map's play bundle loads for a signed-in player, the site records the play and answers
  *   draft.vote: {votes, voted, played, canVote, why} (src/PlayerMaps.php play). The banner
  *   (js/builder/draft-play.js showDraftBanner) offers the button only when the player may vote or
- *   has voted (voteOffer): never to a guest, never on their own map.
+ *   has voted (voteOffer): never to a guest.
  * - Pressing it is the one write a map play makes, and only on that press: POST
  *   groddle/v1/maps/<id>/vote (DELETE takes it back), the session's REST nonce, never a map key.
  *   Nothing else in the play reaches the site (the practice copy, js/practice-mode.js), and a visit
  *   (js/map-visit.js) still writes nothing to the character.
+ * - A vote is for the version being played (Austin 2026-12-22, "votes need tracked per version"), by its name.
  * - The button then reads "You voted" (pressed); a second press takes the vote back.
  */
 import { createBuilderApi } from './builder/api.js?v=d3f93eb4';
@@ -29,7 +30,7 @@ const MAP_ID = /^[a-z][a-z0-9-]{2,47}$/;
 
 /**
  * PURE: the vote the banner offers from a bundle's draft.vote, or null (no button): the player may
- * vote (they have played it, it is not theirs, they are signed in with a character, and their login
+ * vote (they have played it, they are signed in with a character, and their login
  * meets the minimum: level 5 and an account 3 days old) or has voted.
  */
 export function voteOffer(vote) {
@@ -48,10 +49,10 @@ export function voteButtonState(offer) {
 /** The vote route (groddle/v1/maps/<id>/vote) with the session's REST nonce: vote(id) and unvote(id). */
 export function createMapVoteApi(opts) {
   const api = createBuilderApi(opts);
-  const path = (id) => `maps/${encodeURIComponent(id)}/vote`;
+  const path = (id, version) => `maps/${encodeURIComponent(id)}/vote${version ? `?v=${encodeURIComponent(version)}` : ''}`;
   return {
-    vote: (id) => api.call(path(id), { method: 'POST' }),
-    unvote: (id) => api.call(path(id), { method: 'DELETE' }),
+    vote: (id, version = '') => api.call(path(id, version), { method: 'POST' }),
+    unvote: (id, version = '') => api.call(path(id, version), { method: 'DELETE' }),
   };
 }
 
@@ -61,7 +62,7 @@ export function createMapVoteApi(opts) {
  * @param {Document} doc
  * @param {{ id: string, offer: { votes: number, voted: boolean } | null, api?: { vote: Function, unvote: Function } }} opts
  */
-export function voteButton(doc, { id, offer, api = null }) {
+export function voteButton(doc, { id, offer, api = null, version = '' }) {
   if (!doc?.createElement || !offer || !MAP_ID.test(String(id || ''))) return null;
   const button = doc.createElement('button');
   button.type = 'button';
@@ -89,7 +90,7 @@ export function voteButton(doc, { id, offer, api = null }) {
     busy = true;
     button.disabled = true;
     try {
-      const r = await (state.voted ? calls.unvote(id) : calls.vote(id));
+      const r = await (state.voted ? calls.unvote(id, version) : calls.vote(id, version));
       state = { votes: Math.max(0, Number(r?.votes) || 0), voted: r?.mine?.voted === true };
       show();
     } catch (e) {

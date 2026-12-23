@@ -135,11 +135,11 @@ describe('versions on a throwaway database', { skip: skipDb }, () => {
 
   it('what is in a map: streets, animals, who asks something of you, the maker\'s own pictures; what is 0 is not said', () => {
     const f = r.facts;
-    assert.deepEqual(f.counted, { streets: 2, animals: 2, quests: 2, pictures: 2, bytes: 1000 + 6 * 1048576 }, 'a creature once, scenery that takes something too, the hidden and nameless never; a picture under two names once; a removed one and the library never');
+    assert.deepEqual(f.counted, { streets: 2, animals: 2, quests: 2, items: 0, badges: 0, pictures: 2, bytes: 1000 + 6 * 1048576 }, 'a creature once, scenery that takes something too, the hidden and nameless never; a picture under two names once; a removed one and the library never');
     assert.deepEqual([f.a.streets, f.a.pictures, f.a.bytes >= 2 * 1048576], [1, 2, true]);
     assert.deepEqual([f.kept, f.same, f.c], [true, true, [1, 99]], 'counted once a rev');
     assert.deepEqual(f.version, [99, 99], 'and once for a kept version');
-    assert.deepEqual(f.words, [{ streets: '1 street', quests: '1 quest', pictures: '1 picture, 1 KB' }, { streets: '5 streets', animals: '20 animals', quests: '20 quests', pictures: '24 pictures, 6.1 MB' }, '', { streets: 0, animals: 0, quests: 0, pictures: 0, bytes: 0 }]);
+    assert.deepEqual(f.words, [{ streets: '1 street', quests: '1 quest', pictures: '1 picture, 1 KB' }, { streets: '5 streets', animals: '20 animals', quests: '20 quests', pictures: '24 pictures, 6.1 MB' }, '', { streets: 0, animals: 0, quests: 0, items: 0, badges: 0, pictures: 0, bytes: 0 }]);
     assert.ok(f.row >= 1 && f.says === 1, 'the card says it in words');
   });
 
@@ -152,6 +152,19 @@ describe('versions on a throwaway database', { skip: skipDb }, () => {
     assert.deepEqual([i.guest, i.v1, i.draft], [[200, null, 'Quiet Zoo', 2, 1], [200, null, 'Old Zoo', 1, 1], [200, null, 'Quiet Zoo', null, 1]]);
     assert.deepEqual([i.notes, i.votes, i.art, i.maps, i.reused], [['Quieter', 'The first one'], 1, ['gz_u920_z2_sign', 'gz_u920_zoo_cover'], 3, 1]);
     assert.deepEqual([i.again, i.archived], [[409, 'maps_version_same'], [[404, 'maps_not_found'], [404, 'maps_not_found'], [404, 'maps_not_found']]]);
+  });
+
+  it('votes are for the version they were cast on; the map keeps one count over all of them', () => {
+    const v = r.votes;
+    assert.deepEqual(v.before, [1, { '2.1': 0, 2: 0, 1: 1 }], 'a vote from before versions were tracked is the first one\'s');
+    assert.deepEqual([v.unplayed, v.notOne, v.none], [['maps_vote_not_played'], ['maps_vote_not_played'], ['maps_version_not_found']], 'each is voted on after playing that one');
+    assert.deepEqual([v.two, v.main, v.twice], [[2, '2', 1, true], [2, '2.1', 1, true], [2, '2', 1, true]], 'a player who votes for two versions counts once for the map');
+    assert.deepEqual(v.after, [2, { '2.1': 1, 2: 1, 1: 1 }]);
+    assert.deepEqual([v.old, v.oldTally, v.mine], [[2, '2.1', 2, true], [2, { '2.1': 2, 2: 1, 1: 1 }], [true, false, true]], 'an old vote stays the first\'s beside a new one');
+    assert.deepEqual([v.back, v.backAll, v.left], [[2, '2', 0, false], [1, '2.1', 1, false], [1, { '2.1': 1, 2: 0, 1: 1 }]], 'the map\'s goes with the last of them');
+    assert.deepEqual(v.buttons, [{ '2.1': 'true', 2: 'false', 1: 'false' }, 1, 4], 'every version has a button of its own, a maker\'s once they have played it');
+    assert.deepEqual(v.each, { 3: null, 2: null, 1: 'not_played' }, 'each opens after playing that one');
+    assert.deepEqual([v.oldBack, v.end, v.card, v.rows], [[1, '1', 0, false], [1, { '2.1': 1, 2: 0, 1: 0 }], true, 1]);
   });
 
   it('a version is called what its maker likes: 2.1 beside 2, in the address and on the card, never twice', () => {

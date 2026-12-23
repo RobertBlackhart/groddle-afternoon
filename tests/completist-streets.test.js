@@ -23,7 +23,7 @@ import {
 import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9f659afe';
 import { applyStreetVisit, availableHubStreets } from '../public/js/exploration.js?v=7dd8c1ab';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
-import { NARAKA_STREETS } from '../public/js/hell.js?v=23c094d6';
+import { NARAKA_STREETS } from '../public/js/hell.js?v=ee626a09';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const INDEX = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8')).streets;

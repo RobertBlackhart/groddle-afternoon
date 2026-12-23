@@ -27,9 +27,9 @@
  *     mgPlots, mgAutoplay, mgDrop.
  */
 
-import { TOOL_CONDITION_CATALOG, migrateClassValue } from '../tools.js?v=4d3578e7';
-import { ITEM_CATALOG, countItem, ensureItem } from '../inventory.js?v=2f6c65d7';
-import { SEED_CATALOG, listPlantableSeeds } from '../garden.js?v=5c31dc98';
+import { TOOL_CONDITION_CATALOG, migrateClassValue } from '../tools.js?v=462473ca';
+import { ITEM_CATALOG, countItem, ensureItem } from '../inventory.js?v=f2b875a0';
+import { SEED_CATALOG, listPlantableSeeds } from '../garden.js?v=68b56577';
 import {
   GARDEN_POTIONS,
   MASTER_GARDENER,
@@ -43,13 +43,13 @@ import {
   potionTendGarden,
   potionUsesLeft,
   usePotion,
-} from '../master-garden.js?v=b74cbe1f';
+} from '../master-garden.js?v=4aee8f4d';
 import { rollDropTable } from '../drop-tables.js?v=174f3013';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
-import { payDrop } from './drops-feature.js?v=35f0290d';
+import { payDrop } from './drops-feature.js?v=d680fd0d';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=0de74b2e';
-import { copyFromLedger, keepsCopies, verbCopy } from '../copy-charges.js?v=3de9f317';
+import { copyFromLedger, keepsCopies, verbCopy } from '../copy-charges.js?v=9035b43a';
 import { gardenGrowModifier } from '../imagination-effects.js?v=97efb054';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 
