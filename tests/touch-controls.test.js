@@ -23,7 +23,7 @@ import {
   stickKeys,
   touchTapPlan,
 } from '../public/js/touch-controls.js?v=2ffcb543';
-import { chooseVerbRow, stepVerbRow } from '../public/js/ui/verb-menu.js?v=450a7d1d';
+import { chooseVerbRow, stepVerbRow } from '../public/js/ui/verb-menu.js?v=d8cf0e09';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

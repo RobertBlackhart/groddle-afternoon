@@ -7,7 +7,7 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=253a90a7';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=c8a1a32e';
 import { createNotifier } from '../public/js/notify.js?v=52bcead0';
 
 describe('#1656 a muted Global tab', () => {

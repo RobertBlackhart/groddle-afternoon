@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CHOOSER_FALLBACK_PICTURE, chooserTilePicture } from '../public/js/enter-chooser.js?v=6324ebd5';
-import { HOME_DOOR_PICTURE } from '../public/js/features/homes-feature.js?v=8f49af79';
+import { CHOOSER_FALLBACK_PICTURE, chooserTilePicture } from '../public/js/enter-chooser.js?v=8c0305a1';
+import { HOME_DOOR_PICTURE } from '../public/js/features/homes-feature.js?v=62fec54f';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

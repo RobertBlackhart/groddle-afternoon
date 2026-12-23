@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { lockVerbMenuSize } from '../public/js/ui/verb-menu.js?v=450a7d1d';
+import { lockVerbMenuSize } from '../public/js/ui/verb-menu.js?v=d8cf0e09';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');
@@ -33,6 +33,12 @@ describe('verb menu footer lock', () => {
     detail.style.minHeight = 'kept';
     lockVerbMenuSize(el);
     assert.equal(detail.style.minHeight, 'kept');
+  });
+  it('keeps no room when no row has a line: never an empty box', () => {
+    const { el, detail } = fakeMenu(['', '']);
+    lockVerbMenuSize(el);
+    assert.equal(detail.hidden, true);
+    assert.equal(el.dataset.vmLock, undefined);
   });
   it('waits while the footer has no layout (a hidden menu), so it measures when shown', () => {
     const { el, detail } = fakeMenu(['a']);

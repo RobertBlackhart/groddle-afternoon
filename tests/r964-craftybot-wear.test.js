@@ -16,8 +16,8 @@ describe('#964 the Crafty Bot wears the tool it holds (npc_crafty_bot.js wearToo
   let craftybotFeature;
   let homesFeature;
   before(async () => {
-    ({ craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=8a7ea381'));
-    ({ homesFeature } = await import('../public/js/features/homes-feature.js?v=8f49af79'));
+    ({ craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=ac045816'));
+    ({ homesFeature } = await import('../public/js/features/homes-feature.js?v=62fec54f'));
   });
   const fakeEngine = () => ({
     inv: { ore_grinder: 1 },

@@ -66,7 +66,7 @@ const {
   settleStacks,
   snapPlacement,
 } = await import('../public/js/home-decor.js?v=65997a40');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8f49af79');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=62fec54f');
 
 after(() => {
   setBogApartment(false);

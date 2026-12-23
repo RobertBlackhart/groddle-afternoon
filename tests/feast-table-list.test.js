@@ -41,8 +41,8 @@ const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=61fd7b8a
 installPixiFixes(PIXI);
 const { addItem } = await import('../public/js/inventory.js?v=f2b875a0');
 const { TABLE_LINES, TABLE_RULES, TABLE_STREET, HARVEST_DISHES, tableList, createTableState, layOffering } = await import('../public/js/pot-luck-feast.js?v=971888be');
-const { potLuckFeastFeature } = await import('../public/js/features/pot-luck-feast-feature.js?v=a633130b');
-const { storageWindowKind, closeStorageWindow } = await import('../public/js/ui/storage-windows.js?v=b6744307');
+const { potLuckFeastFeature } = await import('../public/js/features/pot-luck-feast-feature.js?v=fe7552e8');
+const { storageWindowKind, closeStorageWindow } = await import('../public/js/ui/storage-windows.js?v=954e9879');
 
 let target = null;
 const data = {};

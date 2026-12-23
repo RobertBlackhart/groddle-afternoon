@@ -31,7 +31,7 @@ import { BAG_DEFS, isBagClass, ownBagLabel } from '../pack-slots.js?v=7a0cae5b';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
 import { bagLookView } from '../bag-look.js?v=933fec04';
-import { openListDialog } from '../ui/storage-windows.js?v=b6744307';
+import { openListDialog } from '../ui/storage-windows.js?v=954e9879';
 import { FINDER_LOOK_SKILL, FINDER_TEXT as T, finderCanLook, finderGoLabel, finderHitName, finderSlotNow, finderWhere } from '../item-finder.js?v=1f1e64d4';
 
 export const ITEM_FINDER_ID = 'item-finder';

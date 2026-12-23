@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { SLOTH_KNOCKER, verbsForTarget, slothGeometry } from '../public/js/features/resource-nodes-feature.js?v=6884f95e';
 import { createResourceNode, resourceNodeVerbs } from '../public/js/resource-nodes.js?v=fe8b247a';
-import { verbMenuKey } from '../public/js/ui/verb-menu.js?v=450a7d1d';
+import { verbMenuKey } from '../public/js/ui/verb-menu.js?v=d8cf0e09';
 import { SLOTH_SPOTS } from '../public/js/sloth-spots-data.js?v=0fb481e0';
 import { slothSpotFromRow } from '../public/js/sloth-trees.js?v=775bef07';
 

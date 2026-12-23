@@ -490,6 +490,14 @@ export function lockVerbMenuSize(el) {
   }
   const rows = menuRows(el);
   const lines = [...new Set([el.dataset.vmDefault || '', ...rows.map((r) => rowDetail(r).text)])];
+  // No row has a line at all (a lone Say hello): no room is kept, or it is an empty box (Austin 2026-12-23).
+  if (!lines.some(Boolean)) {
+    detail.style.minHeight = '';
+    delete detail.dataset?.vmLockH;
+    delete el.dataset.vmLock;
+    detail.hidden = true;
+    return;
+  }
   const key = `${rows.length}|${lines.join('\u0001')}`;
   if (el.dataset.vmLock === key) return;
   const was = { text: detail.textContent, hidden: detail.hidden };

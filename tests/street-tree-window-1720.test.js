@@ -10,7 +10,7 @@ import { createTrantState, resetTrantDay, trantStatusLabel } from '../public/js/
 import { applyTreeState } from '../public/js/street-objects.js?v=97d3458a';
 import { pickTendBubble, tendVerbStates } from '../public/js/tend-status.js?v=2c8dbc38';
 import { brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=462473ca';
-import { verbRowInner } from '../public/js/ui/verb-menu.js?v=450a7d1d';
+import { verbRowInner } from '../public/js/ui/verb-menu.js?v=d8cf0e09';
 import { getVerbsFor } from '../public/content.js?v=c8bad6dc';
 
 const T0 = 1_700_000_000_000;

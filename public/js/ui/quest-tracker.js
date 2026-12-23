@@ -17,10 +17,10 @@
  * (js/ui/quest-pin-button.js), drawn open; `button` is that button's controller.
  */
 
-import { escapeText } from './verb-menu.js?v=450a7d1d';
+import { escapeText } from './verb-menu.js?v=d8cf0e09';
 import { questTextPlain, questTextSegments } from '../quest-text.js?v=92213536';
-import { createQuestPinMenu } from './quest-pin-menu.js?v=3dc69d8a';
-import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=8f98518f';
+import { createQuestPinMenu } from './quest-pin-menu.js?v=a1852175';
+import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=fb451d9b';
 import { createQuestPinButton } from './quest-pin-button.js?v=9b768a79';
 
 /**

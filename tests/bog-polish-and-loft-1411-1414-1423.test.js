@@ -79,14 +79,14 @@ const {
   createBogCellarState,
   placementCheck,
 } = await import('../public/js/home-cultivation.js?v=f7d3abd2');
-const { spriteWorldHitBox } = await import('../public/js/pick.js?v=9fa54d4e');
+const { spriteWorldHitBox } = await import('../public/js/pick.js?v=545ec610');
 const { avatarHitBox, boxesTouch } = await import('../public/js/reach.js?v=1cb48301');
 const { findClimbWallNear } = await import('../public/js/street-model.js?v=4ded635c');
 const {
   homesFeature,
   settleStacksOntoFloor,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=8f49af79');
+} = await import('../public/js/features/homes-feature.js?v=62fec54f');
 
 const ROOT = join(import.meta.dirname, '..');
 
