@@ -8,12 +8,13 @@
  * - Every frame, after the avatar's step: moves them on, carries whoever stands on a raft, lifts whoever
  *   is in a blowing vent, and tosses feet that are under a pool's surface back to the last spot they
  *   stood on. During the toss this feature moves the avatar (`ownsAvatarMove`, as the Climb Lab does).
- * - One with a `when` (js/map-real.js) is there, floor and all, only while the visit says so.
+ * - One with a `when` (js/map-real.js) is there, floor and all, only while the visit says so; scenery with `runs` rolls
+ *   only while it does (mapStreams on the canvas: id:speed of each).
  * - Nothing is taken, given or saved. Zone streets only (GZ tsids) and solo only, as the creatures.
  *
  * Canvas data: mapGadgets (all,ready), mapTossed (how many tosses), mapRiding (the raft's id), mapMovers (id:x:y of each).
  */
-import { createMapGadgets, inPool, tossPath, TOSS_WORDS, ventLift } from '../map-gadgets.js?v=ccb3f4e0';
+import { createMapGadgets, inPool, tossPath, TOSS_WORDS, ventLift } from '../map-gadgets.js?v=ee60895f';
 import { holdsNow, openVisit } from '../map-memory.js?v=123f864d';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
 import { isSolo, resolveGameMode } from '../game-mode.js?v=1ecf2899';
@@ -61,6 +62,8 @@ function join(engine) {
 function comeAndGo(atOnce = false) {
   let changed = false;
   for (const g of live.gadgets) {
+    // Scenery that rolls only while something is so: it eases, but a street that opens stands still or is under way.
+    if (g.n.runs) { g.runs = holdsNow(g.n.runs); if (atOnce) g.v = g.runs ? g.n.speed : 0; }
     if (!g.n.when) continue;
     const on = holdsNow(g.n.when);
     if (on === g.here && !atOnce) continue;
@@ -99,7 +102,7 @@ export const mapGadgetsFeature = {
     const PIXI = engine.PIXI || globalThis.PIXI;
     if (!view || !PIXI) return;
     live = createMapGadgets(street, PIXI, view, { available: engine.decoAvailable || null });
-    if (live.gadgets.some((g) => g.n.when)) openVisit();
+    if (live.gadgets.some((g) => g.n.when || g.n.runs)) openVisit();
     comeAndGo(true);
     live.update(0);
     join(engine);
@@ -159,6 +162,7 @@ export const mapGadgetsFeature = {
       lastData = now;
       const s = live.stats();
       engine.setData?.('mapGadgets', `${s.gadgets},${s.ready}`);
+      engine.setData?.('mapStreams', live.gadgets.filter((g) => g.n.kind === 'stream').map((g) => `${g.n.id}:${Math.round(g.v)}`).join(' '));
       engine.setData?.('mapTossed', String(tossed));
       engine.setData?.('mapRiding', riding);
       engine.setData?.('mapMovers', live.gadgets.filter((g) => g.n.kind === 'mover').map((g) => `${g.n.id}:${Math.round(g.at.x)}:${Math.round(g.at.y)}`).join(' '));

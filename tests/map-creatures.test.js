@@ -18,11 +18,11 @@ import { execFileSync } from 'node:child_process';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import {
   CREATURE_LIMITS, HELLO_VERB, clipFrame, createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, frameBox, normaliseCreature, sheetFrames,
-} from '../public/js/map-creatures.js?v=f70b8327';
+} from '../public/js/map-creatures.js?v=aa87738c';
 import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=882a5eec';
-import { lampShare } from '../public/js/features/map-creatures-feature.js?v=93631b84';
-import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=fec3f524';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=02fffd50';
+import { lampShare } from '../public/js/features/map-creatures-feature.js?v=1c87e5f5';
+import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=74f8b8ad';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=ba5f618c';
 import { HAS_PHP, PHP } from './php.js';
 
 const goat = (extra = {}) => ({
@@ -192,6 +192,12 @@ describe('the site (BuilderOps::check)', { skip: skipWithoutSite || (!HAS_PHP &&
     assert.match(verbs[0][1], /at most 12 verbs/);
     assert.match(rects[0][1], /\[x, y, w, h, ox, oy\]/);
   });
+  it('takes a route whose points name clips, and refuses anything else there', () => {
+    const route = (clips) => [goat({ move: { kind: 'path', points: [[0, 0, 1], [9, 0]], clips } })];
+    const [good, name, extra, shape] = check([[goat({ move: { kind: 'path', points: [[0, 0, 1], [9, 0]], ease: true, clips: [{ wait: 'eat', walk: 'walk' }, null] } })], route([{ wait: '<b>' }]), route([{ says: 'eat' }]), route('eat')]);
+    assert.deepEqual(good, []);
+    for (const bad of [name, extra, shape]) assert.match(bad[0][1], /one for each point/);
+  });
   it('a map\'s card shows its own cover, and only a player\'s kept picture of that name', () => {
     const code = `spl_autoload_register(static function ($c) { $f = ${JSON.stringify(join(SITE_DIR, 'src/'))} . str_replace('Groddle\\\\Minn\\\\', '', $c) . '.php'; if (is_file($f)) { require $f; } });
       echo json_encode(array_map(static fn ($z) => Groddle\\Minn\\BuilderStore::cover('m7-abc123', $z), json_decode(stream_get_contents(STDIN))));`;
@@ -208,5 +214,34 @@ describe('on a tinted layer', () => {
     const bake = src.slice(src.indexOf('function bakeLayerColour('), src.indexOf('function lookOf('));
     assert.match(bake, /const decos = sprites\.filter\(\(child\) => child instanceof PIXI\.Sprite && !child\.destroyed && !child\.ownCull && /);
     for (const f of ['map-creatures.js', 'map-gadgets.js']) assert.match(readFileSync(join(GAME_DIR, 'public/js', f), 'utf8'), /\.ownCull = true/);
+  });
+});
+
+describe('a route with work on it (move.clips)', () => {
+  const porter = (move = {}) => ({
+    id: 'creature_9', sprite: 'gz_u7_porter', x: 0, y: 0, w: 60, h: 60, sheet: { cols: 5, rows: 1 },
+    clips: { idle: { from: 0, count: 1, fps: 1 }, walk: { from: 1, count: 1, fps: 1 }, lift: { from: 2, count: 2, fps: 2 }, carry: { from: 4, count: 1, fps: 1 } },
+    move: { kind: 'path', points: [[0, 0, 1.75], [100, 0, 1]], speed: 100, loop: 'back', clips: [{ wait: 'lift', walk: 'carry' }, null], ...move },
+  });
+  it('waits, carries and comes back in the clips its points name', () => {
+    const mind = createCreatureMind(normaliseCreature(porter()), 's');
+    const at = (secs) => { let o; for (let i = 0; i < Math.round(secs * 20); i += 1) o = mind.step(0.05); return o.frame; };
+    assert.equal(at(0.25), 2, 'lifts from the start');
+    assert.equal(at(1), 3, 'held at its end when the wait is not twice as long');
+    assert.equal(at(1), 4, 'carries');
+    assert.equal(at(1), 0, 'stands as usual where no clip is named');
+    assert.equal(at(1), 1, 'and walks back empty-handed');
+    assert.equal(at(0.75), 2, 'then lifts again from the start');
+  });
+  it('with ease, brakes and gathers way in the same time', () => {
+    const xs = (ease) => { const mind = createCreatureMind(normaliseCreature(porter({ clips: undefined, ease })), 's'); const out = []; for (let i = 0; i < 100; i += 1) out.push(mind.step(0.05).x); return out; };
+    const [plain, eased] = [xs(undefined), xs(true)];
+    assert.ok(eased[38] < plain[38] && eased[50] > plain[50], 'behind at first, ahead later');
+    assert.equal(eased[60], 100);
+    assert.equal(plain[60], 100);
+  });
+  it('drops a clip it does not have, and goes on without any', () => {
+    assert.equal(normaliseCreature(porter({ clips: [{ wait: 'juggle' }] })).move.clips, undefined);
+    assert.deepEqual(normaliseCreature(porter({ clips: [null, { walk: 'carry', wait: 'juggle' }, { wait: 'lift' }] })).move.clips, [null, { walk: 'carry' }]);
   });
 });
