@@ -76,6 +76,8 @@ export function abodeRows(holdings = [], here = null) {
         sub: ABODE_TEXT.extraOf(kind, i + 1, mine.length),
         paid: Math.max(0, Math.floor(Number(h.paid) || 0)),
         here: isHere,
+        // R99: its own room, and so its own door setting (js/home-rooms.js placeName).
+        room: Number(h.room) || 0,
       });
     });
   }

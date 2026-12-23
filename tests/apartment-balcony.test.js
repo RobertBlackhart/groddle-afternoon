@@ -43,16 +43,16 @@ const {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} = await import('../public/js/home-cultivation.js?v=333d18ae');
-const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=5ffb955c');
-const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=10154669');
+} = await import('../public/js/home-cultivation.js?v=88431817');
+const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=265d3bf5');
+const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6b91d966');
 const { createGarden, harvestPlot, plotGivenBack, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=68b56577');
-const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=a0bfccba');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=fa73b584');
+const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=e95b5218');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=673afc01');
 const { BAND_Z, depthZ } = await import('../public/js/item-bands.js?v=ef8603a4');
 const { gardenPartZ } = await import('../public/js/garden-view.js?v=3b210982');
-const { balconySpotDepth } = await import('../public/js/home-cultivation.js?v=333d18ae');
-const { patchesFeature, plotStill } = await import('../public/js/features/patches-feature.js?v=97681448');
+const { balconySpotDepth } = await import('../public/js/home-cultivation.js?v=88431817');
+const { patchesFeature, plotStill } = await import('../public/js/features/patches-feature.js?v=cc892a1e');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -300,7 +300,7 @@ describe("who tends the balcony's garden (one rule: neighbours-mp.js mayTendBalc
     // (tests/apartment-balcony-keys-mp.test.js drives a visit).
     const src = readFileSync(join(import.meta.dirname, '../public/js/features/neighbours-mp-feature.js'), 'utf8');
     assert.match(src, /if \(session\.inApartment\(\)\) \{\n\s+if \(mayTendBalcony\(session\.me\(\), session\.ownerId\(\), \{ aptKey: session\.aptKey\(\), letIn: session\.letIn\(\) \}\)\) return null;/);
-    assert.match(src, /const yard = room === 'apartment' \? 'balcony'/);
+    assert.match(src, /const yard = room === 'apartment' \? `balcony\$\{nth\}`/);
   });
 });
 

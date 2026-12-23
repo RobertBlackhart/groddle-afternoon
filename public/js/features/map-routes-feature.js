@@ -81,7 +81,7 @@ import { countItem } from '../inventory.js?v=f2b875a0';
 import { hellFeature } from './hell-feature.js?v=b0ad733e';
 import { postReachY } from '../street-model.js?v=ddb8ecaf';
 import { communityMap, travelAllowed } from '../community-map.js?v=d452f4a4';
-import { offMapStreet } from '../map-graph.js?v=2348a6cb';
+import { offMapStreet } from '../map-graph.js?v=dee23280';
 import {
   ROUTE_COLOR,
   ROUTE_COLOR_CSS,

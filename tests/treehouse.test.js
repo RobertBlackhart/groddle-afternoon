@@ -9,7 +9,7 @@
  *
  * Run: node --test tests/treehouse.test.js
  */
-import { homeSaleText } from '../public/js/home-sale.js?v=dd477149';
+import { homeSaleText } from '../public/js/home-sale.js?v=d1ffd282';
 import assert from 'node:assert/strict';
 import { after, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -74,23 +74,23 @@ const {
   treehouseWayThere,
   TREEHOUSE_GROUND_YARD,
   setTreehouseGround,
-} = await import('../public/js/treehouse.js?v=dfcafb09');
-const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=33c6b093');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=76a5a1d4');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=10154669');
+} = await import('../public/js/treehouse.js?v=4ddb059a');
+const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=cc06a6aa');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=7cf709e7');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=6b91d966');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=bb256f6a');
-const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=fe489359');
+const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=a5573eca');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=4d1e9a2f');
-const { groundYAt } = await import('../public/js/quarter.js?v=b4a82798');
+const { groundYAt } = await import('../public/js/quarter.js?v=5d4ea2ab');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=aef753b0');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=f279419e');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=abda27e9');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=fcf51048');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=ddb8ecaf');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
-const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=868c1a47');
-const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=ebd1a775');
-const { QUARTERS } = await import('../public/js/quarter.js?v=b4a82798');
+const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=463b1901');
+const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=6a49c419');
+const { QUARTERS } = await import('../public/js/quarter.js?v=5d4ea2ab');
 
 const DOON = JSON.parse(readFileSync(join(root, 'public/assets/streets/GLIF37ASJFE1AVQ.json'), 'utf8'));
 const QUARTER = JSON.parse(readFileSync(join(root, 'public/assets/streets', `${TREEHOUSE_BLOCKS[0].tsid}.json`), 'utf8'));
@@ -544,7 +544,7 @@ describe('online: the site keeps who holds it, the realtime server lists and sel
     assert.deepEqual(treehouseFeature.verbsFor(doorOf(mp, 1115), mp).map((v) => v.id), ['treehouse_knock']);
     treehouseFeature.runVerb(doorOf(mp, 1115), 'treehouse_knock', mp);
     const visit = mp.log.queries.find((q) => q[0] === 'visitTreehouse');
-    assert.deepEqual(visit[1], { owner: { id: 9, name: 'Neighbour', hidden: false }, lot: 1115, street: BLOCK, inside: false });
+    assert.deepEqual(visit[1], { owner: { id: 9, name: 'Neighbour', hidden: false }, lot: 1115, street: BLOCK, inside: false, roomNo: 0 });
   });
 
   it('buying sends quarter_claim; the settled answer moves the purse once and holds the lot', async () => {
@@ -1033,6 +1033,6 @@ describe('Three homes (lane treehome1206): the Home window and the Map list your
     assert.match(game, /features\.query\('treehouseShortcut', engine\) && !multi\.has\('treehouse'\) \? 1 : 0/);
     assert.match(game, /id: 'treehouse', pic: 'treehouse'/);
     assert.match(game, /else if \(action === 'treehouse'\) features\.query\('treehouseShortcutGo', engine\);/);
-    assert.match(game, /if \(treehouse && !inTreehouse\) actions\.append\(mapTreehouseButton\(treehouse\)\);/);
+    assert.match(game, /treehouse && place !== 'treehouse' \? \[mapTreehouseButton\(treehouse\)\]/);
   });
 });

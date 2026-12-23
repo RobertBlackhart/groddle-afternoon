@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOME_VISITS_KEEP, homeVisitKey, homeVisitSeen, normalizeNeighboursSlice } from '../public/js/neighbours-mp.js?v=a0bfccba';
+import { HOME_VISITS_KEEP, homeVisitKey, homeVisitSeen, normalizeNeighboursSlice } from '../public/js/neighbours-mp.js?v=e95b5218';
 import { polVisitLine } from '../public/js/screen-fx.js?v=5e1a249a';
 import { GAME_DIR } from '../tools/repos.mjs';
 
@@ -48,7 +48,7 @@ describe('each home room remembers its own visits', () => {
 
   it('the visit\'s loading card shows it, and the slice saves it', () => {
     const src = readFileSync(join(GAME_DIR, 'public/js/features/neighbours-mp-feature.js'), 'utf8');
-    assert.match(src, /const seen = quiet \? null : homeVisitSeen\(slice, homeVisitKey\(visit\.owner, room, built\.floor\)\);/);
+    assert.match(src, /const seen = quiet \? null : homeVisitSeen\(slice, homeVisitKey\(visit\.owner, room, sceneFloor\)\);/);
     // (and the door it came through, apartments 2026-11-29: "Entering 240 Gregarious Towers")
     assert.match(src, /ownerName: visit\.name,(?: \.\.\.\(customName \? \{ customName \} : \{\}\),)? \.\.\.\(seen \? \{ visit: seen \} : \{\}\)(, \.\.\.\(through \? \{ door: through \} : \{\}\))? \}/);
     assert.match(src, /visits: s\.visits \|\| \{\} \}/);

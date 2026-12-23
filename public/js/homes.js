@@ -18,9 +18,10 @@
  * their home (`owned` is read as before).
  */
 
+import { cleanRoomNo } from './home-rooms.js?v=ad14001e';
 import { isLotHouse, normalizeHouse } from './home-house.js?v=62a06dcb';
 import { isLotHouseSprite } from './lot-houses.js?v=e9af4677';
-import { blockOf, lotHouseOf } from './quarter.js?v=b4a82798';
+import { blockOf, lotHouseOf } from './quarter.js?v=5d4ea2ab';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=7b78d503';
 
 export const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -120,7 +121,8 @@ function normalizeApartmentSpot(row) {
   const street = typeof row.street === 'string' && /^[A-Z0-9]{1,24}$/.test(row.street) ? row.street : '';
   const lot = Math.floor(Number(row.lot));
   if (!street || !Number.isInteger(lot) || lot <= 0 || lot > 99999) return null;
-  return { street, lot, label: cleanText(row.label, String(lot)), hall: cleanText(row.hall) };
+  const room = cleanRoomNo(row.room);
+  return { street, lot, label: cleanText(row.label, String(lot)), hall: cleanText(row.hall), ...(room ? { room } : {}) };
 }
 
 /**

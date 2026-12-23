@@ -17,15 +17,15 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import '../public/js/features/index.js?v=1640239f'; // the item catalog
+import '../public/js/features/index.js?v=31a67883'; // the item catalog
 import { ITEM_CATALOG, ensureItem } from '../public/js/inventory.js?v=f2b875a0';
-import { metaOf } from '../public/js/features/home-storage-feature.js?v=13884c31';
-import { STORAGE_TEXT, cabinetPut, cabinetRefusal, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=97f61a4c';
+import { metaOf } from '../public/js/features/home-storage-feature.js?v=7c2376fa';
+import { STORAGE_TEXT, cabinetPut, cabinetRefusal, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=ef58613b';
 import { ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=b82dca12';
 import { QUEST_ITEM_HOLDS, questHoldReason } from '../public/js/keepsakes.js?v=71c1b6d2';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=51df7635';
-import { createQuestState } from '../public/js/quests.js?v=f304b29a';
-import { acceptOffer, syncItemRequirements, turnInQuest } from '../public/js/quest-offers.js?v=3d8bb68e';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=5a3bda38';
+import { createQuestState } from '../public/js/quests.js?v=632d7322';
+import { acceptOffer, syncItemRequirements, turnInQuest } from '../public/js/quest-offers.js?v=cd4d9be0';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -19,7 +19,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { carriedStyle } from '../public/js/features/homes-feature.js?v=10154669';
+import { carriedStyle } from '../public/js/features/homes-feature.js?v=6b91d966';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

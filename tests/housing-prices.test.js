@@ -35,8 +35,8 @@ import {
   quarterTextFor,
   refusalText,
   sellBack,
-} from '../public/js/quarter.js?v=b4a82798';
-import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=3254058a';
+} from '../public/js/quarter.js?v=5d4ea2ab';
+import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=86ca2eff';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -483,7 +483,7 @@ describe('the site charges and refunds through the ledger (Quarter.php, a throwa
   });
 
   it('a buy: the street JSON\'s 4,000 out of the ledger (not the request\'s 1), recorded on the row and as a settled trade', () => {
-    assert.deepEqual(r.boBuy, { http: 200, status: 'settled', lot: 1115, currants: 4000 });
+    assert.deepEqual(r.boBuy, { http: 200, status: 'settled', lot: 1115, currants: 4000, room: 0 });
     assert.deepEqual(r.boHeld.row, { street: BLOCK, lot: 1115, paid: 4000 });
     assert.equal(r.boHeld.purse, 6000);
     assert.equal(r.boHeld.trade.status, 'settled');
@@ -495,13 +495,16 @@ describe('the site charges and refunds through the ledger (Quarter.php, a throwa
   it('the same op twice answers the same and charges once; the lot asked for again under a new op charges nothing', () => {
     assert.deepEqual(r.boBuyAgain, r.boBuy);
     assert.equal(r.boHeld.trades, 1);
-    assert.deepEqual(r.boOwnAgain, { http: 200, status: 'settled', lot: 1115, currants: 0 });
+    assert.deepEqual(r.boOwnAgain, { http: 200, status: 'settled', lot: 1115, currants: 0, room: 0 });
     assert.equal(r.boPurseAfterOwn, 6000);
   });
 
   it('selling it back pays 80% of what was paid, once per op', () => {
-    assert.deepEqual(r.boSell, { http: 200, status: 'settled', street: BLOCK, lot: 1115, currants: 3200 });
-    assert.deepEqual(r.boSellAgain, r.boSell);
+    assert.deepEqual(r.boSell, { http: 200, status: 'settled', street: BLOCK, lot: 1115, currants: 3200, room: 0 });
+    // The room it freed (R99) is said once: by the time the op is asked again another home may have it.
+    const { room, ...again } = r.boSell;
+    assert.equal(room, 0);
+    assert.deepEqual(r.boSellAgain, again);
     assert.equal(r.boSold.row, null);
     assert.equal(r.boSold.purse, 9200);
     assert.deepEqual(JSON.parse(r.boSold.trade.b_gave), { items: [], currants: 3200 });
@@ -514,12 +517,12 @@ describe('the site charges and refunds through the ledger (Quarter.php, a throwa
   });
 
   it('an apartment costs 1,500', () => {
-    assert.deepEqual(r.boApartment, { http: 200, status: 'settled', lot: 210, currants: 1500 });
+    assert.deepEqual(r.boApartment, { http: 200, status: 'settled', lot: 210, currants: 1500, room: 0 });
     assert.equal(r.boApartmentPurse, 7700);
   });
 
   it('a lot held from when lots were free sells for nothing, and writes no trade', () => {
-    assert.deepEqual(r.cySell, { http: 200, status: 'settled', street: BLOCK, lot: 1195, currants: 0 });
+    assert.deepEqual(r.cySell, { http: 200, status: 'settled', street: BLOCK, lot: 1195, currants: 0, room: 0 });
     assert.deepEqual(r.cySold, { row: null, purse: 500, trades: 0 });
   });
 
@@ -558,12 +561,12 @@ describe('the site keeps one of each, and moves live\'s table to it (Quarter::mi
   });
 
   it('hold one of each: a lot from before and an apartment bought; a second of either kind refused, naming it', () => {
-    assert.deepEqual(r.lotThenApartment, { http: 200, status: 'settled', lot: 210, currants: 1500 });
+    assert.deepEqual(r.lotThenApartment, { http: 200, status: 'settled', lot: 210, currants: 1500, room: 0 });
     assert.equal(r.secondApartment.why, 'have');
     assert.equal(r.secondApartment.text, "This location is for sale. You already own an apartment, which you'll need to sell before you can buy a new one.");
     assert.equal(r.secondLot.text, "This location is for sale. You already own a Quarter lot, which you'll need to sell before you can buy a new one.");
     assert.deepEqual(r.holds951, ['apartment:GDOBRNDMU2V2Q34:210', 'lot:GQRMM1100BLOCK1:1105']);
-    assert.deepEqual(r.apartmentThenLot, { http: 200, status: 'settled', lot: 1295, currants: 4000 });
+    assert.deepEqual(r.apartmentThenLot, { http: 200, status: 'settled', lot: 1295, currants: 4000, room: 0 });
     assert.equal(r.purse955, 16000);
   });
 
@@ -583,12 +586,12 @@ describe('the site keeps one of each, and moves live\'s table to it (Quarter::mi
 
   it('giving up one keeps the other: by the street the server names, by kind; two held and neither named is refused', () => {
     assert.equal(r.unnamed.why, 'which');
-    assert.deepEqual(r.releaseApartment, { http: 200, status: 'settled', street: 'GDOBRNDMU2V2Q34', lot: 210, currants: 1200 });
+    assert.deepEqual(r.releaseApartment, { http: 200, status: 'settled', street: 'GDOBRNDMU2V2Q34', lot: 210, currants: 1200, room: 0 });
     assert.deepEqual(r.holds951After, ['lot:GQRMM1100BLOCK1:1105']);
     assert.equal(r.purse951, 20000 - 1500 + 1200);
-    assert.deepEqual(r.releaseLotByKind, { http: 200, status: 'settled', street: 'GQRMM1200BLOCK1', lot: 1295, currants: 3200 });
+    assert.deepEqual(r.releaseLotByKind, { http: 200, status: 'settled', street: 'GQRMM1200BLOCK1', lot: 1295, currants: 3200, room: 0 });
     assert.deepEqual(r.holds955After, ['apartment:GDOBRLULU2V24DS:110']);
-    assert.deepEqual(r.releaseOnly, { http: 200, status: 'settled', street: 'GQRMM1100BLOCK1', lot: 1135, currants: 0 }, 'one home held: that one');
+    assert.deepEqual(r.releaseOnly, { http: 200, status: 'settled', street: 'GQRMM1100BLOCK1', lot: 1135, currants: 0, room: 0 }, 'one home held: that one');
     assert.deepEqual(r.look951, { look: 'plain', lot_name: 'The Burrow' }, 'the lot\'s row (its old look column, as live keeps it) untouched by selling the apartment');
   });
 });

@@ -9,7 +9,7 @@
  *    places and the Party Space templates, which only a party with its space running may join);
  *  - home scene: the home places' own tsids (js/homes.js), sent while a home's stay is not under way
  *    (shared-street.js publicStreet: engine.streetTsid);
- *  - home: HOME_<id>, HOUSE_<id>, HOUSE_<id>_<floor>, TOWER_<id>_<floor>, APT_<id>, TREE_<id>
+ *  - home: HOME_<id>, HOUSE_<id>, HOUSE_<id>_<floor>, TOWER_<id>_<floor>, APT_<id>, TREE_<id>, APT_<id>_<room>, TREE_<id>_<room>
  *    (js/neighbours-mp.js homeStreetFor, the owner's and a visitor's alike);
  *  - hall room: HALLCLUB_<job> for each group hall (features/group-hall-social-feature.js realtimeStreet),
  *    and its Library's reading room HALLLIB_<job> (lane library408, js/group-hall-library.js);
@@ -32,19 +32,20 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 import { streetsData } from './build-realtime-streets.mjs';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=33c6b093';
-import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=d3c41dab';
-import { HOME_LIVE_STACK_PLACES } from '../public/js/home-live.js?v=56885e86';
-import { TOWER_HERD } from '../public/js/animal-husbandry.js?v=69e919f5';
-import { homeStreetFor } from '../public/js/neighbours-mp.js?v=a0bfccba';
-import { hallRoomTsid } from '../public/js/group-hall-social.js?v=9e1c3e3f';
-import { libraryTsid } from '../public/js/group-hall-library.js?v=5713abb2';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=cc06a6aa';
+import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=2afc057d';
+import { HOME_LIVE_STACK_PLACES } from '../public/js/home-live.js?v=435cb21c';
+import { TOWER_HERD } from '../public/js/animal-husbandry.js?v=6567f0e8';
+import { HOME_ROOM_MAX } from '../public/js/home-rooms.js?v=ad14001e';
+import { homeStreetFor } from '../public/js/neighbours-mp.js?v=e95b5218';
+import { hallRoomTsid } from '../public/js/group-hall-social.js?v=2c595f10';
+import { libraryTsid } from '../public/js/group-hall-library.js?v=7f5ca565';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=bd836a40';
-import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=e3c6cb2e';
+import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=59e6a25c';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=dda5848f';
-import { QUARTERS } from '../public/js/quarter.js?v=b4a82798';
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=dfcafb09';
+import { QUARTERS } from '../public/js/quarter.js?v=5d4ea2ab';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=4ddb059a';
 
 const outPath = serverPath('testdata', 'game-street-ids.json');
 
@@ -67,8 +68,11 @@ export function streetIdsData(streets = streetsData()) {
     add(homeStreetFor(o, 'street'), 'home');
     for (const f of HOUSE_FLOORS) add(homeStreetFor(o, 'interior', f), 'home');
     for (const f of TOWER_FLOORS) add(homeStreetFor(o, 'tower', f), 'home');
-    add(homeStreetFor(o, 'apartment'), 'home');
-    add(homeStreetFor(o, 'treehouse'), 'home');
+    // R99: the first home's room, a further one's, and the highest a player can be given (home-rooms.js).
+    for (const n of [0, 1, HOME_ROOM_MAX]) {
+      add(homeStreetFor(o, 'apartment', n), 'home');
+      add(homeStreetFor(o, 'treehouse', n), 'home');
+    }
   }
   for (const job of Object.keys(HALL_STREET_JOBS)) add(hallRoomTsid(job), 'hall room');
   for (const job of Object.keys(HALL_STREET_JOBS)) add(libraryTsid(job), 'hall room');

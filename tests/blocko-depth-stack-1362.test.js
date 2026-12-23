@@ -30,7 +30,7 @@ import {
   restLines,
   styleHoldsItems,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=fe489359';
+} from '../public/js/home-decor.js?v=a5573eca';
 import { applyUpgrade } from '../public/js/furniture-upgrades.js?v=857d90c1';
 
 const FLOOR = INTERIOR.floorY;

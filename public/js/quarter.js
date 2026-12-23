@@ -68,6 +68,7 @@
  * - Solo: your own lot and the For Sale houses, no made-up neighbours.
  */
 
+import { cleanRoomNo } from './home-rooms.js?v=ad14001e';
 import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=8126f02d';
 import { DOOR_PLATES, doorPlateDigits } from './door-plate-art.js?v=65132bed';
 import { doorSaleArt } from './door-sign-art.js?v=4d1e9a2f';
@@ -692,7 +693,9 @@ export function normalizeLots(rows, lots = QUARTER_ALL_LOTS) {
     // The Staff plaque (js/staff-plaque.js): the site marks an administrator's house, a hidden name or not.
     const owner = hidden ? { id, name, hidden } : { id, name };
     if (row.owner.staff === true) owner.staff = true;
-    out.set(lot, { owner, house, style });
+    // R99: which of its owner's apartments it is (only the owner's page uses it; the site leaves out 0).
+    const room = cleanRoomNo(row.room);
+    out.set(lot, { owner, house, style, ...(room ? { room } : {}) });
   }
   return out;
 }
@@ -769,6 +772,8 @@ export function normalizeHoldings(rows) {
       showName: r?.showName !== false,
       name: typeof r?.name === 'string' ? r.name : '',
       treeStyle: kind === 'treehouse' && typeof r?.treeStyle === 'string' ? r.treeStyle : '',
+      // R99: which of your rooms of that kind is behind its door (js/homes.js); left out for the first (0).
+      ...(kind !== 'lot' && cleanRoomNo(r?.room) ? { room: cleanRoomNo(r.room) } : {}),
     });
   }
   return out;
@@ -879,7 +884,8 @@ export function normalizeHeld(row) {
 function normalizeHolding(row) {
   const held = row?.lot ? normalizeHeld(row) : null;
   const paid = Math.max(0, Math.floor(Number(row?.paid) || 0));
-  return held ? { street: held.street, lot: held.lot, paid } : { street: '', lot: 0, paid: 0 };
+  const room = cleanRoomNo(row?.room);
+  return held ? { street: held.street, lot: held.lot, paid, ...(room ? { room } : {}) } : { street: '', lot: 0, paid: 0 };
 }
 
 /**
@@ -904,7 +910,7 @@ export function quarterSliceSave(slice) {
   const lot = slice?.lot?.lot ? slice.lot : null;
   const apt = slice?.apartment?.lot ? slice.apartment : null;
   if (!lot && !apt) return undefined;
-  const one = (h) => ({ street: h.street, lot: h.lot, ...(h.paid > 0 ? { paid: h.paid } : {}) });
+  const one = (h) => ({ street: h.street, lot: h.lot, ...(h.paid > 0 ? { paid: h.paid } : {}), ...(h.room ? { room: h.room } : {}) });
   return { ...(lot ? one(lot) : {}), ...(apt ? { apartment: one(apt) } : {}) };
 }
 

@@ -30,10 +30,10 @@ import {
   bogSacDustOutcome,
   bogSacMultiplierFor,
 } from '../public/js/powders.js?v=f82551f3';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=062512e5';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=2d474e94';
 import { powderShakerSheet } from '../public/js/powder-shakers.js?v=eb433855';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=fe8b247a';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=51df7635';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=5a3bda38';
 import { imageSize } from '../tools/image-size.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

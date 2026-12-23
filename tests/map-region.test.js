@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { playRegion, regionLines, regionRoads } from '../public/js/map-region.js?v=bae78ddf';
-import { buildHubMapView, listHubsFromIndex, PUBLIC_HUBS } from '../public/js/map-graph.js?v=2348a6cb';
+import { buildHubMapView, listHubsFromIndex, PUBLIC_HUBS } from '../public/js/map-graph.js?v=dee23280';
 import { renderWorldMapSvg, worldRegionList } from '../public/js/map-views.js?v=f79a9580';
 import { _useStreetGraph, addVisitRoads, findRoute, loadStreetGraph, worldRoads } from '../public/js/street-graph.js?v=f8e1e050';
 import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=7b7b655b';

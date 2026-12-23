@@ -20,7 +20,7 @@
  *
  * The fee (STEWARD_FEE) and the form's words are ours. PURE.
  */
-import { NUDGERY_2, STEWARD_BADGE } from './nudgery.js?v=a48fc3f9';
+import { NUDGERY_2, STEWARD_BADGE } from './nudgery.js?v=50f81283';
 
 export const STEWARD_DOC = STEWARD_BADGE;
 export const STEWARD_DOC_LABEL = "Steward's Qualification";

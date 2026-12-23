@@ -28,9 +28,9 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=5ffb955c');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=10154669');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=fa73b584');
+const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=265d3bf5');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=6b91d966');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=673afc01');
 const { normalizeMovingBox, unpackSpots } = await import('../public/js/old-house-storage.js?v=59c1d39a');
 const { createDroppedItemState, placeDroppedBag } = await import('../public/js/world-items.js?v=65cc59e6');
 
@@ -131,7 +131,7 @@ describe('#873: selling an apartment keeps each bag whole (contents and name)', 
 
 describe('#1123: what the sale question says of the walls is what the sale does', () => {
   it('an apartment sold keeps its walls, floor and ceiling for the next one (js/home-sale.js homeSaleLines)', async () => {
-    const { homeSaleLines } = await import('../public/js/home-sale.js?v=dd477149');
+    const { homeSaleLines } = await import('../public/js/home-sale.js?v=d1ffd282');
     assert.ok(homeSaleLines('apartment').includes('Your walls, floor and ceiling stay as you chose them, for your next apartment.'));
     const eng = homeEngine();
     eng.droppedItems = createDroppedItemState();

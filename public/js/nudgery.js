@@ -164,7 +164,7 @@ export const NUDGERY_FLOAT_TEXT = Object.freeze({
   bounds: 'You can only float items inside walkable room bounds and within reach.',
 });
 
-const OWNED_HOME_FLOAT_STREET_RE = /^(?:HOME_[1-9][0-9]{0,17}|HOUSE_[1-9][0-9]{0,17}(?:[_-][12])?|TOWER_[1-9][0-9]{0,17}_[0-9]|APT_[1-9][0-9]{0,17}|TREE_[1-9][0-9]{0,17}|RH_HOME_EXT|RH_HOME_INT|RH_HOME_FLOOR_[12]|RH_HOME_TOWER_[0-9]|RH_HOME_APT|RH_HOME_TREE)$/;
+const OWNED_HOME_FLOAT_STREET_RE = /^(?:HOME_[1-9][0-9]{0,17}|HOUSE_[1-9][0-9]{0,17}(?:[_-][12])?|TOWER_[1-9][0-9]{0,17}_[0-9]|(?:APT|TREE)_[1-9][0-9]{0,17}(?:_[1-9][0-9]?)?|RH_HOME_EXT|RH_HOME_INT|RH_HOME_FLOOR_[12]|RH_HOME_TOWER_[0-9]|RH_HOME_(?:APT|TREE)(?:_[1-9][0-9]?)?)$/;
 
 /**
  * Pure check for whether `street` is an owned home street or room id eligible for Nudgery III

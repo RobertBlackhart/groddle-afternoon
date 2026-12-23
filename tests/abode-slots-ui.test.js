@@ -10,10 +10,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ABODE_TEXT, abodeDeedModel, abodeId, abodeRows, abodeSlotsHtml, multiKinds } from '../public/js/ui/abode-slots.js?v=0c250885';
+import { ABODE_TEXT, abodeDeedModel, abodeId, abodeRows, abodeSlotsHtml, multiKinds } from '../public/js/ui/abode-slots.js?v=ff6f7bf5';
 import { ABODE_DEED_TIERS } from '../public/js/abode-deed-quests.js?v=868c8370';
-import { abodeSlotSummary } from '../public/js/quarter.js?v=b4a82798';
-import { homeSaleLines, homeSaleText } from '../public/js/home-sale.js?v=dd477149';
+import { abodeSlotSummary } from '../public/js/quarter.js?v=5d4ea2ab';
+import { homeSaleLines, homeSaleText } from '../public/js/home-sale.js?v=d1ffd282';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -82,19 +82,11 @@ describe('abodeSlotsHtml', () => {
   });
 });
 
-describe('the sale question when you keep another of the kind', () => {
-  it('says nothing is packed away and names the one kept', () => {
-    assert.deepEqual(homeSaleLines('apartment', { keep: '240 Gregarious Towers' }), [
-      'Nothing is packed away: the furniture and everything inside stay in your apartment at 240 Gregarious Towers.',
-      'Only the door and its name plate go.',
-    ]);
-    assert.match(homeSaleText({ kind: 'treehouse', label: '2 Doon', back: 800, keep: '1 Doon<x>' }), /stay in your treehouse at 1 Doonx\./);
-    // One of its kind: the packing lines, as before.
+describe('the sale question with another of the kind (R99: each has a room of its own)', () => {
+  it('says what goes with the one sold, one of several or not', () => {
     assert.match(homeSaleLines('apartment')[0], /Furniture tab/);
-  });
-  it('quarter-feature and treehouse-feature pass the one kept', () => {
-    assert.match(read('public/js/features/quarter-feature.js'), /onYes: \(\) => release\(engine, lot\), keep \}\)/);
-    assert.match(read('public/js/features/treehouse-feature.js'), /onYes: \(\) => sell\(engine, targetLot\), keep \}\)/);
+    assert.doesNotMatch(homeSaleText({ kind: 'treehouse', label: '2 Doon', back: 800 }), /Nothing is packed away/);
+    assert.doesNotMatch(read('public/js/features/quarter-feature.js') + read('public/js/features/treehouse-feature.js'), /homeSaleDialog\(\{[^\n]*keep/);
   });
 });
 

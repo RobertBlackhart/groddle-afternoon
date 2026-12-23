@@ -79,8 +79,9 @@ export function homeRoomKey(room) {
   const floor = Math.max(0, Math.floor(Number(room?.floor) || 0));
   if (room?.zone === 'house') return floor ? `RH_HOME_FLOOR_${floor}` : 'RH_HOME_INT';
   if (room?.zone === 'tower') return `RH_HOME_TOWER_${floor}`;
-  if (room?.zone === 'apartment') return 'RH_HOME_APT';
-  if (room?.zone === 'treehouse') return 'RH_HOME_TREE';
+  // R99: `floor` is which apartment or treehouse it is.
+  if (room?.zone === 'apartment') return floor ? `RH_HOME_APT_${floor}` : 'RH_HOME_APT';
+  if (room?.zone === 'treehouse') return floor ? `RH_HOME_TREE_${floor}` : 'RH_HOME_TREE';
   return '';
 }
 

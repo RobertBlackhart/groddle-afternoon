@@ -53,7 +53,7 @@
  */
 
 import { addItem, removeItem, countItem } from '../inventory.js?v=f2b875a0';
-import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=3d8bb68e';
+import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=cd4d9be0';
 import { groundBeneath, isItemSolid, platformYAt, platformsScreen } from '../street-model.js?v=ddb8ecaf';
 import { sheetFrames } from '../quest-rooms/kit.js?v=772117b0';
 import { pcLabel } from '../pc-label.js?v=d54da634';

@@ -34,7 +34,8 @@
  */
 
 /** The scene the game builds for your own apartment (game.js renderHomeScene; js/homes.js). */
-import { HOME_APARTMENT_TSID } from './homes.js?v=33c6b093';
+import { cleanRoomNo } from './home-rooms.js?v=ad14001e';
+import { HOME_APARTMENT_TSID } from './homes.js?v=cc06a6aa';
 
 export const APARTMENT_TSID = HOME_APARTMENT_TSID;
 
@@ -379,7 +380,8 @@ export function normalizeApartmentAt(row) {
   const lot = Math.floor(Number(row.lot));
   if (!street || !Number.isInteger(lot) || lot <= 0 || lot > 99999) return null;
   const clean = (s, n = 80) => (typeof s === 'string' ? s.replace(/[\u0000-\u001f]/g, '').slice(0, n) : '');
-  return { street, lot, label: clean(row.label) || `${lot}`, hall: clean(row.hall) };
+  const room = cleanRoomNo(row.room);
+  return { street, lot, label: clean(row.label) || `${lot}`, hall: clean(row.hall), ...(room ? { room } : {}) };
 }
 
 /**

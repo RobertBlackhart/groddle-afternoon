@@ -17,8 +17,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=d9d1080f';
-import { FEATURES } from '../public/js/features/index.js?v=1640239f';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=a42c3557';
+import { FEATURES } from '../public/js/features/index.js?v=31a67883';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { hallFeatures, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { createMineRock } from '../public/js/mining.js?v=00476de8';

@@ -46,15 +46,15 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { normalizePlayerSave } = await import('../public/js/player-save.js?v=45337ebc');
-const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=5ffb955c');
-const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=fe489359');
-const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=333d18ae');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=3254058a');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=10154669');
-const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=0053968d');
+const { normalizePlayerSave } = await import('../public/js/player-save.js?v=8131fa63');
+const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=265d3bf5');
+const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=a5573eca');
+const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=88431817');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=86ca2eff');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=6b91d966');
+const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=dfce4247');
 const { createGarden } = await import('../public/js/garden.js?v=68b56577');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=fa73b584');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=673afc01');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -506,7 +506,7 @@ describe('online: the site keeps the four holders\' apartments and houses (Quart
   });
 
   it('giving it up pays 0, writes no trade, and leaves the save and the other holders alone', () => {
-    assert.deepEqual(r.release, { http: 200, status: 'settled', street: GT2, lot: LOT, currants: 0 });
+    assert.deepEqual(r.release, { http: 200, status: 'settled', street: GT2, lot: LOT, currants: 0, room: 0 });
     assert.equal(r.purseAfter, r.purseBefore);
     assert.equal(r.trades956, 0);
     assert.equal(r.row956, null);

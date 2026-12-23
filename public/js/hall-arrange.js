@@ -13,10 +13,10 @@
  * The pure parts take the decor; createHallArrange holds the list and the target and asks the feature
  * to save through `edit`.
  */
-import { ARRANGE_HISTORY_LIMIT, ARRANGE_TEXT, FURNITURE_FIELDS, createArrangeHistory, diffSnapshots, nudgeDistance, nudgeFurniture, snapshotRows } from './home-arrange.js?v=7e177309';
-import { moveFurniture, placedItem } from './home-decor.js?v=fe489359';
-import { HALL_FIXTURE_IDS, hallFixturePlat, hallFixtureSpots, moveHallFixture } from './group-hall-social.js?v=9e1c3e3f';
-import { hasFineTouch } from './nudgery.js?v=a48fc3f9';
+import { ARRANGE_HISTORY_LIMIT, ARRANGE_TEXT, FURNITURE_FIELDS, createArrangeHistory, diffSnapshots, nudgeDistance, nudgeFurniture, snapshotRows } from './home-arrange.js?v=6e3838a6';
+import { moveFurniture, placedItem } from './home-decor.js?v=a5573eca';
+import { HALL_FIXTURE_IDS, hallFixturePlat, hallFixtureSpots, moveHallFixture } from './group-hall-social.js?v=2c595f10';
+import { hasFineTouch } from './nudgery.js?v=50f81283';
 
 export const HALL_ARRANGE_TEXT = Object.freeze({
   fixtureClear: 'The vault and the cabinet keep clear of the doors and of each other.',

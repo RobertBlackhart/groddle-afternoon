@@ -49,9 +49,9 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=fe489359';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=a5573eca';
 import { copyNote } from '../copy-picks.js?v=bd079883';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=8ac8966a';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=64086067';
 import { pieceLabel } from '../furniture-upgrades.js?v=857d90c1';
 import { animateStyleImg } from '../furniture-anim-img.js?v=56c314c2';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=70e1b100';
@@ -60,8 +60,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=462473ca';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=393493d5';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=dcd92e9e';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=a0bfccba';
-import { homesFeature } from './homes-feature.js?v=10154669';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=e95b5218';
+import { homesFeature } from './homes-feature.js?v=6b91d966';
 import { saveStore, savedThrough } from '../save-store.js?v=e9b89017';
 import {
   SDB_PRICE_MAX,
@@ -99,7 +99,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=97f61a4c';
+} from '../home-storage.js?v=ef58613b';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -131,7 +131,7 @@ import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { GIFT_WRAPPED } from '../gifts.js?v=07b4456f';
 import { copyIcon } from '../books.js?v=090c8abd';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=1913c44a';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=74baeaf8';
 
 export const HOME_STORAGE_ID = 'home-storage';
 export const CLASS_STORAGE = 'home_storage';
@@ -270,10 +270,10 @@ function ownState() {
 /** My box's uid at the site and the server (home-storage.js boxSiteUid). */
 const ownUid = (id) => boxSiteUid(id, ownState().tower);
 /** A visited box's uid at the site and the server, and back from theirs to the piece here (-1: not this room's). */
-const visitUid = (id) => boxSiteUid(id, visit?.tower ?? null, { apartment: visit?.apartment === true, treehouse: visit?.treehouse === true });
+const visitUid = (id) => boxSiteUid(id, visit?.tower ?? null, { apartment: visit?.apartment === true, treehouse: visit?.treehouse === true, room: visit?.roomNo || 0 });
 function visitLocal(uid) {
   const p = boxPlaceOf(uid);
-  return p.tower === (visit?.tower ?? null) && p.apartment === (visit?.apartment === true) && p.treehouse === (visit?.treehouse === true) ? p.id : -1;
+  return p.tower === (visit?.tower ?? null) && p.apartment === (visit?.apartment === true) && p.treehouse === (visit?.treehouse === true) && (p.room || 0) === (visit?.roomNo || 0) ? p.id : -1;
 }
 
 function ownRow(uid) {
@@ -631,7 +631,7 @@ function applyOwnerOps(engine, ops) {
     const place = boxPlaceOf(raw.uid);
     // Apartment keys: a key-holder's move on a cabinet in my apartment (homes-feature aptDecor).
     // And in my treehouse (homes-feature treeDecor), a key-holder of the house's.
-    const room = place.treehouse ? st?.treeDecor || null : place.apartment ? st?.aptDecor || null : place.tower == null ? ground : st?.towerDecor?.[place.tower] || null;
+    const room = place.treehouse || place.apartment ? st?.roomParts?.(place.treehouse ? 'treehouse' : 'apartment', place.room || 0)?.decor || null : place.tower == null ? ground : st?.towerDecor?.[place.tower] || null;
     const left = applyOwnerOp(room, { kind: raw.kind, uid: place.id, classTsid: cls, n: raw.n, slot: Number.isInteger(raw.slot) ? raw.slot : null, ...(Array.isArray(raw.tags) ? { tags: raw.tags } : {}) }, { max: stackmax });
     // #1055: a sold copy I took back out of the box meanwhile leaves the pack itself, words and all.
     if (left.takeTags) soldCopiesLeaveLast(engine, cls, left.takeTags);
@@ -1736,7 +1736,7 @@ export const homeStorageFeature = {
     }
     const tower = info.room === 'tower';
     // Apartment keys: in the apartment `key` is its key (neighbours-mp-feature passes visit.aptKey).
-    visit = { owner: Number(info.owner), name: String(info.name || ''), key: info.key === true, tower: tower ? Number(info.floor) : null, apartment: info.room === 'apartment', treehouse: info.room === 'treehouse', roomX: Number(info.spots?.roomX) || 0, roomY: Number(info.spots?.roomY) || 0, pieces: info.spots?.pieces || [], data: null };
+    visit = { owner: Number(info.owner), name: String(info.name || ''), key: info.key === true, tower: tower ? Number(info.floor) : null, apartment: info.room === 'apartment', treehouse: info.room === 'treehouse', roomNo: Number(info.roomNo) || 0, roomX: Number(info.spots?.roomX) || 0, roomY: Number(info.spots?.roomY) || 0, pieces: info.spots?.pieces || [], data: null };
     drawnKey = '';
     refreshVisit(engine);
     return null;

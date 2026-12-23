@@ -24,10 +24,10 @@ globalThis.HTMLElement = El;
 globalThis.document = { createElement: () => new El(), body: new El(), activeElement: null, addEventListener() {}, removeEventListener() {} };
 globalThis.requestAnimationFrame = () => 0;
 
-const { createItemInfoWindow } = await import('../public/js/ui/item-info-window.js?v=53a9568f');
+const { createItemInfoWindow } = await import('../public/js/ui/item-info-window.js?v=60fafda1');
 const { ITEM_CATALOG } = await import('../public/js/inventory.js?v=f2b875a0');
 const { VENDOR_LINK_STORES } = await import('../public/js/vendor-links-data.js?v=5f76d182');
-const { vendorLinkKey } = await import('../public/js/vendor-links.js?v=f1e3ec4b');
+const { vendorLinkKey } = await import('../public/js/vendor-links.js?v=e637d0fe');
 const info = JSON.parse(readFileSync(join(root, 'public/assets/content/item-info.json'), 'utf8')).items;
 
 function potatoCard(deps = {}) {

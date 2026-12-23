@@ -15,7 +15,7 @@
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { withBetterLearning } from './better-learning.js?v=044ff9ff';
-import { withNudgery } from './nudgery.js?v=a48fc3f9';
+import { withNudgery } from './nudgery.js?v=50f81283';
 import { withOursQuests } from './vine-radio.js?v=73986513';
 import { withReplayQuest } from './newxp-replay.js?v=792abcd0';
 import { withRefrigeratorQuest } from './refrigerator.js?v=80989f10';
@@ -26,7 +26,7 @@ import { withCraftyBotQuests } from './crafty-bot-quests.js?v=a19b0212';
 import { withMakeItYoursQuest } from './make-it-yours-quest.js?v=1f8151d1';
 import { withHallTourQuest } from './hall-tour-quest.js?v=fadfafae';
 // Ours (Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 1): the Magic Rock's Finding Your Way.
-import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=7973f5d9';
+import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=639aad7f';
 // Ours (I502, Austin Option A): hard-earned extra abode slot deed quests (real_estate_deed_1 & real_estate_deed_2).
 import { withAbodeDeedQuests } from './abode-deed-quests.js?v=868c8370';
 

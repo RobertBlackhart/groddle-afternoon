@@ -39,7 +39,8 @@
  *   Realty. A QA link grants one in a solo save and takes it away again; online never.
  */
 
-import { HOME_TREEHOUSE_TSID } from './homes.js?v=33c6b093';
+import { cleanRoomNo } from './home-rooms.js?v=ad14001e';
+import { HOME_TREEHOUSE_TSID } from './homes.js?v=cc06a6aa';
 
 export const TREEHOUSE_TSID = HOME_TREEHOUSE_TSID;
 
@@ -1049,6 +1050,8 @@ export function normalizeTreehouseHeld(row) {
     ...(Number.isFinite(paid) && paid > 0 ? { paid: Math.min(paid, 50000) } : {}),
     ...(Number.isFinite(day) && day > 0 ? { day } : {}),
     ...(row.showName === false ? { showName: false } : {}),
+    // R99: which of your treehouses' rooms is up it (js/homes.js); left out for the first.
+    ...(cleanRoomNo(row.room) ? { room: cleanRoomNo(row.room) } : {}),
     ...(row.qa === true ? { qa: true } : {}),
   };
 }

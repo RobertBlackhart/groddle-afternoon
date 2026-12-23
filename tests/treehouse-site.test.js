@@ -510,9 +510,9 @@ describe('the treehouse routes (Quarter.php, Neighbours.php, a throwaway databas
   });
 
   it('one of each: a Quarter lot, an apartment and a treehouse at once; a second treehouse refused, naming it', () => {
-    assert.deepEqual(r.lot, { http: 200, status: 'settled', lot: 1105, currants: 4000 });
-    assert.deepEqual(r.apartment, { http: 200, status: 'settled', lot: 110, currants: 1500 });
-    assert.deepEqual(r.treehouse, { http: 200, status: 'settled', lot: 1105, currants: 2000 }, 'the block JSON\'s price');
+    assert.deepEqual(r.lot, { http: 200, status: 'settled', lot: 1105, currants: 4000, room: 0 });
+    assert.deepEqual(r.apartment, { http: 200, status: 'settled', lot: 110, currants: 1500, room: 0 });
+    assert.deepEqual(r.treehouse, { http: 200, status: 'settled', lot: 1105, currants: 2000, room: 0 }, 'the block JSON\'s price');
     assert.deepEqual(r.secondTreehouse, { http: 409, status: 'refused', why: 'have', text: TEXT.have });
     assert.equal(r.purse, 10000 - 4000 - 1500 - 2000);
     assert.deepEqual(r.kinds, [['apartment', APT_FLOOR, 110], ['lot', LOT_BLOCK, 1105], ['treehouse', TREE_BLOCK, 1105]]);
@@ -522,7 +522,7 @@ describe('the treehouse routes (Quarter.php, Neighbours.php, a throwaway databas
     assert.equal(r.server.http, 200);
     assert.equal(r.serverLots.length, 3);
     for (const row of r.serverLots) {
-      assert.deepEqual(Object.keys(row), ['street', 'lot', 'owner', 'name', 'at']);
+      assert.deepEqual(Object.keys(row), ['street', 'lot', 'owner', 'name', 'at', 'room']);
       const stored = r.claimedAt.find((c) => c.street === row.street && Number(c.lot) === row.lot);
       assert.equal(row.at, Date.parse(`${stored.claimed_at.replace(' ', 'T')}Z`) / 1000);
       assert.ok(Math.abs(row.at - r.now) <= 5, 'just now');
@@ -640,7 +640,7 @@ describe('the treehouse routes (Quarter.php, Neighbours.php, a throwaway databas
   });
 
   it('giving the treehouse up: 80% back, no key taken, and no room left to visit', () => {
-    assert.deepEqual(r.releaseTreehouse, { http: 200, status: 'settled', street: TREE_BLOCK, lot: 1105, currants: 1600 });
+    assert.deepEqual(r.releaseTreehouse, { http: 200, status: 'settled', street: TREE_BLOCK, lot: 1105, currants: 1600, room: 0 });
     assert.equal(r.purseAfter, r.purse + 1600);
     assert.deepEqual(r.keysAfter, [true, true], 'the house key and the apartment key stay');
     assert.deepEqual(r.releaseNone, { http: 409, status: 'refused', why: 'none', text: TEXT.none });

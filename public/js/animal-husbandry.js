@@ -1109,7 +1109,8 @@ export const STICK_RADIUS_CHOICES = Object.freeze([
 export const STICK_PLACE_ONLY = 'You can only place this in a location you own: your yard, your house, your treehouse, your apartment, your Tower or your home street.';
 
 /** A home place's dropped-stack key: home street, house (ground + upper floors), treehouse, apartment, or Tower floor (#1686). */
-const HERD_HOME_KEY = /^RH_HOME_(EXT|INT|TREE|APT|FLOOR_\d+|TOWER_\d+)$/;
+// R99: RH_HOME_TREE_1, RH_HOME_APT_1: a second treehouse's or apartment's, a location of its own (js/home-rooms.js).
+const HERD_HOME_KEY = /^RH_HOME_(EXT|INT|TREE(_\d{1,2})?|APT(_\d{1,2})?|FLOOR_\d+|TOWER_\d+)$/;
 
 export function isHerdHomeKey(key) {
   return HERD_HOME_KEY.test(String(key || ''));
@@ -1133,6 +1134,7 @@ export function herdPlaceOf(key) {
   if (k === HOUSE_HERD) return { herd: HOUSE_HERD, floor: 0 };
   if (k === TREEHOUSE_HERD) return { herd: TREEHOUSE_HERD, floor: 0 };
   if (k === APARTMENT_HERD) return { herd: APARTMENT_HERD, floor: 0 };
+  if (/^RH_HOME_(TREE|APT)_\d{1,2}$/.test(k)) return { herd: k, floor: 0 };
   let m = /^RH_HOME_FLOOR_(\d+)$/.exec(k);
   if (m) return { herd: HOUSE_HERD, floor: Number(m[1]) };
   m = /^RH_HOME_TOWER_(\d+)$/.exec(k);

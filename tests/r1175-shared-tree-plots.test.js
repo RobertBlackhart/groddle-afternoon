@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=54df2f98';
-import { stripSharedPlots } from '../public/js/shared-patches.js?v=2aa9c2da';
+import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=5c674f69';
+import { stripSharedPlots } from '../public/js/shared-patches.js?v=888a2778';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 import { treeStreets } from '../tools/build-realtime-patches.mjs';
 

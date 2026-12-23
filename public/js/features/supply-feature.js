@@ -101,7 +101,7 @@ import {
   completePapers,
   completePapersCheck,
 } from '../bureaucracy.js?v=952e6b19';
-import { STEWARD_DOC, STEWARD_DOC_DESC, STEWARD_DOC_LABEL, STEWARD_FEE, STEWARD_TEXT, signCheck } from '../stewards-qualification.js?v=71ab04ef';
+import { STEWARD_DOC, STEWARD_DOC_DESC, STEWARD_DOC_LABEL, STEWARD_FEE, STEWARD_TEXT, signCheck } from '../stewards-qualification.js?v=b8485687';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=70e1b100';
 import { setMetalMakingMusic } from '../sound-moments.js?v=b83975f8';
 import { itemZ } from '../item-bands.js?v=ef8603a4';

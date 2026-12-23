@@ -37,8 +37,9 @@
  * an animal or tree carries the visitor's uses today, never the owner's.
  */
 
+import { homeRoomKey, homeRoomNo, placeName, readPlaceName } from './home-rooms.js?v=ad14001e';
 import { withArticle } from './words.js?v=274023af';
-import { createAnimalState } from './animals.js?v=5a44cfda';
+import { createAnimalState } from './animals.js?v=6411f501';
 import { petPiggy } from './animal-mood.js?v=c8cc8797';
 import { trantFruitCycle } from './trant-care.js?v=1b6c6182';
 import { fruitCapacityAt, resetTrantDay } from './trants.js?v=b9577da7';
@@ -46,11 +47,11 @@ import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=3d3788f6';
 import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=c3529e10';
 import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from './game-day.js?v=6a8d27b7';
 import { SING_TO, singUsesToday } from './animal-flattery.js?v=00eec4db';
-import { isNodeId, isRockId } from './yard-stock-mp.js?v=30602925';
-import { STICK_ANIMAL } from './yard-wander.js?v=b1363b02';
+import { isNodeId, isRockId } from './yard-stock-mp.js?v=57eee2dc';
+import { STICK_ANIMAL } from './yard-wander.js?v=d9107fc1';
 import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
 import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=748586dd';
-import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=333d18ae';
+import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=88431817';
 import { HOME_LIMITS } from './homes-catalog.js?v=4c14cf75';
 
 export const YARD_VERBS_MP_ID = 'yard-verbs-mp';
@@ -75,12 +76,28 @@ export const BACK_YARD_STREET = 'RH_HOME_INT';
 export const PLACE_PREFIX = Object.freeze({ yard: BACK_YARD_PREFIX, treehouse: 't:', apartment: 'p:' });
 export const PLACE_STREET = Object.freeze({ street: YARD_STREET, yard: BACK_YARD_STREET, treehouse: 'RH_HOME_TREE', apartment: 'RH_HOME_APT' });
 
+/** R99: a second apartment's or treehouse's is its own ('treehouse:1' -> 't1:'); null for a place with none. */
+export function placePrefix(place) {
+  if (Object.hasOwn(PLACE_PREFIX, place)) return PLACE_PREFIX[place];
+  const at = readPlaceName(place);
+  return at ? `${PLACE_PREFIX[at.kind].slice(0, 1)}${at.room}:` : null;
+}
+
+/** Where the owner's save keeps a place's herd (js/home-rooms.js: a room shown now or not, its own key). */
+export function placeStreet(place) {
+  const at = readPlaceName(place);
+  if (!at) return PLACE_STREET[place] || YARD_STREET;
+  return at.room ? homeRoomKey(at.kind, at.room) : homeRoomNo(at.kind) ? `${homeRoomKey(at.kind, 0)}_0` : homeRoomKey(at.kind, 0);
+}
+
 /** A wire id's place and its bare id ({ place: 'street', id } without a prefix). */
 export function placeOfId(id) {
   const s = String(id ?? '');
   for (const [place, prefix] of Object.entries(PLACE_PREFIX)) {
     if (s.startsWith(prefix)) return { place, id: s.slice(prefix.length) };
   }
+  const m = /^([tp])([1-9]\d?):(.*)$/.exec(s);
+  if (m) return { place: placeName(m[1] === 't' ? 'treehouse' : 'apartment', m[2]), id: m[3] };
   return { place: 'street', id: s };
 }
 export const YARD_APPLIED_KEEP = 200;
@@ -239,8 +256,8 @@ export function bareBackYardAnswer(answer) {
  * apartment: HomeYard::backYardView, placeAnimalsView) with its ids bare; null for any other answer.
  */
 export function barePlaceAnswer(answer) {
-  const prefix = answer && typeof answer === 'object' ? PLACE_PREFIX[answer.place] : null;
-  if (!prefix || !Object.hasOwn(PLACE_PREFIX, answer.place)) return null;
+  const prefix = answer && typeof answer === 'object' ? placePrefix(answer.place) : null;
+  if (!prefix) return null;
   const bare = (id) => (typeof id === 'string' && id.startsWith(prefix) ? id.slice(prefix.length) : null);
   const rows = (list, field) => (Array.isArray(list) ? list : []).map((r) => ({ ...r, [field]: bare(r?.[field]) })).filter((r) => r[field]);
   const mine = {};
@@ -263,7 +280,7 @@ export function normalizeYardView(answer) {
     .map((p) => ({ key: p.key, rx: Number(p.rx), plot: p.plot }));
   // HERDCAP: no more of a class than the owner's street holds, the oldest first (a save edited by hand could hold thousands).
   // #1258: away from the street (HomeYard PLACE_WIDTH) no street width caps a class: the most it can hold.
-  const away = Object.hasOwn(PLACE_PREFIX, answer.place);
+  const away = placePrefix(answer.place) != null;
   const animals = capYardAnimals(answer.animals, away ? (classId) => yardClassCap(classId, { width: PLACE_HERD_WIDTH, ceiling: true }) : visitorHerdCap(plain(answer.cult)))
     .filter((a) => isAnimalId(a?.id) && ANIMAL_VERBS[a.classId] && Number.isFinite(Number(a.x)))
     .map((a) => ({
@@ -409,7 +426,7 @@ export function normalizeYardActs(list) {
     // G1018: an act in the back yard ("b:…") is kept bare, with `back`; #1258: one on an animal in the
     // treehouse ("t:…") or the apartment ("p:…") too, with its `place` (only animals are named there).
     const at = placeOfId(raw.target);
-    if (typeof raw.target !== 'string' || ((at.place === 'treehouse' || at.place === 'apartment') && raw.kind !== 'animal')) continue;
+    if (typeof raw.target !== 'string' || (readPlaceName(at.place) && raw.kind !== 'animal')) continue;
     const back = at.place === 'yard';
     const a = at.place !== 'street' ? { ...raw, target: at.id } : raw;
     const okTarget = { animal: isAnimalId, rock: isRockId, node: isNodeId }[a.kind] || isPlotKey;

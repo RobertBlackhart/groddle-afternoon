@@ -14831,6 +14831,25 @@
    "rows": []
   },
   {
+   "id": "own-rooms",
+   "title": "Every apartment and treehouse you hold is a room of its own, with its own furniture, garden, animals and door setting",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-rooms.js",
+     "symbol": "HOME_ROOM_MAX"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "useHomeRoom"
+    }
+   ],
+   "why": "Glitch let a player hold one home, so it had no rule for a second of a kind (extra-abode-slots). The remake first drew every apartment you held as the one saved room. The first home bought keeps that room; each later one starts empty and is packed on its own when sold.",
+   "ruling": "Austin 2026-12-23 (Explainer dec-22-late-check, call 305 A): give every home its own room",
+   "rows": []
+  },
+  {
    "id": "away-button",
    "title": "An Away button beside Happy, Surprise and Angry, and on the phone's emote wheel",
    "kind": "UI",

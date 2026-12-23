@@ -33,15 +33,15 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=5ffb955c');
-const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=b4a82798');
-const { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=3254058a');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=10154669');
-const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=a0bfccba');
-const { isHomePlaceTsid } = await import('../public/js/homes.js?v=33c6b093');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=3240e2c6');
+const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=265d3bf5');
+const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=5d4ea2ab');
+const { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=86ca2eff');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6b91d966');
+const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=e95b5218');
+const { isHomePlaceTsid } = await import('../public/js/homes.js?v=cc06a6aa');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=187c49d7');
 const { PHONE_HOME_MIN_VIEW_W, phoneStage, sceneViewCap, sceneViewWidthCap } = await import('../public/js/location-view.js?v=b2b86807');
-const mbMod = import('../public/js/features/moving-box-feature.js?v=fa73b584');
+const mbMod = import('../public/js/features/moving-box-feature.js?v=673afc01');
 const { movingBoxFeature: mbFeature } = await mbMod;
 
 const root = join(import.meta.dirname, '..');
@@ -399,12 +399,12 @@ describe('a visitor at an apartment door lands in the owner\'s apartment (online
     const asked = engine.log.queries.filter(([hook]) => hook === 'visitApartment');
     assert.equal(asked.length, 1);
     assert.equal(asked[0][1], 7);
-    assert.deepEqual(asked[0][4], { door: '240 Gregarious Towers', via: 'apartment' });
+    assert.deepEqual(asked[0][4], { door: '240 Gregarious Towers', via: 'apartment', lot: 240, roomNo: 0 });
     assert.equal(engine.log.queries.filter(([hook]) => hook === 'visitHome').length, 0, 'never the home street');
   });
 
   it('keeps a let-in proof per place: the apartment\'s never reads as the house\'s', async () => {
-    const { rememberInside, insideProof, forgetInside } = await import('../public/js/neighbours-mp.js?v=a0bfccba');
+    const { rememberInside, insideProof, forgetInside } = await import('../public/js/neighbours-mp.js?v=e95b5218');
     const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
     const exp = Math.floor(Date.now() / 1000) + 600;
     const apt = `${b64({ k: 'house_in', sub: 9, o: 7, at: 'apartment', exp })}.sig`;
@@ -572,8 +572,8 @@ describe('the realtime server keeps the apartment\'s door as the house\'s (homes
     assert.match(go, /func apartmentOwner\(street string\) int64/);
     // A knock on the apartment's door finds its owner only inside it, the door read from where the knocker
     // stands, and a yes opens that place only (TestAnApartmentKnockNeedsItsOwnerInside, TestALetInOpensOnlyThePlaceKnockedOn, TestAForgedDoorIsRefused).
-    assert.match(go, /place == placeApartment && !inApartment\(owner\)/);
-    assert.match(go, /func \(m \*homes\) knockPlace\(cl \*Client, owner int64\) string/);
+    assert.match(go, /case placeApartment:/);
+    assert.match(go, /func \(m \*homes\) knockPlace\(cl \*Client, owner int64/);
     assert.match(go, /m\.authed\[owner\]\[visitor\]\[place\]/);
   });
 });

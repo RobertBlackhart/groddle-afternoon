@@ -77,6 +77,16 @@ function decorLook(decor) {
   return rest;
 }
 
+/** R99: the rooms of the owner's other apartments and treehouses, each by `read`; {} with none. */
+function otherRooms(homes, read) {
+  const out = {};
+  for (const key of ['apartmentRooms', 'treehouseRooms']) {
+    const rooms = Object.entries(obj(homes[key]) || {});
+    if (rooms.length) out[key] = Object.fromEntries(rooms.map(([n, row]) => [n, read(row)]));
+  }
+  return out;
+}
+
 function decorContents(decor) {
   const placed = Array.isArray(obj(decor)?.placed) ? decor.placed : [];
   return placed.filter((row) => Array.isArray(row?.contents)).map((row) => [row.id, row.contents]);
@@ -155,7 +165,9 @@ export function homeLiveParts(save, stacks = null) {
     return rest;
   });
   const places = {};
-  for (const tsid of HOME_LIVE_HERD_PLACES) {
+  // R99: and each other apartment's and treehouse's (js/home-rooms.js homeRoomKey).
+  const more = Object.keys(obj(save?.world?.streets) || {}).filter((k) => /^RH_HOME_(APT|TREE)_[1-9]\d?$/.test(k)).sort();
+  for (const tsid of [...HOME_LIVE_HERD_PLACES, ...more]) {
     let rows = obj(obj(obj(save?.world?.streets?.[tsid])?.features)?.['animal-husbandry'])?.animals;
     // The house's upper floors are the owner's own (G153): its ground floor's herd only.
     if (tsid === 'RH_HOME_INT' && Array.isArray(rows)) rows = rows.filter((r) => !(Number(r?.floor) > 0));
@@ -187,6 +199,7 @@ export function homeLiveParts(save, stacks = null) {
       ...(obj(homes.apartment) ? { apartment: decorLook(homes.apartment) } : {}),
       // The treehouse (js/treehouse.js, #1314), so a visitor in it sees each change.
       ...(obj(homes.treehouse) ? { treehouse: decorLook(homes.treehouse) } : {}),
+      ...otherRooms(homes, decorLook),
       tower: tower.built === true ? Object.fromEntries(TOWER_LOOK.filter((k) => k in tower).map((k) => [k, tower[k]])) : null,
       ...(stacks ? { stacks: stackLook(stacks) } : {}),
       placed: placedThingsLook(features),
@@ -197,6 +210,7 @@ export function homeLiveParts(save, stacks = null) {
       tower: towerDecor.map(decorContents),
       apartment: decorContents(homes.apartment),
       treehouse: decorContents(homes.treehouse),
+      ...otherRooms(homes, decorContents),
     },
   };
 }

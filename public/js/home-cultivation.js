@@ -91,8 +91,8 @@ import {
 } from './home-street-fixtures.js?v=db14c1f3';
 import { RADIO_HALF, RADIO_OUT_KEY, RADIO_STATE_KEY, normalizeRadioState } from './vine-radio.js?v=73986513';
 import { gardenHalfWidth } from './garden-view.js?v=3b210982';
-import { TREEHOUSE, treehouseBackGate, treehouseGroundHere } from './treehouse.js?v=dfcafb09';
-import { BOG_APARTMENT, bogCellarLadderX } from './bog-apartment.js?v=86d63d98';
+import { TREEHOUSE, treehouseBackGate, treehouseGroundHere } from './treehouse.js?v=4ddb059a';
+import { BOG_APARTMENT, bogCellarLadderX } from './bog-apartment.js?v=f96645e1';
 
 export const YARD_SEGMENT_W = 150;
 /** The house, porch and mailbox stand on a fixed lot between the yards. */
@@ -1107,7 +1107,9 @@ export function depleteCultivation(state, id, opts = {}) {
 
 /** The proto's project id (items/proto_*.js setJobData 'proto-'+tsid); the back yard's have their own. */
 export function restoreJobId(item, state = null) {
-  return `home-proto-${isBackYard(state) ? 'back-' : isBalcony(state) ? 'apt-' : isTreeYard(state) ? 'tree-' : isBogCellar(state) ? 'bog-' : ''}${item.id}-${item.cycle || 1}`;
+  // R99: the gardens of a second apartment or treehouse have their room's number in it.
+  const room = Number(state?.homeRoom) > 0 ? Number(state.homeRoom) : '';
+  return `home-proto-${isBackYard(state) ? 'back-' : isBalcony(state) ? `apt${room}-` : isTreeYard(state) ? `tree${room}-` : isBogCellar(state) ? `bog${room}-` : ''}${item.id}-${item.cycle || 1}`;
 }
 
 /** Reward multiplier the restore pays (quest.js: spirit.getMaxWearMultiplier()). */

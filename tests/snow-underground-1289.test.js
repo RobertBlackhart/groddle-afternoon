@@ -14,11 +14,11 @@ import { after, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { indoorReason } from '../public/js/indoors.js?v=e803ecda';
+import { indoorReason } from '../public/js/indoors.js?v=2909e733';
 import { CAVE_NAME, ownSkyReason, skyFollowsClock } from '../public/js/sky-clock.js?v=ba41bb20';
-import { weatherPlace } from '../public/js/weather.js?v=a2a6e5ea';
+import { weatherPlace } from '../public/js/weather.js?v=527fd8a6';
 import { snowSpellAt } from '../public/js/snow-spells.js?v=2e283662';
-import { snowFalls, seasonsFeature, snowState, snowForTests } from '../public/js/features/seasons-feature.js?v=fcd88ff7';
+import { snowFalls, seasonsFeature, snowState, snowForTests } from '../public/js/features/seasons-feature.js?v=653ce31d';
 import { UNDERGROUND_STREETS } from '../public/js/underground-streets.js?v=403e352a';
 import {
   CEILING,

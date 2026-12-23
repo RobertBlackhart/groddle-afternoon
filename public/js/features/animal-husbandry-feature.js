@@ -63,6 +63,7 @@
  * yardStarved.
  */
 
+import { homeRoomOfKey, placeKey } from '../home-rooms.js?v=ad14001e';
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=88a6c9da';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
@@ -71,7 +72,7 @@ import { isItemSolid } from '../street-model.js?v=ddb8ecaf';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b5d26d9a';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=6a8d27b7';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=5a44cfda';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=6411f501';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
@@ -136,16 +137,16 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=69e919f5';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=3540d7c0';
+} from '../animal-husbandry.js?v=6567f0e8';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=e09e41ce';
 import { flightGroundFor } from '../street-ecology.js?v=2bce4136';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=6627262a';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=06dc4e54';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=b1363b02';
+import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=d9107fc1';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=3d91b5dc';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
@@ -284,13 +285,16 @@ function floorTag(engine) {
   return f > 0 ? { floor: f } : {};
 }
 
+/** R99: the plain key is the first apartment's or treehouse's here, whichever is shown (js/home-rooms.js). */
+const firstRoom = (key) => (key === TREEHOUSE_HERD || key === APARTMENT_HERD ? `${key}_0` : key);
+
 function slot(engine, key = here(engine)) {
   if (key === TOWER_HERD) {
     const house = normalizeHusbandrySlot(engine.streetSlot(HUSBANDRY_FEATURE_ID, HOUSE_TSID));
     house.tower = normalizeHusbandrySlot(house.tower || {});
     return house.tower;
   }
-  return normalizeHusbandrySlot(engine.streetSlot(HUSBANDRY_FEATURE_ID, key));
+  return normalizeHusbandrySlot(engine.streetSlot(HUSBANDRY_FEATURE_ID, firstRoom(key)));
 }
 
 function yardSlot(engine) {
@@ -307,13 +311,16 @@ function herdPlaces(engine) {
     const tower = engine.streetSlot(HUSBANDRY_FEATURE_ID, HOUSE_TSID)?.tower;
     if (tower && typeof tower === 'object') out.push(TOWER_HERD);
   }
-  for (const extra of [TREEHOUSE_HERD, APARTMENT_HERD]) {
-    if (engine.streetTsid === extra) {
+  // R99: each apartment and treehouse you have been in, by its own key (js/home-rooms.js); the plain one is the first.
+  const rooms = Array.isArray(known) ? known.filter((k) => /^RH_HOME_(TREE|APT)(_\d{1,2})?$/.test(k)).map((k) => k.replace(/_0$/, '')) : [TREEHOUSE_HERD, APARTMENT_HERD];
+  const shownKey = homeRoomOfKey(engine.streetTsid) ? placeKey(engine.streetTsid) : '';
+  for (const extra of new Set([...rooms, ...(shownKey ? [shownKey] : [])])) {
+    if (shownKey === extra) {
       out.push(extra);
       continue;
     }
-    if (!Array.isArray(known) || known.includes(extra)) {
-      const existing = engine.streetSlot?.(HUSBANDRY_FEATURE_ID, extra);
+    {
+      const existing = engine.streetSlot?.(HUSBANDRY_FEATURE_ID, firstRoom(extra));
       if (existing && typeof existing === 'object' && (existing.animals?.length || existing.sticks?.length || existing.machines?.length)) {
         out.push(extra);
       }

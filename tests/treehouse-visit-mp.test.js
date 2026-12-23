@@ -25,11 +25,11 @@ const docBefore = globalThis.document;
 const body = new FakeEl('body');
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: () => null, querySelector: () => null };
 
-const nmp = await import('../public/js/neighbours-mp.js?v=a0bfccba');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=3240e2c6');
-const { TREEHOUSE_BOX_UID_BASE, APARTMENT_BOX_UID_BASE, boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=97f61a4c');
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=10154669');
-const { TREEHOUSE } = await import('../public/js/treehouse.js?v=dfcafb09');
+const nmp = await import('../public/js/neighbours-mp.js?v=e95b5218');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=187c49d7');
+const { TREEHOUSE_BOX_UID_BASE, APARTMENT_BOX_UID_BASE, boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=ef58613b');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6b91d966');
+const { TREEHOUSE } = await import('../public/js/treehouse.js?v=4ddb059a');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -200,7 +200,7 @@ describe('visiting online (features/neighbours-mp-feature.js)', () => {
     sent.splice(0);
     neighboursMpFeature.visitTreehouse({ owner: { id: 7, name: 'Ada' }, lot: 1115 }, engine);
     await settle();
-    assert.deepEqual(take('home_knock'), [{ t: 'home_knock', owner: 7 }]);
+    assert.deepEqual(take('home_knock'), [{ t: 'home_knock', owner: 7, lot: 1115 }]);
     assert.notEqual(scenes.at(-1)?.tsid, 'MPH_7_TREE', 'not in yet');
     adaLetIn = true;
     client.msg({ t: 'home_let_in', owner: { id: 7, name: 'Ada' }, inside: proof({ exp: Math.floor(Date.now() / 1000) + 600, at: 'treehouse' }) });

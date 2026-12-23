@@ -51,6 +51,7 @@
  *   empty bags (site LedgerBoxes::cabinetMove).
  */
 
+import { cleanRoomNo } from './home-rooms.js?v=ad14001e';
 import { priceText } from './price.js?v=35cd2331';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=0824b483';
 import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=59c1d39a';
@@ -941,21 +942,25 @@ export const APARTMENT_BOX_UID_BASE = 100000000;
 export const TREEHOUSE_BOX_UID_BASE = 200000000;
 
 /** The uid the site and the server know a box by: its id in the house, on Tower floor `tower`, or in the apartment or treehouse. */
-export function boxSiteUid(id, tower = null, { apartment = false, treehouse = false } = {}) {
+export function boxSiteUid(id, tower = null, { apartment = false, treehouse = false, room = 0 } = {}) {
   const n = whole(id);
   if (!(n > 0) || n >= TOWER_BOX_UID_BASE) return 0;
-  if (treehouse) return TREEHOUSE_BOX_UID_BASE + n;
-  if (apartment) return APARTMENT_BOX_UID_BASE + n;
+  // R99: a second apartment's or treehouse's (`room` 1) are a million on, as the next Tower floor's.
+  const nth = cleanRoomNo(room) * TOWER_BOX_UID_BASE;
+  if (treehouse) return TREEHOUSE_BOX_UID_BASE + nth + n;
+  if (apartment) return APARTMENT_BOX_UID_BASE + nth + n;
   if (tower == null) return n;
   const f = Math.floor(Number(tower));
   return f >= 0 && f < TOWER_BOX_FLOORS ? TOWER_BOX_UID_BASE * (f + 1) + n : 0;
 }
 
-/** Where a site uid stands: { tower: floor or null, apartment / treehouse: true in that room, id: the room's own piece id }. */
+const nthRoom = (rest) => ({ id: rest % TOWER_BOX_UID_BASE, ...(rest >= TOWER_BOX_UID_BASE ? { room: Math.floor(rest / TOWER_BOX_UID_BASE) } : {}) });
+
+/** Where a site uid stands (`room`: which of the apartments or treehouses, left out for the first): { tower: floor or null, apartment / treehouse: true in that room, id: the room's own piece id }. */
 export function boxPlaceOf(uid) {
   const n = whole(uid);
-  if (n >= TREEHOUSE_BOX_UID_BASE) return { tower: null, apartment: false, treehouse: true, id: n - TREEHOUSE_BOX_UID_BASE };
-  if (n >= APARTMENT_BOX_UID_BASE) return { tower: null, apartment: true, treehouse: false, id: n - APARTMENT_BOX_UID_BASE };
+  if (n >= TREEHOUSE_BOX_UID_BASE) return { tower: null, apartment: false, treehouse: true, ...nthRoom(n - TREEHOUSE_BOX_UID_BASE) };
+  if (n >= APARTMENT_BOX_UID_BASE) return { tower: null, apartment: true, treehouse: false, ...nthRoom(n - APARTMENT_BOX_UID_BASE) };
   if (n < TOWER_BOX_UID_BASE) return { tower: null, apartment: false, treehouse: false, id: n };
   return { tower: Math.floor(n / TOWER_BOX_UID_BASE) - 1, apartment: false, treehouse: false, id: n % TOWER_BOX_UID_BASE };
 }

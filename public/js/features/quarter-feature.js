@@ -56,18 +56,19 @@ import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=70e1b100';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=fd66f3d3';
-import { HOME_APARTMENT_TSID } from '../homes.js?v=33c6b093';
+import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=90b0690d';
+import { cleanRoomNo, freeRoomNo } from '../home-rooms.js?v=ad14001e';
+import { HOME_APARTMENT_TSID } from '../homes.js?v=cc06a6aa';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=10154669';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=6b91d966';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=83852f44';
-import { homeStreetLayout } from '../home-cultivation.js?v=333d18ae';
+import { homeStreetLayout } from '../home-cultivation.js?v=88431817';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=85f922cb';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=59c1d39a';
-import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=5ffb955c';
+import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=265d3bf5';
 import { aptPieceUrl } from '../apartment-style.js?v=c35531e7';
 import { wantsHiresDecos } from '../deco-hires.js?v=fc68b987';
 import { isBogApartmentStreet, bogBoardWords } from '../bog-apartments.js?v=6451e660';
@@ -127,7 +128,7 @@ import {
   abodeSlotSummary,
   normalizeHoldings,
   normalizeSlots,
-} from '../quarter.js?v=b4a82798';
+} from '../quarter.js?v=5d4ea2ab';
 import {
   ABODE_DEED_EVENTS,
   ABODE_DEED_TIERS,
@@ -136,14 +137,14 @@ import {
   REAL_ESTATE_DEED_2,
   REAL_ESTATE_DEED_2_DEF,
 } from '../abode-deed-quests.js?v=868c8370';
-import { acceptOffer } from '../quest-offers.js?v=3d8bb68e';
-import { parseQuestConversation } from '../quests.js?v=f304b29a';
-import { towerApi } from './home-tower-feature.js?v=0053968d';
-import { TREEHOUSE_STYLES, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=dfcafb09';
-import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=0c250885';
-import { homeSaleDialog } from '../home-sale.js?v=dd477149';
-import { buybackLine } from '../home-buyback.js?v=e70a7a97';
-import { MOVE_TEXT, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=e43fa3e7';
+import { acceptOffer } from '../quest-offers.js?v=cd4d9be0';
+import { parseQuestConversation } from '../quests.js?v=632d7322';
+import { towerApi } from './home-tower-feature.js?v=dfce4247';
+import { TREEHOUSE_STYLES, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=4ddb059a';
+import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=ff6f7bf5';
+import { homeSaleDialog } from '../home-sale.js?v=d1ffd282';
+import { buybackLine } from '../home-buyback.js?v=db76221d';
+import { MOVE_TEXT, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=39615e15';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -275,6 +276,8 @@ let retries = 0;
 let pending = '';
 /** The block a claim or give-up was sent from, for naming the lot in the answer. */
 let pendingStreet = '';
+/** R99: the room of the apartment a give-up was sent for, read before the site's list changes. */
+let pendingRoom = 0;
 /** Online: the site moves homes (its block answer's `moves`, src/Quarter.php move). */
 let movesOk = false;
 let qaExposed = false;
@@ -336,21 +339,21 @@ function holdingsList(engine) {
     const out = [];
     for (const k of HOME_KINDS) {
       const h = held[k];
-      if (h?.lot) out.push({ street: h.street, lot: h.lot, kind: k, paid: h.paid || 0, homeHouse: k === 'lot' && h.homeHouse === true, showName: true, name: '', treeStyle: '' });
+      if (h?.lot) out.push({ street: h.street, lot: h.lot, kind: k, paid: h.paid || 0, homeHouse: k === 'lot' && h.homeHouse === true, showName: true, name: '', treeStyle: '', ...(h.room ? { room: h.room } : {}) });
     }
     // #1698: before quarter's askHeld resolves, include any cached treehouse holding from treehouse-feature.
     const th = engine?.query?.('treehouseHeld');
-    if (th?.lot) out.push({ street: th.street, lot: th.lot, kind: 'treehouse', paid: th.paid || 0, homeHouse: false, showName: th.showName !== false, name: '', treeStyle: th.style || '' });
+    if (th?.lot) out.push({ street: th.street, lot: th.lot, kind: 'treehouse', paid: th.paid || 0, homeHouse: false, showName: th.showName !== false, name: '', treeStyle: th.style || '', ...(th.room ? { room: th.room } : {}) });
     return out;
   }
   const out = [];
   for (const k of HOME_KINDS) {
     const h = slice[k];
-    if (h?.lot) out.push({ street: h.street, lot: h.lot, kind: k, paid: h.paid || 0, homeHouse: k === 'lot' && soloHomeHouse, showName: k === 'lot' ? soloLook.showName : soloAptLook.showName, name: k === 'lot' ? soloLook.name : '', treeStyle: '' });
+    if (h?.lot) out.push({ street: h.street, lot: h.lot, kind: k, paid: h.paid || 0, homeHouse: k === 'lot' && soloHomeHouse, showName: k === 'lot' ? soloLook.showName : soloAptLook.showName, name: k === 'lot' ? soloLook.name : '', treeStyle: '', ...(h.room ? { room: h.room } : {}) });
   }
   for (const e of soloExtra) if (e?.lot) out.push({ ...e });
   const th = engine?.query?.('treehouseHeld');
-  if (th?.lot) out.push({ street: th.street, lot: th.lot, kind: 'treehouse', paid: th.paid || 0, homeHouse: false, showName: th.showName !== false, name: '', treeStyle: th.style || '' });
+  if (th?.lot) out.push({ street: th.street, lot: th.lot, kind: 'treehouse', paid: th.paid || 0, homeHouse: false, showName: th.showName !== false, name: '', treeStyle: th.style || '', ...(th.room ? { room: th.room } : {}) });
   return out;
 }
 
@@ -361,6 +364,12 @@ function holdingsOfKind(engine, kind) {
 function holdingAt(engine, street, lot) {
   const b = blockOf(street)?.tsid || street;
   return holdingsList(engine).find((h) => h.lot === lot && (blockOf(h.street)?.tsid || h.street) === b) || null;
+}
+
+/** R99: the room behind a door of yours: the block's own row says it, else your list of homes; 0 for the first. */
+function roomAt(engine, street, lot) {
+  const row = blockOf(street) === blockOf(engine.street?.tsid) ? lots.get(lot) : null;
+  return cleanRoomNo(row?.room) || cleanRoomNo(holdingAt(engine, street, lot)?.room);
 }
 
 /** I502: current slot summary (online from site `slots`, solo from local holdings + soloBonusUnlocked). */
@@ -460,13 +469,14 @@ function soloLots(engine) {
   const home = engine.homeContext?.() || {};
   const apartment = kind === 'apartment';
   const look = apartment ? { showName: soloAptLook.showName } : soloLook;
-  const addMine = (h) => {
+  const addMine = (h, own = look) => {
     if (h?.lot && blockOf(h.street) && blockOf(h.street) === blockOf(engine.street?.tsid)) {
-      out.set(h.lot, { owner: { id: -1, name: engine.pc?.name || 'You' }, house: home.house || null, style: home.style || 'meadow', ...normalizeLotLook(look), homeHouse: !apartment && soloHomeHouse });
+      out.set(h.lot, { owner: { id: -1, name: engine.pc?.name || 'You' }, house: home.house || null, style: home.style || 'meadow', ...normalizeLotLook(own), homeHouse: !apartment && soloHomeHouse, ...(h.room ? { room: h.room } : {}) });
     }
   };
   addMine(slice[kind]);
-  for (const e of soloExtra) if (e.kind === kind) addMine(e);
+  // R99: another apartment's plaque shows or hides your name by itself.
+  for (const e of soloExtra) if (e.kind === kind) addMine(e, apartment ? { showName: e.showName !== false } : look);
   // QA (solo, I440): &quarterfirebogs=<n> gives n more lots of a lot block neighbours with Firebog Houses, each
   // its own branches and every other one facing right (a street of moving flames, for the frame time check).
   const bogs = Math.floor(Number(engine.param?.('quarterfirebogs')) || 0);
@@ -930,15 +940,23 @@ function ensureOnline(engine) {
       const kind = homeKind(street);
       // #1123 part 2: what a rebuy within a game day puts back, read before the lot leaves (its sign, the plaque).
       const keep = released ? { street: blockOf(street)?.tsid || street, lot, settings: homeSettings(engine, kind, lot) } : null;
+      // R99: the room sold, or the new home's own: the site's word, else the smallest you have free, as it gives them out.
+      const blockTsid = blockOf(street)?.tsid || street;
+      const others = holdingsOfKind(engine, kind).filter((h) => !(h.lot === lot && (blockOf(h.street)?.tsid || h.street) === blockTsid));
+      const room = kind === 'lot' ? 0 : msg.room != null ? cleanRoomNo(msg.room) : released ? pendingRoom : freeRoomNo(others.map((h) => h.room));
       // A new lot shows your house style as it is; its own house is yours only once you pick it (the site stores 0).
-      held[kind] = released ? noHolding() : { street: blockOf(street)?.tsid || street, lot, paid: currants, homeHouse: kind === 'lot' ? false : null };
+      const bought = { street: blockTsid, lot, paid: currants, homeHouse: kind === 'lot' ? false : null, ...(room ? { room } : {}) };
+      const left = others[0];
+      if (released) held[kind] = left ? { street: left.street, lot: left.lot, paid: left.paid || 0, homeHouse: kind === 'lot' ? left.homeHouse === true : null, ...(left.room ? { room: left.room } : {}) } : noHolding();
+      else if (!others.length) held[kind] = bought;
+      holdings = [...holdingsList(engine).filter((h) => h.kind !== kind), ...others, ...(released ? [] : [{ ...bought, kind, homeHouse: false, showName: true, name: '', treeStyle: '' }])];
       syncLotHouse(engine);
       tell(engine, released ? T.released(name, currants) : T.claimed(name, currants));
       if (released && kind === 'lot') homesFeature.homeBuybackKeep?.(engine, { kind, ...keep });
-      if (released) apartmentGone(engine, name, street, keep);
+      if (released) apartmentGone(engine, name, street, keep, room);
       if (!released) settleHomestead(engine, street);
       // #1123 part 2: the same home bought back within a game day: its room, and its settings at the site.
-      if (!released) boughtBack(engine, kind, held[kind]);
+      if (!released) boughtBack(engine, kind, bought);
       refresh(engine, { force: true });
     } else {
       tell(engine, (msg?.why !== 'have' && msg?.text) || refusal(msg?.why, street, { engine }));
@@ -1111,12 +1129,8 @@ function askSell(engine, targetLot = 0) {
   // #1123: it names what goes with the home, and its Sell is red, apart from Keep it and slow to arm (js/home-sale.js).
   if (typeof engine.scriptedDialogue !== 'function') return release(engine, lot);
   const label = lotName(lot, engine.street?.tsid);
-  // I502 (W13): one of several apartments: its room stays with the one you keep (release skips the give-back).
   const kind = kindHere(engine);
-  const blockTsid = blockOf(engine.street?.tsid)?.tsid || engine.street?.tsid;
-  const other = kind === 'apartment' ? holdingsOfKind(engine, kind).find((h) => !(h.lot === lot && (blockOf(h.street)?.tsid || h.street) === blockTsid)) : null;
-  const keep = other ? lotName(other.lot, other.street) : '';
-  engine.scriptedDialogue(homeSaleDialog({ kind, label, back: sellBack(paid), title: `${paid > 0 ? T.sellVerb : T.giveUpVerb}?`, onYes: () => release(engine, lot), keep }));
+  engine.scriptedDialogue(homeSaleDialog({ kind, label, back: sellBack(paid), title: `${paid > 0 ? T.sellVerb : T.giveUpVerb}?`, onYes: () => release(engine, lot) }));
   return true;
 }
 
@@ -1146,7 +1160,9 @@ function claim(engine, lot) {
       engine.updateHud?.();
     }
     const kind = homeKind(street);
-    const entry = { street: blockOf(street).tsid, lot, paid: price };
+    // R99: a new apartment has a room of its own, the smallest number free.
+    const room = kind === 'apartment' ? freeRoomNo(holdingsOfKind(engine, kind).map((h) => h.room)) : 0;
+    const entry = { street: blockOf(street).tsid, lot, paid: price, ...(room ? { room } : {}) };
     if (slice[kind]?.lot) {
       soloExtra = [...soloExtra, { ...entry, kind, homeHouse: false, showName: true, name: '', treeStyle: '' }];
     } else {
@@ -1183,8 +1199,9 @@ function release(engine, targetLot = 0) {
   const multiOfKind = holdingsOfKind(engine, kind).length > 1;
   // #873: an apartment is sold only when everything in it can be packed whole (homes-feature
   // apartmentGiveBack's census, tried on a copy): otherwise no sale and nothing moves.
-  if (isApartmentStreet(street) && !multiOfKind) {
-    const check = homesFeature.homeApartmentGiveBack?.(engine, { dryRun: true });
+  const room = kind === 'apartment' ? roomAt(engine, street, lot) : 0;
+  if (isApartmentStreet(street)) {
+    const check = homesFeature.homeApartmentGiveBack?.(engine, { dryRun: true, room, street: blockOf(street)?.tsid || street });
     if (check && check.ok === false) return tell(engine, check.msg || APARTMENT_ROOM_TEXT.packRefused);
   }
   if (!multiplayer(engine)) {
@@ -1207,7 +1224,8 @@ function release(engine, targetLot = 0) {
       if (promoteIdx >= 0) {
         const nextPrimary = soloExtra[promoteIdx];
         soloExtra = soloExtra.filter((_, i) => i !== promoteIdx);
-        slice = { ...slice, [kind]: { street: nextPrimary.street, lot: nextPrimary.lot, paid: nextPrimary.paid || 0 } };
+        slice = { ...slice, [kind]: { street: nextPrimary.street, lot: nextPrimary.lot, paid: nextPrimary.paid || 0, ...(nextPrimary.room ? { room: nextPrimary.room } : {}) } };
+        if (kind === 'apartment') soloAptLook = normalizeLotLook({ showName: nextPrimary.showName !== false });
       } else {
         slice = { ...slice, [kind]: noHolding() };
         if (kind === 'lot') {
@@ -1219,7 +1237,7 @@ function release(engine, targetLot = 0) {
     lots = soloLots(engine);
     // Sold: your house style is your last Glitch style again (homes.js `house`; Austin 2026-12-04).
     syncLotHouse(engine);
-    if (!multiOfKind) apartmentGone(engine, lotName(lot, street), street, keep);
+    apartmentGone(engine, lotName(lot, street), street, keep, room);
     engine.save?.();
     draw(engine);
     return tell(engine, QUARTER_TEXT.released(lotName(lot, street), back));
@@ -1232,6 +1250,7 @@ function release(engine, targetLot = 0) {
   if (online.client.send?.('quarter_release', payload) === false) return tell(engine, QUARTER_TEXT.off);
   pending = 'release';
   pendingStreet = street;
+  pendingRoom = room;
   return true;
 }
 
@@ -1245,7 +1264,7 @@ function movesTo(engine, lot) {
   if (!to.street || closedHere(engine)) return [];
   const mine = holdingsOfKind(engine, kind);
   return mine.map((h) => {
-    const from = { street: blockOf(h.street)?.tsid || h.street, lot: h.lot, paid: h.paid || 0, homeHouse: h.homeHouse === true };
+    const from = { street: blockOf(h.street)?.tsid || h.street, lot: h.lot, paid: h.paid || 0, homeHouse: h.homeHouse === true, ...(h.room ? { room: h.room } : {}) };
     return { kind, from, to, cost: moveCost(to.price, from.paid), label: lotName(from.lot, from.street), several: mine.length > 1, why: moveWhy({ from, to, currants: purse(engine) }) };
   });
 }
@@ -1319,9 +1338,9 @@ function lotPriceAt(engine, to) {
  * (homes-feature apartmentGiveBack), and says so. `street` the floor it was on (nothing for a lot).
  * #1123 part 2: `keep` ({ street, lot, settings }) sets how it was aside for a rebuy within a game day.
  */
-function apartmentGone(engine, label, street, keep = null) {
+function apartmentGone(engine, label, street, keep = null, room = 0) {
   if (street && !isApartmentStreet(street)) return;
-  const res = homesFeature.homeApartmentGiveBack?.(engine, { where: label, ...(keep ? { keep } : {}) });
+  const res = homesFeature.homeApartmentGiveBack?.(engine, { where: label, room, street: blockOf(street)?.tsid || street || '', ...(keep ? { keep } : {}) });
   // Refused (the check before the sale passed, so only online when the save changed meanwhile): it all
   // stays in the apartment's save, counted by the ledger as before.
   if (res?.ok === false) return tell(engine, APARTMENT_ROOM_TEXT.packKept);
@@ -1336,7 +1355,7 @@ function apartmentGone(engine, label, street, keep = null) {
  */
 function homeSettings(engine, kind, lot) {
   const row = multiplayer(engine) ? lots.get(lot) : null;
-  if (kind === 'apartment') return { showName: (multiplayer(engine) ? normalizeLotLook(row) : soloAptLook).showName };
+  if (kind === 'apartment') return { showName: (multiplayer(engine) ? normalizeLotLook(row) : normalizeLotLook(lots.get(lot) || soloAptLook)).showName };
   const look = multiplayer(engine) ? normalizeLotLook(row) : soloLook;
   return { showName: look.showName, name: look.name, homeHouse: multiplayer(engine) ? held.lot.homeHouse === true : soloHomeHouse };
 }
@@ -1346,12 +1365,19 @@ function homeSettings(engine, kind, lot) {
  * game day of its sale: homes-feature sets its room out again from the Furniture tab, and its settings come
  * back here (solo at once; online through the site's look route, as setLotLook sends them). Says so.
  */
+/** Solo: your name shown or hidden on one apartment's plaque ({ street, lot }); each has its own. */
+function setSoloPlaque(h, showName) {
+  const at = soloExtra.findIndex((e) => e.kind === 'apartment' && e.lot === h?.lot && blockOf(e.street) === blockOf(h?.street));
+  if (at >= 0) soloExtra = soloExtra.map((e, i) => (i === at ? { ...e, showName } : e));
+  else soloAptLook = normalizeLotLook({ showName });
+}
+
 function boughtBack(engine, kind, h) {
-  const back = homesFeature.homeBuybackRestore?.(engine, { kind, street: h?.street, lot: h?.lot });
+  const back = homesFeature.homeBuybackRestore?.(engine, { kind, street: h?.street, lot: h?.lot, room: h?.room || 0 });
   if (!back) return null;
   const s = back.settings || {};
   if (!multiplayer(engine)) {
-    if (kind === 'apartment') soloAptLook = normalizeLotLook({ showName: s.showName !== false });
+    if (kind === 'apartment') setSoloPlaque(h, s.showName !== false);
     else {
       soloLook = normalizeLotLook({ showName: s.showName !== false, name: s.name || '' });
       soloHomeHouse = s.homeHouse === true;
@@ -1400,7 +1426,7 @@ export function setLotLook(engine, change = {}, targetLot = 0) {
   }
   const line = (look) => (apartment ? (look.showName ? APARTMENT_PLATE_TEXT.shown : APARTMENT_PLATE_TEXT.hidden) : lookChangeLine(change, look));
   if (!multiplayer(engine)) {
-    if (apartment) soloAptLook = normalizeLotLook({ showName: next.showName });
+    if (apartment) setSoloPlaque({ street: engine.street?.tsid, lot }, next.showName);
     else soloLook = normalizeLotLook(next);
     lots = soloLots(engine);
     engine.save?.();
@@ -1576,11 +1602,11 @@ function enterApartmentDoor(engine, row, lot) {
   const block = blockOf(tsid);
   if (!multiplayer(engine) || row.owner.id === myId(engine)) {
     engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
-    homesFeature.enterApartment({ street: block?.tsid || tsid, lot, label, hall: engine.street?.label || block?.label || '' }, engine);
+    homesFeature.enterApartment({ street: block?.tsid || tsid, lot, label, hall: engine.street?.label || block?.label || '', room: roomAt(engine, tsid, lot) }, engine);
     return true;
   }
   const name = shownOwner(engine, row);
-  if (engine.query?.('visitApartment', row.owner.id, name, engine, { door: label, via: 'apartment' }) == null) tell(engine, QUARTER_TEXT.off);
+  if (engine.query?.('visitApartment', row.owner.id, name, engine, { door: label, via: 'apartment', lot, roomNo: cleanRoomNo(row.room) }) == null) tell(engine, QUARTER_TEXT.off);
   return true;
 }
 
@@ -1650,13 +1676,14 @@ function heldRowFrom(r) {
   const h = normalizeHeld(r);
   // Whether your house style is the lot's own house (heldRow `homeHouse`): null from a site that sends none.
   const homeHouse = typeof r?.homeHouse === 'boolean' ? r.homeHouse : null;
-  return h ? { street: h.street, lot: h.lot, paid: Math.max(0, Math.floor(Number(r?.paid) || 0)), homeHouse } : noHolding();
+  const room = cleanRoomNo(r?.room);
+  return h ? { street: h.street, lot: h.lot, paid: Math.max(0, Math.floor(Number(r?.paid) || 0)), homeHouse, ...(room ? { room } : {}) } : noHolding();
 }
 
 /** The site's `held`, `holdings`, and `slots` into module state; true when shortcuts need refresh. */
 function takeHeld(answer, engine = null) {
   if (!answer?.held || typeof answer.held !== 'object') return false;
-  const before = `${held.apartment.street}:${held.apartment.lot}|${holdings.map((h) => `${h.kind}:${h.street}:${h.lot}`).join(',')}|${slots.bonusUnlocked}`;
+  const before = `${held.apartment.street}:${held.apartment.lot}|${holdings.map((h) => `${h.kind}:${h.street}:${h.lot}:${h.room || 0}`).join(',')}|${slots.bonusUnlocked}`;
   held = { lot: heldRowFrom(answer.held.lot), apartment: heldRowFrom(answer.held.apartment) };
   if (Array.isArray(answer.holdings)) {
     holdings = normalizeHoldings(answer.holdings);
@@ -1678,7 +1705,7 @@ function takeHeld(answer, engine = null) {
   }
   // #1046: an open Customize your house window draws again, its lot card now known.
   refreshHousePicker();
-  const after = `${held.apartment.street}:${held.apartment.lot}|${holdings.map((h) => `${h.kind}:${h.street}:${h.lot}`).join(',')}|${slots.bonusUnlocked}`;
+  const after = `${held.apartment.street}:${held.apartment.lot}|${holdings.map((h) => `${h.kind}:${h.street}:${h.lot}:${h.room || 0}`).join(',')}|${slots.bonusUnlocked}`;
   return after !== before;
 }
 
@@ -1734,7 +1761,7 @@ function holdQaApartment(engine) {
   // QA (solo) W13 &abodedemo=1: with &homeapt=1, a second apartment (303 Froughtful Villa Apartments, 4,000 paid)
   // on the first deed (+1 slot): the Home window's two apartment rows, their Sell, and the slot fold.
   if (!multiplayer(engine) && engine?.param?.('abodedemo') && slice.apartment.lot && !soloExtra.length) {
-    soloExtra = [{ street: 'GQF0100000001', lot: 303, kind: 'apartment', paid: 4000, homeHouse: false, showName: true, name: '', treeStyle: '' }];
+    soloExtra = [{ street: 'GQF0100000001', lot: 303, kind: 'apartment', paid: 4000, homeHouse: false, showName: true, name: '', treeStyle: '', room: 1 }];
     soloBonusUnlocked = Math.max(soloBonusUnlocked, 1);
   }
 }
@@ -1809,6 +1836,18 @@ function abodePlaces(engine) {
 
 function treeSprite(style) {
   return TREEHOUSE_STYLES[style]?.sprite || '';
+}
+
+/** Solo, a save from before R99: your other apartments get the next room numbers, in the order bought. PURE. */
+export function roomsGiven(extra, first) {
+  const used = first?.lot ? [first.room || 0] : [];
+  return extra.map((e) => {
+    if (e.kind !== 'apartment') return e;
+    const { room: had, ...rest } = e;
+    const room = had && !used.includes(had) ? had : freeRoomNo(used);
+    used.push(room);
+    return room ? { ...rest, room } : rest;
+  });
 }
 
 function abodeRowById(engine, id) {
@@ -2189,6 +2228,19 @@ export const quarterFeature = {
     return abodeSlotCards(engine);
   },
 
+  /** R99: the Finder's name for room `n` of `kind`: its address when you hold more than one, else ''. */
+  abodeRoomName(kind, n, engine) {
+    const mine = abodeHoldingsLabelled(engine).filter((h) => h.kind === kind);
+    return mine.length > 1 ? mine.find((h) => (h.room || 0) === n)?.label || '' : '';
+  },
+
+  /** R99: to the door of the home room `n` of `kind` is behind; null with one of the kind (its own shortcut goes). */
+  abodeRoomGo(kind, n, engine) {
+    const mine = holdingsOfKind(engine, kind);
+    const h = mine.length > 1 && mine.find((x) => (x.room || 0) === n);
+    return h ? abodeTrip(engine, { kind, street: h.street, lot: h.lot }) : null;
+  },
+
   /** W13: the fold's Buy deed, asked first. */
   abodeDeedBuy(tier, engine) {
     return abodeDeedBuy(engine, tier);
@@ -2202,14 +2254,14 @@ export const quarterFeature = {
     // Your lot's own house as your house style, kept with the lot (sold, it goes).
     let res = out && slice.lot.lot ? { ...out, ...lookSlice(soloLook), ...(soloHomeHouse ? { homeHouse: true } : {}) } : out;
     if (soloExtra.length || soloBonusUnlocked > 0) {
-      res = { ...(res || {}), ...(soloExtra.length ? { extra: soloExtra.map((e) => ({ street: e.street, lot: e.lot, kind: e.kind, ...(e.paid > 0 ? { paid: e.paid } : {}) })) } : {}), ...(soloBonusUnlocked > 0 ? { bonusUnlocked: soloBonusUnlocked } : {}) };
+      res = { ...(res || {}), ...(soloExtra.length ? { extra: soloExtra.map((e) => ({ street: e.street, lot: e.lot, kind: e.kind, ...(e.paid > 0 ? { paid: e.paid } : {}), ...(e.room ? { room: e.room } : {}), ...(e.showName === false ? { showName: false } : {}) })) } : {}), ...(soloBonusUnlocked > 0 ? { bonusUnlocked: soloBonusUnlocked } : {}) };
     }
     return res;
   },
 
   restore(saved, engine) {
     slice = multiplayer(engine) ? normalizeQuarterSlice(null) : normalizeQuarterSlice(saved);
-    soloExtra = multiplayer(engine) || !Array.isArray(saved?.extra) ? [] : normalizeHoldings(saved.extra);
+    soloExtra = multiplayer(engine) || !Array.isArray(saved?.extra) ? [] : roomsGiven(normalizeHoldings(saved.extra), slice.apartment);
     soloBonusUnlocked = multiplayer(engine) ? 0 : Math.max(0, Math.floor(Number(saved?.bonusUnlocked) || 0));
     soloLook = normalizeLotLook(multiplayer(engine) || !slice.lot.lot ? null : saved);
     soloAptLook = normalizeLotLook(multiplayer(engine) || !slice.apartment.lot ? null : { showName: saved?.apartment?.showName });

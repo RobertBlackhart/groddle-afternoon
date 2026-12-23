@@ -34,13 +34,13 @@ import {
   lotName,
   quarterTextFor,
   refusalText,
-} from '../public/js/quarter.js?v=b4a82798';
+} from '../public/js/quarter.js?v=5d4ea2ab';
 import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=8126f02d';
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=65132bed';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { polCardTitle } from '../public/js/screen-fx.js?v=5e1a249a';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=3254058a';
-import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=6384cf42';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=86ca2eff';
+import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=903064c3';
 import { Display, fakePixi } from './fake-scene.js';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=116e874c';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
@@ -361,7 +361,7 @@ describe('a visitor at an owned apartment door (online)', () => {
       quarterFeature.runVerb(t, verbs[0].id, engine);
       assert.equal(engine.log.visits.length, 1);
       assert.equal(engine.log.visits[0][0], 7);
-      assert.deepEqual(engine.log.visits[0][3], { door: '240 Gregarious Towers', via: 'apartment' });
+      assert.deepEqual(engine.log.visits[0][3], { door: '240 Gregarious Towers', via: 'apartment', lot: 240, roomNo: 0 });
       // The lift's note for this floor reads the table drawn now.
       assert.equal(quarterFeature.liftArmNote(GT2, engine), '7 for sale');
     } finally {

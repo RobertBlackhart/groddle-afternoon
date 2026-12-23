@@ -36,16 +36,7 @@ export const HOME_SALE_KINDS = Object.freeze(['apartment', 'treehouse', 'lot']);
  * PURE: what selling a home of `kind` does, one plain line each, in the order a player would worry
  * about them. Each line is what the sale code does (tests/home-sale-1123.test.js checks them against it).
  */
-export function homeSaleLines(kind, { keep = '' } = {}) {
-  // I502 (W13): one of two or more apartments or treehouses. Its room is the one you keep (quarter-feature release
-  // and treehouse-feature sell skip the give-back then), so nothing is packed away and no rebuy is set aside.
-  const kept = String(keep || '').replace(/[<>]/g, '');
-  if (kept && (kind === 'apartment' || kind === 'treehouse')) {
-    return [
-      `Nothing is packed away: the furniture and everything inside stay in your ${kind} at ${kept}.`,
-      'Only the door and its name plate go.',
-    ];
-  }
+export function homeSaleLines(kind) {
   if (kind === 'apartment') {
     return [
       'Your furniture goes back to your Furniture tab.',
@@ -85,12 +76,12 @@ export const HOME_SALE_NO = 'Keep it';
  * PURE: the question's text (js/quest-text.js markup: <br> only): what comes back, then
  * what goes. `label` the home's name ("204 Gregarious Towers"), `back` the currants it brings back.
  */
-export function homeSaleText({ kind, label = '', back = 0, keep = '' } = {}) {
+export function homeSaleText({ kind, label = '', back = 0 } = {}) {
   const n = Math.max(0, Math.floor(Number(back) || 0));
   // A lot's name is the player's own (#807): no markup of its own reaches the card.
   const name = String(label || 'this home').replace(/[<>]/g, '');
   const head = n > 0 ? `Sell ${name} back for ${currantsText(n)} currants?` : `Give up ${name}? You got it free, so nothing comes back.`;
-  const lines = homeSaleLines(kind, { keep }).map((line) => `• ${line}`);
+  const lines = homeSaleLines(kind).map((line) => `• ${line}`);
   return [head, '', ...lines].join('<br>');
 }
 
@@ -98,12 +89,12 @@ export function homeSaleText({ kind, label = '', back = 0, keep = '' } = {}) {
  * The options for engine.scriptedDialogue (game.js openScriptedQuestDialogue `danger`) that ask before
  * a home is sold; `onYes` sells it.
  */
-export function homeSaleDialog({ kind, label, back, title, onYes, keep = '' }) {
+export function homeSaleDialog({ kind, label, back, title, onYes }) {
   const yes = homeSaleYes(back);
   return {
     title: title || (kind === 'apartment' ? 'Sell this apartment?' : kind === 'treehouse' ? 'Sell this treehouse?' : 'Sell this lot?'),
     kicker: label,
-    beats: [{ text: homeSaleText({ kind, label, back, keep }), response: yes }],
+    beats: [{ text: homeSaleText({ kind, label, back }), response: yes }],
     cancelable: true,
     primaryLabel: yes,
     cancelLabel: HOME_SALE_NO,

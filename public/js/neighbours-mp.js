@@ -26,13 +26,14 @@
 
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=68b56577';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=08f06ec1';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=6b76f9d5';
-import { normalizeVisitIcons } from './giant-icons.js?v=9fce2cdc';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=e12eafb4';
+import { normalizeVisitIcons } from './giant-icons.js?v=9108c66a';
 import { GIFT_WRAPPED } from './gifts.js?v=07b4456f';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=445c8cb3';
-import { housePlace, isHousePlace } from './home-floors.js?v=0a1dc6be';
-import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=5ffb955c';
-import { blockOf, lotHouseOf } from './quarter.js?v=b4a82798';
+import { housePlace, isHousePlace } from './home-floors.js?v=41a58b3d';
+import { cleanRoomNo, placeName, readPlaceName } from './home-rooms.js?v=ad14001e';
+import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=265d3bf5';
+import { blockOf, lotHouseOf } from './quarter.js?v=5d4ea2ab';
 import { isLotHouseSprite } from './lot-houses.js?v=e9af4677';
 import { cleanCopyTag } from './tools.js?v=462473ca';
 
@@ -157,9 +158,10 @@ export const NEIGHBOURS_TEXT = Object.freeze({
  */
 export function mayTendYard(yard, key, aptKey = false) {
   // The apartment balcony's gardens: the apartment's key alone (mayTendBalcony; keys are per place).
-  if (yard === 'balcony') return aptKey === true;
+  // R99: 'balcony:1' and 'tree:1' are a second apartment's and treehouse's: the same keys.
+  if (/^balcony(:|$)/.test(yard)) return aptKey === true;
   // Lane treeyard: the treehouse yard's (yard "tree"): the house's key, as the treehouse's own door and cabinets.
-  if (yard === 'tree') return key === true;
+  if (/^tree(:|$)/.test(yard)) return key === true;
   return key === true || yard === 'street';
 }
 
@@ -253,9 +255,10 @@ export function homeStreetFor(ownerId, room = 'street', floor = 0) {
   if (!id) return '';
   if (room === 'tower') return `${TOWER_STREET_PREFIX}${id}_${towerFloorOf(floor)}`;
   // The owner's apartment (js/apartment.js): APT_<id>, a place of the house's (homes.go apartmentOwner).
-  if (room === 'apartment') return `${APARTMENT_STREET_PREFIX}${id}`;
+  // R99: `floor` is which of their apartments (APT_<id>_<n>, js/home-rooms.js; the first has none), as of their treehouses.
+  if (room === 'apartment') return `${APARTMENT_STREET_PREFIX}${id}${cleanRoomNo(floor) ? `_${cleanRoomNo(floor)}` : ''}`;
   // The owner's treehouse (js/treehouse.js): TREE_<id>, opened by a house key or a knock at its door (homes.go).
-  if (room === 'treehouse') return `${TREEHOUSE_STREET_PREFIX}${id}`;
+  if (room === 'treehouse') return `${TREEHOUSE_STREET_PREFIX}${id}${cleanRoomNo(floor) ? `_${cleanRoomNo(floor)}` : ''}`;
   if (room !== 'interior') return `${HOME_STREET_PREFIX}${id}`;
   const f = houseFloorOf(floor);
   return f ? `${HOUSE_STREET_PREFIX}${id}_${f}` : `${HOUSE_STREET_PREFIX}${id}`;
@@ -295,8 +298,8 @@ export function visitSceneTsid(ownerId, room = 'street', floor = 0) {
   const id = positiveId(ownerId);
   if (!id) return '';
   if (room === 'tower') return `${VISIT_SCENE_PREFIX}${id}_T${towerFloorOf(floor)}`;
-  if (room === 'apartment') return `${VISIT_SCENE_PREFIX}${id}${APARTMENT_SCENE_SUFFIX}`;
-  if (room === 'treehouse') return `${VISIT_SCENE_PREFIX}${id}${TREEHOUSE_SCENE_SUFFIX}`;
+  if (room === 'apartment') return `${VISIT_SCENE_PREFIX}${id}${APARTMENT_SCENE_SUFFIX}${cleanRoomNo(floor) || ''}`;
+  if (room === 'treehouse') return `${VISIT_SCENE_PREFIX}${id}${TREEHOUSE_SCENE_SUFFIX}${cleanRoomNo(floor) || ''}`;
   if (room !== 'interior') return `${VISIT_SCENE_PREFIX}${id}`;
   const f = houseFloorOf(floor);
   return `${VISIT_SCENE_PREFIX}${id}_IN${f || ''}`;
@@ -304,10 +307,11 @@ export function visitSceneTsid(ownerId, room = 'street', floor = 0) {
 
 /** { owner, room, floor } a visit scene tsid names (floor 0 on the street and the house's ground floor), or null. */
 export function readVisitScene(tsid) {
-  const m = /^MPH_([1-9]\d{0,17})(_IN[12]?|_T\d|_APT|_TREE)?$/.exec(String(tsid || ''));
+  const m = /^MPH_([1-9]\d{0,17})(_IN[12]?|_T\d|_(?:APT|TREE)(?:[1-9]\d?)?)?$/.exec(String(tsid || ''));
   if (!m) return null;
-  if (m[2] === APARTMENT_SCENE_SUFFIX) return { owner: Number(m[1]), room: 'apartment', floor: 0 };
-  if (m[2] === TREEHOUSE_SCENE_SUFFIX) return { owner: Number(m[1]), room: 'treehouse', floor: 0 };
+  // R99: `floor` of an apartment or a treehouse is which of the owner's it is (0 the first).
+  if (m[2]?.startsWith(APARTMENT_SCENE_SUFFIX)) return { owner: Number(m[1]), room: 'apartment', floor: cleanRoomNo(m[2].slice(APARTMENT_SCENE_SUFFIX.length)) };
+  if (m[2]?.startsWith(TREEHOUSE_SCENE_SUFFIX)) return { owner: Number(m[1]), room: 'treehouse', floor: cleanRoomNo(m[2].slice(TREEHOUSE_SCENE_SUFFIX.length)) };
   if (m[2]?.startsWith('_T')) return { owner: Number(m[1]), room: 'tower', floor: Number(m[2].slice(2)) };
   if (m[2]) return { owner: Number(m[1]), room: 'interior', floor: Number(m[2].slice(3)) || 0 };
   return { owner: Number(m[1]), room: 'street', floor: 0 };
@@ -339,14 +343,14 @@ export function visitReloadPlan(scene, { x = null, through = '' } = {}) {
  * they are there. A Tower floor is TOWER_<id>_<floor> for its owner and its
  * visitors alike (MPVISIT), and so is an upper house floor, HOUSE_<id>_<floor> (G1249; R5, G1313).
  */
-export function sharedHomeStreet({ visit = null, me = 0, inHome = false, away = false, room = 'street', towerFloor = false, ownTowerFloor = null, houseFloor = 0, apartment = false, treehouse = false } = {}) {
+export function sharedHomeStreet({ visit = null, me = 0, inHome = false, away = false, room = 'street', towerFloor = false, ownTowerFloor = null, houseFloor = 0, apartment = false, treehouse = false, roomNo = 0 } = {}) {
   if (visit?.owner) return homeStreetFor(visit.owner, visit.room, visit.floor);
   // #1116: `away`, in a room entered from your home (its way back): no part of the home.
   if (!inHome || away || !positiveId(me)) return '';
   // Your own apartment (js/apartment.js): APT_<id>, shared with those you let in.
-  if (apartment) return homeStreetFor(me, 'apartment');
+  if (apartment) return homeStreetFor(me, 'apartment', roomNo);
   // Your own treehouse (js/treehouse.js): TREE_<id>, shared with those you let in and your house's key-holders.
-  if (treehouse) return homeStreetFor(me, 'treehouse');
+  if (treehouse) return homeStreetFor(me, 'treehouse', roomNo);
   if (Number.isInteger(ownTowerFloor) && ownTowerFloor >= 0) return homeStreetFor(me, 'tower', ownTowerFloor);
   // G1249: an upper house floor is a street of its own, shared as the ground floor is (R5, G1313).
   if (Number(houseFloor) > 0) return houseFloorStreet(me, Number(houseFloor));
@@ -408,7 +412,9 @@ export const INSIDE_APARTMENT = 'apartment';
 /** The owner's treehouse (js/treehouse.js; homes.go placeTreehouse, 2026-12-06): a knock at its door lets you in there only. */
 export const INSIDE_TREEHOUSE = 'treehouse';
 const INSIDE_PLACES = [INSIDE_HOUSE, INSIDE_APARTMENT, INSIDE_TREEHOUSE];
-const insidePlace = (place) => (INSIDE_PLACES.includes(place) ? place : INSIDE_HOUSE);
+// R99: and a second apartment's or treehouse's own name (apartment:1).
+const insidePlace = (place) => (INSIDE_PLACES.includes(place) || readPlaceName(place) ? place : INSIDE_HOUSE);
+const proofKeys = (id) => [...insideProofs.keys()].filter((k) => k.startsWith(`${id}:`));
 
 /** Keeps a let-in proof for owner (anything not shaped like one is ignored). */
 export function rememberInside(owner, proof, now = Date.now()) {
@@ -446,14 +452,14 @@ export function insideProof(owner, now = Date.now(), place = INSIDE_HOUSE) {
 export function insideProofUntil(owner) {
   const id = positiveId(owner);
   if (!id) return 0;
-  const untils = INSIDE_PLACES.map((at) => insideProofs.get(`${id}:${at}`)?.until || 0).filter((u) => u > 0);
+  const untils = proofKeys(id).map((k) => insideProofs.get(k)?.until || 0).filter((u) => u > 0);
   return untils.length ? Math.min(...untils) : 0;
 }
 
 /** Forgets owner's let-in proofs, every place (walked out, or the owner went offline). */
 export function forgetInside(owner) {
   const id = positiveId(owner);
-  for (const at of INSIDE_PLACES) insideProofs.delete(`${id}:${at}`);
+  for (const k of proofKeys(id)) insideProofs.delete(k);
 }
 
 /**
@@ -622,7 +628,26 @@ function visitTreehouse(row) {
  * The site's visit answer, checked: null unless it names an owner with a home. An owner who hides their
  * name at the door the visit came by (Neighbours::home `via`, Austin 2026-12-01) comes with none: `hidden`.
  */
-export function normalizeHomeView(answer) {
+/**
+ * R99: the site's visit answer as one place's door shows it: of a second apartment or treehouse (`place`
+ * 'apartment:1') its room is what the visit's apartment (treehouse) is, and whether you may be inside it. The rooms
+ * of the others leave this copy either way. PURE.
+ */
+export function homeAnswerAt(answer, place = '') {
+  if (!answer || typeof answer !== 'object') return answer;
+  const { apartmentRooms, treehouseRooms, ...homes } = answer.homes && typeof answer.homes === 'object' && !Array.isArray(answer.homes) ? answer.homes : {};
+  const at = readPlaceName(place);
+  if (!at?.room) return { ...answer, homes };
+  const rooms = at.kind === 'apartment' ? apartmentRooms : treehouseRooms;
+  const row = (Array.isArray(answer.rooms) ? answer.rooms : []).find((r) => r?.at === placeName(at.kind, at.room)) || null;
+  const room = row && rooms && typeof rooms === 'object' ? rooms[at.room] : null;
+  delete homes[at.kind];
+  if (room && typeof room === 'object') homes[at.kind] = room;
+  return { ...answer, homes, [at.kind]: row, [at.kind === 'apartment' ? 'insideApartment' : 'insideTreehouse']: Boolean(row) };
+}
+
+export function normalizeHomeView(raw, place = '') {
+  const answer = homeAnswerAt(raw, place);
   const owner = positiveId(answer?.owner?.id);
   const hidden = answer?.owner?.hidden === true;
   const name = hidden ? '' : String(answer?.owner?.name || '').trim().slice(0, 40);
@@ -832,8 +857,13 @@ export function mayOpenApartment({ me = 0, owner = 0, aptKey = false, letIn = fa
  */
 export function tendGardensFor(st, yard) {
   if (yard === 'back') return st?.backCult || null;
-  if (yard === 'balcony') return st?.aptCult || null;
-  if (yard === 'tree') return st?.treeCult || null;
+  // R99: each apartment's and treehouse's own ('balcony:1'), whichever is shown (homes-feature homeRoomParts).
+  const own = /^(balcony|tree)(?::([1-9]\d?))?$/.exec(String(yard || ''));
+  if (own) {
+    const kind = own[1] === 'tree' ? 'treehouse' : 'apartment';
+    if (typeof st?.roomParts === 'function') return st.roomParts(kind, cleanRoomNo(own[2]))?.cult || null;
+    return cleanRoomNo(own[2]) ? null : (kind === 'treehouse' ? st?.treeCult : st?.aptCult) || null;
+  }
   return st?.cult || null;
 }
 
@@ -1154,7 +1184,7 @@ export function normalizeTendActs(list, from = null) {
     from: { id: positiveId(a?.from?.id ?? from?.id), name: String(a?.from?.name || from?.name || 'Someone').slice(0, 40) },
     // The apartment balcony's gardens too (yard "balcony": apartment keys).
     // And the treehouse yard's (yard "tree": the house's keys, as the treehouse's door).
-    yard: a?.yard === 'back' || a?.yard === 'balcony' || a?.yard === 'tree' ? a.yard : 'street',
+    yard: a?.yard === 'back' || /^(balcony|tree)(:[1-9]\d?)?$/.test(String(a?.yard || '')) ? a.yard : 'street',
     garden: String(a?.garden || a?.g || ''),
     plot: String(a?.plot || a?.p || ''),
     act: String(a?.act || a?.a || ''),
@@ -1383,6 +1413,13 @@ export function normalizePlaceAccess(answer) {
     access[place] = PLACE_ACCESS_STATES.includes(v) ? v : 'knock';
     places[place] = answer.places?.[place] === true;
   }
+  // R99: each of your other apartments and treehouses has a door of its own (apartment:1).
+  for (const place of Object.keys(answer.places && typeof answer.places === 'object' ? answer.places : {})) {
+    if (!readPlaceName(place)?.room || answer.places[place] !== true) continue;
+    const v = answer.access?.[place];
+    access[place] = PLACE_ACCESS_STATES.includes(v) ? v : 'knock';
+    places[place] = true;
+  }
   return { access, places };
 }
 
@@ -1392,19 +1429,21 @@ export function normalizePlaceAccess(answer) {
  * [{ value, label, tip, on }] }.
  */
 export function placeDoorControl(place, state) {
-  if (!state || !PLACE_ACCESS_PLACES.includes(place) || state.places?.[place] !== true) return null;
+  const kind = readPlaceName(place)?.kind || place;
+  if (!state || !PLACE_ACCESS_PLACES.includes(kind) || state.places?.[place] !== true) return null;
   const now = PLACE_ACCESS_STATES.includes(state.access?.[place]) ? state.access[place] : 'knock';
   return {
     place,
-    label: PLACE_ACCESS_TEXT.group(place),
-    options: PLACE_ACCESS_STATES.map((value) => ({ value, label: PLACE_ACCESS_TEXT[value], tip: PLACE_ACCESS_TEXT[`${value}Tip`](place), on: value === now })),
+    label: PLACE_ACCESS_TEXT.group(kind),
+    options: PLACE_ACCESS_STATES.map((value) => ({ value, label: PLACE_ACCESS_TEXT[value], tip: PLACE_ACCESS_TEXT[`${value}Tip`](kind), on: value === now })),
   };
 }
 
 /** PURE: the locked line a visitor reads at a place's door (homes.go homeLockedText). */
 export function placeLockedText(place) {
-  if (place === 'apartment') return NEIGHBOURS_TEXT.aptLocked;
-  if (place === 'treehouse') return NEIGHBOURS_TEXT.treeLocked;
+  const kind = readPlaceName(place)?.kind || place;
+  if (kind === 'apartment') return NEIGHBOURS_TEXT.aptLocked;
+  if (kind === 'treehouse') return NEIGHBOURS_TEXT.treeLocked;
   return NEIGHBOURS_TEXT.houseLocked;
 }
 

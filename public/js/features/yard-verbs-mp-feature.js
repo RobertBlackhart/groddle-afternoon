@@ -99,26 +99,27 @@
  * yardApplied (acts applied to my home), yardSent (acts the site took).
  */
 
+import { placeKey, placeName } from '../home-rooms.js?v=ad14001e';
 import { itemGain } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } from '../patches.js?v=c3529e10';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { trantStatusLabel } from '../trants.js?v=b9577da7';
 import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=3d3788f6';
-import { animalStatusLabel } from '../animals.js?v=5a44cfda';
-import { namedAnimalLabel } from '../animal-husbandry.js?v=69e919f5';
+import { animalStatusLabel } from '../animals.js?v=6411f501';
+import { namedAnimalLabel } from '../animal-husbandry.js?v=6567f0e8';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
-import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=333d18ae';
-import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=a0bfccba';
+import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=88431817';
+import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=e95b5218';
 import { savedThrough, saveStore } from '../save-store.js?v=e9b89017';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=10154669';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=0bdfc0b8';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=97681448';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=6b91d966';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=7b6faf1a';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=cc892a1e';
 import {
   BACK_YARD_STREET,
   LOCAL_ANIMAL_VERBS,
-  PLACE_PREFIX,
-  PLACE_STREET,
+  placePrefix,
+  placeStreet,
   YARD_STREET,
   YARD_TEXT as T,
   YARD_VERBS_MP_ID,
@@ -137,22 +138,22 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=29a3c772';
+} from '../yard-verbs-mp.js?v=367fc26c';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=b1363b02';
+import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=d9107fc1';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=3d91b5dc';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=00476de8';
 import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=fe8b247a';
 import { getGameDayKey } from '../game-day.js?v=6a8d27b7';
-import { rockReady, treeReady } from '../street-objects.js?v=32d1bfba';
+import { rockReady, treeReady } from '../street-objects.js?v=72931ace';
 import { quoteTrantCare } from '../trant-care.js?v=1b6c6182';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=c7194784';
 import { singToVerbState } from '../animal-flattery.js?v=00eec4db';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=dfb1488d';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=416de758';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
@@ -161,7 +162,7 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../yard-stock-mp.js?v=30602925';
+} from '../yard-stock-mp.js?v=57eee2dc';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { animalFloorY, nearestSurfaceY } from '../walk-surface.js?v=7b735c25';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';
@@ -234,7 +235,7 @@ export function visitPlace(scene) {
   if (!scene) return '';
   if (scene.room === 'street') return 'street';
   if (scene.room === 'interior') return scene.floor > 0 ? '' : 'yard';
-  return scene.room === 'treehouse' || scene.room === 'apartment' ? scene.room : '';
+  return scene.room === 'treehouse' || scene.room === 'apartment' ? placeName(scene.room, scene.floor) : '';
 }
 
 function createSession(engine, client) {
@@ -519,14 +520,14 @@ function createSession(engine, client) {
 
   function draw(view, tsid, name) {
     clearVisit();
-    const place = Object.hasOwn(PLACE_PREFIX, view.place) ? view.place : 'street';
+    const place = placePrefix(view.place) ? view.place : 'street';
     const back = place === 'yard';
     // G1225 / #1321: in split home scenes (house back yard, treehouse yard, apartment balcony), animals keep to their side of the wall.
     const queriedBounds = engine.query?.('homeAnimalBounds', engine) ?? null;
     const roomX = back ? Number(engine.query?.('homeVisitHere', engine)?.roomX) || 0 : 0;
     const fallbackWall = engine.query?.('homeAnimalWall', engine) ?? (roomX > 0 ? roomX + YARD_WALL_DX : null);
     const bounds = queriedBounds || (fallbackWall != null ? { left: Number(engine.worldLeft) || 0, wall: fallbackWall, yardFloorY: back ? BACK_YARD_GROUND_Y : null } : null);
-    visit = { owner: view.owner, name, tsid, view, place, prefix: PLACE_PREFIX[place] || '', groundY: back ? BACK_YARD_GROUND_Y : STREET_GROUND_Y, wall: bounds?.wall ?? null, bounds, idsKey: yardIdsKey(view), plots: new Map(), trees: new Map(), animals: new Map(), rocks: new Map(), nodes: new Map(), fixtures: [], fixturesKey: '' };
+    visit = { owner: view.owner, name, tsid, view, place, prefix: placePrefix(place) || '', groundY: back ? BACK_YARD_GROUND_Y : STREET_GROUND_Y, wall: bounds?.wall ?? null, bounds, idsKey: yardIdsKey(view), plots: new Map(), trees: new Map(), animals: new Map(), rocks: new Map(), nodes: new Map(), fixtures: [], fixturesKey: '' };
     const hx = houseX(view);
     // #883: each row where the owner's game stands it (a stored rx its yard rules settle elsewhere).
     const shifts = yardRowShifts(view.cult?.items, yardState(view));
@@ -1244,7 +1245,7 @@ function createSession(engine, client) {
    * Patches, and #1258 the house's herd), or (#1258) the treehouse's or the apartment's herd (no Patches).
    */
   function ownSlots(place = 'street') {
-    const tsid = PLACE_STREET[place] || YARD_STREET;
+    const tsid = placeStreet(place);
     const patches = place === 'street' || place === 'yard' ? engine.streetSlot?.('patches', tsid) || {} : { plots: {} };
     if (!patches.plots || typeof patches.plots !== 'object') patches.plots = {};
     const husbandry = engine.streetSlot?.('animal-husbandry', tsid) || {};
@@ -1260,7 +1261,7 @@ function createSession(engine, client) {
   /** I am at home on my street (place 'yard': in my house, with its back yard; #1258 'treehouse', 'apartment': there). */
   function onMyStreet(place = 'street') {
     const home = engine.homeContext?.() || {};
-    return Boolean(home.inHome) && engine.streetTsid === (PLACE_STREET[place] || YARD_STREET);
+    return Boolean(home.inHome) && placeKey(engine.streetTsid) === placeKey(placeStreet(place));
   }
 
   /** Applies acts to my home once each, tells me, and saves the ids the site drops. */
