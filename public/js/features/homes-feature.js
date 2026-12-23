@@ -346,18 +346,20 @@ import {
   groupLeaders,
   groupMovesUpDown,
   lineUp,
+  lineUpColumn,
   moveGroup,
   normalizeLayouts,
   pickable,
   saveLayout,
+  spaceColumn,
   spaceEvenly,
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=087b1032';
+} from '../home-steward.js?v=92455949';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=8d82e666';
 // #1538 (ours): Icons and Garden Gnomes arrange with Nudgery II and III as pieces do.
-import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=4bbc94bd';
+import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=6b93908b';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, fitLayout, frameFit, frameOrientation, framedSnapId, refreshFramedHolder, snapFrameGeometry } from '../snap-frame.js?v=c0ad0a82';
@@ -371,7 +373,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=1026d822';
 import { fadeInNewNear } from '../poof-fade.js?v=72466584';
-import { projectApi } from './street-jobs-feature.js?v=cb76e8da';
+import { projectApi } from './street-jobs-feature.js?v=9093f149';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=0b16d089';
 import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=2a3d96c4';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=38f9cd14';
@@ -11150,23 +11152,32 @@ function endGroupDrag(engine, cancelled = false) {
   publish(engine);
 }
 
-/** Line up or Space evenly on the picked group: one undo entry, saved. */
+/** The picked pieces' arranging tools by name (js/home-steward.js). */
+function arrangePieces(group, how) {
+  const opts = { doorClass: DOOR_CLASS };
+  if (how === 'line') return lineUp(decor, group, group[0], opts);
+  if (how === 'line-column') return lineUpColumn(decor, group, group[0], opts);
+  if (how === 'space-column') return spaceColumn(decor, group, opts);
+  return spaceEvenly(decor, group, opts);
+}
+
+/** Line up or Space evenly on the picked group, along or (wall pieces) up and down: one undo entry, saved. */
 function arrangeGroup(engine, how) {
   const group = pickedNow();
   const things = pickedThingsNow(engine).length > 0;
   if (!steward(engine) || (group.length < 2 && !things)) return { ok: false, reason: 'none' };
   const start = things ? null : captureArrange(engine, 'furniture');
-  const res = things ? arrangeThings(engine, how) : how === 'line' ? lineUp(decor, group, group[0], { doorClass: DOOR_CLASS }) : spaceEvenly(decor, group, { doorClass: DOOR_CLASS });
+  const res = things ? arrangeThings(engine, how) : arrangePieces(group, how);
   if (res.ok && things) {
     drawStackSelection(engine);
     engine.playSound?.('UI_TOGGLE', { volume: 0.4 });
-    engine.toast?.(how === 'line' ? STEWARD_TOOLS_TEXT.lined : STEWARD_TOOLS_TEXT.spaced, 1600);
+    engine.toast?.(how.startsWith('line') ? STEWARD_TOOLS_TEXT.lined : STEWARD_TOOLS_TEXT.spaced, 1600);
   } else if (res.ok) {
     for (const m of res.moves) carryRiders(engine, m.id, m.dx, m.dy);
     commitArrange(engine, start);
     engine.save();
     engine.playSound?.('UI_TOGGLE', { volume: 0.4 });
-    engine.toast?.(how === 'line' ? STEWARD_TOOLS_TEXT.lined : STEWARD_TOOLS_TEXT.spaced, 1600);
+    engine.toast?.(how.startsWith('line') ? STEWARD_TOOLS_TEXT.lined : STEWARD_TOOLS_TEXT.spaced, 1600);
   } else {
     engine.playSound?.('CLICK_FAILURE', { volume: 0.4 });
     if (res.msg) engine.toast?.(res.msg, 2200);
@@ -11203,9 +11214,19 @@ function tiltSelected(engine, dir) {
 
 /** The picked group's floating actions: Line up and Space evenly (and the nudge pad on touch). */
 function groupPop(engine, group) {
-  const actions = [
-    { label: STEWARD_TOOLS_TEXT.lineUp, title: STEWARD_TOOLS_TEXT.lineUpTip, attrs: { 'data-home-steward': 'line' }, onClick: () => arrangeGroup(engine, 'line') },
-    { label: STEWARD_TOOLS_TEXT.spaceEvenly, title: group.length < 3 ? STEWARD_TOOLS_TEXT.fewToSpace : STEWARD_TOOLS_TEXT.spaceTip, disabled: group.length < 3, attrs: { 'data-home-steward': 'space' }, onClick: () => arrangeGroup(engine, 'space') },
+  const T = STEWARD_TOOLS_TEXT;
+  const few = group.length < 3;
+  // #1765: pieces hung on the wall line up and space both ways; the rest only along.
+  const both = groupMovesUpDown(decor, group, { doorClass: DOOR_CLASS });
+  const button = (how, label, title, disabled = false) => ({ label, title, ...(disabled ? { disabled } : {}), attrs: { 'data-home-steward': how }, onClick: () => arrangeGroup(engine, how) });
+  const actions = both ? [
+    button('line', T.lineRow, T.lineRowTip),
+    button('line-column', T.lineColumn, T.lineColumnTip),
+    button('space', T.spaceRow, few ? T.fewToSpace : T.spaceTip, few),
+    button('space-column', T.spaceColumn, few ? T.fewToSpace : T.spaceColumnTip, few),
+  ] : [
+    button('line', T.lineUp, T.lineUpTip),
+    button('space', T.spaceEvenly, few ? T.fewToSpace : T.spaceTip, few),
   ];
   const extra = [];
   if (isTouchUi(document)) {
@@ -19754,6 +19775,7 @@ export const homesFeature = {
     if (action === 'layout') return runLayout(engine, args[0] === 'save' ? 'save' : 'use', Number(args[1]) || 0);
     if (action === 'line') return arrangeGroup(engine, 'line');
     if (action === 'space') return arrangeGroup(engine, 'space');
+    if (action === 'line-column' || action === 'space-column') return arrangeGroup(engine, action);
     if (action === 'tilt') return tiltSelected(engine, Number(args[0]) || 0);
     if (action === 'grid') return toggleArrangeGrid(engine);
     if (action === 'size') return setArrangePrefs(engine, nextGridSize(arrangePrefs));

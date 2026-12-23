@@ -142,6 +142,36 @@ describe('in Chrome: Decorate with Nudgery III', { skip: !chromium && 'no playwr
     await ctx.close();
   });
 
+  it('a stack on the wall lines up in a column and spaces up and down, on a computer and a phone (#1765)', { timeout: 120_000 }, async () => {
+    for (const phone of [false, true]) {
+      const { ctx, tab, qa, data, errors } = await (phone ? decorate('&nudgery=3', { width: 390, height: 844 }, { hasTouch: true, isMobile: true, userAgent: PHONE_UA }) : decorate('&nudgery=3'));
+      const cls = 'furniture_painting';
+      const ids = [];
+      for (const [x, y] of [[520, 250], [532, 330], [509, 470]]) ids.push((await qa('place', cls, x, y)).id);
+      await qa('pick', ids);
+      await tab.waitForTimeout(400);
+      const rows = async () => { const by = Object.fromEntries((await qa('state')).pieces.map((r) => [r.id, r])); return ids.map((id) => by[id]); };
+      const was = await rows();
+      if (SHOTS) await tab.screenshot({ path: join(SHOTS, `column-${phone ? 'phone' : 'computer'}-1.png`) });
+      const press = (how) => (phone ? tab.locator(`[data-home-steward="${how}"]:visible`).tap() : tab.locator(`[data-home-steward="${how}"]:visible`).click());
+      await press('line-column');
+      await tab.waitForTimeout(250);
+      let now = await rows();
+      assert.deepEqual(now.map((r) => [r.x, r.y]), was.map((r) => [was[0].x, r.y]), 'one above another, each at its height');
+      await press('space-column');
+      await tab.waitForTimeout(250);
+      now = await rows();
+      assert.equal(await data('homeStewardLast'), 'space-column:ok');
+      assert.ok(Math.abs(now[1].y - (now[0].y + now[2].y) / 2) <= 1, now.map((r) => r.y).join(' '));
+      if (SHOTS) await tab.screenshot({ path: join(SHOTS, `column-${phone ? 'phone' : 'computer'}-2.png`) });
+      await qa('undo');
+      await qa('undo');
+      assert.deepEqual((await rows()).map((r) => [r.x, r.y]), was.map((r) => [r.x, r.y]), 'two undos put it back');
+      assert.deepEqual(errors, []);
+      await ctx.close();
+    }
+  });
+
   it('without Nudgery III: a Shift-click selects as ever, no box, and Layouts is greyed', { timeout: 90_000 }, async () => {
     const { ctx, tab, qa, data, errors } = await decorate('&nudgery=2');
     const a = await qa('place', 'furniture_painting', 420, 400);

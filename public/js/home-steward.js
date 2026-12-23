@@ -7,9 +7,10 @@
  *   them together keeping their arrangement (moveGroup, fitGroupDelta). A piece resting on another
  *   picked piece rides along with it, as it does when its host is moved alone.
  * - Line up (lineUp): wall pieces take the first picked piece's height (their bottoms in a line);
- *   floor pieces stand on its floor line.
+ *   floor pieces stand on its floor line. Wall pieces also line up in a column (lineUpColumn, #1765).
  * - Space evenly (spaceEvenly): the outer two stay, the ones between spread out so the gaps between
- *   them are equal (or, when they overlap, their centres are).
+ *   them are equal (or, when they overlap, their centres are). Wall pieces also from top to bottom
+ *   (spaceColumn, #1765: a stack of storage cabinets).
  * - Tilt (tiltFurniture): a small decoration (a picture, a wall decoration, a table lamp or a
  *   tabletop ornament; not a window, a shelf or a storage piece) leans up to TILT_MAX degrees either
  *   way, in TILT_STEP steps. Kept with the piece (home-decor.js normalizePlaced `tilt`), so visitors
@@ -41,6 +42,14 @@ export const STEWARD_TOOLS_TEXT = Object.freeze({
   lineUpTip: 'Line the picked pieces up with the first one you picked',
   spaceEvenly: 'Space evenly',
   spaceTip: 'Spread the picked pieces out evenly between the outer two',
+  // Wall pieces go both ways (#1765), so each button says which.
+  lineRow: 'Line up in a row',
+  lineRowTip: 'Give the picked pieces the height of the first one you picked',
+  lineColumn: 'Line up in a column',
+  lineColumnTip: 'Put the picked pieces straight above or below the first one you picked',
+  spaceRow: 'Space across',
+  spaceColumn: 'Space up and down',
+  spaceColumnTip: 'Spread the picked pieces out evenly between the top and bottom ones',
   tiltLeft: 'Tilt left',
   tiltRight: 'Tilt right',
   tiltTip: 'Lean this decoration a little, up to 8 degrees either way',
@@ -262,6 +271,41 @@ export function spaceEvenly(state, ids, opts = {}) {
     if (xs[i] === row.x) return;
     targets.push({ row, at: { x: xs[i], y: row.y, ...(row.plat ? { plat: row.plat } : {}) }, want: { x: xs[i], y: row.y, on: row.on ?? null, plat: row.plat ?? null } });
   });
+  if (!targets.length) return { ok: false, reason: 'same', msg: STEWARD_TOOLS_TEXT.alreadySpaced };
+  return moveAll(state, targets);
+}
+
+/** Put the picked wall pieces straight above or below `anchorId` (the first picked): its centre, each at its own height (#1765). */
+export function lineUpColumn(state, ids, anchorId, opts = {}) {
+  const anchor = placedItem(state, anchorId);
+  const leaders = groupLeaders(state, ids, opts);
+  if (!anchor || leaders.length < 2) return { ok: false, reason: 'few' };
+  if (!groupMovesUpDown(state, ids, opts)) return { ok: false, reason: 'axis' };
+  const targets = leaders.filter((row) => row.x !== anchor.x).map((row) => ({ row, at: { x: anchor.x, y: row.y }, want: { x: anchor.x, y: row.y, on: null } }));
+  if (!targets.length) return { ok: false, reason: 'same', msg: STEWARD_TOOLS_TEXT.alreadyLined };
+  return moveAll(state, targets);
+}
+
+/** Space the picked wall pieces evenly from top to bottom: the top and bottom ones stay (#1765; spaceEvenly's rule, upright). */
+export function spaceColumn(state, ids, opts = {}) {
+  const leaders = groupLeaders(state, ids, opts).sort((a, b) => a.y - b.y || a.id - b.id);
+  if (leaders.length < 3) return { ok: false, reason: 'few', msg: STEWARD_TOOLS_TEXT.fewToSpace };
+  if (!groupMovesUpDown(state, ids, opts)) return { ok: false, reason: 'axis' };
+  const boxes = leaders.map(rowBox);
+  const last = leaders.length - 1;
+  const heights = boxes.map((b) => b.b - b.t);
+  const gap = (boxes[last].b - boxes[0].t - heights.reduce((s, h) => s + h, 0)) / last;
+  // A wall piece's y is its bottom.
+  let at = boxes[0].t;
+  const ys = leaders.map((row, i) => {
+    if (gap < 0) return Math.round(leaders[0].y + ((leaders[last].y - leaders[0].y) * i) / last);
+    const y = Math.round(at + heights[i]);
+    at += heights[i] + gap;
+    return y;
+  });
+  ys[0] = leaders[0].y;
+  ys[last] = leaders[last].y;
+  const targets = leaders.map((row, i) => ({ row, at: { x: row.x, y: ys[i] }, want: { x: row.x, y: ys[i], on: null } })).filter((t) => t.want.y !== t.row.y);
   if (!targets.length) return { ok: false, reason: 'same', msg: STEWARD_TOOLS_TEXT.alreadySpaced };
   return moveAll(state, targets);
 }

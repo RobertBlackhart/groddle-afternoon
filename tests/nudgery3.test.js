@@ -249,7 +249,7 @@ describe('the form at the counter', () => {
 
 describe('Steward’s tools in a room (js/home-steward.js, pure)', async () => {
   const d = await import('../public/js/home-decor.js?v=e14e6264');
-  const st = await import('../public/js/home-steward.js?v=087b1032');
+  const st = await import('../public/js/home-steward.js?v=92455949');
   const { FURNITURE_FIELDS } = await import('../public/js/home-arrange.js?v=5576d5d4');
 
   function room() {
@@ -314,6 +314,33 @@ describe('Steward’s tools in a room (js/home-steward.js, pure)', async () => {
     assert.equal(st.spaceEvenly(state, [a.id, b.id]).reason, 'few');
   });
 
+  it('lines a stack of wall pieces up in a column and spaces it from top to bottom (#1765)', () => {
+    const { state, a, b, c, chair } = room();
+    const p = d.placeFurniture(state, {}, 'furniture_painting', { x: 310, y: 250 }).item;
+    const q = d.placeFurniture(state, {}, 'furniture_painting', { x: 290, y: 330 }).item;
+    const top = p.y;
+    const mid = q.y;
+    assert.equal(st.moveGroup(state, [a.id], 0, 90).ok, true);
+    const ids = [p.id, q.id, a.id];
+    assert.equal(st.lineUpColumn(state, ids, p.id).ok, true);
+    assert.deepEqual([p.x, q.x, a.x], [310, 310, 310], 'under the first picked');
+    assert.deepEqual([p.y, q.y, a.y], [top, mid, 468], 'each at its own height');
+    assert.equal(st.lineUpColumn(state, ids, p.id).reason, 'same');
+    assert.equal(st.spaceColumn(state, ids).ok, true);
+    assert.deepEqual([p.y, a.y], [top, 468], 'the top and bottom ones stay');
+    assert.ok(Math.abs(q.y - (top + 468) / 2) <= 1, `${top} ${q.y} 468`);
+    assert.equal(st.spaceColumn(state, ids).reason, 'same');
+    // Pieces of different heights: the gaps are equal, not the bottoms.
+    assert.equal(st.moveGroup(state, [c.id], 0, 20).ok, true);
+    assert.equal(st.spaceColumn(state, [p.id, c.id, a.id]).ok, true);
+    const [k1, k2, k3] = [p, c, a].map(st.rowBox);
+    assert.ok(Math.abs((k2.t - k1.b) - (k3.t - k2.b)) <= 1 || k3.t - k1.b < k2.b - k2.t, 'equal gaps');
+    assert.equal(st.spaceColumn(state, [p.id, a.id]).reason, 'few');
+    // Only pieces hung on the wall.
+    assert.equal(st.lineUpColumn(state, [b.id, chair.id], b.id).reason, 'axis');
+    assert.equal(b.x, 500);
+  });
+
   it('a box on the floor picks what it touches; Shift-click adds and takes away', () => {
     const { state, a, b, chair } = room();
     assert.deepEqual(st.boxSelect(state, { x: 250, y: 300 }, { x: 520, y: 360 }).sort(), [a.id, b.id].sort());
@@ -345,7 +372,7 @@ describe('Steward’s tools in a room (js/home-steward.js, pure)', async () => {
 
 describe('saved room layouts (js/home-steward.js, pure)', async () => {
   const d = await import('../public/js/home-decor.js?v=e14e6264');
-  const st = await import('../public/js/home-steward.js?v=087b1032');
+  const st = await import('../public/js/home-steward.js?v=92455949');
 
   function room() {
     const state = d.createHomeDecorState({});
@@ -406,7 +433,7 @@ describe('saved room layouts (js/home-steward.js, pure)', async () => {
 
 describe('arranging a group hall as a Steward (the client’s side of the site’s check)', async () => {
   const d = await import('../public/js/home-decor.js?v=e14e6264');
-  const st = await import('../public/js/home-steward.js?v=087b1032');
+  const st = await import('../public/js/home-steward.js?v=92455949');
   const gh = await import('../public/js/group-hall-social.js?v=95bccf51');
 
   const hall = () => gh.hallRoomDecor({ placed: [{ id: 1, classTsid: 'furniture_rug', x: 700, y: 620 }, { id: 2, classTsid: 'furniture_chair', x: 640, y: 620 }, { id: 3, classTsid: 'furniture_painting', x: 900, y: 400 }], nextId: 4, wall: 'creamy_stripes' });
@@ -442,7 +469,7 @@ describe('arranging a group hall as a Steward (the client’s side of the site�
 });
 
 describe('a Steward’s change is sent onto the room as the site had it', async () => {
-  const st = await import('../public/js/home-steward.js?v=087b1032');
+  const st = await import('../public/js/home-steward.js?v=92455949');
   it('takes only where each piece stands (and the fixtures) from the edited room', () => {
     const raw = { placed: [{ id: 1, classTsid: 'furniture_chair', x: 10, y: 620, odd: 'kept' }, { id: 2, classTsid: 'furniture_rug', x: 50, y: 620, facingRight: true }], wall: 'w' };
     const edited = { placed: [{ id: 2, classTsid: 'furniture_rug', x: 90, y: 620, upgradeId: '' }, { id: 1, classTsid: 'furniture_chair', x: 10, y: 620, tilt: 2, upgradeId: '' }], wall: 'w', layout: 'house', fixtures: { vault: 700 } };
