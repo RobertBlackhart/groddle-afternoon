@@ -491,7 +491,7 @@ CLI: `cli effect --street lane --kind steam --x 800 --y -60`, `cli rumble --stre
 - `w`, `h` is the size one whole frame is drawn at; draw it facing right. `z` is its place among the layer's decos: a fence at `z` 30 stands in front of a goat at 25, which stands in front of a shed at 12.
 - Clips: `idle` loops while it stands, `walk` while it moves, `hello` plays when a player says hello; any other name is a trick for `habits` (now and then, by itself) and `verbs`.
 - `move.kind`: `walk` strolls between two x's and rests; `float` swims or flies to and fro, bobbing `rise` px; `pass` crosses from `from` to `to`, waits, and comes round again (a train, a cloud). Leave `move` out and it stays put.
-- `{"kind": "path", "points": [[x, y, wait], ...], "speed": 90, "loop": "back"}` goes from point to point, 2 to 12 of them, needing no floor (`loop` `round` goes on from the last to the first). On a leg steeper than 60 degrees it plays its `climb` clip, upside down on the way down, and `cling` while it waits on one: draw both facing the trunk on its right. That is a squirrel and its tree.
+- `{"kind": "path", "points": [[x, y, wait], ...], "speed": 90, "loop": "back"}` goes from point to point, 2 to 12 of them, needing no floor (`loop` `round` goes on from the last to the first). On a leg steeper than 60 degrees it plays its `climb` clip, upside down on the way down, and `cling` while it waits on one: draw both facing the trunk on its right. That is a squirrel and its tree. `clips` gives its points work, one for each in the same order: `"clips": [{"wait": "lift", "walk": "carry"}, {"wait": "put"}]` lifts at the first, carries to the second, puts down there and walks back in its own `walk`. A `wait` clip starts as it arrives and is held at its end, or goes round again when the wait is at least twice as long. Two routes whose waits and distances take the same time keep step, so give a loader and its truck the same round. `"ease": true` brakes for the points it waits at and gathers way after them, in the same time: a truck, not a squirrel.
 - A `name` makes it someone: a click opens its menu, and the map gets a **field guide** that counts who the player has met (`"guide": false` leaves a named thing, a fountain say, out of it). Without a name it is scenery.
 - `"glow": true` makes it a light: hidden by day, it comes up as the sky darkens (a lamp's glow, drawn on black or transparent). `"flicker": true` with it wavers, as a fire's light does.
 - To save space pack the frames yourself: `"sheet": {"w": 300, "h": 220, "rects": [[x, y, w, h, ox, oy], ...]}`, each frame's box in the picture and where it sits in the whole `w` by `h` frame, all in the picture's own pixels.
@@ -545,6 +545,7 @@ CLI: `cli effect --street lane --kind steam --x 800 --y -60`, `cli rumble --stre
 - `x` is always the middle. A `pool` (`look`: `lava`, `mud` or `water`) has its surface at `y`; feet that go under it are tossed back to where they last stood. Leave a gap in the floor for it, with its surface a little lower than the floor.
 - A `mover` is a floor `w` wide that goes from `x`, `y` to `x2`, `y2` and back, `secs` a way, waiting `wait` seconds at each end: a raft when it goes across, a lift when it goes up. Stop it 20 to 40 px short of the bank.
 - A `vent` lifts whoever steps in, `rise` px up from `y`. End a ledge 20 to 40 px beside its top so they can steer onto it. `on` and `off` make it blow and rest; a floor across the column stops the steam there.
+- A `stream` is scenery that rolls past, like the view from a train: its `sprite` laid side by side over `w`, its foot at `y`, at `speed` px a second (-900 to 900, below 0 to the left). Use several, the far ones slow and the near ones fast, behind the thing people ride in. With `runs` (conditions of the map's, `["map:rolling"]`) it rolls only while they hold, and pulls away and brakes gently.
 - Give it your own picture with `sprite`, `pic` (`{"w": 184, "h": 84, "drop": 60}`: the size it is drawn at, and how far its foot is under `y`) and, for moving pictures, `sheet` and `fps` as a creature has. A pool's picture is laid side by side across it, so its left and right edges must join. A vent's is one puff of steam. Without a picture the game draws a plain one.
 - The checks know them: a raft counts as a floor along its way, a lift or a vent as a ladder, and lava as nowhere to stand.
 
@@ -647,7 +648,7 @@ A map is held to these limits on every write:
 | population on a street | 12 of one class, 40 in all, 30 quoins |
 | effects on a street | 10 emitters, 150 particles alive |
 | creatures on a street | 60, each up to 240 frames |
-| gadgets on a street (lava, steam lifts, rafts, floors) | 16 |
+| gadgets on a street (lava, steam lifts, rafts, floors, moving scenery) | 16 |
 | items, badges, recipes, stations, shops in a map | 48, 16, 32, 6, 6 |
 | quests in a map, steps in a quest | 16, 8 |
 | rumble | 8 px of shake |

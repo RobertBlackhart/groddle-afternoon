@@ -19,7 +19,7 @@
  * features/map-real-feature.js puts them into the game; js/map-memory.js remembers them in the browser.
  */
 import { FLAG, ITEM_REF, MAP_CONDITION, ROUTINE_LIMITS, SETTING, aftersOf, givesOf, isRef, itemRefsOf, normaliseThing, takesOf, thingsOf } from './map-routines.js?v=0746368a';
-import { normaliseCreature } from './map-creatures.js?v=f70b8327';
+import { normaliseCreature } from './map-creatures.js?v=aa87738c';
 import { ITEM_NAMES } from './item-names-data.js?v=0553cee9';
 import { ITEM_BASE_COSTS } from './store-catalog.js?v=0f856000';
 import { OUTFIT_ID } from './outfit-rules.js?v=d0f70f5b';
@@ -331,7 +331,7 @@ export const realSprites = (zone) => ['items', 'badges', 'stations'].flatMap((k)
 export function whensOf(streets) {
   const out = [];
   for (const { key, street: s } of streets || []) {
-    for (const g of s?.gadgets || []) if (g?.when) out.push({ street: key, id: g.id, what: `Gadget ${g.id}`, when: g.when });
+    for (const g of s?.gadgets || []) for (const when of [g?.when, g?.runs]) if (when) out.push({ street: key, id: g.id, what: `Gadget ${g.id}`, when });
     for (const e of s?.emitters || []) if (e?.when) out.push({ street: key, id: e.id, what: `Effect ${e.id}`, when: e.when });
     for (const p of s?.signposts || []) (p.connects || []).forEach((c, i) => { if (c?.when) out.push({ street: key, id: `${p.id}/${i}`, what: `Signpost ${p.id}'s arm to ${c.label || c.tsid}`, when: c.when }); });
   }

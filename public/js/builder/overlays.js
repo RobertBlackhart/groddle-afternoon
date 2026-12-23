@@ -10,8 +10,8 @@
  *
  * No DOM; Pixi only through the Graphics handed in.
  */
-import { geoShape, permName, dashes, wallSides, shapeBounds } from './geometry-handles.js?v=c51fdaf7';
-import { floorLine, normaliseGadget } from '../map-gadgets.js?v=ccb3f4e0';
+import { geoShape, permName, dashes, wallSides, shapeBounds } from './geometry-handles.js?v=2c2112f0';
+import { floorLine, normaliseGadget } from '../map-gadgets.js?v=ee60895f';
 import { normaliseEmitter } from '../street-effects.js?v=5cbaf942';
 
 export const OVERLAY_COLOURS = Object.freeze({
@@ -69,7 +69,7 @@ export function drawCreatureMarkers(g, s, { px = (n) => n, shown = (kind, item) 
 
 /** Gadgets (js/map-gadgets.js): a pool's surface, a steam lift's column, a raft and the line it goes along. */
 export function drawGadgetMarkers(g, s, { px = (n) => n, shown = (kind, item) => item } = {}) {
-  const colours = { lava: 0xff7a1a, mud: 0xb98a63, water: 0x5fd0e0, vent: 0xe5e7eb, mover: 0x9ae66e, floor: 0xd8b48a };
+  const colours = { lava: 0xff7a1a, mud: 0xb98a63, water: 0x5fd0e0, vent: 0xe5e7eb, mover: 0x9ae66e, floor: 0xd8b48a, stream: 0xf2c94c };
   for (const raw of s.gadgets || []) {
     const item = shown('gadget', raw);
     const n = normaliseGadget(item);
@@ -82,6 +82,10 @@ export function drawGadgetMarkers(g, s, { px = (n) => n, shown = (kind, item) =>
     } else if (n.kind === 'vent') {
       strokeSegs(g, [...dashes(x1, sh.y1, x1, sh.y2, px(7), px(6)), ...dashes(x2, sh.y1, x2, sh.y2, px(7), px(6)), ...dashes(x1, sh.y1, x2, sh.y1, px(7), px(6))], line);
       g.poly([sh.x, sh.y1 - px(12), sh.x - px(7), sh.y1, sh.x + px(7), sh.y1]).fill({ color: colour });
+    } else if (n.kind === 'stream') {
+      strokeSegs(g, dashes(x1, sh.y1, x2, sh.y1, px(14), px(8)), line);
+      const d = Math.sign(n.speed) || 1;
+      g.poly([sh.x + d * px(16), sh.y1, sh.x, sh.y1 - px(8), sh.x, sh.y1 + px(8)]).fill({ color: line.color });
     } else if (n.kind === 'floor') {
       const f = floorLine(n);
       const [ox, oy] = [sh.x - n.x, sh.y1 - n.y];

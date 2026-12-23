@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { imageSize } from '../tools/image-size.mjs';
 import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?v=ddb8ecaf';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=b271ce9a';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=4d82b144';
 import {
   EZ_BOUGHS,
   EZ_COOKIN_BOUNDS,

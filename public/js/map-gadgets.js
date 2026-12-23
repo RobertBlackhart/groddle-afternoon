@@ -1,7 +1,7 @@
 /**
  * COMMUNITY MAPS: gadgets, the moving parts of a made street (Austin 2026-12-22, Old Smoulder the volcano).
  * Zone content like the creatures (js/map-creatures.js), carried by the street JSON of builder streets
- * (`gadgets[]`); no shipped street has them. Four kinds, each anchored at its middle:
+ * (`gadgets[]`); no shipped street has them. Five kinds, each anchored at its middle:
  *
  *   gadget { id: 'gadget_<n>', kind, x, y, w, z?, sprite?, pic?, sheet?, fps?, hidden?, ... }
  *     pool    lava, mud or water at y, w wide: feet that go under it are tossed back to where they last
@@ -13,6 +13,9 @@
  *             way with `wait` seconds at each end. It carries whoever stands on it
  *     floor   a plain floor that keeps still (a bridge somebody builds): w wide at y, or from x, y to x2, y2,
  *             its two ends, when it slopes (its picture is not turned: draw the slope)
+ *     stream  scenery that rolls past, as the tunnel does behind the subway's windows (Austin 2026-12-23): its picture
+ *             laid side by side over w, its foot at y, going by at `speed` px a second (below 0: to the left).
+ *             runs: conditions; it rolls only while they hold, and pulls away and brakes gently. Nobody stands on it
  *     when    conditions of the whole map's (js/map-routines.js MAP_CONDITION): it is there only while they
  *             hold, its floor too, and fades in and out
  *     sprite  its picture (the maker's own upload, or a library deco): a pool's is laid side by side across
@@ -29,23 +32,26 @@
  * across depends on them.
  */
 import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
-import { COMES, frameBox, sheetFrames } from './map-creatures.js?v=f70b8327';
+import { COMES, frameBox, sheetFrames } from './map-creatures.js?v=aa87738c';
 import { MAP_CONDITION, ROUTINE_LIMITS } from './map-routines.js?v=0746368a';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, onLoaded } from './textures.js?v=70e1b100';
 import { prefersReducedMotion } from './street-effects.js?v=5cbaf942';
 
-export const GADGET_KINDS = Object.freeze(['pool', 'vent', 'mover', 'floor']);
+export const GADGET_KINDS = Object.freeze(['pool', 'vent', 'mover', 'floor', 'stream']);
 /** Plain words for each kind (inspector, CLI, guide). */
-export const GADGET_WORDS = Object.freeze({ pool: 'Lava, mud or water', vent: 'Steam lift', mover: 'Raft or lift', floor: 'Floor or bridge' });
+export const GADGET_WORDS = Object.freeze({ pool: 'Lava, mud or water', vent: 'Steam lift', mover: 'Raft or lift', floor: 'Floor or bridge', stream: 'Moving scenery' });
 export const POOL_LOOKS = Object.freeze(['lava', 'mud', 'water']);
 export const GADGET_DEFAULTS = Object.freeze({
   pool: Object.freeze({ w: 200, look: 'lava', z: 28 }),
   vent: Object.freeze({ w: 120, rise: 300, z: 46 }),
   mover: Object.freeze({ w: 160, secs: 6, wait: 1.5, z: 38 }),
   floor: Object.freeze({ w: 200, z: 28 }),
+  stream: Object.freeze({ w: 1400, speed: -120, z: 4 }),
 });
 /** Each number's range (the schema's, $defs/gadget). */
-export const GADGET_RANGES = Object.freeze({ w: [40, 3000], rise: [60, 1500], secs: [1, 60], wait: [0, 30], on: [0.5, 60], off: [0, 60], fps: [1, 30], size: [4, 2400], drop: [-600, 600], way: 3000 });
+export const GADGET_RANGES = Object.freeze({ w: [40, 3000], rise: [60, 1500], secs: [1, 60], wait: [0, 30], on: [0.5, 60], off: [0, 60], fps: [1, 30], size: [4, 2400], drop: [-600, 600], way: 3000, speed: [-900, 900] });
+/** Seconds a stream takes to get most of the way to its speed, or to a stop. */
+export const STREAM_EASE = 1.1;
 /** What a toss says, in turn. */
 export const TOSS_WORDS = Object.freeze({
   lava: Object.freeze(['Hot! Hot hot hot!', 'That was lava.', 'Slightly singed. Nobody saw.', 'The floor is, in fact, lava.']),
@@ -79,6 +85,10 @@ export function normaliseGadget(g) {
     out.secs = within(g?.secs, d.secs, R.secs);
     out.wait = within(g?.wait, d.wait, R.wait);
   }
+  if (kind === 'stream') {
+    out.speed = within(g?.speed, d.speed, R.speed);
+    if (Array.isArray(g?.runs) && g.runs.length) out.runs = g.runs.map(String).filter((c) => MAP_CONDITION.test(c)).slice(0, ROUTINE_LIMITS.flags);
+  }
   if (kind === 'floor' && num(g?.x2, null) !== null && num(g?.y2, null) !== null && Number(g.x2) !== x) {
     out.x2 = clamp(num(g.x2, x), x - R.way, x + R.way);
     out.y2 = clamp(num(g.y2, y), y - R.way, y + R.way);
@@ -105,6 +115,20 @@ export function moverAt(n, t, out = { x: 0, y: 0 }) {
   out.x = n.x + (n.x2 - n.x) * k;
   out.y = n.y + (n.y2 - n.y) * k;
   return out;
+}
+
+/** PURE: a stream's speed now, `dt` seconds on: eased toward its own while it runs, toward nothing while it does not. */
+export function streamSpeed(n, now, runs, dt) {
+  const want = runs ? n.speed : 0;
+  const v = want + (now - want) * Math.exp(-dt / (STREAM_EASE / 3));
+  return Math.abs(v - want) < 0.5 ? want : v;
+}
+
+/** PURE: the pictures a stream needs to cover its width whatever it has rolled, and where each one's middle is. */
+export function streamTiles(w, tile, rolled = 0) {
+  const count = Math.ceil(w / tile) + 1;
+  const all = count * tile;
+  return Array.from({ length: count }, (_, i) => ((((i * tile + rolled) % all) + all) % all) - w / 2 - tile / 2);
 }
 
 /** PURE: how strongly a vent blows `t` seconds in (0..1); `warn` in the half second before it starts. */
@@ -163,7 +187,7 @@ export function gadgetReach(street, { always = false } = {}) {
   const floor = (id, x, y, w) => ({ id, x1: x - w / 2, y1: y, x2: x + w / 2, y2: y, pc_perm: -1, item_perm: 0 });
   for (const raw of street?.gadgets || []) {
     const n = normaliseGadget(raw);
-    if (n.hidden || (always && n.when?.length)) continue;
+    if (n.hidden || n.kind === 'stream' || (always && n.when?.length)) continue;
     if (n.kind === 'floor') platforms.push({ id: `${n.id}:floor`, ...floorLine(n), pc_perm: -1, item_perm: 0 });
     // A pool that comes and goes may be gone: never in anyone's way for good.
     else if (n.kind === 'pool') { if (!n.when?.length) pools.push({ x1: n.x - n.w / 2, x2: n.x + n.w / 2, y: n.y }); } else if (n.kind === 'vent') {
@@ -187,6 +211,7 @@ export function newGadget(kind, x, y) {
   if (kind === 'vent') return { kind, x: X, y: Y, w: GADGET_DEFAULTS.vent.w, rise: GADGET_DEFAULTS.vent.rise };
   if (kind === 'mover') return { kind, x: X - 150, y: Y - 40, x2: X + 150, y2: Y - 40, w: GADGET_DEFAULTS.mover.w, secs: GADGET_DEFAULTS.mover.secs };
   if (kind === 'floor') return { kind, x: X, y: Y, w: GADGET_DEFAULTS.floor.w };
+  if (kind === 'stream') return { kind, x: X, y: Y, w: GADGET_DEFAULTS.stream.w, speed: GADGET_DEFAULTS.stream.speed };
   return { kind: 'pool', look: 'lava', x: X, y: Y, w: GADGET_DEFAULTS.pool.w };
 }
 
@@ -220,6 +245,7 @@ function plain(PIXI, n) {
     const [body, top, hot] = LOOKS[n.look];
     g.rect(-n.w / 2, 0, n.w, 90).fill({ color: body }).rect(-n.w / 2, 0, n.w, 14).fill({ color: top }).rect(-n.w / 2, 0, n.w, 4).fill({ color: hot });
   } else if (n.kind === 'mover') g.roundRect(-n.w / 2, 0, n.w, 34, 12).fill({ color: 0x4a4250 }).roundRect(-n.w / 2, 0, n.w, 12, 6).fill({ color: 0x7d7285 });
+  else if (n.kind === 'stream') for (let i = 0; i < n.w / 80; i += 1) g.rect(i * 80 - n.w / 2, -10, 46, 6).fill({ color: 0xffffff, alpha: 0.5 });
   else if (n.kind === 'floor') {
     // Its middle is the box's: a plank from end to end.
     const { x1, y1, x2, y2 } = floorLine(n);
@@ -253,7 +279,7 @@ export function createMapGadgets(street, PIXI, view, opts = {}) {
     box.ownCull = true;
     box.mapGadget = n.id;
     lc.addChild(box);
-    const g = { n, box, at: { x: n.x, y: n.y }, dx: 0, dy: 0, blow: 0, warn: false, sprites: [], puffs: [], frames: null, whole: null, frame: -1, line: null, here: true, seen: 1 };
+    const g = { n, box, at: { x: n.x, y: n.y }, dx: 0, dy: 0, blow: 0, warn: false, sprites: [], puffs: [], frames: null, whole: null, frame: -1, line: null, here: true, seen: 1, runs: true, v: n.kind === 'stream' ? n.speed : 0, rolled: 0 };
     if (n.kind === 'mover') g.line = { id: n.id, x1: n.x - n.w / 2, y1: n.y, x2: n.x + n.w / 2, y2: n.y, pcPerm: -1, itemPerm: 0, gadget: true };
     if (n.kind === 'floor') {
       const l1 = floorLine(n);
@@ -273,7 +299,7 @@ export function createMapGadgets(street, PIXI, view, opts = {}) {
       g.puffW = n.pic?.w || n.w * 1.05;
     } else if (!has) box.addChild(plain(PIXI, n));
     else {
-      const count = n.kind === 'pool' ? Math.max(1, Math.ceil(n.w / pic.w - 0.02)) : 1;
+      const count = n.kind === 'pool' ? Math.max(1, Math.ceil(n.w / pic.w - 0.02)) : n.kind === 'stream' ? streamTiles(n.w, pic.w).length : 1;
       for (let i = 0; i < count; i += 1) {
         const s = new PIXI.Sprite(PIXI.Texture.EMPTY);
         anchorBottomCentre(s, 'deco');
@@ -283,7 +309,7 @@ export function createMapGadgets(street, PIXI, view, opts = {}) {
         g.sprites.push(s);
       }
       // A hair wider than its place, so no seam shows between two.
-      g.drawn = { w: n.kind === 'pool' ? n.w / count + 1 : pic.w, h: pic.h };
+      g.drawn = { w: n.kind === 'pool' ? n.w / count + 1 : n.kind === 'stream' ? pic.w + 1 : pic.w, h: pic.h };
     }
     if (has) {
       g.whole = holdTexture(`${decoBase}${n.sprite}.png`);
@@ -332,10 +358,12 @@ export function createMapGadgets(street, PIXI, view, opts = {}) {
       const x = at.x + lc.x;
       const y = at.y + lc.y;
       const h = cam.viewH || cam.h;
-      on = x + n.w / 2 + 80 > cam.x && x - n.w / 2 - 80 < cam.x + cam.w && y + 160 > cam.y && y - (n.rise || 0) - 160 < cam.y + h;
+      const tall = n.kind === 'stream' ? n.pic?.h || 0 : n.rise || 0;
+      on = x + n.w / 2 + 80 > cam.x && x - n.w / 2 - 80 < cam.x + cam.w && y + 160 > cam.y && y - tall - 160 < cam.y + h;
     }
     box.visible = on;
     if (!on) return;
+    if (n.kind === 'stream' && g.sprites.length) streamTiles(n.w, n.pic?.w || n.w, g.rolled).forEach((sx, i) => { g.sprites[i].x = sx; });
     if (n.kind === 'vent') drawVent(g);
     else if (g.frames && n.frames > 1 && !calm) {
       const f = Math.floor(t * n.fps) % n.frames;
@@ -369,6 +397,9 @@ export function createMapGadgets(street, PIXI, view, opts = {}) {
           const v = ventAt(g.n, t);
           g.blow = v.blow;
           g.warn = v.warn;
+        } else if (g.n.kind === 'stream' && !calm) {
+          g.v = streamSpeed(g.n, g.v, g.runs, dt);
+          g.rolled += g.v * dt;
         }
         place(g, cam);
       }

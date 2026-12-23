@@ -6,15 +6,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HAS_PHP, PHP } from './php.js';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
-import { GADGET_KINDS, GADGET_RANGES, POOL_LOOKS, TOSS_WORDS, gadgetReach, inPool, moverAt, newGadget, normaliseGadget, tossPath, ventAt, ventLift, VENT_SPEED } from '../public/js/map-gadgets.js?v=ccb3f4e0';
-import { nearest } from '../public/js/features/map-gadgets-feature.js?v=4bdb4301';
-import { applyOps } from '../public/js/builder/ops.js?v=c3b78054';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=b271ce9a';
-import { COMMUNITY_LIMITS } from '../public/js/builder/validate.js?v=641ed06e';
+import { GADGET_KINDS, GADGET_RANGES, POOL_LOOKS, TOSS_WORDS, gadgetReach, inPool, moverAt, newGadget, normaliseGadget, streamSpeed, streamTiles, tossPath, ventAt, ventLift, VENT_SPEED } from '../public/js/map-gadgets.js?v=ee60895f';
+import { nearest } from '../public/js/features/map-gadgets-feature.js?v=d72be1f5';
+import { applyOps } from '../public/js/builder/ops.js?v=3ac5edcc';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=4d82b144';
+import { COMMUNITY_LIMITS } from '../public/js/builder/validate.js?v=4756d84a';
 import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=fe3ea527';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
-import { dragHandle, geoHandles, moveBy } from '../public/js/builder/geometry-handles.js?v=c51fdaf7';
-import { fieldsToDrop } from '../public/js/builder/editor-gadgets.js?v=bea70ded';
+import { dragHandle, geoHandles, moveBy } from '../public/js/builder/geometry-handles.js?v=2c2112f0';
+import { fieldsToDrop } from '../public/js/builder/editor-gadgets.js?v=1fc101e7';
 
 const schema = JSON.parse(readFileSync(new URL('../docs/level-builder/zone.schema.json', import.meta.url)));
 const line = (id, x1, y1, x2, y2 = y1) => ({ id, x1, y1, x2, y2, pc_perm: -1, item_perm: -1 });
@@ -137,4 +137,22 @@ test('the site refuses a gadget the game could not play, and another map\'s pict
   assert.equal(allow({ op: 'gadget.add', gadget: { ...pool, sprite: 'gz_u7_raft' } }, { gz_u7_raft: true }), null);
   assert.equal(allow({ op: 'gadget.set', id: 'gadget_1', set: { sprite: 'gz_u7_raft' } }), 'new_art');
   assert.equal(allow({ op: 'street.add', draftStreet: { street: { hubId: '899', tsid: 'GZA', gadgets: [{ ...pool, sprite: 'gz_u7_raft' }] } } }), 'new_art');
+});
+
+test('moving scenery: it covers its width whatever it has rolled, pulls away and brakes gently, and nobody stands on it', () => {
+  const n = normaliseGadget({ kind: 'stream', x: 0, y: -60, w: 1000, speed: -300, runs: ['map:rolling', 'nonsense!'], sprite: 'gz_a', pic: { w: 240, h: 80, drop: 0 } });
+  assert.deepEqual([n.speed, n.runs, normaliseGadget({ kind: 'stream', x: 0, y: 0, w: 400, speed: 9000 }).speed], [-300, ['map:rolling'], 900]);
+  for (const rolled of [0, 13, 239.9, 240, -5000.5, 1e6]) {
+    const at = streamTiles(1000, 240, rolled).sort((a, b) => a - b);
+    assert.ok(at[0] - 120 <= -500 + 1e-6 && at.at(-1) + 120 >= 500 - 1e-6, `${rolled}: from edge to edge`);
+    for (let i = 1; i < at.length; i += 1) assert.ok(Math.abs(at[i] - at[i - 1] - 240) < 1e-6, `${rolled}: no gap`);
+  }
+  let v = 0;
+  let last = 0;
+  for (let t = 0; t < 2.5; t += 1 / 60) { v = streamSpeed(n, v, true, 1 / 60); assert.ok(v <= last && last - v < 20, 'no jerk'); last = v; }
+  assert.equal(v, -300);
+  for (let t = 0; t < 2.5; t += 1 / 60) v = streamSpeed(n, v, false, 1 / 60);
+  assert.equal(v, 0, 'and it stands still');
+  assert.deepEqual(gadgetReach({ gadgets: [{ id: 'gadget_1', kind: 'stream', x: 0, y: -60, w: 1000, speed: -300 }] }), { platforms: [], ladders: [], pools: [] });
+  assert.deepEqual(fieldsToDrop({ kind: 'stream', speed: -90, runs: ['map:x'] }, 'pool').sort(), ['runs', 'speed']);
 });

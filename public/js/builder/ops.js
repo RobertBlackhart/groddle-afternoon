@@ -60,7 +60,7 @@
  * Key order is kept: an inverse that puts back a field an op removed also carries `order`, the
  * object's keys as they were, so undo gives the same bytes and not just the same values.
  */
-import { REAL_KINDS, REAL_LIMITS, REAL_WORDS } from '../map-real.js?v=6c6dc155';
+import { REAL_KINDS, REAL_LIMITS, REAL_WORDS } from '../map-real.js?v=f1c2d894';
 import { FLAG, ITEM_REF } from '../map-routines.js?v=0746368a';
 import { OUTFIT_ID, outfitRefusal, WARDROBE_LIMITS } from '../outfit-rules.js?v=d0f70f5b';
 
@@ -100,7 +100,7 @@ export const GEOMETRY = Object.freeze({
   // A map maker's own animals and moving things (js/map-creatures.js).
   creature: Object.freeze({ list: 'creatures', prefix: 'creature_', fields: Object.freeze(['sprite', 'layer', 'x', 'y', 'w', 'h', 'z', 'flip', 'alpha', 'sheet', 'clips', 'move', 'rest', 'habits', 'name', 'about', 'says', 'verbs', 'guide', 'glow', 'hidden', 'friend', 'near', 'shy', 'moods', 'when', 'flicker', 'hearts']) }),
   // Lava, steam lifts, rafts and floors that come and go (js/map-gadgets.js).
-  gadget: Object.freeze({ list: 'gadgets', prefix: 'gadget_', fields: Object.freeze(['kind', 'look', 'x', 'y', 'w', 'x2', 'y2', 'rise', 'secs', 'wait', 'on', 'off', 'z', 'sprite', 'pic', 'sheet', 'fps', 'hidden', 'when']) }),
+  gadget: Object.freeze({ list: 'gadgets', prefix: 'gadget_', fields: Object.freeze(['kind', 'look', 'x', 'y', 'w', 'x2', 'y2', 'rise', 'secs', 'wait', 'on', 'off', 'z', 'sprite', 'pic', 'sheet', 'fps', 'hidden', 'when', 'speed', 'runs']) }),
 });
 export const CONNECT_FIELDS = Object.freeze(['tsid', 'label', 'hub_id', 'hidden', 'arrive', 'when', 'why']);
 /** A zone edit's fields (schema $defs/streetEdit) and its two kinds. */

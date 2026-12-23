@@ -47,20 +47,20 @@
  *     error there (the site refuses it too), near one stays a warning.
  */
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=b271ce9a';
+import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=4d82b144';
 import { platformsScreen, barriersScreen, isStandable, isSolidFromBelow, isItemFloor, assertStreetGeometry, avatarHeadReach, platformYAt, worldToScreen, streetWidth, streetHeight } from '../street-model.js?v=ddb8ecaf';
 import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=2bce4136';
 import { jumpApex } from '../avatar-step.js?v=b61c9a54';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
-import { normaliseGadget } from '../map-gadgets.js?v=ccb3f4e0';
-import { REAL_KEYS, mapCan, realProblems, realSprites } from '../map-real.js?v=6c6dc155';
+import { normaliseGadget } from '../map-gadgets.js?v=ee60895f';
+import { REAL_KEYS, mapCan, realProblems, realSprites } from '../map-real.js?v=f1c2d894';
 import { aftersOf, creatureSprites, routineProblems, thingsOf } from '../map-routines.js?v=0746368a';
-import { normaliseCreature } from '../map-creatures.js?v=f70b8327';
+import { normaliseCreature } from '../map-creatures.js?v=aa87738c';
 import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=5cbaf942';
 import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=b3464462';
-import { postOffFloor, offFloorWords } from './posts.js?v=54b5ecf8';
-import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=48b4dce6';
+import { postOffFloor, offFloorWords } from './posts.js?v=ad1d732e';
+import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=f2089e5e';
 import { PLAYER_LIMITS } from './limits.js?v=fe3ea527';
 import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=c94ac1c3';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';
@@ -640,6 +640,7 @@ export function validateZone(zone, ctx = {}) {
         const lh = mid ? H : Number(layer.h) || H;
         if (n.move?.kind !== 'pass' && n.move?.kind !== 'path' && (at.x < 0 || at.x > lw || at.y < 0 || at.y > lh + 200)) f('CRT-002', c.id, `${who} stands at ${n.x}, ${n.y}, outside its layer (${n.layer}, ${lw} by ${lh}), so nobody will see it.`, mid ? pt(at.x, at.y) : null, { x: n.x, y: n.y }, 'Move it onto the layer.');
         const asked = [...(Array.isArray(c.habits) ? c.habits : []), ...(Array.isArray(c.verbs) ? c.verbs.flatMap((v) => [v?.clip, v?.refuse?.clip, ...aftersOf(v).map((a) => a.clip)]) : []), ...(Array.isArray(c.moods) ? c.moods.flatMap((m) => [m?.idle, m?.walk, m?.hello, m?.refuse]) : []), c.near?.clip, c.shy?.hide].filter(Boolean);
+        if (Array.isArray(c.move?.clips)) asked.push(...c.move.clips.flatMap((k) => [k?.wait, k?.walk]).filter(Boolean));
         const missing = asked.filter((k) => !c.clips?.[k]);
         if (missing.length) f('CRT-003', c.id, `${who} plays ${missing.join(' and ')}, which is not one of its clips.`, null, { missing }, 'Name a clip it has, or add the clip.');
         const said = [c.name, c.about, ...(c.says || []), ...(c.verbs || []).flatMap((v) => [v?.label, v?.says, v?.tip, v?.why, v?.refuse?.says, ...aftersOf(v).map((a) => a.says)]), ...thingsOf(c).flatMap((t) => [t.thing.name, t.thing.about]), ...(Array.isArray(c.moods) ? c.moods.flatMap((m) => [m?.about, ...(m?.says || [])]) : []), ...(c.near?.says || []), ...(Array.isArray(c.hearts?.at) ? c.hearts.at.map((h) => h?.says) : [])].filter((t) => typeof t === 'string');

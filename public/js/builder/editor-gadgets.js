@@ -6,8 +6,8 @@
  * They are placed and dragged like geometry (js/builder/geometry-handles.js) and play live in the editor.
  * Every change is an op (gadget.set), so undo, autosave and an agent's edits work as for all else.
  */
-import { whenChips } from './editor-quests.js?v=7ea90619';
-import { GADGET_DEFAULTS, GADGET_KINDS, GADGET_RANGES, GADGET_WORDS, normaliseGadget } from '../map-gadgets.js?v=ccb3f4e0';
+import { whenChips } from './editor-quests.js?v=cd385038';
+import { GADGET_DEFAULTS, GADGET_KINDS, GADGET_RANGES, GADGET_WORDS, normaliseGadget } from '../map-gadgets.js?v=ee60895f';
 
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
 const LOOK_WORDS = Object.freeze({ lava: 'Lava', mud: 'Mud', water: 'Deep water' });
@@ -16,11 +16,12 @@ const ABOUT = Object.freeze({
   vent: 'Whoever steps in goes up. A ledge beside its top is how they get off; a floor across it stops the steam.',
   mover: 'It carries whoever stands on it from one end to the other and back. Drag the second handle to set where it goes.',
   floor: 'A plain floor that keeps still. Give it something under "Only while" and it is a bridge that somebody has to build.',
+  stream: 'The picture is laid side by side and rolls past, like the view from a train. Several, the near ones faster, make a landscape. Draw the picture so its two ends meet.',
 });
 
 /** PURE: the fields one kind has and another has not, to take off when the kind changes. */
 export function fieldsToDrop(item, kind) {
-  const own = { pool: ['look'], vent: ['rise', 'on', 'off'], mover: ['x2', 'y2', 'secs', 'wait'], floor: ['x2', 'y2'] };
+  const own = { pool: ['look'], vent: ['rise', 'on', 'off'], mover: ['x2', 'y2', 'secs', 'wait'], floor: ['x2', 'y2'], stream: ['speed', 'runs'] };
   return Object.entries(own).filter(([k]) => k !== kind).flatMap(([, f]) => f).filter((f, i, all) => all.indexOf(f) === i && !(own[kind] || []).includes(f)).concat(['sprite', 'pic', 'sheet', 'fps']).filter((f) => f in item);
 }
 
@@ -45,7 +46,7 @@ export function gadgetInspector(ctx) {
   return el('section', { class: 'builder-gadget', 'aria-label': 'Gadget', 'data-builder-gadget': ctx.id },
     pick('kind', 'What it is', GADGET_KINDS.map((k) => [k, GADGET_WORDS[k]]), n.kind, (v) => {
       const d = GADGET_DEFAULTS[v];
-      ctx.change({ kind: v, w: d.w, ...(v === 'pool' ? { look: d.look } : v === 'floor' ? {} : v === 'vent' ? { rise: d.rise } : { x2: item.x + 300, y2: item.y, secs: d.secs }) }, fieldsToDrop(item, v), 'gadget kind');
+      ctx.change({ kind: v, w: d.w, ...(v === 'pool' ? { look: d.look } : v === 'floor' ? {} : v === 'stream' ? { speed: d.speed } : v === 'vent' ? { rise: d.rise } : { x2: item.x + 300, y2: item.y, secs: d.secs }) }, fieldsToDrop(item, v), 'gadget kind');
     }),
     n.kind === 'pool' ? pick('look', 'Full of', Object.entries(LOOK_WORDS), n.look, (v) => ctx.set({ look: v }, 'pool')) : null,
     el('p', { class: 'builder-sub', text: ABOUT[n.kind] }),
@@ -59,12 +60,14 @@ export function gadgetInspector(ctx) {
       n.kind === 'mover' ? num('y2', 'Goes to y', n.y2) : null,
       n.kind === 'mover' ? num('secs', 'Seconds a way', n.secs, R.secs, { step: '0.5' }) : null,
       n.kind === 'mover' ? num('wait', 'Waits (s)', n.wait, R.wait, { step: '0.5' }) : null,
+      n.kind === 'stream' ? num('speed', 'Speed (px a second, below 0 to the left)', n.speed, R.speed) : null,
       n.kind === 'vent' ? num('on', 'Blows (s)', n.on, R.on, { step: '0.5' }) : null,
       n.kind === 'vent' ? num('off', 'Rests (s, 0 never)', n.off, R.off, { step: '0.5' }) : null,
       num('z', 'z (among the decos)', n.z)),
     n.kind === 'floor' ? slope : null,
+    n.kind === 'stream' ? whenChips(ctx, { name: 'gd-runs', label: 'It rolls only while', when: item.runs, set: (runs) => (runs ? ctx.set({ runs }, 'rolls while') : ctx.change({}, ['runs'], 'rolls while')) }) : null,
     whenChips(ctx, { name: 'gd-when', label: 'It is there only while', when: item.when, set: (when) => (when ? ctx.set({ when }, 'only while') : ctx.change({}, ['when'], 'only while')) }),
-    pick('sprite', n.kind === 'pool' ? 'Picture (laid side by side)' : n.kind === 'vent' ? 'Picture (one puff)' : 'Picture', [['', 'The game\'s plain one'], ...ctx.arts.map((a) => [a.name, a.words]), ...(item.sprite && !art ? [[item.sprite, ctx.words(item.sprite)]] : [])], item.sprite || '', (v) => {
+    pick('sprite', n.kind === 'pool' || n.kind === 'stream' ? 'Picture (laid side by side)' : n.kind === 'vent' ? 'Picture (one puff)' : 'Picture', [['', 'The game\'s plain one'], ...ctx.arts.map((a) => [a.name, a.words]), ...(item.sprite && !art ? [[item.sprite, ctx.words(item.sprite)]] : [])], item.sprite || '', (v) => {
       if (!v) ctx.change({}, ['sprite', 'pic', 'sheet', 'fps'].filter((k) => k in item), 'picture');
       else ctx.change({ sprite: v, pic: half(ctx.arts.find((a) => a.name === v)) }, ['sheet', 'fps'].filter((k) => k in item), 'picture');
     }),

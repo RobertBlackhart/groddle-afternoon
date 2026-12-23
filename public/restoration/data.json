@@ -2871,9 +2871,14 @@
   "deployed": "2026-12-22"
  },
  "git": {
-  "commits": 7422,
+  "commits": 7424,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-23",
+    "kind": "new",
+    "text": "Community maps can have chairs and couches to sit on, and keep what you buy there"
+   },
    {
     "date": "2026-12-22",
     "kind": "fix",
@@ -2988,11 +2993,6 @@
     "date": "2026-12-22",
     "kind": "improve",
     "text": "Rebuild the encyclopedia, restoration data and keys"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "improve",
-    "text": "Quoin Focus costs 6,000 iMG"
    }
   ]
  },

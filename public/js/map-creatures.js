@@ -20,7 +20,10 @@
  *             `to`, waits, and comes round again (a train, a cloud). Without it, it stays put. Or
  *             { kind: 'path', points: [[x, y, wait?], ...], speed, loop: 'round' | 'back' }: from point to
  *             point, needing no floor (a squirrel up a tree). On a leg steeper than 60 degrees it plays its
- *             `climb` clip, upside down on the way down, and `cling` while it waits on one
+ *             `climb` clip, upside down on the way down, and `cling` while it waits on one. Its `clips`,
+ *             one a point ({ wait?, walk? }), name what it waits in there and what it goes on in: a porter
+ *             lifts, carries, puts down and walks back empty-handed.
+ *             `ease`: it brakes for the points it waits at and gathers way after them (a truck)
  *     rest    [min, max] seconds between its walks and habits
  *     habits  clips it plays by itself now and then
  *     name    makes it someone: a click opens its menu, and the map's field guide counts it
@@ -76,13 +79,17 @@ export function sheetFrames(sheet) {
 }
 
 /** PURE: a path's points as [x, y, wait], and how it loops; null with fewer than two. */
-function normalisePath(m, speed) {
+function normalisePath(m, speed, clips) {
   const R = CREATURE_RANGES;
   const points = (Array.isArray(m.points) ? m.points : []).filter((p) => Array.isArray(p) && Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1]))).slice(0, PATH_POINTS[1])
     .map((p) => [Number(p[0]), Number(p[1]), clamp(num(p[2], 0), ...R.wait)]);
   if (points.length < PATH_POINTS[0]) return null;
   const xs = points.map((p) => p[0]);
-  return { kind: 'path', points, loop: PATH_LOOPS.includes(m.loop) ? m.loop : 'back', speed, from: Math.min(...xs), to: Math.max(...xs), rise: 0 };
+  const named = Array.isArray(m.clips) ? points.map((_, i) => {
+    const [wait, walk] = [m.clips[i]?.wait, m.clips[i]?.walk].map((name) => (typeof name === 'string' && clips[name] ? name : null));
+    return wait || walk ? { ...(wait ? { wait } : {}), ...(walk ? { walk } : {}) } : null;
+  }) : [];
+  return { kind: 'path', points, ...(named.some(Boolean) ? { clips: named } : {}), loop: PATH_LOOPS.includes(m.loop) ? m.loop : 'back', ...(m.ease === true ? { ease: true } : {}), speed, from: Math.min(...xs), to: Math.max(...xs), rise: 0 };
 }
 
 /** PURE: a creature with every field filled in and kept in range. */
@@ -99,7 +106,7 @@ export function normaliseCreature(c) {
   if (!clips.idle) clips.idle = { from: 0, count: 1, fps: 10 };
   const kind = MOVE_KINDS.includes(c?.move?.kind) ? c.move.kind : null;
   const x = num(c?.x, 0);
-  const move = kind === 'path' ? normalisePath(c.move, clamp(num(c.move.speed, MOVE_DEFAULTS.path.speed), ...R.speed)) : kind ? {
+  const move = kind === 'path' ? normalisePath(c.move, clamp(num(c.move.speed, MOVE_DEFAULTS.path.speed), ...R.speed), clips) : kind ? {
     kind,
     from: num(c.move.from, x),
     to: num(c.move.to, x),
@@ -238,6 +245,9 @@ export function walkGround(n, platforms) {
 /** PURE: whether a leg from a to b is a climb. */
 export const steepLeg = (a, b) => Math.abs(b[1] - a[1]) > STEEP * Math.abs(b[0] - a[0]);
 
+/** PURE: how far along a leg (0 to 1) something heavy is: slow away from a point it waited at, slow up to one it waits at. */
+export const easeLeg = (k, away, up) => (away && up ? k * k * (3 - 2 * k) : away ? k * k : up ? k * (2 - k) : k);
+
 /**
  * PURE: a walk along a path's points. step(d) goes d seconds on; `at` is where it is now: { x, y, face, steep,
  * down, waiting (seconds left at a point) }. `rests`: it stood at a point this step.
@@ -249,7 +259,7 @@ export function createPathWalk(m, face = 1) {
   let dir = 1;
   let gone = 0;
   const next = () => (m.loop === 'round' ? (i + 1) % P.length : i + dir);
-  const at = { x: P[0][0], y: P[0][1], face, steep: false, down: false, waiting: P[0][2], stop: false, rests: true };
+  const at = { x: P[0][0], y: P[0][1], face, steep: false, down: false, waiting: P[0][2], stop: false, rests: true, point: 0 };
   /** The way it holds itself on the leg from a to b. */
   const turn = (a, b) => {
     const dx = b[0] - a[0];
@@ -283,12 +293,13 @@ export function createPathWalk(m, face = 1) {
         const go = Math.min(long - gone, m.speed * left);
         gone += go;
         left -= go / m.speed;
-        const k = long > 0 ? gone / long : 1;
+        const k = long > 0 ? easeLeg(gone / long, m.ease && a[2] > 0, m.ease && b[2] > 0) : 1;
         at.x = a[0] + (b[0] - a[0]) * k;
         at.y = a[1] + (b[1] - a[1]) * k;
         if (gone < long - 1e-6) return at;
         i = j;
         gone = 0;
+        at.point = i;
         if (m.loop !== 'round' && (i === P.length - 1 || i === 0)) dir = i === 0 ? 1 : -1;
         at.waiting = b[2];
         if (at.waiting > 0 || at.stop) land(a);
@@ -418,6 +429,16 @@ export function createCreatureMind(n, seed = '', { calm = false, platforms = nul
         const w = walkway.step(d);
         out.x = w.x;
         out.dy = w.y - n.y;
+        // What this point of its round asks for: a clip to wait in and one to go on in (move.clips).
+        const task = m.clips?.[w.point];
+        if (w.rests && task?.wait) {
+          const clip = n.clips[task.wait];
+          const secs = m.points[w.point][2];
+          // From its start as it arrives; round again when the wait is twice as long or more, else held at its end.
+          out.up = 1;
+          out.frame = clipFrame(clip, secs - w.waiting, secs >= (2 * clip.count) / clip.fps);
+          return out;
+        }
         if (w.rests) {
           out.frame = clipFrame(standing(), clock);
           // Now and then it does something of its own while it waits, on its feet.
@@ -431,7 +452,7 @@ export function createCreatureMind(n, seed = '', { calm = false, platforms = nul
         out.face = w.face;
         const climbs = w.steep && n.clips.climb;
         out.up = climbs && w.down ? -1 : 1;
-        out.frame = clipFrame(climbs || walkClip, clock);
+        out.frame = clipFrame(climbs || n.clips[task?.walk] || walkClip, clock);
         return out;
       }
       if (m?.kind === 'pass') {
