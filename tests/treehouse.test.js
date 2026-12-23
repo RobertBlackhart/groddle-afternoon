@@ -74,18 +74,18 @@ const {
   treehouseWayThere,
   TREEHOUSE_GROUND_YARD,
   setTreehouseGround,
-} = await import('../public/js/treehouse.js?v=ac0c9e10');
+} = await import('../public/js/treehouse.js?v=a9eae7d3');
 const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=cc06a6aa');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=bd70e15a');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=257f9369');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=26edfe5e');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=b9433873');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=bb256f6a');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=e14e6264');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=4d1e9a2f');
 const { groundYAt } = await import('../public/js/quarter.js?v=5d4ea2ab');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=cbe5849b');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=742f32b1');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=7970b823');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=303e68f2');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=ddb8ecaf');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
 const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=afe312b2');
@@ -746,6 +746,39 @@ describe('the room: walk lines, walls, the door out and furniture', () => {
     assert.ok(edges[1].x < TREEHOUSE.artW - 80 && edges[1].zIndex < scene.background.art.zIndex, 'the low strip behind the curved underside');
     assert.ok(TREEHOUSE.edge.w >= 760, 'wider than the drawer and a wide window can show');
     assert.ok(TREEHOUSE.sky.x1 >= TREEHOUSE.artW + TREEHOUSE.edge.w, 'sky behind it all');
+  });
+
+  it('every treehouse you hold brings its own cabinet and trophy case, a further one once (#1749)', async () => {
+    const eng = homeEngine();
+    let homes = 1;
+    const ask = eng.query;
+    eng.query = (hook, ...a) => (hook === 'treehouseCount' ? homes : ask?.(hook, ...a));
+    const said = [];
+    eng.toast = (t) => said.push(t);
+    homesFeature.restore({}, eng);
+    const storage = () => homesFeature.save(eng).decor.storage;
+    const count = () => TREEHOUSE_FURNISHINGS.map((cls) => Number(storage()[cls]) || 0);
+    assert.deepEqual(homesFeature.treehouseFurnish({ homes: 1 }, eng), [...TREEHOUSE_FURNISHINGS]);
+    assert.deepEqual(homesFeature.treehouseFurnish({ homes: 1 }, eng), [], 'the first set once');
+    // A second one bought before each came with its set: it comes when you go in, and says where it is.
+    homes = 2;
+    const at = { street: BLOCK, x: -650, label: 'Doon Way Treehouses', room: 1 };
+    assert.equal(await homesFeature.enterTreehouse(at, eng), true);
+    assert.deepEqual(count(), [2, 2]);
+    assert.deepEqual(said.filter((t) => t === TREEHOUSE_TEXT.furnished).length, 1);
+    await homesFeature.enterTreehouse(at, eng);
+    assert.deepEqual(count(), [2, 2]);
+    // Got rid of one: it stays gone, after a reload too.
+    const kept = JSON.parse(JSON.stringify(homesFeature.save(eng)));
+    kept.decor.storage[TREEHOUSE_FURNISHINGS[0]] = 1;
+    homesFeature.restore(kept, eng);
+    await homesFeature.enterTreehouse(at, eng);
+    assert.deepEqual(count(), [1, 2]);
+    // Sold and bought again: no third set; a third treehouse has one.
+    assert.deepEqual(homesFeature.treehouseFurnish({ homes: 2 }, eng), []);
+    homesFeature.treehouseFurnish({ homes: 3 }, eng);
+    assert.deepEqual(count(), [2, 3]);
+    homesFeature.restore({}, eng);
   });
 
   it('a home place of its own: its tsid, the interior scene, its door out, and the save keeps where you are', async () => {

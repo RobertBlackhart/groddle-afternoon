@@ -970,6 +970,8 @@ export const TREEHOUSE_TEXT = Object.freeze({
   buyVerb: 'Buy this treehouse',
   buyTip: (price) => `Purchase location for ${Math.max(0, Math.floor(Number(price) || 0)).toLocaleString('en-US')} currants`, // inc_houses.js:339
   buyAsk: (price) => `Buy this treehouse for ${Math.max(0, Math.floor(Number(price) || 0)).toLocaleString('en-US')} currants?`,
+  /** #1749: a further treehouse's own set, given when you go in. */
+  furnished: 'A Treehouse Cabinet and a Trophy Case came with this treehouse. They are in Furniture storage.',
   bought: (label, paid) => `${label} is yours!${paid > 0 ? ` You paid ${Math.floor(paid).toLocaleString('en-US')} currants.` : ''}`,
   unlisted: "That treehouse isn't for sale.", // since 2026-12-07 every free lot is listed: only an older server or a stale listing says it
   hasOther: "This location is for sale. You already own a treehouse, which you'll need to sell before you can buy a new one.", // inc_houses.js:344, the kind named

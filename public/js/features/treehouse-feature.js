@@ -42,11 +42,11 @@ import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=e3791388';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=1563b278';
-import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=272b74a7';
+import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=8091e0db';
 import { cleanRoomNo, freeRoomNo } from '../home-rooms.js?v=ad14001e';
 import { HOME_TREEHOUSE_TSID } from '../homes.js?v=cc06a6aa';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
-import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=46f640a3';
+import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=3061935c';
 import {
   LEGACY_TREEHOUSE_TSID,
   TREEHOUSE_BLOCKS,
@@ -66,14 +66,14 @@ import {
   treehouseQaAsk,
   treehouseQaSpot,
   treehouseSliceSave,
-} from '../treehouse.js?v=ac0c9e10';
+} from '../treehouse.js?v=a9eae7d3';
 import { abodeDeedHint } from '../ui/abode-slots.js?v=ff6f7bf5';
-import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=cbe5849b';
+import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=742f32b1';
 import { homeSaleDialog } from '../home-sale.js?v=d1ffd282';
 import { buybackLine } from '../home-buyback.js?v=0d131212';
-import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=5dd738c5';
-import { GAZETTE_TEXT } from '../gazette.js?v=600393d5';
-import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=7970b823';
+import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=b51c088c';
+import { GAZETTE_TEXT } from '../gazette.js?v=c407880e';
+import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=303e68f2';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
@@ -246,7 +246,7 @@ function ensureOnline(engine) {
         const bought = normalizeTreehouseHeld({ street: b?.tsid, lot: Number(msg.lot), paid: currants, day: listingDay(), room });
         if (bought) treeHoldings = [...(treeHoldings.length ? treeHoldings : slice.held ? [{ ...slice.held, kind: 'treehouse' }] : []), { ...bought, kind: 'treehouse' }];
         holdNow(engine, bought);
-        engine.query?.('treehouseFurnish', { place: false }, engine);
+        engine.query?.('treehouseFurnish', { place: false, homes: treeHoldings.length || 1 }, engine);
         tell(engine, TREEHOUSE_TEXT.bought(treehouseLotName(msg.lot, b?.tsid), currants));
         // Austin 2026-12-07: the settled purchase uses up one Gazette, the oldest (a refusal keeps it).
         engine.query?.('gazetteUseForPurchase', engine);
@@ -1028,6 +1028,11 @@ function qaStep(engine, now) {
 
 export const treehouseFeature = {
   id: TREEHOUSE_FEATURE_ID,
+
+  /** #1749: how many treehouses you hold (features/homes-feature.js: a cabinet and a trophy case for each). */
+  treehouseCount() {
+    return treeHoldings.length || (slice.held ? 1 : 0);
+  },
 
   init(engine) {
     ask = treehouseQaAsk(engine?.param?.('qa'), engine?.mode);
