@@ -605,6 +605,7 @@
   },
   "public/js/deco-seats.js": {
     "glitch-had-none: * Street seats (ours: Glitch had no sit pose; Austin 2026-12-13 in Snowed In: \"Is it": "sit-lie-nap-on-furniture",
+    "ours: * A map's own seats (ours, Austin 2026-12-22: the coffee shop \"as close to": "sit-lie-nap-on-furniture",
     "ours: * Street seats (ours: Glitch had no sit pose; Austin 2026-12-13 in": "sit-lie-nap-on-furniture"
   },
   "public/js/deco-sign.js": {
