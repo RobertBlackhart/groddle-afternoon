@@ -547,7 +547,7 @@ export function createMinnAccount(opts = {}) {
      * The Auction House (register G333, groddle-afternoon-site/src/LedgerAuction.php).
      * auctions({ q, cat, c, seller, sort, page }) { auctions, total, page, per, cats, rules };
      * myAuctions() { active, ended, deliveries, receipts, listable, rules, now };
-     * listAuction({ id, c, n, cost, r? }) { status: listed, auction, receipt };
+     * listAuction({ id, c, n, cost, r?, t?, slip? }) { status: listed, auction, receipt };
      * buyAuction(id) { status: bought, auction, receipt, delivery };
      * cancelAuction(id) { status: cancelled, auction, delivery };
      * collectAuction(id) { status: collected | done, receipt, delivery }.

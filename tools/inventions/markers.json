@@ -210,8 +210,10 @@
   "public/js/auctions.js": {
     "invented: * Ours (inventions: auction-note-report): Report on a note listed": "auction-note-report",
     "invented: * and never who reported it. Ours (inventions: auction-note-report): Glitch's auctions had no": "auction-note-report",
+    "invented: // I718, ours (inventions: auction-slip): the seller's few words with a": "auction-slip",
     "ours: * Ours (inventions: auction-note-report): Report on a": "auction-note-report",
     "ours: * and never who reported it. Ours (inventions: auction-note-report): Glitch's": "auction-note-report",
+    "ours: // I718, ours (inventions: auction-slip): the seller's few": "auction-slip",
     "ours: // Ours (#362): tradeable, but the site has not counted": "ours-auctions",
     "ours: // Ours (#84): Your auctions splits what ended; the 2012": "ours-auctions",
     "ours: // Ours: the create page picked a stack from your pack;": "ours-auctions",
@@ -673,10 +675,15 @@
     "ours: checks reach from where it keeps them; a walk of our own across the street": "ours-animal-mood"
   },
   "public/js/features/auctions-feature.js": {
+    "invented: * I718 (inventions: auction-slip): a seller can write a short slip": "auction-slip",
     "invented: * Ours (inventions: auction-note-report): Report a listed note to": "auction-note-report",
+    "invented: /** I718, ours (inventions: auction-slip): Report a seller's slip to the": "auction-slip",
+    "invented: // I718, ours (inventions: auction-slip): the seller's few words; Enter": "auction-slip",
     "ours: (GetInfoDialog.as:189) and Sell at auction (ours).": "ours-auctions",
     "ours: * Ours (inventions: auction-note-report): Report a": "auction-note-report",
     "ours: * ours (reimagined: the pages themselves were never": "ours-auctions",
+    "ours: /** I718, ours (inventions: auction-slip): Report a seller's": "auction-slip",
+    "ours: // I718, ours (inventions: auction-slip): the seller's few": "auction-slip",
     "ours: Two clicks: Buy, then the price to confirm it (ours; the web page had its own purchase": "ours-auctions",
     "ours: the item's auctions page), and Sell at auction (ours: the create": "ours-auctions",
     "reimagined: * ours (reimagined: the pages themselves were never": "ours-auctions"

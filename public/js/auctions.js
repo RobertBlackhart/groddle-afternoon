@@ -68,6 +68,20 @@ export const AUCTION_TEXT = Object.freeze({
   readNoteSub: 'What it says and who wrote it',
   reportNote: 'Report note',
   reportNoteSub: 'Send it to the administrators',
+  // I718, ours (inventions: auction-slip): the seller's few words with a listing, always marked as theirs.
+  slipLabel: 'Slip for the buyer',
+  slipHint: (left) => `If you like, say where it came from. Buyers see it as your own words. ${left} ${left === 1 ? 'letter' : 'letters'} left.`,
+  slipFrom: 'Slip from the seller:',
+  slipMine: 'Your slip:',
+  slipTip: 'The seller wrote this. The picture opens what the item really does.',
+  slipBuy: "Click again to buy. The slip is only the seller's words.",
+  slipKicker: 'Slip · at the Auction House',
+  reportSlip: 'Report slip',
+  reportSlipSub: 'Send it to the administrators',
+  reportSlipTitle: 'Report this slip?',
+  reportSlipHint: 'It goes to the administrators with the slip and who wrote it, and shows in your Reports.',
+  slipReported: 'Thanks. The administrators will look at that slip.',
+  slipReportedAlready: 'You have already reported that slip.',
   infoLabel: (name) => `Get information on ${name}`,
   cancelVerb: 'Cancel auction',
   cancelSub: 'The listing fee is not refunded',
@@ -135,7 +149,7 @@ const n0 = (v) => {
   return Number.isFinite(n) && n > 0 ? n : 0;
 };
 
-export const DEFAULT_RULES = Object.freeze({ listPercent: 1.5, listMin: 3, commission: 8, hours: 72, delivery: 600, maxActive: 100, costMax: 9999999, searchMin: 3 });
+export const DEFAULT_RULES = Object.freeze({ listPercent: 1.5, listMin: 3, commission: 8, hours: 72, delivery: 600, maxActive: 100, costMax: 9999999, searchMin: 3, slip: 0 }); // slip: 0 until the site says it keeps slips (I718)
 
 export function normalizeRules(r) {
   const out = { ...DEFAULT_RULES };
@@ -287,6 +301,11 @@ export function ago(at, now = Date.now()) {
   return `${Math.floor(s / 86400)} days ago`;
 }
 
+/** I718: a seller's slip as one line of plain text (the site cleans, cuts and filters it, LedgerAuction::slipText). */
+export function slipWords(raw, max = 200) {
+  return typeof raw === 'string' ? [...raw.replace(/\s+/g, ' ').trim()].slice(0, max).join('').trim() : '';
+}
+
 /** A listing from the site, checked. */
 export function normalizeListing(raw) {
   const id = String(raw?.id || '');
@@ -309,6 +328,8 @@ export function normalizeListing(raw) {
   // A one-copy listing's own words (a Cubimal's name ...), as the site keeps them.
   const t = out.n === 1 && raw.t != null ? cleanCopyTag(c, raw.t) : null;
   if (t != null) out.t = t;
+  const slip = slipWords(raw.slip);
+  if (slip) out.slip = slip;
   if (raw.ended) out.ended = n0(raw.ended);
   if (raw.buyer) out.buyer = who(raw.buyer);
   if (raw.proceeds != null) out.proceeds = n0(raw.proceeds);
@@ -364,11 +385,13 @@ export function purchaseBadges(cost) {
 export function deliveryMail(d) {
   const id = String(d?.id || '');
   if (!/^[0-9a-f]{16}$/.test(id) || !d?.item?.c) return null;
+  // I718: what the seller wrote comes with the buyer's letter, as the seller's.
+  const slip = d.kind === 'purchased' ? slipWords(d.slip) : '';
   return {
     id: `auction-${id}`,
     sender: AUCTION_SENDER,
     subject: d.why === 'reported' ? TAKEN_DOWN_MAIL.subject : mailSubject(d.kind),
-    text: d.why === 'reported' ? TAKEN_DOWN_MAIL.text : mailText(d.kind),
+    text: d.why === 'reported' ? TAKEN_DOWN_MAIL.text : `${mailText(d.kind)}${slip ? `\n\n${AUCTION_TEXT.slipFrom} “${slip}”` : ''}`,
     sentAt: n0(d.at),
     deliveryAt: n0(d.at),
     attachment: { classTsid: String(d.item.c), count: Math.max(1, n0(d.item.n)) },
@@ -409,4 +432,9 @@ export function auctionNoteWords(a) {
  */
 export function auctionNoteReportable(a) {
   return !a?.mine && a?.status === 'active' && groundNoteReportable(auctionNoteWords(a));
+}
+
+/** I718: Report on somebody else's running listing with a slip (a listed note's Report sends its slip too). */
+export function auctionSlipReportable(a) {
+  return Boolean(a?.slip) && !a.mine && a.status === 'active';
 }

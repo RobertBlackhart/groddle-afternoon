@@ -41,6 +41,12 @@
  * bought your auction of 3x Tomatoes" (inc_auctions.js:452-479), with
  * auctions_sold_<class> counted once per sale for Tater 'n' Mater.
  *
+ * I718 (inventions: auction-slip): a seller can write a short slip with a listing (Sell, Slip for the buyer),
+ * such as where an old pick was found. It is only words: every row shows it under the item, on its own
+ * paper strip, marked "Slip from the seller", so it never reads as what the item does; the buyer has it in
+ * the delivery's letter and under Your auctions, Bought. A blocked player's slips are not shown. The box is
+ * there only when the site keeps slips (rules.slip, its longest).
+ *
  * QA: canvas data auctionsPanel (closed|browse|post|mine), auctionsLast,
  * auctionsActive (your active listing ids), auctionsMail (deliveries in the
  * mailbox), auctionsCounted (the quest counters the last sales counted);
@@ -68,6 +74,7 @@ import {
   arrivedWhileOutText,
   auctionNoteReportable,
   auctionNoteWords,
+  auctionSlipReportable,
   commission,
   countName,
   deliveryMail,
@@ -82,6 +89,7 @@ import {
   purchaseBadges,
   receiptEffects,
   saleCounters,
+  slipWords,
   soldText,
   splitEnded,
   suggestedPrice,
@@ -136,6 +144,12 @@ const STYLE = `
 .auc-sell p { margin: var(--sp-2) 0; }
 .auc-sell label { display: flex; gap: var(--sp-4); align-items: center; flex-wrap: wrap; margin: var(--sp-3) 0; font-weight: var(--fw-heavy); color: var(--text-muted); font-size: var(--fs-sm); }
 .auc-sell input { width: 92px; height: 34px; box-sizing: border-box; padding: 0 var(--sp-5); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); text-align: right; font-size: var(--fs-base); font-weight: var(--fw-heavy); color: var(--text); }
+.auc-slip { grid-column: 2 / -1; min-width: 0; justify-self: start; box-sizing: border-box; max-width: 100%; margin-top: calc(-1 * var(--sp-2)); padding: var(--sp-2) var(--sp-4); border-left: 3px solid var(--border-strong); border-radius: var(--radius-xs); background: var(--surface); color: var(--text-muted); font-size: var(--fs-sm); line-height: var(--lh-snug); overflow: hidden; overflow-wrap: anywhere; }
+.auc-slip b { font-weight: var(--fw-heavy); color: var(--text-subtle); }
+.auc-slip q { font-style: italic; quotes: '“' '”'; }
+.auc-sell .auc-slip-in { display: block; }
+.auc-sell .auc-slip-in textarea { display: block; width: 100%; height: 3.6em; box-sizing: border-box; margin-top: var(--sp-2); padding: var(--sp-3) var(--sp-5); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); font: inherit; font-size: var(--fs-base); font-weight: var(--fw-regular); color: var(--text); resize: none; }
+.auc-sell .auc-slip-in small { display: block; margin-top: var(--sp-3); color: var(--text-subtle); font-size: var(--fs-xs); line-height: var(--lh-snug); font-weight: var(--fw-regular); }
 .auc-costs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); margin-top: var(--sp-3); }
 .auc-costs small { display: block; color: var(--text-subtle); font-size: var(--fs-xs); line-height: var(--lh-snug); font-weight: var(--fw-regular); }
 .auc-ended-seg { padding: var(--sp-1) var(--sp-4) var(--sp-3); }
@@ -145,6 +159,7 @@ const STYLE = `
 :root.touch-phone .auc-win .auc-row .sw-what { grid-column: 2; grid-row: 1 / span 2; }
 :root.touch-phone .auc-win .auc-row .sw-acts { grid-column: 3; grid-row: 2; }
 :root.touch-phone .auc-win .auc-row .sw-l2 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+:root.touch-phone .auc-win .auc-row .auc-slip { grid-column: 1 / -1; grid-row: 3; }
 :root.touch-phone .auc-win .sw-search { flex-basis: 100%; }
 :root.touch-phone .auc-costs { grid-template-columns: 1fr; }
 `;
@@ -528,6 +543,9 @@ function createSession(engine) {
       { label: T.readNote, sub: T.readNoteSub, attrs: { 'data-auction-read': a.id }, run: () => readNote(a) },
       ...(auctionNoteReportable(a) ? [{ label: T.reportNote, sub: T.reportNoteSub, attrs: { 'data-auction-report': a.id }, run: () => reportNote(a) }] : []),
     ] : [];
+    // I718: a blocked player's words are not shown (buddies-feature realtimeHidden), as their chat is not.
+    const slip = a.slip && (a.mine || !engine.query?.('realtimeHidden', a.seller.id, engine)) ? a.slip : '';
+    if (slip && !auctionNoteReportable(a) && auctionSlipReportable(a)) noteItems.push({ label: T.reportSlip, sub: T.reportSlipSub, attrs: { 'data-auction-report': a.id }, run: () => reportSlip(a) });
     // #881: the picture is the item's Get Info button (its "i" in the corner), as glitch.com's
     // list linked each picture to the auction's page with the item's description.
     const ic = el('button', { type: 'button', class: 'auc-icon auc-info', 'data-auction-info': a.c, title: T.infoTip, 'aria-label': T.infoLabel(name) });
@@ -582,7 +600,7 @@ function createSession(engine) {
           b.textContent = `Buy for ${money(a.cost)}?`;
           b.classList?.add?.('is-armed');
           b.dataset.auctionConfirm = '';
-          say('Click again to buy. It goes back to Buy in 5 seconds.');
+          say(slip ? T.slipBuy : 'Click again to buy. It goes back to Buy in 5 seconds.');
           setTimeout(() => {
             if (armed && Date.now() - armed >= 5000 && b.isConnected) {
               armed = 0;
@@ -600,6 +618,12 @@ function createSession(engine) {
     price.append(el('strong', {}, `${a.n} for ${money(a.cost)}`));
     if (a.n > 1) price.append(el('span', {}, `${priceText(unitPrice(a.cost, a.n))} each`));
     row.insertBefore(price, row.swActs);
+    if (slip) {
+      // Under the item, on its own strip, and always said to be the seller's: it can't read as what the item does.
+      const strip = el('div', { class: 'auc-slip', 'data-auction-slip': a.id, ...(a.mine ? {} : { title: T.slipTip }) });
+      strip.append(el('b', {}, a.mine ? T.slipMine : T.slipFrom), document.createTextNode(' '), el('q', { dir: 'auto' }, slip));
+      row.append(strip);
+    }
     return row;
   }
 
@@ -705,6 +729,27 @@ function createSession(engine) {
     engine.setData?.('auctionsNoteReport', 'open');
   }
 
+  /** I718, ours (inventions: auction-slip): Report a seller's slip to the administrators, as a listed note is. */
+  function reportSlip(a) {
+    openReportView({
+      kicker: T.slipKicker,
+      title: T.reportSlipTitle,
+      label: GROUND_NOTE_TEXT.reportLabel,
+      hint: T.reportSlipHint,
+      send: GROUND_NOTE_TEXT.reportSend,
+      onSend: async (why) => {
+        const r = await call(() => account.reportAuctionNote(a.id, String(why || '').slice(0, 500)));
+        const out = r.ok
+          ? { ok: true, text: r.data?.status === 'already' ? T.slipReportedAlready : T.slipReported }
+          : { ok: false, text: r.text || GROUND_NOTE_TEXT.reportFailed };
+        if (out.ok) engine.toast?.(out.text, 2600);
+        engine.setData?.('auctionsNoteReport', out.ok ? `reported:${a.id}` : 'failed');
+        return out;
+      },
+    });
+    engine.setData?.('auctionsNoteReport', 'open');
+  }
+
   /** Cancel auction asks first: the listing fee is not refunded (ruling 6). */
   function confirmCancel(a) {
     const text = T.cancelConfirm(countName(a.c, a.n, table, label));
@@ -779,7 +824,7 @@ function createSession(engine) {
     }
     // #832: a sale starts on the whole stack, by the shared rule (js/ui/count-chooser.js COUNT_STARTS auctionSell).
     const n = countStart('auctionSell', s.have);
-    pick = { c, n, cost: suggestedPrice(n, s.v), touched: false, ...copy };
+    pick = { c, n, cost: suggestedPrice(n, s.v), touched: false, slip: pick?.c === c ? pick.slip || '' : '', ...copy };
     lowest = null;
     render();
     const r = await call(() => account.auctions({ c, sort: 'unit' }));
@@ -821,6 +866,7 @@ function createSession(engine) {
   function renderPost() {
     const nodes = [];
     const stacks = sellables();
+    const oldRefs = sellRefs;
     sellRefs = null;
     const body = panels.post.body;
     if (!stacks.length) {
@@ -841,8 +887,16 @@ function createSession(engine) {
     nodes.push(pk.el);
     if (pick) nodes.push(sellBox(pickStack(stacks.find((x) => x.c === pick.c), pick)));
     const keep = body.scrollTop;
+    // The minute's sync draws the tab again: a slip or a price being typed keeps its cursor.
+    const typing = [oldRefs?.slipIn, oldRefs?.costIn].findIndex((x) => x && x === document.activeElement);
+    const at = typing === 0 ? [oldRefs.slipIn.selectionStart, oldRefs.slipIn.selectionEnd] : null;
     body.replaceChildren(...nodes);
     body.scrollTop = keep;
+    const back = typing < 0 ? null : typing === 0 ? sellRefs?.slipIn : sellRefs?.costIn;
+    if (back) {
+      back.focus({ preventScroll: true });
+      if (at) back.setSelectionRange?.(...at);
+    }
   }
 
   function sellBox(s) {
@@ -890,8 +944,22 @@ function createSession(engine) {
     go.addEventListener('click', () => post(s));
     const end = el('div', { class: 'sw-inl is-end' });
     end.append(go);
-    box.append(lp, each, costs, end);
-    sellRefs = { costIn, readout, s };
+    let slipIn = null;
+    let slipBox = null;
+    if (rules.slip > 0) {
+      // I718, ours (inventions: auction-slip): the seller's few words; Enter makes no new line (the site keeps one line).
+      slipBox = el('label', { class: 'auc-slip-in' }, T.slipLabel);
+      slipIn = el('textarea', { rows: '2', maxlength: String(rules.slip), spellcheck: 'true', 'data-auctions-slip': '' });
+      slipIn.value = pick.slip || '';
+      const left = el('small');
+      const count = () => { left.textContent = T.slipHint(Math.max(0, rules.slip - slipIn.value.length)); };
+      slipIn.addEventListener('input', () => { pick.slip = slipIn.value; count(); });
+      slipIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) e.preventDefault(); });
+      count();
+      slipBox.append(slipIn, left);
+    }
+    box.append(...[lp, each, slipBox, costs, end].filter(Boolean));
+    sellRefs = { costIn, slipIn, readout, s };
     readout();
     return box;
   }
@@ -909,6 +977,8 @@ function createSession(engine) {
     render();
     await persist();
     const listing = { id: newListingId(), c, n, cost };
+    const slip = rules.slip > 0 ? slipWords(pick.slip, rules.slip) : '';
+    if (slip) listing.slip = slip;
     // R18: the copies chosen go with their own wear and words.
     const chosen = Array.isArray(pick.copies) ? { c, copy: pick.copy, copies: pick.copies, r: pick.r, t: pick.t ?? null } : null;
     const wire = chosen && engine.toolState ? copyWire(c, chosen, n) : null;

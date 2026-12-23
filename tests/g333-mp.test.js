@@ -258,7 +258,7 @@ describe('the site\'s rules', { skip: skipSite }, () => {
     assert.deepEqual(out.search, ['', 'pota to']);
     assert.ok(out.named.includes('potato'));
     assert.equal(out.op, `auc-${ID}-d`);
-    assert.deepEqual(out.rules, { listPercent: 1.5, listMin: 3, commission: 8, hours: 72, delivery: 600, maxActive: 100, costMax: 9999999, searchMin: 3 });
+    assert.deepEqual(out.rules, { listPercent: 1.5, listMin: 3, commission: 8, hours: 72, delivery: 600, maxActive: 100, costMax: 9999999, searchMin: 3, slip: 140 });
   });
 
   it('is registered with Minn and its table declared', () => {

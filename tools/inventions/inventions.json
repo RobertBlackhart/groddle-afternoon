@@ -375,6 +375,29 @@
    "rows": []
   },
   {
+   "id": "auction-slip",
+   "title": "A slip from the seller with an auction",
+   "kind": "feature",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/auctions.js",
+     "symbol": "slipWords"
+    },
+    {
+     "file": "public/js/auctions.js",
+     "symbol": "auctionSlipReportable"
+    },
+    {
+     "file": "public/js/features/auctions-feature.js",
+     "symbol": "reportSlip"
+    }
+   ],
+   "why": "Glitch's auctions held an item, a count and a price and no words from the seller (players/inc_auctions.js auctions_start 74-237). Players asked for a way to say something about what they sell, such as where an old pick was found, and one noted that a free description could mislead buyers about what an item does. So a seller can write one plain line of up to 140 characters when posting. Every listing with one shows it on its own strip under the item, marked Slip from the seller, apart from the item's name and Get Info, and Buy says so again before it confirms. It is only words: no Penmanship, no paper and no item is made or used, and no search reads it. The site cleans, cuts and filters it (site src/LedgerAuction.php slipText), the buyer has it in the delivery's letter and under Bought, a blocked player's slips are not shown, and Report slip sends one to the administrators, who can take the listing down.",
+   "ruling": "Austin 2026-12-22: build I718; the shape (a plain line, no paper) is not ruled on yet",
+   "rows": []
+  },
+  {
    "id": "reports-older-pages",
    "title": "Older reports: the game's Reports list in pages, the next one at the end of the list",
    "kind": "UI",
