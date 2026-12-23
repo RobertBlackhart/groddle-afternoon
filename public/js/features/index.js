@@ -218,10 +218,10 @@ import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1'; FEATURES.
 // Settings that follow the character (Austin 2026-12-19): Settings' switches, Decorate's grid, list sorts.
 import { syncedPrefsFeature } from '../synced-prefs.js?v=8a80caab'; FEATURES.push(syncedPrefsFeature);
 // A community map's own items, badges, recipes and quests in the game's systems: before the features that ask them.
-import { mapRealFeature } from './map-real-feature.js?v=3ba5a369'; FEATURES.push(mapRealFeature);
+import { mapRealFeature } from './map-real-feature.js?v=218fdb6f'; FEATURES.push(mapRealFeature);
 import { zoneEffectsFeature } from './zone-effects-feature.js?v=2ae4073d'; FEATURES.push(zoneEffectsFeature);
-import { mapCreaturesFeature } from './map-creatures-feature.js?v=bf0e9e39'; FEATURES.push(mapCreaturesFeature);
-import { mapGadgetsFeature } from './map-gadgets-feature.js?v=7b6e27b8'; FEATURES.push(mapGadgetsFeature);
+import { mapCreaturesFeature } from './map-creatures-feature.js?v=127a50f1'; FEATURES.push(mapCreaturesFeature);
+import { mapGadgetsFeature } from './map-gadgets-feature.js?v=ac3bf253'; FEATURES.push(mapGadgetsFeature);
 import { updateReadyFeature } from './update-ready-feature.js?v=71c75ecb'; FEATURES.push(updateReadyFeature);
 import { butlerImFeature } from './butler-im-feature.js?v=e606212c'; FEATURES.push(butlerImFeature);
 import { playerImFeature } from './player-im-feature.js?v=13774724'; FEATURES.push(playerImFeature);
@@ -271,7 +271,7 @@ import { hallExtrasFeature } from './hall-extras-feature.js?v=8ef8d77c'; FEATURE
 // Lane hallshrine (stage 2A, ours): a group hall's shrine to the Giant its members vote for, group favor and its perks.
 import { groupHallShrineFeature } from './group-hall-shrine-feature.js?v=ca2670ac'; FEATURES.push(hallGatedFeature(groupHallShrineFeature));
 // Community maps (phase A): a player's own map plays sealed (its own streets only), no quests, no Rook.
-import { communityMapFeature } from './community-map-feature.js?v=9544e29c'; FEATURES.push(communityMapFeature);
+import { communityMapFeature } from './community-map-feature.js?v=22044f6f'; FEATURES.push(communityMapFeature);
 // COMMUNITY MAPS: a map's entrance on a street of Ur, and the way out on the map (js/map-gates.js).
 import { mapGateFeature } from './map-gate-feature.js?v=08234d2c'; FEATURES.push(mapGateFeature);
 // G683: the Moving Box (ready: nothing packs one yet), shown and unpacked in your house.

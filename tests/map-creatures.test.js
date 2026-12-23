@@ -18,15 +18,15 @@ import { execFileSync } from 'node:child_process';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import {
   CREATURE_LIMITS, HELLO_VERB, clipFrame, createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, frameBox, normaliseCreature, sheetFrames,
-} from '../public/js/map-creatures.js?v=0d250c71';
+} from '../public/js/map-creatures.js?v=65499611';
 import { oneClickChoice } from '../public/js/world-context-menu.js?v=6e0061cb';
-import { wayFrom, closedArm } from '../public/js/map-real.js?v=5da5ce1d';
+import { wayFrom, closedArm } from '../public/js/map-real.js?v=62e4bdb8';
 import { registerDraftStreets } from '../public/js/street-loader.js?v=d488b374';
 import { CONDITION, MAP_CONDITION, createVisit, inRound, plainWorld } from '../public/js/map-routines.js?v=9ec24587';
 import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=882a5eec';
-import { lampShare } from '../public/js/features/map-creatures-feature.js?v=bf0e9e39';
-import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=b89fa80f';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=a09ab17a';
+import { lampShare } from '../public/js/features/map-creatures-feature.js?v=127a50f1';
+import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=bdbf5619';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=d1c8e860';
 import { HAS_PHP, PHP } from './php.js';
 
 const goat = (extra = {}) => ({
@@ -247,6 +247,17 @@ describe('a route with work on it (move.clips)', () => {
   it('drops a clip it does not have, and goes on without any', () => {
     assert.equal(normaliseCreature(porter({ clips: [{ wait: 'juggle' }] })).move.clips, undefined);
     assert.deepEqual(normaliseCreature(porter({ clips: [null, { walk: 'carry', wait: 'juggle' }, { wait: 'lift' }] })).move.clips, [null, { walk: 'carry' }]);
+  });
+});
+
+describe('who says hello', () => {
+  const labels = (over) => creatureVerbs(normaliseCreature(goat({ clips: { idle: { from: 0, count: 1 }, hello: { from: 1, count: 2 } }, ...over }))).map((v) => v.label);
+  it('only one with a line to say, or with nothing else to do', () => {
+    const verbs = [{ label: 'Milk the goat' }];
+    assert.deepEqual(labels({ says: [], verbs }), ['Milk the goat']);
+    assert.deepEqual(labels({ says: ['Meh.'], verbs }), ['Say hello', 'Milk the goat']);
+    assert.deepEqual(labels({ says: [], verbs, moods: [{ when: ['fed'], says: ['Meh!'] }] }), ['Say hello', 'Milk the goat']);
+    assert.deepEqual(labels({ says: [], verbs: [] }), ['Say hello'], 'it can still be met');
   });
 });
 

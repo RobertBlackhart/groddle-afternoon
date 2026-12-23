@@ -33,7 +33,7 @@ import {
   setMapViewWeather,
 } from '../public/js/map-view-panel.js?v=ef8a5769';
 import { WEATHER_NAMES, WEATHER_PRESETS } from '../public/js/weather.js?v=8e86eddc';
-import { startPanels, PHONE_PANELS_MAX } from '../public/js/builder/editor.js?v=dcd34c3e';
+import { startPanels, PHONE_PANELS_MAX } from '../public/js/builder/editor.js?v=1c4d3561';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -93,7 +93,7 @@ describe('#799 the view panel (pure)', () => {
     const src = read('public/js/map-view-panel.js');
     // showDraftBanner moves the banner by its style.bottom (js/builder/draft-play.js clearPack): watch that, not only resize.
     assert.match(src, /new win\.MutationObserver\(place\)/);
-    assert.match(src, /observe\(bannerNow, \{ attributes: true, attributeFilter: \['style', 'class', 'hidden'\] \}\)/);
+    assert.match(src, /observe\(bannerNow, \{ attributes: true, attributeFilter: \['style', 'class', 'hidden', 'data-phone'\] \}\)/);
     assert.match(src, /moves\?\.disconnect\(\);/);
     assert.match(read('public/js/builder/draft-play.js'), /note\.style\.bottom = /);
   });
@@ -229,7 +229,8 @@ describe('#799 in Chrome: phone 390x844 and laptop 1352x802, Modern and Classic'
     for (const { name, plain, first, night, auto, now, again, writes, errors } of out) {
       assert.equal(plain.panel, false, `${name}: no panel off a map`);
       assert.equal(first.panel, true, `${name}: the panel on the map`);
-      assert.ok(first.toggle && first.banner && first.toggle.b <= first.banner.t + 1, `${name}: the closed pill sits over the banner (${first.toggle?.b} vs ${first.banner?.t})`);
+      // On a phone the banner is a pill at the top (js/map-banner-phone.js), and this one hangs under it.
+      assert.ok(first.toggle && first.banner && (first.toggle.b <= first.banner.t + 1 || (/phone/.test(name) && first.toggle.t >= first.banner.b - 1)), `${name}: the closed pill keeps clear of the banner (${first.toggle?.t} to ${first.toggle?.b}, the banner ${first.banner?.t} to ${first.banner?.b})`);
       assert.equal(first.minute, 'now');
       assert.equal(first.chosen, 'auto');
       assert.equal(first.weather, '', `${name}: nothing loaded until a preset is picked`);
@@ -256,7 +257,7 @@ describe('#799 in Chrome: phone 390x844 and laptop 1352x802, Modern and Classic'
       for (const [what, b] of [['toggle', night.toggle], ['panel', night.open]]) {
         assert.ok(b.l >= 0 && b.r <= night.win.w && b.t >= 0 && b.b <= night.win.h, `${name}: the ${what} inside the window ${JSON.stringify(b)}`);
       }
-      assert.ok(night.toggle.b <= night.banner.t + 1, `${name}: the pill sits over the banner`);
+      assert.ok(night.toggle.b <= night.banner.t + 1 || (/phone/.test(name) && night.toggle.t >= night.banner.b - 1), `${name}: the pill keeps clear of the banner`);
       assert.deepEqual(errors, [], `${name}: no page errors`);
     }
   });

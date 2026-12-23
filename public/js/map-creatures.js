@@ -158,11 +158,13 @@ export function normaliseCreature(c) {
 /** PURE: the verb menu's rows for a creature. `rows` (a visit's, js/map-routines.js): which show, and why not. */
 export function creatureVerbs(n, wearing = '', rows = null) {
   if (!n.name) return [];
-  const hello = n.guide || n.says.length || n.clips.hello || n.moods?.some((m) => m.says.length) ? [{ ...HELLO_VERB, enabled: true, reason: '' }] : [];
   const own = (rows || n.verbs.map((v, i) => ({ i, enabled: true, reason: '', tip: v.tip }))).map(({ i, enabled, reason, tip }) => {
     const v = n.verbs[i];
     return { id: `creature_${i}`, label: v.wear && v.wear === wearing ? 'Take it off' : v.label, enabled, reason, ...(v.secs ? { durationMs: Math.round(v.secs * 1000) } : {}), ...(tip ? { tooltip: tip } : {}) };
   });
+  // A hello is for one with a line to say, or with nothing else to do (Austin 2026-12-23: no rows that lead nowhere).
+  const talks = n.says.length || n.moods?.some((m) => m.says.length);
+  const hello = talks || (!own.length && (n.guide || n.clips.hello)) ? [{ ...HELLO_VERB, enabled: true, reason: '' }] : [];
   // One a click acts on has what matters first and the hello last.
   return n.click ? [...own, ...hello] : [...hello, ...own];
 }

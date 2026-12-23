@@ -20,7 +20,7 @@ import {
   aboutCounter, aboutLength, avatarKeyOf, base64Bytes, cleanAbout, homeKeyOf, homeSizes, imageBase64, pngBase64, profileSlug, shortHash, shouldUpload, stillTransform,
 } from '../public/js/profiles.js?v=de7bfb6f';
 import { createMinnAccount } from '../public/js/minn-account.js?v=92ea5bf4';
-import { FEATURES } from '../public/js/features/index.js?v=6f452fad';
+import { FEATURES } from '../public/js/features/index.js?v=107f9608';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { loadContentCatalogsFromDir, getSkillCatalog } from '../public/js/content-catalogs.js?v=5173c6be';
 import { skillTitle } from '../public/js/skill-tree.js?v=1166b984';
