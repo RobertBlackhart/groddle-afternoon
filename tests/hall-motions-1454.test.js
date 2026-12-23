@@ -39,7 +39,7 @@ import {
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { setHallDemo } from '../public/js/hall-demo.js?v=2c222d49';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=3a353ce2';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=9c16517e';
 import { closeNoteView } from '../public/js/note-view.js?v=309ed2ae';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

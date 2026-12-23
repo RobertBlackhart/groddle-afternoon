@@ -176,18 +176,18 @@ import {
   treeSkill,
   usedToday,
   waitingIds,
-} from '../street-objects.js?v=6b6e467a';
+} from '../street-objects.js?v=f68cddc3';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=00476de8';
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
 import { quoteWoodTreeHarvest } from '../woodcutting.js?v=3d3788f6';
 import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=1b6c6182';
-import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=5821059f';
+import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=295f50ea';
 import { applyKinshipUses, highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=c7194784';
 import { CREW_NODES } from '../help-dig.js?v=7a854b00';
-import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=03e1b219';
-import { INCUBATION, PIGGY_FEED, incubationLostNotice, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=c9c40729';
+import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=bba51d49';
+import { INCUBATION, PIGGY_FEED, incubationLostNotice, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=5086ab37';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import {
   applyCreatureState,
@@ -214,7 +214,7 @@ import {
   dragonWalkAt,
   kittyWalkAt,
   walkerSpan,
-} from '../street-creatures.js?v=48a7a1a3';
+} from '../street-creatures.js?v=5ec0fc7f';
 
 export const STREET_OBJECTS_FEATURE_ID = 'street-objects';
 const RECONCILE_MS = 250;

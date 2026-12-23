@@ -20,8 +20,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createAnimalState } from '../public/js/animals.js?v=5821059f';
-import { PIGGY_ROOTING, animalMoodFeature, piggyRootDelayMs } from '../public/js/features/animal-mood-feature.js?v=25a1c900';
+import { createAnimalState } from '../public/js/animals.js?v=295f50ea';
+import { PIGGY_ROOTING, animalMoodFeature, piggyRootDelayMs } from '../public/js/features/animal-mood-feature.js?v=40679392';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
 import {
   ANIMAL_BODY,
@@ -35,8 +35,8 @@ import {
   setStreetEcologyCatalog,
   streetReservedSpots,
   walkInScenery,
-} from '../public/js/street-ecology.js?v=03e1b219';
-import { walkerAt } from '../public/js/street-creatures.js?v=48a7a1a3';
+} from '../public/js/street-ecology.js?v=bba51d49';
+import { walkerAt } from '../public/js/street-creatures.js?v=5ec0fc7f';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=3ed093da';
 

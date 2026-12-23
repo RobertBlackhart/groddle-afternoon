@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import { SEED_CATALOG, createGarden, harvestPlot, plantPlot, tickGarden, waterAllPlots, waterPlot } from '../public/js/garden.js?v=68b56577';
 import { GARDEN_LOCK_MS, HALL_GARDEN_STREETS, LOCK_LINE, SHARED_GARDEN_STREETS, applyPlot, isSharedGardenStreet, localPlot, lockedFor, parsePlotId, plotId, rollPasses } from '../public/js/shared-gardens.js?v=df1563ef';
 import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=dfa3e78f';
-import { FEATURES } from '../public/js/features/index.js?v=fb33b0bd';
+import { FEATURES } from '../public/js/features/index.js?v=b82115b6';
 import { mgDetails, potionPlotCount, potionTooTired } from '../public/js/master-garden.js?v=4aee8f4d';
 // A fresh pick's save waits for the server's receipt (GRANT_SAVE_DELAY_MS): the tests wait it out.
 const settle = () => new Promise((res) => setTimeout(res, 2700));
@@ -233,7 +233,7 @@ describe('the feature', () => {
   });
 
   it('Austin 2026-11-25: the shared bed\'s Water all row costs the plots it will send, not one plot\'s 2', async (t) => {
-    const { getVerbsFor } = await import('../public/content.js?v=f143f68a');
+    const { getVerbsFor } = await import('../public/content.js?v=a44fc129');
     const { gardenActionProfile } = await import('../public/js/garden.js?v=68b56577');
     const cost = gardenActionProfile('default', 'water', []).energy;
     t.mock.method(Math, 'random', () => 0);
@@ -545,7 +545,7 @@ describe('report 188: the Herb Gardens streets grow herbs in both beds', () => {
 describe('#1500: Hechey Track has only its starter crop bed; herb beds exist only on the 3 Herb Gardens streets', () => {
   it('Hechey Track plans 1 crop bed (0 herb beds) and solo harvestLostBeds pays out an existing saved herb bed', async () => {
     const { HERB_GARDEN_STREETS, harvestLostBeds, streetGardenBeds } = await import('../public/js/garden.js?v=68b56577');
-    const { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } = await import('../public/js/street-ecology.js?v=03e1b219');
+    const { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } = await import('../public/js/street-ecology.js?v=bba51d49');
     const { platformsScreen, streetWidth } = await import('../public/js/street-model.js?v=ddb8ecaf');
     const { placementRequests } = await import('../tools/build-realtime-objects.mjs');
 

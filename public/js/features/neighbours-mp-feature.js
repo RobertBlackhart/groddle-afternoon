@@ -123,10 +123,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=3e5d4
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=68b56577';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=9993f8ed';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=08f06ec1';
-import { butlerApi } from './butler-feature.js?v=7234c978';
+import { butlerApi } from './butler-feature.js?v=96a3988d';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=38f9cd14';
 import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=2a3d96c4';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=392765a0';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=92de4ef0';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=5341105a';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=4c6863fa';
@@ -208,9 +208,9 @@ import {
   placeLockedText,
 } from '../neighbours-mp.js?v=ff168ddd';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=2c8069ba';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=8a3b32cf';
 import { takeDragged } from '../drag-stack.js?v=2703b7f0';
-import { worldPoint } from './world-drop-feature.js?v=59b8324b';
+import { worldPoint } from './world-drop-feature.js?v=c336aeca';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=0b16d089';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';

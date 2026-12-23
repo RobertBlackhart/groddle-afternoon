@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { spiritForStreet, spiritSheet } from '../public/js/street-spirits.js?v=bef2d999';
+import { spiritForStreet, spiritSheet } from '../public/js/street-spirits.js?v=f435f7d0';
 import { streetLines } from '../public/landing/street.js?v=2bdd41b9';
 import { dialoguePool } from '../public/js/dialogue.js?v=fcfed1af';
 

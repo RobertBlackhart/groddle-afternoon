@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=22b2e457';
-import { FOX_RANGER_STORE } from '../public/js/foxes.js?v=622482fe';
+import { FOX_RANGER_STORE } from '../public/js/foxes.js?v=90e30297';
 import { BUREAUCRACY_ITEMS } from '../public/js/bureaucracy.js?v=952e6b19';
 import { FURNITURE_STORE, FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { SNAP_FRAME_OFFER } from '../public/js/snap-frame.js?v=c0ad0a82';

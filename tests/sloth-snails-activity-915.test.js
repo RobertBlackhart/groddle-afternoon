@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { paySlothSnails } from '../public/js/features/resource-nodes-feature.js?v=752959e6';
+import { paySlothSnails } from '../public/js/features/resource-nodes-feature.js?v=8aa68848';
 
 function fakeEngine() {
   const log = [];

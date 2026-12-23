@@ -80,7 +80,7 @@ const { openSitePage } = await import('../public/js/site-pages.js?v=639cc988');
 const { vendorKinds } = await import('../public/js/vendor-finder.js?v=0120c35c');
 const { PUBLIC_HUBS, unlistedStreet } = await import('../public/js/map-graph.js?v=5d5fc4db');
 const { PRIVATE_STREETS, isPrivateStreet } = await import('../public/js/private-streets.js?v=e0a38930');
-const { populationForStreet, setStreetEcologyCatalog } = await import('../public/js/street-ecology.js?v=03e1b219');
+const { populationForStreet, setStreetEcologyCatalog } = await import('../public/js/street-ecology.js?v=bba51d49');
 const { FINDER_TEXT } = await import('../public/js/finder.js?v=f9ad24c4');
 
 const ORIGIN = { tsid: 'GLI2V0UN7RD1T2J', label: 'Groddle Meadow', hubName: 'Groddle Forest', x: 420, y: 710 };

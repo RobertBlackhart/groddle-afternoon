@@ -35,7 +35,7 @@ import { slothGeometry } from './sloth-geometry.js?v=c1b4e6f3';
 import { SLOTH_KNOCKER_ART } from './sloth-art.js?v=01556b75';
 import { ICE_NUBBIN_SPOTS } from './ice-nubbin-spots-data.js?v=0a86af3c';
 import { slothSpotFromRow } from './sloth-trees.js?v=775bef07';
-import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=bef2d999';
+import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=f435f7d0';
 import { STREET_INDEX } from './street-loader.js?v=3ed093da';
 import { PUZZLE_TRIGGER_BOXES } from './puzzle-trigger-boxes-data.js?v=1b6162b1';
 

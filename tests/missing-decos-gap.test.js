@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { applyOps } from '../public/js/builder/ops.js?v=4fa9ec0f';
 import { forkOps, forkStreet, forkGapList } from '../public/js/builder/zone.js?v=69459685';
-import { validateZone } from '../public/js/builder/validate.js?v=33319901';
+import { validateZone } from '../public/js/builder/validate.js?v=6f601337';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';
 
 const root = join(import.meta.dirname, '..');

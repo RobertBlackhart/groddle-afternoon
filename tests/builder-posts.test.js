@@ -11,7 +11,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { postFloor, postOffFloor, settlePostOps, carryPostOps, arrivalOps, followPostOps, POST_FLOOR } from '../public/js/builder/posts.js?v=77e99231';
-import { validateZone, RULES } from '../public/js/builder/validate.js?v=33319901';
+import { validateZone, RULES } from '../public/js/builder/validate.js?v=6f601337';
 import { applyOps } from '../public/js/builder/ops.js?v=4fa9ec0f';
 import { run } from '../tools/builder/cli.mjs';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';
