@@ -32,6 +32,7 @@
  * doorKeyDrop.
  */
 
+import { KEY_RING_TEXT, ringDoorLine } from '../key-ring.js?v=34eb1660';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=6a8d27b7';
 import { loadDecoManifest } from '../street-render.js?v=d58f23e0';
@@ -409,17 +410,21 @@ export const doorsFeature = {
   verbsFor(target, engine) {
     const door = target?.door;
     if (!door) return [];
-    target.subtitle = doorSubtitle(door, { hasKey: hasKeyIn(engine) }) || 'A door';
+    // The Key Ring (js/key-ring.js, a Lab opt-in): a locked door says how many of its key hang there, and opens it.
+    const ringed = Boolean(door.key_id) && engine.query?.('keyRingOn', engine) === true;
+    const held = ringed && hasKeyIn(engine)(doorKeyClass(door.key_id));
+    target.subtitle = (ringed && ringDoorLine(door, engine.inv, engine.query('packRing', engine))) || doorSubtitle(door, { hasKey: hasKeyIn(engine) }) || 'A door';
     return [{
       id: 'enter',
-      label: doorVerbLabel(door),
+      label: held ? KEY_RING_TEXT.unlock : doorVerbLabel(door),
       enabled: !pending,
       durationMs: 0,
       tooltip: doorTooltip(door),
-    }];
+    }, ...(ringed ? [{ id: 'key_ring', label: KEY_RING_TEXT.openRing, enabled: true, durationMs: 0, tooltip: KEY_RING_TEXT.tabs.door }] : [])];
   },
 
   runVerb(target, verbId, engine) {
+    if (verbId === 'key_ring') return engine.query?.('keyRingOpen', 'door', engine) === true;
     if (verbId !== 'enter') return false;
     enterDoor(engine, target);
     return true;

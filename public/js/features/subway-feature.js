@@ -39,11 +39,12 @@
  *   subwayDemo, subwayWindows, subwayLinked.
  */
 
+import { KEY_RING_TEXT } from '../key-ring.js?v=34eb1660';
 import { countItem } from '../inventory.js?v=f2b875a0';
 import { isEditableTarget } from '../held-keys.js?v=737aa80a';
 import { REPORT_WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=f9167166';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=7c8cc032';
-import { doorsFeature } from './doors-feature.js?v=db5aa91a';
+import { doorsFeature } from './doors-feature.js?v=dc00a7c0';
 import { createMapZoom } from '../map-zoom.js?v=6c8f6b2f';
 import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=f79a9580';
 import { frameTexture, textureFromUrl } from '../textures.js?v=70e1b100';
@@ -166,6 +167,13 @@ function ensureStyle() {
 .subway-dialog { position: absolute; inset: 0; z-index: calc(var(--z-notice) + 10); display: grid; place-items: center; pointer-events: none; }
 .subway-dialog-card { pointer-events: auto; max-width: min(440px, calc(100% - 32px)); background: var(--surface-card); color: var(--c-grey-29); border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-3); padding: var(--sp-8) var(--sp-9) 1.05rem; font: var(--fs-base)/var(--lh-normal) var(--font-ui); }
+.subway-papers { display: flex; align-items: center; gap: var(--sp-6); margin: 0 0 var(--sp-6); padding: var(--sp-3) var(--sp-5); border: 1px solid var(--border-moss); border-radius: var(--radius-xl); background: var(--surface-moss); }
+.subway-papers img { width: 56px; height: 52px; object-fit: contain; }
+.subway-papers span { flex: 1; min-width: 0; }
+.subway-papers b { display: block; font-size: var(--fs-lg); }
+.subway-papers small { font-size: var(--fs-md); color: var(--text-moss); }
+.subway-papers i { flex: none; width: 28px; height: 28px; border-radius: var(--radius-round); background: var(--text-moss); color: var(--text-inverse); }
+.subway-papers i svg { display: block; width: 28px; height: 28px; padding: 4px; box-sizing: border-box; }
 .subway-dialog-card h3 { margin: 0 0 var(--sp-1); font-size: var(--fs-lg); }
 .subway-dialog-card .subway-kicker { margin: 0 0 var(--sp-3); font-size: var(--fs-sm); letter-spacing: .08em; text-transform: uppercase; color: var(--c-sand-60); }
 .subway-dialog-card p { margin: .3rem 0; }
@@ -386,6 +394,15 @@ function openDialog(engine, opts, onChoice) {
       ul.appendChild(li);
     }
     card.appendChild(ul);
+  }
+  if (opts.papers) {
+    // The Key Ring (js/key-ring.js, a Lab opt-in) shows Your Papers at the gate for you.
+    const strip = document.createElement('div');
+    strip.className = 'subway-papers';
+    strip.innerHTML = '<img src="assets/sprites/icons/your_papers@3x.webp" alt="" /><span><b></b><small></small></span><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m5 10.5 3.5 3.5L15 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i>';
+    strip.querySelector('b').textContent = KEY_RING_TEXT.papersChecked;
+    strip.querySelector('small').textContent = KEY_RING_TEXT.papersInOrder;
+    card.prepend(strip);
   }
   const actions = document.createElement('div');
   actions.className = 'subway-dialog-actions';
@@ -872,6 +889,7 @@ function pushGate(engine) {
     id: 'ticket',
     kicker: TEXT.gateLabel,
     title: offer.title,
+    papers: hasPapers(engine) && engine.query?.('keyRingOn', engine) === true,
     paras: [offer.text],
     lines: offer.lines,
     choices: offer.choices.map((c) => ({ ...c, primary: c.value !== 'no-pay' })),

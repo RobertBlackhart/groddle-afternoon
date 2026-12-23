@@ -107,6 +107,7 @@
 
 import { itemCount, itemName } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, isToolItem, itemCatalogClasses, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
+import { KEY_RING_TEXT, keyRingPack } from '../key-ring.js?v=34eb1660';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import {
   BAG_DEFS,
@@ -146,7 +147,9 @@ import {
   unitPlaces,
   unitRankAt,
   vendorRockAllowance,
-} from '../pack-slots.js?v=96767d14';
+  ringPutOn,
+  ringTakeOut,
+} from '../pack-slots.js?v=7a0cae5b';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=462473ca';
 import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=06defa9c';
@@ -247,7 +250,7 @@ let starterAsked = false;
 function opts() {
   // #1045: no labels copy (layoutPack reads a label from the catalog itself, the same words) and the
   // catalog's order is one kept list: the pack lays itself out on every HUD beat.
-  return { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, lastFirst: hasCopies, order: itemCatalogClasses(), sortitude: hasCard(engineRef, SORT_CARDS.sortitude), packing: bagPacking.get(), bagsLeave: leavingNow().filter((m) => !m.drop).map((m) => m.key), bagsWait: leaving.filter((m) => m.drop).map((m) => m.key) };
+  return { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, lastFirst: hasCopies, order: itemCatalogClasses(), sortitude: hasCard(engineRef, SORT_CARDS.sortitude), packing: bagPacking.get(), ring: keyRingPack(engineRef), bagsLeave: leavingNow().filter((m) => !m.drop).map((m) => m.key), bagsWait: leaving.filter((m) => m.drop).map((m) => m.key) };
 }
 
 /**
@@ -723,6 +726,19 @@ function movedToolRanks(engine, before, from, to, prefs) {
   return was >= 0 && now >= 0 ? { cls: slot.cls, was, now } : null;
 }
 
+/** Keep a Key Ring move (counts never change, only where the pack shows them), save and redraw. */
+function applyRing(engine, res) {
+  if (!res.ok) return res;
+  slice.prefs = normalizePrefs(res.prefs);
+  focus = null;
+  takes = [];
+  publish(engine, reconcile(engine));
+  engine.updateHud?.();
+  engine.refreshPack?.();
+  engine.save?.();
+  return res;
+}
+
 function doMove(engine, from, to) {
   const before = layoutPack(engine.inv, slice.prefs, opts());
   // R76 (#1086): a bag moved is noted for reports, the one at `from` by its own key (js/bag-trail.js).
@@ -1065,6 +1081,37 @@ export const bagsFeature = {
 
   packLayout(engine) {
     return reconcile(engine);
+  },
+
+  /** The Key Ring (js/key-ring.js): how many of each class hang on it ({} while it is off). */
+  packRing(engine) {
+    return engine?.inv ? layoutPack(engine.inv, slice.prefs, opts()).ring : {};
+  },
+
+  /** The Key Ring: take `n` of a class off it into the pack. { ok, reason }. */
+  packRingTake(cls, n, engine) {
+    return applyRing(engine, ringTakeOut(engine?.inv || {}, slice.prefs, String(cls || ''), n, opts()));
+  },
+
+  /** The Key Ring: hang up the stack at `from`, or every one of the class the pack holds. { ok, moved }. */
+  packRingPut(cls, from, engine) {
+    return applyRing(engine, ringPutOn(engine?.inv || {}, slice.prefs, String(cls || ''), from || null, opts()));
+  },
+
+  /** The Key Ring was just turned on: every key and ticket in the pack, its bags or with the rock hangs up. */
+  packRingAll(engine) {
+    if (!engine?.inv || !keyRingPack(engine)) return false;
+    let prefs = slice.prefs;
+    for (const cls of Object.keys(engine.inv)) if (keyRingPack(engine).takes(cls)) prefs = ringPutOn(engine.inv, prefs, cls, null, opts()).prefs;
+    applyRing(engine, { ok: true, prefs });
+    return true;
+  },
+
+  /** The Key Ring was turned on or off, or its switch flipped: the pack is laid out again at once. */
+  packRingChanged(engine) {
+    if (!engine?.inv) return false;
+    applyRing(engine, { ok: true, prefs: slice.prefs });
+    return true;
   },
 
   /**
@@ -1515,6 +1562,8 @@ export const bagsFeature = {
     if (!places.length) return null;
     const out = [];
     const inPack = places.some((p) => p.container === 'pack');
+    // The Key Ring takes a door key or a ticket out of its slot (js/key-ring.js).
+    if (keyRingPack(engine)?.takes(cls)) out.push({ id: 'bags_ring', label: KEY_RING_TEXT.putAway, enabled: true, reason: '', tooltip: KEY_RING_TEXT.putAwayTip });
     if (inPack) {
       // Each bag's button names its fill, so two Bigger Bags read apart. Our own menu (Glitch had drag
       // only, PackDisplayManager.as 725). #829 (Austin 2026-11-30): a bag that takes only one kind
@@ -1547,6 +1596,14 @@ export const bagsFeature = {
       // verbs.rename 515: the box shows user_name, a sort's name included.
       const box = layout.bags[key];
       askBagName(box.name || (box.sortNamed ? sortName(box.sort) : ''), (value) => applyBagName(engine, key, value));
+      return true;
+    }
+    if (verbId === 'bags_ring') {
+      const cls = String(classTsid || '');
+      const place = focusedPlaces(layoutPack(engine.inv, slice.prefs, opts()), cls)[0];
+      const res = place ? bagsFeature.packRingPut(cls, place, engine) : { ok: false };
+      engine.playSound?.(res.ok ? 'CLICK_SUCCESS' : 'CLICK_FAILURE', { volume: 0.45 });
+      if (res.ok) engine.toast?.(KEY_RING_TEXT.hungUp(nameOf(cls, res.moved)), 2400);
       return true;
     }
     if (/^bags_(sort:[a-z_]+|magic_sort|stack_up)$/.test(String(verbId || ''))) return runSortVerb(engine, String(classTsid || ''), String(verbId));

@@ -64,6 +64,8 @@ const CONTEXTS = [
     'plainStreet' => ['street' => 'GLI3272LOTD1B1F', 'page' => '/play/online/', 'panels' => 'rt GLI3272LOTD1B1F, upd abc current, vine-radio'],
     'home' => ['street' => 'RH_HOME_INT', 'page' => '/play/online/', 'panels' => 'rt HOME_520'],
     'wordShowroomNoColon' => ['street' => 'GABC', 'page' => '/play/online/', 'panels' => 'showroom-panel, mapdraft'],
+    'keyRing' => ['street' => 'GABC', 'page' => '/play/online/', 'panels' => 'rt GABC, upd abc current, keyring'],
+    'oldKeyring' => ['street' => 'GABC', 'page' => '/play/online/', 'panels' => 'rt GABC, keys-shade'],
     'hallLibrary' => ['street' => 'HALLLIB_697', 'page' => '/play/online/', 'panels' => 'card-catalog'],
     'supportPage' => ['street' => '', 'page' => '/chat/support/new/', 'panels' => ''],
     'otherLabLookalike' => ['street' => 'GIFTESTERSLAB01X', 'page' => '/play/online/', 'panels' => 'rt LAB_TESTERS2'],

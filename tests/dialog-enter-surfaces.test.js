@@ -58,6 +58,7 @@ export const WINDOWS = {
   'js/features/home-tower-feature.js': 'the Tower Project and Customize panels (windows); its elevator floors are in CONVERSATIONS (tower-elevator)',
   'js/features/host-event-feature.js': 'the Host an Event planner, style picker, and guest controls (windows)',
   'js/features/imagination-feature.js': 'the Imagination window',
+  'js/features/key-ring-feature.js': 'the Key Ring (a window): its open tab takes the focus',
   'js/features/mayhem-feature.js': 'Mayhem\'s ready screen: Click to Start, as Glitch\'s',
   'js/features/neighbours-mp-feature.js': 'House Keys and the butler keys panels (windows)',
   'js/features/player-verbs-mp-feature.js': 'a player\'s verb menu (the verb menu\'s own keys)',

@@ -15,6 +15,7 @@
  * QA (solo): /play/?autostart=1&fresh=1&questoffer=off&qa=testerlab[&labtier=1..5]
  */
 
+import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=34eb1660';
 import { addItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -26,19 +27,19 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { sceneAnim } from '../deco-anim.js?v=083e06ce';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=857d90c1';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=db2d63a0';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=6ccc40d5';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=7e9eb358';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=59e65250';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=8860534c';
+import { ownStaffPlaque } from '../staff-plaque.js?v=a3615e46';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=172b898f';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=e3aed26e';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=95bccf51';
-import { libraryJob } from '../group-hall-library.js?v=96d8a3f3';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=f40bfaca';
+import { libraryJob } from '../group-hall-library.js?v=8ca53e55';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
@@ -80,7 +81,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   weirdRoomByTsid,
-} from '../tester-lab.js?v=64753264';
+} from '../tester-lab.js?v=24e6b2ea';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -671,6 +672,22 @@ export function openTeleporterModal(engine) {
             setCardCatalogFlag(next);
             engine.query?.('cardCatalogToggle', next, engine);
             engine.toast?.(next ? CARD_CATALOG_TEXT.enabledToast : CARD_CATALOG_TEXT.disabledToast, 3400);
+            openTeleporterModal(engine);
+          },
+        }),
+      ];
+    } else if (p.action === 'key-ring') {
+      const on = keyRingChoice().on;
+      actions = [
+        el('button', {
+          type: 'button',
+          class: `tlab-btn${on ? '' : ' primary'}`,
+          'data-tlab-key-ring-toggle': '1',
+          text: on ? KEY_RING_TEXT.flagOnLabel : KEY_RING_TEXT.flagOffLabel,
+          onclick: () => {
+            const next = !keyRingChoice().on;
+            engine.query?.('keyRingFlag', next, engine);
+            engine.toast?.(next ? KEY_RING_TEXT.enabledToast : KEY_RING_TEXT.disabledToast, 3400);
             openTeleporterModal(engine);
           },
         }),

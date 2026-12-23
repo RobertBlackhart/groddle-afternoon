@@ -17193,6 +17193,34 @@
    "ruling": "Austin 2026-12-22 (the trails map)",
    "noCompare": "The pictures are each map maker's own.",
    "rows": []
+  },
+  {
+   "id": "key-ring",
+   "title": "The Key Ring: door keys, house keys, papers and tickets in one window, hung off the pack (Testers' Lab, off unless a tester turns it on)",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/key-ring.js",
+     "symbol": "keyRingEnabled"
+    },
+    {
+     "file": "public/js/features/key-ring-feature.js",
+     "symbol": "keyRingToggle"
+    },
+    {
+     "file": "public/js/pack-slots.js",
+     "symbol": "ringTakeOut"
+    },
+    {
+     "file": "tools/key-ring-art/build.mjs",
+     "symbol": "render"
+    }
+   ],
+   "why": "Glitch kept door keys and tickets as pack items, papers as pack items a subway gate looked for, and its Keyring was only the list of house keys given and held (ACLDialog.as). Player idea I740 asked for one place to hold them. Ours: the window, the ring beside the pack, keys and tickets on it taking no slot, the friend's house and apartment keys as drawn keys, the Papers checked strip at the gate. Glitch's: every key, ticket and paper, what each opens, that a door uses its key up, and who may give a house key.",
+   "ruling": "Austin 2026-12-23: \"Let's built the Key Ring into the testers' lab as an opt in feature.\"",
+   "noCompare": "A window of ours; the house keys' steel, shaft and bits are Glitch's door keys'.",
+   "rows": []
   }
  ]
 }

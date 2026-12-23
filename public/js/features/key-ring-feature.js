@@ -1,0 +1,480 @@
+/**
+ * The Key Ring window (I740, Austin 2026-12-23, ours; a Testers' Lab opt-in, js/key-ring.js): door
+ * keys, house keys, papers and tickets in one place, opened with Shift+K, the ring at the end of the
+ * pack row, a locked door or Menu > House Keys. While it is on it takes the keyring window's place
+ * (features/neighbours-mp-feature.js, whose keys and door settings the House keys tab works).
+ *
+ *  - query('keyRingOn', engine): on for this player now (null while it is off).
+ *  - query('keyRingOpen', tab, engine): opens it; null while it is off, so the old keyring opens.
+ *  - query('keyRingToggle', engine): Shift+K; null while it is off.
+ *  - query('keyRingFlag', on, engine): the Lab's switch.
+ *  - query('keyRingTarget', cls, engine): the ring's button for a pick-up to fly to, or null.
+ */
+import { itemIcon } from '../inventory.js?v=f2b875a0';
+import { hiresIconUrl } from '../icon-hires.js?v=ecef7569';
+import { itemName } from '../item-names.js?v=02574403';
+import {
+  KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
+  keyRingChoice, keyRingEnabled, paperRows, ringTotal, setKeyRingChoice, ticketRows,
+} from '../key-ring.js?v=34eb1660';
+import { placeDoorControl } from '../neighbours-mp.js?v=ff168ddd';
+import { readPlaceName } from '../home-rooms.js?v=ad14001e';
+import { markOff } from '../ui/why-off.js?v=98613a13';
+
+/** How often the button's count and an open window look at the pack again. */
+const LOOK_MS = 400;
+const KEY_ART = 'assets/sprites/key-ring/';
+const TABS = ['door', 'house', 'papers', 'tickets'];
+
+const RING_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="12" r="9" fill="none" stroke="var(--c-sand-60)" stroke-width="3"/><path d="M9 18 5 28M16 21v9M23 18l4 10" fill="none" stroke="var(--c-gold-79)" stroke-width="3.4" stroke-linecap="round"/></svg>';
+const PIN_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 15C5 11 3 8.6 3 6a5 5 0 0 1 10 0c0 2.6-2 5-5 9Z" fill="currentColor"/><circle cx="8" cy="6" r="1.9" fill="var(--surface-raised)"/></svg>';
+
+const STYLE = `
+.kring-btn { position: relative; flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-lg); background: transparent; cursor: pointer; }
+.kring-btn:hover { background: var(--surface-parchment); }
+.kring-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.kring-btn svg { width: 30px; height: 30px; }
+.kring-btn b { position: absolute; top: -3px; right: -3px; box-sizing: border-box; min-width: 19px; height: 19px; padding: 0 var(--sp-2); border-radius: var(--radius-pill); background: var(--accent); color: var(--text-inverse); font: 800 var(--fs-xs)/19px var(--font-ui); text-align: center; font-variant-numeric: tabular-nums; }
+[data-ui="classic"] .kring-btn { margin-right: var(--sp-3); }
+.kring-btn b[hidden] { display: none; }
+.kring-shade { position: fixed; inset: 0; z-index: var(--z-screen); display: grid; place-items: center; padding: calc(var(--sp-8) + var(--safe-t, 0px)) calc(var(--sp-8) + var(--safe-r, 0px)) calc(var(--sp-8) + var(--safe-b, 0px)) calc(var(--sp-8) + var(--safe-l, 0px)); background: color-mix(in srgb, var(--c-sage-23) 45%, transparent); }
+.kring-shade[hidden] { display: none; }
+.kring { box-sizing: border-box; width: min(852px, 100%); height: min(640px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 14px; border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-3); font: var(--fs-md)/1.45 var(--font-ui); }
+.kring button { font: inherit; color: inherit; cursor: pointer; }
+.kring button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.kring h3, .kring h4, .kring p, .kring ul { margin: 0; padding: 0; }
+.kring ul { list-style: none; }
+.kring-head { display: flex; align-items: center; gap: 10px; }
+.kring-head svg { flex: none; width: 32px; height: 32px; }
+.kring-head h2 { margin: 0; font: var(--fw-heavy) var(--fs-2xl)/1.2 var(--font-ui); color: var(--text); }
+.kring-head kbd { padding: 1px 7px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-parchment); font: 700 var(--fs-sm)/1.4 var(--font-ui); }
+.kring-head .kring-lab { padding: 2px 9px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--text); font-size: var(--fs-sm); font-weight: 700; }
+.kring .kring-x { margin: -6px 0 -6px auto; width: 44px; height: 44px; border: 0; border-radius: var(--radius-lg); background: transparent; font-size: var(--fs-4xl); line-height: 1; }
+.kring .kring-x:hover { background: var(--surface-hover); }
+.kring-tabs { flex: none; display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-xl); background: var(--surface-sunken); }
+.kring-tabs button { flex: 1 1 0; min-height: 44px; padding: 0 6px; border: 0; border-radius: var(--radius-lg); background: transparent; font-weight: 800; }
+.kring-tabs button[aria-selected="true"] { background: var(--surface-raised); box-shadow: var(--shadow-1); }
+.kring-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; margin: 0 -8px; padding: 2px 8px; }
+.kring-muted { color: var(--text-muted); }
+.kring .kring-pill { min-height: 36px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-raised); font-weight: 800; }
+.kring .kring-pill:hover { background: var(--surface-hover); }
+.kring .kring-pill.is-main { border-color: var(--accent); background: var(--accent); color: var(--text-inverse); }
+.kring .kring-pill:is(:disabled, [aria-disabled="true"]) { opacity: .55; cursor: default; }
+.kring-doors { display: grid; grid-template-columns: minmax(0, 1fr) 246px; gap: 18px; min-height: 100%; }
+.kring-rail { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 4px; align-content: start; }
+.kring-peg { position: relative; display: grid; }
+.kring-peg::before { content: ''; position: absolute; left: -4px; right: -4px; top: 4px; height: 7px; z-index: var(--z-raised); border-radius: 4px; background: var(--c-gold-64); border-bottom: 2px solid var(--c-brown-47); pointer-events: none; }
+.kring .kring-key { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 0 6px; border: 2px solid transparent; border-radius: var(--radius-lg); background: transparent; }
+.kring .kring-key:hover { background: var(--surface-hover); }
+.kring .kring-key[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.kring-loop { position: absolute; top: 5px; left: 50%; z-index: calc(var(--z-raised) + 1); box-sizing: border-box; width: 16px; height: 16px; margin-left: -8px; border: 2px solid var(--c-sand-60); border-radius: var(--radius-round); }
+.kring-art { position: relative; width: 48px; height: 88px; }
+.kring-art img { position: absolute; left: 50%; top: 50%; width: 88px; height: auto; transform: translate(-50%, -50%) rotate(90deg); }
+.kring-art.is-up img { width: auto; height: 100%; transform: translate(-50%, -50%); }
+.kring-key.is-none .kring-art { opacity: .32; filter: grayscale(1); }
+.kring-key > span:not([class]) { min-height: 30px; font-size: var(--fs-sm); line-height: 15px; font-weight: 700; }
+.kring-key > b { position: absolute; right: 8px; top: 76px; box-sizing: border-box; min-width: 24px; height: 24px; padding: 0 5px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-raised); font-weight: 900; line-height: 22px; }
+.kring-info { box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--radius-xl); background: var(--surface-lilac); }
+.kring-info h3 { font-size: var(--fs-lg); line-height: 1.3; }
+.kring-info h4 { margin-bottom: 4px; font-size: var(--fs-md); }
+.kring-info li { display: flex; }
+.kring-info li > span { padding: 4px 0 4px 24px; }
+.kring .kring-door { flex: 1; min-width: 0; display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 0 8px; align-items: center; padding: 4px 6px 4px 0; border: 0; border-radius: var(--radius-md); background: transparent; text-align: left; line-height: 1.35; }
+.kring .kring-door:hover { background: var(--surface-raised); }
+.kring-door svg { width: 16px; height: 16px; color: var(--accent); }
+.kring-door b { font-weight: 700; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 2px; }
+.kring-door small { grid-column: 2; font-size: var(--fs-sm); color: var(--text-muted); }
+.kring-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.kring-homes { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; }
+.kring-homes > section { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.kring-homes h3 { font-size: var(--fs-md); font-weight: 800; }
+.kring-place { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface-raised); }
+.kring-place > div:first-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.kring-seg { display: flex; gap: 2px; padding: 2px; border-radius: var(--radius-pill); background: var(--surface-sunken); }
+.kring-seg button { min-height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: transparent; font-weight: 800; }
+.kring-seg button[aria-pressed="true"] { background: var(--accent); color: var(--text-inverse); }
+.kring-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.kring-chip { display: inline-flex; align-items: center; min-height: 32px; padding-left: 12px; border-radius: var(--radius-pill); background: var(--accent-soft); font-weight: 700; }
+.kring .kring-chip button { width: 32px; height: 32px; border: 0; border-radius: var(--radius-round); background: transparent; font-size: var(--fs-xl); line-height: 1; }
+.kring-friends { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px 4px; }
+.kring-friend { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 18px; text-align: center; }
+.kring-friend strong { max-width: 100%; overflow-wrap: anywhere; line-height: 1.25; }
+.kring-friend small { font-size: var(--fs-sm); color: var(--text-muted); }
+.kring-papers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.kring-paper { box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface-raised); }
+.kring-paper img { align-self: center; height: 128px; max-width: 100%; object-fit: contain; }
+.kring-paper.is-none { border: 2px dashed var(--border-strong); background: transparent; }
+.kring-paper.is-none img { opacity: .3; filter: grayscale(1); }
+.kring-paper h3 { font-size: var(--fs-md); }
+.kring-state { padding: 3px 10px; border-radius: var(--radius-pill); background: var(--surface-sunken); font-weight: 800; }
+.kring-paper.is-done .kring-state { background: var(--surface-moss); color: var(--text-moss); }
+.kring-tickets { display: flex; flex-direction: column; gap: 10px; }
+.kring-ticket { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface-raised); }
+.kring-ticket img { width: 64px; height: 64px; object-fit: contain; }
+.kring-ticket > div:not([class]) { flex: 1 1 200px; min-width: 0; }
+.kring-ticket h3 { font-size: var(--fs-md); }
+.kring-ticket > strong { font-size: var(--fs-lg); white-space: nowrap; }
+.kring-ticket .kring-acts { margin: 0; }
+.kring-foot { flex: none; display: flex; align-items: center; gap: 8px 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.kring .kring-switch { position: relative; flex: none; width: 44px; height: 26px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--c-sand-54); }
+.kring-switch::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: var(--radius-round); background: var(--c-white); transition: transform 140ms ease-out; }
+.kring .kring-switch[aria-checked="true"] { background: var(--accent); }
+.kring-switch[aria-checked="true"]::after { transform: translateX(18px); }
+.kring-foot [role="status"] { margin-left: auto; font-weight: 800; color: var(--text-moss); }
+.kring-foot [role="status"][data-tone="bad"] { color: var(--text-danger); }
+@media (prefers-reduced-motion: reduce) { .kring-switch::after { transition: none; } }
+@media (max-width: 700px) {
+  .kring-shade { padding: calc(var(--sp-8) + var(--safe-t, 0px)) 0 0; place-items: end stretch; }
+  .kring { width: 100%; height: 100%; gap: 10px; padding: 12px 12px calc(12px + var(--safe-b, 0px)); border-width: 1px 0 0; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; }
+  .kring-head kbd { display: none; }
+  .kring-doors, .kring-homes { grid-template-columns: minmax(0, 1fr); }
+  .kring-doors { min-height: 0; }
+  .kring-key > span:not([class]) { display: none; }
+  .kring .kring-pill, .kring-seg button, .kring .kring-door { min-height: 44px; }
+  .kring .kring-chip button { width: 44px; height: 44px; }
+  .kring-papers { grid-template-columns: minmax(0, 1fr); }
+  .kring-paper { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 4px 14px; align-items: center; }
+  .kring-paper img { grid-row: 1 / span 3; height: 76px; }
+  .kring-paper > :not(img) { justify-self: start; }
+}
+`;
+
+let engineRef = null;
+let shade = null;
+let panel = null;
+let button = null;
+let tab = 'door';
+let picked = '';
+let giving = '';
+let note = '';
+let tone = 'good';
+let drawn = '';
+let nextLook = 0;
+let before = null;
+
+const isOpen = () => Boolean(shade && !shade.hidden);
+
+function el(tag, attrs = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'html') node.innerHTML = v;
+    else if (typeof v === 'function') node.addEventListener(k, v);
+    else node.setAttribute(k, v === true ? '' : String(v));
+  }
+  node.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
+  return node;
+}
+
+/** A control the window finds again after a redraw, so the keyboard stays where it was (data-kr). */
+const act = (id, label, run, attrs = {}) => el('button', { type: 'button', class: 'kring-pill', 'data-kr': id, click: run, ...attrs }, label);
+
+const art = (cls) => hiresIconUrl(itemIcon(cls)) || itemIcon(cls);
+const ringOf = (engine) => engine.query?.('packRing', engine) || {};
+const desk = (engine) => (engine.mode === 'multiplayer' ? engine.query?.('houseKeysDesk', engine) || null : null);
+const one = (cls) => { const n = itemName(cls, 1); return `${/^[aeiou]/i.test(n) ? 'an' : 'a'} ${n}`; };
+
+function say(text, how = 'good') {
+  note = text || '';
+  tone = how;
+}
+
+/* —— The ring at the end of the pack row —— */
+
+function syncButton(engine, on, total) {
+  if (!on) {
+    button?.remove();
+    button = null;
+    return;
+  }
+  const row = document.getElementById('pack-row');
+  if (!row) return;
+  if (!button) {
+    button = el('button', { type: 'button', class: 'kring-btn', id: 'key-ring-btn', 'aria-haspopup': 'dialog', 'aria-keyshortcuts': 'Shift+K', 'data-pack-tip': T.buttonTip, html: `${RING_SVG}<b></b>`, click: () => toggle(engineRef) });
+  }
+  if (button.parentElement !== row) row.append(button);
+  const badge = button.querySelector('b');
+  if (badge.textContent !== String(total)) badge.textContent = String(total);
+  badge.hidden = total < 1;
+  button.setAttribute('aria-label', T.button(total));
+}
+
+/* —— The tabs —— */
+
+function move(engine, what, cls, n = 1) {
+  const res = what === 'out' ? engine.query('packRingTake', cls, n, engine) : engine.query('packRingPut', cls, null, engine);
+  if (res?.ok) say(what === 'out' ? T.tookOut(one(cls)) : T.hungUp(itemName(cls, res.moved > 1 ? 2 : 1)));
+  else say(res?.reason && res.reason !== 'missing' ? res.reason : T.noneHere, 'bad');
+  engine.playSound?.(res?.ok ? 'CLICK_SUCCESS' : 'CLICK_FAILURE', { volume: 0.45 });
+  render(engine);
+}
+
+function moveButtons(engine, row) {
+  return [
+    row.n > 0 && act(`out:${row.cls}`, T.takeOut, () => move(engine, 'out', row.cls)),
+    row.pack > 0 && act(`on:${row.cls}`, T.putOn, () => move(engine, 'on', row.cls)),
+  ];
+}
+
+function doorTab(engine) {
+  const rows = doorKeyRows(engine.inv, ringOf(engine));
+  if (!rows.some((r) => r.cls === picked)) picked = (rows.find((r) => r.n > 0) || rows.find((r) => r.pack > 0) || rows[0]).cls;
+  const rail = el('div', { class: 'kring-rail', role: 'group', 'aria-label': T.tabs.door });
+  for (const r of rows) {
+    rail.append(el('div', { class: 'kring-peg' }, el('button', {
+      type: 'button', class: `kring-key${r.n > 0 ? '' : ' is-none'}`, 'data-kr': `key:${r.cls}`, 'aria-pressed': String(r.cls === picked), 'aria-label': `${r.name}, ${r.n > 0 ? r.n : 'none'} on your ring`,
+      click: () => { picked = r.cls; say(''); render(engine); },
+    }, el('i', { class: 'kring-loop', 'aria-hidden': 'true' }), el('i', { class: 'kring-art', 'aria-hidden': 'true' }, el('img', { src: art(r.cls), alt: '', draggable: 'false' })), el('span', {}, r.short), r.n > 0 && el('b', {}, String(r.n)))));
+  }
+  const cur = rows.find((r) => r.cls === picked);
+  const doors = keyDoorRows(cur.cls).map((d) => el('li', {}, d.hidden
+    ? el('span', { class: 'kring-muted' }, T.hiddenDoor)
+    : el('button', { type: 'button', class: 'kring-door', 'data-kr': `door:${d.street}`, 'aria-label': T.showOnMap(d.into, d.at), click: () => { close(engine); engine.openMap?.(d.hubId, { find: d.street }); } },
+      el('i', { html: PIN_SVG, style: 'display:contents' }), el('b', {}, d.into), el('small', {}, d.at))));
+  return el('div', { class: 'kring-doors' }, rail, el('section', { class: 'kring-info', 'aria-label': cur.name },
+    el('h3', {}, cur.name), el('p', { class: 'kring-muted' }, cur.desc),
+    el('div', {}, el('h4', {}, T.opens), el('ul', {}, doors)),
+    el('p', { class: 'kring-muted' }, heldLine(cur)),
+    el('div', { class: 'kring-acts' }, moveButtons(engine, cur))));
+}
+
+const placeLabel = (place) => {
+  const room = readPlaceName(place);
+  const kind = T.place[room?.kind || place] || place;
+  return room?.room ? `${kind} ${room.room + 1}` : kind;
+};
+
+function placeCard(engine, d, place) {
+  const control = placeDoorControl(place, d.access);
+  if (!control) return null;
+  const name = placeLabel(place);
+  const now = control.options.find((o) => o.on);
+  const kind = readPlaceName(place)?.kind || place;
+  const seg = el('div', { class: 'kring-seg', role: 'group', 'aria-label': control.label }, control.options.map((o) => el('button', {
+    type: 'button', 'data-kr': `access:${place}:${o.value}`, 'aria-pressed': String(o.on), title: o.tip,
+    click: async () => { if (o.on) return; await d.setAccess(place, o.value); refresh(engine); },
+  }, o.label)));
+  const card = el('div', { class: 'kring-place', 'data-place': place, 'aria-busy': d.busy ? 'true' : null }, el('div', {}, el('strong', {}, name), seg),
+    el('p', { class: 'kring-muted' }, `${now?.tip || ''}${kind === 'treehouse' ? ` ${T.treeKeys}` : ''}`.trim()));
+  if (place !== 'house' && place !== 'apartment') return card;
+  if (giving === place) {
+    const friends = d.candidates(place);
+    card.append(el('p', {}, friends.length ? T.chooseFriend(name.toLowerCase()) : T.noFriendsLeft), el('div', { class: 'kring-chips' },
+      friends.map((f) => act(`to:${f.id}`, f.name, async () => { giving = ''; if (await d.give(f, place)) say(T.gave(f.name)); refresh(engine); })),
+      act('give-back', T.back, () => { giving = ''; render(engine); })));
+    return card;
+  }
+  card.append(el('div', { class: 'kring-chips' },
+    d.given(place).map((k) => el('span', { class: 'kring-chip' }, k.name, el('button', { type: 'button', 'data-kr': `revoke:${place}:${k.id}`, 'aria-label': T.takeBack(k.name), title: T.takeBack(k.name), click: () => d.takeBack(k) }, '×'))),
+    act(`give:${place}`, T.giveKey, () => { giving = place; say(''); render(engine); })));
+  return card;
+}
+
+function houseTab(engine) {
+  const d = desk(engine);
+  if (!d?.keys || !d.access) return el('p', { class: 'kring-muted' }, T.loading);
+  const places = Object.keys(d.access.places).filter((p) => d.access.places[p]);
+  const cards = ['house', 'apartment', 'treehouse', ...places.filter((p) => p.includes(':')).sort()].map((p) => placeCard(engine, d, p)).filter(Boolean);
+  const friends = d.keys.received.map((k) => {
+    const apartment = k.place === 'apartment';
+    const visit = act(`visit:${k.id}`, T.visit, () => { close(engine); d.visit(k); });
+    if (!apartment && d.visiting === k.id) markOff(visit, d.alreadyHere);
+    return el('div', { class: 'kring-friend kring-peg' }, el('i', { class: 'kring-loop', 'aria-hidden': 'true' }),
+      el('i', { class: 'kring-art is-up', 'aria-hidden': 'true' }, el('img', { src: `${KEY_ART}${apartment ? 'apartment' : 'house'}-${friendKeyLook(k.id)}.webp`, alt: '', draggable: 'false' })),
+      el('strong', {}, k.name), el('small', {}, apartment ? T.apartmentVisit : T.place.house), !apartment && visit);
+  });
+  return el('div', { class: 'kring-homes' },
+    el('section', {}, el('h3', {}, T.yourPlaces), cards.length ? cards : el('p', { class: 'kring-muted' }, T.noPlaces)),
+    el('section', {}, el('h3', {}, T.fromFriends), friends.length ? el('div', { class: 'kring-friends' }, friends) : null, el('p', { class: 'kring-muted' }, friends.length ? T.friendKeys : T.noFriendKeys)));
+}
+
+function papersTab(engine) {
+  const rows = paperRows(engine.unlockedAchievements || [], engine.inv);
+  return el('div', {}, el('div', { class: 'kring-papers' }, rows.map((r) => el('article', { class: `kring-paper ${r.done ? 'is-done' : 'is-none'}`, 'data-paper': r.id },
+    el('img', { src: r.id === 'steward' ? `assets/badges/${r.art}.webp` : art(r.art), alt: '', draggable: 'false' }),
+    el('h3', {}, r.name), el('span', { class: 'kring-state' }, r.state), el('p', { class: 'kring-muted' }, r.desc)))), el('p', { class: 'kring-muted' }, T.papersNote));
+}
+
+/** What a ticket does from here: its own verb (Activate, Buy wine) or the pack's Use; the rest stay on its pack card. */
+const TICKET_VERBS = new Set(['activate', 'buy_wine']);
+function ticketUses(engine, cls) {
+  const out = (engine.packVerbsFor?.(cls) || []).filter((v) => TICKET_VERBS.has(v.id))
+    .map((v) => ({ id: v.id, label: v.label, off: v.enabled === false ? v.reason || v.tooltip || T.noneHere : '', tip: v.tooltip, run: () => engine.runPackVerb(cls, v.id, v.featureId) }));
+  const use = engine.packUseInfo?.(cls);
+  if (!out.length && use?.usable && use.verb) out.push({ id: 'use', label: use.verb, off: '', tip: use.message, run: () => engine.usePackItem(cls) });
+  return out;
+}
+
+function ticketTab(engine) {
+  const rows = ticketRows(engine.inv, ringOf(engine), (c) => itemName(c, 1));
+  if (!rows.length) return el('p', { class: 'kring-muted' }, T.noTickets);
+  return el('div', { class: 'kring-tickets' }, rows.map((r) => el('article', { class: 'kring-ticket', 'data-ticket': r.cls },
+    el('img', { src: art(r.cls), alt: '', draggable: 'false' }),
+    el('div', {}, el('h3', {}, r.name), el('p', { class: 'kring-muted' }, [T.ticketNote[r.cls] || firstSentence(engine.itemDesc?.(r.cls)), r.n > 0 && r.pack > 0 ? T.inPack(r.pack) : r.pack > 0 ? T.onlyPack(r.pack) : ''].filter(Boolean).join(' '))),
+    el('strong', { 'aria-label': `${r.n + r.pack}` }, `× ${r.n + r.pack}`),
+    el('div', { class: 'kring-acts' }, ticketUses(engine, r.cls).map((u) => {
+      const b = act(`use:${r.cls}:${u.id}`, u.label, () => { close(engine); u.run(); }, { title: u.tip || null, class: 'kring-pill is-main' });
+      return u.off ? markOff(b, u.off) : b;
+    }), moveButtons(engine, r)))));
+}
+
+function firstSentence(text) {
+  const t = String(text || '').trim();
+  const m = /^.*?[.!?](?=\s|$)/s.exec(t);
+  return m ? m[0] : t;
+}
+
+/* —— The window —— */
+
+function signature(engine) {
+  const d = tab === 'house' ? desk(engine) : null;
+  return JSON.stringify([tab, picked, giving, note, tone, keyRingChoice(), ringOf(engine), doorKeyRows(engine.inv, {}).map((r) => r.pack), ticketRows(engine.inv), tab === 'papers' ? paperRows(engine.unlockedAchievements, engine.inv) : 0,
+    tab === 'tickets' ? ticketRows(engine.inv).map((r) => ticketUses(engine, r.cls).map((u) => u.id + u.off)) : 0, d ? [d.keys, d.access, d.busy, d.visiting] : 0]);
+}
+
+function render(engine) {
+  if (!isOpen()) return;
+  const tabs = TABS.filter((t) => t !== 'house' || desk(engine));
+  if (!tabs.includes(tab)) tab = 'door';
+  const focus = document.activeElement?.closest?.('.kring') ? document.activeElement.dataset?.kr : null;
+  const top = panel.querySelector('.kring-body')?.scrollTop || 0;
+  const same = panel.dataset.tab === tab;
+  const body = el('div', { class: 'kring-body', role: 'tabpanel', id: 'key-ring-body', 'aria-labelledby': `key-ring-tab-${tab}` }, { door: doorTab, house: houseTab, papers: papersTab, tickets: ticketTab }[tab](engine));
+  const strip = el('div', { class: 'kring-tabs', role: 'tablist', 'aria-label': T.title }, tabs.map((t) => el('button', {
+    type: 'button', role: 'tab', id: `key-ring-tab-${t}`, 'data-kr': `tab:${t}`, 'aria-selected': String(t === tab), 'aria-controls': 'key-ring-body', tabindex: t === tab ? '0' : '-1',
+    click: () => show(engine, t),
+    keydown: (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      show(engine, tabs[(tabs.indexOf(t) + step + tabs.length) % tabs.length]);
+      panel.querySelector('[role="tab"][aria-selected="true"]')?.focus();
+    },
+  }, T.tabs[t])));
+  const { auto } = keyRingChoice();
+  panel.dataset.tab = tab;
+  panel.replaceChildren(
+    el('header', { class: 'kring-head' }, el('i', { html: RING_SVG, style: 'display:contents' }), el('h2', { id: 'key-ring-title' }, T.title), el('kbd', { 'aria-hidden': 'true' }, 'Shift K'), el('span', { class: 'kring-lab' }, T.lab),
+      el('button', { type: 'button', class: 'kring-x', 'data-kr': 'close', 'aria-label': T.close, click: () => close(engine) }, '×')),
+    strip, body,
+    el('div', { class: 'kring-foot' }, el('button', { type: 'button', class: 'kring-switch', role: 'switch', 'data-kr': 'auto', 'aria-checked': String(auto), 'aria-labelledby': 'key-ring-auto', click: () => {
+      setKeyRingChoice({ auto: !auto });
+      engine.query('packRingChanged', engine);
+      refresh(engine);
+    } }), el('span', { id: 'key-ring-auto' }, T.auto), el('strong', { role: 'status', 'data-tone': tone }, note)));
+  if (same) body.scrollTop = top;
+  drawn = signature(engine);
+  if (focus) [...panel.querySelectorAll('[data-kr]')].find((n) => n.dataset.kr === focus)?.focus({ preventScroll: true });
+}
+
+function show(engine, next) {
+  tab = next;
+  giving = '';
+  say('');
+  render(engine);
+}
+
+function open(engine, which) {
+  if (!shade) build(engine);
+  if (TABS.includes(which)) tab = which;
+  giving = '';
+  say('');
+  if (!isOpen()) before = document.activeElement;
+  shade.hidden = false;
+  engine.setData?.('keyRing', 'open');
+  render(engine);
+  const d = desk(engine);
+  if (d) Promise.all([d.loadKeys(), d.loadAccess()]).then(() => render(engine), () => render(engine));
+  panel.querySelector('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+}
+
+function close(engine) {
+  if (!isOpen()) return;
+  shade.hidden = true;
+  engine.setData?.('keyRing', 'closed');
+  if (before?.isConnected && before !== document.body) before.focus?.({ preventScroll: true });
+  before = null;
+}
+
+function toggle(engine) {
+  if (isOpen()) close(engine);
+  else open(engine);
+}
+
+function build(engine) {
+  panel = el('div', { class: 'kring', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'key-ring-title' });
+  shade = el('div', { class: 'kring-shade', id: 'key-ring', hidden: true }, panel);
+  shade.addEventListener('pointerdown', (e) => { if (e.target === shade) close(engine); });
+  shade.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape' || (e.shiftKey && e.key.toLowerCase() === 'k')) {
+      e.preventDefault();
+      close(engine);
+    }
+  });
+  document.body.append(shade);
+}
+
+/** The button's count and the open window, when what they show changed. */
+function refresh(engine) {
+  const on = keyRingEnabled(engine) && Boolean(engine.started);
+  const total = on ? ringTotal(ringOf(engine)) : 0;
+  syncButton(engine, on, total);
+  engine.setData?.('keyRingCount', on ? String(total) : '');
+  if (!on) close(engine);
+  else if (isOpen() && signature(engine) !== drawn) render(engine);
+}
+
+export const keyRingFeature = {
+  id: KEY_RING_FEATURE_ID,
+
+  init(engine) {
+    engineRef = engine;
+    if (typeof document === 'undefined' || document.getElementById('key-ring-css')) return;
+    document.head?.append(el('style', { id: 'key-ring-css', html: STYLE }));
+  },
+
+  onTick(_dt, _now, engine) {
+    if (typeof document === 'undefined') return;
+    const now = Date.now();
+    if (now < nextLook) return;
+    nextLook = now + LOOK_MS;
+    refresh(engine);
+  },
+
+  keyRingOn(engine) {
+    return keyRingEnabled(engine) ? true : null;
+  },
+
+  keyRingOpen(which, engine) {
+    if (!keyRingEnabled(engine)) return null;
+    open(engine, which);
+    return true;
+  },
+
+  keyRingToggle(engine) {
+    if (!keyRingEnabled(engine)) return null;
+    toggle(engine);
+    return true;
+  },
+
+  keyRingFlag(on, engine) {
+    setKeyRingChoice({ on });
+    engine.query(keyRingEnabled(engine) ? 'packRingAll' : 'packRingChanged', engine);
+    engine.save?.();
+    refresh(engine);
+    return keyRingChoice().on;
+  },
+
+  keyRingTarget(cls, engine) {
+    return button && keyRingEnabled(engine) && ringOf(engine)[cls] > 0 ? button : null;
+  },
+
+  save() {
+    return { v: 1, ...keyRingChoice() };
+  },
+
+  restore(saved) {
+    setKeyRingChoice(cleanKeyRingSave(saved));
+  },
+};

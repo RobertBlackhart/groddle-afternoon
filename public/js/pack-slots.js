@@ -612,7 +612,48 @@ export function normalizePrefs(seed) {
     out.place[key] = entries;
     out.n[key] = nums;
   }
+  const ring = cleanRing(seed.ring);
+  if (ring) out.ring = ring;
   return trimPack(out);
+}
+
+/** The Key Ring's saved counts ({ class: how many hang on it }), cleaned; null with none (js/key-ring.js). */
+function cleanRing(seed) {
+  if (!seed || typeof seed !== 'object' || Array.isArray(seed)) return null;
+  const out = {};
+  for (const [raw, v] of Object.entries(seed)) {
+    const cls = cleanKey(raw);
+    const n = cleanCount(v);
+    if (cls && n && !isBagClass(cls) && Object.keys(out).length < 64) out[cls] = n;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/**
+ * How many of a class hang on the Key Ring now, and so how many need slots (PURE). The inventory keeps
+ * one count per class and the save keeps the ring's part of it; what the slots hold is prefs.n. More
+ * than both is new (or was with the magic rock): on the ring when it takes new ones, else in the pack.
+ * Fewer comes off the ring first, unless a verb named a stack in the pack (opts.takeFirst).
+ */
+export function ringShare(cls, total, saved, opts = {}) {
+  const n = Math.max(0, Math.floor(Number(total) || 0));
+  if (!opts.ring?.takes?.(cls)) return 0;
+  const was = saved?.ring?.[cls] || 0;
+  let placed = 0;
+  let known = true;
+  for (const [key, list] of Object.entries(saved?.place || {})) {
+    list.forEach((entry, i) => {
+      if (entry !== cls) return;
+      const k = saved.n?.[key]?.[i] || 0;
+      if (k > 0) placed += k;
+      else known = false;
+    });
+  }
+  if (!known) placed = 0;
+  const more = n - was - placed;
+  if (more >= 0) return opts.ring.auto === false ? was : was + more;
+  const named = (Array.isArray(opts.takeFirst) ? opts.takeFirst : []).some((p) => saved?.place?.[String(p?.container)]?.[Math.floor(Number(p?.index))] === cls);
+  return named ? Math.min(was, n) : Math.max(0, was + more);
 }
 
 function nextBagKey(used) {
@@ -690,6 +731,8 @@ export function bagToGo(prefs, cls, leave = [], wait = []) {
  *   bagsLeave: bag keys chosen to leave by a count (a sale, gift, letter or store): when a bag class's
  *   count is fewer than its saved rows, these go first; bagsWait: bags whose own drop waits for its
  *   answer, which a count takes only after every other empty bag (bagsKept, R76).
+ *   ring: the Key Ring when the player has it on ({ takes: (cls) => boolean, auto }), else none: its
+ *   classes hang on it and take no slot (ringShare); without it a saved ring's items go to the slots.
  *   takeFirst: saved places (prefs place keys and indexes) whose stacks a class's
  *   fewer comes off before the first-in-slot-order rule: the stack a verb was
  *   used on (main.js doVerb 3239-3250 acts on the stack the client named).
@@ -728,11 +771,14 @@ export function layoutPack(inv, prefs = null, opts = {}) {
     }
   }
   const byKey = new Map(instances.map((b) => [b.key, b]));
-  // Stacks still to place, per class.
+  // Stacks still to place, per class (what hangs on the Key Ring takes no slot: ringShare).
   const left = new Map();
+  const ring = {};
   for (const cls of order) {
     if (isBagClass(cls) || takesNoSlot(cls)) continue;
-    left.set(cls, splitStacks(inv[cls], stackMaxOf(cls, opts.catalog)));
+    const onRing = ringShare(cls, inv[cls], saved, opts);
+    if (onRing > 0) ring[cls] = onRing;
+    left.set(cls, splitStacks((Number(inv[cls]) || 0) - onRing, stackMaxOf(cls, opts.catalog)));
   }
   const pack = { key: 'pack', label: PACK_LABEL, capacity, slots: [] };
   const boxes = new Map();
@@ -984,6 +1030,7 @@ export function layoutPack(inv, prefs = null, opts = {}) {
     nextPrefs.place[key] = box.slots.map((s) => (isEmptySlot(s) ? '' : s.cls));
     nextPrefs.n[key] = box.slots.map((s) => (isEmptySlot(s) ? 0 : s.count));
   }
+  if (Object.keys(ring).length) nextPrefs.ring = { ...ring };
   // Where each class sits, in slot counts (pack + bags), for "given back" and tests.
   const slotted = {};
   for (const s of pack.slots) if (s.kind === 'stack') slotted[s.cls] = (slotted[s.cls] || 0) + s.count;
@@ -996,6 +1043,7 @@ export function layoutPack(inv, prefs = null, opts = {}) {
     rock,
     rockStacks,
     rockBags,
+    ring,
     slotted,
     used: packUsed(),
     free: capacity - packUsed(),
@@ -1045,6 +1093,45 @@ export function arrivalSlot(slots, capacity, takes) {
   if (slotsUsed(slots) < capacity) return -1;
   for (let i = 0; i < slots.length; i += 1) if (slots[i]?.kind === 'stack' && takes(slots[i].cls)) return i;
   return null;
+}
+
+/**
+ * Take `n` of a class off the Key Ring into the pack's slots. { ok, prefs, reason }: refused with
+ * nothing on the ring, or with no slot for them (the magic rock never gets one this way).
+ */
+export function ringTakeOut(inv, prefs, cls, n = 1, opts = {}) {
+  const layout = layoutPack(inv, prefs, opts);
+  const want = Math.max(1, Math.floor(Number(n) || 1));
+  if ((layout.ring[cls] || 0) < want) return { ok: false, reason: 'missing', prefs: layout.prefs };
+  const next = JSON.parse(JSON.stringify(layout.prefs));
+  next.ring[cls] -= want;
+  // Not the auto-collect rule: that would hang it straight back up.
+  const after = layoutPack(inv, next, { ...opts, ring: { ...opts.ring, auto: false }, takeFirst: [] });
+  if (after.rockStacks > layout.rockStacks || (after.rock[cls] || 0) > (layout.rock[cls] || 0)) return { ok: false, reason: PACK_COPY.noRoom(PACK_LABEL), prefs: layout.prefs };
+  return { ok: true, prefs: after.prefs };
+}
+
+/**
+ * Hang units of a class on the Key Ring: the stack at `from` ({ container, index }), else every one
+ * the pack holds. { ok, prefs, moved }.
+ */
+export function ringPutOn(inv, prefs, cls, from = null, opts = {}) {
+  const layout = layoutPack(inv, prefs, opts);
+  if (!opts.ring?.takes?.(cls)) return { ok: false, reason: 'not_ring', prefs: layout.prefs };
+  const next = JSON.parse(JSON.stringify(layout.prefs));
+  let moved = 0;
+  for (const [key, list] of Object.entries(next.place)) {
+    list.forEach((entry, i) => {
+      if (entry !== cls || (from && (from.container !== key || Math.floor(Number(from.index)) !== i))) return;
+      moved += next.n[key][i] || 0;
+      list[i] = '';
+      next.n[key][i] = 0;
+    });
+  }
+  if (!from) moved += layout.rock[cls] || 0;
+  if (!moved) return { ok: false, reason: 'missing', prefs: layout.prefs };
+  next.ring = { ...next.ring, [cls]: (layout.ring[cls] || 0) + moved };
+  return { ok: true, prefs: layoutPack(inv, trimPack(next), { ...opts, takeFirst: [] }).prefs, moved };
 }
 
 /** Units of overflow (stacks the rock holds), the measure room is judged by. */

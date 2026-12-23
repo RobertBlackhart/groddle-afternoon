@@ -1080,6 +1080,7 @@
     "ours: Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's": "rare-vendor-night",
     "ours: SKY ORB (ours, Austin 2026-12-12): a sun and moon crossing the": "sky-orb",
     "ours: Snap cards in chat (ours, Austin 2026-12-13): a click on one opens the": "chat-snap-cards",
+    "ours: The Key Ring (I740, ours, a Testers' Lab opt-in): keys, papers and": "key-ring",
     "ours: The staff pet cat (ours, Austin 2026-12-06): an administrator's Heli": "staff-pet-cat",
     "ours: and lone shooting stars in the night sky (ours): started from the console, synced by the": "meteor-shower",
     "ours: members' shop, the open house and Go to my hall (ours).": "group-hall-social",
@@ -1095,6 +1096,9 @@
   },
   "public/js/features/juju-bandits-feature.js": {
     "stand-in: // A body-sized stand-in so bubbles sit on the Juju, not its 254 px": "not-an-invention"
+  },
+  "public/js/features/key-ring-feature.js": {
+    "ours: * The Key Ring window (I740, Austin 2026-12-23, ours; a Testers' Lab opt-in, js/key-ring.js):": "key-ring"
   },
   "public/js/features/koulato-jars-feature.js": {
     "ours: on the street sets out three jars (place_jars; ours, Glitch's was the 30th).": "koulato-jars-every-tenth-arrival"
@@ -1985,6 +1989,9 @@
     "ours: Ours (2026-12-12): what a path says for a Book that": "books-stay-with-you",
     "ours: had no Gazette; the rule and the words are ours.": "books-stay-with-you",
     "remake-own: #1207 (Austin 2026-12-11): the classes of the remake's own that stay with whoever holds": "books-stay-with-you"
+  },
+  "public/js/key-ring.js": {
+    "ours: * The Key Ring (I740, Austin 2026-12-23, ours; Testers' Lab opt-in): one place for a": "key-ring"
   },
   "public/js/key-trail.js": {
     "ours: * Ours: Glitch's reports sent no key": "report-key-line"
@@ -3619,6 +3626,9 @@
   },
   "tools/job-obtainable.mjs": {
     "ours: 257 did that to the Card-Carrying Qualification; ours": "bureaucracy-card-for-badge-holders"
+  },
+  "tools/key-ring-art/build.mjs": {
+    "ours: apartment keys (js/key-ring.js, a friend's key; ours, own work, CC0): Glitch's": "key-ring"
   },
   "tools/made-art/build-data.mjs": {
     "invented: invention:": "not-an-invention",

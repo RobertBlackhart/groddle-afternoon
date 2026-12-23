@@ -90,7 +90,7 @@ import { canvasTransparent } from '../render-probe.js?v=b5d787b4';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
 import { imageFailureLine } from '../textures.js?v=70e1b100';
 import { mapVisit } from '../map-visit.js?v=a6bd313e';
-import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=64753264';
+import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=24e6b2ea';
 
 export const BUG_REPORT_FEATURE_ID = 'bug-report';
 
@@ -244,8 +244,8 @@ export const REPORT_MASK = Object.freeze([
 export const REPORT_LEAVE_OUT = Object.freeze(['bug-report-panel', 'report-shutter']);
 
 /** The names a report gives the windows (their element ids without "-panel", unless named here). */
-const PANEL_NAMES = Object.freeze({ 'shrine-panel': 'donate', 'quest-dialogue': 'conversation', 'verb-menu': 'verbs', 'pack-popover': 'item' });
-const PANEL_SELECTOR = '.side-panel, .ui-sheet, .glitch-modal, .home-panel, .mail-panel, .map-panel, #verb-menu, #pack-popover, #quest-dialogue';
+const PANEL_NAMES = Object.freeze({ 'key-ring': 'keyring', 'shrine-panel': 'donate', 'quest-dialogue': 'conversation', 'verb-menu': 'verbs', 'pack-popover': 'item' });
+const PANEL_SELECTOR = '#key-ring, .side-panel, .ui-sheet, .glitch-modal, .home-panel, .mail-panel, .map-panel, #verb-menu, #pack-popover, #quest-dialogue';
 
 const visible = (n) => Boolean(n && !n.hidden && n.getClientRects?.().length && globalThis.getComputedStyle?.(n)?.visibility !== 'hidden');
 const slug = (t) => String(t || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 40);

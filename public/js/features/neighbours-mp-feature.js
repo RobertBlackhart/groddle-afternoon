@@ -123,10 +123,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=3e5d4
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=68b56577';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=9993f8ed';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=08f06ec1';
-import { butlerApi } from './butler-feature.js?v=f6b9b534';
+import { butlerApi } from './butler-feature.js?v=7234c978';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=38f9cd14';
 import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=2a3d96c4';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=1d181e0c';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=392765a0';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=5341105a';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=4c6863fa';
@@ -206,11 +206,11 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=889ca8fb';
+} from '../neighbours-mp.js?v=ff168ddd';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=30647d51';
-import { takeDragged } from '../drag-stack.js?v=393493d5';
-import { worldPoint } from './world-drop-feature.js?v=db6aa3d8';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=2c8069ba';
+import { takeDragged } from '../drag-stack.js?v=2703b7f0';
+import { worldPoint } from './world-drop-feature.js?v=59b8324b';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=0b16d089';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';
@@ -2212,6 +2212,8 @@ function createSession(engine, client) {
   }
 
   function openKeys(which = null) {
+    // The Key Ring takes this window's place while it is on (features/key-ring-feature.js, a Lab opt-in).
+    if (engine.query?.('keyRingOpen', which || 'house', engine) === true) return;
     if (which) tab = which;
     choosing = false;
     note = '';
@@ -2763,6 +2765,21 @@ function createSession(engine, client) {
     knock,
     openKeys,
     closeKeys,
+    keysDesk: () => ({
+      keys,
+      access,
+      busy: busy || accessBusy,
+      visiting: visit?.owner || 0,
+      alreadyHere: T.alreadyHere,
+      loadKeys,
+      loadAccess,
+      setAccess,
+      candidates: (place) => keyCandidates(globalThis.groddleBuddies?.list?.buddies || [], keys, place),
+      given: (place) => keysGivenTo(keys, place),
+      give,
+      takeBack: confirmRevoke,
+      visit: (k) => visitHome(k.id, { name: k.name }),
+    }),
     loadKeys,
     loadVisitors,
     /** Place doors: my places' settings ({ access, places }) or null; loadAccess reads them again; setAccess(place, value). */
@@ -3142,6 +3159,15 @@ export const neighboursMpFeature = {
   /** Place doors: set one place's door (a promise of true once the site took it). */
   setPlaceAccess(place, value, engine) {
     return ensure(engine)?.setAccess(place, value) ?? Promise.resolve(false);
+  },
+
+  /**
+   * The Key Ring's House keys tab (features/key-ring-feature.js): this keyring's keys and door settings,
+   * worked by the same calls as its own window, or null in solo.
+   */
+  houseKeysDesk(engine) {
+    const s = ensure(engine);
+    return s ? s.keysDesk() : null;
   },
 
   homeVisitHere(engine) {

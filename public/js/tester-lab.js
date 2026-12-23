@@ -312,6 +312,14 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
     tag: 'Lab Feature Flag',
   }),
   Object.freeze({
+    id: 'key-ring',
+    name: 'Key Ring',
+    desc: 'One place for your door keys, house keys, papers and tickets. Keys and tickets hang on it and take no pack slots. Open it with Shift K or the ring beside your pack. Turn it off any time and everything goes back in your pack.',
+    href: '/play/online/',
+    action: 'key-ring',
+    tag: 'Lab Feature Flag',
+  }),
+  Object.freeze({
     id: 'climb-lab',
     name: 'Mountain Climbing Playground',
     desc: 'Try out the experimental rock wall climbing physics as your online character (your save stays untouched, and R files bug reports from your account).',
@@ -529,7 +537,7 @@ export const TESTER_LAB_GUIDE = Object.freeze({
     Object.freeze({
       id: 'prototype-teleporter',
       heading: 'Prototype Teleporter',
-      body: 'Use the Prototype Teleporter to try upcoming features (Climb Lab, Host an Event, Group Library Card Catalog) and report bugs directly from your online character.',
+      body: 'Use the Prototype Teleporter to try upcoming features (Key Ring, Climb Lab, Host an Event, Group Library Card Catalog) and report bugs directly from your online character.',
     }),
     Object.freeze({
       id: 'keepsakes-buttons',
