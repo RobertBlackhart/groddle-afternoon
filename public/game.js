@@ -16033,7 +16033,7 @@ const AVATAR_PANEL_META = `Pick hair, face, clothes and colours from the origina
  */
 const VECTOR_TAB_GROUPS = Object.freeze({ hair: 'Look', top: 'Outfit' });
 /** Builder tabs: Tiny Speck's starter picker, then the vector Glitch's parts. */
-const VECTOR_BUILDER_TABS = [['fresh', 'Start fresh'], ['hair', 'Hair'], ['face', 'Face'], ['skin', 'Skin'], ['top', 'Top'], ['coat', 'Coat'], ['bottom', 'Bottom'], ['shoes', 'Shoes'], ['hat', 'Hat']];
+const VECTOR_BUILDER_TABS = [['fresh', 'Start fresh'], ['hair', 'Hair'], ['face', 'Face'], ['skin', 'Skin'], ['top', 'Top'], ['coat', 'Coat'], ['bottom', 'Bottom'], ['shoes', 'Shoes'], ['hat', 'Hat'], ['glasses', 'Glasses']];
 /** Which article types each vector tab edits, with section titles. */
 const VECTOR_TAB_TYPES = {
   hair: [['hair', 'Hair style']],
@@ -16044,6 +16044,7 @@ const VECTOR_TAB_TYPES = {
   bottom: [['pants', 'Trousers'], ['skirt', 'Skirt']],
   shoes: [['shoes', 'Shoes']],
   hat: [['hat', 'Hat']],
+  glasses: [['glasses', 'Glasses']],
 };
 
 function renderAvatarBuilder() {
@@ -16276,7 +16277,7 @@ function renderVectorPane(box) {
 }
 
 /** #1582: the types whose colour row is always shown (clothes; face parts and hair have none of their own). */
-const COLOURWAY_TYPES = Object.freeze(['hat', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes']);
+const COLOURWAY_TYPES = Object.freeze(['hat', 'glasses', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes']);
 /** Per article type, kept across re-renders: { q: search text, page, seen } (js/avatar-tiles.js pageFor). */
 const vectorChipState = new Map();
 /** The part shown in a tab of several (Face, Top, Bottom). */
@@ -44233,7 +44234,7 @@ async function main() {
   document.getElementById('avatar-random')?.addEventListener('click', () => {
     // A random look from the wardrobe (once the catalog is in).
     if (!avatarCatalog) return;
-    playerAppearance = normalizeAppearance({ ...playerAppearance, vector: randomVectorFields(avatarCatalog) });
+    playerAppearance = normalizeAppearance({ ...playerAppearance, vector: randomVectorFields(avatarCatalog, Math.random, { glasses: true }) });
     renderAvatarBuilder();
     paintAvatarPreview();
   });

@@ -4142,7 +4142,7 @@ button.play-context-head:focus-visible {
 .avatar-tab {
   font-size: var(--fs-sm);
   font-weight: 700;
-  padding: 0.3rem 0.55rem;
+  padding: 0.3rem 0.35rem;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   border: 1px solid var(--border-strong);
   background: var(--surface-parchment);
@@ -4151,7 +4151,8 @@ button.play-context-head:focus-visible {
   color: var(--text);
 }
 /* I706 (#1677): the tabs' two groups, the Look (hair, face, skin) and the Outfit, each named over its tabs. */
-.avatar-tabs:has(.avatar-tab-group) { margin-top: var(--sp-5); }
+/* Where the groups take a row each (a phone), the lower one's name needs its own room. */
+.avatar-tabs:has(.avatar-tab-group) { margin-top: var(--sp-5); row-gap: var(--sp-9); }
 .avatar-tab-group {
   position: relative;
   display: flex;

@@ -195,10 +195,45 @@ export const SLOT_PARTS = Object.freeze({
   necklace: [['necklace', 'sideNecklaceContainer_mc'], ['backNecklace', 'backNecklaceContainer_mc']],
   bracelet: [['braceletClose', 'sideBraceletCloseContainer_mc'], ['backBraceletRight', 'backBraceletRightContainer_mc']],
   ring: [['ring', 'sideRingCloseContainer_mc']],
+  // Ours (#1741, I738): Glitch had no eyewear, so its rig has no containers for it (GLASSES_ROWS).
+  glasses: [['sideGlasses', 'sideGlassesContainer_mc'], ['backGlasses', 'backGlassesContainer_mc']],
 });
 
-/** Every article container (the client empties them all on initializeHead). */
-export const ARTICLE_CONTAINERS = Object.freeze([...new Set(Object.values(SLOT_PARTS).flat().map(([, c]) => c))]);
+/** Every article container of Glitch's own (the client empties them all on initializeHead). */
+export const ARTICLE_CONTAINERS = Object.freeze([...new Set(Object.entries(SLOT_PARTS).filter(([type]) => type !== 'glasses').flatMap(([, list]) => list).map(([, c]) => c))]);
+
+/**
+ * Where glasses hang (#1741, I738, ours): right after a container the rig has in every frame, so they nod, turn
+ * and pose with the head. From the side that is the nose, whose place on the head never moves: over the eyes and
+ * nose, under the hair, the near ear and the hat, so a fringe falls over the lenses and an arm tucks in behind
+ * the ear. `at` moves from the nose to the head's own origin, which the art is drawn in. From behind it is the
+ * ears, under the hair.
+ */
+export const GLASSES_ROWS = Object.freeze({
+  sideNoseContainer_mc: Object.freeze({ slot: 'sideGlassesContainer_mc', at: Object.freeze([1, 0, 0, 1, -18.15, 11.5]) }),
+  backEarsContainer_mc: Object.freeze({ slot: 'backGlassesContainer_mc', at: Object.freeze([1, 0, 0, 1, 0, 0]) }),
+});
+/** The middle between the eyes and how far each is from it, on the head: the Eyes sliders move glasses by it. */
+const EYES_MID = 15.75;
+const EYES_HALF = 10.95;
+
+/** A frame's rows with the glasses' own after the ones they hang on (the same rows when none are worn). */
+export function rowsWithGlasses(rows, assign) {
+  if (!assign?.map?.has('sideGlassesContainer_mc') && !assign?.map?.has('backGlassesContainer_mc')) return rows;
+  return rows.flatMap((r) => {
+    const g = r.slot && GLASSES_ROWS[r.slot];
+    return g && assign.map.has(g.slot) ? [r, { slot: g.slot, m: mulM(r.m, g.at), a: r.a }] : [r];
+  });
+}
+
+/**
+ * Glasses follow the Eyes sliders: up and down by Height, and wider or narrower by half of what Width moves the
+ * eyes (all of it would pull the arm out from behind the ear, or stop it short of one).
+ */
+function glassesMatrix(m, face) {
+  const k = 1 + asInt(face.eye_dist) / EYES_HALF / 2;
+  return mulM(m, [k, 0, 0, 1, EYES_MID * (1 - k), asInt(face.eye_height)]);
+}
 
 /** The sleeve containers a coat hides (AvatarSwfParticulars.shirt_and_dress_sleeve_containersA). */
 export const SHIRT_AND_DRESS_SLEEVES = Object.freeze([
@@ -250,7 +285,7 @@ export function slotAssignments(outfit, { hatAllowsHair } = {}) {
     }
   };
   const o = outfit || {};
-  for (const type of ['eyes', 'mouth', 'ears', 'nose', 'pants']) if (!none(o[type])) add(type, SLOT_PARTS[type], o[type]);
+  for (const type of ['eyes', 'mouth', 'ears', 'nose', 'glasses', 'pants']) if (!none(o[type])) add(type, SLOT_PARTS[type], o[type]);
   if (!none(o.coat)) add('coat', SLOT_PARTS.coat, o.coat);
   if (!none(o.shirt)) add('shirt', SLOT_PARTS.shirt, o.shirt);
   if (!none(o.skirt)) add('skirt', SLOT_PARTS.skirt, o.skirt);
@@ -363,7 +398,7 @@ const shapeItems = (items) => items.flatMap((it) => (it.bm ? shapeItems(it.items
 export function frameDrawList(rig, look, frameIndex, opts = null) {
   // opts (js/avatar-poses.js, a posed frame): its own rows and containers, the eyes from another
   // frame (eyeIndex), and long garments drawn in bands (bands: container -> [{ rect, M }]).
-  const rows = opts?.rows || rig.table[frameIndex];
+  const rows = rowsWithGlasses(opts?.rows || rig.table[frameIndex], look.assign);
   const conts = opts?.containers || rig.containers?.[frameIndex];
   const eyeIndex = opts?.eyeIndex ?? frameIndex;
   const bands = opts?.bands || null;
@@ -471,6 +506,7 @@ export function frameDrawList(rig, look, frameIndex, opts = null) {
       m[4] += row.pm[0] * tweak.dx + row.pm[2] * tweak.dy;
       m[5] += row.pm[1] * tweak.dx + row.pm[3] * tweak.dy;
     }
+    if (row.slot === 'sideGlassesContainer_mc') m = glassesMatrix(m, face);
     if (tweak && tweak.s !== 1) m = mulM(m, [tweak.s, 0, 0, tweak.s, 0, 0]);
     const items = [];
     for (const e of entries) {

@@ -3313,7 +3313,7 @@
 :root[data-ui="classic"] #avatar-panel .avatar-tabs { grid-area: tabs; align-self: end; display: flex; flex-wrap: wrap; gap: 0; margin: 0; }
 :root[data-ui="classic"] #avatar-panel .avatar-tab {
   margin: 0;
-  padding: calc(6 * var(--cu)) calc(8 * var(--cu));
+  padding: calc(6 * var(--cu)) calc(6 * var(--cu));
   border: 0;
   border-radius: 4px 4px 0 0;
   background: none;

@@ -48,7 +48,7 @@ export const COLS = 8;
 export const DRAWING = 1;
 
 /** The builder's slots in the Encyclopedia's order: the Wardrobe's, then the Vanity's. */
-export const WARDROBE_TYPES = Object.freeze(['hat', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes']);
+export const WARDROBE_TYPES = Object.freeze(['hat', 'glasses', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes']);
 export const VANITY_TYPES = Object.freeze(['hair', 'eyes', 'nose', 'mouth', 'ears']);
 const CLOTHES = WARDROBE_TYPES;
 
@@ -63,7 +63,7 @@ export const VIEWS = Object.freeze({
   head: Object.freeze([-66, -102, 114]),
 });
 export const VIEW_OF = Object.freeze({
-  hat: 'head', hair: 'head', eyes: 'head', nose: 'head', mouth: 'head', ears: 'head',
+  hat: 'head', glasses: 'head', hair: 'head', eyes: 'head', nose: 'head', mouth: 'head', ears: 'head',
   coat: 'body', shirt: 'body', dress: 'body', pants: 'body', skirt: 'body', shoes: 'body',
 });
 
@@ -75,7 +75,8 @@ export const VIEW_OF = Object.freeze({
  */
 export function plainFields(type, name, variant = 0) {
   const f = starterFields();
-  for (const t of CLOTHES) f.outfit[t] = 'none';
+  // The starter look has no glasses: unsaid, so no other article's sheet reads as stale (sourceKey).
+  for (const t of CLOTHES) if (t !== 'glasses') f.outfit[t] = 'none';
   f.outfit[type] = name;
   f.variant = { [type]: variant };
   f.tint = {};

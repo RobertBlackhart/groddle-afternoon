@@ -10,7 +10,7 @@
  * figures, bare, with each part's place named). node tools/clothing/build-guide.mjs [--check]
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { drawListBounds, expandRig, frameDrawList, lookMatrices, mulM, slotAssignments, SLOT_PARTS } from '../../public/js/avatar-rig.js?v=e61ce361';
+import { drawListBounds, expandRig, frameDrawList, GLASSES_ROWS, lookMatrices, mulM, slotAssignments, SLOT_PARTS } from '../../public/js/avatar-rig.js?v=e61ce361';
 
 const root = new URL('../../', import.meta.url);
 const rig = expandRig(JSON.parse(readFileSync(new URL('public/assets/avatar/base.json', root))));
@@ -60,6 +60,11 @@ function backPose() {
   return G;
 }
 const back = backPose();
+// Glasses hang on the nose's row and, from behind, the ears' (avatar-rig.js GLASSES_ROWS).
+for (const [on, g] of Object.entries(GLASSES_ROWS)) {
+  const c = back.has(on) ? back : stand.c;
+  c.set(g.slot, mulM(c.get(on), g.at));
+}
 
 const round = (m) => m.map((v, i) => Number(v.toFixed(i < 4 ? 5 : 3)));
 const canvas = (view, m) => round(mulM([SCALE, 0, 0, SCALE, ...ORIGIN[view]], m));

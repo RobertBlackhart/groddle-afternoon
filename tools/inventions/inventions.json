@@ -16566,6 +16566,30 @@
    "rows": []
   },
   {
+   "id": "avatar-glasses",
+   "title": "Glasses: a slot of their own on the avatar, with rectangular, round, sun and safety glasses in the character builder, and a glasses piece in the Clothing maker",
+   "kind": "visual",
+   "status": "kept",
+   "ruling": "Austin 2026-12-22 (call 300, option A): a dedicated glasses slot, a starter set, and the slot in the Clothing maker",
+   "where": [
+    {
+     "file": "public/js/avatar-rig.js",
+     "symbol": "GLASSES_ROWS, rowsWithGlasses, glassesMatrix"
+    },
+    {
+     "file": "tools/glasses/build.mjs",
+     "symbol": "GLASSES"
+    },
+    {
+     "file": "public/js/outfit-svg.js",
+     "symbol": "OUTFIT_SLOTS.glasses"
+    }
+   ],
+   "why": "Report #1741 (I738). Glitch had no eyewear: a few hats and masks had goggles drawn on. Ours: a place on the head that follows the nose in every frame, over the eyes and under the hair, the near ear and the hat, moved by the Eyes sliders; four pairs drawn in code with colourways that tint them as Glitch's colour filters do; free, like the rest of the wardrobe. The Random buttons add a pair one time in six; seeded looks never have one.",
+   "noCompare": "Glitch had no glasses to compare with.",
+   "rows": []
+  },
+  {
    "id": "ornament-tap-slack",
    "title": "A finger tap just off a Glitchmas ornament still names it",
    "kind": "UI",

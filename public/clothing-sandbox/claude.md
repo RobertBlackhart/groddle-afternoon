@@ -44,6 +44,7 @@ You must draw the parts in **bold** that a piece needs. Leave the others out and
 | Piece | Parts on the left figure (side) | Parts on the right figure (back) |
 |---|---|---|
 | `hat` | **`hat`** | **`hat-back`** |
+| `glasses` | **`glasses`** (both lenses, the bridge and the near arm) | `glasses-back` (only if a strap or the arms' ends show from behind) |
 | `shirt` | **`torso`**, `arm-upper`, `arm-lower`, `arm-upper-far`, `arm-lower-far` | **`torso-back`**, `arm-upper-back`, `arm-lower-back` |
 | `coat` | **`body`**, `body-far` (inside, behind the figure), `shoulder`, `arm-upper`, `arm-lower` and their `-far` | **`body-back`**, `arm-upper-back`, `arm-lower-back` |
 | `dress` | **`dress`**, `dress-far`, `arm-upper`, `arm-lower` and their `-far` | **`dress-back`**, `arm-upper-back`, `arm-lower-back` |
@@ -91,6 +92,13 @@ Boxes are left, top, right, bottom. Draw a little past the body, so no skin show
 - `data-hair="below 500"` for a hat that sits on top: hair shows only under that line. Use the height of the brim's lower edge at the head. (The figure in the checker's picture has a headband as part of its hair. It shows under a brim; that is fine.)
 - A hat sits low on a big head. Its opening at the brim is about 215 to 700 wide and the crown must cover the top of the head (262). Keep the brim, and anything hanging from it, above 510 so the eyes stay clear.
 - The head nods and turns, so a hat can be tall (up to about 40) and wide (about -20 to 960 on the left figure, 960 to 1920 on the right).
+
+## Glasses
+
+- They are drawn over the eyes and nose. Hair, the near ear and a hat go over them, so an arm that runs back to the ear (about 245, 610) tucks in behind it by itself.
+- The near eye is at about 458, 580 and the far one at 676, 560. The near lens is the wide one (about 190 across). The far one is seen at a turn, so make it narrower (about 130), and let it reach just past the edge of the face.
+- Fill clear lenses with white at about 0.3 opacity, so the eyes show, and add one slanted glint. Frames about 20 thick read well at the size of the game.
+- They move with the face, and up and down with the Eyes sliders.
 
 ## Making it look right
 

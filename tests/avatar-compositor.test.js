@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  ARTICLE_CONTAINERS, HAT_MASKED_HAIR, SKIN_NODES, SLOT_PARTS, applyCM, colorMatrixFor, drawListBounds, expandRig,
+  ARTICLE_CONTAINERS, GLASSES_ROWS, HAT_MASKED_HAIR, SKIN_NODES, SLOT_PARTS, applyCM, colorMatrixFor, drawListBounds, expandRig,
   frameDrawList, hardLightMatrix, isBoot, lookMatrices, mergeIdleArticle, mergeIdleRig, slotAssignments,
 } from '../public/js/avatar-rig.js?v=e61ce361';
 import {
@@ -149,7 +149,7 @@ describe('catalog and looks', () => {
           if (part.frames !== 0) assert.equal(part.frames.length, RIG_FRAMES.length);
           for (const v of part.variants) for (const op of flat(asItems(v))) assert.ok(data.shapes[op.s], `${item.name} shape ${op.s}`);
         }
-        if (['shirt', 'coat', 'pants', 'shoes', 'hat', 'skirt', 'dress'].includes(type)) assert.ok(item.variants?.length >= 1, `${item.name} colourways`);
+        if (['shirt', 'coat', 'pants', 'shoes', 'hat', 'skirt', 'dress', 'glasses'].includes(type)) assert.ok(item.variants?.length >= 1, `${item.name} colourways`);
         // Idles and AFK work in every look: each article ships its idle frames.
         assert.ok(existsSync(join(A, 'articles', type, `${item.name}.idle.json`)), `${type}/${item.name}.idle.json`);
         assert.deepEqual(Object.keys(data.parts).sort(), [...item.parts].sort(), `${type}/${item.name} parts listed`);
@@ -157,7 +157,9 @@ describe('catalog and looks', () => {
         // Wearable whole: every part it ships has a container in the rig.
         const kind = type === 'shoes' && isBoot(item.name) ? 'boots' : type;
         const containers = new Map(SLOT_PARTS[kind].map(([p, c]) => [p, c]));
-        for (const part of item.parts.filter((p) => !/HairMask$/.test(p))) assert.ok(rig.slots.includes(containers.get(part)), `${type}/${item.name} ${part} has no container`);
+        // Glasses (ours) hang on the nose's and ears' rows: Glitch's rig has no container for them.
+        const ours = Object.values(GLASSES_ROWS).map((g) => g.slot);
+        for (const part of item.parts.filter((p) => !/HairMask$/.test(p))) assert.ok([...rig.slots, ...ours].includes(containers.get(part)), `${type}/${item.name} ${part} has no container`);
         n += 1;
       }
     }

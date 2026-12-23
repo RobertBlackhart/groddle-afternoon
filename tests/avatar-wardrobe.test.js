@@ -81,8 +81,9 @@ describe('saved colourway indices', () => {
         extras += 1;
       }
     }
+    // `ours`: the glasses (#1741), drawn for Groddle, so in no SWF.
     assert.deepEqual(
-      Object.entries(catalog.types).flatMap(([t, l]) => l.filter((i) => !i.gsjsId && t !== 'nose').map((i) => `${t}/${i.name}`)).sort(),
+      Object.entries(catalog.types).flatMap(([t, l]) => l.filter((i) => !i.gsjsId && !i.ours && t !== 'nose').map((i) => `${t}/${i.name}`)).sort(),
       [...OWN_COLOURS, ...REIMAGINED].sort(),
     );
     assert.equal(extras, OWN_COLOURS.length + REIMAGINED.length);

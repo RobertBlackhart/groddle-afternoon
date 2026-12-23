@@ -15,8 +15,8 @@
  */
 import { normalizeVectorFields } from './avatar-looks.js?v=db1e17c1';
 
-/** Exact 7 clothing slots (glitch-GameServerJS config_base.js clothing_slots). */
-export const CLOTHING_TYPES = Object.freeze(['hat', 'coat', 'shirt', 'pants', 'dress', 'skirt', 'shoes']);
+/** Glitch's 7 clothing slots (glitch-GameServerJS config_base.js clothing_slots), and glasses (ours, #1741). */
+export const CLOTHING_TYPES = Object.freeze(['hat', 'glasses', 'coat', 'shirt', 'pants', 'dress', 'skirt', 'shoes']);
 const CLOTHING_SET = new Set(CLOTHING_TYPES);
 
 /** Exact 5 face, hair & makeup article slots (complement of CLOTHING_TYPES in LOOK_TYPES). */
@@ -33,7 +33,7 @@ export const CLOTHING_SETS_VERSION = 1;
 
 export const CLOTHING_SETS_TEXT = Object.freeze({
   title: 'Saved outfits',
-  subtitle: 'Your clothes (hat, coat, top, bottom, shoes), each shown with the look picked below. Click one to wear it. Type /clothing 1 in chat to switch anytime.',
+  subtitle: 'Your clothes (hat, glasses, coat, top, bottom, shoes), each shown with the look picked below. Click one to wear it. Type /clothing 1 in chat to switch anytime.',
   count: (n, max = CLOTHING_SETS_MAX) => `${n} / ${max}`,
   empty: 'No saved outfits yet. Put together an outfit and click Save outfit at the top, or type /clothing save in chat.',
   namePlaceholder: 'Outfit name (optional)',

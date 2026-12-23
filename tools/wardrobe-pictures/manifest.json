@@ -755,6 +755,22 @@
   "source": "a44b7ac3ba72517d",
   "file": "aacc2ed12d8e0cc6"
  },
+ "glasses/glasses_rectangular": {
+  "source": "18f4aedd67fab4ea",
+  "file": "4b21dc57a2f0b13f"
+ },
+ "glasses/glasses_round": {
+  "source": "d755f532f9893571",
+  "file": "25b297737add7067"
+ },
+ "glasses/glasses_safety": {
+  "source": "e3c1674b154feea8",
+  "file": "e27db1670c6e3173"
+ },
+ "glasses/glasses_sunglasses": {
+  "source": "86a710fe7d93ea83",
+  "file": "f110bf7bd1bcff3d"
+ },
  "hair/baldTop": {
   "source": "adcd7175cee72b26",
   "file": "1d6d425ac0c4f571"

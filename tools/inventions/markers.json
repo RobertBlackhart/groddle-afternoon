@@ -228,6 +228,9 @@
   "public/js/avatar-compositor.js": {
     "ours: * Ours: the pose sheets (sitting, lying down, napping;": "sit-lie-pose-sheets"
   },
+  "public/js/avatar-looks.js": {
+    "ours: in six a pair too (the Random buttons; #1741, ours), drawn": "avatar-glasses"
+  },
   "public/js/avatar-pack.js": {
     "stand-in: * nothing is ever missing. The stand-ins are the original client's, which loaded an": "not-an-invention",
     "stand-in: a sprite playing `anim` from this pack shows a stand-in: `tex` is not a frame": "not-an-invention",
@@ -264,6 +267,11 @@
     "reimagined: tag.className = 'avatar-reimagined-tag';": "avatar-reimagined-wardrobe",
     "reimagined: w.nextElementSibling?.classList?.contains('avatar-reimagined-note'))": "avatar-reimagined-wardrobe",
     "reimagined: || item.borrowedColours) return `Reimagined: ${why}, so its colours are borrowed from": "avatar-reimagined-wardrobe"
+  },
+  "public/js/avatar-rig.js": {
+    "glitch-had-none: // Ours (#1741, I738): Glitch had no eyewear, so its rig has no containers for it": "avatar-glasses",
+    "ours: * Where glasses hang (#1741, I738, ours): right after a container the rig has in every": "avatar-glasses",
+    "ours: // Ours (#1741, I738): Glitch had no eyewear, so its rig": "avatar-glasses"
   },
   "public/js/avatar-step.js": {
     "remake-own: * The remake's own movement before 2026-11-03 (gravity 0.42, launch": "old-movement-for-rooms"
@@ -495,6 +503,9 @@
     "ours: going all the way down (the lab's checkpoints, ours). #2": "climb-lab",
     "ours: only on a lab page (ensureItem in the feature): our own art (tools/climb-art).": "climb-lab",
     "ours: the ropes, the tiers and every number below are ours, an experiment to feel": "climb-lab"
+  },
+  "public/js/clothing-sets.js": {
+    "ours: config_base.js clothing_slots), and glasses (ours, #1741).": "avatar-glasses"
   },
   "public/js/code-mode.js": {
     "glitch-had-none: happening\"; ours, inventions code-command). Glitch had no such command and no laptop. PURE: who": "code-command",
@@ -2237,6 +2248,9 @@
   "public/js/operation-grow-scene.js": {
     "remake-own: * The remake's own reading: there is no known way between the tiers": "ours-operation-grow"
   },
+  "public/js/outfit-svg.js": {
+    "ours: // Ours (#1741): over the eyes and nose, under the hair,": "avatar-glasses"
+  },
   "public/js/overlay-stand-in.js": {
     "stand-in: * The stand-in is a rounded card with a word or letter on it,": "overlay-stand-in-cards",
     "stand-in: * stand-in is never drawn: nothing else": "overlay-stand-in-cards",
@@ -3555,6 +3569,11 @@
   },
   "tools/garden-art/build.mjs": {
     "stand-in: the drawn plot dishes and wooden bed (G316 stand-ins) and the root-frame": "drawn-garden-plots"
+  },
+  "tools/glasses/build.mjs": {
+    "glitch-had-none: * code, in Tiny Speck's flat shaded style. Glitch had no eyewear of its own (a few hats and masks had": "avatar-glasses",
+    "invented: the pairs and their colours are ours: inventions": "avatar-glasses",
+    "ours: GLASSES_ROWS), the pairs and their colours are ours: inventions": "avatar-glasses"
   },
   "tools/group-halls-page/build-data.mjs": {
     "invented: Map(JSON.parse(readFileSync(join(root, 'tools', 'inventions', 'inventions.json'), 'utf8')).entries.map((e)": "group-halls-page",

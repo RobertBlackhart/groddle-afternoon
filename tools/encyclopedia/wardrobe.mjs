@@ -42,6 +42,7 @@ export const BLOG_MARK = 'Tiny Speck\'s own names from its blog';
 /** Each slot: its group on the index (plural) and its one-word name on a page. */
 export const SLOT_WORDS = Object.freeze({
   hat: { group: 'Hats', one: 'Hat' },
+  glasses: { group: 'Glasses', one: 'Glasses' },
   coat: { group: 'Coats', one: 'Coat' },
   shirt: { group: 'Tops', one: 'Top' },
   dress: { group: 'Dresses', one: 'Dress' },
@@ -59,7 +60,7 @@ export const SLOT_ORDER = Object.freeze([...WARDROBE_TYPES, ...VANITY_TYPES]);
 export const partOf = (type) => (VANITY_TYPES.includes(type) ? 'Vanity' : 'Wardrobe');
 
 /** A page's address: the slot and the article's catalog name, lower case, dashes for underscores. */
-export const wardrobeId = (type, name) => `${type}-${name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+export const wardrobeId = (type, name) => `${type}-${name.replace(/^glasses_/, '')}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 /** `var x = <object literal>;` from game.js, evaluated alone. */
 function gameLiteral(name) {
@@ -153,7 +154,7 @@ export function wardrobeArticles() {
       // The article's Glitch ids: its colourways' (data_clothing has one id per colourway), or a face part's every id of its class.
       const ids = vanity ? (g ? (facesByClass.get(`${type}/${g.cls}`) || []).sort((x, y) => x - y) : []) : colourways.map((c) => c.id).filter(Boolean);
       const named = ARTICLE_LABELS.get(key);
-      const origin = !named ? 'class' : named.origin === 'ours' ? 'ours' : blogNamed.has(key) ? 'blog' : 'class';
+      const origin = a.ours ? 'made' : !named ? 'class' : named.origin === 'ours' ? 'ours' : blogNamed.has(key) ? 'blog' : 'class';
       // The posts that link its colourways, earliest first, each with the colourways it links.
       const posts = [];
       for (const c of colourways.filter((y) => y.blog)) {
@@ -167,7 +168,7 @@ export function wardrobeArticles() {
         origin, cls: g?.cls || null, asset: g ? g.asset : `${vanity ? 'vanity' : 'wardrobe'}/${m.asset || `${type}/${a.name}.swf`}`,
         ids, colourways, cells: cellCount(a), blog: posts[0] || null, posts,
         reimagined: Boolean(a.reimagined), designed: Boolean(a.designedColours), borrowed: a.borrowedColours ? { key: a.borrowedColours, label: a.borrowedLabel } : null,
-        swfOnly: Boolean(a.swfOnly), aliases: [...(SEARCH_ALIASES[a.name] || [])],
+        swfOnly: Boolean(a.swfOnly), made: Boolean(a.ours), aliases: [...(SEARCH_ALIASES[a.name] || [])],
       });
     }
   }
@@ -182,10 +183,10 @@ function add({ add: addEntry, picture }) {
   for (const x of wardrobeArticles()) {
     const pic = picture(sheetPath(x.type, x.name));
     const icon = pic ? { ...pic, crop: cellCrop(0) } : null;
-    const nameWords = x.origin === 'blog' ? 'Tiny Speck’s blog name' : x.origin === 'ours' ? 'a name of ours' : 'a name from Tiny Speck’s files';
+    const nameWords = x.origin === 'blog' ? 'Tiny Speck’s blog name' : x.made || x.origin === 'ours' ? 'a name of ours' : 'a name from Tiny Speck’s files';
     addEntry('wardrobe', x.id, {
-      name: x.pageName, status: x.reimagined ? 'reimagined' : 'source', register: '', group: SLOT_WORDS[x.type].group, icon,
-      desc: `${x.label}: ${SLOT_WORDS[x.type].one.toLowerCase()} in Glitch’s ${partOf(x.type)}, ${x.cells > 1 ? `${x.cells} colourways` : 'one look'}, ${nameWords}.`,
+      name: x.pageName, status: x.reimagined || x.made ? 'reimagined' : 'source', register: '', group: SLOT_WORDS[x.type].group, icon,
+      desc: `${x.label}: ${x.made ? `made for Groddle, in the ${partOf(x.type)}` : `${SLOT_WORDS[x.type].one.toLowerCase()} in Glitch’s ${partOf(x.type)}`}, ${x.cells > 1 ? `${x.cells} colourways` : 'one look'}, ${nameWords}.`,
       // The builder's own search words for it (avatar-tiles.js SEARCH_ALIASES) and its class name find it too.
       searchWords: [partOf(x.type), SLOT_WORDS[x.type].one, x.cls || x.name, ...x.aliases].join(' '),
       wd: x,
@@ -198,6 +199,7 @@ function add({ add: addEntry, picture }) {
  * class id or art file name (tests/player-copy-dev-refs.test.js); the search still finds it by them.
  */
 function nameSource(x) {
+  if (x.made) return 'Ours, as the glasses are.';
   if (x.origin === 'blog') return `Tiny Speck’s own name for it, from its blog${x.blog ? ` (“${esc(x.blog.title)}”)` : ''}.`;
   if (x.origin === 'ours') return 'Ours: Tiny Speck’s files give it only a code, so the remake wrote a short plain name from its picture.';
   return x.cls ? 'From Tiny Speck’s game data: the name it gave the article, in plain words.' : 'From Tiny Speck’s art: the name of its art file, in plain words.';
@@ -205,6 +207,7 @@ function nameSource(x) {
 
 /** Where its colours come from. */
 function colourSource(x, P) {
+  if (x.made) return 'Ours: Glitch had no glasses, so these were drawn for Groddle in Tiny Speck’s style.';
   if (x.reimagined && x.designed) return 'Tiny Speck’s game never listed it: its art is a grey master in Tiny Speck’s avatar files, coloured for the remake with colourways of our own.';
   if (x.reimagined && x.borrowed) {
     const [t, n] = x.borrowed.key.split('/');
@@ -267,7 +270,7 @@ function page(e, P, { kit }) {
     ['Name', nameSource(x)],
     ...(x.posts.length ? [['Added', x.posts.map(added).join(' ')]] : []),
     ...(x.ids.length ? [[x.ids.length === 1 ? 'Glitch id' : 'Glitch ids', esc(x.ids.join(', '))]] : []),
-    ...(colourSource(x, P) ? [['Colours', colourSource(x, P)]] : []),
+    ...(colourSource(x, P) ? [[x.made ? 'Made' : 'Colours', colourSource(x, P)]] : []),
     ...(x.aliases.length ? [['Also found as', esc(x.aliases.join(', '))]] : []),
   ];
   const sub = `${esc(SLOT_WORDS[x.type].one)} · ${partOf(x.type)}`;
@@ -277,7 +280,7 @@ function page(e, P, { kit }) {
   return `${entryHead(e, P, { subline: sub, hero })}
   <main>
 ${band('cw-h', x.colourways.length > 1 ? 'Colourways' : 'Worn', pictures, { lead })}
-${band('orig-h', 'In Tiny Speck’s game', `<dl class="cat-facts wd-facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`, { alt: true })}
+${band('orig-h', x.made ? 'Made for Groddle' : 'In Tiny Speck’s game', `<dl class="cat-facts wd-facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`, { alt: true })}
 ${band('wear-h', `Wear it: ${partOf(x.type)} in the game`, wearIt(x, PLACES))}
   </main>`;
 }

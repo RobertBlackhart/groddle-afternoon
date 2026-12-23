@@ -949,7 +949,7 @@ function wireEvents() {
 
   $('#btn-randomize-glitchen').addEventListener('click', () => {
     if (!state.catalog) return;
-    state.activeFields = randomVectorFields(state.catalog);
+    state.activeFields = randomVectorFields(state.catalog, Math.random, { glasses: true });
     rebuildAvatar();
   });
 
