@@ -70,7 +70,7 @@ import { frameTexture, sourceFromUrl } from '../textures.js?v=70e1b100';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=f1fceb7c';
 import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=c2020e96';
-import { sharedStreet } from '../shared-street.js?v=52b196ba';
+import { sharedStreet } from '../shared-street.js?v=12914512';
 
 const GRAPE_SCALE = 0.8;
 const GRAVE_GIANTS = new Set(HELL_SPRITES.graveside.giants);

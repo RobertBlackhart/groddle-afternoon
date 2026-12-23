@@ -13,7 +13,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=65eec169';
+import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=6dcbba53';
 import { PAIR_GAP, PAIR_HEAD, PAIR_TOES_MAX, SIT_LIE_TEXT, bedPair, pillowFor, sameSeatPiece, seatFor, seatLines, seatRun, seatedAvatarZ } from '../public/js/sit-lie.js?v=f92517e5';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 

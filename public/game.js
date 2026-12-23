@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=49898c68';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=bafb717d';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=38d72007';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=bef2d999';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=6324ebd5';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -990,8 +990,8 @@ import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=f9f7e5f2';
 import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightScope } from './js/home-night.js?v=d15e1b7a';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=ba41bb20';
-import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=81be1f5b';
-import { indoorReason } from './js/indoors.js?v=2909e733';
+import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=9155b1ad';
+import { indoorReason } from './js/indoors.js?v=8d5922cc';
 import { pinnedClock, skyOrbHour } from './js/sky-orb.js?v=e576c424';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=e06c8f6c';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
@@ -20615,7 +20615,7 @@ function homeStackPlace() {
   const tsid = String(currentStreetTsid || '');
   if (homeIsInstanced()) return tsid === HOME_STREET_TSID ? 'home-street' : 'room';
   // An apartment or treehouse visited (MPH_<id>_APT / _TREE) is a room too.
-  const visit = /^MPH_\d+(_IN[12]?|_T\d+|_APT|_TREE)?$/.exec(tsid);
+  const visit = /^MPH_\d+(_IN[12]?|_T\d+|_(?:APT|TREE)\d*)?$/.exec(tsid);
   if (!visit) return '';
   return visit[1] ? 'room' : 'home-street';
 }
@@ -44941,7 +44941,7 @@ async function main() {
   function loadWeatherView(request) {
     if (weatherPreview) return Promise.resolve(weatherPreview);
     if (weatherLoading) return weatherLoading;
-    weatherLoading = import('./js/weather-view.js?v=f64c702b').then((m) => {
+    weatherLoading = import('./js/weather-view.js?v=7bfc5b98').then((m) => {
       const origin = new PIXI.Point(0, 0);
       weatherPreview = m.startWeather({
         PIXI,

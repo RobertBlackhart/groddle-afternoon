@@ -14,8 +14,8 @@ import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 
 import { homePlaceAt } from '../public/js/sky-clock.js?v=ba41bb20';
-import { indoorReason } from '../public/js/indoors.js?v=2909e733';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=653ce31d';
+import { indoorReason } from '../public/js/indoors.js?v=8d5922cc';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=8c0f3e8e';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=6b81d39a';
 import { INTERIOR } from '../public/js/home-decor.js?v=a5573eca';
 import { TREEHOUSE } from '../public/js/treehouse.js?v=4ddb059a';

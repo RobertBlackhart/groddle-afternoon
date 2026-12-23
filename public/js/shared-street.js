@@ -41,7 +41,7 @@ export function sharedStreet(engine) {
  * (PARTY_, PARTY_EV_, RACE_, CROWNS_, MAYHEM_, TRAIN_), a hall's club room and a Bureaucratic Hall's scene.
  */
 const HOME_SCENE_RE = /^RH_HOME_[0-9A-Z_]{1,24}$/;
-const HOME_RE = /^(?:HOME|HOUSE|APT|TREE)_[1-9][0-9]{0,18}$|^(?:HOUSE|TOWER)_[1-9][0-9]{0,18}_[0-9]$/;
+const HOME_RE = /^(?:HOME|HOUSE|APT|TREE)_[1-9][0-9]{0,18}$|^(?:HOUSE|TOWER)_[1-9][0-9]{0,18}_[0-9]$|^(?:APT|TREE)_[1-9][0-9]{0,18}_[1-9][0-9]?$/;
 const SERVER_INSTANCE_RE = /^(?:PARTY_EV|PARTY|RACE|CROWNS|MAYHEM|TRAIN|LAB)_[0-9A-Z]{1,24}$/;
 // Lane library408: the Library's reading room (HALLLIB_<job>) too.
 const HALL_CLUB_RE = /^HALL(?:CLUB|LIB)_[0-9]{1,12}$/;

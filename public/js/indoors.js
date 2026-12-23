@@ -56,7 +56,7 @@ export function indoorReason({ street = null, interior = false, place = null } =
   if (String(street.hubId ?? '') === 'home') return tsid === HOME_STREET ? null : 'a home\'s room';
   if (interior === true) return 'indoors (its ecology row)';
   if (street.isHouse === true) return 'a house';
-  if (/^MPH_\d+_(IN\d*|T\d+|APT|TREE)$/.test(tsid)) return 'a visited home\'s room';
+  if (/^MPH_\d+_(IN\d*|T\d+|(?:APT|TREE)\d*)$/.test(tsid)) return 'a visited home\'s room';
   if (apartmentQuarterAt(tsid)) return 'an apartment tower';
   if (isEnchantedForest(tsid)) return 'inside a giant trunk';
   if (stationByTsid(tsid) || isCarTsid(tsid)) return 'the subway';

@@ -157,7 +157,7 @@ import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy
 import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=462473ca';
 import { anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
 import { answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
-import { sharedStreet } from '../shared-street.js?v=52b196ba';
+import { sharedStreet } from '../shared-street.js?v=12914512';
 
 export const POTIONS_FEATURE_ID = 'potions';
 const LOVE = 'feeling_called_love';

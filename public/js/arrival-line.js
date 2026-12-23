@@ -31,15 +31,15 @@ export function partOfDay(hour24) {
 
 /**
  * Inside a place ("in") rather than on a street ("on"): your house or Tower floor or apartment
- * (`homeInstanced`, any tsid but your home street), a visit's house floors, Tower floors and apartment
- * (MPH_<id>_IN, _IN<n>, _T<n>, _APT; game.js homeStackPlace), an apartment tower's lobby or floor
+ * (`homeInstanced`, any tsid but your home street), a visit's house floors, Tower floors, apartments and
+ * treehouses (MPH_<id>_IN, _IN<n>, _T<n>, _APT<n>, _TREE<n>; game.js homeStackPlace), an apartment tower's lobby or floor
  * (quarter.js isApartmentStreet), a street the ecology marks an interior, or a house location
  * (locations.js isHouse). Streets, your home street and a visit's (MPH_<id>) included, are "on".
  */
 export function arrivalInside({ tsid = '', homeInstanced = false, interior = false, isHouse = false } = {}) {
   const t = String(tsid || '');
   if (homeInstanced) return t !== HOME_STREET_TSID;
-  const visit = /^MPH_\d+(_IN[12]?|_T\d+|_APT)?$/.exec(t);
+  const visit = /^MPH_\d+(_IN[12]?|_T\d+|_(?:APT|TREE)\d*)?$/.exec(t);
   if (visit) return Boolean(visit[1]);
   return interior === true || isHouse === true || isApartmentStreet(t);
 }

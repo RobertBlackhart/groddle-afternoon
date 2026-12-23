@@ -24,7 +24,7 @@ import {
   shardFor,
   statusOf,
 } from '../public/js/shared-quoins.js?v=393445d8';
-import { sharedQuoinsFeature } from '../public/js/features/shared-quoins-feature.js?v=ef378bee';
+import { sharedQuoinsFeature } from '../public/js/features/shared-quoins-feature.js?v=f78914e5';
 import {
   QUOIN_SHARD_FLOOR,
   QUOIN_SHARD_NEAR,

@@ -33,10 +33,10 @@ import {
 import { groundAt } from '../public/js/street-arrival.js?v=4891fece';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 
-import { indoorReason } from '../public/js/indoors.js?v=2909e733';
+import { indoorReason } from '../public/js/indoors.js?v=8d5922cc';
 import { GAME_HOUR_MS } from '../public/js/game-day.js?v=6a8d27b7';
 import { snowRegionKey, snowSpellAt } from '../public/js/snow-spells.js?v=2e283662';
-import { snowFalls, snowForTests, snowHubFor } from '../public/js/features/seasons-feature.js?v=653ce31d';
+import { snowFalls, snowForTests, snowHubFor } from '../public/js/features/seasons-feature.js?v=8c0f3e8e';
 import { homePlaceAt } from '../public/js/sky-clock.js?v=ba41bb20';
 
 import { TREE_BADGE, TREE_BADGE_COUNTER } from '../public/js/glitchmas-tree.js?v=09711471';

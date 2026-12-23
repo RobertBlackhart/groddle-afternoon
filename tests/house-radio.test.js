@@ -49,7 +49,7 @@ import { vendorSell, vendorSellValue } from '../public/js/vendor.js?v=42b5efe9';
 import { auctionable } from '../public/js/auctions.js?v=ab5522e4';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=6b91d966';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=6992b2c9';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=49d0cbe6';
 import { RADIO_PANEL_ID } from '../public/js/vine-radio.js?v=73986513';
 import { page } from './social-fake-dom.js';
 

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { groupHallSocialFeature as F } from '../public/js/features/group-hall-social-feature.js?v=83873bed';
-import { sharedStreet } from '../public/js/shared-street.js?v=52b196ba';
+import { sharedStreet } from '../public/js/shared-street.js?v=12914512';
 
 it('#1127: standing in a hall room, the realtime server is told HALLCLUB_<job>', () => {
   const engine = {

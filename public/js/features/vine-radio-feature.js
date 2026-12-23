@@ -175,7 +175,7 @@ const isVisitor = (here) => here?.mode === 'visit' || here?.mode === 'housevisit
 const isHouse = (here) => here?.mode === 'house' || here?.mode === 'housevisit';
 /** A visit's home: its street scene's tsid (its house floors, Tower floors, apartment and treehouse add _IN<n> / _T<n> / _APT / _TREE). */
 export function visitHomeKey(tsid) {
-  return String(tsid || '').replace(/_(IN\d*|T\d*|APT|TREE)$/, '');
+  return String(tsid || '').replace(/_(IN\d*|T\d*|(?:APT|TREE)\d*)$/, '');
 }
 /** #782: this visitor chose street music for this visit (the whole visit: street, house, Tower). */
 function visitOptedOut(engine) {

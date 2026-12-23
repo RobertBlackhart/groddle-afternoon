@@ -36,6 +36,11 @@ const { homeLiveParts } = await import('../public/js/home-live.js?v=435cb21c');
 const { abodeRows } = await import('../public/js/ui/abode-slots.js?v=ff6f7bf5');
 const { homeRoomKey: finderKey } = await import('../public/js/features/item-finder-feature.js?v=c4420886');
 
+const { joinableStreet } = await import('../public/js/shared-street.js?v=12914512');
+const { arrivalInside } = await import('../public/js/arrival-line.js?v=9155b1ad');
+const { indoorReason } = await import('../public/js/indoors.js?v=8d5922cc');
+const { visitHomeKey } = await import('../public/js/features/vine-radio-feature.js?v=49d0cbe6');
+
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
 const GT2 = 'GDOBRNDMU2V2Q34'; // Gregarious Towers, floor 2
@@ -293,6 +298,21 @@ describe('online: streets, visits and doors', () => {
     assert.deepEqual([N.homeStreetFor(7, 'apartment'), N.homeStreetFor(7, 'apartment', 1), N.homeStreetFor(7, 'treehouse', 2)], ['APT_7', 'APT_7_1', 'TREE_7_2']);
     assert.equal(N.sharedHomeStreet({ me: 7, inHome: true, apartment: true, roomNo: 1 }), 'APT_7_1');
     for (const [room, n] of [['apartment', 0], ['apartment', 1], ['treehouse', 12]]) assert.deepEqual(N.readVisitScene(N.visitSceneTsid(7, room, n)), { owner: 7, room, floor: n });
+  });
+
+  it('every place that reads such a name knows a further room\'s', () => {
+    const streetExists = () => false;
+    for (const kind of ['apartment', 'treehouse']) {
+      for (const n of [0, 1, 12, 99]) {
+        // Found with two players 2026-12-23: this one said no, so the owner never joined their own second apartment.
+        assert.equal(joinableStreet(N.homeStreetFor(7, kind, n), { streetExists }), true, `${kind} ${n}`);
+        const scene = N.visitSceneTsid(7, kind, n);
+        assert.equal(arrivalInside({ tsid: scene }), true, scene);
+        assert.equal(indoorReason({ street: { tsid: scene } }), "a visited home's room", scene);
+        assert.equal(visitHomeKey(scene), 'MPH_7', scene);
+      }
+    }
+    for (const bad of ['APT_7_0', 'APT_7_100', 'APT_7_01', 'APT_7_1_1', 'HOME_7_1']) assert.equal(joinableStreet(bad, { streetExists }), false, bad);
   });
 
   const answer = {

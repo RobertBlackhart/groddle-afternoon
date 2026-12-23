@@ -24,7 +24,7 @@ import {
   yardWindow,
 } from '../public/js/yard-wander.js?v=d9107fc1';
 import { normalizeYardView } from '../public/js/yard-verbs-mp.js?v=367fc26c';
-import { normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=7b6faf1a';
+import { normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=a6d51fad';
 import { MAGIC_STICKS, STICK_DISTANCE } from '../public/js/animal-husbandry.js?v=6567f0e8';
 import { GAME_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 

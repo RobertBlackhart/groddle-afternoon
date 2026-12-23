@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { join } from 'node:path';
 import { gardenGnomeFeature } from '../public/js/features/garden-gnome-feature.js?v=3d57200d';
-import { giantIconsFeature } from '../public/js/features/giant-icons-feature.js?v=f18baed6';
+import { giantIconsFeature } from '../public/js/features/giant-icons-feature.js?v=85c005cb';
 
 const root = join(import.meta.dirname, '..');
 

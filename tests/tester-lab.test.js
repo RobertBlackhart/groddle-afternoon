@@ -83,7 +83,7 @@ import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js
 import { bootDataFrom } from '../public/js/online-boot.js?v=fe89b712';
 import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=468abcab';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
-import { joinableStreet } from '../public/js/shared-street.js?v=52b196ba';
+import { joinableStreet } from '../public/js/shared-street.js?v=12914512';
 
 const root = join(import.meta.dirname, '..');
 
