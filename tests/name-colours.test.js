@@ -12,8 +12,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NAME_PALETTE, YOU_CLASSIC, YOU_MODERN, nameColourKey, nameColourSlot, playerNameColour, playerNameSlot } from '../public/js/name-colours.js?v=9819bb8a';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=4f432e95';
-import { createNotifier } from '../public/js/notify.js?v=d4c7a9ed';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=253a90a7';
+import { createNotifier } from '../public/js/notify.js?v=52bcead0';
 import { memoryStore, page } from './social-fake-dom.js';
 import { readTokens } from '../tools/tokens/css-sources.mjs';
 

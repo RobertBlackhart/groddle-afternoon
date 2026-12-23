@@ -22,7 +22,7 @@ import {
   createCraftybotState,
   setCraftybotSpecs,
   setJobTotal,
-} from '../public/js/craftybot.js?v=779e4b2d';
+} from '../public/js/craftybot.js?v=d425a388';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

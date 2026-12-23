@@ -20,8 +20,8 @@ import {
   rockItems,
   soilKeyMap,
   yardSoilInput,
-} from '../public/js/features/homes-feature.js?v=92de4ef0';
-import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=f21ee485';
+} from '../public/js/features/homes-feature.js?v=3c5d634a';
+import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=965b1c55';
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
 import { HOME_TEXTURE_CONFIGS } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { SOIL_SPAWN_CAPS, canPlantBean } from '../public/js/patches.js?v=c3529e10';

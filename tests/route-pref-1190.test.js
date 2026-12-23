@@ -15,11 +15,11 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROUTE_TEXT, enterStreet, isRide, offTheStreets, planRoute, routeGraph, routeOnFoot, streetsOnlyAvoid, subwayRides } from '../public/js/map-routes.js?v=3fe4e59c';
+import { ROUTE_TEXT, enterStreet, isRide, offTheStreets, planRoute, routeGraph, routeOnFoot, streetsOnlyAvoid, subwayRides } from '../public/js/map-routes.js?v=b8a4a767';
 import { findRoute } from '../public/js/street-graph.js?v=f8e1e050';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, createRoutePref, parseRoutePref, routePref } from '../public/js/route-pref.js?v=3db01881';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=6ee47fb4';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=6562614a';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=a45e4fe4';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=3ed093da';
 

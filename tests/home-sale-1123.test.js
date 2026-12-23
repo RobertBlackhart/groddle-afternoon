@@ -21,7 +21,7 @@ import { join } from 'node:path';
 
 import { HOME_SALE_ARM_MS, HOME_SALE_KINDS, HOME_SALE_NO, homeSaleDialog, homeSaleLines, homeSaleText, homeSaleYes } from '../public/js/home-sale.js?v=d1ffd282';
 import { QUARTER_TSID } from '../public/js/quarter.js?v=5d4ea2ab';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=a31a5c76';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=98225b68';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

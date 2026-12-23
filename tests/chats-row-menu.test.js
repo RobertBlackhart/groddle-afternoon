@@ -9,8 +9,8 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=4f432e95';
-import { createNotifier } from '../public/js/notify.js?v=d4c7a9ed';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=253a90a7';
+import { createNotifier } from '../public/js/notify.js?v=52bcead0';
 import { MORE_KEYS_LABEL } from '../public/js/ui/context-menu.js?v=8f98518f';
 import { IM_VERB_ID } from '../public/js/player-im.js?v=03d21285';
 

@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SUBWAY_BOARD_STREETS, findRoute, streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
-import { isRide, legStep, rideLine, routeGraph, subwayRides } from '../public/js/map-routes.js?v=3fe4e59c';
+import { isRide, legStep, rideLine, routeGraph, subwayRides } from '../public/js/map-routes.js?v=b8a4a767';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=6ee47fb4';
 import { SUBWAY_LINE as L } from '../public/js/subway-line.js?v=d74b3ee0';
 

@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FIND_TEXT, activityMatches, foldFind, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=4f432e95';
-import { createNotifier } from '../public/js/notify.js?v=d4c7a9ed';
+import { FIND_TEXT, activityMatches, foldFind, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=253a90a7';
+import { createNotifier } from '../public/js/notify.js?v=52bcead0';
 import { memoryStore, page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

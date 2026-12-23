@@ -19,9 +19,9 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as C from '../public/js/craftybot.js?v=779e4b2d';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=e2d8a3bc';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=92de4ef0';
+import * as C from '../public/js/craftybot.js?v=d425a388';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=2bf63f97';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=3c5d634a';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

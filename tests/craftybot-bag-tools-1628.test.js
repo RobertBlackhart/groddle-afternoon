@@ -17,10 +17,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as C from '../public/js/craftybot.js?v=779e4b2d';
+import * as C from '../public/js/craftybot.js?v=d425a388';
 import { getToolCondition } from '../public/js/tools.js?v=462473ca';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=e2d8a3bc';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=92de4ef0';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=2bf63f97';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=3c5d634a';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

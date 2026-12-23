@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as C from '../public/js/craftybot.js?v=779e4b2d';
+import * as C from '../public/js/craftybot.js?v=d425a388';
 import {
   CRAFTY_QUESTS,
   CRAFTY_QUEST_EVENTS,

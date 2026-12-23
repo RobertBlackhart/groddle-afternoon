@@ -40,8 +40,8 @@ import {
   saveSavedRoutes,
   setRouteStops,
   upsertSavedRoute,
-} from '../public/js/map-routes.js?v=3fe4e59c';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=6562614a';
+} from '../public/js/map-routes.js?v=b8a4a767';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=a45e4fe4';
 import { finderFeature } from '../public/js/features/finder-feature.js?v=34d456bd';
 import { FINDER_TEXT } from '../public/js/finder.js?v=f9ad24c4';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';

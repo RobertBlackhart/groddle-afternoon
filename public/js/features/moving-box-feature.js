@@ -29,7 +29,7 @@ import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { INTERIOR } from '../home-decor.js?v=caedcc0d';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
-import { homesFeature } from './homes-feature.js?v=92de4ef0';
+import { homesFeature } from './homes-feature.js?v=3c5d634a';
 import {
   MOVING_BOX,
   MOVING_BOX_CLASS,

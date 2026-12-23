@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as arrival from '../public/js/street-arrival.js?v=6b89a9b3';
 import { tripStartSpot } from '../public/js/trip-save.js?v=552debb5';
-import { oneWayRoads, startCut } from '../public/js/map-routes.js?v=3fe4e59c';
+import { oneWayRoads, startCut } from '../public/js/map-routes.js?v=b8a4a767';
 import { platformYAt, platformsScreen, isStandable, screenToWorld, streetWidth, stuckWay } from '../public/js/street-model.js?v=ddb8ecaf';
 import { mapTeleport, normalizeTeleportState } from '../public/js/teleportation.js?v=dcd92e9e';
 

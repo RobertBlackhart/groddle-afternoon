@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { advanceCraftybot, costCheck, createBot, createCraftybotState, setCraftybotSpecs, setJobTotal } from '../public/js/craftybot.js?v=779e4b2d';
+import { advanceCraftybot, costCheck, createBot, createCraftybotState, setCraftybotSpecs, setJobTotal } from '../public/js/craftybot.js?v=d425a388';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 
@@ -101,7 +101,7 @@ describe('#954 Plain Crystal: the Crafty Bot as the Make window', () => {
   });
 
   it("the bot's own pack world counts only full jars and empties the one it used (craftybot-feature)", async () => {
-    const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=e2d8a3bc');
+    const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=2bf63f97');
     const { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } = await import('../public/js/tools.js?v=462473ca');
     const inv = { firefly_jar: 0, barnacle_talc: 7, crystallizer: 1 };
     const toolState = createToolConditionState();

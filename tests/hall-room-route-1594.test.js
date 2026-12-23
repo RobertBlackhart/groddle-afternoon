@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=6562614a';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=a45e4fe4';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=3ed093da';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';

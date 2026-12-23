@@ -13,13 +13,13 @@ import {
 } from '../public/js/hall-extras.js?v=2f09e44c';
 import { HALL_DEMO_EXTRAS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=2c222d49';
 import { hallExtrasDemoSite, resetHallExtrasDemo } from '../public/js/hall-extras-demo.js?v=b4a907a6';
-import { FEATURES } from '../public/js/features/index.js?v=b82115b6';
+import { FEATURES } from '../public/js/features/index.js?v=f633d820';
 import { HALL_FURNITURE_KIT } from '../public/js/group-hall-furniture.js?v=b729949d';
 import { RECIPE_CATALOG } from '../public/js/making.js?v=feb3adc3';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sinceText } from '../public/js/features/hall-extras-feature.js?v=baf04aa0';
+import { sinceText } from '../public/js/features/hall-extras-feature.js?v=b609746d';
 import { normalizeBox } from '../public/js/group-hall-social.js?v=f40bfaca';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -32,7 +32,7 @@ import { EMAIL_LINK_COPY, FORM_COPY, characterNameProblem, emailLinkFrom, emailL
 import { claimCharacter, newWriterId, takeHandoff } from './save-claim.js?v=079df520';
 import { gateFor, quietSession, suspendedNow } from './online-session.js?v=6f1348c8';
 import { isLocalHost } from './qa-gate.js?v=f4e2cd82';
-import { applyBootPrefs } from './synced-prefs.js?v=c66647fb';
+import { applyBootPrefs } from './synced-prefs.js?v=8a80caab';
 
 // The gate's session check lives in js/online-session.js, so the phone companion loads it without this card.
 export { gateFor, quietSession, suspendedNow };

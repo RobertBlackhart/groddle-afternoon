@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { offerInRoom } from '../public/js/features/quest-instances-feature.js?v=880f45b4';
+import { offerInRoom } from '../public/js/features/quest-instances-feature.js?v=357c2cf7';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3104135b';
 import { acceptOffer, normalizeQuestOfferState, questStatus, waitingOffers } from '../public/js/quest-offers.js?v=c3044c26';
 import { createQuestState } from '../public/js/quests.js?v=0cd0ce93';

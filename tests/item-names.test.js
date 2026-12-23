@@ -29,7 +29,7 @@ import { TRANT_META } from '../public/js/trants.js?v=b9577da7';
 import { SEED_CATALOG } from '../public/js/garden.js?v=68b56577';
 import { ITEM_TRANSFORMS } from '../public/js/item-transforms.js?v=f8c2c5eb';
 import { formatActivityLine } from '../public/js/verb-rewards.js?v=d3094071';
-import { effectTokens } from '../public/js/notify.js?v=d4c7a9ed';
+import { effectTokens } from '../public/js/notify.js?v=52bcead0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
