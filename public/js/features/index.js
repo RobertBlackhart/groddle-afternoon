@@ -93,7 +93,7 @@ import { animalMoodFeature } from './animal-mood-feature.js?v=6627262a'; FEATURE
 import { butlerFeature } from './butler-feature.js?v=ec6a06bd'; FEATURES.push(butlerFeature);
 import { mailCourierFeature } from './mail-courier-feature.js?v=729f924a'; FEATURES.push(mailCourierFeature);
 import { pouchFeature } from './elemental-pouch-feature.js?v=3dcc1e57'; FEATURES.push(pouchFeature);
-import { bagsFeature } from './bags-feature.js?v=633b51fa'; FEATURES.push(bagsFeature);
+import { bagsFeature } from './bags-feature.js?v=23f85a2c'; FEATURES.push(bagsFeature);
 import { hiSignsFeature } from './hi-signs-feature.js?v=8b14535c'; FEATURES.push(hiSignsFeature);
 import { gwendolynRoom23Feature } from './gwendolyn-room-23-feature.js?v=565d7d53'; FEATURES.push(gwendolynRoom23Feature);
 import { cubimalRaceFeature } from './cubimal-race-feature.js?v=e69b4c70'; FEATURES.push(cubimalRaceFeature);
@@ -111,7 +111,7 @@ import { streetRewardsFeature } from './street-rewards-feature.js?v=ecd1fadb'; F
 import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=895885ca'; FEATURES.push(rebuiltRoomsFeature);
 import { quarterFeature } from './quarter-feature.js?v=3254058a'; FEATURES.push(quarterFeature);
 // #1536: Housing Style Showroom sandbox (inert outside ?showroom= practice copy; before treehouse-feature for treehouseHeld).
-import { housingShowroomFeature } from './housing-showroom-feature.js?v=78fb6d18'; FEATURES.push(housingShowroomFeature);
+import { housingShowroomFeature } from './housing-showroom-feature.js?v=0538cd9c'; FEATURES.push(housingShowroomFeature);
 import { treehouseFeature } from './treehouse-feature.js?v=76a5a1d4'; FEATURES.push(treehouseFeature);
 // Lane treehome1206: the Groddle Gazette, today's copy on one street, needed to buy a treehouse.
 import { gazetteFeature } from './gazette-feature.js?v=ad51bba8'; FEATURES.push(gazetteFeature);
@@ -124,7 +124,7 @@ import { finderFeature } from './finder-feature.js?v=ac79f20c'; FEATURES.push(fi
 import { towerFloorsFeature } from './tower-floors-feature.js?v=6384cf42'; FEATURES.push(towerFloorsFeature);
 import { subwayFeature } from './subway-feature.js?v=3060d6f0'; FEATURES.push(subwayFeature);
 import { vendorNpcsFeature } from './vendor-npcs-feature.js?v=a046faa6'; FEATURES.push(vendorNpcsFeature);
-import { powdersFeature } from './powders-feature.js?v=ffe2fa7f'; FEATURES.push(powdersFeature);
+import { powdersFeature } from './powders-feature.js?v=062512e5'; FEATURES.push(powdersFeature);
 import { itemVerbsFeature } from './item-verbs-feature.js?v=8cc42461'; FEATURES.push(itemVerbsFeature);
 import { artifactsFeature } from './artifacts-feature.js?v=8fd886ae'; FEATURES.push(artifactsFeature);
 import { doorDrinkFeature } from './door-drink-feature.js?v=59fe04cd'; FEATURES.push(doorDrinkFeature);
@@ -174,7 +174,7 @@ import { profilesFeature } from './profiles-feature.js?v=3982244f'; FEATURES.pus
 import { neighboursMpFeature } from './neighbours-mp-feature.js?v=3240e2c6'; FEATURES.push(neighboursMpFeature);
 import { questsMpFeature } from './quests-mp-feature.js?v=e2bbd089'; FEATURES.push(questsMpFeature);
 import { peatQuestMpFeature } from './peat-quest-mp-feature.js?v=33991143'; FEATURES.push(peatQuestMpFeature);
-import { groupsFeature } from './groups-feature.js?v=9812eff3'; FEATURES.push(groupsFeature);
+import { groupsFeature } from './groups-feature.js?v=c928f6d3'; FEATURES.push(groupsFeature);
 import { giftsFeature } from './gifts-feature.js?v=a111fa05'; FEATURES.push(giftsFeature);
 import { auctionsFeature } from './auctions-feature.js?v=301de869'; FEATURES.push(auctionsFeature);
 import { playerMailFeature } from './player-mail-feature.js?v=340349d5'; FEATURES.push(playerMailFeature);
@@ -193,8 +193,8 @@ import { snapsFeature } from './snaps-feature.js?v=72a32370'; FEATURES.push(snap
 import { homeStreetMpFeature } from './home-street-mp-feature.js?v=77a20265'; FEATURES.push(homeStreetMpFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=eda3419c'; FEATURES.push(homePoolMpFeature);
 import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=c35bf766'; FEATURES.push(yardVerbsMpFeature);
-import { homeMachinesFeature } from './home-machines-feature.js?v=0d241740'; FEATURES.push(homeMachinesFeature);
-import { homeStorageFeature } from './home-storage-feature.js?v=6850ab9a'; FEATURES.push(homeStorageFeature);
+import { homeMachinesFeature } from './home-machines-feature.js?v=ce833fa5'; FEATURES.push(homeMachinesFeature);
+import { homeStorageFeature } from './home-storage-feature.js?v=13884c31'; FEATURES.push(homeStorageFeature);
 // Austin 2026-12-19 (Explainer dec-19-quests-for-finished-features call 3): the Magic Rock's Make It Yours quest.
 import { makeItYoursFeature } from './make-it-yours-feature.js?v=9817e684'; FEATURES.push(makeItYoursFeature);
 // Austin 2026-12-19 (Explainer dec-19-quests-for-finished-features call 1): the Magic Rock's Finding Your Way quest.
@@ -255,19 +255,19 @@ import { groupHallStreetFeature } from './group-hall-street-feature.js?v=8ab7e56
 // Austin 2026-12-02: the hall work stays off for players until released (js/group-hall-lot.js HALL_FEATURES).
 import { hallGatedFeature } from '../group-hall-lot.js?v=69600f67';
 // Lane hallsocial1203: a group hall's room to decorate together, its cabinet, its members' shop, the open house and Go to my hall (ours).
-import { groupHallSocialFeature } from './group-hall-social-feature.js?v=6b7f77a4'; FEATURES.push(hallGatedFeature(groupHallSocialFeature));
+import { groupHallSocialFeature } from './group-hall-social-feature.js?v=fe6f83f1'; FEATURES.push(hallGatedFeature(groupHallSocialFeature));
 // Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's Bookcase and charter wall.
 import { hallBooksFeature } from './hall-books-feature.js?v=0acc6dca'; FEATURES.push(hallGatedFeature(hallBooksFeature));
 // Lane library408 (ours, I408): a Group Hall's Library: its Annex (or build stage) on the hall street and its reading room's bays.
 import { hallLibraryFeature } from './hall-library-feature.js?v=f8c9c608'; FEATURES.push(hallGatedFeature(hallLibraryFeature));
 // Lane hallgoals (ours): a group hall's weekly Giant's Request board and its mystery seed (off unless the goals are on too).
-import { hallGoalsFeature } from './hall-goals-feature.js?v=4cace4e6'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
+import { hallGoalsFeature } from './hall-goals-feature.js?v=d8997bb3'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
 // Austin 2026-12-19 (Explainer dec-19-quests-for-finished-features call 2): the Magic Rock's Group Hall tour.
 import { hallTourFeature } from './hall-tour-feature.js?v=13a98fec'; FEATURES.push(hallGatedFeature(hallTourFeature));
 // Lane hallident (ours): a group's bank and vault, the hall's shared hopper, the crest and the ID card (stage 3, off by default).
 import { hallExtrasFeature } from './hall-extras-feature.js?v=88038eef'; FEATURES.push(hallGatedFeature(hallExtrasFeature));
 // Lane hallshrine (stage 2A, ours): a group hall's shrine to the Giant its members vote for, group favor and its perks.
-import { groupHallShrineFeature } from './group-hall-shrine-feature.js?v=782f02e9'; FEATURES.push(hallGatedFeature(groupHallShrineFeature));
+import { groupHallShrineFeature } from './group-hall-shrine-feature.js?v=231db380'; FEATURES.push(hallGatedFeature(groupHallShrineFeature));
 // Community maps (phase A): a player's own map plays sealed (its own streets only), no quests, no Rook.
 import { communityMapFeature } from './community-map-feature.js?v=7b7b655b'; FEATURES.push(communityMapFeature);
 // COMMUNITY MAPS: a map's entrance on a street of Ur, and the way out on the map (js/map-gates.js).
@@ -301,7 +301,7 @@ import { gameTeleporterFeature } from './game-teleporter-feature.js?v=51536651';
 import { levelUpMpFeature } from './level-up-mp-feature.js?v=22659e6d'; FEATURES.push(levelUpMpFeature);
 // G982 Pot Luck Day, part A: the chicken costumes (after seasons-feature, whose seasonOn it asks).
 import { potLuckFeature } from './pot-luck-feature.js?v=b8eba2c5'; FEATURES.push(potLuckFeature);
-import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=85daf19c'; FEATURES.push(potLuckFeastFeature);
+import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=9c7f1cd2'; FEATURES.push(potLuckFeastFeature);
 // G1009 Thanksgiving Day's feast: eat-in-place piles of the week's table food (asks pot-luck-feast for its counts).
 import { feastDayFeature } from './feast-day-feature.js?v=66187dd6'; FEATURES.push(feastDayFeature);
 // G1375 Light the Glitchmas Tree: the town tree project on Groddle Forest Junction (runs through street-jobs' projectApi).
@@ -326,5 +326,5 @@ import { rareStockFeature } from './rare-stock-feature.js?v=96d25807'; FEATURES.
 // Lane climblab (ours): the climb lab's wall, rope and panel, only on the lab street (?climblab=).
 import { climbLabFeature } from './climb-lab-feature.js?v=097847a6'; FEATURES.push(climbLabFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=d9d1080f'; FEATURES.push(streetObjectsFeature);
-import { realtimeFeature } from './realtime-feature.js?v=e21bbe95'; FEATURES.push(realtimeFeature);
+import { realtimeFeature } from './realtime-feature.js?v=6dc2212d'; FEATURES.push(realtimeFeature);
 import { accountBackupFeature } from './account-backup-feature.js?v=c3b6db7b'; FEATURES.push(accountBackupFeature);

@@ -40,7 +40,7 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { SEED_CATALOG } from '../garden.js?v=68b56577';
-import { openListDialog } from '../ui/storage-windows.js?v=9c25f6af';
+import { openListDialog } from '../ui/storage-windows.js?v=b6744307';
 import { feastDayKey, servingsText } from '../feast-day.js?v=8fac8ba7';
 import {
   DISHES_NEEDED,

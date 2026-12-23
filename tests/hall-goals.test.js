@@ -54,9 +54,9 @@ import { GAME_DAY_MS } from '../public/js/game-day.js?v=6a8d27b7';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { ITEM_CATALOG, addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { goalPlaces, hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=4cace4e6';
+import { goalPlaces, hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=d8997bb3';
 import { setHallDemo } from '../public/js/hall-demo.js?v=414f0c6e';
-import { FEATURES } from '../public/js/features/index.js?v=2a78b2f1';
+import { FEATURES } from '../public/js/features/index.js?v=1640239f';
 import { fakePixi } from './fake-scene.js';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { hallGoalsJson } from '../tools/build-realtime-hall-goals.mjs';
@@ -398,7 +398,7 @@ describe('hall goals: the feature', () => {
     const c = fakeClient();
     feature._setClient(c, engine);
     c.emit('msg:hall_goals', answer({ seed: { stage: 2, tends: {}, by: [] } }));
-    const node = () => ({ children: [], attrs: {}, dataset: {}, style: {}, setAttribute(k, v) { this.attrs[k] = v; }, appendChild(k) { this.children.push(k); return k; } });
+    const node = () => ({ children: [], attrs: {}, dataset: {}, style: { setProperty(k, v) { this[k] = v; } }, setAttribute(k, v) { this.attrs[k] = v; }, append(...k) { this.children.push(...k); }, appendChild(k) { this.children.push(k); return k; } });
     const was = globalThis.document;
     globalThis.document = { createElement: (tag) => Object.assign(node(), { tag }) };
     try {
@@ -408,7 +408,9 @@ describe('hall goals: the feature', () => {
       assert.equal(feature.groupHallExtras({ group: { id: 99 } }), null);
       // #1634 (Yen): the request also stands on the group's own row, so the card under Members can leave it out.
       const row = feature.groupHallRequest({ group: { id: 12 } });
-      assert.equal(row.textContent, "This week's request: Zille asks this hall to mine 80 times this week. 10 of 80.");
+      // In a box of its own (#1634 again: as a small grey line it was missed): a title, the request, a bar.
+      assert.deepEqual(row.children.map((p) => p.textContent), ["This week's request", 'Zille asks this hall to mine 80 times this week. 10 of 80.', undefined]);
+      assert.equal(row.children[2].style['--share'], '0.125');
       assert.equal(row.className, 'grp-hall-req');
       assert.equal(feature.groupHallRequest({ group: { id: 99 } }), null);
       const [lean] = feature.groupHallExtras({ group: { id: 12 }, requestShown: true });

@@ -104,7 +104,7 @@ const { TOWER_CHASSIS } = await import('../public/js/home-tower.js?v=0b16d089');
 const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=10154669');
 const { homeTowerFeature, towerApi, visitorTowerView } = await import('../public/js/features/home-tower-feature.js?v=0053968d');
 const { OPEN_HALL_STREETS, setHallFeatures } = await import('../public/js/group-hall-lot.js?v=69600f67');
-const { groupHallSocialFeature, resetHallSocial } = await import('../public/js/features/group-hall-social-feature.js?v=6b7f77a4');
+const { groupHallSocialFeature, resetHallSocial } = await import('../public/js/features/group-hall-social-feature.js?v=fe6f83f1');
 const { WORLD_LABEL_FLAG } = await import('../public/js/world-text.js?v=965e337a');
 
 const ROOT = join(import.meta.dirname, '..');

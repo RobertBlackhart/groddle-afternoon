@@ -25,8 +25,8 @@ const flat = (items) => items.flatMap((it) => (it.items ? flat(it.items) : [it])
 const wearing = (name, face = {}) => ({ ...defaultVectorFields(catalog), outfit: { ...defaultVectorFields(catalog).outfit, glasses: name }, face });
 
 describe('Glasses (#1741)', () => {
-  it('the wardrobe has four pairs, in several colours each, and the files match their drawing', () => {
-    assert.deepEqual(catalog.types.glasses.map((g) => g.label), ['Rectangular glasses', 'Round glasses', 'Sunglasses', 'Safety glasses']);
+  it('the wardrobe has five pairs, in several colours each, and the files match their drawing', () => {
+    assert.deepEqual(catalog.types.glasses.map((g) => g.label), ['Rectangular glasses', 'Round glasses', 'Wire-rimmed glasses', 'Sunglasses', 'Safety glasses']);
     for (const g of GLASSES) {
       assert.deepEqual(read(`articles/glasses/${g.name}.json`), glassesArticle(g));
       assert.ok(g.variants.length >= 6);

@@ -24,7 +24,7 @@ import {
   fruitProductionAt,
   setTrantTables,
 } from '../public/js/trants.js?v=b9577da7';
-import { fertilizeTree } from '../public/js/powders.js?v=e4ef4a89';
+import { fertilizeTree } from '../public/js/powders.js?v=f82551f3';
 import { createPlot, growTree, resetPlotDay, reviveDeadTree } from '../public/js/patches.js?v=c3529e10';
 import { createToolConditionState } from '../public/js/tools.js?v=462473ca';
 

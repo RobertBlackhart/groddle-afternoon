@@ -2867,13 +2867,23 @@
   ]
  },
  "release": {
-  "game": "0.120.0",
+  "game": "0.121.0",
   "deployed": "2026-12-22"
  },
  "git": {
-  "commits": 7418,
+  "commits": 7422,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-22",
+    "kind": "fix",
+    "text": "Paper Tree haikus (I731), Abode Buy deed (#1738), Crab play-a-tune (#1725), Completists (#1724), Spinning Wheel flicker (#1727), Trabriz/Mino Kree deco holes (#1722/#1730), Hall cap (#1739) & crab/cabinet polish"
+   },
+   {
+    "date": "2026-12-22",
+    "kind": "improve",
+    "text": "Rebuild the encyclopedia, data versions, restoration data and keys"
+   },
    {
     "date": "2026-12-22",
     "kind": "new",
@@ -2983,19 +2993,9 @@
     "date": "2026-12-22",
     "kind": "improve",
     "text": "Quoin Focus costs 6,000 iMG"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "improve",
-    "text": "Rebuild the restoration data and keys for the Fen apartments"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "new",
-    "text": "Fen apartments choose a door or a ladder out, and move their built-ins"
    }
   ]
  },
- "tests": 2807,
+ "tests": 2809,
  "generatedAt": "2026-12-22"
 }

@@ -756,20 +756,24 @@
   "file": "aacc2ed12d8e0cc6"
  },
  "glasses/glasses_rectangular": {
-  "source": "18f4aedd67fab4ea",
-  "file": "4b21dc57a2f0b13f"
+  "source": "0d5ddc596bdee90e",
+  "file": "9a5e585518f759e0"
  },
  "glasses/glasses_round": {
-  "source": "d755f532f9893571",
-  "file": "25b297737add7067"
+  "source": "d323ab42fdc0357a",
+  "file": "35471e1f265d0eb0"
  },
  "glasses/glasses_safety": {
-  "source": "e3c1674b154feea8",
-  "file": "e27db1670c6e3173"
+  "source": "54fc00c13e6f84c7",
+  "file": "aff10281ee50f46b"
  },
  "glasses/glasses_sunglasses": {
-  "source": "86a710fe7d93ea83",
-  "file": "f110bf7bd1bcff3d"
+  "source": "9d3c45efad124534",
+  "file": "fc94abdbab10b918"
+ },
+ "glasses/glasses_wire": {
+  "source": "aea38e79d4996e92",
+  "file": "ac404419f51aa658"
  },
  "hair/baldTop": {
   "source": "adcd7175cee72b26",

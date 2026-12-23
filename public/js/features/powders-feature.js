@@ -118,7 +118,7 @@ import {
   sprinkleHallowed,
   usePowderCharge,
   utcDayKey,
-} from '../powders.js?v=e4ef4a89';
+} from '../powders.js?v=f82551f3';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=9035b43a';
 import { migrateClassValue } from '../tools.js?v=462473ca';
@@ -822,6 +822,20 @@ export const powdersFeature = {
 
   init() {
     ensureItem(BOG_SAC_POWDER, { ...BOG_SAC_ITEM, tags: [...BOG_SAC_ITEM.tags] });
+  },
+
+  /** #1751: a street's Bog Sac Powder counts down in the buff strip while it lasts, for everyone there. */
+  buffStripRows(engine, now = Date.now()) {
+    const state = bogSacFor(engine);
+    if (!bogSacStateActive(state, now)) return [];
+    return [{
+      classTsid: BOG_SAC_POWDER,
+      sourceItem: BOG_SAC_POWDER,
+      def: { classTsid: BOG_SAC_POWDER, name: 'Bog Sac Powder', desc: POWDER_TEXT.bogSacStrip, isTimer: true, itemClass: BOG_SAC_POWDER },
+      appliedAt: 0,
+      expiresAt: state.until,
+      activated: true,
+    }];
   },
 
   /** Harvest yield multiplier for Mortar Barnacles and Jellisacs on the current street (I554). */

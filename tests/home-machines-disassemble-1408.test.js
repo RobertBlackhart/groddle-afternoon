@@ -23,7 +23,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=0d241740';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=ce833fa5';
 import { createToolConditionState } from '../public/js/tools.js?v=462473ca';
 import { createQuestState } from '../public/js/quests.js?v=f304b29a';
 import { countItem } from '../public/js/inventory.js?v=f2b875a0';

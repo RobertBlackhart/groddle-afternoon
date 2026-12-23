@@ -434,6 +434,10 @@ function createSession(engine) {
     b.addEventListener('click', () => emote(e));
     emoteRow.append(b);
   }
+  // #1744 (I742, ours): key 4's AFK as a button, for a phone and for anyone who doesn't know the key.
+  const away = el('button', { type: 'button', 'data-afk-toggle': '', title: 'Doze off, or wake up again (key 4)' }, 'Away');
+  away.addEventListener('click', () => engine.toggleAfk?.());
+  emoteRow.append(away);
   // A phone has no key 5: Hi sits beside the emotes and does what the key does (hi-signs-feature.js
   // listens for [data-say-hi]).
   if (isPhoneDevice()) emoteRow.append(el('button', { type: 'button', 'data-say-hi': '', title: 'Say hi (key 5)' }, 'Hi'));

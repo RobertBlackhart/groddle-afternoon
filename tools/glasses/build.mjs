@@ -57,8 +57,11 @@ const shine = (d, w = 0.8) => line(d, LIGHT, w, FRAME);
 const glint = (x, y, h, w, a) => fill(P('M', x + h * 0.24, y - h / 2, 'L', x + h * 0.24 + w, y - h / 2, 'L', x - h * 0.24 + w, y + h / 2, 'L', x - h * 0.24, y + h / 2, 'Z'), grey(255, a));
 const CLEAR = [236, 246, 250, 0.3];
 
-/** The arm from the near lens back to the ear, where it hooks down: under the hair and the ear. */
-const arm = (x, y) => P('M', x, y, 'C', x - 5, y - 0.3, -13, -20.6, -17, -19.6, 'C', -19.4, -19, -20.6, -17, -21, -14.6);
+/**
+ * The arm from the near lens back behind the ear, which hides its end. It stops there: a full mask covers the ear and
+ * is little wider, so the hook the first pairs had behind it stuck out at the back of the head (#1750).
+ */
+const arm = (x, y) => P('M', x, y, 'C', x - 4, y - 0.2, -10.6, -20.8, -15, -19.4);
 
 const NEAR = [5.2, -19]; const FAR = [25.7, -18.6];
 
@@ -82,6 +85,17 @@ function round() {
     ...wire(P('M', 14.4, -21, 'C', 15.8, -23.4, 18.2, -23.4, 19.5, -20.8), 1.3),
     ...wire(far, 1.4), ...wire(near, 1.5),
     shine(P('M', -2.9, -23.6, 'C', -1.2, -26.6, 2, -28.2, 5.2, -28.3), 0.7), shine(P('M', 20.7, -24, 'C', 22, -26.6, 24, -27.6, 25.8, -27.6), 0.6),
+  ];
+}
+
+/** #1748: small ovals in thin wire, on wire arms. */
+function wireRims() {
+  const near = oval(NEAR[0], NEAR[1] + 0.4, 7.7, 6.5); const far = oval(FAR[0], FAR[1] + 0.4, 5.3, 6.3);
+  return [
+    ...wire(arm(-2.4, -20.2), 0.7),
+    fill(near, CLEAR), fill(far, CLEAR), glint(6, -18.6, 9, 2.4, 0.5), glint(25.8, -18.2, 8.6, 1.6, 0.5),
+    ...wire(P('M', 12.6, -20.2, 'C', 14.4, -22.4, 18.6, -22.4, 20.6, -20), 0.7),
+    ...wire(far, 0.75), ...wire(near, 0.8),
   ];
 }
 
@@ -129,6 +143,7 @@ const lensed = (...pairs) => pairs.map(([f, l]) => ({ colors: { [FRAME]: f, [LEN
 export const GLASSES = Object.freeze([
   { name: 'glasses_rectangular', label: 'Rectangular glasses', draw: rectangular, variants: plain(BLACK, TORTOISE, RED, NAVY, TEAL, PURPLE, PINK, WHITE) },
   { name: 'glasses_round', label: 'Round glasses', draw: round, variants: plain(GOLD, SILVER, BLACK, TORTOISE, RED, NAVY, TEAL, PINK) },
+  { name: 'glasses_wire', label: 'Wire-rimmed glasses', draw: wireRims, variants: plain(GOLD, SILVER, BLACK, TORTOISE, RED, NAVY, TEAL, PINK) },
   { name: 'glasses_sunglasses', label: 'Sunglasses', draw: sunglasses, variants: lensed([BLACK, DARK], [TORTOISE, BROWN], [WHITE, DARK], [RED, DARK], [GOLD, MOSS], [NAVY, BLUE], [PINK, ROSE], [ORANGE, AMBER]) },
   { name: 'glasses_safety', label: 'Safety glasses', draw: safety, variants: plain(ORANGE, GOLD, GREEN, NAVY, RED, BLACK) },
 ]);

@@ -195,14 +195,19 @@ describe('where it shows', () => {
 
   it('the Map\'s home card: after Teleport home and House, at home too', () => {
     const card = part(src, 'function renderHomeMapCallout(panel) {', '\n}\n');
-    assert.match(card, /features\.query\('apartmentShortcut', engine\)/);
-    assert.match(card, /actions\.append\(mapApartmentButton\(apartment\)\)/);
+    assert.match(card, /actions\.append\(\.\.\.mapAbodeButtons\(place\)\)/);
+    // #1749: one button for each home, by its own Teleport when a kind is held twice.
+    const homes = part(src, 'function mapAbodeButtons(place) {', '\n}\n');
+    assert.match(homes, /if \(!homeState\.owned\) return \[\];/);
+    assert.match(homes, /multi\.has\('apartment'\) \? null : features\.query\('apartmentShortcut', engine\)/);
+    assert.match(homes, /multi\.has\('treehouse'\) \? null : features\.query\('treehouseShortcut', engine\)/);
+    assert.match(homes, /abodes\.filter\(\(r\) => !r\.here\)\.map\(mapAbodeButton\)/);
+    assert.match(part(src, 'function mapAbodeButton(row) {', '\n}\n'), /closeMap\(\);\s+features\.query\('abodePlaceGo', row\.id, engine\);/);
     const button = part(src, 'function mapApartmentButton(apartment) {', '\n}\n');
     assert.match(button, /textContent = apartment\.label;/);
     assert.match(button, /dataset\.mapHomeApartment/);
     assert.match(button, /closeMap\(\);\s+features\.query\('apartmentShortcutGo', engine\);/);
-    assert.ok(card.indexOf("'mapHomeShortcuts'") < card.indexOf("'apartmentShortcut'"), 'after House and Tower');
-    assert.match(card, /const apartment = homeState\.owned \? features\.query\('apartmentShortcut', engine\) : null;/);
+    assert.ok(card.indexOf("'mapHomeShortcuts'") < card.indexOf('mapAbodeButtons('), 'after House and Tower');
     // The redraw finds the card at home too (the Return to Ur card).
     assert.doesNotMatch(part(src, 'function homeShortcutsChangedNow() {', '\n}\n'), /map-home-return|homeIsInstanced/);
   });

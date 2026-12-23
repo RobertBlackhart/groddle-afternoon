@@ -1260,6 +1260,7 @@
     "ours: night on Haqiq Cedony (#949, Austin 2026-12-04, ours; the": "rare-vendor-night"
   },
   "public/js/features/realtime-feature.js": {
+    "ours: // #1744 (I742, ours): key 4's AFK as a button, for a phone and for": "away-button",
     "ours: // Ours: sitting or lying, the name plate comes down": "sit-lie-pose-sheets",
     "ours: Ours: px a seated (sit) or lying (lie, nap) Glitch's": "sit-lie-pose-sheets",
     "ours: source's width), standing over the name plate (ours: the source's delta_y": "ours-realtime"

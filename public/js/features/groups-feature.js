@@ -164,7 +164,8 @@ const STYLE = `
 .grp-panel .grp-edit { display: grid; gap: var(--sp-2); }
 .grp-panel .grp-picks { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-3); }
 .grp-panel .grp-picks-head + .grp-picks { margin-top: 0; }
-.grp-panel .grp-hall-req { grid-column: 2 / -1; margin: 0; color: var(--text-muted); font-size: var(--fs-sm); line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.grp-panel .grp-hall-req { grid-column: 1 / -1; display: grid; gap: 2px; margin: var(--sp-2) 0 0; padding: var(--sp-3) var(--sp-4); border-left: 4px solid var(--accent); border-radius: var(--radius-md); background: color-mix(in srgb, var(--accent) 10%, var(--surface-bright)); color: var(--text); font-size: var(--fs-sm); line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.grp-panel .grp-hall-req-bar { display: block; height: 6px; margin-top: var(--sp-2); border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--accent) calc(var(--share, 0) * 100%), color-mix(in srgb, var(--accent) 22%, var(--surface-bright)) 0); }
 .grp-panel .grp-none { margin: 0; font-style: italic; }
 .grp-panel .grp-desc { display: block; margin-bottom: 1px; }
 :root:not([data-ui="classic"]) .grp-panel .grp-desc { color: var(--text); }

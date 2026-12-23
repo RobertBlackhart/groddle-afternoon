@@ -24,7 +24,7 @@ import {
   stackMaxOf,
 } from '../public/js/pack-slots.js?v=96767d14';
 import { STACKMAX } from '../public/js/pack-slots-data.js?v=27047263';
-import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=633b51fa';
+import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=23f85a2c';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');

@@ -31,7 +31,7 @@ import {
   showroomFurnitureClasses,
   showroomParams,
   showroomTreeStyleFor,
-} from '../housing-showroom.js?v=10e8794d';
+} from '../housing-showroom.js?v=eaa450b8';
 
 const STYLE = `
 .showroom-hud {
@@ -646,9 +646,19 @@ export const housingShowroomFeature = {
     return st.active || null;
   },
 
+  /**
+   * #1737: out of a model by its own door is to the building or block the home stands on, as its door says, where other
+   * signs can be looked into. It led to the practice copy's first street.
+   */
+  homeReturnTo() {
+    if (!st.active || !st.look) return null;
+    return { tsid: st.look.street, label: st.look.label.replace(/^\d+ /, ''), hubName: '', x: null, y: null };
+  },
+
   /** I733: the For Sale signs' Look inside (quarter-feature, treehouse-feature), or null where there is no model. */
   lookInsideVerb(street, lot) {
-    if (globalThis.groddlePractice === true || !lookInsideHome(street, lot)) return null;
+    // From a model's own building too (#1737), never from the testers' Showroom or a practice copy of another kind.
+    if ((globalThis.groddlePractice === true && !st.look) || !lookInsideHome(street, lot)) return null;
     return { id: 'look_inside', label: LOOK_INSIDE_TEXT.verb, tooltip: LOOK_INSIDE_TEXT.tip, enabled: true, reason: '', durationMs: 0, energy: 0 };
   },
 
@@ -657,13 +667,18 @@ export const housingShowroomFeature = {
     const home = lookInsideHome(street, lot);
     if (!home) return false;
     const go = () => {
+      // #1737: already in a model's tab: the next model opens in it.
+      if (st.look) {
+        globalThis.location?.assign?.(lookInsideHref(home, { online: new URLSearchParams(globalThis.location?.search || '').get('as') === 'online' }));
+        return true;
+      }
       let tab = null;
       try { tab = globalThis.open?.(lookInsideHref(home, { online: engine?.mode === 'multiplayer' }), '_blank') || null; } catch { tab = null; }
       if (!tab) engine?.toast?.(LOOK_INSIDE_TEXT.blocked, 5200);
       return Boolean(tab);
     };
     if (typeof engine?.scriptedDialogue !== 'function') return go();
-    engine.scriptedDialogue({ title: LOOK_INSIDE_TEXT.verb, kicker: home.label, beats: [{ text: LOOK_INSIDE_TEXT.ask(home.label), response: LOOK_INSIDE_TEXT.yes }], cancelable: true, primaryLabel: LOOK_INSIDE_TEXT.yes, cancelLabel: LOOK_INSIDE_TEXT.no, onComplete: go });
+    engine.scriptedDialogue({ title: LOOK_INSIDE_TEXT.verb, kicker: home.label, beats: [{ text: (st.look ? LOOK_INSIDE_TEXT.askHere : LOOK_INSIDE_TEXT.ask)(home.label), response: LOOK_INSIDE_TEXT.yes }], cancelable: true, primaryLabel: LOOK_INSIDE_TEXT.yes, cancelLabel: LOOK_INSIDE_TEXT.no, onComplete: go });
     return true;
   },
 

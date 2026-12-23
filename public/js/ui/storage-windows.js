@@ -80,6 +80,8 @@ const CSS = `
   background: color-mix(in srgb, var(--surface-sunken) 75%, transparent); border: 2px solid transparent; padding: 0; cursor: default; font: inherit; color: inherit; }
 .hst-slot::after { content: ''; position: absolute; left: -4px; right: -4px; bottom: -9px; height: 5px; border-radius: var(--radius-xs);
   background: linear-gradient(180deg, color-mix(in srgb, var(--c-brown-43) 65%, var(--c-cream-91)), var(--c-brown-43)); box-shadow: var(--shadow-1); }
+/* #1726: a stack lifted off the shelf leaves the board behind; dragged with it, it read as a bag's full fill line. */
+.hst-slot.is-lifting::after, .hst-slot.pack-touch-ghost::after { content: none; }
 .hst-slot.is-full { cursor: grab; background: var(--surface-bright); }
 .hst-slot img { width: 40px; height: 40px; object-fit: contain; pointer-events: none; }
 .hst-slot b { position: absolute; right: 3px; bottom: 1px; font-size: var(--fs-xs); font-weight: 800; color: var(--text-inverse); text-shadow: 0 0 3px var(--c-sand-30), 0 0 2px var(--c-sand-30); pointer-events: none; }
@@ -557,6 +559,9 @@ export function openCabinetWindow(opts) {
       e.dataTransfer.setData('application/x-groddle-cabinet', String(stack.index));
       e.dataTransfer.setData('text/plain', b.dataset.cls || '');
     }
+    // The browser takes its picture of the slot as this handler ends, so the board is back a frame later.
+    b.classList.add('is-lifting');
+    requestAnimationFrame(() => b.classList.remove('is-lifting'));
     beginDrag(stack, { input: 'mouse' });
   });
   // A finger held still on a full slot lifts it, as the pack's do; a finger that moves scrolls the shelves.

@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=10f1a38e';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=2a78b2f1';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=1640239f';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=bef2d999';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=6324ebd5';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1137,7 +1137,7 @@ import {
 } from './js/shrines.js?v=5ed3cc97';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=7da51047';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
-import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=e4ef4a89';
+import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=f82551f3';
 import {
   GAMESHOW_TICKET_ID,
   applySpinningWheelReward,
@@ -1298,7 +1298,7 @@ import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
 import { mountSocialDrawer } from './js/ui/social-drawer.js?v=aa27ff29';
 import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=aa27ff29';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=060ebf76';
-import { mountPhoneHi } from './js/ui/phone-hi.js?v=1e7428d7';
+import { mountPhoneHi } from './js/ui/phone-hi.js?v=7ef96074';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=bb3e768f';
 import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=de87fe7b';
 import { playerNameColour } from './js/name-colours.js?v=9819bb8a';
@@ -16839,6 +16839,8 @@ function noteAvatarInput(e = null) {
   if (!afkState.afk) return;
   // G787: 4 toggles AFK itself (playEmoteKey), so it does not wake here first.
   if (e?.type === 'keydown' && isAfkKey(e)) return;
+  // #1744: nor does the Away button, which toggles it too.
+  if (e?.target?.closest?.('[data-afk-toggle]')) return;
   wakeFromAfk(now);
 }
 
@@ -18054,6 +18056,10 @@ const engine = {
   },
   get playerAfk() {
     return afkState.afk === true;
+  },
+  /** #1744: the Local tab's Away button, as key 4. */
+  toggleAfk() {
+    playEmoteKey('afk');
   },
   /** Another Glitch took this quoin: gone for now, not saved as yours, so it is back next visit. */
   takeQuoin(q) {
@@ -34443,16 +34449,46 @@ function renderHomeMapCallout(panel) {
   // Ours (apartment-shortcut, Austin 2026-11-30): after House, your apartment's floor at its door, run by
   // features/quarter-feature.js under Teleport home's rules; at home too (beside Return to Ur).
   // Not in the apartment itself: the place you are in is no trip (#865).
-  const apartment = homeState.owned ? features.query('apartmentShortcut', engine) : null;
-  if (apartment && !inApartment) actions.append(mapApartmentButton(apartment));
   // Lane treehome1206: and your treehouse's porch, under the same rules (not from inside it).
-  const treehouse = homeState.owned ? features.query('treehouseShortcut', engine) : null;
-  if (treehouse && !inTreehouse) actions.append(mapTreehouseButton(treehouse));
+  // #1749: with two or more homes of a kind, a button for each.
+  actions.append(...mapAbodeButtons(place));
   box.append(copy, actions);
   const card = panel.querySelector('.map-card');
   const mapCanvas = panel.querySelector('.map-canvas');
   if (card && mapCanvas) card.insertBefore(box, mapCanvas);
   else card?.appendChild(box);
+}
+
+/**
+ * #1749: a button for every home you hold but the one you are in, as the Home window lists them: each home of a kind
+ * held twice or more (features/quarter-feature.js abodePlaces), else the one apartment and the one treehouse.
+ */
+function mapAbodeButtons(place) {
+  if (!homeState.owned) return [];
+  const abodes = features.query('abodePlaces', engine) || [];
+  const multi = multiKinds(abodes);
+  const apartment = multi.has('apartment') ? null : features.query('apartmentShortcut', engine);
+  const treehouse = multi.has('treehouse') ? null : features.query('treehouseShortcut', engine);
+  return [
+    ...(apartment && place !== 'apartment' ? [mapApartmentButton(apartment)] : []),
+    ...(treehouse && place !== 'treehouse' ? [mapTreehouseButton(treehouse)] : []),
+    ...abodes.filter((r) => !r.here).map(mapAbodeButton),
+  ];
+}
+
+/** One of several homes of a kind: its own Teleport, to its door. */
+function mapAbodeButton(row) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'content-action-btn';
+  button.textContent = row.label;
+  button.title = ABODE_TEXT.goTip(row.label);
+  button.dataset.mapHomeAbode = row.id;
+  button.addEventListener('click', () => {
+    closeMap();
+    features.query('abodePlaceGo', row.id, engine);
+  });
+  return button;
 }
 
 /** The Map home card's apartment button (renderHomeMapCallout; homeShortcutsChanged redraws it in place). */
@@ -34494,12 +34530,8 @@ function homeShortcutsChangedNow() {
   const panel = document.getElementById('map-panel');
   const actions = panel && !panel.hidden ? panel.querySelector('.map-home-card .map-home-actions') : null;
   if (!actions) return;
-  actions.querySelector('[data-map-home-apartment]')?.remove();
-  actions.querySelector('[data-map-home-treehouse]')?.remove();
-  const apartment = homeState.owned ? features.query('apartmentShortcut', engine) : null;
-  if (apartment && homePlaceHere() !== 'apartment') actions.append(mapApartmentButton(apartment));
-  const treehouse = homeState.owned ? features.query('treehouseShortcut', engine) : null;
-  if (treehouse && homePlaceHere() !== 'treehouse') actions.append(mapTreehouseButton(treehouse));
+  for (const b of actions.querySelectorAll('[data-map-home-apartment], [data-map-home-treehouse], [data-map-home-abode]')) b.remove();
+  actions.append(...mapAbodeButtons(homePlaceHere()));
 }
 
 /**

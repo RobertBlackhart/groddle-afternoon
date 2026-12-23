@@ -1540,7 +1540,15 @@ function requestRow(group) {
   const g = goals.get(Number(group?.id) || 0);
   const text = requestText(g);
   if (!text || typeof document === 'undefined') return null;
-  return el('p', { className: 'grp-hall-req', 'data-group-hall-request': String(g.group) }, text);
+  // #1634 again: as one more line of small grey text it was missed, so it is a box of its own with a bar.
+  const r = g.req;
+  const box = el('div', { className: `grp-hall-req${r.done ? ' is-done' : ''}`, 'data-group-hall-request': String(g.group) });
+  box.append(el('strong', {}, HALL_GOALS_TEXT.groupCard), el('span', {}, text.slice(HALL_GOALS_TEXT.groupCard.length + 2)));
+  const share = r.done ? 1 : Math.max(0, Math.min(1, Number(r.total) / Number(r.target) || 0));
+  const bar = el('i', { className: 'grp-hall-req-bar', 'aria-hidden': 'true' });
+  bar.style.setProperty('--share', String(share));
+  box.append(bar);
+  return box;
 }
 
 function cardLines(group, { request = true } = {}) {

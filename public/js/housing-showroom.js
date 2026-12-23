@@ -98,6 +98,7 @@ export const LOOK_INSIDE_TEXT = Object.freeze({
   verb: 'Look inside',
   tip: 'Walk around a model of this home before you buy it',
   ask: (label) => `Look around a model of ${label}? It opens in a new tab, and nothing you do there is saved.`,
+  askHere: (label) => `Look around a model of ${label}? Nothing you do there is saved.`,
   yes: 'Look inside',
   no: 'Not now',
   blocked: 'Your browser blocked the new tab. Allow pop-ups for this site, then try again.',

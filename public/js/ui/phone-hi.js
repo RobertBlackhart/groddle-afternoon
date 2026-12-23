@@ -1,17 +1,17 @@
 /**
  * PHONE HI & EMOTES (#1137; Austin 2026-12-09): a small 44 px icon on phones (Modern phone-layout)
- * that taps open a 4-item fan-out (Hi, Happy, Surprise, Angry), matching the desktop X hub feel.
+ * that taps open a 5-item fan-out (Hi, Happy, Surprise, Angry, Away), matching the desktop X hub feel.
  * Portrait: above Jump/Act on the right. Landscape: left of Act at Jump's foot. The top-right
  * 4-icon pill stays fixed per Phone Layout C.
  *
  * Interaction:
- * - Tapping the 44 px trigger fans out 4 round actions in an arc, with Hi closest to the right
+ * - Tapping the 44 px trigger fans out 5 round actions in an arc, with Hi closest to the right
  *   thumb for a quick two-tap greeting.
  * - Tapping Hi carries [data-say-hi] and bubbles to hi-signs-feature.js's existing click handler
  *   (key 5 / Say Hi in both solo and multiplayer), then closes the fan-out.
  * - Tapping Happy, Surprise or Angry dispatches the corresponding emote (onEmote -> game.js
  *   playEmoteKey, which plays on your avatar and broadcasts online via realtime-feature.js), then
- *   closes the fan-out.
+ *   closes the fan-out. Away (#1744) dozes off as key 4 does; any tap wakes you.
  * - Tapping the trigger again, tapping outside (the scrim) or pressing Escape closes the fan-out.
  * - Hides cleanly whenever touch controls hide (full/half sheets, Map, open bag tray, Camera Mode,
  *   Decorate Mode, on-screen keyboard, boot/start card).
@@ -28,17 +28,18 @@ export const FAN_ITEM_W = 64;
 export const FAN_ITEM_H = 62;
 
 const EDGE = 8;
-const PORTRAIT_RADIUS = 132;
-const PORTRAIT_ANGLES = Object.freeze([198, 163, 128, 93]);
-const LANDSCAPE_RADIUS = 112;
-const LANDSCAPE_ANGLES = Object.freeze([28, 74, 120, 166]);
+const PORTRAIT_RADIUS = 150;
+const PORTRAIT_ANGLES = Object.freeze([206, 181, 156, 124, 97]);
+const LANDSCAPE_RADIUS = 108;
+const LANDSCAPE_ANGLES = Object.freeze([12, 56, 95, 137, 177]);
 
-/** The four fan-out actions in thumb-reach order (Hi closest to the right thumb). */
+/** The five fan-out actions in thumb-reach order (Hi closest to the right thumb). */
 export const PHONE_HI_ACTIONS = Object.freeze([
   Object.freeze({ id: 'hi', label: 'Hi', kind: 'hi', ariaLabel: 'Say hi' }),
   Object.freeze({ id: 'happy', label: 'Happy', kind: 'emote', emote: 'happy', ariaLabel: 'Happy emote' }),
   Object.freeze({ id: 'surprise', label: 'Surprise', kind: 'emote', emote: 'surprise', ariaLabel: 'Surprise emote' }),
   Object.freeze({ id: 'angry', label: 'Angry', kind: 'emote', emote: 'angry', ariaLabel: 'Angry emote' }),
+  Object.freeze({ id: 'away', label: 'Away', kind: 'emote', emote: 'afk', ariaLabel: 'Away: doze off until you move' }),
 ]);
 
 const ICONS = Object.freeze({
@@ -47,6 +48,7 @@ const ICONS = Object.freeze({
   happy: '<circle cx="12" cy="12" r="9"/><path d="M8.5 10.2c.4-.8 1.2-.8 1.6 0"/><path d="M13.9 10.2c.4-.8 1.2-.8 1.6 0"/><path d="M8.2 14.2a4.2 4.2 0 0 0 7.6 0"/>',
   surprise: '<circle cx="12" cy="12" r="9"/><circle cx="9.2" cy="9.8" r="1.2" fill="currentColor" stroke="none"/><circle cx="14.8" cy="9.8" r="1.2" fill="currentColor" stroke="none"/><ellipse cx="12" cy="15.2" rx="1.9" ry="2.4"/>',
   angry: '<circle cx="12" cy="12" r="9"/><path d="M7.8 8.8l3 1.4M16.2 8.8l-3 1.4"/><circle cx="9.2" cy="11.2" r="1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="11.2" r="1" fill="currentColor" stroke="none"/><path d="M8.8 16.2a4 4 0 0 1 6.4 0"/>',
+  afk: '<path d="M4 13h6l-6 7h6"/><path d="M13 4h7l-7 8h7"/>',
 });
 
 const svgOf = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
@@ -54,7 +56,7 @@ const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
 const clamp = (v, lo, hi) => (hi >= lo ? Math.min(hi, Math.max(lo, v)) : (lo + hi) / 2);
 
 /**
- * PURE: where the 4 fan-out items sit in #game-root px around the trigger centre `(cx, cy)`.
+ * PURE: where the 5 fan-out items sit in #game-root px around the trigger centre `(cx, cy)`.
  * Portrait fans up-and-left from the right-edge trigger; landscape fans in an upper arc over the
  * trigger. Every item stays inside the safe viewport bounds and clear of the trigger and siblings.
  * Returns `{ upright, cx, cy, items: [{ id, x, y, dx, dy }] }` where `dx`/`dy` are the spring-in
@@ -97,7 +99,7 @@ export function phoneHiFanLayout({ cx, cy, width, height, upright = null, top = 
 }
 
 /**
- * Mounts the 44 px phone Hi trigger inside `controls` (#touch-controls) and its scrim + 4-item
+ * Mounts the 44 px phone Hi trigger inside `controls` (#touch-controls) and its scrim + 5-item
  * fan-out inside `root` (#game-root).
  * @param {Document} doc
  * @param {{ root: HTMLElement, controls: HTMLElement, regions?: () => any, onHi?: (() => void) | null, onEmote?: (kind: string) => void, setData?: (k: string, v: string) => void }} opts

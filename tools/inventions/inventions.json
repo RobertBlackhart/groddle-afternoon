@@ -317,7 +317,7 @@
      "symbol": "lookInsideVerb"
     }
    ],
-   "why": "Glitch's For Sale signs offered only the purchase, and its homes could be seen inside only by visiting an owner. Players asked for model homes. A sign's Look inside opens the Housing Showroom in a new tab on that very home, with its address at the top, as it stands when bought. It is a practice copy: nothing in it is saved, and it gives no currants, styles or furniture.",
+   "why": "Glitch's For Sale signs offered only the purchase, and its homes could be seen inside only by visiting an owner. Players asked for model homes. A sign's Look inside opens the Housing Showroom in a new tab on that very home, with its address at the top, as it stands when bought. It is a practice copy: nothing in it is saved. Its door leads to the home's own building or block, where the other signs can be looked into in the same tab (#1737), and it gives no currants, styles or furniture.",
    "ruling": "Austin 2026-12-22 (Explainer dec-22-evening-calls, call 287 A): Look Inside on the sign, opening the Showroom, for everybody",
    "rows": []
   },
@@ -14809,7 +14809,7 @@
   },
   {
    "id": "phone-hi-fan",
-   "title": "Phone 44 px Hi/emote trigger button that fans out a 4-action arc (Hi, Happy, Surprise, Angry) on tap",
+   "title": "Phone 44 px Hi/emote trigger button that fans out a 5-action arc (Hi, Happy, Surprise, Angry, Away) on tap",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -14826,8 +14826,27 @@
      "symbol": "installPhoneLayout"
     }
    ],
-   "why": "Glitch had no touch interface; saying hi used key 5 or typing 'hi' in local chat, and emotes used keys 1 to 3 (LocationInputHandler.as 134-185, Emotes.as 53-54). Report #1137 asked how to Say Hi on mobile without a keyboard. On phones (Modern phone-layout), a 44 px round trigger sits above Jump/Act in portrait and left of Act in landscape (wired into phoneRegions, leaving the top-right 4-icon pill fixed per Phone Layout C) and taps open a 4-item fan-out (Hi, Happy, Surprise, Angry) matching the desktop X hub feel, with Hi closest to the thumb.",
+   "why": "Glitch had no touch interface; saying hi used key 5 or typing 'hi' in local chat, and emotes used keys 1 to 3 (LocationInputHandler.as 134-185, Emotes.as 53-54). Report #1137 asked how to Say Hi on mobile without a keyboard. On phones (Modern phone-layout), a 44 px round trigger sits above Jump/Act in portrait and left of Act in landscape (wired into phoneRegions, leaving the top-right 4-icon pill fixed per Phone Layout C) and taps open a 5-item fan-out (Hi, Happy, Surprise, Angry, Away) matching the desktop X hub feel, with Hi closest to the thumb.",
    "ruling": "#1137 (Austin 2026-12-09): small 44 px icon on phones that taps open a 4-item fan-out (Hi, Happy, Surprise, Angry)",
+   "rows": []
+  },
+  {
+   "id": "away-button",
+   "title": "An Away button beside Happy, Surprise and Angry, and on the phone's emote wheel",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/realtime-feature.js",
+     "symbol": "data-afk-toggle"
+    },
+    {
+     "file": "public/js/ui/phone-hi.js",
+     "symbol": "PHONE_HI_ACTIONS"
+    }
+   ],
+   "why": "Glitch had AFK on key 4 only (LocationInputHandler.as 134-185), which a phone has no way to press and few players know. The button does what the key does.",
+   "ruling": "Austin 2026-12-23 (Explainer dec-22-late-check, call 307 A): an Away button beside the emotes, phones too",
    "rows": []
   },
   {
@@ -16567,10 +16586,10 @@
   },
   {
    "id": "avatar-glasses",
-   "title": "Glasses: a slot of their own on the avatar, with rectangular, round, sun and safety glasses in the character builder, and a glasses piece in the Clothing maker",
+   "title": "Glasses: a slot of their own on the avatar, with rectangular, round, wire-rimmed, sun and safety glasses in the character builder, and a glasses piece in the Clothing maker",
    "kind": "visual",
    "status": "kept",
-   "ruling": "Austin 2026-12-22 (call 300, option A): a dedicated glasses slot, a starter set, and the slot in the Clothing maker",
+   "ruling": "Austin 2026-12-22 (call 300, option A): a dedicated glasses slot, a starter set, and the slot in the Clothing maker; Austin 2026-12-23 (Explainer dec-22-late-check, call 308 A): a small wire-rimmed pair, same colours as the others",
    "where": [
     {
      "file": "public/js/avatar-rig.js",
@@ -16585,7 +16604,7 @@
      "symbol": "OUTFIT_SLOTS.glasses"
     }
    ],
-   "why": "Report #1741 (I738). Glitch had no eyewear: a few hats and masks had goggles drawn on. Ours: a place on the head that follows the nose in every frame, over the eyes and under the hair, the near ear and the hat, moved by the Eyes sliders; four pairs drawn in code with colourways that tint them as Glitch's colour filters do; free, like the rest of the wardrobe. The Random buttons add a pair one time in six; seeded looks never have one.",
+   "why": "Report #1741 (I738). Glitch had no eyewear: a few hats and masks had goggles drawn on. Ours: a place on the head that follows the nose in every frame, over the eyes and under the hair, the near ear and the hat, moved by the Eyes sliders; five pairs drawn in code with colourways that tint them as Glitch's colour filters do; free, like the rest of the wardrobe. The Random buttons add a pair one time in six; seeded looks never have one.",
    "noCompare": "Glitch had no glasses to compare with.",
    "rows": []
   },
@@ -16844,7 +16863,7 @@
     },
     {
      "file": "public/js/features/powders-feature.js",
-     "symbol": "powdersFeature.bogSacMultiplier, powdersFeature.bogSacSynced"
+     "symbol": "powdersFeature.bogSacMultiplier, powdersFeature.bogSacSynced, powdersFeature.buffStripRows"
     },
     {
      "file": "public/js/powder-shakers.js",
@@ -16871,7 +16890,7 @@
      "file": "tools/build-realtime-trade.mjs"
     }
    ],
-   "why": "Idea I554 (W11): players wanted a Fertilidust-style boost for Mortar Barnacles and Jellisacs. Crafted in a Beaker with Intermediate Admixing I or bought at the Alchemical Goods Vendor; server-enforced once per street per UTC day with a 15-minute 3x harvest window.",
+   "why": "Idea I554 (W11): players wanted a Fertilidust-style boost for Mortar Barnacles and Jellisacs. Crafted in a Beaker with Intermediate Admixing I or bought at the Alchemical Goods Vendor; server-enforced once per street per UTC day with a 15-minute 3x harvest window. Its time left stands in the buff strip while the street has it (#1751).",
    "ruling": "Austin 2026-12-20 (I554, Option A + art pack): ship Bog Sac Powder with 3x yield for 15 minutes, once per street per day, and create an art pack.",
    "rows": []
   },

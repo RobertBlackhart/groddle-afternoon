@@ -66,6 +66,7 @@ export const POWDER_TEXT = Object.freeze({
   krazy: "Ah. You pushed it, but you didn't push it good. If only there were such a thing as Krazy Pepa. Alas…",
   bogSacNone: 'There are no Mortar Barnacles or Jellisacs on this street. Save your Bog Sac Powder for a boggy stretch!',
   bogSacAlreadyToday: "This street's barnacles and jellisacs have already been dusted today.",
+  bogSacStrip: 'Mortar Barnacles and Jellisacs on this street yield 3x harvests until it runs out.',
   bogSacUsed: 'A shimmering cloud of Bog Sac Powder drifts across the street! Mortar Barnacles and Jellisacs yield 3x harvests for the next 15 minutes.',
   bogSacOther: (who) => `${who ? `${who} dispersed` : 'Someone dispersed'} Bog Sac Powder! Mortar Barnacles and Jellisacs yield 3x harvests for the next 15 minutes.`,
 });

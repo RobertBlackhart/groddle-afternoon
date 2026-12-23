@@ -26,7 +26,7 @@ import {
   FAN_ITEM_H,
   mountPhoneHi,
   phoneHiFanLayout,
-} from '../public/js/ui/phone-hi.js?v=1e7428d7';
+} from '../public/js/ui/phone-hi.js?v=7ef96074';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -249,12 +249,12 @@ describe('#1137: phoneRegions places the 44 px Hi button cleanly (portrait + lan
 });
 
 describe('#1137: phoneHiFanLayout pure 4-item arc geometry', () => {
-  it('offers Hi, Happy, Surprise, Angry with Hi first (closest to thumb)', () => {
-    assert.deepEqual(PHONE_HI_ACTIONS.map((a) => a.id), ['hi', 'happy', 'surprise', 'angry']);
-    assert.deepEqual(PHONE_HI_ACTIONS.map((a) => a.label), ['Hi', 'Happy', 'Surprise', 'Angry']);
+  it('offers Hi, Happy, Surprise, Angry, Away with Hi first (closest to thumb)', () => {
+    assert.deepEqual(PHONE_HI_ACTIONS.map((a) => a.id), ['hi', 'happy', 'surprise', 'angry', 'away']);
+    assert.deepEqual(PHONE_HI_ACTIONS.map((a) => a.label), ['Hi', 'Happy', 'Surprise', 'Angry', 'Away']);
   });
 
-  it('portrait and landscape: all 4 items stay on screen, never overlap each other or the trigger, and Hi is closest to bottom-right thumb', () => {
+  it('portrait and landscape: all 5 items stay on screen, never overlap each other or the trigger, and Hi is closest to bottom-right thumb', () => {
     for (const [name, width, height, safe] of [...PORTRAIT_SIZES, ...LANDSCAPE_SIZES]) {
       const r = phoneRegions({ width, height, safe, caption: { w: 200, h: 26 }, captionUnder: height > width });
       const cx = (r.hi.left + r.hi.right) / 2;
@@ -269,7 +269,7 @@ describe('#1137: phoneHiFanLayout pure 4-item arc geometry', () => {
         bottom: r.pack ? r.pack.top : height - (safe.b || 0),
         safe,
       });
-      assert.equal(lay.items.length, 4, `${name}: 4 items`);
+      assert.equal(lay.items.length, 5, `${name}: 5 items`);
       const triggerBox = r.hi;
       const boxes = lay.items.map(itemBox);
       for (let i = 0; i < boxes.length; i++) {
@@ -335,7 +335,7 @@ describe('#1137: mountPhoneHi interaction (open, close, Hi + emote dispatch)', (
 
     // Tap Hi -> bubbles [data-say-hi] click to document and closes
     const buttons = api.fan.querySelectorAll('[data-phone-hi-action]');
-    assert.equal(buttons.length, 4);
+    assert.equal(buttons.length, 5);
     assert.equal(buttons[0].hasAttribute('data-say-hi'), true);
     buttons[0].click();
     assert.equal(hiClicks, 1, 'Hi triggers existing [data-say-hi] document click handler');
@@ -491,8 +491,8 @@ describe('#1137: phone Hi trigger and 4-item fan-out on the real game (Chrome)',
       await dismissCrab();
       const opened = await measure();
       assert.equal(opened.phoneHiOpen, '1', `${tag}: fan-out open`);
-      assert.deepEqual(opened.fanItems.map((i) => i.id), ['hi', 'happy', 'surprise', 'angry'], `${tag}: 4 actions`);
-      assert.deepEqual(opened.fanItems.map((i) => i.label), ['Hi', 'Happy', 'Surprise', 'Angry'], `${tag}: 4 labels`);
+      assert.deepEqual(opened.fanItems.map((i) => i.id), ['hi', 'happy', 'surprise', 'angry', 'away'], `${tag}: 4 actions`);
+      assert.deepEqual(opened.fanItems.map((i) => i.label), ['Hi', 'Happy', 'Surprise', 'Angry', 'Away'], `${tag}: 4 labels`);
       const fanBoxes = Object.fromEntries([['trigger', opened.boxes.hi], ...opened.fanItems.map((i) => [i.id, i.rect])]);
       assert.deepEqual(layoutProblems(fanBoxes, { width: w, height: h }), [], `${tag}: fan items clear of each other, trigger and screen edges`);
       if (shotsDir) await tab.screenshot({ path: join(shotsDir, `${tag}-open.png`) });
