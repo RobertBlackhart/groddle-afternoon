@@ -43,15 +43,15 @@ globalThis.fetch = async (url) => {
 const {
   TREEHOUSE_QUARTERS, TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_PICKS, TREEHOUSE_GROUND_PICKS,
   isTreehousePick, normalizeTreehouseHeld, normalizeTreehouseSlice, treehouseBlockOf, treehouseLotName, treehouseQuarterOf, treehouseQuarterFrom, treehouseWayThere,
-} = await import('../public/js/treehouse.js?v=4ddb059a');
-const { GROUND_ART, GROUND_ROOTS, floorYAt, lotDoorSpot, lotStyled } = await import('../public/js/treehouse-quarter.js?v=f279419e');
+} = await import('../public/js/treehouse.js?v=ac0c9e10');
+const { GROUND_ART, GROUND_ROOTS, floorYAt, lotDoorSpot, lotStyled } = await import('../public/js/treehouse-quarter.js?v=cbe5849b');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=4cdd9eec');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, heldKey, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=fcf51048');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=de78edd1');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, heldKey, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=7970b823');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=85f922cb');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=ddb8ecaf');
-const { blockMapStreet, mapSearchStreets, pickMapSpot } = await import('../public/js/map-graph.js?v=dee23280');
-const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=586d62cc');
+const { blockMapStreet, mapSearchStreets, pickMapSpot } = await import('../public/js/map-graph.js?v=46fef242');
+const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=46f640a3');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
 const { execFileSync } = await import('node:child_process');
 
@@ -129,18 +129,19 @@ async function blockPage(tsid, { mode = 'solo', answer = null, query = null, cur
 const doors = (e) => [...e.targets].filter((t) => t.classId === 'treehouse_door');
 
 describe('three more quarters, one block of seven lots each (Doon Way first, its three blocks as they were)', () => {
-  it('Doon Way, then Pasha\'s Place, Fairgower Lane, Tii Street and Vuos Bosca: one 1100 block each, seven lots 1105 .. 1165', () => {
+  it('Doon Way, then Pasha\'s Place, Fairgower Lane, Tii Street and Vuos Bosca: one 1100 block each, seven lots 1105 .. 1165, and Tii Street two more (#1687)', () => {
     assert.deepEqual(TREEHOUSE_QUARTERS.map((q) => [q.id, q.label, q.parent, q.blocks.length, q.layout]), [
       ['DW', 'Doon Way Treehouses', 'GLIF37ASJFE1AVQ', 3, 'hanging'],
-      ...NEW.map(([id, label, parent, , layout]) => [id, label, parent, 1, layout]),
+      ...NEW.map(([id, label, parent, , layout]) => [id, label, parent, id === 'TS' ? 3 : 1, layout]),
     ]);
     for (const [id, label, , , , hubId] of NEW) {
       const q = quarterOf(id);
       assert.equal(q.hubId, hubId);
-      assert.deepEqual(q.blocks.map((b) => [b.tsid, b.label, b.lots.map((l) => l.lot).join(' ')]), [[`GTR${id}1100BLOCK1`, `${label}, 1100 block`, '1105 1115 1125 1135 1145 1155 1165']]);
+      const block = (n) => [`GTR${id}${n}BLOCK1`, `${label}, ${n} block`, [5, 15, 25, 35, 45, 55, 65].map((d) => n + d).join(' ')];
+      assert.deepEqual(q.blocks.map((b) => [b.tsid, b.label, b.lots.map((l) => l.lot).join(' ')]), (id === 'TS' ? [1100, 1200, 1300] : [1100]).map(block));
     }
-    assert.equal(TREEHOUSE_BLOCKS.length, 7);
-    assert.equal(TREEHOUSE_LOTS.length, 49, "Doon Way's 21 and seven in each later quarter");
+    assert.equal(TREEHOUSE_BLOCKS.length, 9);
+    assert.equal(TREEHOUSE_LOTS.length, 63, "Doon Way's 21, Tii Street's 21 and seven in each other quarter");
   });
 
   it('the built streets are current (tools/build-treehouse-quarter.mjs), in the index under their hub, and load', async () => {
@@ -173,7 +174,7 @@ describe('three more quarters, one block of seven lots each (Doon Way first, its
   it('seven lots spread across the street, clear of the signpost: Doon Way\'s 700 px apart, the new ones wider', () => {
     assert.deepEqual(TREEHOUSE_QUARTER.blocks[0].lots.map((l) => l.x), [-2050, -1350, -650, 50, 750, 1450, 2150], 'Doon Way as it was');
     assert.deepEqual(quarterOf('FL').blocks[0].lots.map((l) => l.x), [-2050, -1283, -517, 250, 1017, 1783, 2480]);
-    assert.deepEqual(quarterOf('TS').blocks[0].lots.map((l) => l.x), [-2050, -1283, -517, 250, 1017, 1783, 2480]);
+    for (const b of quarterOf('TS').blocks) assert.deepEqual(b.lots.map((l) => l.x), [-2050, -1283, -517, 250, 1017, 1783, 2480]);
     assert.deepEqual(quarterOf('PP').blocks[0].lots.map((l) => l.x), [-2050, -1450, -850, -250, 1340, 1915, 2490], 'off its hill');
     assert.deepEqual(quarterOf('VB').blocks[0].lots.map((l) => l.x), [-1370, -796, -222, 352, 926, 1500, 2074], 'clear of its cave wall');
     for (const b of TREEHOUSE_BLOCKS) {
@@ -262,14 +263,15 @@ describe("each block's sign, and the door to it on its parent street", () => {
       const [sign] = signs;
       assert.equal(sign.x, q.parentSignX);
       assert.equal(sign.y, floorYAt(p.platforms, q.parentSignX), 'on its floor');
-      assert.deepEqual(sign.quarter, { style: 'normal', label, cols: 1, rows: 1 });
-      assert.deepEqual(sign.connects.map((c) => [c.tsid, c.label, c.hub_id]), [[`LTR${id}1100BLOCK1`, `${label}, 1100 block`, hubId]]);
+      assert.deepEqual(sign.quarter, { style: 'normal', label, cols: 1, rows: q.blocks.length });
+      assert.deepEqual(sign.connects.map((c) => [c.tsid, c.label, c.hub_id]), q.blocks.map((b) => [b.tsid.replace(/^G/, 'L'), b.label, hubId]));
       assert.equal(p.stats.signpostCount, p.signposts.length);
       for (const other of p.signposts.filter((x) => x.id !== 'signpost_treehouses')) assert.ok(Math.abs(other.x - sign.x) > 150, `clear of ${other.id}`);
       // The block's signposts, one at each end (Austin 2026-12-22): back to the parent, landing beside its QUARTER signpost; the way in lands by it.
       const b = file(`GTR${id}1100BLOCK1`);
       assert.equal(b.signposts.length, 2);
-      assert.deepEqual(b.signposts[1].connects, b.signposts[0].connects, 'both ends lead to the same place');
+      if (q.blocks.length === 1) assert.deepEqual(b.signposts[1].connects, b.signposts[0].connects, 'both ends lead to the same place');
+      else assert.deepEqual(b.signposts[1].connects.map((c) => c.label), [q.blocks[1].label, parentLabel], 'the right end leads on to the next block');
       const back = b.signposts[0];
       assert.equal(back.id, 'signpost_treehouses_exit');
       assert.deepEqual(back.connects.map((c) => [c.tsid, c.label]), [[`L${parent.slice(1)}`, parentLabel]]);
@@ -278,7 +280,7 @@ describe("each block's sign, and the door to it on its parent street", () => {
       const here = landing(b, sign.connects[0].arrive);
       assert.ok(Math.abs(here.x - back.x) <= 200 && Math.abs(here.y - floorYAt(b.platforms, here.x)) <= 30, "the way in lands by the block's signpost");
       assert.equal(treehouseQuarterFrom(parent), q);
-      assert.equal(treehouseWayThere(`GTR${id}1100BLOCK1`, 1125), `${label}, the third tree from the signpost`);
+      assert.equal(treehouseWayThere(`GTR${id}1100BLOCK1`, 1125), `${label}, ${q.blocks.length > 1 ? '1st block, ' : ''}the third tree from the signpost`);
     });
   }
 });

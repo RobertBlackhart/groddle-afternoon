@@ -74,18 +74,18 @@ const {
   treehouseWayThere,
   TREEHOUSE_GROUND_YARD,
   setTreehouseGround,
-} = await import('../public/js/treehouse.js?v=4ddb059a');
+} = await import('../public/js/treehouse.js?v=ac0c9e10');
 const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=cc06a6aa');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=4cdd9eec');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=5b88db94');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=de78edd1');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=274e7b4c');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=bb256f6a');
-const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=bc5e5d1b');
+const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=f0a9db34');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=4d1e9a2f');
 const { groundYAt } = await import('../public/js/quarter.js?v=5d4ea2ab');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=f279419e');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=cbe5849b');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=fcf51048');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=7970b823');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=ddb8ecaf');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
 const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=463b1901');
@@ -275,9 +275,9 @@ describe('Doon Way Treehouses: three blocks of seven lots in a row, streets of t
     assert.deepEqual(treehouseQuarterStreet({ ...doonCopy(), signposts: DOON.signposts.filter((s) => s.id !== 'signpost_treehouses') }, TREEHOUSE_BLOCKS[0]), QUARTER);
     // Austin 2026-12-06: "Doon Way Treehouses with 7 lots"; 2026-12-07: "Maybe 2 more blocks of 7 each?"
     assert.deepEqual(TREEHOUSE_QUARTER.blocks.map((b) => [b.tsid, b.x, b.y, b.lots.length]), [['GTRDW1100BLOCK1', 1, 1, 7], ['GTRDW1200BLOCK1', 1, 2, 7], ['GTRDW1300BLOCK1', 1, 3, 7]]);
-    // Lane treeq: Doon Way's three blocks first, then Pasha's Place's, Fairgower Lane's, Tii Street's and Vuos Bosca's one each.
+    // Lane treeq: Doon Way's three blocks first, then Pasha's Place's, Fairgower Lane's, Tii Street's three (#1687) and Vuos Bosca's.
     assert.deepEqual(TREEHOUSE_BLOCKS.slice(0, 3), TREEHOUSE_QUARTER.blocks);
-    assert.equal(TREEHOUSE_LOTS.length, 21 + 4 * 7);
+    assert.equal(TREEHOUSE_LOTS.length, 21 + 21 + 3 * 7);
     assert.equal(BLOCK, 'GTRDW1100BLOCK1');
     const index = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8'));
     for (const b of TREEHOUSE_BLOCKS) assert.equal(index.streets[b.tsid].file, `assets/streets/${b.tsid}.json`);

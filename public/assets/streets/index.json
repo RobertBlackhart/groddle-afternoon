@@ -13775,6 +13775,24 @@
       "platforms": 96,
       "decos": 286,
       "reconstructed": true
+    },
+    "GTRTS1200BLOCK1": {
+      "label": "Tii Street Treehouses, 1200 block",
+      "file": "assets/streets/GTRTS1200BLOCK1.json",
+      "hubId": "56",
+      "hubName": "Groddle Forest",
+      "platforms": 12,
+      "decos": 365,
+      "reconstructed": true
+    },
+    "GTRTS1300BLOCK1": {
+      "label": "Tii Street Treehouses, 1300 block",
+      "file": "assets/streets/GTRTS1300BLOCK1.json",
+      "hubId": "56",
+      "hubName": "Groddle Forest",
+      "platforms": 12,
+      "decos": 365,
+      "reconstructed": true
     }
   }
 }

@@ -17,7 +17,7 @@ import { SIGN_ARMS, createRouteState, doorToward, findRoute, isRide, planRoute, 
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=6ee47fb4';
 import { stationByTsid } from '../public/js/subway.js?v=132d381e';
 import { reachRoutes, reachStreet, streetTargets } from '../public/js/builder/reach-graph.js?v=4d82b144';
-import { pickSignHop } from '../public/js/features/map-routes-feature.js?v=b01b1ab1';
+import { pickSignHop } from '../public/js/features/map-routes-feature.js?v=382d4295';
 import { postReachY } from '../public/js/street-model.js?v=ddb8ecaf';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=5c8cf18d';
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
@@ -264,13 +264,13 @@ describe('#516: two posts to one neighbour, the GPS walks to the one on your flo
     return ids.map((id) => targets.find((g) => g.id === id));
   };
 
-  it('37 such pairs on 26 streets', () => {
+  it('39 such pairs on 28 streets', () => {
     // #1139 (signs1139): the Doon Way Treehouses 1100, 1200 and 1300 blocks have an exit to Doon Way at each end; since 2026-12-22 the four
     // one-block treehouse streets have one to their street at each too.
     // #1203 (apttree1203): Apt Tree's two trunks each carry a post up and a post down, so the Lobby, Floor 1,
     // Floor 2 and the Basement have six pairs between them.
-    assert.equal(pairs.length, 37);
-    assert.equal(new Set(pairs.map((p) => p.t)).size, 26);
+    assert.equal(pairs.length, 39);
+    assert.equal(new Set(pairs.map((p) => p.t)).size, 28);
   });
 
   it('standing by either post, the GPS picks that post', () => {

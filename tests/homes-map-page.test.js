@@ -61,7 +61,8 @@ describe('the Homes page: the places come from the game\'s own street JSON (Home
       ['vuos-bosca-treehouses', 'treehouse'],
       ['amerran-villa-apartments', 'tower'], ['coci-villa-apartments', 'tower'], ['froughtful-villa-apartments', 'tower'], ['gregarious-towers', 'tower'], ['oulanka-villa-apartments', 'tower'], ['sabudana-drama-towers', 'tower'],
     ], 'quarters first, then the treehouse quarters (Austin 2026-12-06, 2026-12-08), then towers, by name');
-    for (const id of ['fairgower-lane-treehouses', 'pasha-s-place-treehouses', 'tii-street-treehouses', 'vuos-bosca-treehouses']) assert.deepEqual(byId[id].parts.map((p) => [p.label, p.lots.length]), [['1100 block', 7]], `${id}: one block of seven`);
+    for (const id of ['fairgower-lane-treehouses', 'pasha-s-place-treehouses', 'vuos-bosca-treehouses']) assert.deepEqual(byId[id].parts.map((p) => [p.label, p.lots.length]), [['1100 block', 7]], `${id}: one block of seven`);
+    assert.deepEqual(byId['tii-street-treehouses'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GTRTS1100BLOCK1', '1100 block', 7], ['GTRTS1200BLOCK1', '1200 block', 7], ['GTRTS1300BLOCK1', '1300 block', 7]], '#1687: three blocks of seven');
     assert.deepEqual(byId['tii-street-treehouses'].parts[0].lots.map((l) => l.sprite.slice(-2)), ['07', '08', '09', '07', '08', '09', '07'], "Tii Street's Ground treehouses");
     // Austin 2026-12-07: two more blocks of seven, in a row after the 1100 (unchanged).
     assert.deepEqual(byId['doon-way-treehouses'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GTRDW1100BLOCK1', '1100 block', 7], ['GTRDW1200BLOCK1', '1200 block', 7], ['GTRDW1300BLOCK1', '1300 block', 7]], 'three blocks of seven');

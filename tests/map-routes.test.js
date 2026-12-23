@@ -30,20 +30,20 @@ import {
   ROUTE_STOPS_SHOWN,
   signpostToward,
 } from '../public/js/map-routes.js?v=3fe4e59c';
-import { mapRoutesFeature, hopInReach, DOOR_REACH_Y } from '../public/js/features/map-routes-feature.js?v=b01b1ab1';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=7c6fd20e';
+import { mapRoutesFeature, hopInReach, DOOR_REACH_Y } from '../public/js/features/map-routes-feature.js?v=382d4295';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=b71f07cd';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=7538c740';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=85f922cb';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=5a3bda38';
-import { createQuestState } from '../public/js/quests.js?v=632d7322';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=cbf055ec';
+import { createQuestState } from '../public/js/quests.js?v=b522f4a3';
 import { HELL_QUESTS, createHellState, croak } from '../public/js/hell.js?v=ee626a09';
-import { SUBWAY_STREETS } from '../public/js/quest-rooms/back-alley.js?v=d6a30c7b';
+import { SUBWAY_STREETS } from '../public/js/quest-rooms/back-alley.js?v=0e2eb8dd';
 import { doorRooms, doorToward, routeGraph } from '../public/js/map-routes.js?v=3fe4e59c';
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
 import { afterStreetCard, runStreetTransition, streetCardUp } from '../public/js/screen-fx.js?v=5e1a249a';
-import { EMITTED_EVENTS } from '../public/js/quest-offers.js?v=cd4d9be0';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=20220533';
+import { EMITTED_EVENTS } from '../public/js/quest-offers.js?v=2ba797cc';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=2f1679fe';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
 import { resurrect } from '../public/js/hell.js?v=ee626a09';
 
@@ -961,9 +961,9 @@ describe('G192 the GPS arrow walks you there', () => {
       for (const [to, n] of posts) if (n > 1) multi.push([tsid, to]);
     }
     // #1139 (signs1139): the Doon Way Treehouses 1100, 1200 and 1300 blocks have an exit to Doon Way at each end; since 2026-12-22 the
-    // one-block treehouse streets (Pasha's Place, Fairgower Lane, Tii Street, Vuos Bosca) have one to their street at each too.
+    // one-block treehouse streets (Pasha's Place, Fairgower Lane, Vuos Bosca) and Tii Street's three blocks (#1687) have one to their street at each too.
     // Report #1203: the four Apt Tree streets have a post at each trunk to the floor above or below.
-    assert.equal(new Set(multi.map(([t]) => t)).size, 26, 'Groddle Heights, Northwest Passage, three Doon Way Treehouses blocks, the four one-block treehouse streets and the Apt Tree');
+    assert.equal(new Set(multi.map(([t]) => t)).size, 28, 'Groddle Heights, Northwest Passage, three blocks each of Doon Way and Tii Street Treehouses, the three one-block treehouse streets and the Apt Tree');
     const oneWay = JSON.parse(read(join(PUBLIC, 'assets/content/one-way-roads.json'))).streets;
     assert.ok(multi.every(([t]) => !oneWay[t] && !oneWay[`L${t.slice(1)}`]), 'none is a one-way street');
     for (const [tsid, to] of multi.filter(([t], i) => i % 4 === 0 || t.startsWith('GTR'))) {
