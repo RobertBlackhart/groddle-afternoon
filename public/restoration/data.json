@@ -2871,9 +2871,14 @@
   "deployed": "2026-12-22"
  },
  "git": {
-  "commits": 7437,
+  "commits": 7439,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-23",
+    "kind": "new",
+    "text": "Community maps: a click does the one thing that matters, and rides keep a timetable"
+   },
    {
     "date": "2026-12-23",
     "kind": "improve",
@@ -2988,14 +2993,9 @@
     "date": "2026-12-22",
     "kind": "improve",
     "text": "Rebuild the encyclopedia, restoration data and keys"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "fix",
-    "text": "The Sun and moon switch lines up with the others in Classic's Preferences"
    }
   ]
  },
- "tests": 2814,
+ "tests": 2815,
  "generatedAt": "2026-12-23"
 }

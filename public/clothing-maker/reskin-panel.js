@@ -20,7 +20,7 @@ import {
   reskinSwatches,
   shadeRgb,
 } from '../js/clothing-reskin.js?v=733a1092';
-import { sanitizePastedSvg } from '../js/clothing-sandbox.js?v=f010d905';
+import { sanitizePastedSvg } from '../js/clothing-sandbox.js?v=da3b1c8e';
 
 const AVATAR_DIR = '../assets/avatar/';
 

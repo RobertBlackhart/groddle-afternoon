@@ -29,7 +29,7 @@
     "ledges": { "description": "How the zone's ledges stand (lane GROUNDED): grounded, the default, on supports, walls or the floor (the validator's ART-001 warns about a low ledge with open space under it); floating, for a place that floats on purpose (heights, clouds), and ART-001 stays quiet.", "enum": ["grounded", "floating"] },
     "hub": { "$ref": "#/$defs/hub" },
     "wardrobe": {
-      "description": "Outfits a community map lends its visitors (js/map-wardrobe.js): drawings as clothing-sandbox/claude.md describes, put on by a creature's verb with wear, off when the visit ends.",
+      "description": "Outfits a community map lends its visitors (js/map-wardrobe.js): drawings as clothing-maker/claude.md describes, put on by a creature's verb with wear, off when the visit ends.",
       "type": "array",
       "minItems": 1,
       "maxItems": 12,

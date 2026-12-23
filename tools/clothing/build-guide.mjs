@@ -1,12 +1,12 @@
 /**
- * The figure an outfit is drawn on (public/js/outfit-svg.js, /clothing-sandbox/): where each bone sits in the
+ * The figure an outfit is drawn on (public/js/outfit-svg.js, /clothing-maker/): where each bone sits in the
  * drawing, measured from the avatar rig itself (public/assets/avatar/base.json).
  *
  * - The side figure is the rig's own standing frame (801).
  * - The back figure is made here: the rig only shows a back on ladders, limbs bent, so each limb here hangs straight
  *   from its real pivot (its joints measured off the first climbing frame).
  *
- * Writes public/js/outfit-guide-data.js (a matrix a rig part) and public/clothing-sandbox/guide.svg (both
+ * Writes public/js/outfit-guide-data.js (a matrix a rig part) and public/clothing-maker/guide.svg (both
  * figures, bare, with each part's place named). node tools/clothing/build-guide.mjs [--check]
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -121,7 +121,7 @@ ${draw('back', backRows)}
 </g>
 </svg>
 `;
-const files = [['public/js/outfit-guide-data.js', data], ['public/clothing-sandbox/guide.svg', svg]];
+const files = [['public/js/outfit-guide-data.js', data], ['public/clothing-maker/guide.svg', svg]];
 let stale = 0;
 for (const [f, text] of files) {
   const u = new URL(f, root);

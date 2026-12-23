@@ -91,6 +91,19 @@ describe('the old /items/ addresses (site src/MovedPages.php)', { skip: skipPhp 
     assert.equal(out['/items//elsewhere.example'], 'miss');
   });
 
+  it("the Clothing maker's first address goes to /clothing-maker/, its files and queries too", () => {
+    const paths = ['/clothing-sandbox', '/clothing-sandbox/', '/clothing-sandbox/?wear=12', '/clothing-sandbox/claude.md', '/clothing-sandbox/examples/cowboy.svg', '/clothing-sandboxes/', '/clothing-maker/'];
+    let out;
+    try {
+      out = JSON.parse(execFileSync(PHP, [join(root, 'tests/fixtures/moved-pages/moved-pages.php'), engine, sitePath(''), ...paths], { encoding: 'utf8' }));
+    } catch (err) {
+      if (err.code === 'ENOENT') return; // no php here
+      throw err;
+    }
+    assert.deepEqual(paths.map((p) => out[p]?.location), ['/clothing-maker/', '/clothing-maker/', '/clothing-maker/?wear=12', '/clothing-maker/claude.md', '/clothing-maker/examples/cowboy.svg', undefined, undefined]);
+    assert.ok(!existsSync(join(pub, 'clothing-sandbox')) && existsSync(join(pub, 'clothing-maker/index.html')));
+  });
+
   it('the old group hall street page answers a 301 to Archimedes Acres\'s hall street (doon1202), once the hall work is released', () => {
     const paths = ['/encyclopedia/streets/a-group-hall', '/encyclopedia/streets/a-group-hall/', '/encyclopedia/streets/a-group-hall-ga51318odpb2uf7/', '/encyclopedia/streets/a-group-hall-ga947slpdpb22if/'];
     const ask = (on) => {

@@ -5,9 +5,9 @@
  * ClothingInbox, asked every few seconds while this page is showing); any other Claude's answer is pasted or
  * dropped here. A drawing is read by outfit-svg.js, never put on the page as markup.
  */
-import { DRAWINGS_KEY, keptDrawings } from '../js/builder/editor-wardrobe.js?v=bbea4200';
+import { DRAWINGS_KEY, keptDrawings } from '../js/builder/editor-wardrobe.js?v=dc4e350e';
 import { createBuilderApi } from '../js/builder/api.js?v=d3f93eb4';
-import { OUTFIT_SLOTS, drawnArticle, normalizeDrawnRecord, readOutfit } from '../js/outfit-svg.js?v=c084a819';
+import { OUTFIT_SLOTS, drawnArticle, normalizeDrawnRecord, readOutfit } from '../js/outfit-svg.js?v=d54912a6';
 
 const API = '../wp-json/groddle/v1/clothing/inbox';
 /** Who may post, in words (the site's CommunityClothes::NOT_ALLOWED says the same to a request). */
@@ -32,7 +32,7 @@ export const OUTFIT_EXAMPLES = Object.freeze([
 /** PURE: the line a player gives their Claude. */
 export function claudeLine({ wish = '', origin = '', code = '' } = {}) {
   const want = String(wish || '').replace(/\s+/g, ' ').trim() || 'an outfit of your choice, something whimsical';
-  return `Read ${origin}/clothing-sandbox/claude.md and make me this to wear in Groddle Afternoon: ${want}${/[.!?]$/.test(want) ? '' : '.'}${code ? ` If you can run commands, send it to my open sandbox with the code ${code}; if not, give me the SVG to paste in.` : ' Give me the SVG to paste into the sandbox.'}`;
+  return `Read ${origin}/clothing-maker/claude.md and make me this to wear in Groddle Afternoon: ${want}${/[.!?]$/.test(want) ? '' : '.'}${code ? ` If you can run commands, send it to my open sandbox with the code ${code}; if not, give me the SVG to paste in.` : ' Give me the SVG to paste into the sandbox.'}`;
 }
 
 /** PURE: the closet records an outfit's pieces become, all worn. */

@@ -47,20 +47,20 @@
  *     error there (the site refuses it too), near one stays a warning.
  */
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=65a89328';
+import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=60dd4e8d';
 import { platformsScreen, barriersScreen, isStandable, isSolidFromBelow, isItemFloor, assertStreetGeometry, avatarHeadReach, platformYAt, worldToScreen, streetWidth, streetHeight } from '../street-model.js?v=ddb8ecaf';
 import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=03e1b219';
 import { jumpApex } from '../avatar-step.js?v=b61c9a54';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
-import { normaliseGadget } from '../map-gadgets.js?v=533f5807';
-import { REAL_KEYS, mapCan, realProblems, realSprites } from '../map-real.js?v=87efc8f1';
+import { normaliseGadget } from '../map-gadgets.js?v=04666efc';
+import { REAL_KEYS, mapCan, realProblems, realSprites } from '../map-real.js?v=68e5fd17';
 import { aftersOf, creatureSprites, routineProblems, thingsOf } from '../map-routines.js?v=9ec24587';
-import { normaliseCreature } from '../map-creatures.js?v=64161fb3';
+import { normaliseCreature } from '../map-creatures.js?v=a901c90d';
 import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=5091d52d';
 import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=b3464462';
-import { postOffFloor, offFloorWords } from './posts.js?v=1e02df37';
-import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=7b330aae';
+import { postOffFloor, offFloorWords } from './posts.js?v=7d7045a5';
+import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=8b6c8afe';
 import { PLAYER_LIMITS } from './limits.js?v=fe3ea527';
 import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=c94ac1c3';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';

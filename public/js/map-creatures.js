@@ -50,7 +50,7 @@
  * still on its first frame until a player asks something of it.
  */
 import { CONDITION, ROUTINE_LIMITS, normaliseRoutine, normaliseVerbRoutine } from './map-routines.js?v=9ec24587';
-import { OUTFIT_ID } from './outfit-rules.js?v=d0f70f5b';
+import { OUTFIT_ID } from './outfit-rules.js?v=4cd223b2';
 import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
 import { worldToScreen } from './street-model.js?v=ddb8ecaf';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, isFailed, onLoaded } from './textures.js?v=70e1b100';

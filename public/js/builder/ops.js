@@ -60,9 +60,9 @@
  * Key order is kept: an inverse that puts back a field an op removed also carries `order`, the
  * object's keys as they were, so undo gives the same bytes and not just the same values.
  */
-import { REAL_KINDS, REAL_LIMITS, REAL_WORDS } from '../map-real.js?v=87efc8f1';
+import { REAL_KINDS, REAL_LIMITS, REAL_WORDS } from '../map-real.js?v=68e5fd17';
 import { FLAG, ITEM_REF } from '../map-routines.js?v=9ec24587';
-import { OUTFIT_ID, outfitRefusal, WARDROBE_LIMITS } from '../outfit-rules.js?v=d0f70f5b';
+import { OUTFIT_ID, outfitRefusal, WARDROBE_LIMITS } from '../outfit-rules.js?v=4cd223b2';
 
 export class OpError extends Error {
   constructor(code, message) {

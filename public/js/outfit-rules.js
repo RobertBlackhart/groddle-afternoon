@@ -14,7 +14,7 @@ const REFUSED = /<\s*(?:script|image|foreignObject|iframe)\b|\bon[a-z]+\s*=|(?:d
 export function outfitRefusal(text, max = WARDROBE_LIMITS.bytes) {
   const s = typeof text === 'string' ? text : '';
   if (new TextEncoder().encode(s).length > max) return `The drawing is too big: at most ${Math.floor(max / 1000)} KB. Use fewer, larger shapes.`;
-  if (!HEAD.test(s) || !s.includes('</svg>')) return 'Send the outfit drawing itself: one <svg data-groddle-outfit="1" ...> ... </svg>, as clothing-sandbox/claude.md describes.';
+  if (!HEAD.test(s) || !s.includes('</svg>')) return 'Send the outfit drawing itself: one <svg data-groddle-outfit="1" ...> ... </svg>, as clothing-maker/claude.md describes.';
   if (REFUSED.test(s)) return 'Only shapes and colours: no scripts, pictures or links.';
   return '';
 }

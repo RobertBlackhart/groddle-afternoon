@@ -1,5 +1,5 @@
 /**
- * Clothing Sandbox interactive studio controller (public/clothing-sandbox/).
+ * Clothing Sandbox interactive studio controller (public/clothing-maker/).
  * Loads the real Glitch vector avatar compositor (../js/avatar-compositor.js),
  * lets players copy BYO-AI prompts, upload PNG/SVG/WebP or paste raw SVG,
  * clean solid backgrounds, live-fit on an animated Glitchen, and save/export packs.
@@ -7,9 +7,9 @@
 
 import { ANIMS } from '../js/avatar-anims.js?v=88190182';
 import { drawListFor, loadCatalog, paintItems, paintPreview, prepareIdle, prepareLook } from '../js/avatar-compositor.js?v=149ba93f';
-import { createClaudePanel } from './claude-panel.js?v=e769d050';
-import { OUTFIT_SLOTS } from '../js/outfit-svg.js?v=c084a819';
-import { createReskinPanel } from './reskin-panel.js?v=dc31bdea';
+import { createClaudePanel } from './claude-panel.js?v=c793a434';
+import { OUTFIT_SLOTS } from '../js/outfit-svg.js?v=d54912a6';
+import { createReskinPanel } from './reskin-panel.js?v=482f556f';
 import { defaultVectorFields, randomVectorFields, resolveLook } from '../js/avatar-looks.js?v=4d581d65';
 import { drawListBounds } from '../js/avatar-rig.js?v=7a71faa8';
 import { createMinnAccountCore } from '../js/minn-account-core.js?v=aa712f25';
@@ -29,7 +29,7 @@ import {
   sandboxSlot,
   sanitizePastedSvg,
   serializeDesignPack,
-} from '../js/clothing-sandbox.js?v=f010d905';
+} from '../js/clothing-sandbox.js?v=da3b1c8e';
 
 const AVATAR_DIR = '../assets/avatar/';
 const SOLO_APPEARANCE_KEY = 'groddle.avatar.appearance.v1';

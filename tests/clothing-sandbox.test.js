@@ -19,7 +19,7 @@ import {
   sandboxSlot,
   sanitizePastedSvg,
   serializeDesignPack,
-} from '../public/js/clothing-sandbox.js?v=f010d905';
+} from '../public/js/clothing-sandbox.js?v=da3b1c8e';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=64753264';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -206,8 +206,8 @@ describe('clothing-sandbox pure engine (I598 / #1683)', () => {
     const proto = TESTER_LAB_PROTOTYPES.find((p) => p.id === 'clothing-sandbox');
     assert.equal(proto, undefined, 'clothing-sandbox held back from TESTER_LAB_PROTOTYPES until ready to share');
 
-    const html = readFileSync(join(ROOT, 'public', 'clothing-sandbox', 'index.html'), 'utf8');
-    assert.ok(!/[—–]/.test(html), 'clothing-sandbox/index.html must not contain em/en dashes');
+    const html = readFileSync(join(ROOT, 'public', 'clothing-maker', 'index.html'), 'utf8');
+    assert.ok(!/[—–]/.test(html), 'clothing-maker/index.html must not contain em/en dashes');
     assert.match(html, /<nav class="site-nav"/);
     assert.match(html, /<button class="site-nav-theme" type="button" aria-label="Colour theme"><\/button>/);
   });

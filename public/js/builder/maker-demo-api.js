@@ -13,8 +13,8 @@
  *
  * Pure but for the fetches it is given (fetchJson), so tests run it in Node.
  */
-import { applyOps } from './ops.js?v=48ddfd3c';
-import { playerRefusal, PLAYER_HUB_ID, TITLE_MAX } from './player-mode.js?v=39d89716';
+import { applyOps } from './ops.js?v=bc34170a';
+import { playerRefusal, PLAYER_HUB_ID, TITLE_MAX } from './player-mode.js?v=be54c60c';
 import { PLAYER_LIMITS } from './limits.js?v=fe3ea527';
 import { streetRows } from './api.js?v=d3f93eb4';
 import { forkStreet, newTsid, streetKeyFrom } from './zone.js?v=7e2fc46a';

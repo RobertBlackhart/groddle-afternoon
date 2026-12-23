@@ -113,7 +113,7 @@ Boxes are left, top, right, bottom. Draw a little past the body, so no skin show
 With Node 20 or later:
 
 ```sh
-curl -sO https://groddleafternoon.com/clothing-sandbox/check.mjs
+curl -sO https://groddleafternoon.com/clothing-maker/check.mjs
 node check.mjs outfit.svg
 ```
 
@@ -143,6 +143,6 @@ Use the address this page came from, if it was another one.
 
 Send again after each change they ask for. The code works for a day.
 
-**Otherwise**, give them the whole SVG as a file or in one code block, and tell them to paste it into "Paste what Claude gave you" at https://groddleafternoon.com/clothing-sandbox/.
+**Otherwise**, give them the whole SVG as a file or in one code block, and tell them to paste it into "Paste what Claude gave you" at https://groddleafternoon.com/clothing-maker/.
 
 Then say in a sentence or two what you made and which parts could change. It is only worn in the sandbox for now: it is not in their game.

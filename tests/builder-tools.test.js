@@ -13,9 +13,9 @@ import { join } from 'node:path';
 import { THEME_GROUPS, GROUP_IDS, themesOf, inGroup, groupCounts, readRecent, pushRecent, recentRows, RECENT_MAX } from '../public/js/builder/picker-groups.js?v=21e14a62';
 import { hereList, hereWords, readoutWords, worldPoint } from '../public/js/builder/here-list.js?v=f0183ac6';
 import { TIPS, readTips, markTip, nextTip, tipsShown } from '../public/js/builder/editor-tips.js?v=875aa565';
-import { duplicateOps, moveToLayerOps, DUPLICATE_OFFSET } from '../public/js/builder/editor-tools.js?v=355e4eb8';
-import { walkCamera, walkInput, newWalker, walkStep, walkFrame } from '../public/js/builder/walk-mode.js?v=0269813e';
-import { streetWorld } from '../public/js/builder/reach-graph.js?v=65a89328';
+import { duplicateOps, moveToLayerOps, DUPLICATE_OFFSET } from '../public/js/builder/editor-tools.js?v=3fb418dc';
+import { walkCamera, walkInput, newWalker, walkStep, walkFrame } from '../public/js/builder/walk-mode.js?v=57353e7d';
+import { streetWorld } from '../public/js/builder/reach-graph.js?v=60dd4e8d';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

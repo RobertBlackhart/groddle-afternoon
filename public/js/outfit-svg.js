@@ -1,7 +1,7 @@
 /**
  * OUTFIT DRAWINGS (Clothing Sandbox, Austin 2026-12-22: "I'm wondering if AI image generation is overkill.
  * Maybe you can just create custom clothing already using the SVG pipeline?"): one SVG drawn over the Groddle
- * figure (clothing-sandbox/guide.svg) becomes real avatar clothes. Glitch's own garments are vector shapes,
+ * figure (clothing-maker/guide.svg) becomes real avatar clothes. Glitch's own garments are vector shapes,
  * one for each bone (a torso, an upper sleeve, a lower sleeve...), so a drawing whose groups are named the
  * same way bends at the elbow and knee and has a back, exactly as they do.
  *
@@ -10,12 +10,12 @@
  *       <g data-part="torso"> ...shapes drawn where the torso is on the guide... </g>
  *       <g data-part="arm-upper"> ... </g>
  *
- * The page is written for any AI or person: clothing-sandbox/claude.md. Nothing in a drawing ever reaches the
+ * The page is written for any AI or person: clothing-maker/claude.md. Nothing in a drawing ever reaches the
  * page as markup: it is read here by this file's own small parser, and what comes out is numbers (paths, colours,
  * gradients) in the shape format js/avatar-compositor.js paints. Text, pictures, links, scripts, filters and
  * masks are not read, and are named in `notes`.
  *
- * Pure, no DOM: the sandbox, tools and tests, and clothing-sandbox/check.mjs in Node all run it.
+ * Pure, no DOM: the sandbox, tools and tests, and clothing-maker/check.mjs in Node all run it.
  */
 import { GUIDE_BODY, GUIDE_PARTS, GUIDE_VIEW } from './outfit-guide-data.js?v=edd12750';
 

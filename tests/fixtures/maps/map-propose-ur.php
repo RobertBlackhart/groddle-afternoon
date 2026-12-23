@@ -437,7 +437,7 @@ try {
         'missing' => $short($vote(CY, 'c-999')),
     ];
     $page = $listed(CY, 'creations', ['sort' => 'top']);
-    $out['made']['page'] = [str_contains($page, '<h1>Community Creations</h1>'), strpos($page, 'Bea hat') < strpos($page, 'id="map-' . $c . '"'), str_contains($page, 'href="/clothing-sandbox/?wear=' . $h . '"'), str_contains($page, 'action="/maps/c-' . $h . '/vote/"'), substr_count($listed(0, 'maps'), 'clothes-card'), str_contains($listed(0, 'clothes'), 'id="map-' . $c . '"')];
+    $out['made']['page'] = [str_contains($page, '<h1>Community Creations</h1>'), strpos($page, 'Bea hat') < strpos($page, 'id="map-' . $c . '"'), str_contains($page, 'href="/clothing-maker/?wear=' . $h . '"'), str_contains($page, 'action="/maps/c-' . $h . '/vote/"'), substr_count($listed(0, 'maps'), 'clothes-card'), str_contains($listed(0, 'clothes'), 'id="map-' . $c . '"')];
     $out['made']['back'] = $votes($vote(CY, "c-{$h}", false));
     foreach ([ADA, CY, LOW] as $who) {
         $rail('change', $who, [$h, 'report']);

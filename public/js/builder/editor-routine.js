@@ -13,9 +13,9 @@
  *           3 hearts, doing quest warm, badge fire starter, knows stew, level 5, at night  →  ["hearts:3", "quest:warm:now", ...]
  *   sets    fed, no longer hungry, map bell rung               →  ["fed", "-hungry", "map:bell_rung"]
  */
-import { CREATURE_LIMITS } from '../map-creatures.js?v=64161fb3';
+import { CREATURE_LIMITS } from '../map-creatures.js?v=a901c90d';
 import { CONDITION, CREATURE_SOUNDS, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, SETTING, aftersOf, givesOf, isRef, takesOf, thingsOf } from '../map-routines.js?v=9ec24587';
-import { asWritten, itemRows } from './editor-items.js?v=db20d24c';
+import { asWritten, itemRows } from './editor-items.js?v=ebadd572';
 
 const plain = (flag) => flag.replace(/_/g, ' ');
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));

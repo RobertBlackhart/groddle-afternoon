@@ -1,13 +1,13 @@
 /**
  * The map maker's Wardrobe window (Austin 2026-12-22; js/map-wardrobe.js): the outfits a map lends its visitors.
- * Each is an outfit drawing, as clothing-sandbox/claude.md has any Claude draw one: from the player's own
+ * Each is an outfit drawing, as clothing-maker/claude.md has any Claude draw one: from the player's own
  * Clothing Sandbox in this browser, pasted, or a file. A creature or prop offers one (its inspector's "Lends").
  * A drawing is read by js/outfit-svg.js; its picture here is an <img>, so nothing in it can run.
  */
-import { readOutfit } from '../outfit-svg.js?v=c084a819';
-import { outfitId, outfitRefusal, WARDROBE_LIMITS } from '../outfit-rules.js?v=d0f70f5b';
+import { readOutfit } from '../outfit-svg.js?v=d54912a6';
+import { outfitId, outfitRefusal, WARDROBE_LIMITS } from '../outfit-rules.js?v=4cd223b2';
 
-/** Where the Clothing Sandbox keeps the drawings made in this browser (clothing-sandbox/claude-panel.js). */
+/** Where the Clothing Sandbox keeps the drawings made in this browser (clothing-maker/claude-panel.js). */
 export const DRAWINGS_KEY = 'groddle_clothing_sandbox_drawings_v1';
 
 /** PURE: the kept drawings in a stored text: [{ name, svg }], what cannot be read left out. */
@@ -44,7 +44,7 @@ export function wardrobeDialog(ctx) {
   const add = btn('Put it in the wardrobe', { class: 'builder-btn builder-primary', 'data-builder-wardrobe-add': '' });
   const dialog = el('dialog', { class: 'builder-dialog builder-dialog-wide', 'aria-labelledby': 'builder-wardrobe-title', 'data-builder-wardrobe-dialog': '' },
     el('h2', { id: 'builder-wardrobe-title', text: 'Wardrobe' }),
-    el('p', { class: 'builder-sub', text: 'Outfits your map lends its visitors. They wear one while they are on your map and it comes off when they leave. Pick what offers it: select a creature or prop and choose the outfit under "Lends". Ask your own Claude to draw them in the ' }, el('a', { href: '/clothing-sandbox/', target: '_blank', rel: 'noopener', text: 'Clothing Sandbox' }), '.'),
+    el('p', { class: 'builder-sub', text: 'Outfits your map lends its visitors. They wear one while they are on your map and it comes off when they leave. Pick what offers it: select a creature or prop and choose the outfit under "Lends". Ask your own Claude to draw them in the ' }, el('a', { href: '/clothing-maker/', target: '_blank', rel: 'noopener', text: 'Clothing Sandbox' }), '.'),
     list, mineHead, mine,
     el('h3', { class: 'builder-h3', text: 'Or paste a drawing' }), field('The outfit\'s SVG', box), el('div', { class: 'builder-row builder-wrap' }, add, file), words,
     el('form', { method: 'dialog', class: 'builder-row' }, el('button', { class: 'builder-btn', text: 'Close' })));

@@ -15,7 +15,7 @@ describe('Community creations in the header menu (tools/site-nav/add-creations-l
   const boards = '<!-- wp:navigation-link {"label":"Community boards","url":"/chat/","kind":"custom"} /-->';
   const menu = ['<!-- wp:navigation-submenu {"label":"Multiplayer","url":"/players/","kind":"custom"} -->', '<!-- wp:navigation-link {"label":"Players","url":"/players/","kind":"custom"} /-->', '', boards, '', '<!-- wp:navigation-link {"label":"Map maker","url":"/map-maker/","kind":"custom"} /-->', '<!-- /wp:navigation-submenu -->'].join('\n');
 
-  const made = '<!-- wp:navigation-submenu {"label":"Community Creations","url":"/creations/","kind":"custom"} -->\n<!-- wp:navigation-link {"label":"Map maker","url":"/map-maker/","kind":"custom"} /-->\n\n<!-- wp:navigation-link {"label":"Clothing maker","url":"/clothing-sandbox/","kind":"custom"} /-->\n<!-- /wp:navigation-submenu -->';
+  const made = '<!-- wp:navigation-submenu {"label":"Community Creations","url":"/creations/","kind":"custom"} -->\n<!-- wp:navigation-link {"label":"Map maker","url":"/map-maker/","kind":"custom"} /-->\n\n<!-- wp:navigation-link {"label":"Clothing maker","url":"/clothing-maker/","kind":"custom"} /-->\n<!-- /wp:navigation-submenu -->';
   const maker = '<!-- wp:navigation-link {"label":"Map maker","url":"/map-maker/","kind":"custom"} /-->';
 
   it('takes the Map maker link in, every other byte kept, and is idempotent', () => {
@@ -28,6 +28,13 @@ describe('Community creations in the header menu (tools/site-nav/add-creations-l
     const again = addCreationsLink(out.markup);
     assert.equal(again.changed, false);
     assert.equal(again.markup, out.markup);
+  });
+
+  it("takes the Clothing maker's link to its new address", () => {
+    const now = addCreationsLink(menu).markup;
+    const out = addCreationsLink(now.replace('/clothing-maker/', '/clothing-sandbox/'));
+    assert.equal(out.changed, true);
+    assert.equal(out.markup, now);
   });
 
   it('stands after Community boards in a menu with no Map maker link, and takes in a plain link of its own', () => {

@@ -19,10 +19,10 @@
  * features/map-real-feature.js puts them into the game; js/map-memory.js remembers them in the browser.
  */
 import { FLAG, ITEM_REF, MAP_CONDITION, ROUTINE_LIMITS, SETTING, aftersOf, givesOf, isRef, itemRefsOf, normaliseThing, takesOf, thingsOf } from './map-routines.js?v=9ec24587';
-import { normaliseCreature } from './map-creatures.js?v=64161fb3';
+import { normaliseCreature } from './map-creatures.js?v=a901c90d';
 import { ITEM_NAMES } from './item-names-data.js?v=0553cee9';
 import { ITEM_BASE_COSTS } from './store-catalog.js?v=0f856000';
-import { OUTFIT_ID } from './outfit-rules.js?v=d0f70f5b';
+import { OUTFIT_ID } from './outfit-rules.js?v=4cd223b2';
 import { worldToScreen } from './street-model.js?v=ddb8ecaf';
 
 /** Every count, length and range, one table for the game, the ops and the site (BuilderOps REAL_LIMITS; a test holds them equal). */

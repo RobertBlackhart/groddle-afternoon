@@ -124,7 +124,7 @@ describe('#1683 Clothing Sandbox: start from a real piece', () => {
       assert.ok(!/[—–]/.test(s.name));
     }
     assert.ok(!/[—–]/.test(buildPatternPrompt('plum velvet')));
-    const panel = readFileSync(join(ROOT, 'public/clothing-sandbox/reskin-panel.js'), 'utf8');
+    const panel = readFileSync(join(ROOT, 'public/clothing-maker/reskin-panel.js'), 'utf8');
     const quoted = panel.match(/'[^'\n]*'|`[^`\n]*`/g).join(' ');
     assert.ok(!/[—–]/.test(quoted));
   });
@@ -150,11 +150,11 @@ describe('#1683 follow-up: AI prompts say the angle, and big pictures fit', () =
   });
 
   it('shrinks big pictures from AI tools before the 2.5 MB check, and offers the guide and both views', () => {
-    const page = readFileSync(join(ROOT, 'public/clothing-sandbox/clothing-sandbox.js'), 'utf8');
+    const page = readFileSync(join(ROOT, 'public/clothing-maker/clothing-sandbox.js'), 'utf8');
     assert.match(page, /const url = await fitPictureDataUrl\(await readFileAsDataUrl\(file\)\);/);
     assert.match(page, /const PICTURE_KEEP_PX = 1024;/);
     assert.match(page, /it\.src === example/, 'the guide box is the real piece');
-    const html = readFileSync(join(ROOT, 'public/clothing-sandbox/index.html'), 'utf8');
+    const html = readFileSync(join(ROOT, 'public/clothing-maker/index.html'), 'utf8');
     assert.match(html, /data-prompt-view="back"/);
   });
 });

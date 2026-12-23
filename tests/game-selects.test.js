@@ -49,8 +49,8 @@ export const NATIVE_SELECT_ALLOW = Object.freeze({
   'public/encyclopedia/recipes/planner/index.html': 'What do I need? (website, encyplan): its Make list is a native select styled by encyclopedia/planner.css .pl-form.',
   'public/encyclopedia/foods/index.html': 'Foods by energy (website, I607): its Tier, Kind and Tool filters are native selects styled by encyclopedia/foods.css.',
   'public/encyclopedia/how/tower-costs/index.html': 'Tower costs calculator (website, I559): its From and To floor pickers are native selects styled by encyclopedia/costs.css.',
-  'public/clothing-sandbox/index.html': 'The Clothing Sandbox (its own page): its pattern group list has the sandbox\'s look (.sb-input).',
-  'public/clothing-sandbox/reskin-panel.js': 'The Clothing Sandbox\'s Reskin panel: its lists have the sandbox\'s look (.sb-input).',
+  'public/clothing-maker/index.html': 'The Clothing Sandbox (its own page): its pattern group list has the sandbox\'s look (.sb-input).',
+  'public/clothing-maker/reskin-panel.js': 'The Clothing Sandbox\'s Reskin panel: its lists have the sandbox\'s look (.sb-input).',
 });
 
 /** Where the game makes a select, by file (the count of places in each). */

@@ -613,7 +613,7 @@ Each of `item.set`, `badge.set`, `station.set`, `recipe.set`, `shop.set` and `qu
 - The map is 760 by 460; each street is one line, only the map's own streets, and no `hubs` (ways out). A street you leave out is placed for you.
 - `bg` is your own upload, 1520 by 920 px, a bird's-eye picture with no words on it: the game writes the names along the roads.
 
-**Clothes to try on.** A map can lend its visitors outfits, up to twelve. They wear one while they are on your map, and it comes off when they leave. An outfit is one SVG drawn over a guide figure, the way the Clothing Sandbox takes them: read [clothing-sandbox/claude.md](/clothing-sandbox/claude.md) and check it with its `check.mjs`. Then put it in the map's wardrobe, and let something on the map offer it:
+**Clothes to try on.** A map can lend its visitors outfits, up to twelve. They wear one while they are on your map, and it comes off when they leave. An outfit is one SVG drawn over a guide figure, the way the Clothing Sandbox takes them: read [clothing-maker/claude.md](/clothing-maker/claude.md) and check it with its `check.mjs`. Then put it in the map's wardrobe, and let something on the map offer it:
 
 ```json
 {"op": "wardrobe.set", "id": "keeper", "outfit": {"name": "Keeper's uniform", "svg": "<svg ...>...</svg>"}}

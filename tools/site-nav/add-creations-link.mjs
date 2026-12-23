@@ -22,7 +22,7 @@ import { readFileSync } from 'node:fs';
 import { blocks, runner } from './add-gaps-link.mjs';
 
 export const CREATIONS = { label: 'Community Creations', url: '/creations/' };
-export const MAKERS = [{ label: 'Map maker', url: '/map-maker/' }, { label: 'Clothing maker', url: '/clothing-sandbox/' }];
+export const MAKERS = [{ label: 'Map maker', url: '/map-maker/' }, { label: 'Clothing maker', url: '/clothing-maker/' }];
 
 const LINK = 'core/navigation-link';
 const SUBMENU = 'core/navigation-submenu';
@@ -33,6 +33,12 @@ const group = () => `<!-- wp:navigation-submenu ${attrs(CREATIONS)} -->\n${MAKER
 /** The menu with the change made: { markup, changed, note }. Throws (writing nothing) when the menu is not the shape it expects. */
 export function addCreationsLink(markup) {
   markup = String(markup);
+  // The Clothing maker's first address (it moved 2026-12-23).
+  const moved = markup.replace(/"url":"\/clothing-sandbox\/?"/g, `"url":"${MAKERS[1].url}"`);
+  if (moved !== markup) {
+    const out = addCreationsLink(moved);
+    return { markup: out.markup, changed: true, note: `${out.changed ? `${out.note}; ` : ''}the Clothing maker's link goes to ${MAKERS[1].url}` };
+  }
   const all = blocks(markup);
   const walk = (list) => list.flatMap((n) => [n, ...walk(n.inner)]);
   const ours = [CREATIONS.url, ...MAKERS.map((m) => m.url)];

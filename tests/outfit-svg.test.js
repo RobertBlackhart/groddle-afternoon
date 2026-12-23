@@ -1,22 +1,22 @@
 /**
  * OUTFIT DRAWINGS (Clothing Sandbox "Ask Claude", Austin 2026-12-22): one SVG over the Groddle figure becomes avatar
  * clothes on the rig's own bones (public/js/outfit-svg.js, tools/clothing/build-guide.mjs), and the page's half of
- * getting it there (public/clothing-sandbox/claude-panel.js). The site's inbox and a map's wardrobe there: tests/map-propose-ur-site.test.js.
+ * getting it there (public/clothing-maker/claude-panel.js). The site's inbox and a map's wardrobe there: tests/map-propose-ur-site.test.js.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { colourOf, drawnArticle, normalizeDrawnRecord, OUTFIT_SLOTS, readOutfit, readPath } from '../public/js/outfit-svg.js?v=c084a819';
+import { colourOf, drawnArticle, normalizeDrawnRecord, OUTFIT_SLOTS, readOutfit, readPath } from '../public/js/outfit-svg.js?v=d54912a6';
 import { GUIDE_BODY, GUIDE_PARTS, GUIDE_VIEW } from '../public/js/outfit-guide-data.js?v=edd12750';
 import { slotAssignments, SLOT_PARTS } from '../public/js/avatar-rig.js?v=7a71faa8';
-import { parseDesignPack, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=f010d905';
-import { mapOutfit, outfitLook, setMapWardrobe, wearOutfit, wornOutfit } from '../public/js/map-wardrobe.js?v=f5132b38';
-import { outfitId, outfitRefusal } from '../public/js/outfit-rules.js?v=d0f70f5b';
-import { creatureAnswer, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=64161fb3';
-import { keptDrawings, wardrobeOp } from '../public/js/builder/editor-wardrobe.js?v=bbea4200';
-import { claudeLine, OUTFIT_EXAMPLES, outfitRecords } from '../public/clothing-sandbox/claude-panel.js?v=e769d050';
+import { parseDesignPack, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=da3b1c8e';
+import { mapOutfit, outfitLook, setMapWardrobe, wearOutfit, wornOutfit } from '../public/js/map-wardrobe.js?v=02a7c734';
+import { outfitId, outfitRefusal } from '../public/js/outfit-rules.js?v=4cd223b2';
+import { creatureAnswer, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=a901c90d';
+import { keptDrawings, wardrobeOp } from '../public/js/builder/editor-wardrobe.js?v=dc4e350e';
+import { claudeLine, OUTFIT_EXAMPLES, outfitRecords } from '../public/clothing-maker/claude-panel.js?v=c793a434';
 
 const root = new URL('../', import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
@@ -97,7 +97,7 @@ describe('wearing one', () => {
   const box = '<rect x="340" y="1240" width="100" height="100"/>';
   it('survives the closet and a .json pack number for number, and a tampered record is refused', () => {
     for (const e of OUTFIT_EXAMPLES) {
-      const recs = outfitRecords(readOutfit(read(`public/clothing-sandbox/examples/${e.file}.svg`)), { now: 5 });
+      const recs = outfitRecords(readOutfit(read(`public/clothing-maker/examples/${e.file}.svg`)), { now: 5 });
       assert.deepEqual(parseDesignPack(JSON.stringify(serializeDesignPack(recs))).items, recs, e.file);
     }
     const r = rec('<g data-piece="hat"><g data-part="hat"><circle cx="450" cy="300" r="90"/></g></g>');
@@ -120,8 +120,8 @@ describe('wearing one', () => {
     assert.ok(hat('below 500').data.parts.sideHatHairMask);
   });
   it('the examples read clean, and the guide names every part and no other', () => {
-    for (const e of OUTFIT_EXAMPLES) { const g = readOutfit(read(`public/clothing-sandbox/examples/${e.file}.svg`)); assert.deepEqual([g.name, g.problems, g.notes], [e.name, [], []]); }
-    const md = read('public/clothing-sandbox/claude.md');
+    for (const e of OUTFIT_EXAMPLES) { const g = readOutfit(read(`public/clothing-maker/examples/${e.file}.svg`)); assert.deepEqual([g.name, g.problems, g.notes], [e.name, [], []]); }
+    const md = read('public/clothing-maker/claude.md');
     const table = md.slice(md.indexOf('| Piece | Parts'), md.indexOf('Behind the figure, draw'));
     for (const slot of Object.keys(OUTFIT_SLOTS)) assert.ok(table.includes(`| \`${slot}\` |`), slot);
     const known = new Set(Object.values(OUTFIT_SLOTS).flatMap((s) => Object.keys(s.parts)).concat(Object.keys(OUTFIT_SLOTS), ['-far']));
@@ -132,16 +132,16 @@ describe('wearing one', () => {
 
 describe('the line for Claude', () => {
   it('names the guide, the wish and the code; without a code it asks for the SVG', () => {
-    assert.equal(claudeLine({ wish: ' a  hive hat ', origin: 'https://groddleafternoon.com', code: 'aaaa-bbbb-cccc' }), 'Read https://groddleafternoon.com/clothing-sandbox/claude.md and make me this to wear in Groddle Afternoon: a hive hat. If you can run commands, send it to my open sandbox with the code aaaa-bbbb-cccc; if not, give me the SVG to paste in.');
+    assert.equal(claudeLine({ wish: ' a  hive hat ', origin: 'https://groddleafternoon.com', code: 'aaaa-bbbb-cccc' }), 'Read https://groddleafternoon.com/clothing-maker/claude.md and make me this to wear in Groddle Afternoon: a hive hat. If you can run commands, send it to my open sandbox with the code aaaa-bbbb-cccc; if not, give me the SVG to paste in.');
     assert.match(claudeLine({ origin: 'https://x' }), /whimsical\. Give me the SVG to paste into the sandbox\.$/);
   });
   it('a drawing never becomes markup on the page', () => {
-    assert.doesNotMatch(read('public/clothing-sandbox/claude-panel.js'), /innerHTML|insertAdjacentHTML|DOMParser|document\.write/);
+    assert.doesNotMatch(read('public/clothing-maker/claude-panel.js'), /innerHTML|insertAdjacentHTML|DOMParser|document\.write/);
   });
 });
 
 describe('a community map lends clothes (js/map-wardrobe.js)', () => {
-  const cowboy = read('public/clothing-sandbox/examples/cowboy.svg');
+  const cowboy = read('public/clothing-maker/examples/cowboy.svg');
   const hat = svg('<g data-piece="hat"><g data-part="hat"><circle cx="450" cy="300" r="90"/></g></g>');
   it('puts one on over your own look and gives it back as it was', () => {
     const made = [];
