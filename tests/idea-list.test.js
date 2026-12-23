@@ -140,3 +140,24 @@ describe('The Idea List is wired into the site', { skip: skipWithoutSite }, () =
     }
   });
 });
+
+describe('The area picker is an autocomplete (Austin 2026-12-22)', { skip: skipWithoutSite }, () => {
+  it('names that start with what was typed come first, then words, then anywhere', async () => {
+    const { areaMatches } = await import(sitePath('community/area-combo.js'));
+    const all = ['Every area', 'Homes', 'Map', 'Items', 'Street projects', 'Economy', 'New players', 'Phones'].map((label) => ({ value: label === 'Every area' ? '' : label, label }));
+    const names = (q) => areaMatches(all, q).map((o) => o.label);
+    assert.deepEqual(names(''), all.map((o) => o.label));
+    assert.deepEqual(names('p'), ['Phones', 'Street projects', 'New players', 'Map']);
+    assert.deepEqual(names('ECO'), ['Economy']);
+    assert.deepEqual(names('zzz'), []);
+  });
+
+  it('the select stays in the form, so the page works without the script', () => {
+    const page = src('src/IdeaListPages.php');
+    assert.match(page, /<select name="area" aria-label="Area" data-idea-area="">/);
+    assert.match(page, /ASSETS \. 'area-combo\.js\?v=' \. CommunityPages::ASSET_KEY/);
+    const js = src('community/area-combo.js');
+    assert.doesNotMatch(js, /innerHTML/);
+    assert.doesNotMatch(js, /name:/, 'the typed words are never sent');
+  });
+});

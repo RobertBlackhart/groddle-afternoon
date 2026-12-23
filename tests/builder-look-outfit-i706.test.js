@@ -53,7 +53,8 @@ describe('I706 Look and Outfit in the Character Builder', () => {
     // The looks: in what you have on, in no outfit, in a saved outfit.
     assert.equal(lookPreview(state, entry, me).outfit.shirt, 'shirt_a');
     setLookDress(state, 'none');
-    assert.equal(lookPreview(state, entry, me).outfit.shirt, undefined);
+    // I736: 'none', not left out (a slot left out draws the catalog's default clothes).
+    assert.equal(lookPreview(state, entry, me).outfit.shirt, 'none');
     setLookDress(state, state.sets[0].id);
     const dressed = lookPreview(state, entry, me);
     assert.deepEqual([dressed.outfit.shirt, dressed.outfit.hat, dressed.outfit.eyes], ['shirt_b', 'hat_b', 'eyes_c']);
@@ -71,7 +72,7 @@ describe('I706 Look and Outfit in the Character Builder', () => {
     assert.match(game, /const VECTOR_TAB_GROUPS = Object\.freeze\(\{ hair: 'Look', top: 'Outfit' \}\);/);
     assert.match(read('public/play/index.html'), /id="avatar-apply" title="Put this on your Glitch">Wear</);
     const feature = read('public/js/features/clothing-sets-feature.js');
-    assert.match(feature, /if \(apply\) apply\.before\(saveLookBtn, saveOutfitBtn\);/);
+    assert.match(feature, /if \(apply\) apply\.before\(takeOffBtn, saveLookBtn, saveOutfitBtn\);/);
     assert.match(feature, /box\.append\(outfits\.wrap, looks\.wrap, confirm\);/, 'both rows in view, no tabs');
     assert.match(read('public/js/features/your-looks-feature.js'), /body\.hidden = true;/);
     for (const T of [CLOTHING_SETS_TEXT, FACE_LOOKS_TEXT]) {

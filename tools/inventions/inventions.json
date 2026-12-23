@@ -303,6 +303,55 @@
    "rows": []
   },
   {
+   "id": "home-look-inside",
+   "title": "Look inside a home for sale",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/housing-showroom.js",
+     "symbol": "lookInsideHome"
+    },
+    {
+     "file": "public/js/features/housing-showroom-feature.js",
+     "symbol": "lookInsideVerb"
+    }
+   ],
+   "why": "Glitch's For Sale signs offered only the purchase, and its homes could be seen inside only by visiting an owner. Players asked for model homes. A sign's Look inside opens the Housing Showroom in a new tab on that very home, with its address at the top, as it stands when bought. It is a practice copy: nothing in it is saved, and it gives no currants, styles or furniture.",
+   "ruling": "Austin 2026-12-22 (Explainer dec-22-evening-calls, call 287 A): Look Inside on the sign, opening the Showroom, for everybody",
+   "rows": []
+  },
+  {
+   "id": "wardrobe-take-everything-off",
+   "title": "Take everything off, in the character builder",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/clothing-sets.js",
+     "symbol": "takeOffClothes"
+    }
+   ],
+   "why": "Glitch's Vanity took clothes off one slot at a time. One button sets every clothing slot to None in the builder's draft; Wear keeps it and Reset brings the clothes back.",
+   "ruling": "Austin 2026-12-22 (Explainer dec-22-evening-calls, call 290 A)",
+   "rows": []
+  },
+  {
+   "id": "encyclopedia-two-spellings",
+   "title": "American and Commonwealth spellings in the encyclopedia's search",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/encyclopedia/search-spell.js",
+     "symbol": "spell"
+    }
+   ],
+   "why": "Tiny Speck wrote in both spellings (General Vapour, colors), so a search for vapor missed it. The search reads both as one. No page changes its spelling.",
+   "ruling": "Austin 2026-12-22: build I741",
+   "rows": []
+  },
+  {
    "id": "auction-note-report",
    "title": "Read note and Report note on a written note listed at the Auction House, and its takedown from the console",
    "kind": "UI",
