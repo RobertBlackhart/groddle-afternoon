@@ -43,7 +43,7 @@
  */
 import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=a5573eca';
 import { POSE_STATES } from './avatar-anims.js?v=88190182';
-import { DECO_SEATS } from './deco-seats.js?v=f412a00c';
+import { DECO_SEATS } from './deco-seats.js?v=35f51394';
 
 /** The verbs each seat class offers, and the pose each takes. */
 export const SEAT_CLASSES = Object.freeze({
@@ -64,6 +64,9 @@ export const SEAT_CLASSES = Object.freeze({
   library_furniture_armchair: Object.freeze({ kind: 'armchair', verbs: Object.freeze({ sit: 'sit_armchair' }) }),
   // Lane decoseats (Austin 2026-12-13, Snowed In): the street decos named in js/deco-seats.js DECO_SEATS
   // (chairs, stools, stumps), Sit as on a stool; their seat line is the row's own (decoSeatRow).
+  // A made street's own seats (js/deco-seats.js mapSeat): a chair, and a couch sat and lain on as a subway bench is.
+  map_seat: Object.freeze({ kind: 'stool', verbs: Object.freeze({ sit: 'sit_chair' }) }),
+  map_couch: Object.freeze({ kind: 'bench', verbs: Object.freeze({ sit: 'sit_sofa', lie: 'lie_sofa' }) }),
   ...Object.fromEntries(Object.entries(DECO_SEATS).map(([cls, d]) => [cls, Object.freeze({ kind: d.kind, verbs: Object.freeze({ sit: 'sit_chair' }) })])),
 });
 

@@ -24,7 +24,7 @@ import {
 } from '../public/js/home-decor.js?v=a5573eca';
 import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=c15fdb7d';
 import { NORMAL_BUFF, WALK_MAX, GROUND_SNAP, JUMP_SPEED, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=b61c9a54';
-import { seatFor, seatVerbs } from '../public/js/sit-lie.js?v=9be3b84b';
+import { seatFor, seatVerbs } from '../public/js/sit-lie.js?v=f92517e5';
 import { bogAllPodBounds } from '../public/js/bog-apartment.js?v=f96645e1';
 
 const FLOOR = INTERIOR.floorY;

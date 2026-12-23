@@ -144,7 +144,7 @@ import { gardenGuanoFeature } from './garden-guano-feature.js?v=abd14e36'; FEATU
 import { worldDropFeature } from './world-drop-feature.js?v=8361a5eb'; FEATURES.push(worldDropFeature);
 import { gardenNoticesFeature } from './garden-notices-feature.js?v=2513050d'; FEATURES.push(gardenNoticesFeature);
 import { soloFeatsFeature } from './solo-feats-feature.js?v=69641581'; FEATURES.push(soloFeatsFeature);
-import { slashCommandsFeature } from './slash-commands-feature.js?v=7462af04'; FEATURES.push(slashCommandsFeature);
+import { slashCommandsFeature } from './slash-commands-feature.js?v=35427946'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=f29a3f77'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
 import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=bdb926b4'; FEATURES.push(narakaDrinksFeature);
@@ -202,8 +202,8 @@ import { findingYourWayFeature } from './finding-your-way-feature.js?v=f4f404cc'
 // Ours (ideas I353, I241): sit, lie down and nap on home furniture.
 // Ours (I345): one search over the pack, its bags and everything kept at home.
 import { itemFinderFeature } from './item-finder-feature.js?v=c4420886'; FEATURES.push(itemFinderFeature);
-import { seatsFeature } from './seats-feature.js?v=d114be05'; FEATURES.push(seatsFeature);
-import { codeModeFeature } from './code-mode-feature.js?v=0876d9db'; FEATURES.push(codeModeFeature);
+import { seatsFeature } from './seats-feature.js?v=6a99e4bf'; FEATURES.push(seatsFeature);
+import { codeModeFeature } from './code-mode-feature.js?v=06efaada'; FEATURES.push(codeModeFeature);
 import { snapFrameFeature } from './snap-frame-feature.js?v=7e54056d'; FEATURES.push(snapFrameFeature);
 import { trophyInfoFeature } from './trophy-info-feature.js?v=668063f0'; FEATURES.push(trophyInfoFeature);
 import { homeLiveFeature } from './home-live-feature.js?v=56f4e087'; FEATURES.push(homeLiveFeature);
@@ -216,9 +216,9 @@ import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1'; FEATURES.
 // Settings that follow the character (Austin 2026-12-19): Settings' switches, Decorate's grid, list sorts.
 import { syncedPrefsFeature } from '../synced-prefs.js?v=c66647fb'; FEATURES.push(syncedPrefsFeature);
 // A community map's own items, badges, recipes and quests in the game's systems: before the features that ask them.
-import { mapRealFeature } from './map-real-feature.js?v=e0ac3ed2'; FEATURES.push(mapRealFeature);
+import { mapRealFeature } from './map-real-feature.js?v=a59f4b4e'; FEATURES.push(mapRealFeature);
 import { zoneEffectsFeature } from './zone-effects-feature.js?v=0a811d3a'; FEATURES.push(zoneEffectsFeature);
-import { mapCreaturesFeature } from './map-creatures-feature.js?v=03c9acdf'; FEATURES.push(mapCreaturesFeature);
+import { mapCreaturesFeature } from './map-creatures-feature.js?v=93631b84'; FEATURES.push(mapCreaturesFeature);
 import { mapGadgetsFeature } from './map-gadgets-feature.js?v=4bdb4301'; FEATURES.push(mapGadgetsFeature);
 import { updateReadyFeature } from './update-ready-feature.js?v=71c75ecb'; FEATURES.push(updateReadyFeature);
 import { butlerImFeature } from './butler-im-feature.js?v=6bc82f71'; FEATURES.push(butlerImFeature);

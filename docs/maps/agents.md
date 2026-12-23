@@ -406,6 +406,8 @@ Over raw HTTP, `street.add` takes the whole street. A blank street, 2000 by 1000
  "deco": {"sprite": "bush_3", "x": 300, "y": -60, "w": 260, "h": 92, "z": 5, "r": 0}}
 ```
 
+**Somewhere to sit** (`seat` on a deco). A chair, stool or couch you placed can be sat on: `"seat": {"kind": "chair", "y": 0.5, "w": 0.6, "label": "Bar stool"}`. `y` is how far up the picture the seat is (0 its foot, 1 its top), `w` how much of its width is seat, `x` moves it off the middle (-0.5 to 0.5). `kind` is `chair` (one sitter) or `couch` (several, and you can lie down). Stand it on or close behind the floor people walk on, not turned.
+
 CLI: `cli place --street lane --sprite bush_3 --x 300 --y -60` (it adds the asset row and a sensible size).
 
 **Change or remove something:**

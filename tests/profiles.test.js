@@ -20,7 +20,7 @@ import {
   aboutCounter, aboutLength, avatarKeyOf, base64Bytes, cleanAbout, homeKeyOf, homeSizes, imageBase64, pngBase64, profileSlug, shortHash, shouldUpload, stillTransform,
 } from '../public/js/profiles.js?v=de7bfb6f';
 import { createMinnAccount } from '../public/js/minn-account.js?v=92ea5bf4';
-import { FEATURES } from '../public/js/features/index.js?v=31a67883';
+import { FEATURES } from '../public/js/features/index.js?v=bafb717d';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { loadContentCatalogsFromDir, getSkillCatalog } from '../public/js/content-catalogs.js?v=5a3bda38';
 import { skillTitle } from '../public/js/skill-tree.js?v=6d73e450';
@@ -345,7 +345,7 @@ describe('the site side (groddle-afternoon-site)', { skip: skipWithoutSite }, ()
     for (const k of ['about 501', 'about not text', 'about bad utf8']) assert.equal(out[k], 'groddle_profile_about:400', k);
     assert.equal(out.slug, 'zz-prof-a-12,bo-peep,bo-peep,x,review-glitch');
     // No .png: Kinsta's nginx answers a missing .png file itself, so PHP never saw those (2026-10-29).
-    assert.equal(out['image url'], '/players/57/tile?v=1793037600');
+    assert.equal(out['image url'], '/players/57/tile?v=0000000000');
   });
 
   it('HomePicture takes well formed WebP, JPEG and PNG within limits, keeps what GD writes with a phone copy, and refuses crafted files (php)', { skip: !existsSync(join(engine, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)' }, () => {

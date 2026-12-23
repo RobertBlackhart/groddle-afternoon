@@ -518,6 +518,7 @@
           "type": "string",
           "pattern": "^assets/(sprites/subway|decos/door-signs|decos/door-plates)/[a-z0-9_]+@[0-9.]+x\\.webp$"
         },
+        "seat": { "description": "Somewhere to sit (js/deco-seats.js mapSeat). x, y and w are shares of the drawn size: x from the middle toward the art's right, y up from its foot to the seat, w how wide the seat is. A chair holds one; a couch several, and can be lain on.", "type": "object", "required": ["kind", "y", "w"], "additionalProperties": false, "properties": { "kind": { "enum": ["chair", "couch"] }, "x": { "type": "number", "minimum": -0.5, "maximum": 0.5 }, "y": { "type": "number", "minimum": 0, "maximum": 1 }, "w": { "type": "number", "minimum": 0.05, "maximum": 1 }, "label": { "type": "string", "maxLength": 24 } } },
         "frame": { "description": "A crop of the src file: x, y, w, h in the art's px (street-render.js frameTexture).", "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 4, "maxItems": 4 }
       }
     },

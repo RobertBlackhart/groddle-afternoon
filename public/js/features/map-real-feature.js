@@ -500,8 +500,8 @@ function load(data, now) {
   const rows = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.entries(v).slice(0, 400) : []);
   const amount = (n, max) => (Number.isFinite(n) && n > 0 ? Math.min(max, Math.floor(n)) : 0);
   const when = (t) => (Number.isFinite(t) && t > 0 ? Math.min(now, t) : 0);
-  // The game's items this map can ever hand over: a save cannot ask for others.
-  const can = new Set([...plan.people.flatMap((p) => p.n.verbs.flatMap((v) => [v, v.after, v.maybe].flat(2)).flatMap((x) => [x?.gives, x?.id ? x : null].flat())), ...plan.people.flatMap((p) => (p.n.hearts?.at || []).flatMap((h) => [h.gives].flat())), ...[...plan.recipes.values()].map((r) => r.gives), ...[...plan.quests.values()].flatMap((q) => q.rewards.items)].map((g) => g?.id).filter((id) => id && !plan.items.has(id) && isGameItem(id)));
+  // The game's items this map can ever hand over or sell: a save cannot ask for others.
+  const can = new Set([...plan.people.flatMap((p) => p.n.verbs.flatMap((v) => [v, v.after, v.maybe].flat(2)).flatMap((x) => [x?.gives, x?.id ? x : null].flat())), ...plan.people.flatMap((p) => (p.n.hearts?.at || []).flatMap((h) => [h.gives].flat())), ...[...plan.recipes.values()].map((r) => r.gives), ...[...plan.quests.values()].flatMap((q) => q.rewards.items), ...[...plan.shops.values()].flatMap((k) => k.sells || [])].map((g) => g?.id).filter((id) => id && !plan.items.has(id) && isGameItem(id)));
   const mine = (c) => (ownId(c, 'i') ? plan.items.has(ownId(c, 'i')) : can.has(c));
   unpacked = {
     pack: Object.fromEntries(rows(data.pack).filter(([id, n]) => plan.items.has(id) && amount(n, 999)).map(([id, n]) => [id, amount(n, 999)])),
@@ -641,6 +641,9 @@ export const mapRealFeature = {
       count((c) => (c.kind !== 'make' ? 0 : made === recipeKey(c.what) ? n : plan.recipes.has(c.what) ? 0 : outputs.filter((o) => o.classTsid === cls(c.what)).reduce((sum, o) => sum + o.qty * n, 0)));
     }
     count((c) => (c.kind === 'event' && c.what === name ? n : 0));
+    // A real thing bought at the map's store is the visit's own, paid for with its currants: kept with the rest of it.
+    const bought = /^vendor_bought:(.+)$/.exec(name)?.[1];
+    if (bought) noteGiven(bought, n);
     const sold = /^vendor_sold:(.+)$/.exec(name)?.[1];
     if (sold) count((c) => (c.kind === 'sell' && (c.what === ANY || cls(c.what) === sold) ? n : 0));
   },

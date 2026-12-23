@@ -14389,7 +14389,7 @@
    "title": "Sit, lie down and nap on home furniture: Sit on chairs, stools, benches and armchairs, Sit and Lie down on sofas, Lie down and Nap on beds, for the owner and visitors, seen by everyone on the street; in a group hall's Hall Room too (its chairs and the Hall Bench, for members and open-house visitors alike); on a street's own wooden chairs and stools (Snowed In's camp chair and stool, Growing Stuff's stool, wherever those decos stand), bamboo stools and tree stumps, one sitter each; sitting on the ground anywhere you stand; and the chat commands /sit, /lie, /nap and /stand; two lying head to head on every bed, and sitting and lying together on beds and sofas where there is room, nobody drawn over anybody",
    "kind": "feature",
    "status": "proposed",
-   "ruling": "Austin 2026-12-11 (lane hallseats, \"Ability to sit in seat and bench.\"): Sit in the group hall's Hall Room on its seats and benches, as in a house, for everyone in the room; Austin 2026-12-13 in Snowed In (lane decoseats, \"Is it possible to make this chair and stool sittable?\"): the street decos on one list (js/deco-seats.js) are seats; then (2026-12-13) \"Bamboo stools, the bench and the stumps\", the giant k04 furniture and the platform_bench mounds left out; Austin 2026-12-21 (Explainer round 25, pick A, W18): two lie on every bed style and sitting and lying go together on beds and sofas, \"keep it family friendly. two on 1 bed is fine as long as we can draw them visually so they both are shown\": the heads keep a gap, each seat keeps clear of the others' drawn bodies (js/sit-lie.js seatSpan)",
+   "ruling": "Austin 2026-12-11 (lane hallseats, \"Ability to sit in seat and bench.\"): Sit in the group hall's Hall Room on its seats and benches, as in a house, for everyone in the room; Austin 2026-12-13 in Snowed In (lane decoseats, \"Is it possible to make this chair and stool sittable?\"): the street decos on one list (js/deco-seats.js) are seats; then (2026-12-13) \"Bamboo stools, the bench and the stumps\", the giant k04 furniture and the platform_bench mounds left out; Austin 2026-12-22 (the coffee shop map, \"as close to the real thing\"): a community map's own chairs and couches carry a seat too (deco `seat`, mapSeat); Austin 2026-12-21 (Explainer round 25, pick A, W18): two lie on every bed style and sitting and lying go together on beds and sofas, \"keep it family friendly. two on 1 bed is fine as long as we can draw them visually so they both are shown\": the heads keep a gap, each seat keeps clear of the others' drawn bodies (js/sit-lie.js seatSpan)",
    "where": [
     {
      "file": "public/js/sit-lie.js",
@@ -14426,6 +14426,10 @@
     {
      "file": "public/js/deco-seats.js",
      "symbol": "DECO_SEATS"
+    },
+    {
+     "file": "public/js/deco-seats.js",
+     "symbol": "MAP_SEATS"
     },
     {
      "file": "public/js/deco-seats.js",

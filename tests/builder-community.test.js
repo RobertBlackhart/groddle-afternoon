@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateZone, RULES, COMMUNITY_RULES, COMMUNITY_LIMITS, LIMITS, communitySeverity } from '../public/js/builder/validate.js?v=d52bcab3';
+import { validateZone, RULES, COMMUNITY_RULES, COMMUNITY_LIMITS, LIMITS, communitySeverity } from '../public/js/builder/validate.js?v=641ed06e';
 import { PLAYER_LIMITS, PLAYER_HUB_ID } from '../public/js/builder/limits.js?v=fe3ea527';
 import { hasBadWord } from '../public/js/word-filter.js?v=bbb92ee0';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';
