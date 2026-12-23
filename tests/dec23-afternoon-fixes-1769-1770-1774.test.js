@@ -9,6 +9,18 @@ import {
   bogStyleSpec,
   bogUpperEarthMaskPoints,
 } from '../public/js/bog-apartment.js?v=f754b407';
+import {
+  listTransformVerbs,
+  runTransform,
+  transformAffordableMax,
+  transformCheck,
+} from '../public/js/item-transforms.js?v=70f9f909';
+import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
+import { ensureCubimalItems } from '../public/js/cubimals.js?v=a3d243c6';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=c8d3cd95';
+import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=cc212700';
+
+ensureCubimalItems();
 
 describe('#1769: Firebog apartment ceiling collision and upper earth mask', () => {
   it('isSolidFromBelow falls back to pc_perm and every Bog apartment ceiling is solid from below', () => {
@@ -52,5 +64,174 @@ describe('#1769: Firebog apartment ceiling collision and upper earth mask', () =
         }
       }
     }
+  });
+});
+
+describe('#1770: Milk/butter/cheese transform energy safety and pack Max cap', () => {
+  it('refuses exact-energy batches on shake/compress/age/poke so energy never drops to 0', () => {
+    const cases = [
+      { item: 'milk_butterfly', verb: 'shake', count: 5, energy: 10, expectedMax: 4 }, // 2e each -> 5*2=10 lethal, 4*2=8 safe
+      { item: 'butterfly_butter', verb: 'compress', count: 5, energy: 25, expectedMax: 4 }, // 5e each -> 5*5=25 lethal
+      { item: 'cheese', verb: 'age', count: 4, energy: 20, expectedMax: 3 }, // 5e each
+      { item: 'cheese_stinky', verb: 'age', count: 3, energy: 30, expectedMax: 2 }, // 10e each
+      { item: 'cheese_very_stinky', verb: 'age', count: 2, energy: 40, expectedMax: 1 }, // 20e each
+    ];
+    for (const c of cases) {
+      const inv = createInventory();
+      addItem(inv, c.item, 20);
+      const pc = { energy: c.energy, mood: 100 };
+      const lethal = transformCheck(c.item, c.verb, c.count, inv, pc, []);
+      assert.equal(lethal.ok, false, `${c.item}:${c.verb} x${c.count} at ${c.energy} energy must be refused`);
+      assert.equal(
+        transformAffordableMax(c.item, c.verb, 20, pc, []),
+        c.expectedMax,
+        `${c.item}:${c.verb} affordableMax at ${c.energy} energy`
+      );
+      const verbs = listTransformVerbs(c.item, inv, pc, [], { stackCount: 20 });
+      const row = verbs.find((v) => String(v.id || '').includes(`:${c.verb}:`)) || verbs[0];
+      assert.ok(row?.count, `${c.item}:${c.verb} should expose count metadata`);
+      assert.equal(row.count.affordableMax, c.expectedMax, `${c.item}:${c.verb} count.affordableMax`);
+
+      const safe = runTransform(c.item, c.verb, c.expectedMax, inv, pc, [], () => 0.5);
+      assert.equal(safe.ok, true, `${c.item}:${c.verb} x${c.expectedMax} should succeed`);
+      assert.ok(pc.energy >= 1, `${c.item}:${c.verb} must leave at least 1 energy (got ${pc.energy})`);
+    }
+
+    // Single-action poke (10e) refuses exact 10 energy and succeeds at 11 energy leaving 1 energy.
+    const inv = createInventory();
+    addItem(inv, 'cheese_very_stinky', 2);
+    assert.equal(transformCheck('cheese_very_stinky', 'poke', 1, inv, { energy: 10, mood: 100 }, []).ok, false);
+    const pc11 = { energy: 11, mood: 100 };
+    assert.equal(runTransform('cheese_very_stinky', 'poke', 1, inv, pc11, [], () => 0.5).ok, true);
+    assert.equal(pc11.energy, 1);
+  });
+
+  it('caps milk_butterfly shake Max to floor((energy - 1) / 2) when carrying a full stack', () => {
+    const inv = createInventory();
+    addItem(inv, 'milk_butterfly', 50);
+    const pc = { energy: 100, mood: 100 };
+    const [shake] = listTransformVerbs('milk_butterfly', inv, pc, [], { stackCount: 50 });
+    assert.equal(shake.count.max, 50);
+    assert.equal(shake.count.affordableMax, 49, '49 * 2 = 98 energy, leaving 2 energy alive instead of dying at 50 * 2 = 100');
+  });
+});
+
+function makeCubimalEngine({ streetTsid = 'RH_HOME_INT', home = true, editMode = null, client = null } = {}) {
+  const inv = createInventory();
+  addItem(inv, 'npc_cubimal_chick', 2);
+  const toasts = [];
+  const registered = [];
+  const engine = {
+    started: true,
+    mode: client ? 'multiplayer' : 'solo',
+    streetTsid,
+    inv,
+    player: { x: 400, y: 300, facing: 1 },
+    platforms: [{ x1: 0, y1: 300, x2: 2000, y2: 300, pc_perm: -1 }],
+    worldW: 2000,
+    entityLayer: { addChild() {} },
+    fxLayer: { addChild() {} },
+    PIXI: {
+      Container: class { constructor() { this.children = []; } addChild(c) { this.children.push(c); } destroy() { this.destroyed = true; } },
+      AnimatedSprite: class { constructor() { this.anchor = { set() {} }; this.scale = { set() {} }; } gotoAndStop() {} play() {} destroy() { this.destroyed = true; } },
+      Graphics: class { clear() { return this; } circle() { return this; } fill() { return this; } destroy() { this.destroyed = true; } },
+      Texture: { EMPTY: {} },
+    },
+    busy({ ignoreHome = false, ignoreInstance = false } = {}) {
+      if (home && !ignoreHome) return true;
+      if (streetTsid.startsWith('MPH_') && !ignoreInstance) return true;
+      return false;
+    },
+    query(name) {
+      if (name === 'homeEditMode') return editMode;
+      if (name === 'realtimeClient') return client;
+      return null;
+    },
+    param: () => null,
+    register(t) { registered.push(t); return t; },
+    unregister(t) { const i = registered.indexOf(t); if (i >= 0) registered.splice(i, 1); },
+    toast: (m) => toasts.push(m),
+    playSound() {},
+    addActivity() {},
+    refreshPack() {},
+    save() {},
+    setState() {},
+  };
+  return { engine, toasts, registered };
+}
+
+describe('#1774: Cubimal racing and battles work in owned and visited homes', () => {
+  it('allows racing at home (interior/yard) and in visited homes (MPH_*), but still blocks Decorate/Cultivate mode', () => {
+    const own = makeCubimalEngine({ streetTsid: 'RH_HOME_INT', home: true, editMode: null });
+    cubimalRaceFeature.restore({}, own.engine);
+    assert.equal(cubimalRaceFeature.runPackVerb('npc_cubimal_chick', 'cubimal_race', own.engine), true);
+    assert.equal(countItem(own.engine.inv, 'npc_cubimal_chick'), 1);
+    assert.equal(own.toasts.length, 0);
+    cubimalRaceFeature.onStreetClear(own.engine);
+
+    const visit = makeCubimalEngine({ streetTsid: 'MPH_42_IN', home: false, editMode: null });
+    cubimalRaceFeature.restore({}, visit.engine);
+    assert.equal(cubimalRaceFeature.runPackVerb('npc_cubimal_chick', 'cubimal_race', visit.engine), true);
+    assert.equal(countItem(visit.engine.inv, 'npc_cubimal_chick'), 1);
+    cubimalRaceFeature.onStreetClear(visit.engine);
+
+    const deco = makeCubimalEngine({ streetTsid: 'RH_HOME_INT', home: true, editMode: 'decorate' });
+    cubimalRaceFeature.restore({}, deco.engine);
+    cubimalRaceFeature.runPackVerb('npc_cubimal_chick', 'cubimal_race', deco.engine);
+    assert.equal(countItem(deco.engine.inv, 'npc_cubimal_chick'), 2);
+    assert.deepEqual(deco.toasts, ['Not right now.']);
+  });
+
+  it('allows cubimal battles at home and in visited homes, while still blocking Decorate mode', () => {
+    const own = makeCubimalEngine({ streetTsid: 'RH_HOME_EXT', home: true, editMode: null });
+    cubimalBattleFeature.restore({}, own.engine);
+    assert.equal(cubimalBattleFeature.runPackVerb('npc_cubimal_chick', 'cubimal_battle_p', own.engine), true);
+    assert.equal(countItem(own.engine.inv, 'npc_cubimal_chick'), 1);
+    cubimalBattleFeature.onStreetClear(own.engine);
+
+    const deco = makeCubimalEngine({ streetTsid: 'RH_HOME_EXT', home: true, editMode: 'cultivate' });
+    cubimalBattleFeature.restore({}, deco.engine);
+    cubimalBattleFeature.runPackVerb('npc_cubimal_chick', 'cubimal_battle_p', deco.engine);
+    assert.equal(countItem(deco.engine.inv, 'npc_cubimal_chick'), 2);
+    assert.equal(deco.toasts.length, 1);
+  });
+
+  it('accepts online cubi_races and cubi_fighters snapshots keyed by server home street (HOUSE_42) while client streetTsid is RH_HOME_INT', () => {
+    const handlers = new Map();
+    const client = {
+      state: 'online',
+      street: 'HOUSE_42',
+      me: { id: 1 },
+      on(kind, fn) {
+        if (!handlers.has(kind)) handlers.set(kind, []);
+        handlers.get(kind).push(fn);
+        return () => {};
+      },
+      send() { return true; },
+    };
+    const { engine, registered } = makeCubimalEngine({ streetTsid: 'RH_HOME_INT', home: true, client });
+    cubimalRaceFeature.restore({}, engine);
+    cubimalRaceFeature.onTick(16, 0, engine);
+    cubimalBattleFeature.restore({}, engine);
+    cubimalBattleFeature.onTick(16, 0, engine);
+
+    for (const fn of handlers.get('msg:cubi_races') || []) {
+      fn({ street: 'HOUSE_42', races: [{ id: 'r1', owner: 9, name: 'Ada', c: 'npc_cubimal_chick', x: 500, y: 300, speed: 40, secs: 4, ago: 0 }] });
+    }
+    assert.ok(registered.some((r) => r.classId === 'cubimal_racer'), 'online home cubi_races snapshot must register other player racer');
+
+    for (const fn of handlers.get('msg:cubi_fighters') || []) {
+      fn({ street: 'HOUSE_42', fighters: [{ id: 9, owner: 9, c: 'npc_cubimal_chick', label: 'Chick Cubimal Lvl.1', level: 1, style: 'p', x: 600, y: 300, state: 'waiting', ego: 10, vs: 0 }] });
+    }
+    assert.ok(registered.some((r) => r.classId === 'cubimal_fighter'), 'online home cubi_fighters snapshot must register other player fighter');
+
+    // Stale snapshot from a different street must still be ignored.
+    const countBefore = registered.length;
+    for (const fn of handlers.get('msg:cubi_races') || []) {
+      fn({ street: 'HOME_99', races: [] });
+    }
+    assert.equal(registered.length, countBefore, 'stale snapshot for another street must not clear current home racers');
+    cubimalRaceFeature.onStreetClear(engine);
+    cubimalBattleFeature.onStreetClear(engine);
   });
 });

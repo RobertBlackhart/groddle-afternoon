@@ -103,6 +103,7 @@ import {
 import { cleanCopyTagOf } from '../copy-tags.js?v=0824b483';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
 import { cubimalBattleLabel, cubimalBattleStats, cubimalTagName, cubimalTagWith } from '../cubimal-battle.js?v=9001ce17';
+import { readVisitScene } from '../neighbours-mp.js?v=ac2b411d';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { OBJECT_NAME_NEEDS_MSG, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 
@@ -257,12 +258,29 @@ function poof(engine, x, y) {
 
 // —— Race ———————————————————————————————————————————————————————————————
 
+function busyForCubimal(engine) {
+  // #1774: Glitch's npc_cubimal_base verbs.race has no location restriction, so own homes
+  // (home street, yards, house, tower, apartment, treehouse) and visited homes (MPH_* scenes)
+  // allow racing unless Decorate/Cultivate mode or another panel/verb/instance is active.
+  return Boolean(
+    engine.query?.('homeEditMode', engine) ||
+      engine.busy?.({ ignoreHome: true, ignoreInstance: Boolean(readVisitScene(engine.streetTsid)) })
+  );
+}
+
+function sameRaceStreet(msgStreet, engine, client) {
+  if (!msgStreet) return true;
+  if (client?.street && msgStreet === client.street) return true;
+  if (engine?.streetTsid && msgStreet === engine.streetTsid) return true;
+  return !client?.street && !engine?.streetTsid;
+}
+
 function startRace(engine, classTsid, copy = null) {
   eng = engine;
   const info = cubimalInfo(classTsid);
   const player = engine.player;
   if (!info || !player || !engine.started) return false;
-  if (engine.busy?.()) {
+  if (busyForCubimal(engine)) {
     engine.toast?.('Not right now.');
     return false;
   }
@@ -563,7 +581,7 @@ function ensureSession(engine) {
   session = { client, offs };
   on('msg:cubi_race', (msg, e) => addOther(e, msg.race));
   on('msg:cubi_races', (msg, e) => {
-    if (msg.street && e.streetTsid && msg.street !== e.streetTsid) return;
+    if (!sameRaceStreet(msg.street, e, client)) return;
     clearOthers(e);
     for (const race of Array.isArray(msg.races) ? msg.races : []) addOther(e, race);
   });

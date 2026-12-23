@@ -49,6 +49,7 @@ import {
   cubimalTagWith,
 } from '../cubimal-battle.js?v=9001ce17';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
+import { readVisitScene } from '../neighbours-mp.js?v=ac2b411d';
 
 export const CUBIMAL_BATTLE_FEATURE_ID = 'cubimal-battle';
 const SOLO_ID = 'solo';
@@ -268,6 +269,22 @@ function giveBack(engine, { quiet = false } = {}) {
   publish(engine);
 }
 
+function busyForCubimal(engine) {
+  // #1774: own homes and visited homes allow cubimal battles too unless decorating/cultivating
+  // or another panel/verb/instance is active.
+  return Boolean(
+    engine.query?.('homeEditMode', engine) ||
+      engine.busy?.({ ignoreHome: true, ignoreInstance: Boolean(readVisitScene(engine.streetTsid)) })
+  );
+}
+
+function sameBattleStreet(msgStreet, engine, client) {
+  if (!msgStreet) return true;
+  if (client?.street && msgStreet === client.street) return true;
+  if (engine?.streetTsid && msgStreet === engine.streetTsid) return true;
+  return !client?.street && !engine?.streetTsid;
+}
+
 function startBattle(engine, classTsid, style, copy = null) {
   eng = engine;
   const player = engine.player;
@@ -276,7 +293,7 @@ function startBattle(engine, classTsid, style, copy = null) {
     engine.toast?.(TEXT.busy);
     return false;
   }
-  if (engine.busy?.()) {
+  if (busyForCubimal(engine)) {
     engine.toast?.(TEXT.notNow);
     return false;
   }
@@ -353,7 +370,7 @@ function ensureSession(engine) {
   const on = (kind, fn) => offs.push(client.on(kind, (msg) => fn(msg || {}, eng || engine)));
   session = { client, offs };
   on('msg:cubi_fighters', (msg, e) => {
-    if (msg.street && e.streetTsid && msg.street !== e.streetTsid) return;
+    if (!sameBattleStreet(msg.street, e, client)) return;
     clearFighters(e);
     for (const f of Array.isArray(msg.fighters) ? msg.fighters : []) placeFighter(e, f);
   });
