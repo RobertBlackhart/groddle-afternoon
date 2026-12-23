@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { before, describe, it } from 'node:test';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a233528e';
-import { applyBuff, buffPhysics, createBuffState, hasBuff, listActiveBuffs, removeBuff, tickBuffs } from '../public/js/buffs.js?v=28cb11a7';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9f659afe';
+import { applyBuff, buffPhysics, createBuffState, hasBuff, listActiveBuffs, removeBuff, tickBuffs } from '../public/js/buffs.js?v=5af6e3b9';
 
 const pub = join(import.meta.dirname, '..', 'public');
 

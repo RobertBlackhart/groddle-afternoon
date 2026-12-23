@@ -33,7 +33,7 @@ import {
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=62a06dcb';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=1c0e5bac';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=b4fc1025';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -221,7 +221,7 @@ describe('solo: your own lot and For Sale houses (features/quarter-feature.js)',
     assert.equal([...engine.targets].filter((x) => /^Owned/.test(x.subtitle)).length, 1);
     const other = quarterFeature.verbsFor(lotTarget(engine, 1145), engine)[0];
     assert.equal(other.enabled, false);
-    assert.equal(other.reason, QUARTER_TEXT.hasOther);
+    assert.equal(other.reason, QUARTER_TEXT.hasOther + ' Or keep it and own another: finish the quest A Second Key.');
     const mine = quarterFeature.verbsFor(lotTarget(engine, 1135), engine).map((v) => v.id);
     // #807: then the owner's name sign verbs (the Lot look verb went with house1205).
     assert.deepEqual(mine, ['quarter_visit', 'quarter_house', 'quarter_name', 'quarter_sign', 'quarter_release']);

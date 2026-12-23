@@ -43,7 +43,7 @@ import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=a19b
 import { withMakeItYoursQuest } from '../../public/js/make-it-yours-quest.js?v=1f8151d1';
 import { withHallTourQuest } from '../../public/js/hall-tour-quest.js?v=fadfafae';
 import { withFindingYourWayQuest } from '../../public/js/finding-your-way-quest.js?v=2cb2f8c7';
-import { withAbodeDeedQuests } from '../../public/js/abode-deed-quests.js?v=5e7b3480';
+import { withAbodeDeedQuests } from '../../public/js/abode-deed-quests.js?v=868c8370';
 
 export const CAMERA_LINE = Object.freeze(['say_cheese', 'questswhere_the_heart_isjs', 'snappy_explorer', 'animal_qrazy', 'omg_bacon', 'wierd_n_wild', 'dead_head']);
 

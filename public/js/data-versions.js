@@ -1225,7 +1225,7 @@
       "play/whats-new-all.json": "aeebe9ae",
       "play/whats-new.json": "485621c3",
       "restoration/animations/data.json": "042056a6",
-      "restoration/gaps.json": "a3194e38",
+      "restoration/gaps.json": "284cd807",
       "restoration/made.json": "be3ea78b",
       "world/data.json": "1f81d977",
       "world/preview.webp": "6c0f58fd",

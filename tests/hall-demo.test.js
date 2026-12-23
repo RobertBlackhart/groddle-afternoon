@@ -30,7 +30,7 @@ import {
 } from '../public/js/hall-demo.js?v=03a12c33';
 import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=1577ec61';
 import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=39c307d6';
-import { oneClickChoice } from '../public/js/world-context-menu.js?v=28b87597';
+import { oneClickChoice } from '../public/js/world-context-menu.js?v=116e874c';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 

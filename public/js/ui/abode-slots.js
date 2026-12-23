@@ -37,6 +37,10 @@ export const ABODE_TEXT = Object.freeze({
   needLevel: (n) => `Reach level ${n}`,
   needTier: 'Unlock the first deed',
   needCurrants: (n) => `${n.toLocaleString('en-US')} more currants`,
+  // #1732, #1738: what a For Sale sign says after "sell it first": the other way, a deed.
+  hintBuy: (title, price) => `Or keep it and own another: buy the ${title} deed (${price.toLocaleString('en-US')} currants) in Your places, under Abode slots (X, then Shift+H).`,
+  hintQuest: (title) => `Or keep it and own another: finish the quest ${title}.`,
+  hintLevel: (title, n) => `Or keep it and own another: reach level ${n} for the ${title} deed.`,
   bonus: (used, free) => `Extra slots: ${used} used, ${free} free`,
 });
 
@@ -121,6 +125,18 @@ export function abodeDeedModel(slots, deeds = [], { completed = [], level = 1, c
     // Open by itself when a deed can be bought now.
     open: cards.some((c) => c.state === 'ready'),
   };
+}
+
+/**
+ * #1732, #1738: a refused buy ("You already own an apartment, which you'll need to sell") named only the sale,
+ * so players who had finished A Second Key never found its deed. The next deed's step in words, '' with every
+ * deed bought or no model. `m`: abodeDeedModel.
+ */
+export function abodeDeedHint(m) {
+  const c = m?.cards?.find((card) => card.state !== 'unlocked');
+  if (!c) return '';
+  if (c.state !== 'locked') return ABODE_TEXT.hintBuy(c.title, c.price);
+  return c.needs.includes(ABODE_TEXT.needQuest(c.title)) ? ABODE_TEXT.hintQuest(c.title) : ABODE_TEXT.hintLevel(c.title, c.minLevel);
 }
 
 /** The fold under the Home window's places: the base slots, the deeds, the extra slots line. */

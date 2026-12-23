@@ -71,11 +71,11 @@ import {
   wisdomCheck,
   wisdomMessage,
 } from '../public/js/potions.js?v=67a0c80a';
-import { potionsFeature, usePotionNow, pourSauce } from '../public/js/features/potions-feature.js?v=4234bf3f';
+import { potionsFeature, usePotionNow, pourSauce } from '../public/js/features/potions-feature.js?v=3de575b9';
 import { husbandryPack } from '../public/js/animal-husbandry.js?v=0265fccd';
 import { XP_FOR_LEVEL } from '../public/js/progression.js?v=05ff0260';
 import { moodScaledXp } from '../public/js/mood-xp.js?v=ef83f02b';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a233528e';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=9f659afe';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

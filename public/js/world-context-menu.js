@@ -68,6 +68,8 @@ export const OWN_ONE_CLICK = Object.freeze({
   // Decorate mode; right-click / long-press / Enter still opens the verb menu.
   apartment_switch: Object.freeze({ verb: 'apartment_light_toggle' }),
   home_light_switch: Object.freeze({ verb: 'home_switch_flip' }),
+  // #1729: the placed switch's target names its item (state.itemClass, which oneClickItem reads first).
+  furniture_light_switch: Object.freeze({ verb: 'home_switch_flip' }),
 });
 
 /**

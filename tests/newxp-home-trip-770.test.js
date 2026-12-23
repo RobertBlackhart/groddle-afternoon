@@ -14,9 +14,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GENTLE_ISLAND, HOME_TRIP_REFUSED, ISLAND_STEPS, homeTripOpen, tutorialHoldLine } from '../public/js/newxp.js?v=c2020e96';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=ada544b6';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=2b429091';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { FEATURES } from '../public/js/features/index.js?v=6bfb057a';
+import { FEATURES } from '../public/js/features/index.js?v=c0c99b07';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');
@@ -68,7 +68,7 @@ describe('#770 no trip home before the tutorial sends you there', () => {
     const block = game.slice(bs, game.indexOf('\n}\n', bs));
     assert.match(block, /const held = features\.query\('homeTripGate', engine\);\s*if \(held && held\.ok === false\) return \{ reason: 'tutorial'/);
     // The Home panel, the Map, the ticket and the slash commands all travel by teleportHome.
-    assert.match(game, /homeTravel\(action(, \{ door = '' \} = \{\})?\) \{\n(\s+\/\/.*\n)?\s+if \(action === 'teleport' \|\| action === 'teleport-inside'\) return teleportHome\(/);
+    assert.match(game, /homeTravel\(action(, \{ door = ''(, throughDoor = false)? \} = \{\})?\) \{\n(\s+\/\/.*\n)?\s+if \(action === 'teleport' \|\| action === 'teleport-inside'\) return teleportHome\(/);
   });
 
   it('cites main.js and newbie_island.js', { skip: !existsSync(gsjs) && 'no GSJS checkout' }, () => {

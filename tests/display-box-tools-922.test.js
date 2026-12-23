@@ -25,7 +25,7 @@ import { join } from 'node:path';
 import { createHomeDecorState, displayDeposit, displayKeepsCopies, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=41d385c0';
 import { applyOwnerOp, displayCopies, takeDisplayCopies } from '../public/js/home-storage.js?v=20aca1da';
 import { canBeTraded } from '../public/js/tradeable.js?v=66736859';
-import { boxCopyNote } from '../public/js/features/home-storage-feature.js?v=d888c5c6';
+import { boxCopyNote } from '../public/js/features/home-storage-feature.js?v=105c68f2';
 import { bindToolInventory, createToolConditionState, lastCopyPoints, receiveToolCopies, toolCopies } from '../public/js/tools.js?v=4d3578e7';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

@@ -369,17 +369,17 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=1026d822';
 import { fadeInNewNear } from '../poof-fade.js?v=72466584';
-import { projectApi } from './street-jobs-feature.js?v=e0c57e03';
+import { projectApi } from './street-jobs-feature.js?v=b7db2793';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=6b066e49';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=089afd57';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=647c16b9';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=f57c0f16';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=6b81d39a';
 import { renderHomeLocation } from '../home-shot-render.js?v=aa37e8b3';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=fc68b987';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=530fa15d';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a4dc9c54';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=e339ee1a';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=30f6a5aa';
 import { patchesFeature, plotStill } from './patches-feature.js?v=4d9084bd';
 import { BAND_Z, depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=eacee308';
@@ -439,7 +439,7 @@ import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=e297bb4e';
 import { pickFront } from '../pick.js?v=9fa54d4e';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=e06f4800';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
-import { payDrop } from './drops-feature.js?v=62bfcf52';
+import { payDrop } from './drops-feature.js?v=35f0290d';
 import { rollDropTable } from '../drop-tables.js?v=174f3013';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, homeHeldCounts, isStorageClass, storagePickupLock } from '../home-storage.js?v=20aca1da';
@@ -16460,7 +16460,7 @@ export async function enterApartment(engine, at) {
   lastAptAt = spot;
   let res = null;
   try {
-    res = await engine.homeTravel('teleport-inside', { door: spot.label });
+    res = await engine.homeTravel('teleport-inside', { door: spot.label, throughDoor: true });
   } catch (err) {
     console.warn('[homes] apartment', err?.message || err);
   }
@@ -17126,7 +17126,7 @@ export async function enterTreehouse(engine, at) {
   lastTreeAt = spot;
   let res = null;
   try {
-    res = await engine.homeTravel('teleport-inside', { door: TREEHOUSE_TEXT.label });
+    res = await engine.homeTravel('teleport-inside', { door: TREEHOUSE_TEXT.label, throughDoor: true });
   } catch (err) {
     console.warn('[homes] treehouse', err?.message || err);
   }
@@ -18660,6 +18660,19 @@ export const homesFeature = {
   /** features/quarter-feature.js: through your apartment door ({ street, lot, label, hall }); resolves true once in. */
   enterApartment(at, engine) {
     return enterApartment(engine, at);
+  },
+
+  /**
+   * #1731: Up at the top of a Fen apartment's exit ladder is the way out, by itself, as through its hatch (game.js
+   * updateLadderTopSignposts). Not while decorating; null for any other ladder.
+   */
+  leaveByLadderTop(wall, engine) {
+    if (!inBogApartment() || mode === 'decorate') return null;
+    const spec = bogStyleSpec(bogLayoutHere(), decor?.bogFixtures);
+    if (!spec.door?.ceilingExit) return null;
+    const exit = spec.ladders.find((l) => l.x === spec.door.x);
+    if (!exit || exit.id !== wall?.id) return null;
+    return homesFeature.runVerb({ classId: 'apartment_door' }, 'apartment_leave', engine) === true;
   },
 
   /** #661: renderHomeScene's music: the street style you have now (Change Style changes it). */

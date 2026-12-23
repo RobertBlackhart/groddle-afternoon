@@ -36,7 +36,7 @@ import {
   refusalText,
   sellBack,
 } from '../public/js/quarter.js?v=b4a82798';
-import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=1c0e5bac';
+import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=b4fc1025';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -299,7 +299,7 @@ describe('one of each: a Quarter lot and an apartment (Austin 2026-11-30)', () =
     quarterFeature.runVerb(lotTarget(engine, 1105), 'quarter_claim', engine);
     const second = quarterFeature.verbsFor(lotTarget(engine, 1115), engine)[0];
     assert.equal(second.enabled, false);
-    assert.equal(second.reason, "This location is for sale. You already own a Quarter lot, which you'll need to sell before you can buy a new one.");
+    assert.equal(second.reason, "This location is for sale. You already own a Quarter lot, which you'll need to sell before you can buy a new one. Or keep it and own another: finish the quest A Second Key.");
     // To the floor: an apartment as well.
     quarterFeature.onStreetClear(engine);
     engine.street = street(FLOOR);
@@ -311,7 +311,7 @@ describe('one of each: a Quarter lot and an apartment (Austin 2026-11-30)', () =
     assert.equal(engine.pc.currants, 10000 - 4000 - 1500);
     const other = quarterFeature.verbsFor(lotTarget(engine, 220), engine)[0];
     assert.equal(other.enabled, false);
-    assert.equal(other.reason, APARTMENT_TEXT.hasOther);
+    assert.equal(other.reason, APARTMENT_TEXT.hasOther + ' Or keep it and own another: finish the quest A Second Key.');
     assert.deepEqual(quarterFeature.save(), { street: BLOCK, lot: 1105, paid: 4000, apartment: { street: FLOOR, lot: 210, paid: 1500 } });
     // Selling the apartment keeps the lot.
     quarterFeature.runVerb(lotTarget(engine, 210), 'quarter_release', engine);

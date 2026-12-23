@@ -40,8 +40,8 @@ import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=62a06dcb
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { addQuarterBoard } from '../public/js/street-render.js?v=2fec9af1';
-import { signpostArmRows } from '../public/js/world-context-menu.js?v=28b87597';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=1c0e5bac';
+import { signpostArmRows } from '../public/js/world-context-menu.js?v=116e874c';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=b4fc1025';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -234,7 +234,7 @@ describe('one lot per player across blocks (pols_canBuy has_other)', () => {
     assert.equal(lotTarget(engine, 1205).label, '1205 Marylpole Mount Quarter');
     const [verb] = quarterFeature.verbsFor(lotTarget(engine, 1205), engine);
     assert.equal(verb.enabled, false);
-    assert.equal(verb.reason, QUARTER_TEXT.hasOther);
+    assert.equal(verb.reason, QUARTER_TEXT.hasOther + ' Or keep it and own another: finish the quest A Second Key.');
   });
 
   it('online: the site says the lot you hold on any block, and a claim on another is refused before it is sent', async () => {
@@ -255,10 +255,10 @@ describe('one lot per player across blocks (pols_canBuy has_other)', () => {
       assert.equal(_quarterState().held.lot.street, 'GQRMM1100BLOCK1');
       const [verb] = quarterFeature.verbsFor(lotTarget(engine, 1215), engine);
       assert.equal(verb.enabled, false);
-      assert.equal(verb.reason, QUARTER_TEXT.hasOther);
+      assert.equal(verb.reason, QUARTER_TEXT.hasOther + ' Or keep it and own another: finish the quest A Second Key.');
       quarterFeature.runVerb(lotTarget(engine, 1215), 'quarter_claim', engine);
       assert.deepEqual(client.sent, [], 'not sent');
-      assert.equal(engine.log.toasts.at(-1), QUARTER_TEXT.hasOther);
+      assert.equal(engine.log.toasts.at(-1), QUARTER_TEXT.hasOther + ' Or keep it and own another: finish the quest A Second Key.');
     } finally {
       globalThis.document = savedDoc;
       globalThis.fetch = savedFetch;

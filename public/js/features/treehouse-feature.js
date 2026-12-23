@@ -66,6 +66,7 @@ import {
   treehouseQaSpot,
   treehouseSliceSave,
 } from '../treehouse.js?v=dfcafb09';
+import { abodeDeedHint } from '../ui/abode-slots.js?v=0c250885';
 import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=aef753b0';
 import { homeSaleDialog } from '../home-sale.js?v=dd477149';
 import { buybackLine } from '../home-buyback.js?v=50be238b';
@@ -254,7 +255,7 @@ function ensureOnline(engine) {
       refresh(engine);
       askListing(engine);
     } else {
-      tell(engine, refusal(msg?.why, msg?.text));
+      tell(engine, refusal(msg?.why, msg?.text, engine));
       if (['taken', 'have', 'unlisted', 'currants'].includes(msg?.why)) {
         refresh(engine);
         askListing(engine);
@@ -303,8 +304,8 @@ function ensureOnline(engine) {
 }
 
 /** quarter.go / Quarter.php refusals in the treehouse's words where they differ. */
-function refusal(why, text = '') {
-  if (why === 'have') return TREEHOUSE_TEXT.hasOther;
+function refusal(why, text = '', engine = null) {
+  if (why === 'have') return haveText(engine);
   if (why === 'unlisted') return TREEHOUSE_TEXT.unlisted;
   if (why === 'none') return TREEHOUSE_TEXT.none;
   if (why === 'busy') return QUARTER_TEXT_BUSY;
@@ -580,13 +581,18 @@ function lotPriceHere(engine, lot) {
   return Number.isInteger(p) && p >= 0 ? p : TREEHOUSE_PRICE;
 }
 
+/** #1732, #1738: a treehouse held already: sell it, or the next deed (quarter-feature's slot cards). */
+function haveText(engine) {
+  return [TREEHOUSE_TEXT.hasOther, abodeDeedHint(engine?.query?.('abodeSlotCards', engine))].filter(Boolean).join(' ');
+}
+
 function whyText(why, price, engine = null) {
   const shut = why === 'closed' ? closedQuarterOf(engine, engine?.street?.tsid) : null;
   return {
     closed: closedRoadText(shut),
     unlisted: TREEHOUSE_TEXT.unlisted,
     paper: GAZETTE_TEXT.needPaper(engine?.query?.('gazetteHint', engine) || ''),
-    have: TREEHOUSE_TEXT.hasOther,
+    have: haveText(engine),
     currants: `This location is for sale for ${price.toLocaleString('en-US')} currants (more than you have right now!)`, // inc_houses.js:348
     no_home: 'You need a home street first.', // Neighbours TEXT_NO_HOME
     taken: 'Someone else has just claimed that lot.', // quarter.go quarterTextTaken
@@ -1092,7 +1098,10 @@ export const treehouseFeature = {
     }
     if (s.sale) {
       const price = lotPriceHere(engine, s.lot);
-      return [v('treehouse_buy', TREEHOUSE_TEXT.buyVerb, TREEHOUSE_TEXT.buyTip(price), true),
+      // #1732: the row says why before a click, as a lot's and an apartment's do (still being asked: the click asks).
+      const why = buyWhy(engine, s.lot);
+      const shut = Boolean(why) && why !== 'checking';
+      return [{ ...v('treehouse_buy', TREEHOUSE_TEXT.buyVerb, TREEHOUSE_TEXT.buyTip(price), true), enabled: !shut, reason: shut ? whyText(why, price, engine) || TREEHOUSE_TEXT.notTodayLine : '' },
         ...movesTo(engine, s.lot).map((m) => ({ ...v(`treehouse_move:${m.from.street}:${m.from.lot}`, MOVE_TEXT.verb(m.several ? m.label : ''), MOVE_TEXT.tip(m.label, m.cost)), enabled: !m.why && !pending, reason: moveRefusal(engine, m) })),
         v('treehouse_look', 'look', TREEHOUSE_TEXT.saleTip)];
     }

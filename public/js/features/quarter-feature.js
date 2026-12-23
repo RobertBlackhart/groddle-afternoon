@@ -60,7 +60,7 @@ import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadTe
 import { HOME_APARTMENT_TSID } from '../homes.js?v=33c6b093';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=fd2789c8';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=99defee9';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=2fec9af1';
 import { homeStreetLayout } from '../home-cultivation.js?v=01bc9ccf';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
@@ -135,12 +135,12 @@ import {
   REAL_ESTATE_DEED_1_DEF,
   REAL_ESTATE_DEED_2,
   REAL_ESTATE_DEED_2_DEF,
-} from '../abode-deed-quests.js?v=5e7b3480';
-import { acceptOffer } from '../quest-offers.js?v=d0493ee3';
-import { parseQuestConversation } from '../quests.js?v=92abe4b6';
-import { towerApi } from './home-tower-feature.js?v=647c16b9';
+} from '../abode-deed-quests.js?v=868c8370';
+import { acceptOffer } from '../quest-offers.js?v=bf4ff17e';
+import { parseQuestConversation } from '../quests.js?v=40bb2830';
+import { towerApi } from './home-tower-feature.js?v=f57c0f16';
 import { TREEHOUSE_STYLES, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=dfcafb09';
-import { abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=eb37e67b';
+import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=0c250885';
 import { homeSaleDialog } from '../home-sale.js?v=dd477149';
 import { buybackLine } from '../home-buyback.js?v=50be238b';
 import { MOVE_TEXT, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=e43fa3e7';
@@ -448,6 +448,8 @@ function ownBlock(engine, tsid) {
 
 /** A refusal's words: a closed block's road (closedRoadText), else quarter.js refusalText (a floor kept for something new: its own words). */
 function refusal(why, street, opts) {
+  // #1732, #1738: a home of this kind held already: selling it is one way, a deed the other.
+  if (why === 'have' && opts?.engine) return [refusalText(why, street), abodeDeedHint(abodeSlotCards(opts.engine))].filter(Boolean).join(' ');
   return why === 'closed' && !isSoonFloor(street) ? closedRoadText(closedHomeQuarterOf(street, () => true)) : refusalText(why, street, opts);
 }
 
@@ -939,7 +941,7 @@ function ensureOnline(engine) {
       if (!released) boughtBack(engine, kind, held[kind]);
       refresh(engine, { force: true });
     } else {
-      tell(engine, msg?.text || refusal(msg?.why, street));
+      tell(engine, (msg?.why !== 'have' && msg?.text) || refusal(msg?.why, street, { engine }));
       if (msg?.why === 'taken' || msg?.why === 'have' || msg?.why === 'currants') refresh(engine, { force: true });
     }
   };
@@ -1135,7 +1137,7 @@ function settleHomestead(engine, street) {
 function claim(engine, lot) {
   const why = claimWhy(engine, lot);
   const price = lotPrice(engine.street, lot);
-  if (why) return tell(engine, refusal(why, engine.street?.tsid, { price }));
+  if (why) return tell(engine, refusal(why, engine.street?.tsid, { price, engine }));
   const street = engine.street?.tsid;
   if (!multiplayer(engine)) {
     // Solo: the save's purse pays (pols_buyHouse stats_try_remove_currants).
@@ -2366,7 +2368,7 @@ export const quarterFeature = {
     if (!row) {
       const why = claimWhy(engine, lot);
       const price = lotPrice(engine.street, lot);
-      return [{ id: 'quarter_claim', label: T.claimVerb, tooltip: T.claimTip(price), enabled: !why && !pending, reason: why ? refusal(why, engine.street?.tsid, { price }) : '', durationMs: 0 }, ...moveVerbs(engine, lot)];
+      return [{ id: 'quarter_claim', label: T.claimVerb, tooltip: T.claimTip(price), enabled: !why && !pending, reason: why ? refusal(why, engine.street?.tsid, { price, engine }) : '', durationMs: 0 }, ...moveVerbs(engine, lot)];
     }
     const apartment = isApartmentStreet(engine.street?.tsid);
     if (apartment && row.owner.id === myId(engine)) {

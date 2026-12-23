@@ -620,6 +620,11 @@ export function _setShowroomTestState(opts = null) {
 export const housingShowroomFeature = {
   id: SHOWROOM_FEATURE_ID,
 
+  /** #1736: the practice copy's 999,999,999 currants earn no Pennypincher, Moneybags or Lovable Skinflint. */
+  currantsBadgesHeld() {
+    return st.active || null;
+  },
+
   init(engine) {
     const parsed = detectParams(engine);
     if (!parsed) {

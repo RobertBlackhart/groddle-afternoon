@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ABODE_TEXT, abodeDeedModel, abodeId, abodeRows, abodeSlotsHtml, multiKinds } from '../public/js/ui/abode-slots.js?v=eb37e67b';
-import { ABODE_DEED_TIERS } from '../public/js/abode-deed-quests.js?v=5e7b3480';
+import { ABODE_TEXT, abodeDeedModel, abodeId, abodeRows, abodeSlotsHtml, multiKinds } from '../public/js/ui/abode-slots.js?v=0c250885';
+import { ABODE_DEED_TIERS } from '../public/js/abode-deed-quests.js?v=868c8370';
 import { abodeSlotSummary } from '../public/js/quarter.js?v=b4a82798';
 import { homeSaleLines, homeSaleText } from '../public/js/home-sale.js?v=dd477149';
 

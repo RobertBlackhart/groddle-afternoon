@@ -28,7 +28,7 @@ import { withHallTourQuest } from './hall-tour-quest.js?v=fadfafae';
 // Ours (Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 1): the Magic Rock's Finding Your Way.
 import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=2cb2f8c7';
 // Ours (I502, Austin Option A): hard-earned extra abode slot deed quests (real_estate_deed_1 & real_estate_deed_2).
-import { withAbodeDeedQuests } from './abode-deed-quests.js?v=5e7b3480';
+import { withAbodeDeedQuests } from './abode-deed-quests.js?v=868c8370';
 
 const CACHE = {
   quests: null,

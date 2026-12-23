@@ -37,7 +37,7 @@ import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt 
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=97efb054';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=0ac9a0f1';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
-import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=e8a20783';
+import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=6fa38ba6';
 import { esc } from './parts.mjs';
 import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=b4a82798';
 import { HOME_STYLES } from '../../public/js/homes.js?v=33c6b093';
@@ -48,7 +48,7 @@ import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEV
 import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=50be238b';
 import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=54696715';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=dd477149';
-import { ABODE_DEED_TIERS } from '../../public/js/abode-deed-quests.js?v=5e7b3480';
+import { ABODE_DEED_TIERS } from '../../public/js/abode-deed-quests.js?v=868c8370';
 import { MOVING_FEE, moveCost } from '../../public/js/home-move.js?v=e43fa3e7';
 import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=dfcafb09';
 import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=abda27e9';
@@ -63,7 +63,7 @@ import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../publi
 import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=7e5e5882';
 import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, offerDefaultCount, strikeDamageFor } from '../../public/js/rook-attack.js?v=7cc71548';
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=a03f220d';
-import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=d0493ee3';
+import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=bf4ff17e';
 import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=2c4cd597';
 import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=3879ddde';
 import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=97efb054';

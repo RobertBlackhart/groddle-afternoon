@@ -44,7 +44,7 @@ import {
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { addQuarterBoard } from '../public/js/street-render.js?v=2fec9af1';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=1c0e5bac';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=b4fc1025';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -253,7 +253,7 @@ describe('one lot per player across every quarter (pols_canBuy has_other)', () =
     const [verb] = quarterFeature.verbsFor(t, engine);
     assert.equal(verb.id, 'quarter_claim');
     assert.equal(verb.enabled, false);
-    assert.equal(verb.reason, QUARTER_TEXT.hasOther);
+    assert.equal(verb.reason, QUARTER_TEXT.hasOther + ' Or keep it and own another: finish the quest A Second Key.');
   });
 
   it('solo: claim and give up on Mien Evoke Quarter, the lot saved with its street', () => {
@@ -269,7 +269,7 @@ describe('one lot per player across every quarter (pols_canBuy has_other)', () =
     const there = fakeEngine(mm);
     quarterFeature.onStreetEnter(mm, there);
     assert.equal(lotTarget(there, 1145).subtitle, QUARTER_TEXT.forSale);
-    assert.equal(quarterFeature.verbsFor(lotTarget(there, 1145), there)[0].reason, QUARTER_TEXT.hasOther);
+    assert.equal(quarterFeature.verbsFor(lotTarget(there, 1145), there)[0].reason, QUARTER_TEXT.hasOther + ' Or keep it and own another: finish the quest A Second Key.');
     // Back on Mien Evoke Quarter, give it up.
     quarterFeature.onStreetEnter(block, engine);
     quarterFeature.runVerb(lotTarget(engine, 1145), 'quarter_release', engine);
@@ -293,7 +293,7 @@ describe('one lot per player across every quarter (pols_canBuy has_other)', () =
       assert.deepEqual([_quarterState().held.lot.lot, _quarterState().held.lot.street], [1105, 'GQRMM1100BLOCK1']);
       const [verb] = quarterFeature.verbsFor(lotTarget(engine, 1105), engine);
       assert.equal(verb.enabled, false, '1105 here is not the 1105 you hold');
-      assert.equal(verb.reason, QUARTER_TEXT.hasOther);
+      assert.equal(verb.reason, QUARTER_TEXT.hasOther + ' Or keep it and own another: finish the quest A Second Key.');
       quarterFeature.runVerb(lotTarget(engine, 1105), 'quarter_claim', engine);
       assert.deepEqual(client.sent, [], 'not sent');
       // With no lot anywhere, the claim goes to the server and its answer names this quarter.

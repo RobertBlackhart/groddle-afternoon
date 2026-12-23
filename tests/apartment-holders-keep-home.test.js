@@ -46,15 +46,15 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { normalizePlayerSave } = await import('../public/js/player-save.js?v=0e2e3a65');
+const { normalizePlayerSave } = await import('../public/js/player-save.js?v=e42cb3ff');
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=5ffb955c');
 const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=41d385c0');
 const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=01bc9ccf');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=1c0e5bac');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=fd2789c8');
-const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=647c16b9');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=b4fc1025');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=99defee9');
+const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=f57c0f16');
 const { createGarden } = await import('../public/js/garden.js?v=5c31dc98');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=cf2491dd');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=77716df2');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -299,7 +299,7 @@ describe('solo: through the apartment door, then home (the game\'s own features)
   });
 
   it('the door leads into the apartment, a new and empty room: no house furniture copied into it', () => {
-    assert.deepEqual(r.apartment.trips, [['teleport-inside', { door: '240 Gregarious Towers' }]]);
+    assert.deepEqual(r.apartment.trips, [['teleport-inside', { door: '240 Gregarious Towers', throughDoor: true }]]);
     assert.equal(r.apartment.scene.tsid, APARTMENT_TSID);
     assert.equal(r.apartment.scene.apartment, true);
     assert.equal(r.apartment.decorIsApartment, true);

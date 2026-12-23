@@ -76,8 +76,8 @@ const {
   setTreehouseGround,
 } = await import('../public/js/treehouse.js?v=dfcafb09');
 const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=33c6b093');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=fc4dc805');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=fd2789c8');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=e6e13997');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=99defee9');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=bb256f6a');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=41d385c0');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=4d1e9a2f');
@@ -758,7 +758,7 @@ describe('the room: walk lines, walls, the door out and furniture', () => {
 
     const eng = homeEngine();
     assert.equal(await homesFeature.enterTreehouse(at, eng), true);
-    assert.deepEqual(eng.travels, [['teleport-inside', { door: 'Your Treehouse' }]]);
+    assert.deepEqual(eng.travels, [['teleport-inside', { door: 'Your Treehouse', throughDoor: true }]]);
     const scene = homesFeature.homeScene('interior', homeEngine());
     assert.equal(scene.tsid, TREEHOUSE_TSID);
     assert.equal(scene.width, TREEHOUSE.width);

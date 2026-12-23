@@ -39,10 +39,10 @@ import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=8126
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=65132bed';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { polCardTitle } from '../public/js/screen-fx.js?v=6286c524';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=1c0e5bac';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=b4fc1025';
 import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=6384cf42';
 import { Display, fakePixi } from './fake-scene.js';
-import { signpostArmRows } from '../public/js/world-context-menu.js?v=28b87597';
+import { signpostArmRows } from '../public/js/world-context-menu.js?v=116e874c';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -304,11 +304,11 @@ describe('claiming an apartment (solo)', () => {
     // Your apartment's door: Enter first; Sell (it was paid for) last, behind askSell's question (#1123: never next to Enter).
     assert.deepEqual(quarterFeature.verbsFor(mine, engine).map((v) => v.label), ['Enter your apartment', 'Hide my name on the door', 'Sell this apartment']);
     quarterFeature.runVerb(mine, 'quarter_apt_enter', engine);
-    assert.deepEqual(engine.log.home, [['teleport-inside', { door: '240 Gregarious Towers' }]]);
+    assert.deepEqual(engine.log.home, [['teleport-inside', { door: '240 Gregarious Towers', throughDoor: true }]]);
     // A second door is refused: one apartment.
     const other = quarterFeature.verbsFor(target(engine, 260), engine)[0];
     assert.equal(other.enabled, false);
-    assert.equal(other.reason, APARTMENT_TEXT.hasOther);
+    assert.equal(other.reason, APARTMENT_TEXT.hasOther + ' Or keep it and own another: finish the quest A Second Key.');
   });
 
   it('one of each (Austin 2026-11-30): a lot held, an apartment may be bought, and the other way round', () => {

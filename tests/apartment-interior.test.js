@@ -35,13 +35,13 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=5ffb955c');
 const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=b4a82798');
-const { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=1c0e5bac');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=fd2789c8');
+const { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=b4fc1025');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=99defee9');
 const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=1b43bbe3');
 const { isHomePlaceTsid } = await import('../public/js/homes.js?v=33c6b093');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=330e1f2d');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=05c358bc');
 const { PHONE_HOME_MIN_VIEW_W, phoneStage, sceneViewCap, sceneViewWidthCap } = await import('../public/js/location-view.js?v=b2b86807');
-const mbMod = import('../public/js/features/moving-box-feature.js?v=cf2491dd');
+const mbMod = import('../public/js/features/moving-box-feature.js?v=77716df2');
 const { movingBoxFeature: mbFeature } = await mbMod;
 
 const root = join(import.meta.dirname, '..');
@@ -147,7 +147,7 @@ describe('your apartment door opens your apartment, not your home street (solo)'
     quarterFeature.runVerb(doorOf(engine, 240), 'quarter_apt_enter', engine);
     await new Promise((r) => setTimeout(r, 0));
     // The trip home goes straight inside (teleportHome remembers the hall as the way back), never 'teleport' (the street).
-    assert.deepEqual(engine.log.home, [['teleport-inside', { door: '240 Gregarious Towers' }]]);
+    assert.deepEqual(engine.log.home, [['teleport-inside', { door: '240 Gregarious Towers', throughDoor: true }]]);
     assert.deepEqual(homesFeature._state().aptAt, { street: GT2, lot: 240, label: '240 Gregarious Towers', hall: 'Gregarious Towers, floor 2' });
     assert.equal(homesFeature.homeRoomLabel('interior'), '240 Gregarious Towers');
 

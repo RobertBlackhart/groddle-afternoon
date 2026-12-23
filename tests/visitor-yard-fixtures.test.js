@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { STICK_PICKUP, YARD_FIXTURES, YARD_MACHINES_MAX, normalizeYardMachines, yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../public/js/yard-fixtures-mp.js?v=779efe3d';
 import { normalizeYardView } from '../public/js/yard-verbs-mp.js?v=2e5757f2';
 import { MAGIC_STICKS, REMOTE_MACHINES } from '../public/js/animal-husbandry.js?v=0265fccd';
-import { STICK_SCALE } from '../public/js/features/animal-husbandry-feature.js?v=ca3ea39b';
+import { STICK_SCALE } from '../public/js/features/animal-husbandry-feature.js?v=ab4a8681';
 import { GAME_DIR, HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
