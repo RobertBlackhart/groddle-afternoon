@@ -12,10 +12,17 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  GRODDLE_LEAN,
   GRODDLE_PACE,
+  SPIRIT_LEAN_MS,
   SPIRIT_TURN_MS,
   STREET_SPIRIT_ART,
   createPacer,
+  groddlePose,
+  leanEase,
+  leanMs,
+  mixPose,
+  poseOffset,
   stopClip,
   paceLegMs,
   spiritAnchor,
@@ -27,8 +34,8 @@ import {
   spiritSheet,
   spiritStateBox,
   stepPacer,
-} from '../public/js/street-spirits.js?v=bef2d999';
-import { floorRun } from '../public/js/features/street-spirits-feature.js?v=641b69d4';
+} from '../public/js/street-spirits.js?v=f435f7d0';
+import { floorRun } from '../public/js/features/street-spirits-feature.js?v=a4fc92f9';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '../glitch-GameServerJS/items/street_spirit_groddle.js');
@@ -258,14 +265,14 @@ test('after a trade, both directions still arrive into a turn facing the way the
   }
 });
 
-test('the glide runs at the source speed, and the stop is idle_hold 1.5 s, the turn, its last frame held', () => {
+test('the glide runs at the source speed, and the stop is idle_hold 1.65 s, the turn, its last frame held', () => {
   for (let speed = 50; speed <= 55; speed++) {
     for (const span of [200, 150, 110]) assert.equal(paceLegMs({ left: 1000 - span, right: 1000 }, speed), Math.round((span / speed) * 1000));
   }
   assert.deepEqual(stopClip(0), { clip: 'idle', clipMs: 0 });
-  assert.deepEqual(stopClip(1499), { clip: 'idle', clipMs: 1499 });
-  assert.deepEqual(stopClip(1500), { clip: 'turn', clipMs: 0 });
-  assert.deepEqual(stopClip(9000), { clip: 'turn', clipMs: 7500 });
+  assert.deepEqual(stopClip(1649), { clip: 'idle', clipMs: 1649 });
+  assert.deepEqual(stopClip(1650), { clip: 'turn', clipMs: 0 });
+  assert.deepEqual(stopClip(9000), { clip: 'turn', clipMs: 7350 });
   // The glide clip runs from the leg's start.
   const s = stepPacer(createPacer({ range: RANGE, speed: SPEED }), 1234);
   assert.deepEqual([s.clip, s.clipMs], ['move', 1234]);
@@ -275,7 +282,73 @@ test('hovering it does not stop it (the client sent mouse-over only for npc clas
   assert.doesNotMatch(feature, /hoverInfo\?\.\(\)/);
 });
 
-test('the pace\'s clip changes crossfade (no two of its clips meet on one pose in the art)', () => {
-  assert.match(feature, /if \(change && s\.paced\) crossfade\(engine, s, now\)/);
-  assert.match(feature, /SPIRIT_CROSSFADE_MS = \d+/);
+test('W82: the pace\'s clip changes lean from the pose on screen into the next clip\'s', () => {
+  assert.match(feature, /if \(change && s\.paced\) startLean\(engine, s, now, want\)/);
+  assert.match(feature, /tickBob\(spirit, now\);\s*tickLean\(spirit, now\);/);
+});
+
+/** Where the top of the body (the head's own middle, 24.6 px over the body's) lands for a pose. */
+const headAt = (p) => {
+  const r = (p.deg * Math.PI) / 180;
+  return [p.x + 24.6 * Math.sin(r), p.y - 24.6 * Math.cos(r)];
+};
+
+test('W82: at every join the new clip starts where the old one left the body, and ends in its own pose', () => {
+  // [old clip, its frame, drawn mirrored] -> [new clip, its frame, drawn mirrored], as the pace plays them.
+  const joins = [
+    [['move', 70, false], ['idle', 0, false]],
+    [['idle', 49, false], ['turn', 0, false]],
+    [['turn', 36, false], ['move', 0, true]],
+    [['move', 70, true], ['idle', 0, true]],
+    [['turn', 36, true], ['move', 0, false]],
+    [['turn', 18, false], ['talk', 0, false]],
+  ];
+  const place = (own, off) => {
+    const c = Math.cos(off.rotation);
+    const s = Math.sin(off.rotation);
+    return { deg: own.deg + (off.rotation * 180) / Math.PI, x: c * own.x - s * own.y + off.x, y: s * own.x + c * own.y + off.y };
+  };
+  for (const look of Object.keys(STREET_SPIRIT_ART.groddle.looks)) {
+    assert.ok(GRODDLE_LEAN.looks[look], `${look} is measured`);
+    for (const [a, b] of joins) {
+      const from = groddlePose(look, ...a);
+      const to = groddlePose(look, ...b);
+      let last = from;
+      for (let ms = 0; ms <= SPIRIT_LEAN_MS; ms += 1000 / 60) {
+        const want = mixPose(from, to, leanEase(ms));
+        // The new clip and the old frame fading over it stand in one pose.
+        for (const own of [to, from]) {
+          const at = place(own, poseOffset(own, want));
+          for (const k of ['deg', 'x', 'y']) assert.ok(Math.abs(at[k] - want[k]) < 1e-9, `${look} ${a} ${b} ${ms} ${k}`);
+        }
+        const [x0, y0] = headAt(last);
+        const [x1, y1] = headAt(want);
+        assert.ok(Math.hypot(x1 - x0, y1 - y0) < 1.7, `${look} ${a} -> ${b} at ${Math.round(ms)} ms jumps`);
+        last = want;
+      }
+      assert.equal(leanEase(0), 0);
+      assert.equal(leanEase(SPIRIT_LEAN_MS), 1);
+    }
+  }
+});
+
+test('W82: standing up into the turn hardly dips back before it swings round, and never jumps', () => {
+  const at = (ms) => mixPose(groddlePose('lotus', 'idle', 49), groddlePose('lotus', 'turn', Math.floor((ms / 1000) * 30)), leanEase(ms, leanMs('turn'))).deg;
+  let last = at(0);
+  for (let ms = 0; ms <= SPIRIT_TURN_MS; ms += 1000 / 60) {
+    const d = at(ms);
+    assert.ok(d > -2.5, `${Math.round(ms)} ms: ${d}`);
+    assert.ok(Math.abs(d - last) < 2, `${Math.round(ms)} ms steps ${d - last}`);
+    last = d;
+  }
+  assert.ok(Math.abs(last - 13.31) < 1e-9);
+  assert.equal(leanMs('move'), SPIRIT_LEAN_MS);
+});
+
+test('W82: the turn starts in the glide\'s pose, and only once idle_hold has its eyes open again', () => {
+  assert.deepEqual(groddlePose('lotus', 'turn', 0), groddlePose('lotus', 'move', 50));
+  assert.ok(Math.abs(groddlePose('lotus', 'turn', 36).deg - 13.31) < 1e-9);
+  assert.ok(Math.abs(groddlePose('lotus', 'turn', 36, true).deg + 13.31) < 1e-9);
+  const frame = Math.floor((GRODDLE_PACE.holdBeforeTurnMs / 1000) * 30);
+  assert.ok(frame > 48 && frame < 60, `frame ${frame}`);
 });

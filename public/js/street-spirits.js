@@ -607,12 +607,92 @@ export const GRODDLE_PACE = Object.freeze({
   minRun: 40,
   /** Its centre stays this far inside its floor's ends (half its body overhangs otherwise). */
   floorInset: 30,
-  /** The footage: idle_hold this long after arriving, then the turn. */
-  holdBeforeTurnMs: 1500,
+  /**
+   * The footage: idle_hold about 1.5 s after arriving, then the turn. W82: 1650, once the blink on frames 39
+   * to 48 is over (at 1500 the eyes were shut, and the turn starts with them open).
+   */
+  holdBeforeTurnMs: 1650,
 });
 
 /** The turn clip's length (37 frames at 30 fps). */
 export const SPIRIT_TURN_MS = Math.round((37 / 30) * 1000);
+
+/**
+ * W82: how the Groddle spirit's body stands in each clip, so one clip can lean into the next. Its two moving
+ * groups (sprite 377's head and body containers) share one lean on every frame, so each pose is one turn and
+ * one shift of the same body: the glide leans 6.94 degrees the way it goes, idle_hold, talk and idle_cry stand
+ * upright, and the turn runs from the glide's lean to 13.31 the other way. No two of the pace's clips meet on
+ * one pose; Glitch cut between them. Degrees clockwise and px from the SWF's matrices, for the art facing left.
+ */
+export const GRODDLE_LEAN = Object.freeze({
+  upright: Object.freeze({ deg: 0, x: -0.3, y: 7.85 }),
+  move: Object.freeze({ deg: -6.94, x: 0.825, y: 7.575 }),
+  turnEnd: Object.freeze({ deg: 13.31, x: 8.05, y: 7.675 }),
+  /** The turn's lean on each frame; the last holds to the end of the clip. */
+  turnDegs: Object.freeze([
+    -6.94, -6.94, -6.94, -6.94, -6.94, -6.94, -6.94, -6.94, -6.94, -6.8, -6.3, -5.8, -5, -4, -2.8, -1.3, 0,
+    1.5, 3, 4.8, 6.3, 7.8, 9.3, 10.5, 11.6, 12.5, 13, 13.31,
+  ]),
+  /**
+   * Per look: how far its ground line (the sprite's anchor) is below the middle of the body, and where the flip
+   * axis is in the SWF's px. Measured: the values that lay idle_hold on the glide and the end of the turn on
+   * the mirrored glide (the 3x strips).
+   */
+  looks: Object.freeze({
+    dirt: Object.freeze({ up: 43, axis: 3.89 }),
+    sprout: Object.freeze({ up: 86, axis: 3.58 }),
+    flower: Object.freeze({ up: 59.5, axis: 4.08 }),
+    lotus: Object.freeze({ up: 73.75, axis: 3.58 }),
+    leafhat: Object.freeze({ up: 106.25, axis: 1.95 }),
+    feathers: Object.freeze({ up: 64.5, axis: 3.01 }),
+  }),
+});
+
+/** PURE: the pose a clip's frame draws, from the sprite's anchor, `flip` when it is drawn mirrored. */
+export function groddlePose(look, clip, frame = 0, flip = false) {
+  const { upright, move, turnEnd, turnDegs, looks } = GRODDLE_LEAN;
+  const at = looks[look] || looks.dirt;
+  let p = clip === 'move' ? move : upright;
+  if (clip === 'turn') {
+    const deg = turnDegs[Math.max(0, Math.min(turnDegs.length - 1, Math.floor(frame)))];
+    p = mixPose(move, turnEnd, (deg - move.deg) / (turnEnd.deg - move.deg));
+  }
+  const side = flip ? -1 : 1;
+  return { deg: side * p.deg, x: side * (p.x - at.axis), y: p.y - upright.y - at.up };
+}
+
+/** PURE: the pose `k` of the way from a to b. */
+export function mixPose(a, b, k) {
+  return { deg: a.deg + (b.deg - a.deg) * k, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+}
+
+/** PURE: how to turn (radians, about its anchor) and shift a sprite drawing pose `own` so it stands in `want`. */
+export function poseOffset(own, want) {
+  const rotation = ((want.deg - own.deg) * Math.PI) / 180;
+  const c = Math.cos(rotation);
+  const s = Math.sin(rotation);
+  return { rotation, x: want.x - (c * own.x - s * own.y), y: want.y - (s * own.x + c * own.y) };
+}
+
+/** How long the spirit takes to lean from one clip's pose into the next, and how fast the old drawing goes. */
+export const SPIRIT_LEAN_MS = 450;
+export const SPIRIT_FADE_MS = 200;
+/**
+ * The turn starts in the glide's lean, so standing up into it would dip 7 degrees back and then swing 20
+ * forward. The lean into it runs until its swing is done (frame 27) instead: hardly a dip, then one swing.
+ */
+export const SPIRIT_TURN_LEAN_MS = 900;
+
+/** PURE: how long the lean into `clip` takes. */
+export function leanMs(clip) {
+  return clip === 'turn' ? SPIRIT_TURN_LEAN_MS : SPIRIT_LEAN_MS;
+}
+
+/** PURE: the lean's progress (0..1) `ms` after the clip changed, slow at both ends. */
+export function leanEase(ms, length = SPIRIT_LEAN_MS) {
+  const k = Math.max(0, Math.min(1, ms / length));
+  return k * k * (3 - 2 * k);
+}
 
 /** randInt(50, 55) px/s, fixed per street so every player's spirit glides at one speed. */
 export function paceSpeed(tsid) {

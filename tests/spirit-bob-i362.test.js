@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as spirits from '../public/js/street-spirits.js?v=bef2d999';
+import * as spirits from '../public/js/street-spirits.js?v=f435f7d0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const feature = readFileSync(join(root, 'public/js/features/street-spirits-feature.js'), 'utf8');
@@ -47,6 +47,6 @@ describe('I362 the street spirit bobs as in Glitch', () => {
     // The pace keeps the ground (baseY), so the bob never walks it up or down.
     assert.match(feature, /walkSurfaceY\(engine\.platforms, g\.x, s\.baseY, \{ up: 12, down: 12 \}\);\n\s*if \(y != null\) s\.baseY = y;/);
     const onTick = feature.slice(feature.indexOf('  onTick(dtMs, now, engine) {'), feature.indexOf('  runVerbOverride('));
-    assert.match(onTick, /\n {4}tickBob\(spirit, now\);\n {4}publish\(engine\);/, 'after the clip is chosen, for every variant');
+    assert.match(onTick, /\n {4}tickBob\(spirit, now\);\n {4}tickLean\(spirit, now\);\n {4}publish\(engine\);/, 'after the clip is chosen, for every variant');
   });
 });

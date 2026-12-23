@@ -9,7 +9,7 @@
  *
  * Behaviour from GameServerJS:
  * - Groddle: paces (#848, js/street-spirits.js GRODDLE_PACE): glides up to
- *   200 px in idle_move, stops in idle_hold, turns 1.5 s later, moves off
+ *   200 px in idle_move, stops in idle_hold, turns 1.65 s later, moves off
  *   10 s after arriving; stands still in idle_hold while the player has its
  *   menu or store open, talks to it, or while it cries, and moves off 1.5 s
  *   after. Talk
@@ -94,7 +94,13 @@ import {
   zuttoNear,
   zuttoNextClip,
   floorRun,
-} from '../street-spirits.js?v=bef2d999';
+  SPIRIT_FADE_MS,
+  groddlePose,
+  leanEase,
+  leanMs,
+  mixPose,
+  poseOffset,
+} from '../street-spirits.js?v=f435f7d0';
 import {
   TALK_CLASSES,
   TALK_ORDER,
@@ -122,7 +128,7 @@ import {
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=c3044c26';
 import { getQuestCatalog } from '../content-catalogs.js?v=3104135b';
-import { questRoomConverse } from './quest-instances-feature.js?v=b430d2e3';
+import { questRoomConverse } from './quest-instances-feature.js?v=880f45b4';
 import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=d50d37ce';
 import { questDoneAt } from '../quests.js?v=0cd0ce93';
 
@@ -373,6 +379,9 @@ function setClip(s, clip, startMs = 0) {
   s.sprite.gotoAndPlay(def.once ? Math.min(frames.length - 1, at) : at % frames.length);
 }
 
+/** The art stands this far below its container's ground. */
+const SPIRIT_SPRITE_Y = 2;
+
 /** Hide the stand-in body and put the region's spirit in its place, moving the name above it. */
 export function dress(engine, target, variant, look) {
   const { PIXI } = engine;
@@ -383,7 +392,7 @@ export function dress(engine, target, variant, look) {
   const anchor = spiritAnchor(variant, look);
   const spr = new PIXI.AnimatedSprite([PIXI.Texture.EMPTY]);
   spr.anchor.set(anchor.x, anchor.y);
-  spr.y = 2;
+  spr.y = SPIRIT_SPRITE_Y;
   if (body) body.visible = false;
   g.addChildAt(spr, 0);
   const h = box.crop.h;
@@ -468,28 +477,37 @@ function tickPace(engine, now) {
   const want = step.clip === 'idle' ? STREET_SPIRIT_VARIANTS.groddle.idle : step.clip;
   // #1006: not before its sheet is there (no crossfade into a clip that cannot show yet).
   const change = paced && want !== s.clip && clipReady(s, want);
-  // The pose leaving goes on top and fades (its facing as it was), the new clip under it.
-  if (change && s.paced) crossfade(engine, s, now);
+  // It leans out of the pose it is in (its facing as it was) and into the new clip's.
+  if (change && s.paced) startLean(engine, s, now, want);
   // Polarity switched (LocationItemstackView.as 124): the Groddle art faces left unflipped.
   s.sprite.scale.x = step.dir === 'right' ? -1 : 1;
   if (change) setClip(s, want, step.clipMs ?? step.turnMs ?? 0);
   s.paced = true;
-  tickFade(s, now);
+}
+
+/** The pose this sprite draws right now, before any lean is added. */
+function ownPose(s) {
+  return groddlePose(s.look, s.clip, s.sprite.currentFrame, s.sprite.scale.x < 0);
+}
+
+/** The pose on screen: `own`, or on the way to it from where the last clip left the body. */
+function shownPose(s, own, now) {
+  return s.lean ? mixPose(s.lean.from, own, leanEase(now - s.lean.start, s.lean.ms)) : own;
 }
 
 /**
- * #848: no two of the pace's clips meet on one pose in Tiny Speck's art: the glide leans forward,
- * idle_hold stands upright facing out, the turn starts from the glide's pose and ends leaning further,
- * its back-side leaves showing. Each change of the pace's clip crossfades instead of cutting: the old
- * frame, frozen, fades out over the new clip. The footage shows the glide relaxing into the hold over
- * 0.25 to 0.5 s.
+ * #848, W82: no two of the pace's clips meet on one pose in Tiny Speck's art, and Glitch cut between them.
+ * Here the body leans from the pose it was in to the new clip's (js/street-spirits.js GRODDLE_LEAN), and the
+ * old frame fades over the new one in the same pose, so nothing is ever seen twice (EwIsHFCAjiA 7.4 to 7.5 s: Glitch's cut from
+ * idle_hold to the glide, within one recorded frame). Call it before the clip or the facing changes.
  */
-export const SPIRIT_CROSSFADE_MS = 350;
-
-function crossfade(engine, s, now) {
+function startLean(engine, s, now, next) {
   const old = s.sprite;
   if (!old?.parent || !old.texture || old.texture === engine.PIXI.Texture.EMPTY) return;
+  const own = ownPose(s);
+  const from = shownPose(s, own, now);
   dropFade(s);
+  s.lean = { from, start: now, ms: leanMs(next) };
   // Beside the spirit's container, not in it: the hover rim traces the container's art parts.
   const box = old.parent;
   const layer = box.parent;
@@ -497,22 +515,34 @@ function crossfade(engine, s, now) {
   const ghost = new engine.PIXI.Sprite(old.texture);
   ghost.anchor.set(old.anchor.x, old.anchor.y);
   ghost.scale.set(old.scale.x * box.scale.x, old.scale.y * box.scale.y);
-  ghost.position.set(box.x + old.x * box.scale.x, box.y + old.y * box.scale.y);
   ghost.zIndex = box.zIndex;
   ghost.eventMode = 'none';
   ghost.label = 'spirit-crossfade';
   layer.addChildAt(ghost, layer.getChildIndex(box) + 1);
-  s.fade = { sprite: ghost, start: now, box, dx: old.x, dy: old.y };
+  s.fade = { sprite: ghost, start: now, box, own };
 }
 
-function tickFade(s, now) {
+/** Each frame, once the spirit has its place: lean the clip, and the old frame fading over it, into one pose. */
+function tickLean(s, now) {
+  if (!s.lean) return;
+  const own = ownPose(s);
+  const pose = shownPose(s, own, now);
+  const at = poseOffset(own, pose);
+  s.sprite.rotation = at.rotation;
+  s.sprite.position.set(at.x, SPIRIT_SPRITE_Y + at.y);
+  tickFade(s, pose, now);
+  if (now - s.lean.start >= s.lean.ms) s.lean = null;
+}
+
+function tickFade(s, pose, now) {
   const f = s.fade;
   if (!f) return;
-  const k = (now - f.start) / SPIRIT_CROSSFADE_MS;
+  const k = (now - f.start) / SPIRIT_FADE_MS;
   if (k >= 1 || f.sprite.destroyed || f.box.destroyed) return dropFade(s);
   // It keeps to the spirit (the glide has begun under it).
-  f.sprite.position.set(f.box.x + f.dx * f.box.scale.x, f.box.y + f.dy * f.box.scale.y);
-  // Ease out: most of the old pose is gone in the first half.
+  const at = poseOffset(f.own, pose);
+  f.sprite.rotation = at.rotation;
+  f.sprite.position.set(f.box.x + at.x * f.box.scale.x, f.box.y + (SPIRIT_SPRITE_Y + at.y) * f.box.scale.y);
   f.sprite.alpha = (1 - k) * (1 - k);
 }
 
@@ -591,6 +621,8 @@ function startTalk(engine, now) {
     return;
   }
   if (s.variant === 'ix') face(s, engine.player, false);
+  // W82: talked to on its way, it straightens up into its talk clip.
+  if (s.paced && s.clip !== STREET_SPIRIT_VARIANTS[s.variant].talk) startLean(engine, s, now, 'talk');
   setClip(s, STREET_SPIRIT_VARIANTS[s.variant].talk);
 }
 
@@ -836,11 +868,15 @@ export const streetSpiritsFeature = {
       } else if (!spirit.talkUntil) {
         // G185: onLonelinessStart makes idle_cry its idle (street_spirit.js 493-498); onLonelinessEnd ends it.
         const cry = lonelyCry(engine);
-        if (cry && spirit.clip !== 'cry') setClip(spirit, 'cry');
+        if (cry && spirit.clip !== 'cry' && clipReady(spirit, 'cry')) {
+          if (spirit.paced) startLean(engine, spirit, now, 'cry');
+          setClip(spirit, 'cry');
+        }
         else if (!cry && spirit.clip === 'cry') setClip(spirit, STREET_SPIRIT_VARIANTS[spirit.variant].idle);
       }
     }
     tickBob(spirit, now);
+    tickLean(spirit, now);
     publish(engine);
   },
 
