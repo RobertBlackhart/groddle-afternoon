@@ -89,7 +89,9 @@ function pickupSites() {
   // Text constants that hold the words: `pickupVerb: 'pick up'` (a key) or `const PICK = 'Pick up'`.
   const keys = new Set();
   const names = new Set();
-  for (const text of texts.values()) {
+  for (const [file, text] of texts) {
+    // A community map's own things: held in your hand on that map, one at a time, never in the pack (js/map-routines.js).
+    if (file.endsWith('/js/map-routines.js')) continue;
     for (const m of text.matchAll(/\b(\w+):\s*(['"`])([^'"`\n]*)\2/g)) {
       // label: is the site itself; verb: is a count chooser's button word, not a menu row.
       if (m[1] !== 'label' && m[1] !== 'verb' && PICK.test(m[3])) keys.add(m[1]);
