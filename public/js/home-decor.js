@@ -48,7 +48,7 @@
 
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=32b2753f';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=4c6863fa';
-import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, copyWires, switchesReady } from './home-light-switch.js?v=59b88ab8';
+import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, copyWires, isLightSwitch, switchPlateOf, switchesReady } from './home-light-switch.js?v=27d8c8d1';
 import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=d540a171';
 import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from './group-hall-furniture.js?v=b729949d';
 import { HALL_STYLE, HALL_TEXTURES, LIBRARY_STYLE, LIBRARY_TEXTURES, isHallTexture, isLibraryTexture } from './group-hall-style.js?v=d0fdbcb9';
@@ -62,7 +62,7 @@ import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furnitur
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=ef58613b';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=197fe0e4';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=462473ca';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=27047263';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=59c1d39a';
@@ -76,7 +76,7 @@ import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=b862b70d';
 import { FIXTURE_EXITS, FIXTURE_TEXT, cleanLayoutFixtures, doorSpots, dropFixture, exitOf, fixtureName, putBackBlocker } from './apartment-fixtures.js?v=9792288a';
-import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=f96645e1';
+import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=5a82bea8';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -2742,10 +2742,15 @@ export function moveFurniture(state, id, at = {}) {
   return { ok: true, item };
 }
 
+/** PURE: may this placed piece turn round? Its class's say, but a Light Switch by the plate it wears (#1755). */
+export function canFlipPiece(item) {
+  return isLightSwitch(item) ? switchPlateOf(item).flips : furnitureDef(item?.classTsid)?.canFlip === true;
+}
+
 export function flipFurniture(state, id) {
   const item = itemById(state, id);
   if (!item) return { ok: false, reason: 'missing' };
-  if (!furnitureDef(item.classTsid).canFlip) {
+  if (!canFlipPiece(item)) {
     return { ok: false, reason: 'cannot_flip', msg: `A ${furnitureDef(item.classTsid).label} only faces one way.` };
   }
   item.facingRight = !item.facingRight;

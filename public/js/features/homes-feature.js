@@ -111,8 +111,8 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround,
 import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=7b735c25';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=462473ca';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=5164187b';
-import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=b2b86807';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=76ebe8a1';
+import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=9876e1bd';
 import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=96767d14';
@@ -135,6 +135,7 @@ import {
   angleFurniture,
   arrangeStarterRoom,
   buyApartmentElectricalWork,
+  canFlipPiece,
   canForegroundFurniture,
   cleanScreenAngle,
   createHomeDecorState,
@@ -211,7 +212,7 @@ import {
   toggleSnapFrameOrientation,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=bc5e5d1b';
+} from '../home-decor.js?v=f0a9db34';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=32b2753f';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=59c1d39a';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
@@ -295,7 +296,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=88431817';
+} from '../home-cultivation.js?v=f3bc8219';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): undo, redo and the readout for everyone; the grid,
 // guides, nudging and swapping with Nudgery II (js/home-arrange.js, js/nudgery.js, js/home-arrange-ui.js).
@@ -329,7 +330,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=b808e6ad';
+} from '../home-arrange.js?v=98f2144e';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 // Make It Yours (ours: Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 3): its steps.
 import { MAKE_IT_YOURS_EVENTS, makeItYoursStep } from '../make-it-yours-quest.js?v=1f8151d1';
@@ -353,10 +354,10 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=24b68b53';
+} from '../home-steward.js?v=1382a97c';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=8d82e666';
 // #1538 (ours): Icons and Garden Gnomes arrange with Nudgery II and III as pieces do.
-import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=787d26e2';
+import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=60b315b1';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, fitLayout, frameFit, frameOrientation, framedSnapId, refreshFramedHolder, snapFrameGeometry } from '../snap-frame.js?v=c0ad0a82';
@@ -370,17 +371,17 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=1026d822';
 import { fadeInNewNear } from '../poof-fade.js?v=72466584';
-import { projectApi } from './street-jobs-feature.js?v=f02d85ba';
+import { projectApi } from './street-jobs-feature.js?v=05f4e31b';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=0b16d089';
 import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=2a3d96c4';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=4e03f336';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=d4d8d740';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=060cf920';
-import { renderHomeLocation } from '../home-shot-render.js?v=91bc1968';
+import { renderHomeLocation } from '../home-shot-render.js?v=d91fa8c6';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=fc68b987';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=530fa15d';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=a4dc9c54';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=416de758';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=30fef6c1';
 import { patchesFeature, plotStill } from './patches-feature.js?v=cc892a1e';
 import { BAND_Z, depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=c3529e10';
@@ -408,7 +409,7 @@ import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, verify
 import { attachLitFrame, hasLitFrame, setLampLit } from '../lamp-lit.js?v=70912ba1';
 import { markHomeLight } from '../home-night.js?v=d15e1b7a';
 import { LIGHT_TEXT, canUnderLight, hasUnderLight, isLampFurniture, lightPickerRows, lightStep, mayTendLights, onlyThisLight, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight, togglePieceLight } from '../home-lights.js?v=a105fcb9';
-import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ITEM, LIGHT_SWITCH_ON_PATH, LIGHT_SWITCH_TEXT, canWire, flipSwitch, isLightSwitch, switchIsOn, switchWorks, toggleWire, wiredLights } from '../home-light-switch.js?v=59b88ab8';
+import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ITEM, LIGHT_SWITCH_TEXT, canWire, flipSwitch, isLightSwitch, setSwitchPlate, switchIsOn, switchPlateOf, switchWorks, toggleWire, wiredLights } from '../home-light-switch.js?v=27d8c8d1';
 import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace, setFireplaceLit } from '../home-fireplace.js?v=d9ea6272';
 import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, canStyleOutdoors, goesOutdoors, yardFixedSpans, indoorStyleOf, isYardPiece, outdoorStyle, overYard, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=b862b70d';
 import { attachFireplaceFire } from '../fireplace-view.js?v=91e61ae8';
@@ -440,10 +441,10 @@ import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=28695c84';
 import { pickFront } from '../pick.js?v=9fa54d4e';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=e06f4800';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
-import { payDrop } from './drops-feature.js?v=9e3b2916';
+import { payDrop } from './drops-feature.js?v=23db09f4';
 import { rollDropTable } from '../drop-tables.js?v=174f3013';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, homeHeldCounts, isStorageClass, storagePickupLock } from '../home-storage.js?v=ef58613b';
+import { STORAGE_TEXT, homeHeldCounts, isStorageClass, movesLoose, storagePickupLock } from '../home-storage.js?v=197fe0e4';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -476,7 +477,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=82c5046d';
+} from '../home-floors.js?v=4109b646';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -487,7 +488,7 @@ import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownS
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=64753264';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=abdc7b26';
 import { YARD_WALL_DX } from '../yard-wander.js?v=d9107fc1';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=4cac8cd2';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=0c258d1f';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=2e000b7e';
 import { lookOwnOrb } from '../sky-orb.js?v=e576c424';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
@@ -509,6 +510,7 @@ import {
   bogApartmentScene,
   bogApartmentShotFrame,
   bogApartmentSwitchSprite,
+  switchPlate as fenSwitchPlate,
   bogFurnitureBounds,
   bogFixturePicture,
   bogHiddenLightPods,
@@ -517,13 +519,13 @@ import {
   bogStyleSpec,
   resolveBogStyle,
   setActiveBogStyle,
-} from '../bog-apartment.js?v=f96645e1';
+} from '../bog-apartment.js?v=5a82bea8';
 import { FIXTURE_EXITS, FIXTURE_TEXT, exitOf, fixtureBoxes, fixtureName } from '../apartment-fixtures.js?v=9792288a';
 import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=6ccc40d5';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=4ddb059a';
-import { readVisitScene } from '../neighbours-mp.js?v=bcb7e727';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=ac0c9e10';
+import { readVisitScene } from '../neighbours-mp.js?v=f43e1825';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=0038e963';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=295b1385';
 import { copyIcon } from '../books.js?v=090c8abd';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -4920,9 +4922,20 @@ function furnitureView(PIXI, item) {
       .stroke({ width: 1, color: 0x000000, alpha: 0.14 });
     spr = frame;
     box.frameOrientation = 'portrait';
+  } else if (isLightSwitch(item) && !switchPlateOf(item).off) {
+    // #1755: the Fen apartment's wooden plate is drawn, its middle at 0, 0; the box stands on its foot.
+    const { plate, leverOn, leverOff } = fenSwitchPlate(PIXI);
+    const on = switchIsOn(item, decor?.placed, switchBuiltIn(item, decor?.placed));
+    leverOn.visible = on;
+    leverOff.visible = !on;
+    plate.y = -art.h / 2;
+    spr = new PIXI.Container();
+    spr.addChild(plate);
+    spr.scale.set(s);
   } else {
-    // #1539: a Light Switch shows its lever up while any light it works is on.
-    const path = isLightSwitch(item) && switchIsOn(item, decor?.placed, switchBuiltIn(item, decor?.placed)) ? LIGHT_SWITCH_ON_PATH : art.path;
+    // #1539: a Light Switch shows its lever up while any light it works is on, on the plate it wears (#1755).
+    const plate = isLightSwitch(item) ? switchPlateOf(item) : null;
+    const path = plate ? (switchIsOn(item, decor?.placed, switchBuiltIn(item, decor?.placed)) ? plate.on : plate.off) : art.path;
     const tex = textureFromUrl(path);
     // #1553: heal a WebKit-shrunk @3x furniture texture against its known logical art size.
     if (path === art.path && art.w > 0 && art.h > 0) verifyTextureSize(tex, art.w, art.h);
@@ -4984,8 +4997,13 @@ function furnitureView(PIXI, item) {
         const silhouette = new PIXI.Graphics();
         silhouette.rect(-w / 2 + 4, -h + 6, w, h).fill({ color: 0x000000, alpha: 0.16 });
         box.addChildAt(silhouette, 0);
+      } else if (isLightSwitch(item) && !switchPlateOf(item).off) {
+        // #1755: the wooden plate's own shape (switchPlate: 24 x 40, its middle on the front plate's).
+        const silhouette = new PIXI.Graphics();
+        silhouette.roundRect(-12 + 4, -art.h / 2 - 20 + 6, 24, 40, 6).fill({ color: 0x000000, alpha: 0.16 });
+        box.addChildAt(silhouette, 0);
       } else {
-        const silhouette = new PIXI.Sprite(textureFromUrl(art.path));
+        const silhouette = new PIXI.Sprite(textureFromUrl(isLightSwitch(item) ? switchPlateOf(item).off : art.path));
         anchorBottomCentre(silhouette, 'held');
         silhouette.scale.copyFrom(spr.scale);
         silhouette.tint = 0x000000;
@@ -7641,7 +7659,7 @@ function furniturePop(engine) {
     ...switchButtons(engine, item),
     ...lightButtons(engine, item),
     ...yardButtons(engine, item),
-    { label: 'Flip', disabled: !def.canFlip, attrs: { 'data-home-action': 'flip' }, onClick: () => runFurnitureAction(engine, 'flip') },
+    { label: 'Flip', disabled: !canFlipPiece(item), attrs: { 'data-home-action': 'flip' }, onClick: () => runFurnitureAction(engine, 'flip') },
     ...screenAngleButtons(engine, item),
     ...snapOrientationButtons(engine, item),
     ...tiltButtons(engine, item),
@@ -7691,7 +7709,7 @@ function furniturePop(engine) {
     // #1572: and its Bog pod's stock lanterns.
     const builtIn = switchBuiltIn(item, decor.placed);
     const works = switchWorks(item, decor.placed, builtIn);
-    key += `:w${wiring?.id === item.id ? 1 : 0}:${n}:${works}:${switchIsOn(item, decor.placed, builtIn) ? 1 : 0}`;
+    key += `:p${switchPlateOf(item).id}:w${wiring?.id === item.id ? 1 : 0}:${n}:${works}:${switchIsOn(item, decor.placed, builtIn) ? 1 : 0}`;
     const sub = wiring?.id === item.id ? LIGHT_SWITCH_TEXT.wiring(n) : works ? LIGHT_SWITCH_TEXT.pressTip(works) : LIGHT_SWITCH_TEXT.unwired;
     return { key, title: pieceLabel(item, def.label), sub, actions, extra };
   }
@@ -8497,7 +8515,7 @@ function runFurnitureAction(engine, action, arg) {
   const id = selected.id;
   let result;
   // ARRANGE: a flip, diagonal screen angle, frame orientation, foreground toggle, or layer change is a move to undo.
-  const arrangeStart = ['flip', 'angle', 'orientation', 'forward', 'back', 'foreground'].includes(action) ? captureArrange(engine, 'furniture') : null;
+  const arrangeStart = ['flip', 'angle', 'orientation', 'plate', 'forward', 'back', 'foreground'].includes(action) ? captureArrange(engine, 'furniture') : null;
   const bogOpt = inBogApartment() ? { bogStyle: scene?.bogStyle || activeBogStyleNow() } : null;
   if (action === 'flip') {
     result = flipFurniture(decor, id);
@@ -8513,6 +8531,7 @@ function runFurnitureAction(engine, action, arg) {
     result = toggleSnapFrameOrientation(decor, id, arg ?? null, bogOpt);
     if (result?.ok) resnapMiniMap(engine, 'orientation');
   }
+  else if (action === 'plate') result = setSwitchPlate(placedItem(decor, id), arg ?? null);
   else if (action === 'forward') result = restackFurniture(decor, id, false);
   else if (action === 'back') result = restackFurniture(decor, id, true);
   else if (action === 'foreground') {
@@ -9590,7 +9609,7 @@ function endDrag(engine, e, { cancelled = false, overTray = false } = {}) {
 
 /** A finger holds this long before a piece lifts, so a slide or a tap never moves it (game.js setupPackDrops). */
 const LOOSE_HOLD_MS = 350;
-const LOOSE_HINT = 'Drag your furniture to move it. Click a light to dim it, or right-click a piece to change its style.';
+const LOOSE_HINT = 'Drag your furniture to move it (cabinets and display boxes move in Decorate). Click a light to dim it, or right-click a piece to change its style.';
 let looseHintShown = false;
 let pieceMenu = null;
 let pieceMenuEcho = 0;
@@ -9946,6 +9965,12 @@ function switchButtons(engine, item) {
       disabled: !works,
       attrs: { 'data-home-action': 'switch-flip' },
       onClick: () => flipSwitchFor(engine, item.id),
+    },
+    {
+      label: LIGHT_SWITCH_TEXT.plate(switchPlateOf(item).label),
+      title: LIGHT_SWITCH_TEXT.plateTip,
+      attrs: { 'data-home-action': 'plate', 'data-switch-plate': switchPlateOf(item).id },
+      onClick: () => runFurnitureAction(engine, 'plate'),
     },
   ];
 }
@@ -13061,7 +13086,8 @@ function bindPointer(engine) {
       const loose = looseRoom(engine);
       const at = loose ? worldPoint(engine, e) : null;
       const thing = loose ? thingAt(engine, at) : null;
-      const item = loose && !thing && !decor?.quietDecor ? looseItemAt(engine, at) : null;
+      const under = loose && !thing && !decor?.quietDecor ? looseItemAt(engine, at) : null;
+      const item = movesLoose(under) ? under : null;
       setHover(engine, item?.id ?? null);
       if (e.target.style) e.target.style.cursor = item || thing ? 'grab' : '';
       if (item && !looseHintShown) {
@@ -13327,7 +13353,7 @@ function bindPointer(engine) {
         return;
       }
       const item = looseItemAt(engine, p);
-      if (!item) return;
+      if (!movesLoose(item)) return;
       pointer = { ...p, inside: true };
       const hasInteractable = Boolean(engine.interactableAt?.(p.x, p.y));
       press = { id: item.id, x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false, loose: true, hasInteractable, touch: e.pointerType !== 'mouse' };

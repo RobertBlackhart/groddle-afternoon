@@ -42,6 +42,17 @@ export const LIGHT_SWITCH_ART = Object.freeze({
   h: 56,
 });
 export const LIGHT_SWITCH_ON_PATH = 'assets/homes/light-switch/switch_front_on@3x.webp';
+/**
+ * #1755 (Osprey, I747; Austin 2026-12-23, Explainer dec-23-morning-calls A): a placed switch's plate, picked in
+ * Decorate: the straight front plate above, the apartment's own angled one (it leans, so it can flip), or the Fen
+ * apartment's wooden one (drawn: js/bog-apartment.js switchPlate, so it has no picture here). On the row as
+ * `plate`, left out for the front plate.
+ */
+export const LIGHT_SWITCH_PLATES = Object.freeze([
+  Object.freeze({ id: 'front', label: 'Straight', off: LIGHT_SWITCH_ART.path, on: LIGHT_SWITCH_ON_PATH, flips: false }),
+  Object.freeze({ id: 'apartment', label: 'Apartment', off: 'assets/homes/apartment/apt_switch_off@3x.webp', on: 'assets/homes/apartment/apt_switch_on@3x.webp', flips: true }),
+  Object.freeze({ id: 'fen', label: 'Wooden', off: '', on: '', flips: false }),
+]);
 export const LIGHT_SWITCH_ICON = 'assets/sprites/icons/furniture_light_switch.webp';
 
 export const LIGHT_SWITCH_TEXT = Object.freeze({
@@ -51,6 +62,8 @@ export const LIGHT_SWITCH_TEXT = Object.freeze({
   wireTip: 'Click lamps in this room to wire them to this switch, or click a wired lamp to unwire it.',
   wiring: (n) => (n === 1 ? 'Wired to 1 light.' : `Wired to ${n} lights.`) + ' Click lamps to wire or unwire them. Press Esc or click Done to finish.',
   done: 'Done',
+  plate: (label) => `Look: ${label}`,
+  plateTip: 'Change how this switch looks: straight, the apartment switch, or the wooden one from Fen apartments',
   notALamp: 'Only lamps can be wired to a switch.',
   tooMany: `A switch can work ${MAX_WIRES} lights at most.`,
   press: 'Press',
@@ -97,6 +110,23 @@ export function isLightSwitch(row) {
   return Boolean(row) && row.classTsid === LIGHT_SWITCH_CLASS;
 }
 
+/** PURE (#1755): a switch row's plate (LIGHT_SWITCH_PLATES); the front plate for anything else. */
+export function switchPlateOf(row) {
+  return LIGHT_SWITCH_PLATES.find((p) => p.id === row?.plate) || LIGHT_SWITCH_PLATES[0];
+}
+
+/** Put the next plate (or the one named) on a switch. Only the apartment's plate leans, so any other faces as drawn. */
+export function setSwitchPlate(sw, id = null) {
+  if (!isLightSwitch(sw)) return { ok: false, reason: 'switch' };
+  const at = LIGHT_SWITCH_PLATES.indexOf(switchPlateOf(sw));
+  const next = id == null ? LIGHT_SWITCH_PLATES[(at + 1) % LIGHT_SWITCH_PLATES.length] : LIGHT_SWITCH_PLATES.find((p) => p.id === id);
+  if (!next) return { ok: false, reason: 'plate' };
+  if (next === LIGHT_SWITCH_PLATES[0]) delete sw.plate;
+  else sw.plate = next.id;
+  if (!next.flips) sw.facingRight = true;
+  return { ok: true, plate: next.id };
+}
+
 /** PURE: can this placed piece be wired to a switch? A light the switch works on, never a fireplace or a switch. */
 export function canWire(row) {
   return Boolean(row) && !isLightSwitch(row) && !isFireplace(row) && isSwitchable(row);
@@ -115,11 +145,13 @@ export function cleanWires(v) {
   return out;
 }
 
-/** Copy a switch's wires from one row onto another, cleaned (home-decor normalizePlaced). */
+/** Copy a switch's wires and plate from one row onto another, cleaned (home-decor normalizePlaced). */
 export function copyWires(from, to) {
   if (!from || !to || !isLightSwitch(to.classTsid ? to : from)) return to;
   const wires = cleanWires(from.wires);
   if (wires.length) to.wires = wires;
+  const plate = switchPlateOf(from);
+  if (plate !== LIGHT_SWITCH_PLATES[0]) to.plate = plate.id;
   return to;
 }
 

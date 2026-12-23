@@ -10,6 +10,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
+import { isCabinetClass, movesLoose } from '../public/js/home-storage.js?v=197fe0e4';
+
 const pub = join(import.meta.dirname, '../public');
 const homes = readFileSync(join(pub, 'js/features/homes-feature.js'), 'utf8');
 const storage = readFileSync(join(pub, 'js/features/home-storage-feature.js'), 'utf8');
@@ -57,6 +60,16 @@ describe('G369 a click stays a click', () => {
     const move = bind.slice(bind.indexOf('const onPressMove'), bind.indexOf('const endLoosePress'));
     assert.match(move, /if \(moved < DRAG_DIST\) return;/);
     assert.match(move, /targetIsPiece\(engine\.interactionTarget\?\.\(\), \{ id: press\.id \}\)\) engine\.closeVerbMenu\?\.\(\)/);
+  });
+
+  it('a cabinet or a Storage Display Box moves in Decorate only (#1752)', () => {
+    assert.equal(movesLoose({ classTsid: 'furniture_chair' }), true);
+    assert.equal(movesLoose({ classTsid: 'bag_furniture_sdb' }), false);
+    const cabinets = Object.keys(FURNITURE_CATALOG).filter(isCabinetClass);
+    assert.ok(cabinets.length > 0);
+    for (const c of cabinets) assert.equal(movesLoose({ classTsid: c }), false, c);
+    assert.equal(movesLoose(null), false);
+    assert.equal((homes.match(/movesLoose\(/g) || []).length, 2, 'the hover and the press both ask');
   });
 
   it('a finger must hold first, so a tap or a slide never lifts a piece', () => {

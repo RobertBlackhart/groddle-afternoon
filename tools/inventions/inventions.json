@@ -13199,10 +13199,18 @@
     {
      "file": "public/assets/streets/GTRTS1100BLOCK1.json",
      "symbol": "(built)"
+    },
+    {
+     "file": "public/assets/streets/GTRTS1200BLOCK1.json",
+     "symbol": "(built)"
+    },
+    {
+     "file": "public/assets/streets/GTRTS1300BLOCK1.json",
+     "symbol": "(built)"
     }
    ],
    "why": "Austin 2026-12-05 round 2: \"Shouldn't it be up in the trees? Or maybe a quarter entrance from the public street to a level with a bunch of houses in trees.\" Austin 2026-12-06: \"Let's add Doon Way Treehouses with 7 lots\". Glitch's treehouses stood on Groddle Forest quarter streets cloned from templates at run time (groups/quarter.js); no treehouse quarter or template survives. Ours: block streets as the Quarters have them (tsid GTRDW<x><y>00BLOCK1, label \"Doon Way Treehouses, 1100 block\"), made from Doon Way's own sky, hills and forest floor (CC0) with its tall trees left out, seven lots each numbered <x><y>05-<x><y>65, of the six hanging styles, a signpost back to Doon Way at the left end and Doon Way's QUARTER board to them at x 760. Austin 2026-12-07: \"Let's expand the treehouses. Maybe 2 more blocks of 7 each?\": three blocks (cols 1, rows 3), the 1200 and 1300 after the 1100, each block's houses starting two styles further along; the blocks in a row (ours): a signpost at each block's right end leads on to the next, and each block's left signpost leads back to Doon Way and to the block before. Its street JSON carries `quarter` (style treehouse, price, lots) so the site and the realtime server treat it as a Quarter block; it is in the street index but in no QUARTERS list and never on the map. Round 2's one street (GTRDOONWAYTREES) reads as the 1100 block. Lane treeq (Austin 2026-12-08: \"open the other three\", \"cap them to 7 each\", \"Tii Street on the ground. Keep Doon Way as-is with hanging trees.\"): Glitch's other three Groddle Forest treehouse quarters (the 2011-10 Realty listings; Glitch's page for Fairgower Lane lists \"Fairgower Lane Quarter, 1100 block\" to \"5400 block\"), one block of seven each, made as Doon Way's from their own parent street; Pasha's Place's QUARTER signpost where Glitch's stood (x -800, 2011 renders), Tii Street's by its middle (its 2011 picture; x -110, clear of the planned Mailbox), Fairgower Lane's ours (x -600, before its red rocks). Ours: the names (Glitch's were \"<Street> Quarter\"), one block each, the lots 767 px apart, Tii Street's lots Glitch's three Ground treehouses in turn standing on the floor. Vuos Bosca Treehouses in Bortola (Austin 2026-12-21, I208): one block of seven hanging treehouses on Vuos Bosca's own ground, set clear of its cave wall. Austin 2026-12-22 (\"an exit sign or a sign to go to the next block if there is one\"): the one-block quarters have a signpost at the right end too, back to their street; Pasha's Place's last three lots and the last at Fairgower Lane and Tii Street stand up to 70 px further left for it.",
-   "ruling": "Austin 2026-12-06/07, approved in lane picks; the 1200 and 1300 blocks Austin 2026-12-07",
+   "ruling": "Austin 2026-12-06/07, approved in lane picks; the 1200 and 1300 blocks Austin 2026-12-07; Tii Street's 1200 and 1300 blocks Austin 2026-12-23 (#1687, dec-23-morning-calls A)",
    "noCompare": "Tiny Speck's own forest decos and treehouse door art; the street's layout is ours.",
    "rows": [
     "G1376"
@@ -16340,11 +16348,11 @@
    "title": "Light Switch and Only this one (#1539): a wall switch that comes with every home, wired to a room's lamps in Decorate and flipped to turn them all on or off; Only this one in a light's Brightness picker",
    "kind": "content",
    "status": "kept",
-   "ruling": "Austin 2026-12-18 (report #1539, flask: turn out every light in a room but one, group lights for control): \"Build 1 and 2\": Only this one in every light's Brightness picker, and a placeable wall switch wired to lamps in Decorate (no separate wiring place).",
+   "ruling": "Austin 2026-12-18 (report #1539, flask: turn out every light in a room but one, group lights for control): \"Build 1 and 2\": Only this one in every light's Brightness picker, and a placeable wall switch wired to lamps in Decorate (no separate wiring place). Austin 2026-12-23 (#1755, dec-23-morning-calls A): a style matching the built-in apartment and Fen switch.",
    "where": [
     {
      "file": "public/js/home-light-switch.js",
-     "symbol": "LIGHT_SWITCH_DECOR, toggleWire, flipSwitch, wiredLights, switchesReady"
+     "symbol": "LIGHT_SWITCH_DECOR, toggleWire, flipSwitch, wiredLights, switchesReady, LIGHT_SWITCH_PLATES, switchPlateOf, setSwitchPlate"
     },
     {
      "file": "public/js/home-lights.js",
@@ -16366,7 +16374,7 @@
      "file": "tools/light-switch-art/build.py"
     }
    ],
-   "why": "Glitch had a switch only in the apartment's room art (apartment_room.swf, worked since #1315) and items/switch_simple.js in quest rooms, and a house's lamps had no switch at all; the remake's own dimmer and room switch (#1152) could not leave one light on. Ours: Only this one turns every other switchable light in the room off (fireplaces left alone) and keeps this one on. The Light Switch is a wall piece that comes with the home (Decorate's tray always has one ready; never sold, traded, mailed or dropped, so outside the economy), wired in Decorate with Wire lights and a click on each lamp (dotted wires show them; up to 24 lamps in the same room, never a fireplace or another switch), and flipped outside Decorate by the owner: any wired light on turns them all off, all off turns them all on at Full; the toggle shows up while any is on. Art: the apartment's own switch plate (Tiny Speck apartment_room.swf, CC0; Austin 2026-12-18: the wall_switch.swf lever did not match the house), unchanged; the icon from it by tools/light-switch-art/build.py.",
+   "why": "Glitch had a switch only in the apartment's room art (apartment_room.swf, worked since #1315) and items/switch_simple.js in quest rooms, and a house's lamps had no switch at all; the remake's own dimmer and room switch (#1152) could not leave one light on. Ours: Only this one turns every other switchable light in the room off (fireplaces left alone) and keeps this one on. The Light Switch is a wall piece that comes with the home (Decorate's tray always has one ready; never sold, traded, mailed or dropped, so outside the economy), wired in Decorate with Wire lights and a click on each lamp (dotted wires show them; up to 24 lamps in the same room, never a fireplace or another switch), and flipped outside Decorate by the owner: any wired light on turns them all off, all off turns them all on at Full; the toggle shows up while any is on. Art: the apartment's own switch plate (Tiny Speck apartment_room.swf, CC0; Austin 2026-12-18: the wall_switch.swf lever did not match the house), unchanged; the icon from it by tools/light-switch-art/build.py. Its look is picked in Decorate (#1755): the front plate, the apartment's own angled plate (which can flip), or the Fen apartments' wooden one.",
    "noCompare": "A way to play Glitch had no counterpart for (a house's lamps had no switch); its front plate, made for Groddle after Tiny Speck's apartment switch (#1662), is on Made for Groddle beside that angled original.",
    "rows": [],
    "items": [

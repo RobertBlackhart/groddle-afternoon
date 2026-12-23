@@ -214,6 +214,15 @@ export function isStorageClass(cls) {
   return isCabinetClass(cls) || isSdbClass(cls);
 }
 
+/**
+ * #1752 (Bunny, I746; Austin 2026-12-23, Explainer dec-23-morning-calls A): may this placed piece be dragged
+ * outside Decorate? Not a cabinet or a Storage Display Box: a click on one is for what it holds, and a mouse
+ * that slipped a few pixels carried the box along and shut its menu. It moves in Decorate.
+ */
+export function movesLoose(item) {
+  return Boolean(item) && !isStorageClass(item.classTsid);
+}
+
 /** { cols, rows, rowsDisplay, capacity } of a cabinet class, or null (onCreate: capacity = width * height). */
 export function cabinetDef(cls) {
   const d = CABINETS[cls];

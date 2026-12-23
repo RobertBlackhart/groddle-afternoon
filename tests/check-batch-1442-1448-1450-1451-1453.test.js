@@ -22,12 +22,12 @@ import { Display, FakeEl, chain, fakePixi } from './fake-scene.js';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
 import { charterRows } from '../public/js/group-hall-books.js?v=db0c506a';
 import { isLampFurniture, LIGHT_TEXT, pieceLightLevel } from '../public/js/home-lights.js?v=a105fcb9';
-import { ARRANGE_ONLY_FIELDS, arrangeOnlyChange, arrangeOnto } from '../public/js/home-steward.js?v=24b68b53';
-import { homesFeature, rockClassFor } from '../public/js/features/homes-feature.js?v=5b88db94';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=b1c71c43';
-import { groupHallSocialFeature, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=ea44608a';
+import { ARRANGE_ONLY_FIELDS, arrangeOnlyChange, arrangeOnto } from '../public/js/home-steward.js?v=1382a97c';
+import { homesFeature, rockClassFor } from '../public/js/features/homes-feature.js?v=274e7b4c';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=826d7308';
+import { groupHallSocialFeature, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=5edbaed3';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=6bd36af9';
+import { libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=847bb9e5';
 import { TESTER_LAB_TSID, TESTER_LAB_WEIRD_ROOMS } from '../public/js/tester-lab.js?v=64753264';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../public/js/homes.js?v=cc06a6aa';
 
@@ -284,7 +284,7 @@ describe('#1448: Quiet finished decor silences cyan glow, tooltips, and loose go
     // Loose hover & pointermove check in source
     const looseFn = fnSlice(homesSrc, 'function looseItemAt(', 600);
     assert.match(looseFn, /if \(!mode && decor\?\.quietDecor\) return null;/);
-    assert.match(homesSrc, /const item = loose && !thing && !decor\?\.quietDecor \? looseItemAt\(engine, at\) : null;/);
+    assert.match(homesSrc, /const under = loose && !thing && !decor\?\.quietDecor \? looseItemAt\(engine, at\) : null;/);
 
     // Turn back OFF
     homesFeature.setQuietDecor(false, engine);

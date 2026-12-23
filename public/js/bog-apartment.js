@@ -1945,7 +1945,7 @@ function mountBogLights(engine, root, shell, initialOn, { markHomeLight, hiddenP
 }
 
 /** Wooden wall switch plate beside the exit door (flips visually up/down). */
-function switchPlate(PIXI) {
+export function switchPlate(PIXI) {
   const plate = new PIXI.Container();
   plate.label = 'bog-switch-plate';
   plate.eventMode = 'none';

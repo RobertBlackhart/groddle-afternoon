@@ -10,13 +10,14 @@ import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { LIGHT_TEXT, lightPickerRows, onlyThisLight, onlyThisWouldChange, pieceLightLevel } from '../public/js/home-lights.js?v=a105fcb9';
+import { FURNITURE_FIELDS } from '../public/js/home-arrange.js?v=98f2144e';
 import {
-  LIGHT_SWITCH_ART, LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ON_PATH, LIGHT_SWITCH_TEXT, MAX_WIRES,
+  LIGHT_SWITCH_ART, LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ON_PATH, LIGHT_SWITCH_PLATES, LIGHT_SWITCH_TEXT, setSwitchPlate, switchPlateOf, MAX_WIRES,
   canWire, cleanWires, flipSwitch, isLightSwitch, switchIsOn, switchesReady, toggleWire, wiredLights,
-} from '../public/js/home-light-switch.js?v=59b88ab8';
-import { furnitureDef, listPlaceable, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=bc5e5d1b';
+} from '../public/js/home-light-switch.js?v=27d8c8d1';
+import { furnitureDef, listPlaceable, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=f0a9db34';
 import { tradeRefusal } from '../public/js/tradeable.js?v=8d4b8b64';
-import { canSellClass } from '../public/js/home-street-mp.js?v=22d5e610';
+import { canSellClass } from '../public/js/home-street-mp.js?v=db107342';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -121,6 +122,24 @@ describe('#1539 the Light Switch in the home', () => {
     if (lamp) assert.equal('wires' in lamp, false, 'only a switch keeps wires');
   });
 
+  it('wears one of three plates, saved with the home, the front one by default (#1755)', () => {
+    const decor = normalizeHomeDecorState({});
+    const { item } = placeFurniture(decor, {}, LIGHT_SWITCH_CLASS, { x: 150, y: 420 });
+    assert.equal(switchPlateOf(item).id, 'front');
+    const seen = LIGHT_SWITCH_PLATES.map(() => setSwitchPlate(item).plate);
+    assert.deepEqual(seen, ['apartment', 'fen', 'front'], 'each press the next, round again');
+    assert.equal('plate' in item, false, 'the front plate leaves no field');
+    assert.equal(setSwitchPlate(item, 'gold').ok, false);
+    assert.equal(setSwitchPlate({ classTsid: 'furniture_chair' }, 'fen').ok, false);
+    setSwitchPlate(item, 'fen');
+    const back = () => normalizeHomeDecorState(JSON.parse(JSON.stringify(decor))).placed.find((r) => r.classTsid === LIGHT_SWITCH_CLASS);
+    assert.equal(back().plate, 'fen');
+    item.plate = '<b>x</b>';
+    assert.equal('plate' in back(), false, 'an unknown plate is dropped');
+    for (const p of LIGHT_SWITCH_PLATES) for (const f of [p.off, p.on].filter(Boolean)) assert.ok(existsSync(join(root, 'public', f)), f);
+    assert.ok(FURNITURE_FIELDS.includes('plate'), 'Undo puts the look back');
+  });
+
   it('never trades, sells, mails or goes for sale in the house', () => {
     assert.equal(tradeRefusal(LIGHT_SWITCH_CLASS), 'no_trade');
     assert.equal(canSellClass(LIGHT_SWITCH_CLASS), false);
@@ -208,6 +227,13 @@ describe('in Chrome: Only this one and the Light Switch (#1539)', { skip: !chrom
     // The switch turns its lights back on.
     await hp('flip', sw.id);
     assert.equal(await hp('switchOn', sw.id), true);
+    // #1755: the look, picked in Decorate; the wooden plate is drawn, not a picture.
+    await tab.keyboard.press('Escape');
+    if ((await hp('selected'))?.id !== sw.id) await tab.mouse.click(p.x, p.y);
+    for (const plate of ['apartment', 'fen']) {
+      await tab.locator('[data-home-action="plate"]').click();
+      await tab.waitForFunction((p) => document.querySelector('[data-switch-plate]')?.dataset.switchPlate === p, plate, { timeout: 10_000 });
+    }
     assert.deepEqual(errors, []);
     await ctx.close();
   });
