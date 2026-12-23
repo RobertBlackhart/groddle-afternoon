@@ -109,10 +109,10 @@ import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=3
 import { animalStatusLabel } from '../animals.js?v=6411f501';
 import { namedAnimalLabel } from '../animal-husbandry.js?v=6567f0e8';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
-import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=f3bc8219';
-import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=f43e1825';
+import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=ef75f8be';
+import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=889ca8fb';
 import { savedThrough, saveStore } from '../save-store.js?v=e9b89017';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=274e7b4c';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=6a198178';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=1166a73b';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=cc892a1e';
 import {
@@ -138,7 +138,7 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=98dfa056';
+} from '../yard-verbs-mp.js?v=6c7610ee';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=d9107fc1';
@@ -162,7 +162,7 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../yard-stock-mp.js?v=deb43bb2';
+} from '../yard-stock-mp.js?v=54c3dc0e';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { animalFloorY, nearestSurfaceY } from '../walk-surface.js?v=7b735c25';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';

@@ -111,7 +111,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround,
 import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=7b735c25';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=462473ca';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=76ebe8a1';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=760f4ac6';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=9876e1bd';
 import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -212,7 +212,7 @@ import {
   toggleSnapFrameOrientation,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=f0a9db34';
+} from '../home-decor.js?v=e14e6264';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=32b2753f';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=59c1d39a';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
@@ -296,7 +296,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=f3bc8219';
+} from '../home-cultivation.js?v=ef75f8be';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): undo, redo and the readout for everyone; the grid,
 // guides, nudging and swapping with Nudgery II (js/home-arrange.js, js/nudgery.js, js/home-arrange-ui.js).
@@ -330,7 +330,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=98f2144e';
+} from '../home-arrange.js?v=087625ab';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 // Make It Yours (ours: Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 3): its steps.
 import { MAKE_IT_YOURS_EVENTS, makeItYoursStep } from '../make-it-yours-quest.js?v=1f8151d1';
@@ -354,10 +354,10 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=1382a97c';
+} from '../home-steward.js?v=9713fa91';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=8d82e666';
 // #1538 (ours): Icons and Garden Gnomes arrange with Nudgery II and III as pieces do.
-import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=60b315b1';
+import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=afcdbcca';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, fitLayout, frameFit, frameOrientation, framedSnapId, refreshFramedHolder, snapFrameGeometry } from '../snap-frame.js?v=c0ad0a82';
@@ -371,7 +371,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=1026d822';
 import { fadeInNewNear } from '../poof-fade.js?v=72466584';
-import { projectApi } from './street-jobs-feature.js?v=05f4e31b';
+import { projectApi } from './street-jobs-feature.js?v=da4c3013';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=0b16d089';
 import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=2a3d96c4';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=d4d8d740';
@@ -409,7 +409,7 @@ import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, verify
 import { attachLitFrame, hasLitFrame, setLampLit } from '../lamp-lit.js?v=70912ba1';
 import { markHomeLight } from '../home-night.js?v=d15e1b7a';
 import { LIGHT_TEXT, canUnderLight, hasUnderLight, isLampFurniture, lightPickerRows, lightStep, mayTendLights, onlyThisLight, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight, togglePieceLight } from '../home-lights.js?v=a105fcb9';
-import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ITEM, LIGHT_SWITCH_TEXT, canWire, flipSwitch, isLightSwitch, setSwitchPlate, switchIsOn, switchPlateOf, switchWorks, toggleWire, wiredLights } from '../home-light-switch.js?v=27d8c8d1';
+import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ITEM, LIGHT_SWITCH_TEXT, canWire, flipSwitch, isLightSwitch, setSwitchPlate, switchIsOn, switchPlateOf, switchWorks, toggleWire, wiredLights } from '../home-light-switch.js?v=400d24ff';
 import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace, setFireplaceLit } from '../home-fireplace.js?v=d9ea6272';
 import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, canStyleOutdoors, goesOutdoors, yardFixedSpans, indoorStyleOf, isYardPiece, outdoorStyle, overYard, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=b862b70d';
 import { attachFireplaceFire } from '../fireplace-view.js?v=91e61ae8';
@@ -477,7 +477,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=4109b646';
+} from '../home-floors.js?v=2d8ee31b';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -488,7 +488,7 @@ import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownS
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=64753264';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=abdc7b26';
 import { YARD_WALL_DX } from '../yard-wander.js?v=d9107fc1';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=0c258d1f';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=547d2dc0';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=2e000b7e';
 import { lookOwnOrb } from '../sky-orb.js?v=e576c424';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
@@ -510,7 +510,6 @@ import {
   bogApartmentScene,
   bogApartmentShotFrame,
   bogApartmentSwitchSprite,
-  switchPlate as fenSwitchPlate,
   bogFurnitureBounds,
   bogFixturePicture,
   bogHiddenLightPods,
@@ -519,13 +518,13 @@ import {
   bogStyleSpec,
   resolveBogStyle,
   setActiveBogStyle,
-} from '../bog-apartment.js?v=5a82bea8';
+} from '../bog-apartment.js?v=0bbbb735';
 import { FIXTURE_EXITS, FIXTURE_TEXT, exitOf, fixtureBoxes, fixtureName } from '../apartment-fixtures.js?v=9792288a';
 import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=6ccc40d5';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=ac0c9e10';
-import { readVisitScene } from '../neighbours-mp.js?v=f43e1825';
+import { readVisitScene } from '../neighbours-mp.js?v=889ca8fb';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=295b1385';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=0d131212';
 import { copyIcon } from '../books.js?v=090c8abd';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -4922,16 +4921,6 @@ function furnitureView(PIXI, item) {
       .stroke({ width: 1, color: 0x000000, alpha: 0.14 });
     spr = frame;
     box.frameOrientation = 'portrait';
-  } else if (isLightSwitch(item) && !switchPlateOf(item).off) {
-    // #1755: the Fen apartment's wooden plate is drawn, its middle at 0, 0; the box stands on its foot.
-    const { plate, leverOn, leverOff } = fenSwitchPlate(PIXI);
-    const on = switchIsOn(item, decor?.placed, switchBuiltIn(item, decor?.placed));
-    leverOn.visible = on;
-    leverOff.visible = !on;
-    plate.y = -art.h / 2;
-    spr = new PIXI.Container();
-    spr.addChild(plate);
-    spr.scale.set(s);
   } else {
     // #1539: a Light Switch shows its lever up while any light it works is on, on the plate it wears (#1755).
     const plate = isLightSwitch(item) ? switchPlateOf(item) : null;
@@ -4996,11 +4985,6 @@ function furnitureView(PIXI, item) {
       if (isPortraitFrame) {
         const silhouette = new PIXI.Graphics();
         silhouette.rect(-w / 2 + 4, -h + 6, w, h).fill({ color: 0x000000, alpha: 0.16 });
-        box.addChildAt(silhouette, 0);
-      } else if (isLightSwitch(item) && !switchPlateOf(item).off) {
-        // #1755: the wooden plate's own shape (switchPlate: 24 x 40, its middle on the front plate's).
-        const silhouette = new PIXI.Graphics();
-        silhouette.roundRect(-12 + 4, -art.h / 2 - 20 + 6, 24, 40, 6).fill({ color: 0x000000, alpha: 0.16 });
         box.addChildAt(silhouette, 0);
       } else {
         const silhouette = new PIXI.Sprite(textureFromUrl(isLightSwitch(item) ? switchPlateOf(item).off : art.path));

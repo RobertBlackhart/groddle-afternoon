@@ -45,13 +45,13 @@ export const LIGHT_SWITCH_ON_PATH = 'assets/homes/light-switch/switch_front_on@3
 /**
  * #1755 (Osprey, I747; Austin 2026-12-23, Explainer dec-23-morning-calls A): a placed switch's plate, picked in
  * Decorate: the straight front plate above, the apartment's own angled one (it leans, so it can flip), or the Fen
- * apartment's wooden one (drawn: js/bog-apartment.js switchPlate, so it has no picture here). On the row as
- * `plate`, left out for the front plate.
+ * apartment's wooden one (js/bog-apartment.js switchPlate shows the same: tools/light-switch-art/build-fen.py). On the
+ * row as `plate`, left out for the front plate.
  */
 export const LIGHT_SWITCH_PLATES = Object.freeze([
   Object.freeze({ id: 'front', label: 'Straight', off: LIGHT_SWITCH_ART.path, on: LIGHT_SWITCH_ON_PATH, flips: false }),
   Object.freeze({ id: 'apartment', label: 'Apartment', off: 'assets/homes/apartment/apt_switch_off@3x.webp', on: 'assets/homes/apartment/apt_switch_on@3x.webp', flips: true }),
-  Object.freeze({ id: 'fen', label: 'Wooden', off: '', on: '', flips: false }),
+  Object.freeze({ id: 'fen', label: 'Wooden', off: 'assets/homes/light-switch/switch_fen_off@3x.webp', on: 'assets/homes/light-switch/switch_fen_on@3x.webp', flips: false }),
 ]);
 export const LIGHT_SWITCH_ICON = 'assets/sprites/icons/furniture_light_switch.webp';
 

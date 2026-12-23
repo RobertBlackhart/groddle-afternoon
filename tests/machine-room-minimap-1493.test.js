@@ -26,7 +26,7 @@ import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc
 import { itemZ } from '../public/js/item-bands.js?v=ef8603a4';
 import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
 import { snapshotEntities, streetEntities } from '../public/js/features/street-minimap-feature.js?v=0c3d257e';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=f8d9da7f';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=099f05c4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

@@ -22,6 +22,7 @@ import {
   APARTMENT_ROOM_TEXT,
   APARTMENT_TSID,
 } from './apartment.js?v=265d3bf5';
+import { LIGHT_SWITCH_PLATES } from './home-light-switch.js?v=400d24ff';
 import { cleanLayoutFixtures, fixtureSpec, lampPod } from './apartment-fixtures.js?v=9792288a';
 import {
   makeWorldLabel,
@@ -1779,6 +1780,7 @@ function drawBogPodStyles(engine, root, shell, state, deps, spec) {
     roomPieces,
     INTERIOR,
     markHomeLight,
+    textureFromUrl,
     isGreenhouseCeiling = () => false,
     greenhouseGlassEnabled = () => false,
     paintGreenhouseCeilingSky = null,
@@ -1839,7 +1841,7 @@ function drawBogPodStyles(engine, root, shell, state, deps, spec) {
   }
 
   // #1572: the pods whose built-in lights are hidden (all of them while bogHideLights).
-  mountBogLights(engine, root, shell, state?.bulb !== false, { markHomeLight, hiddenPods: bogHiddenLightPods(state, spec.id) }, spec);
+  mountBogLights(engine, root, shell, state?.bulb !== false, { markHomeLight, textureFromUrl, hiddenPods: bogHiddenLightPods(state, spec.id) }, spec);
   root.aptRoom = aroom;
   shell.greenhouseSkies = skies;
   engine.setData?.('homeAptStyle', aroom.summary);
@@ -1863,7 +1865,7 @@ function drawBogPodStyles(engine, root, shell, state, deps, spec) {
 }
 
 /** Mount switchable warm pod lanterns, wooden wall switch plate, and soft root-cellar bioluminescence. */
-function mountBogLights(engine, root, shell, initialOn, { markHomeLight, hiddenPods = [] }, spec) {
+function mountBogLights(engine, root, shell, initialOn, { markHomeLight, textureFromUrl, hiddenPods = [] }, spec) {
   const { PIXI } = engine;
   const bulbBoxes = [];
   const offOverlays = [];
@@ -1919,7 +1921,7 @@ function mountBogLights(engine, root, shell, initialOn, { markHomeLight, hiddenP
     offOverlays.push(offDim);
   }
 
-  const { plate: swPlate, leverOn, leverOff } = switchPlate(PIXI);
+  const { plate: swPlate, leverOn, leverOff } = switchPlate(PIXI, textureFromUrl);
   swPlate.x = spec.wallSwitch.x - spec.x0;
   swPlate.y = spec.wallSwitch.y - spec.y0;
   shell.addChild(swPlate);
@@ -1944,26 +1946,29 @@ function mountBogLights(engine, root, shell, initialOn, { markHomeLight, hiddenP
   syncBulb(initialOn);
 }
 
-/** Wooden wall switch plate beside the exit door (flips visually up/down). */
-export function switchPlate(PIXI) {
+/**
+ * The wooden wall switch beside the exit door, its middle at 0, 0, lever up or down: the Light Switch's Wooden look
+ * (js/home-light-switch.js LIGHT_SWITCH_PLATES), 28 x 56.
+ */
+export function switchPlate(PIXI, textureFromUrl) {
   const plate = new PIXI.Container();
   plate.label = 'bog-switch-plate';
   plate.eventMode = 'none';
   plate.zIndex = 6;
-  const backing = new PIXI.Graphics();
-  backing.roundRect(-12, -20, 24, 40, 6).fill(0x52341b).stroke({ width: 2, color: 0x2a180a });
-  const leverOn = new PIXI.Graphics();
-  leverOn.roundRect(-4, -14, 8, 16, 3).fill(0xd9a864).stroke({ width: 1.5, color: 0x3b220d });
-  const leverOff = new PIXI.Graphics();
-  leverOff.roundRect(-4, -2, 8, 16, 3).fill(0x7c5a38).stroke({ width: 1.5, color: 0x2a180a });
-  plate.addChild(backing, leverOn, leverOff);
+  const art = LIGHT_SWITCH_PLATES.find((p) => p.id === 'fen');
+  const [leverOn, leverOff] = [art.on, art.off].map((path) => {
+    const spr = new PIXI.Sprite(textureFromUrl(path));
+    spr.anchor.set(0.5);
+    return spr;
+  });
+  plate.addChild(leverOn, leverOff);
   return { plate, leverOn, leverOff };
 }
 
 /** #1715: a built-in thing's picture (js/apartment-fixtures.js fixtureBoxes `key`), its middle at 0, 0: what Decorate drags. */
 export function bogFixturePicture(engine, { textureFromUrl, decoUrl, isLoaded, onLoaded }, spec, key) {
   if (key === 'switch') {
-    const { plate, leverOff } = switchPlate(engine.PIXI);
+    const { plate, leverOff } = switchPlate(engine.PIXI, textureFromUrl);
     leverOff.visible = false;
     return plate;
   }

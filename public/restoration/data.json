@@ -2871,9 +2871,19 @@
   "deployed": "2026-12-22"
  },
  "git": {
-  "commits": 7433,
+  "commits": 7436,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-23",
+    "kind": "improve",
+    "text": "Storage stays put outside Decorate, and three looks for the Light Switch"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "new",
+    "text": "Two more blocks of ground treehouses on Tii Street"
+   },
    {
     "date": "2026-12-23",
     "kind": "new",
@@ -2983,16 +2993,6 @@
     "date": "2026-12-22",
     "kind": "fix",
     "text": "The Sun and moon switch lines up with the others in Classic's Preferences"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "improve",
-    "text": "Street trees take a pet and water again within minutes, and a broken can shows at the tree"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "new",
-    "text": "A Rainbo Sno Cone shows your colors in Brillah"
    }
   ]
  },

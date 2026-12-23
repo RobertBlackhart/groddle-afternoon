@@ -20,9 +20,9 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homeLivePrints, changedHomeKinds } from '../public/js/home-live.js?v=435cb21c';
-import { createIconState, placeIcon, pickUpIcon } from '../public/js/giant-icons.js?v=2a3a0415';
-import { normalizeGnomeSlice } from '../public/js/garden-gnome.js?v=6471d521';
-import { settleStacks } from '../public/js/home-decor.js?v=f0a9db34';
+import { createIconState, placeIcon, pickUpIcon } from '../public/js/giant-icons.js?v=1ad2b929';
+import { normalizeGnomeSlice } from '../public/js/garden-gnome.js?v=9cf841ad';
+import { settleStacks } from '../public/js/home-decor.js?v=e14e6264';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

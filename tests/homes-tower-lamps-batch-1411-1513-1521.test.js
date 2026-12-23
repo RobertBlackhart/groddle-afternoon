@@ -93,18 +93,18 @@ globalThis.window ??= {
 
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6451e660');
 const { setBogApartment } = await import('../public/js/apartment.js?v=265d3bf5');
-const { BOG_APARTMENT, bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=5a82bea8');
-const { furnitureSize, placeFurniture, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=f0a9db34');
+const { BOG_APARTMENT, bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=0bbbb735');
+const { furnitureSize, placeFurniture, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=e14e6264');
 const { isLampFurniture } = await import('../public/js/home-lights.js?v=a105fcb9');
 const { isStorageClass } = await import('../public/js/home-storage.js?v=197fe0e4');
 const { isTrophyCaseClass } = await import('../public/js/old-house-storage.js?v=59c1d39a');
 const { spriteWorldHitBox } = await import('../public/js/pick.js?v=9fa54d4e');
 const { pieceUrl, roomPieces } = await import('../public/js/home-wallpaper.js?v=060cf920');
 const { TOWER_CHASSIS } = await import('../public/js/home-tower.js?v=0b16d089');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=274e7b4c');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=6a198178');
 const { homeTowerFeature, towerApi, visitorTowerView } = await import('../public/js/features/home-tower-feature.js?v=d4d8d740');
 const { OPEN_HALL_STREETS, setHallFeatures } = await import('../public/js/group-hall-lot.js?v=69600f67');
-const { groupHallSocialFeature, resetHallSocial } = await import('../public/js/features/group-hall-social-feature.js?v=5edbaed3');
+const { groupHallSocialFeature, resetHallSocial } = await import('../public/js/features/group-hall-social-feature.js?v=1434d491');
 const { WORLD_LABEL_FLAG } = await import('../public/js/world-text.js?v=965e337a');
 
 const ROOT = join(import.meta.dirname, '..');
