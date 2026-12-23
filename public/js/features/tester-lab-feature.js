@@ -29,16 +29,16 @@ import { radioPlaylist } from '../vine-radio.js?v=73986513';
 import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=857d90c1';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=c35531e7';
+import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=6ccc40d5';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
 import { ownStaffPlaque } from '../staff-plaque.js?v=7e9eb358';
 import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=59e65250';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=0208c156';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=ca071e26';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=2c595f10';
-import { libraryJob } from '../group-hall-library.js?v=7f5ca565';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=28a81bf6';
+import { libraryJob } from '../group-hall-library.js?v=6bd36af9';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,

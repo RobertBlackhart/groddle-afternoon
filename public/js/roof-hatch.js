@@ -5,8 +5,9 @@
  * one-floor flat house: no way up (a hatch on every flat-roofed house's top floor too).
  *
  * PURE: which homes have one (a flat-roofed house style, lot-houses.js LOT_HOUSE_ROOFS, on its top floor
- * whatever its floor count; a flat Tower top, home-tower.js TOWER_FLAT_TOPS, standing higher than the best
- * triple jump reaches: the reach runs' own jump, tools/ecology/build-unreached-floors.mjs UNREACHED_JUMP,
+ * whatever its floor count; since #1081 and I745 every other house too, onto its own indoor roof; a flat Tower top,
+ * home-tower.js TOWER_FLAT_TOPS, at first only where the best triple jump does not reach, since I745 at every
+ * height: the reach runs' own jump, tools/ecology/build-unreached-floors.mjs UNREACHED_JUMP,
  * measured with js/builder/reach-graph.js runArc in tests/roof-hatch.test.js), where it sits on the top floor's
  * ceiling, and where on the building's roof line a climb out stands you (on the street it stands on, placed
  * there before the street is drawn: no frame at the door). The pictures and the trips are
@@ -65,7 +66,7 @@ export function towerTopRise(tower) {
   return -Math.min(...lines.map((l) => Math.min(l.y1, l.y2)));
 }
 
-/** PURE: true when a Tower's flat top is out of a triple jump's reach (its rise over TRIPLE_JUMP_RISE - REACH_SPARE). */
+/** PURE: true when a Tower's flat top is out of a triple jump's reach (its rise over TRIPLE_JUMP_RISE - REACH_SPARE): the hatch is the only way up. */
 export function towerNeedsHatch(tower) {
   const rise = towerTopRise(tower);
   return rise != null && rise > TRIPLE_JUMP_RISE - REACH_SPARE;
@@ -73,11 +74,12 @@ export function towerNeedsHatch(tower) {
 
 /**
  * PURE: the hatch's x on a Tower floor `width` px wide, or null: only on the top built floor (`floor` ===
- * floors - 1; the floor under construction is not a top) of a Tower that needs one, in the floor's middle
+ * floors - 1; the floor under construction is not a top) of a Tower with a flat top, in the floor's middle.
+ * I745 (Austin 2026-12-23): whatever its height, as a low one's top asks a jump not every player has
  * (clear of the elevator at x 90 and the exit).
  */
 export function towerHatchX(tower, { floor = 0, width = 1178, construction = false } = {}) {
-  if (construction || !towerNeedsHatch(tower)) return null;
+  if (construction || towerTopRise(tower) == null) return null;
   if (floor !== tower.floors - 1) return null;
   return Math.round(width / 2);
 }
@@ -90,7 +92,7 @@ export function towerRoofEntryFloor(tower) {
   return Math.max(0, Math.floor(Number(tower?.floors) || 1) - 1);
 }
 
-/** PURE (#1063): where on that floor: under the hatch (its x), or the floor's middle where it would stand when the Tower has none. */
+/** PURE (#1063): where on that floor: under the hatch (its x), or the floor's middle when the Tower has none. */
 export function towerRoofEntryX(tower, { floor = towerRoofEntryFloor(tower), width = 1178 } = {}) {
   return towerHatchX(tower, { floor, width }) ?? Math.round(width / 2);
 }
@@ -102,27 +104,43 @@ export function houseHasFlatRoof(house) {
 
 /**
  * PURE (#1081, ours, inventions house-roof-walk; Austin 2026-12-08: "One-floor houses first, every style; hatch
- * on the top floor; visitors as on any floor"): true when a house of `floors` floors stands a roof line in its
- * own top floor (home-wallpaper.js roofY): a one-floor house, every style. Its hatch climbs out onto that roof
- * (interiorRoofExit) unless the house is flat-roofed (houseHatchLeadsInside); a flat house's goes to the street.
+ * on the top floor; visitors as on any floor"; I745, Austin 2026-12-23: houses with more floors next): true when
+ * `house` of `floors` floors stands a roof line in its own top floor (home-wallpaper.js roofY): a one-floor
+ * house of every style, and a taller one that is not flat-roofed. Its hatch climbs out onto that roof
+ * (interiorRoofExit); a flat house's goes to its roof on the street (houseHatchLeadsInside).
  */
-export function houseHasRoofWalk(floors) {
-  return Math.floor(Number(floors) || 1) === 1;
+export function houseHasRoofWalk(house, floors) {
+  return Math.floor(Number(floors) || 1) === 1 || !houseHasFlatRoof(house);
 }
 
 /**
- * PURE (#1081): true when the hatch of a house (`house`, `floors` floors) climbs onto its own interior roof:
- * a one-floor house that is not flat-roofed. A flat lot house's hatch (the Alakol and small meadow houses) keeps
+ * PURE (#1081, I745): true when the hatch of a house (`house`) climbs onto its own interior roof, whatever its
+ * floors: every house that is not flat-roofed. A flat lot house's hatch (the Alakol and small meadow houses) keeps
  * leading to its roof on the home street, as on live (players come for its shooting-star view; #1008).
  */
-export function houseHatchLeadsInside(house, floors) {
-  return houseHasRoofWalk(floors) && !houseHasFlatRoof(house);
+export function houseHatchLeadsInside(house) {
+  return !houseHasFlatRoof(house);
 }
+
+/**
+ * PURE (I745): true when a foot at room (`x`, `y`) has come to the left end of a taller house's roof (`room`,
+ * home-wallpaper.js roomPieces), whose yard is a floor or two down in a room of its own: time to fall into it.
+ * A one-floor house's roof ends over its own yard (`leftOpen`), where the fall needs nothing.
+ */
+export function offUpperRoof(room, x, y) {
+  return Boolean(room) && !room.leftOpen && Number.isFinite(room.roofY) && y <= room.roofY + 4 && x <= ROOF_FALL.edge;
+}
+
+/**
+ * I745: the fall off a taller house's roof: feet `edge` px from its left end (the world's own edge holds them 24 px in, avatar-step.js EDGE_MARGIN) are off it; they come into the
+ * yard's sky `out` px left of the house, `top` px under the scene's top, falling at `vy`.
+ */
+export const ROOF_FALL = Object.freeze({ edge: 26, out: 70, top: 60, vy: 3 });
 
 /**
  * PURE (#1081): where the hatch at world x `hatchX` stands you on the room's own roof among `lines` (the scene's,
  * the roof marked `roof: true`): straight over the hatch (roofHatchExit at that share of the line), or null when
- * the room stands no roof (a two- or three-floor house's top floor: its hatch leads to the street).
+ * the room stands no roof (a flat-roofed house of two or three floors: its hatch leads to the street).
  */
 export function interiorRoofExit(lines, hatchX) {
   const roofs = (lines || []).filter((l) => l?.roof === true);
@@ -135,12 +153,12 @@ export function interiorRoofExit(lines, hatchX) {
 }
 
 /**
- * PURE: the hatch's x in a house room `width` px wide (room px), or null: only in a one-floor house (#1081, any
- * style) or under a flat roof, only on the top floor (`floor` === `floors` - 1: a one-floor house's ground floor),
+ * PURE: the hatch's x in a house room `width` px wide (room px), or null: in every house (#1081, I745: any style,
+ * any number of floors), only on the top floor (`floor` === `floors` - 1: a one-floor house's ground floor),
  * nearest the room's middle, `clear` px from everything in `avoidX` (its Doors, its front door, its ceiling pieces) and `endGap` from the ends.
  */
-export function houseHatchX({ house = null, floor = 0, floors = 1, width = 1050, avoidX = [] } = {}) {
-  if (floor !== floors - 1 || !(houseHasRoofWalk(floors) || houseHasFlatRoof(house))) return null;
+export function houseHatchX({ floor = 0, floors = 1, width = 1050, avoidX = [] } = {}) {
+  if (floor !== floors - 1) return null;
   const lo = ROOF_HATCH.endGap;
   const hi = width - ROOF_HATCH.endGap;
   if (hi < lo) return null;

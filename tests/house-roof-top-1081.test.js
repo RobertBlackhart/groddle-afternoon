@@ -31,14 +31,15 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { HOUSE_ROOF_CAMERA_REACH, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6b91d966');
-const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=a5573eca');
-const { roomPieces, pieceUrl, HOUSE_ROOF_INSET, LAYERS } = await import('../public/js/home-wallpaper.js?v=6b81d39a');
+const { HOUSE_ROOF_CAMERA_REACH, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=11a1ea9f');
+const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=bc5e5d1b');
+const { roomPieces, pieceUrl, HOUSE_ROOF_INSET, LAYERS } = await import('../public/js/home-wallpaper.js?v=060cf920');
 const { ROOF_TOP, ROOF_TOP_STYLES, isRoofTopPiece, roofTopRows, roofTopStyle, roofTopUrl } = await import('../public/js/house-roof-top.js?v=f4dee98d');
 const { ROOF_TOP_ART } = await import('../public/js/house-roof-top-art.js?v=b3646164');
 const { HOUSE_STYLE_IDS } = await import('../public/js/home-house.js?v=62a06dcb');
-const { LOT_HOUSE_CHASSIS, QUARTER_HOUSES } = await import('../public/js/lot-houses.js?v=e9af4677');
-const { houseHatchX, interiorRoofExit } = await import('../public/js/roof-hatch.js?v=dce86992');
+const { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } = await import('../public/js/lot-houses.js?v=e9af4677');
+const { homePlaceAt } = await import('../public/js/sky-clock.js?v=ba41bb20');
+const { houseHatchX, interiorRoofExit } = await import('../public/js/roof-hatch.js?v=2a3d96c4');
 const { roofJumpStep } = await import('../public/js/rooftop.js?v=b2264ed0');
 const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=b61c9a54');
 const { barriersScreen } = await import('../public/js/street-model.js?v=ddb8ecaf');
@@ -200,11 +201,18 @@ describe('#1081 roof tops: on the house', () => {
     assert.equal(roofTopRows('cottage', 1, 0), null);
   });
 
-  it('two- and three-floor houses wear none: no yard under their top floor', () => {
+  it('a taller house wears one over its top floor only when asked (I745 roofWalk), never over a lower floor', () => {
     const ground = createHomeDecorState({});
     const upper = roomPieces(ground, { floorY: FLOOR, leftOpen: false, above: null, roof: 'cottage' });
     assert.equal(upper.pieces.some((r) => r.layer === 'roof'), false);
     assert.equal(upper.roofY, undefined);
+    const top = roomPieces(ground, { floorY: FLOOR, leftOpen: false, above: null, roof: 'cottage', roofWalk: true });
+    const one = roomPieces(ground, { floorY: FLOOR, leftOpen: true, above: null, roof: 'cottage' });
+    assert.equal(top.roofY, one.roofY, 'the line a one-floor house stands');
+    assert.deepEqual(top.roofTop, one.roofTop);
+    assert.deepEqual(top.pieces.filter((r) => r.layer === 'roof'), one.pieces.filter((r) => r.layer === 'roof'));
+    assert.equal(top.leftOpen, undefined, 'its left end stays closed');
+    assert.equal(roomPieces(ground, { floorY: FLOOR, above: ground, roof: 'cottage', roofWalk: true }).roofY, undefined, 'a floor over it');
     const lower = roomPieces(ground, { floorY: FLOOR, leftOpen: true, above: ground, roof: 'cottage' });
     assert.equal(lower.pieces.some((r) => r.layer === 'roof'), false);
     assert.equal(lower.roofY, undefined);
@@ -294,9 +302,36 @@ describe('#1081 roof tops: the scene wears the house\'s own', () => {
     }
   });
 
+  it('I745: a taller house wears it on its top floor alone, the sky over it, and a flat house none', () => {
+    const flat = { street: 'LIF101', lot: 1, sprite: Object.keys(LOT_HOUSE_ROOFS)[0] };
+    for (const n of [2, 3]) {
+      for (const lotHouse of [null, flat]) {
+        const walks = !lotHouse;
+        const house = { chassis: 'orient' };
+        const upper = Array.from({ length: n - 1 }, () => ({ wallSegments: 9, placed: [] }));
+        const links = upper.map((_, i) => ({ floor: i, up: 3 + i, down: 1, upX: 600, downX: 300 }));
+        const view = { owner: { id: 7, name: 'Owner' }, home: { style: 'meadow', house, ...(lotHouse ? { lotHouse } : {}) }, homes: { cult: { items: [] }, backYard: { items: [] }, decor: { wallSegments: 9, placed: [] }, floors: { upper, links } } };
+        for (let floor = 0; floor < n; floor += 1) {
+          const scene = visitorHomeScene(engineFor({}), view, 'interior', { floor });
+          const bg = scene.background;
+          const label = `${lotHouse ? 'flat lot' : 'orient'} ${floor} of ${n}`;
+          const roof = scene.platforms.find((l) => l.id === 'home-roof');
+          assert.equal(Boolean(roof), walks && floor === n - 1, label);
+          if (!roof) continue;
+          assert.equal(bg.room.roofTop.style, 'orient');
+          assert.equal(typeof bg.setSkyLook, 'function');
+          assert.ok(bg.cameraTopReach >= 300 && bg.worldTop < 0, label);
+          // Outdoors over the roof line only: never in the room, whatever its x.
+          const at = (x, y) => homePlaceAt(bg.homePlace, { houseX: bg.houseX, outsideX: bg.outsideX, roofY: bg.room.roofY, x, y });
+          assert.deepEqual([at(500, bg.room.roofY), at(500, 620), at(5, 620)], ['yard', 'room', 'room'], label);
+        }
+      }
+    }
+  });
+
   it('the owner\'s scene asks the house the street shows (homes-feature roofTopOf)', () => {
     const src = readFileSync(join(root, 'public/js/features/homes-feature.js'), 'utf8');
-    assert.match(src, /return roofTopStyle\(ctx\.lotHouse \? shownOwnHouse\(engine\) : houseOf\(ctx\.house \|\| ctx\.style \|\| 'meadow'\)\);/);
+    assert.match(src, /return ctx\.lotHouse \? shownOwnHouse\(engine\) : houseOf\(ctx\.house \|\| ctx\.style \|\| 'meadow'\);/);
     assert.match(src, /roof: roofTopOf\(engine\),/);
     assert.match(src, /const room = shellRoom\(opts, engine\);/);
   });

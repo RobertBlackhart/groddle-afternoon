@@ -9,14 +9,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { CEILING_FRAME_Y, REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFlatRoof, houseHatchX, roofHatchExit, towerHatchX, towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=dce86992';
+import { CEILING_FRAME_Y, REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFlatRoof, houseHatchX, roofHatchExit, towerHatchX, towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=2a3d96c4';
 import { TOWER_FLAT_TOPS, towerRoofLines } from '../public/js/home-tower.js?v=0b16d089';
 import { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } from '../public/js/lot-houses.js?v=e9af4677';
 import { houseLines } from '../public/js/home-house.js?v=62a06dcb';
 import { runArc } from '../public/js/builder/reach-graph.js?v=b271ce9a';
 import { NORMAL_BUFF, JUMP_SPEED } from '../public/js/avatar-step.js?v=b61c9a54';
 import { UNREACHED_JUMP } from '../tools/ecology/build-unreached-floors.mjs';
-import { roomPieces } from '../public/js/home-wallpaper.js?v=6b81d39a';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const tower = (style, top, floors) => ({ built: true, style, floors, facingRight: true, config: { floor_top: top } });
@@ -30,11 +30,12 @@ describe('which homes have a hatch', () => {
     assert.ok(Math.abs(4000 - r.minY - TRIPLE_JUMP_RISE) < 2, String(4000 - r.minY));
   });
 
-  it('a flat Tower top exactly when it stands over a triple jump', () => {
+  it('every flat Tower top, whatever its height (I745); only a triple jump reaches the low ones', () => {
     for (const [style, tops] of Object.entries(TOWER_FLAT_TOPS)) {
       for (const top of Object.keys(tops).map(Number)) {
         for (let floors = 2; floors <= 9; floors += 1) {
           const t = tower(style, top, floors);
+          assert.notEqual(towerHatchX(t, { floor: floors - 1 }), null, `${style} ${top} ${floors}`);
           assert.equal(towerNeedsHatch(t), towerTopRise(t) > TRIPLE_JUMP_RISE - REACH_SPARE, `${style} ${top} ${floors}`);
         }
         assert.equal(towerNeedsHatch(tower(style, top, 2)), false, 'two floors: a jump gets there');
@@ -42,14 +43,16 @@ describe('which homes have a hatch', () => {
       }
     }
     assert.equal(towerNeedsHatch(tower('mushroom', 1, 9)), false, 'a rounded cap');
+    assert.equal(towerHatchX(tower('mushroom', 1, 9), { floor: 8 }), null, 'no hatch to a rounded cap');
+    assert.equal(towerHatchX({ ...tower('adobe', 1, 3), built: false }, { floor: 2 }), null);
     assert.equal(towerNeedsHatch({ ...tower('adobe', 1, 9), built: false }), false);
   });
 
-  it('every flat-roofed house style, whatever its floors; a pitched one only with one floor (#1081)', () => {
+  it('every house style, whatever its floors (#1081, I745); flat roofs told from the rest', () => {
     for (const sprite of Object.keys(QUARTER_HOUSES)) {
       const flat = Object.hasOwn(LOT_HOUSE_ROOFS, sprite);
       assert.equal(houseHasFlatRoof(lot(sprite)), flat, sprite);
-      for (const floors of [1, 2, 3]) assert.equal(houseHatchX({ house: lot(sprite), floor: floors - 1, floors, width: 1050 }) != null, flat || floors === 1, `${sprite} ${floors}`);
+      for (const floors of [1, 2, 3]) assert.equal(houseHatchX({ floor: floors - 1, floors, width: 1050 }) != null, true, `${sprite} ${floors}`);
     }
     assert.equal(houseHasFlatRoof({ chassis: 'cottage' }), false);
   });
@@ -63,12 +66,11 @@ describe('where the hatch sits', () => {
     assert.equal(towerHatchX(tall, { floor: 6, width: 1178, construction: true }), null);
   });
   it('a house: its top floor only (a one-floor house\'s ground floor), clear of Doors, the front door and ceiling pieces', () => {
-    const house = lot('door_asset_alakol_2');
-    assert.equal(houseHatchX({ house, floor: 0, floors: 1, width: 1050 }), 525);
-    assert.equal(houseHatchX({ house, floor: 0, floors: 2, width: 1050 }), null);
-    assert.equal(houseHatchX({ house, floor: 1, floors: 3, width: 1050 }), null);
+    assert.equal(houseHatchX({ floor: 0, floors: 1, width: 1050 }), 525);
+    assert.equal(houseHatchX({ floor: 0, floors: 2, width: 1050 }), null);
+    assert.equal(houseHatchX({ floor: 1, floors: 3, width: 1050 }), null);
     const avoidX = [525, 600, 966];
-    const x = houseHatchX({ house, floor: 2, floors: 3, width: 1050, avoidX });
+    const x = houseHatchX({ floor: 2, floors: 3, width: 1050, avoidX });
     assert.ok(avoidX.every((a) => Math.abs(x - a) >= ROOF_HATCH.clear) && x >= ROOF_HATCH.endGap && x <= 1050 - ROOF_HATCH.endGap, String(x));
   });
   it('is small (no ladder) and in reach from the floor under it (game.js interactReach: under 100 px)', () => {

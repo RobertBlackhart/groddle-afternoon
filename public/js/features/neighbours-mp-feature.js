@@ -123,10 +123,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=88431
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=68b56577';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=9993f8ed';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=08f06ec1';
-import { butlerApi } from './butler-feature.js?v=5ba1f9ec';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=dfce4247';
-import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=dce86992';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=6b91d966';
+import { butlerApi } from './butler-feature.js?v=e7c67ec9';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=4e03f336';
+import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=2a3d96c4';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=11a1ea9f';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=5341105a';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=4c6863fa';
@@ -206,9 +206,9 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=e95b5218';
+} from '../neighbours-mp.js?v=bcb7e727';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=aaf60aae';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=5894c94d';
 import { takeDragged } from '../drag-stack.js?v=393493d5';
 import { worldPoint } from './world-drop-feature.js?v=8361a5eb';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=0b16d089';
@@ -586,17 +586,17 @@ function createSession(engine, client) {
   }
 
   /** The visit scene for a room, through the loading card. */
-  async function show(room, { arrive = '', floor = 0, via = '', at = null, doorX = null, through = '', roofAt = null, fall = null } = {}) {
+  async function show(room, { arrive = '', floor = 0, via = '', at = null, doorX = null, through = '', roofAt = null, fall = null, roofFall = 0 } = {}) {
     if (!visit) return;
     showing += 1;
     try {
-      await showScene(room, { arrive, floor, via, at, doorX, through, roofAt, fall });
+      await showScene(room, { arrive, floor, via, at, doorX, through, roofAt, fall, roofFall });
     } finally {
       showing -= 1;
     }
   }
 
-  async function showScene(room, { arrive, floor, via, at, doorX = null, quiet = false, through = '', roofAt = null, fall = null }) {
+  async function showScene(room, { arrive, floor, via, at, doorX = null, quiet = false, through = '', roofAt = null, fall = null, roofFall = 0 }) {
     const aptLotMatch = String(through || visit.through || '').match(/^(\d{2,4})\b/);
     const built = visitorHomeScene(engine, visit.view, room, {
       returnLabel: wayOutOf(visit.returnTo).label,
@@ -663,6 +663,7 @@ function createSession(engine, client) {
         engine.player.vy = Math.max(0, Number(fall.vy) || 0);
         engine.player.onGround = false;
       }
+      if (roofFall && engine.player) Object.assign(engine.player, { vy: roofFall, onGround: false });
       holeScene = scene;
       holePrevX = null;
       holeFall = null;
@@ -2141,6 +2142,23 @@ function createSession(engine, client) {
     publish();
   }
 
+  /** I745: a fall off the roof on its way down to the yard (one trip at a time). */
+  let roofFalling = false;
+
+  /** I745: off the left end of a visited taller house's roof, into its back yard, as at your own (homes-feature stepRoofFall). */
+  function stepVisitRoofFall() {
+    const p = engine.player;
+    if (roofFalling || showing > 0 || !visit || visit.room !== 'interior' || !(visit.floor > 0) || !p || readVisitScene(engine.streetTsid)?.owner !== visit.owner) return;
+    const room = visit.scene?.background?.room;
+    if (!offUpperRoof(room, p.x, p.y)) return;
+    roofFalling = true;
+    show('interior', { floor: 0, via: 'roof', roofAt: (built) => roofFallSpot(built.background.houseX), roofFall: ROOF_FALL.vy }).catch(() => {}).then(() => {
+      roofFalling = false;
+      // The way down did not come: back on the roof.
+      if (visit?.floor > 0 && engine.player && offUpperRoof(visit.scene?.background?.room, engine.player.x, engine.player.y)) Object.assign(engine.player, { x: ROOF_FALL.edge + 30, y: room.roofY, vx: 0, vy: 0, onGround: true });
+    });
+  }
+
   function leaveTower() {
     if (!visit || visit.room !== 'tower') return;
     show('street', { arrive: 'tower' });
@@ -2872,11 +2890,11 @@ function createSession(engine, client) {
       else if (verbId === 'enter_tower') enterTower();
       else if (verbId === 'leave_tower') leaveTower();
       else if (verbId === 'tower_roof') roofOut('tower');
-      // #1081: a one-floor house's hatch climbs onto its own roof, in this room; else onto its roof on the street.
+      // #1081, I745: a house's hatch climbs onto its own roof, in this room; else onto its roof on the street.
       else if (verbId === 'house_roof') {
         // A flat lot house's hatch keeps its street roof (as on live).
         const vh = visitorHomeState(visit?.view);
-        const inside = houseHatchLeadsInside(vh.house, 1 + (vh.floors?.upper?.length || 0));
+        const inside = houseHatchLeadsInside(vh.house);
         if (!(inside && climbOntoHouseRoof(engine, Number(target.sprite?.x)))) roofOut('house');
       }
       else if (verbId === 'construct' && target.classId === CLASS_BENCH) helpBuild(target);
@@ -2949,6 +2967,7 @@ function createSession(engine, client) {
       scanGardens(now);
       keepOnPlanks();
       stepVisitHoleFall(now);
+      stepVisitRoofFall();
     },
     butlerVerbs() {
       if (!vb || !visit) return [];

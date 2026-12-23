@@ -21,8 +21,8 @@ import {
   treehouseFeature,
   resetTreehouseForTests,
   _treehouseStreetForTests,
-} from '../public/js/features/treehouse-feature.js?v=7cf709e7';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=86ca2eff';
+} from '../public/js/features/treehouse-feature.js?v=4cdd9eec';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=742ee483';
 import {
   companionMourningAllowed,
 } from '../public/js/hell-tickets.js?v=c497dbea';

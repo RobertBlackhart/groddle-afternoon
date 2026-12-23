@@ -27,9 +27,9 @@ globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
 const { TOWER_CHASSIS, TOWER_GEO, towerRoofLines, extraFloors } = await import('../public/js/home-tower.js?v=0b16d089');
-const { towerHatchX, towerNeedsHatch, towerRoofEntryFloor, towerRoofEntryX } = await import('../public/js/roof-hatch.js?v=dce86992');
-const { homeTowerFeature, standsOnTowerRoof, towerApi, towerRoofSpot } = await import('../public/js/features/home-tower-feature.js?v=dfce4247');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6b91d966');
+const { towerHatchX, towerNeedsHatch, towerRoofEntryFloor, towerRoofEntryX } = await import('../public/js/roof-hatch.js?v=2a3d96c4');
+const { homeTowerFeature, standsOnTowerRoof, towerApi, towerRoofSpot } = await import('../public/js/features/home-tower-feature.js?v=4e03f336');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=11a1ea9f');
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const TOWER_X = 1000;
@@ -126,12 +126,12 @@ describe('#1063 on the Tower tops that stand a line since 2026-12-19 (railed wal
 });
 
 describe('#1063 where on the top floor', () => {
-  it('under the hatch: its x on the top floor; the middle when a low Tower has none', () => {
+  it('under the hatch: its x on the top floor; a low Tower has one too (I745)', () => {
     const tall = { ...saved(7), facingRight: true };
     assert.equal(towerRoofEntryX(tall, { floor: 6, width: 1178 }), towerHatchX(tall, { floor: 6, width: 1178 }));
     assert.notEqual(towerRoofEntryX(tall, { floor: 6, width: 1178 }), TOWER_GEO.arriveX, 'not the door');
     const one = { ...saved(1), facingRight: true };
-    assert.equal(towerHatchX(one, { floor: 0, width: 1178 }), null, 'a one-floor Tower is jumped onto: no hatch');
+    assert.equal(towerHatchX(one, { floor: 0, width: 1178 }), 589);
     assert.equal(towerRoofEntryX(one, { floor: 0, width: 1178 }), 589);
   });
 

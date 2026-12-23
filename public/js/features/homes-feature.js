@@ -111,7 +111,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround,
 import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=7b735c25';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=462473ca';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=64086067';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=5164187b';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=b2b86807';
 import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -211,7 +211,7 @@ import {
   toggleSnapFrameOrientation,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=a5573eca';
+} from '../home-decor.js?v=bc5e5d1b';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=32b2753f';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=59c1d39a';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
@@ -329,7 +329,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=6e3838a6';
+} from '../home-arrange.js?v=b808e6ad';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 // Make It Yours (ours: Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 3): its steps.
 import { MAKE_IT_YOURS_EVENTS, makeItYoursStep } from '../make-it-yours-quest.js?v=1f8151d1';
@@ -353,10 +353,10 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=c930b2cc';
+} from '../home-steward.js?v=24b68b53';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=8d82e666';
 // #1538 (ours): Icons and Garden Gnomes arrange with Nudgery II and III as pieces do.
-import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=e1c5b5a6';
+import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=787d26e2';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, fitLayout, frameFit, frameOrientation, framedSnapId, refreshFramedHolder, snapFrameGeometry } from '../snap-frame.js?v=c0ad0a82';
@@ -370,11 +370,11 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=1026d822';
 import { fadeInNewNear } from '../poof-fade.js?v=72466584';
-import { projectApi } from './street-jobs-feature.js?v=65be35b6';
+import { projectApi } from './street-jobs-feature.js?v=f02d85ba';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=0b16d089';
-import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=dce86992';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=dfce4247';
-import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=6b81d39a';
+import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=2a3d96c4';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=4e03f336';
+import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=060cf920';
 import { renderHomeLocation } from '../home-shot-render.js?v=91bc1968';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=fc68b987';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
@@ -476,7 +476,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=41a58b3d';
+} from '../home-floors.js?v=82c5046d';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -487,7 +487,7 @@ import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownS
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=64753264';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=abdc7b26';
 import { YARD_WALL_DX } from '../yard-wander.js?v=d9107fc1';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=5f2d7e7f';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=4cac8cd2';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=2e000b7e';
 import { lookOwnOrb } from '../sky-orb.js?v=e576c424';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
@@ -519,11 +519,11 @@ import {
   setActiveBogStyle,
 } from '../bog-apartment.js?v=f96645e1';
 import { FIXTURE_EXITS, FIXTURE_TEXT, exitOf, fixtureBoxes, fixtureName } from '../apartment-fixtures.js?v=9792288a';
-import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=c35531e7';
+import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=6ccc40d5';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=4ddb059a';
-import { readVisitScene } from '../neighbours-mp.js?v=e95b5218';
+import { readVisitScene } from '../neighbours-mp.js?v=bcb7e727';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=db76221d';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=0038e963';
 import { copyIcon } from '../books.js?v=090c8abd';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -1807,8 +1807,13 @@ export function towerFloorAboveIndex(tower, floor) {
  * which keeps the attic's beam frame. A picked lot house is in homeContext `lotHouse`, a visited one in `house`.
  */
 function roofTopOf(engine) {
+  return roofTopStyle(houseOnShow(engine));
+}
+
+/** The house whose rooms are on show: your own as its street shows it, or (a visit) the owner's. */
+function houseOnShow(engine) {
   const ctx = engine?.homeContext?.() || {};
-  return roofTopStyle(ctx.lotHouse ? shownOwnHouse(engine) : houseOf(ctx.house || ctx.style || 'meadow'));
+  return ctx.lotHouse ? shownOwnHouse(engine) : houseOf(ctx.house || ctx.style || 'meadow');
 }
 
 /** The room drawRoomShell draws for `opts` (its pieces and bounds). */
@@ -1824,6 +1829,7 @@ function shellRoom(opts = {}, engine = null) {
     above: tower ? opts.towerAbove?.state || null : floorAbove(floors, houseDecor, decor),
     cap: tower && !opts.towerAbove,
     roof: roofTopOf(engine),
+    roofWalk: opts.roofWalk === true,
   });
 }
 
@@ -2032,6 +2038,16 @@ export function shellLines(room, x0 = 0, width = 0) {
   return out;
 }
 
+/** I745: how much lower than over the yard the land stands behind a taller house's roof (px), and the x its room's open air ends at (no yard beside it: past any foot). */
+const ROOF_LAND_DROP = 460;
+const ROOF_OUTSIDE_X = -200;
+
+/** I745: true when floor `index` of the house on show (`floors`, its owner's or the visited) stands its own roof over it: the top floor of a taller house that is not flat-roofed. */
+function floorRoofWalk(engine, index) {
+  const count = floorCount(floors);
+  return count > 1 && index === count - 1 && houseHasRoofWalk(houseOnShow(engine), count);
+}
+
 /** #1081: where the roof line starts past the outer wall (px). */
 const ROOF_LINE_START = 2;
 
@@ -2090,11 +2106,11 @@ export function houseBarriers(room, x0 = 0, state = null) {
     // #1081: a roof top's closing feature (the Cottage's chimney, the Frog House's cupcake...) closes the roof's
     // right end at its face, from the roof into the roof's body and up past any jump (players stand on the roof,
     // never in the chimney).
-    const end = room.roofTop?.end;
-    if (Number.isFinite(end?.x) && Number.isFinite(room.roofY)) {
-      const y = room.roofY - ROOF_END_WALL_H;
-      out.push({ id: 'home-roof-end', x: x0 + end.x, y, h: room.roofY + ROOF_END_WALL_DEPTH - y, pc_perm: null, item_perm: null });
-    }
+  }
+  const end = room?.roofTop?.end;
+  if (Number.isFinite(end?.x) && Number.isFinite(room.roofY)) {
+    const y = room.roofY - ROOF_END_WALL_H;
+    out.push({ id: 'home-roof-end', x: x0 + end.x, y, h: room.roofY + ROOF_END_WALL_DEPTH - y, pc_perm: null, item_perm: null });
   }
   const hallInset = Math.ceil(HALL_SIDE_WALL.floorAtEnd / HALL_SIDE_WALL.slope) + 12;
   if (!room?.leftOpen && Number.isFinite(room?.innerLeft)) {
@@ -2277,17 +2293,41 @@ function interiorBackground(engine, opts = {}) {
     // never over a yard that paints its own moon (Uralia's: skyGradient.ownOrb).
     root.skyOrbLayer = land.skyOrbLayer;
   }
+  // I745: over a taller house's roof stands the same sky and land as over its yard, a storey lower for each floor up.
+  if (opts.roofWalk) {
+    root.sortableChildren = true;
+    house.zIndex = 0;
+    const land = drawLandscape(engine, root, yardLook(shownYardStyle(engine)), `yard:${shownYardStyle(engine)}`, {
+      width,
+      groundY: BACK_YARD_GROUND_Y + ROOF_LAND_DROP,
+      lift: YARD_LIFT,
+      skipNear: () => true,
+      lot: { left: 0, right: null },
+    });
+    root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH) => land.update(camX, camY, vpW, skyH, vpH);
+    root.skyGradient = land.skyGradient;
+    root.setSkyLook = (look) => {
+      const changed = land.setSkyLook(look);
+      if (shell.greenhouseSky) paintGreenhouseCeilingSky(shell.greenhouseSky.graphics, shell.greenhouseSky.rect, look);
+      return changed;
+    };
+    root.skyLookNow = land.skyLookNow;
+    root.meteorLayer = land.meteorLayer;
+    root.skyOrbLayer = land.skyOrbLayer;
+    // No yard beside this room: only what is over the roof line is outdoors (js/sky-clock.js homePlaceAt).
+    root.outsideX = ROOF_OUTSIDE_X;
+  }
   // #749 at home: the house with its yard ('yard': the room from houseX on is indoors), or a Tower floor.
-  root.homePlace = opts.yard ? 'yard' : 'room';
+  root.homePlace = opts.yard || opts.roofWalk ? 'yard' : 'room';
   // CameraMan.as 127-136: HOME_TYPE_INTERIOR adds +70 to y_cam_offset inside the house (pc.x > 0).
   // Tower floors already set y_cam_offset 220 in physics (tower.js 487), so they never add it twice.
   if (opts.towerAbove === undefined && !opts.construction) root.homeInterior = true;
   const syncNight = () => {
     // #1150: mask the room's night darkness with the room art's own alpha when it opens onto the yard
     // (left_open doorway shows plain outdoor night, not the room-dark rectangle).
-    root.nightInside = opts.yard && shell.pieces ? { shapes: [shell.pieces] } : null;
+    root.nightInside = (opts.yard || opts.roofWalk) && shell.pieces ? { shapes: [shell.pieces] } : null;
   };
-  if (!opts.yard) {
+  if (!opts.yard && !opts.roofWalk) {
     let lastRoomSky = null;
     root.setSkyLook = (look) => {
       lastRoomSky = look || null;
@@ -2321,7 +2361,7 @@ function interiorBackground(engine, opts = {}) {
   root.house = house;
   root.houseX = x0;
   root.yardStyle = opts.yard ? shownYardStyle(engine) : null;
-  if (!opts.yard) root.skyTop = HOME_OUTSIDE_SKY;
+  if (!opts.yard && !opts.roofWalk) root.skyTop = HOME_OUTSIDE_SKY;
   root.worldH = root.room.bottom;
   // SKY FILL (js/location-view.js PHONE_HOME_MIN_VIEW_W): on an upright phone the house and a Tower
   // floor magnify a little more than other short scenes, up to the strip at the screen's top.
@@ -14008,7 +14048,9 @@ function keepInsideWalls(engine) {
     }
   }
   // Your apartment (js/apartment.js / js/bog-apartment.js): Froughtful Villa is completely enclosed underground.
-  const lo = room.bogApartment === true ? BOG_APARTMENT.walkLeft : Number.isFinite(room.walkLeft) ? x0 + room.walkLeft : room.leftOpen ? 12 : x0 + room.innerLeft + 12;
+  // I745: on a taller house's roof the walk goes on to its left end, and off it into the yard (stepRoofFall).
+  const upperRoof = !room.leftOpen && Number.isFinite(room.roofY) && p.y <= room.roofY + 4;
+  const lo = upperRoof ? 0 : room.bogApartment === true ? BOG_APARTMENT.walkLeft : Number.isFinite(room.walkLeft) ? x0 + room.walkLeft : room.leftOpen ? 12 : x0 + room.innerLeft + 12;
   const hi = room.bogApartment === true ? BOG_APARTMENT.walkRight : Number.isFinite(room.walkRight) ? x0 + room.walkRight : x0 + room.innerRight - 12;
   // #854: out on a tower apartment balcony's ledge or past it (the open air) no wall holds you.
   const out = (room.apartment === true && !room.bogApartment && apartmentOutside(p)) || room.backOpen === true;
@@ -14984,7 +15026,7 @@ export function arrivalX(value) {
 function visitorUpperFloor(shim, v, floorNo, opts = {}) {
   decor = v.floors.upper[floorNo - 1];
   const floorDecorNow = decor;
-  const background = interiorBackground(shim, { upstairs: 'visit' });
+  const background = interiorBackground(shim, { upstairs: 'visit', roofWalk: floorRoofWalk(shim, floorNo) });
   // #1621: every floor keeps the ground floor's deepest floor (the back yard's ground) in reach for the stage's
   // bottom fit (game.js computerGroundFit), so changing floors never changes the zoom. Glitch's house was one location.
   background.groundFitFloorY = BACK_YARD_GROUND_Y;
@@ -15022,7 +15064,7 @@ function visitorUpperFloor(shim, v, floorNo, opts = {}) {
       });
       const doors = withOwnersHome(v, () => drawVisitorDoors(eng, floorDecorNow, stairs, floorNo, 0));
       // #1008: the roof hatch on the top floor of the owner's flat-roofed house.
-      const hatchX = houseHatchRoomX(v.house, { floor: floorNo, floors: 1 + v.floors.upper.length, decorState: floorDecorNow });
+      const hatchX = houseHatchRoomX({ floor: floorNo, floors: 1 + v.floors.upper.length, decorState: floorDecorNow });
       const hatch = hatchX == null ? null : drawRoofHatch(eng, { x: hatchX, groundY: GROUND_Y, ceiling: floorDecorNow?.ceiling || '' });
       return { door: null, doors, gardens: [], pieces, hatch, roomX: 0 };
     },
@@ -15371,7 +15413,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           eng.entityLayer.addChild(door);
           // #1008: the roof hatch, when the owner's house is flat-roofed and this is its top floor; #1081: any
           // one-floor house's (drawn with the room, before the yard).
-          const hatchX = houseHatchRoomX(v.house, { floor: 0, floors: 1 + v.floors.upper.length, decorState: v.decor });
+          const hatchX = houseHatchRoomX({ floor: 0, floors: 1 + v.floors.upper.length, decorState: v.decor });
           const hatch = hatchX == null ? null : drawRoofHatch(eng, { x: x0 + hatchX, groundY: GROUND_Y, ceiling: v.decor?.ceiling || '' });
           // G1018: for a viewer who may act in it (the site's answer says so: backYardLive), its rocks, nodes
           // and Patches are yard-verbs-mp-feature's, to use, drawn once there; anyone who only looks gets stills.
@@ -15760,7 +15802,7 @@ function towerFloorScene(engine, floor) {
  */
 function houseFloorScene(engine, index) {
   decor = houseFloorDecor(index);
-  const background = interiorBackground(engine, { upstairs: 'own' });
+  const background = interiorBackground(engine, { upstairs: 'own', roofWalk: floorRoofWalk(engine, index) });
   // #1621: every floor keeps the ground floor's deepest floor (the back yard's ground) in reach for the stage's
   // bottom fit (game.js computerGroundFit), so changing floors never changes the zoom. Glitch's house was one location.
   background.groundFitFloorY = BACK_YARD_GROUND_Y;
@@ -17620,6 +17662,42 @@ async function goToHouseFloor(engine, floor, x) {
   return true;
 }
 
+/** I745: a fall off the roof on its way down to the yard (one trip at a time). */
+let roofFalling = false;
+
+/** I745: where a fall off a taller house's roof comes into its yard, `houseX` the house's left end there. */
+export function roofFallSpot(houseX) {
+  return { x: Math.max(60, houseX - ROOF_FALL.out), y: ROOF_FALL.top };
+}
+
+/** I745: off the left end of your taller house's roof, you fall into its back yard, as off a one-floor house's. */
+async function stepRoofFall(engine) {
+  const p = engine.player;
+  const room = scene?.background?.room;
+  if (roofFalling || mode || !scene?.houseFloor || !p || !offUpperRoof(room, p.x, p.y)) return;
+  roofFalling = true;
+  const from = floors.at;
+  floors.at = 0;
+  floorArrivalX = null;
+  const at = roofFallSpot(houseX0());
+  let ok = false;
+  try {
+    // No card: a cut, as through a Door between floors.
+    ok = await engine.enter(HOME_INTERIOR_TSID, { spawnX: at.x, spawnY: at.y });
+  } finally {
+    roofFalling = false;
+  }
+  if (ok) {
+    Object.assign(engine.player, { vy: ROOF_FALL.vy, onGround: false });
+    engine.save();
+    engine.setData?.('roofFall', `${from}`);
+    return;
+  }
+  // The way down was refused: back on the roof.
+  floors.at = from;
+  Object.assign(p, { x: ROOF_FALL.edge + ROOF_HATCH.edge, y: room.roofY, vx: 0, vy: 0, onGround: true });
+}
+
 /** #1364: drop through a hole on a Tower upper floor to the floor below at the same x. */
 async function goToTowerFloor(engine, floor, x) {
   const idx = Math.floor(Number(floor));
@@ -18030,11 +18108,11 @@ const HOUSE_HATCH_CLASS = 'house_roof_hatch';
  * PURE-ish (#1008): where the hatch sits in a house room (room px), or null: houseHatchX over the room's
  * Doors, its front door (the ground floor's) and its ceiling pieces.
  */
-function houseHatchRoomX(house, { floor, floors, decorState }) {
+function houseHatchRoomX({ floor, floors, decorState }) {
   const width = interiorWidth(decorState);
   const avoidX = decorState.placed.filter((item) => item.classTsid === DOOR_CLASS || item.slot === 'ceiling').map((item) => item.x);
   if (floor === 0) avoidX.push(width - 84);
-  return houseHatchX({ house, floor, floors, width, avoidX });
+  return houseHatchX({ floor, floors, width, avoidX });
 }
 
 /**
@@ -18054,7 +18132,7 @@ function syncHouseRoofHatchTexture(engine) {
 function houseRoofHatch(engine) {
   let x = null;
   const floor = houseFloorHere();
-  if (floor != null) x = houseHatchRoomX(shownOwnHouse(engine), { floor, floors: floorCount(floors), decorState: decor });
+  if (floor != null) x = houseHatchRoomX({ floor, floors: floorCount(floors), decorState: decor });
   engine.setData?.('houseHatch', x == null ? '' : String(Math.round(roomX0() + x)));
   if (scene) scene.hatchSprite = null;
   if (x == null) return;
@@ -18113,8 +18191,9 @@ function floorShotContainer(engine, { floorDecor, x0 = 0, yard = false, construc
     // #808: the floor above seen from below has its shell drawn already (roomPieces `above`).
     // #1304: still resolve room geometry for a house floor so shotGroundStacks includes
     // home-attic-floor (y=153) and shared attic stacks stay in the attic instead of settling onto floor y=620.
+    const roofWalk = houseFloor != null && floorRoofWalk(engine, houseFloor);
     if (!withShell) {
-      if (houseFloor != null) room = shellRoom({ yard, construction }, engine);
+      if (houseFloor != null) room = shellRoom({ yard, construction, roofWalk }, engine);
     } else if (yard) {
       // The ground floor opens onto the back yard: its landscape shows through the way out, as in the scene.
       const bg = interiorBackground(engine, { yard: true });
@@ -18128,7 +18207,7 @@ function floorShotContainer(engine, { floorDecor, x0 = 0, yard = false, construc
       shell.x = x0;
       shell.zIndex = -1000;
       root.addChild(shell);
-      room = drawRoomShell(engine, shell, { yard, construction });
+      room = drawRoomShell(engine, shell, { yard, construction, roofWalk });
     }
     const back = new PIXI.Container();
     const front = new PIXI.Container();
@@ -19082,6 +19161,7 @@ export const homesFeature = {
       if (inHouse()) wearFromNodes(engine, now);
       keepInsideWalls(engine);
       stepHoleFall(engine, now);
+      stepRoofFall(engine);
       syncDynamicFurnitureDepth(engine);
       syncHungOnPiece(engine);
       interiorCameraLook(engine, dtMs);
@@ -19234,8 +19314,8 @@ export const homesFeature = {
     }
     if (target?.classId === DOOR_CLASS) return runDoorVerb(target, verbId, engine);
     if (target?.classId === HOUSE_HATCH_CLASS && verbId === 'roof') {
-      // #1081: a one-floor house's own roof; a flat lot house's hatch keeps its street roof (as on live).
-      const inside = houseHatchLeadsInside(shownOwnHouse(engine), floorCount(floors));
+      // #1081, I745: the house's own roof; a flat lot house's hatch keeps its street roof (as on live).
+      const inside = houseHatchLeadsInside(shownOwnHouse(engine));
       if (!(inside && climbOntoHouseRoof(engine, Number(target.sprite?.x)))) climbOutOfHouse(engine);
       return true;
     }

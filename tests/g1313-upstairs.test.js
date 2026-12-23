@@ -36,11 +36,11 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=6b91d966');
-const { housePlace, housePlaceFloor, isHousePlace } = await import('../public/js/home-floors.js?v=41a58b3d');
-const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=e95b5218');
+const { visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=11a1ea9f');
+const { housePlace, housePlaceFloor, isHousePlace } = await import('../public/js/home-floors.js?v=82c5046d');
+const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=bcb7e727');
 const { homePlaceOf, isFloorPlace, isSharedStreet } = await import('../public/js/drops-mp.js?v=445c8cb3');
-const { visitGnomePlace } = await import('../public/js/garden-gnome.js?v=e12eafb4');
+const { visitGnomePlace } = await import('../public/js/garden-gnome.js?v=1c288ae4');
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -157,7 +157,7 @@ describe('a visitor walks the owner\'s floors (homes-feature visitorHomeScene)',
     assert.match(src, /t\.stairs = \(spots\.doors \|\| \[\]\)\.map\(\(d\) => engine\.register\(\{ classId: CLASS_STAIRS/);
     assert.match(src, /label: dest\.dir === 'up' \? 'Go up' : 'Go down'/);
     assert.match(src, /show\('interior', \{ floor: dest\.floor, doorX: dest\.x, via: 'door' \}\)/);
-    assert.match(src, /visit\.floor = room === 'tower' \|\| room === 'interior' \? Number\(built\.floor\) \|\| 0 : 0;/);
+    assert.match(src, /visit\.floor = room === 'street' \? 0 : Number\(sceneFloor\) \|\| 0;/);
     // A walk-out from upstairs takes the upper floors from the copy too.
     assert.match(src, /delete homes\.decor;\s+delete homes\.floors;/);
   });
@@ -221,7 +221,7 @@ describe('the realtime server: every floor of the house is the house (homes.go)'
     assert.match(homes, /func homeOwner\(street string\) \(owner int64, house bool\) \{\n\tif o, _ := houseFloorOwner\(street\); o > 0 \{\n\t\treturn o, true/);
     assert.doesNotMatch(homes, /An upper house floor is the owner's own room \(G153\): nobody else joins it/);
     // (and the apartment's street, js/apartment.js: the owner's walk-outs reach it too)
-    assert.match(homes, /for _, street := range (houseStreets\(id\)|append\(houseStreets\(id\), apartmentStreet\(id\)(, treehouseStreet\(id\))?\)) \{/);
+    assert.match(homes, /streets := append\(houseStreets\(id\), homeRoomStreets\(m\.h, apartmentStreetPrefix, id\)\.\.\.\)\n\tstreets = append\(streets, homeRoomStreets\(m\.h, treehouseStreetPrefix, id\)\.\.\.\)\n\tfor _, street := range streets \{/);
     const drops = readFileSync(serverPath('drops.go'), 'utf8');
     assert.match(drops, /dropFloorSiteRe = regexp\.MustCompile\(`\^HOUSE-\(\[1-9\]\[0-9\]\{0,17\}\)-\(\[12\]\)\$`\)/);
     // The Go tests: TestEveryFloorOfTheHouseIsTheHouse, TestLetInAndSummonedVisitorsGoUpstairs,

@@ -130,7 +130,7 @@ describe('homes at night: where', () => {
 
   it('the scenes the rooms are drawn in say they are rooms (homePlace)', () => {
     const homes = read('public/js/features/homes-feature.js');
-    assert.match(homes, /root\.homePlace = opts\.yard \? 'yard' : 'room';/, 'house rooms, Tower floors and hall rooms (interiorBackground)');
+    assert.match(homes, /root\.homePlace = opts\.yard \|\| opts\.roofWalk \? 'yard' : 'room';/, 'house rooms, Tower floors and hall rooms (interiorBackground)');
     assert.equal((homes.match(/root\.homePlace = 'balcony';/g) || []).length, 2, 'apartment and treehouse');
     assert.match(homes, /markHomeLight\(PIXI, box, spr, item\.classTsid, upgradeId, \{ level: fireplaceGlowLevel\(item, lightLevel\), under(, outdoor: isYardPiece\(item\))? \}\);/, 'every room piece goes through furnitureView (#1152: with its dimmer and under-shelf light)');
   });

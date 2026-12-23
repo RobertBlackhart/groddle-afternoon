@@ -30,9 +30,9 @@ import {
   placementSpan,
   stackSurfaceAt,
   restLines,
-} from '../public/js/home-decor.js?v=a5573eca';
-import { addFloor, createFloorsState, DOOR_CLASS } from '../public/js/home-floors.js?v=41a58b3d';
-import { roomPieces } from '../public/js/home-wallpaper.js?v=6b81d39a';
+} from '../public/js/home-decor.js?v=bc5e5d1b';
+import { addFloor, createFloorsState, DOOR_CLASS } from '../public/js/home-floors.js?v=82c5046d';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
 import { overYard } from '../public/js/home-campfire.js?v=b862b70d';
 
 const GLITCH = join(homedir(), 'Documents/glitch-audit');

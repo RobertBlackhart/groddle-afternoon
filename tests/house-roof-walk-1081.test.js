@@ -30,11 +30,11 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { HOUSE_ROOF_CAMERA_REACH, floorAbove, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop } = await import('../public/js/features/homes-feature.js?v=6b91d966');
-const { INTERIOR, createHomeDecorState, floorRestY } = await import('../public/js/home-decor.js?v=a5573eca');
-const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=41a58b3d');
-const { roomPieces, HOUSE_ROOF_INSET } = await import('../public/js/home-wallpaper.js?v=6b81d39a');
-const { ROOF_HATCH, houseHasRoofWalk, houseHatchLeadsInside, houseHatchX, interiorRoofExit, roofHatchExit } = await import('../public/js/roof-hatch.js?v=dce86992');
+const { HOUSE_ROOF_CAMERA_REACH, floorAbove, houseBarriers, housePlatforms, roofFallSpot, houseRoofCameraReach, houseRoofWalkTop } = await import('../public/js/features/homes-feature.js?v=11a1ea9f');
+const { INTERIOR, createHomeDecorState, floorRestY } = await import('../public/js/home-decor.js?v=bc5e5d1b');
+const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=82c5046d');
+const { roomPieces, HOUSE_ROOF_INSET } = await import('../public/js/home-wallpaper.js?v=060cf920');
+const { ROOF_FALL, ROOF_HATCH, offUpperRoof, houseHasRoofWalk, houseHatchLeadsInside, houseHatchX, interiorRoofExit, roofHatchExit } = await import('../public/js/roof-hatch.js?v=2a3d96c4');
 const { houseLines } = await import('../public/js/home-house.js?v=62a06dcb');
 const { roofJumpStep, roofUnder } = await import('../public/js/rooftop.js?v=b2264ed0');
 const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=b61c9a54');
@@ -115,7 +115,7 @@ describe('#1081: the roof line, on a one-floor house only', () => {
     }
   });
 
-  it('none on any floor of a two- or three-floor house: their top floors are as they were', () => {
+  it('a two- or three-floor house: none under its top floor, and none there unless it is asked for (I745)', () => {
     for (const n of [2, 3]) {
       const h = house(n);
       for (let i = 0; i < n; i += 1) {
@@ -128,9 +128,9 @@ describe('#1081: the roof line, on a one-floor house only', () => {
       // The ground floor's outer wall is as it was: house_h + attic_h over the ground (inc_homes.js 627-633).
       assert.equal(room(h, 0).wallTop, -85);
     }
-    assert.equal(houseHasRoofWalk(1), true);
-    assert.equal(houseHasRoofWalk(2), false);
-    assert.equal(houseHasRoofWalk(3), false);
+    for (const n of [1, 2, 3]) assert.equal(houseHasRoofWalk({ chassis: 'cottage' }, n), true, `cottage ${n}`);
+    const flat = { chassis: LOT_HOUSE_CHASSIS, config: { sprite: Object.keys(LOT_HOUSE_ROOFS)[0] } };
+    assert.deepEqual([1, 2, 3].map((n) => houseHasRoofWalk(flat, n)), [true, false, false], 'a flat house keeps its street roof');
   });
 });
 
@@ -210,18 +210,16 @@ describe('#1081: the wall cut, the yard landing', () => {
 describe('#1081: the hatch onto the roof', () => {
   const lot = (sprite) => ({ chassis: LOT_HOUSE_CHASSIS, config: { sprite } });
 
-  it('every one-floor house of every style has the hatch on its top floor; a two-floor pitched house none', () => {
-    for (const sprite of Object.keys(QUARTER_HOUSES)) {
-      assert.notEqual(houseHatchX({ house: lot(sprite), floor: 0, floors: 1, width: 1050 }), null, sprite);
+  it('every house of every style and number of floors has the hatch, on its top floor only', () => {
+    for (const floors of [1, 2, 3]) {
+      for (let floor = 0; floor < floors; floor += 1) assert.equal(houseHatchX({ floor, floors, width: 1050 }) != null, floor === floors - 1, `${floor} of ${floors}`);
     }
-    assert.notEqual(houseHatchX({ house: null, floor: 0, floors: 1, width: 1050 }), null, 'a starter house');
-    assert.equal(houseHatchX({ house: null, floor: 1, floors: 2, width: 1050 }), null);
   });
 
   it('climbing out stands you on the room\'s own roof straight over the hatch, at every width', () => {
     for (let segs = 7; segs <= 20; segs += 1) {
       const p = place(segs);
-      const hatch = p.x0 + houseHatchX({ house: null, floor: 0, floors: 1, width: p.room.width, avoidX: [p.room.width - 84] });
+      const hatch = p.x0 + houseHatchX({ floor: 0, floors: 1, width: p.room.width, avoidX: [p.room.width - 84] });
       const at = interiorRoofExit(p.lines, hatch);
       assert.ok(at, `${segs}: an exit`);
       assert.ok(Math.abs(at.x - hatch) <= 1, `${segs}: over the hatch (${at.x} vs ${hatch})`);
@@ -231,25 +229,24 @@ describe('#1081: the hatch onto the roof', () => {
     }
   });
 
-  it('a flat lot house\'s hatch still exits to its roof on the street, as on live; every other one-floor house\'s to its own roof', () => {
+  it('a flat lot house\'s hatch still exits to its roof on the street, as on live; every other house\'s to its own roof', () => {
     for (const sprite of Object.keys(QUARTER_HOUSES)) {
       const flat = Object.hasOwn(LOT_HOUSE_ROOFS, sprite);
-      assert.equal(houseHatchLeadsInside(lot(sprite), 1), !flat, sprite);
+      assert.equal(houseHatchLeadsInside(lot(sprite)), !flat, sprite);
       if (!flat) continue;
       // The street roof the hatch stands you on (homes-feature climbOutOfHouse, neighbours-mp roofOut).
       const lines = [{ id: 'home-ground', x1: 0, y1: 870, x2: 3000, y2: 870 }, ...houseLines(lot(sprite), 1200, 870)];
       const at = roofHatchExit(lines, 0.5);
       assert.ok(at && at.y < 870, `${sprite}: on its street roof`);
     }
-    assert.equal(houseHatchLeadsInside(null, 1), true, 'a starter house');
-    for (const floors of [2, 3]) assert.equal(houseHatchLeadsInside(null, floors), false);
+    assert.equal(houseHatchLeadsInside(null), true, 'a starter house');
     // Owner and visitor both ask houseHatchLeadsInside before the interior roof, else take the street.
     const read = (rel) => readFileSync(join(import.meta.dirname, '..', rel), 'utf8');
-    assert.match(read('public/js/features/homes-feature.js'), /const inside = houseHatchLeadsInside\(shownOwnHouse\(engine\), floorCount\(floors\)\);\s*if \(!\(inside && climbOntoHouseRoof\(engine, [^)]*\)\)\)\) climbOutOfHouse\(engine\);/);
-    assert.match(read('public/js/features/neighbours-mp-feature.js'), /const inside = houseHatchLeadsInside\(vh\.house, [^;]*\);\s*if \(!\(inside && climbOntoHouseRoof\(engine, [^)]*\)\)\)\) roofOut\('house'\);/);
+    assert.match(read('public/js/features/homes-feature.js'), /const inside = houseHatchLeadsInside\(shownOwnHouse\(engine\)\);\s*if \(!\(inside && climbOntoHouseRoof\(engine, [^)]*\)\)\)\) climbOutOfHouse\(engine\);/);
+    assert.match(read('public/js/features/neighbours-mp-feature.js'), /const inside = houseHatchLeadsInside\(vh\.house\);\s*if \(!\(inside && climbOntoHouseRoof\(engine, [^)]*\)\)\)\) roofOut\('house'\);/);
   });
 
-  it('a two- or three-floor house\'s top floor stands no interior roof: its hatch keeps the street', () => {
+  it('a flat-roofed house of two or three floors stands no interior roof: its hatch keeps the street', () => {
     for (const n of [2, 3]) {
       const r = room(house(n), n - 1);
       assert.equal(interiorRoofExit(housePlatforms(r, 0, r.width, null), 500), null);
@@ -268,5 +265,77 @@ describe('#1081: the ceiling under the roof still holds a rising head', () => {
       stepAvatar(body, { platforms: p.lines, barriers: p.barriers, worldW: p.width, worldT: p.worldT, worldH: p.worldH, buff: { ...NORMAL_BUFF, gravity: 0.85 }, ground });
     }
     assert.ok(Math.abs(body.y - (INTERIOR.ceilingY + HEAD)) < 1, `under the ceiling (feet ${body.y})`);
+  });
+});
+
+describe('I745: the roof of a house with more floors', () => {
+  /** The top floor of a house of `n` floors as houseFloorScene draws it: closed at both ends, its roof over it. */
+  function topFloor(n, segs = 7, roof = 'cottage') {
+    const h = house(n, segs);
+    const r = roomPieces(h.floor(n - 1), { floorY: FLOOR, leftOpen: false, above: null, roof, roofWalk: true });
+    const lines = housePlatforms(r, 0, r.width, null);
+    const barriers = barriersScreen({ bounds: { l: 0, r: r.width, t: 0, b: r.bottom }, barriers: houseBarriers(r, 0) });
+    return { room: r, x0: 0, width: r.width, lines, barriers, worldH: r.bottom, worldT: houseRoofWalkTop(r) };
+  }
+
+  it('climbing out stands you on it over the hatch, every width, two floors and three', () => {
+    for (const n of [2, 3]) {
+      for (let segs = 7; segs <= 20; segs += 1) {
+        const p = topFloor(n, segs);
+        const hatch = houseHatchX({ floor: n - 1, floors: n, width: p.room.width });
+        const at = interiorRoofExit(p.lines, hatch);
+        assert.ok(at && Math.abs(at.x - hatch) <= 1, `${n} floors, ${segs}`);
+        assert.ok(roofUnder(p.lines, { ...at, onGround: true }));
+        assert.ok(houseRoofCameraReach(p.room) >= HOUSE_ROOF_CAMERA_REACH);
+      }
+    }
+  });
+
+  it('walking left reaches the end, where the fall into the yard starts, still over the roof', () => {
+    for (const roof of ['cottage', null]) {
+      const p = topFloor(3, 7, roof);
+      const body = { x: 300, y: roofOf(p.lines).y1, vx: 0, vy: 0, onGround: true };
+      let off = -1;
+      for (let i = 0; i < 400 && off < 0; i += 1) {
+        run(body, p, 1, () => -1);
+        if (offUpperRoof(p.room, body.x, body.y)) off = i;
+        else assert.ok(Math.abs(body.y - p.room.roofY) < 1, `${roof}: on the roof at x ${body.x}`);
+      }
+      assert.ok(off > 0, `${roof}: came off`);
+    }
+  });
+
+  it('the fall starts nowhere else: not in the room, the attic, the roof\'s middle or a one-floor house', () => {
+    const p = topFloor(2);
+    assert.equal(offUpperRoof(p.room, 5, FLOOR), false);
+    assert.equal(offUpperRoof(p.room, 5, p.room.atticFloorY), false);
+    assert.equal(offUpperRoof(p.room, 300, p.room.roofY), false);
+    assert.equal(offUpperRoof(p.room, 5, p.room.roofY - 90), true, 'a jump off the end');
+    assert.equal(offUpperRoof(place().room, YARD_W, -16), false);
+    assert.equal(offUpperRoof(null, 0, 0), false);
+  });
+
+  it('it comes down in the back yard under the house\'s left end, clear of the house, at every width and height', () => {
+    for (const n of [2, 3]) {
+      const h = house(n);
+      const r = room(h, 0);
+      const width = YARD_W + r.width;
+      const lines = housePlatforms(r, YARD_W, width, null);
+      const barriers = barriersScreen({ bounds: { l: 0, r: width, t: 0, b: r.bottom }, barriers: houseBarriers(r, YARD_W) });
+      const at = roofFallSpot(YARD_W);
+      assert.ok(at.x < YARD_W - 20);
+      const { body } = run({ ...at, vx: 0, vy: ROOF_FALL.vy, onGround: false }, { lines, barriers, width, worldH: r.bottom, worldT: 0 }, 300, () => 1);
+      const start = run({ ...at, vx: 0, vy: ROOF_FALL.vy, onGround: false }, { lines, barriers, width, worldH: r.bottom, worldT: 0 }, 300);
+      assert.equal(start.body.y, r.groundY, `${n}: on the yard's ground`);
+      assert.equal(start.body.x, at.x);
+      assert.ok(body.y >= FLOOR - 1, `${n}: steering at the house never gets you into the floor above`);
+    }
+  });
+
+  it('the closing feature ends the walk on the right, as on a one-floor house', () => {
+    const p = topFloor(2);
+    const body = { x: 500, y: p.room.roofY, vx: 0, vy: 0, onGround: true };
+    run(body, p, 500, () => 1, { jumpAt: 200 });
+    assert.ok(body.x <= p.room.roofTop.end.x + 1 && Math.abs(body.y - p.room.roofY) < 1, `${body.x}, ${body.y}`);
   });
 });

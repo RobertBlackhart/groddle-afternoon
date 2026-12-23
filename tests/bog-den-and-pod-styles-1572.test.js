@@ -44,7 +44,7 @@ globalThis.document = {
 
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6451e660');
 const { setBogApartment } = await import('../public/js/apartment.js?v=265d3bf5');
-const { apartmentRoom } = await import('../public/js/apartment-style.js?v=c35531e7');
+const { apartmentRoom } = await import('../public/js/apartment-style.js?v=6ccc40d5');
 const {
   BOG_APARTMENT_STYLES,
   BOG_APARTMENT_TEXT,
@@ -70,7 +70,7 @@ const {
   setBogPodTexture,
   setBogTextureEverywhere,
   setHomeTexture,
-} = await import('../public/js/home-decor.js?v=a5573eca');
+} = await import('../public/js/home-decor.js?v=bc5e5d1b');
 const { BOG_CELLAR_BED } = await import('../public/js/home-cultivation.js?v=88431817');
 const {
   applyBogSwatch,
@@ -79,7 +79,7 @@ const {
   bogStampRects,
   bogStampTargetAt,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=6b91d966');
+} = await import('../public/js/features/homes-feature.js?v=11a1ea9f');
 
 after(() => {
   setBogApartment(false);

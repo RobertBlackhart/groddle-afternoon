@@ -242,16 +242,17 @@ function add(out, layer, piece, x, bottom, w, h, extra = {}) {
  *   cap: (a Tower floor with no built floor over it) a plain dark ceiling over its top frame.
  *   roof: (#1081) the house style whose roof top a one-floor house wears (js/house-roof-top.js roofTopStyle), or
  *   null: the attic's plain beam frame.
+ *   roofWalk: (I745) the top floor of a house with more floors, which stands that roof over its attic too.
  * @returns {{ width: number, pieces: object[], walls: object[], floor: object, ceiling: object,
  *             door: object|null, elevator: object|null, top: number, bottom: number }}
  */
-export function roomPieces(state, { floorY = 620, construction = false, leftOpen = false, above = null, cap = false, roof = null } = {}) {
+export function roomPieces(state, { floorY = 620, construction = false, leftOpen = false, above = null, cap = false, roof = null, roofWalk = false } = {}) {
   return state?.layout === 'tower'
     ? towerPieces(state, floorY, construction, above, cap)
-    : housePieces(state, floorY, leftOpen, above, roof);
+    : housePieces(state, floorY, leftOpen, above, roof, roofWalk);
 }
 
-function housePieces(state, W, leftOpen = false, above = null, roof = null) {
+function housePieces(state, W, leftOpen = false, above = null, roof = null, roofWalk = false) {
   const F = GRODDLE_FRAME;
   const customFrame = state?.frameStyle === 'andra' ? ANDRA_FRAME : state?.frameStyle === 'firebog' ? FIREBOG_FRAME : null;
   const walls = state.walls?.length ? state.walls : Array(state.wallSegments || 7).fill(state.wall);
@@ -385,7 +386,8 @@ function housePieces(state, W, leftOpen = false, above = null, roof = null) {
   }
   // #1081: a one-floor house's roof top (Grok Bot's job 16, js/house-roof-top.js) along the attic's top, its lower
   // part over the attic's top rail; the roof line runs on its flat top instead of on the beam frame.
-  const roofTop = leftOpen && attic ? roofTopRows(roof, n, atticBottom - F.atticH) : null;
+  const stands = (leftOpen || roofWalk) && attic;
+  const roofTop = stands ? roofTopRows(roof, n, atticBottom - F.atticH) : null;
   for (const row of roofTop?.rows || []) out.push({ layer: 'roof', flip: false, outside: true, ...row });
   const roofY = roofTop ? roofTop.walkY : atticBottom - F.atticH + HOUSE_ROOF_INSET;
   const order = new Map(LAYERS.map((name, i) => [name, i]));
@@ -432,16 +434,16 @@ function housePieces(state, W, leftOpen = false, above = null, roof = null) {
     // one-floor house (the left-open floor that has the attic) stands a roof line along the attic's flat top
     // frame (`roofY`), and its outer wall stops there, so a step off the roof's left end drops into the yard.
     // With its style's roof top (`roofTop`: the style, its flat top and its closing feature's face, where the
-    // walk stops) the line runs along that instead. Two- and three-floor houses keep their top floors as they
-    // were (no yard under them).
+    // walk stops) the line runs along that instead. I745: the top floor of a taller house stands the same line
+    // (`roofWalk`); its left end is over the yard two rooms down (js/roof-hatch.js offUpperRoof).
     ...(leftOpen ? {
       leftOpen: true, floorStart: 56, rampX: -20, groundY: B, openTop: B - (F.frameHeight + F.openEndY),
       postX: 8,
       wallFoot: B - (F.frameHeight + F.divY + 1),
       wallTop: attic ? roofY : B + F.basementH - (458 + 2 * F.frameHeight + F.basementH + F.atticVisible + F.atticH),
-      ...(attic ? { roofY } : {}),
-      ...(roofTop ? { roofTop: { style: roofTop.style, top: roofTop.top, end: roofTop.end } } : {}),
     } : {}),
+    ...(stands ? { roofY } : {}),
+    ...(roofTop ? { roofTop: { style: roofTop.style, top: roofTop.top, end: roofTop.end } } : {}),
   };
 }
 

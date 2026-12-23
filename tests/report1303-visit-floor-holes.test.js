@@ -31,10 +31,10 @@ globalThis.document = {
   querySelector: () => null,
 };
 
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6b91d966');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=187c49d7');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=11a1ea9f');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=a251c108');
 const { FALL_ARRIVE_ABOVE } = await import('../public/js/home-floor-holes.js?v=5341105a');
-const { INTERIOR } = await import('../public/js/home-decor.js?v=a5573eca');
+const { INTERIOR } = await import('../public/js/home-decor.js?v=bc5e5d1b');
 const { NORMAL_BUFF, avatarGround, stepAvatar } = await import('../public/js/avatar-step.js?v=b61c9a54');
 
 const FLOOR = INTERIOR.floorY;
@@ -119,6 +119,7 @@ describe('#1303 visitor falls through Manhole and Shortcut to Urth (neighbours-m
   const player = { x: 450, y: FLOOR, vx: 0, vy: 0, onGround: true };
   const engine = new Proxy({
     mode: 'multiplayer',
+    get platforms() { return currentScene?.platforms || []; },
     started: true,
     streetTsid: 'GDOBRNDMU2V2Q34',
     player,
@@ -280,5 +281,35 @@ describe('#1303 visitor falls through Manhole and Shortcut to Urth (neighbours-m
     for (let i = 0; i < 40; i += 1) stepFrame(4.4);
     assert.equal(engine.streetTsid, 'MPH_7_IN');
     assert.equal(Math.round(player.y), FLOOR);
+  });
+
+  it('I745: up the hatch of the top floor, off the roof\'s left end and down into the back yard', async () => {
+    const session = globalThis.groddleNeighbours;
+    assert.equal(await session.visitHome(7, { name: 'Ada', room: 'interior', floor: 2, summoned: true }), true);
+    const { roofY } = currentScene.background.room;
+    assert.ok(Number.isFinite(roofY), 'the top floor stands its roof');
+    neighboursMpFeature.runVerb({ classId: 'mp_home_house_hatch', featureId: 'neighbours-mp', sprite: { x: 525 } }, 'house_roof', engine);
+    assert.deepEqual([engine.streetTsid, player.x, player.y], ['MPH_7_IN2', 525, roofY], 'on the roof, in the same room');
+    const roofFrame = (vx) => {
+      now += 1000 / 60;
+      player.vx = vx;
+      stepAvatar(player, { dt: 1, buff: NORMAL_BUFF, platforms: currentScene.platforms, worldW: currentScene.width, worldT: currentScene.background.worldTop, worldH: currentScene.height, ground: (px, py, vy) => avatarGround(currentScene.platforms, px, py, vy, { fallback: FLOOR }) });
+      neighboursMpFeature.onTick(1000 / 60, now, engine);
+    };
+    for (let i = 0; i < 20; i += 1) roofFrame(0);
+    assert.deepEqual([engine.streetTsid, player.y], ['MPH_7_IN2', roofY], 'standing there you stay');
+    const seen = scenes.length;
+    for (let i = 0; i < 300 && engine.streetTsid === 'MPH_7_IN2'; i += 1) {
+      roofFrame(-4.4);
+      await Promise.resolve();
+    }
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(engine.streetTsid, 'MPH_7_IN', 'down on the ground floor');
+    assert.equal(scenes.length, seen + 1, 'one trip');
+    const { houseX, room } = currentScene.background;
+    assert.ok(player.x < houseX - 20 && player.y < 200 && player.vy > 0 && !player.onGround, `falling into the yard (${player.x}, ${player.y})`);
+    for (let i = 0; i < 200 && !player.onGround; i += 1) stepFrame(0);
+    assert.equal(Math.round(player.y), room.groundY);
+    assert.ok(player.x < houseX);
   });
 });
