@@ -102,16 +102,16 @@ describe('#808: the floor above, seen from below', () => {
     // (A fake display answers any name: ask whether the scene set it.)
     const top = visit(h, 2).background;
     assert.equal('upstairs' in top, false);
-    assert.equal('cameraTopReach' in top, false, 'the top floor keeps its camera');
+    assert.ok(top.cameraTopReach >= 300 && top.worldTop < 0, 'the top floor lets the camera rise over its own roof (I745)');
     assert.equal('upstairs' in visit(house(1), 0).background, false, 'a one-floor house');
   });
 
   it('your own floors draw it with the stacks, machines and bot the save keeps upstairs; a visit without them', () => {
     const homes = read('public/js/features/homes-feature.js');
     assert.match(homes, /interiorBackground\(engine, \{ yard: true, upstairs: 'own' \}\)/, 'your ground floor');
-    assert.match(homes, /interiorBackground\(engine, \{ upstairs: 'own' \}\)/, 'your second floor');
+    assert.match(homes, /interiorBackground\(engine, \{ upstairs: 'own', roofWalk: floorRoofWalk\(engine, index\) \}\)/, 'your second floor');
     assert.match(homes, /interiorBackground\(shim, \{ yard: true, upstairs: 'visit' \}\)/);
-    assert.match(homes, /interiorBackground\(shim, \{ upstairs: 'visit' \}\)/);
+    assert.match(homes, /interiorBackground\(shim, \{ upstairs: 'visit', roofWalk: floorRoofWalk\(shim, floorNo\) \}\)/);
     assert.match(homes, /kept: kind === 'own'/);
   });
 

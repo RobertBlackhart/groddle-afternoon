@@ -2871,9 +2871,14 @@
   "deployed": "2026-12-22"
  },
  "git": {
-  "commits": 7428,
+  "commits": 7430,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-23",
+    "kind": "new",
+    "text": "A roof hatch in every house and every flat-topped Tower (I745)"
+   },
    {
     "date": "2026-12-23",
     "kind": "fix",
@@ -2988,11 +2993,6 @@
     "date": "2026-12-22",
     "kind": "new",
     "text": "Sort a bag for ingredients"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "improve",
-    "text": "Quoin Focus's card shows two quoins in grey"
    }
   ]
  },

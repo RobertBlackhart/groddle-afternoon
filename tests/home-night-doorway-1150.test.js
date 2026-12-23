@@ -255,7 +255,7 @@ describe('#1150: homes at night mask darkness with room art alpha', () => {
   it('homes-feature separates room pieces from lamp glow pools and wires nightInside.shapes for yard houses and treehouses', () => {
     const homes = read('public/js/features/homes-feature.js');
     assert.match(homes, /container\.pieces = piecesHost;/, 'drawRoomShell exposes piecesHost separately from outside and light');
-    assert.match(homes, /root\.nightInside = opts\.yard && shell\.pieces \? \{ shapes: \[shell\.pieces\] \} : null;/, 'yard houses mask night darkness with room pieces');
+    assert.match(homes, /root\.nightInside = \(opts\.yard \|\| opts\.roofWalk\) && shell\.pieces \? \{ shapes: \[shell\.pieces\] \} : null;/, 'yard houses mask night darkness with room pieces');
     assert.match(homes, /root\.nightInside = \{ \.\.\.treehouseNightInside\(INTERIOR\.floorY, groundHouse\), shapes: \[art, \.\.\.root\.edges, roof\.wall\] \};/, 'treehouse intersects log-ring polys with room art alpha');
   });
 

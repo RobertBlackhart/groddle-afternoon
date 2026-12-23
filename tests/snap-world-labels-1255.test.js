@@ -56,7 +56,7 @@ const KEPT = Object.freeze({
   'js/features/pot-luck-feast-feature.js': [1, 'the feast table\'s count'],
   'js/features/puzzle-scenes-feature.js': [5, 'the puzzle scenes\' signs and EXIT words'],
   'js/features/puzzles-feature.js': [1, 'puzzle sign words'],
-  'js/features/quarter-feature.js': [3, 'lot plates and the mailbox words'],
+  'js/features/quarter-feature.js': [4, 'lot plates, a block\'s signs and the mailbox words'],
   'js/features/quoin-shards-feature.js': [1, 'a quoin\'s amount in its burst (QuoinAnimation)'],
   'js/features/races-feature.js': [1, 'the rival racer\'s name (a nameplate)'],
   'js/features/realtime-feature.js': [1, 'other players\' nameplates'],
@@ -140,7 +140,6 @@ describe('#1255: world labels are left out of every picture made for the player'
     const uses = [
       ['game.js', /makeWorldLabel\(PIXI, \{ text: activeVendor\.label/, 'the vendor\'s name'],
       ['game.js', /const tag = makeWorldLabel\(PIXI, \{ text: opts\.label/, 'the garden bed\'s tag'],
-      ['game.js', /const label = makeWorldLabel\(PIXI, \{ text: locLabel/, 'the fallback ground\'s street name'],
       ['game.js', /const promptText = makeWorldLabel\(PIXI,/, 'a paradise course\'s instruction'],
       ['js/features/glitchmas-tree-feature.js', /const label = makeWorldLabel\(PIXI, \{ text: ''/, 'the Glitchmas Tree board\'s name'],
       ['js/features/glitchmas-tree-feature.js', /const text = makeWorldLabel\(engine\.PIXI/, 'an ornament\'s hover name'],
