@@ -90,7 +90,7 @@ export const SHOWROOM_TEXT = Object.freeze({
 });
 
 /**
- * Look inside (I733, #1734, #1737; ours, Austin 2026-12-22: "Look Inside on the sign, opening the Showroom"):
+ * Look inside (I733, #1734, #1737; ours, inventions: home-look-inside; Austin 2026-12-22: "Look Inside on the sign, opening the Showroom"):
  * a For Sale sign opens the Showroom on that one home, empty as it is sold, in a practice copy anyone may
  * walk about. No style tabs, no Test Lab styles and no stocked furniture there: those stay the testers'.
  */

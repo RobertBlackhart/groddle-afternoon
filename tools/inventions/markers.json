@@ -1908,6 +1908,10 @@
     "invented: * #1081 (ours, inventions house-roof-walk): the roof top a one-floor": "house-roof-walk",
     "ours: * #1081 (ours, inventions house-roof-walk): the roof top a": "house-roof-walk"
   },
+  "public/js/housing-showroom.js": {
+    "invented: * Look inside (I733, #1734, #1737; ours, inventions: home-look-inside; Austin 2026-12-22: \"Look": "home-look-inside",
+    "ours: * Look inside (I733, #1734, #1737; ours, inventions: home-look-inside; Austin": "home-look-inside"
+  },
   "public/js/imagination-remake-cards.js": {
     "remake-own: * Upgrade cards of the remake's own, beside the 275 of js/imagination-data.js": "quoin-focus"
   },
