@@ -33,7 +33,7 @@ import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 import { streetsData } from './build-realtime-streets.mjs';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=cc06a6aa';
-import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=a8f5cbb7';
+import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=f98c42bf';
 import { HOME_LIVE_STACK_PLACES } from '../public/js/home-live.js?v=435cb21c';
 import { TOWER_HERD } from '../public/js/animal-husbandry.js?v=c9c40729';
 import { HOME_ROOM_MAX } from '../public/js/home-rooms.js?v=ad14001e';
@@ -42,10 +42,10 @@ import { hallRoomTsid } from '../public/js/group-hall-social.js?v=95bccf51';
 import { libraryTsid } from '../public/js/group-hall-library.js?v=96d8a3f3';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=bd836a40';
-import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=ada6217c';
+import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=ba4b6f3a';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=dda5848f';
 import { QUARTERS } from '../public/js/quarter.js?v=5d4ea2ab';
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=ac0c9e10';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=a9eae7d3';
 
 const outPath = serverPath('testdata', 'game-street-ids.json');
 

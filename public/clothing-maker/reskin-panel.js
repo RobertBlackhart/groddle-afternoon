@@ -19,8 +19,8 @@ import {
   reskinSlot,
   reskinSwatches,
   shadeRgb,
-} from '../js/clothing-reskin.js?v=733a1092';
-import { sanitizePastedSvg } from '../js/clothing-sandbox.js?v=da3b1c8e';
+} from '../js/clothing-reskin.js?v=022b42d0';
+import { sanitizePastedSvg } from '../js/clothing-sandbox.js?v=4b616c1a';
 
 const AVATAR_DIR = '../assets/avatar/';
 

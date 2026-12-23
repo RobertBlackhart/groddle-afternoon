@@ -8,9 +8,9 @@
 
 import { FURNITURE_CATALOG } from './homes-catalog.js?v=4c14cf75';
 import { SNAPSHOTTERY } from './snaps.js?v=b581ad49';
-import { homeShape } from './home-move.js?v=5dd738c5';
+import { homeShape } from './home-move.js?v=b51c088c';
 import { isSoonFloor, lotName } from './quarter.js?v=5d4ea2ab';
-import { treehouseLot, treehouseLotName } from './treehouse.js?v=ac0c9e10';
+import { treehouseLot, treehouseLotName } from './treehouse.js?v=a9eae7d3';
 import { BOG_APARTMENT_STYLES, defaultBogStyleForLot } from './bog-apartment.js?v=0bbbb735';
 
 export const SHOWROOM_FEATURE_ID = 'housing-showroom';

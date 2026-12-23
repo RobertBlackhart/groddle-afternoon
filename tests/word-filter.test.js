@@ -40,7 +40,7 @@ import { teachPhrase } from '../public/js/seasons.js?v=f56d18d5';
 import { cleanCaption } from '../public/js/snaps.js?v=b581ad49';
 import { sauceLabel, sauceStreetLine } from '../public/js/potions.js?v=67a0c80a';
 import { groupNameProblem } from '../public/js/groups.js?v=6ddec40a';
-import { characterNameProblem } from '../public/js/account-forms.js?v=0675e6bd';
+import { characterNameProblem } from '../public/js/account-forms.js?v=9c510949';
 import { HAS_PHP, PHP } from './php.js';
 import { signTag } from '../public/js/glitchmas-cards.js?v=0e132518';
 

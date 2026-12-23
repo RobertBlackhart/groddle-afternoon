@@ -77,10 +77,10 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=08f06ec1';
-import { butlerApi } from './butler-feature.js?v=a2f76c1d';
+import { butlerApi } from './butler-feature.js?v=93e9051c';
 import { hellFeature } from './hell-feature.js?v=7538c740';
 import { locationEventsApi } from './location-events-feature.js?v=587dd9af';
-import { towerApi } from './home-tower-feature.js?v=d4d8d740';
+import { towerApi } from './home-tower-feature.js?v=38f9cd14';
 import { platformYAt, platformsScreen } from '../street-model.js?v=ddb8ecaf';
 import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=b111bacb';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
@@ -91,7 +91,7 @@ import { saveStore } from '../save-store.js?v=e9b89017';
 import { STREET_INDEX } from '../street-loader.js?v=3ed093da';
 import { isPhoneDevice } from '../touch-controls.js?v=2ffcb543';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=fe9bdb0b';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=9531c427';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=6a0af777';
 import { createReportsApi } from '../reports.js?v=d8032b22';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';

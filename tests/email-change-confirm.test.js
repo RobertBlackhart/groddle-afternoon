@@ -17,8 +17,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=aa712f25';
-import { EMAIL_LINK_COPY, SETTINGS_COPY, emailLinkFrom, emailLinkOutcome, fillCopy, resetLinkFrom, verifyLinkFrom } from '../public/js/account-forms.js?v=0675e6bd';
-import { GATE_COPY } from '../public/js/online-boot.js?v=fe89b712';
+import { EMAIL_LINK_COPY, SETTINGS_COPY, emailLinkFrom, emailLinkOutcome, fillCopy, resetLinkFrom, verifyLinkFrom } from '../public/js/account-forms.js?v=9c510949';
+import { GATE_COPY } from '../public/js/online-boot.js?v=51d5d669';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

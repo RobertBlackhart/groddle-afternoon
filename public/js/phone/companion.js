@@ -36,7 +36,7 @@
  */
 
 import { createMinnAccountCore } from '../minn-account-core.js?v=aa712f25';
-import { mountAccountForms, resetLinkFrom, verifyLinkFrom } from '../account-forms.js?v=0675e6bd';
+import { mountAccountForms, resetLinkFrom, verifyLinkFrom } from '../account-forms.js?v=9c510949';
 import { gateFor, quietSession, suspendedNow } from '../online-session.js?v=6f1348c8';
 import { REPORT_MAX, REPORT_TEXT, STATUS_WORDS, canEditFirst, createReportsApi, messagePictures, numberedLine, pictureRefused, pictureSrc, refusalWords, reportFromHash, reportNumber, unreadCount, whenWords } from '../reports.js?v=d8032b22';
 import { DEVICE_KEY, PHONE_TEXT as T, PLAY_ONCE_HASH, PLAY_ONCE_KEY, PLAYING_KEY, POLL_MS, createPresenceApi, friendsView, fullGameHref, itemNamesFrom, itemWords, mailRows, mailboxFromSave, mergePlayerMail, phoneContext, phoneDevice, takenMailIds, unreadLetters } from './companion-data.js?v=5c0bf8ef';
@@ -309,7 +309,7 @@ function select(id, { quiet = false } = {}) {
 }
 
 let accountModule = null;
-const loadAccountModule = () => (accountModule ||= import('./account-tab.js?v=6cd5e23c').catch((err) => { accountModule = null; throw err; }));
+const loadAccountModule = () => (accountModule ||= import('./account-tab.js?v=ef27d24b').catch((err) => { accountModule = null; throw err; }));
 
 async function loadAccount() {
   const panel = panels.account;

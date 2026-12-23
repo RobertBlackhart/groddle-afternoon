@@ -20,7 +20,7 @@
  *
  * The site's refusals come back in its words (the wait says the date).
  */
-import { characterNameProblem } from './account-forms.js?v=0675e6bd';
+import { characterNameProblem } from './account-forms.js?v=9c510949';
 
 /** Austin 2026-11-23 (the site's CharacterName::COST and DAYS). */
 export const RENAME_COST = 1000;

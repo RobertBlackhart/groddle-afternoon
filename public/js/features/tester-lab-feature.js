@@ -18,7 +18,7 @@
 import { addItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { offMapStreet } from '../map-graph.js?v=46fef242';
+import { offMapStreet } from '../map-graph.js?v=5d5fc4db';
 import { STREET_INDEX } from '../street-loader.js?v=3ed093da';
 import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';
 import { textureFromUrl } from '../textures.js?v=70e1b100';

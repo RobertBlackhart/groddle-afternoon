@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { jobIndicatorTip } from '../public/js/job-indicator.js?v=28e4431b';
-import { topClearOver } from '../public/js/features/street-jobs-feature.js?v=2b7686cb';
+import { topClearOver } from '../public/js/features/street-jobs-feature.js?v=cb76e8da';
 
 const src = readFileSync(join(import.meta.dirname, '..', 'public', 'js', 'features', 'street-jobs-feature.js'), 'utf8');
 
