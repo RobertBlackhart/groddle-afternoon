@@ -18,9 +18,9 @@
  *
  *   mountTools(ctx) -> { readout, inspectorSection(), duplicate(), here(p), openHere(p, at), state() }
  */
-import { nextDecoId } from './ops.js?v=bc34170a';
-import { relayerPosition } from './zone.js?v=7e2fc46a';
-import { thumbUrl, NEW_ART_BUNDLE } from './deco-search.js?v=fc2c982c';
+import { nextDecoId } from './ops.js?v=4fa9ec0f';
+import { relayerPosition } from './zone.js?v=69459685';
+import { thumbUrl, NEW_ART_BUNDLE } from './deco-search.js?v=ea6a69ba';
 import { hereList, hereWords, readoutWords, worldPoint } from './here-list.js?v=f0183ac6';
 
 /** How far a duplicate lands from its original (street px, right and down), as LocoDeco's clone did beside it. */

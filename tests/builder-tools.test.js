@@ -10,11 +10,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { THEME_GROUPS, GROUP_IDS, themesOf, inGroup, groupCounts, readRecent, pushRecent, recentRows, RECENT_MAX } from '../public/js/builder/picker-groups.js?v=21e14a62';
+import { THEME_GROUPS, GROUP_IDS, themesOf, inGroup, groupCounts, readRecent, pushRecent, recentRows, RECENT_MAX } from '../public/js/builder/picker-groups.js?v=f7ef6d49';
 import { hereList, hereWords, readoutWords, worldPoint } from '../public/js/builder/here-list.js?v=f0183ac6';
 import { TIPS, readTips, markTip, nextTip, tipsShown } from '../public/js/builder/editor-tips.js?v=875aa565';
-import { duplicateOps, moveToLayerOps, DUPLICATE_OFFSET } from '../public/js/builder/editor-tools.js?v=3fb418dc';
-import { walkCamera, walkInput, newWalker, walkStep, walkFrame } from '../public/js/builder/walk-mode.js?v=57353e7d';
+import { duplicateOps, moveToLayerOps, DUPLICATE_OFFSET } from '../public/js/builder/editor-tools.js?v=6d61cf2d';
+import { walkCamera, walkInput, newWalker, walkStep, walkFrame } from '../public/js/builder/walk-mode.js?v=abe3a88e';
 import { streetWorld } from '../public/js/builder/reach-graph.js?v=60dd4e8d';
 
 const root = join(import.meta.dirname, '..');

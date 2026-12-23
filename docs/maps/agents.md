@@ -613,6 +613,21 @@ Each of `item.set`, `badge.set`, `station.set`, `recipe.set`, `shop.set` and `qu
 - The map is 760 by 460; each street is one line, only the map's own streets, and no `hubs` (ways out). A street you leave out is placed for you.
 - `bg` is your own upload, 1520 by 920 px, a bird's-eye picture with no words on it: the game writes the names along the roads.
 
+**Rides.** A truck, a bus, a train, a boat or a balloon that goes round by the clock, the same for everybody. Put it on the region map and the Map shows its route, its stops and where it is this second, with the player's star on it while they ride, and says how long there is to wait:
+
+```json
+{"op": "hubmap.set", "map": {"streets": [], "rides": [{"id": "truck", "name": "The Night Truck", "kind": "truck", "color": "#c9502e",
+  "round": 68, "inside": "GZ4K2J9QX0TZ3AC", "stops": [
+    {"tsid": "GZ4K2J9QX0TZ3AB", "name": "Door 3", "x": 256, "y": 396, "from": 0, "to": 16, "via": [[316, 352], [392, 262]]},
+    {"tsid": "GZ4K2J9QX0TZ3AD", "name": "West Spice", "x": 472, "y": 203, "from": 36, "to": 52}]}]}}
+```
+
+- `from` and `to` are when it stands at the stop, in seconds of the round. Use the same numbers in the conditions of what should know: the truck on the street is there `"when": ["round:68:36-52"]`, its tailgate opens then, and the post it leaves by has an arm with the same `when`.
+- `inside` is the street players ride in (a truck's back, a boat's deck). It gets no road on the map: it is on the move.
+- `via` bends the way to the next stop. With two stops, the way back is the way out. 2 to 8 stops, up to 4 rides.
+- Let the stop itself be the way on, not a signpost: a named thing with a verb `"goes": "signpost_1"` while the ride stands there, and `"open": "map"` when it does not, so a click shows where it is.
+- A vehicle that should not turn round on the street can back out: a picture of it facing the other way on a path to the left (the game turns what walks left), so it is seen to face the way it came.
+
 **Clothes to try on.** A map can lend its visitors outfits, up to twelve. They wear one while they are on your map, and it comes off when they leave. An outfit is one SVG drawn over a guide figure, the way the Clothing Sandbox takes them: read [clothing-maker/claude.md](/clothing-maker/claude.md) and check it with its `check.mjs`. Then put it in the map's wardrobe, and let something on the map offer it:
 
 ```json
@@ -623,6 +638,13 @@ Each of `item.set`, `badge.set`, `station.set`, `recipe.set`, `shop.set` and `qu
 - At most 60 KB an outfit. The same `id` again replaces it; `"outfit": null` takes it out.
 - `wear` on a creature's verb names the outfit. The same verb reads "Take it off" while it is worn, and the visit's banner has a button for it too. The creature can be a costume rack, a chest or a shopkeeper: anything with a name.
 - Sending the SVG inside JSON: build the body with a JSON library and never by hand, or the quotes will break it.
+
+**Changing a real street.** A map can hold copies of the game's own streets, so people can walk through a change you have in mind for them. The real street is never touched.
+
+- `cli street copy GM413RQ6LRG9N` (or "Copy into" on a street opened in the map maker) puts the whole street in under its own name, at its own size, with what lives there. Copy two that are neighbours in Ur and their roads and doors join up by themselves. Signs that lead anywhere else are left out.
+- The copy's `source` says which street it is, `(fork of GM413RQ6LRG9N)`. Keep that, and leave alone what you do not mean to change: everything that differs is worked out from it. The map maker shows it on the street, your map's own page lists it, and `node tools/maps/street-changes.mjs <zone.json>` prints it, or writes the changes and the changed street to files.
+- Say what it would take: `{"op": "zone.set", "set": {"proposal": "WHO MAY RIDE\n\nA quest from ..."}}` (up to 4,000 letters; a line in capitals is a heading). Anybody can read it on the map's own page. It is the place for a quest you would tie it to, a door it would need, or a price to settle.
+- Add what is yours with your own art, creatures and signposts. If the change is ever taken into the game, those are what goes into the real street.
 
 **An entrance on a street of Ur.** An administrator can stand a shared map's entrance on a street of the world, and players walk in through it. Your part:
 
@@ -643,7 +665,7 @@ A map is held to these limits on every write:
 | streets in a map | 8 |
 | a street's size | 6000 wide, 3000 high at most (the shipped streets are mostly 2500 to 6000 wide, 1000 high; a climb about 2400 high) |
 | layers, decos, platforms on a street | 12, 800, 200 |
-| decos a street copied from the game may keep | 1500 |
+| a copy of one of the game's streets | as big as that street is, with all its layers, platforms and decos |
 | arms on one signpost | 4 (the game draws four) |
 | the map document | 512 KB |
 | ops in one batch | 200 |
@@ -688,6 +710,7 @@ Things the validator says most often, and the fix:
 | `PHY-009` | a signpost floats over its floor | `cli arrivals --posts` |
 | `NAV-002` | an arm lands off the other street's floor | `cli arrivals` |
 | `NAV-007` | a road leads out of the map | point it at one of the map's streets |
+| `NAV-008` | a ride's stops or times do not add up | each stop on a street of the map, one after the other within the round |
 | `AST-008` | art that is not allowed in a community map | use library art or your own upload into this map |
 | `ART-001` | a ledge's picture floats in the air | section 8 |
 

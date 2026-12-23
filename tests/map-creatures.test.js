@@ -26,7 +26,7 @@ import { CONDITION, MAP_CONDITION, createVisit, inRound, plainWorld } from '../p
 import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=882a5eec';
 import { lampShare } from '../public/js/features/map-creatures-feature.js?v=03e6299f';
 import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=d827573e';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=be54c60c';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=59fd586e';
 import { HAS_PHP, PHP } from './php.js';
 
 const goat = (extra = {}) => ({

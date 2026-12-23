@@ -29,7 +29,7 @@ import { findClimbWallNear, ladderTopDeck, platformsScreen, isStandable, streetW
 import { VECTOR_AVATAR } from '../avatar-vector-sheets.js?v=79e10294';
 import { SHEET_FRAMES, ANIMS } from '../avatar-anims.js?v=88190182';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=70e1b100';
-import { floorUnder } from './zone.js?v=7e2fc46a';
+import { floorUnder } from './zone.js?v=69459685';
 
 /** Where the feet sit in the view while walking: a little under the middle, as the game frames them. */
 export const FEET_IN_VIEW = 0.66;

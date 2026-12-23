@@ -465,6 +465,8 @@ try {
     $db->execute('UPDATE ' . $db->table(BuilderAssets::TABLE) . ' SET created_at = ? WHERE name = ?', [$at($now - 2 * 86400), 'gz_u924_stray']);
     // The map: glow sent ahead, cone inline.
     $p['art'] = [$p['art'][1]];
+    $p['zone'] = json_decode((string) json_encode($p['zone']));
+    $p['zone']->proposal = "WHO MAY RIDE\n\nA quest first.";
     $done = $import(ROOT, $p);
     $out['pieces']['straySwept'] = $assetRow('gz_u924_stray') === null;
     $iid = (string) ($done['body']['id'] ?? '');
@@ -483,6 +485,7 @@ try {
         'glowRow' => $glow === null ? null : [$glow['origin'], (int) $glow['owner_id'], $glow['draft_id'] === $iid, $glow['sha256'] === BuilderAssets::playerKey('gz_u924_glow', (string) ($done['body']['art'][0]['sha256'] ?? ''))],
         'listed' => $listedImport[0] ?? null,
         'beaPlay' => [$bp['status'], array_keys($bpArt)],
+        'proposal' => json_decode((string) ($bp['raw'] ?? '{}'), true)['proposal'] ?? null,
         'beaFile' => isset($bpArt['gz_u924_cone']) ? $file(BEA, $iid, $bpArt['gz_u924_cone']['sha256']) : null,
         'log' => (int) $db->value('SELECT COUNT(*) FROM ' . $db->table(AdminConsole::ACTIONS) . " WHERE kind = 'builder' AND player_user_id = ? AND detail LIKE ?", [ROOT, '%imported map Mount Test%']),
         'rootEdits' => $short($ops(ROOT, $iid, [['op' => 'zone.set', 'set' => ['notes' => 'owner saves']]], 1)),

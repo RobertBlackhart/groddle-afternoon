@@ -44,35 +44,37 @@
  */
 import { buildStreetView, loadDecoManifest, loadSignpostTextures, DECO_TWINS, flashBlurSize } from '../street-render.js?v=d58f23e0';
 import { worldToScreen, platformsScreen, isStandable, streetWidth, streetHeight, navigableSignposts } from '../street-model.js?v=ddb8ecaf';
+import { PLAYER_LIMITS } from './limits.js?v=05ead113';
 import { ensureStreetIndex, loadStreetData, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=3ed093da';
 import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=03e1b219';
 import { createBuilderApi, createMapsApi } from './api.js?v=d3f93eb4';
-import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=be54c60c';
-import { mountPlayerMode } from './editor-player.js?v=a09f2068';
-import { mountPlayerArt } from './editor-player-art.js?v=30b8e728';
+import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=59fd586e';
+import { mountPlayerMode } from './editor-player.js?v=af71aecc';
+import { mountPlayerArt } from './editor-player-art.js?v=c0077a24';
 import { mountAgentAccess } from './editor-agent-access.js?v=90292261';
-import { playerArtUrl, shownArtName } from './player-art.js?v=c94ac1c3';
-import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=db0766d1';
-import { forkStreet, forkOps, newTsid, streetKeyFrom, relayerPosition, isLayerLocal, withDecoIds, floorUnder, libraryAsset, screenToDeco, streetWithEdits, editsOn, linkEdit, forkGapList } from './zone.js?v=7e2fc46a';
-import { mountPicker, PICK_MIME } from './editor-picker.js?v=0bfc292d';
+import { playerArtUrl, shownArtName } from './player-art.js?v=51affbe7';
+import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=f1526209';
+import { changesLine, originalOf, streetChanges } from '../street-changes.js?v=13cfb06f';
+import { copiesIn, copyStreetOps, forkStreet, forkOps, newTsid, streetKeyFrom, relayerPosition, isLayerLocal, withDecoIds, floorUnder, libraryAsset, screenToDeco, streetWithEdits, editsOn, linkEdit, forkGapList } from './zone.js?v=69459685';
+import { mountPicker, PICK_MIME } from './editor-picker.js?v=55f39a99';
 import { whenChips } from './editor-quests.js?v=67289c07';
 import { ownDialog } from './editor-own.js?v=a7b3a122';
 import { itemFinder } from './editor-items.js?v=ebadd572';
 import { GIANTS } from '../map-real.js?v=68e5fd17';
 import { wardrobeDialog } from './editor-wardrobe.js?v=dc4e350e';
 import { entranceDialog } from './editor-entrance.js?v=f257135a';
-import { newDraftDialog, newStreetDialog, hubMapDialog, populationSection, zoneSection, plannedSpots, SPOT_GROUPS, spotGroup } from './editor-zone.js?v=ef68caac';
-import { decoFor, NEW_ART_BUNDLE } from './deco-search.js?v=fc2c982c';
+import { newDraftDialog, newStreetDialog, hubMapDialog, populationSection, zoneSection, plannedSpots, SPOT_GROUPS, spotGroup } from './editor-zone.js?v=3ec5c3a6';
+import { decoFor, NEW_ART_BUNDLE } from './deco-search.js?v=ea6a69ba';
 import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../street-ecology.js?v=03e1b219';
-import { nextDecoId, findDeco, applyOps } from './ops.js?v=bc34170a';
-import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=7d7045a5';
-import { decoBox, contains, handlePoints, resizeBy, rotationTo, meetsRect, corners } from './handles.js?v=91e25bb9';
+import { nextDecoId, findDeco, applyOps } from './ops.js?v=4fa9ec0f';
+import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=77e99231';
+import { decoBox, contains, handlePoints, resizeBy, rotationTo, meetsRect, corners } from './handles.js?v=b5a85950';
 import { layerRole } from './layer-role.js?v=e585f610';
-import { installNewArt, withNewArt, provenanceSection } from './new-art.js?v=b3464462';
+import { installNewArt, withNewArt, provenanceSection } from './new-art.js?v=3e6eb835';
 import * as textureUrls from '../textures.js?v=70e1b100';
 import { installPixiFixes } from '../pixi-fixes.js?v=61fd7b8a';
 import { installHiresDecos } from '../deco-hires.js?v=fc68b987';
-import { OVERLAY_COLOURS, drawGeometryOverlay, drawReachOverlay, drawCreatureMarkers, drawEffectMarkers, drawGadgetMarkers, strokeSegs } from './overlays.js?v=fbd3042a';
+import { OVERLAY_COLOURS, drawGeometryOverlay, drawReachOverlay, drawCreatureMarkers, drawEffectMarkers, drawGadgetMarkers, strokeSegs } from './overlays.js?v=2d69da33';
 import { EFFECT_WORDS, createStreetEffects, createRumbleClock, prefersReducedMotion } from '../street-effects.js?v=5091d52d';
 import { effectInspector, rumbleSection } from './editor-effects.js?v=64174ec1';
 import { createMapCreatures } from '../map-creatures.js?v=a901c90d';
@@ -80,15 +82,15 @@ import { GADGET_WORDS, createMapGadgets } from '../map-gadgets.js?v=04666efc';
 import { gadgetInspector } from './editor-gadgets.js?v=e201a869';
 import { zoneThings } from './editor-routine.js?v=c816e98b';
 import { creatureInspector } from './editor-creatures.js?v=d827573e';
-import { setLayerOffsets } from './geometry-handles.js?v=ea42ab57';
-import { GEO_KINDS, GEO_LIST, GEO_WORDS, PERMS, geoKey, parseGeoKey, geoItem, geoKindOf, geoShape, geoHits, geoHandles, handleWorld, dragHandle, moveBy, changedFields, drawnItem, postOnFloor, defaultItem, newCreature, permKey, permValue, permName, dashes, arriveFor, newConnect, shapeBounds } from './geometry-handles.js?v=ea42ab57';
+import { setLayerOffsets } from './geometry-handles.js?v=cceef9cf';
+import { GEO_KINDS, GEO_LIST, GEO_WORDS, PERMS, geoKey, parseGeoKey, geoItem, geoKindOf, geoShape, geoHits, geoHandles, handleWorld, dragHandle, moveBy, changedFields, drawnItem, postOnFloor, defaultItem, newCreature, permKey, permValue, permName, dashes, arriveFor, newConnect, shapeBounds } from './geometry-handles.js?v=cceef9cf';
 import { SNAP_PX, GUIDE_PX, endPoints, joinedEnds, snapPlatform, snapDrawnPlatform, snapPoint, floorSnapY, rulerTicks, bestPull } from './snap.js?v=4c81e882';
 import { watchSelects } from '../combobox.js?v=80c338a7';
-import { createWalkMode } from './walk-mode.js?v=57353e7d';
-import { mountTools } from './editor-tools.js?v=3fb418dc';
+import { createWalkMode } from './walk-mode.js?v=abe3a88e';
+import { mountTools } from './editor-tools.js?v=6d61cf2d';
 import { mountTips } from './editor-tips.js?v=875aa565';
 import { worldPoint } from './here-list.js?v=f0183ac6';
-import { RECENT_KEY, pushRecent, readRecent, themesOf } from './picker-groups.js?v=21e14a62';
+import { RECENT_KEY, pushRecent, readRecent, themesOf } from './picker-groups.js?v=f7ef6d49';
 
 export const ZOOM_MIN = 0.05;
 export const ZOOM_MAX = 4;
@@ -440,6 +442,7 @@ async function boot() {
   const btn = (text, attrs = {}) => el('button', { type: 'button', class: 'builder-btn', ...attrs }, text);
   const openBtn = btn('Open street', { 'data-builder-open': '', 'aria-haspopup': 'dialog' });
   const forkBtn = btn('Fork into draft', { 'data-builder-fork': '', 'aria-haspopup': 'dialog', hidden: true });
+  const copyBtn = btn('Copy into my map', { 'data-builder-copy': '', hidden: true, title: 'Put a copy of this street into the map you are making, under its own name. The real street is never changed.' });
   const newDraftBtn = btn('New draft', { 'data-builder-new-draft-open': '', 'aria-haspopup': 'dialog', title: 'A new zone: its own streets and a hub' });
   const newStreetBtn = btn('New street', { 'data-builder-new-street-open': '', 'aria-haspopup': 'dialog', hidden: true, title: 'A new street in this draft, from a template' });
   const undoBtn = btn('Undo', { 'data-builder-undo': '', 'aria-keyshortcuts': 'Control+Z Meta+Z', disabled: true });
@@ -452,7 +455,7 @@ async function boot() {
   const keysBtn = btn('Keys', { 'aria-haspopup': 'dialog', 'aria-keyshortcuts': 'Shift+?' });
   const validateBtn = btn('Validate', { class: 'builder-btn builder-validate', 'data-builder-validate': '', 'aria-controls': 'builder-findings', hidden: true, title: 'Check the draft: reach, links, geometry' });
   const bar = el('header', { class: 'builder-bar' },
-    el('div', { class: 'builder-bar-group' }, el('a', { href: '/console/drafts/', class: 'builder-back' }, 'Console'), newDraftBtn, draftSel, streetSel, newStreetBtn, openBtn, forkBtn),
+    el('div', { class: 'builder-bar-group' }, el('a', { href: '/console/drafts/', class: 'builder-back' }, 'Console'), newDraftBtn, draftSel, streetSel, newStreetBtn, openBtn, copyBtn, forkBtn),
     el('div', { class: 'builder-bar-group' }, undoBtn, redoBtn, zoomOut, zoomLabel, zoomIn, fitBtn, keysBtn, validateBtn, playBtn),
     status);
   const layersList = el('ul', { class: 'builder-layers', 'aria-label': 'Layers', 'data-builder-layers': '' });
@@ -887,7 +890,7 @@ async function boot() {
   }
   function loadValidateMod() {
     if (S.validateModLoading) return;
-    S.validateModLoading = import('./validate.js?v=7322f244').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
+    S.validateModLoading = import('./validate.js?v=33319901').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
   }
 
   /** The reach to draw: the validator's for a draft street, else the one worked out here. */
@@ -1391,6 +1394,8 @@ async function boot() {
     redoBtn.disabled = !S.session?.canRedo;
     playBtn.disabled = S.mode !== 'draft' || !street();
     forkBtn.hidden = S.mode !== 'view';
+    copyBtn.hidden = !player || S.mode !== 'view' || !S.session;
+    copyBtn.textContent = S.session ? `Copy into ${S.session.zone.title || 'my map'}`.slice(0, 48) : 'Copy into my map';
     newStreetBtn.hidden = !S.session;
     canvas.dataset.selected = [...S.selected, ...S.geoSel].join(',');
   }
@@ -1515,6 +1520,26 @@ async function boot() {
       inspector.querySelector(`[data-focus="${esc}"], [name="${esc}"]`)?.focus();
     }
   }
+  /** A copy of one of the game's streets: what is different about it (js/street-changes.js). The original is fetched once. */
+  const originals = new Map(); // plain tsid -> the shipped street, or a promise of it
+  function originalStreet(tsid) {
+    const key = resolveIndexTsid(tsid);
+    const file = key && STREET_INDEX.streets[key]?.file;
+    if (!file) return Promise.resolve(null);
+    if (!originals.has(tsid)) originals.set(tsid, Promise.all([fetch(file).then((r) => (r.ok ? r.json() : null)), loadKnownMissing()]).then(([d]) => d, () => null).then((d) => { originals.set(tsid, d); return d; }));
+    return Promise.resolve(originals.get(tsid));
+  }
+  function copyPanel(s) {
+    const from = originalOf(s);
+    if (!from) return null;
+    const real = originals.get(from);
+    if (!real || real instanceof Promise) originalStreet(from).then((d) => { if (d && street() === s && !S.selected.length && !S.geoSel.length) renderInspector(); });
+    const name = STREET_INDEX.streets[resolveIndexTsid(from)]?.label || from;
+    return el('section', { class: 'builder-pop', 'data-builder-changes': from },
+      el('h3', { class: 'builder-h3', text: `A copy of ${name}` }),
+      el('p', { class: 'builder-sub', text: 'The real street is not touched. This is what your map would change about it.' }),
+      el('p', { 'data-changes': '', text: real && !(real instanceof Promise) ? changesLine(streetChanges(real, s, { gaps: S.knownMissing || [] })) : 'Comparing...' }));
+  }
   function buildInspector() {
     const s = street();
     inspector.replaceChildren();
@@ -1526,12 +1551,14 @@ async function boot() {
       const layer = layerOf(S.activeLayer);
       add(
         el('p', {}, el('b', { text: s.label }), el('span', { class: 'builder-sub', text: ` ${s.tsid}` })),
-        el('p', { class: 'builder-sub', text: S.mode === 'view' ? (player ? 'A street from the game, open to look at. "Start from this street" copies it into a map of yours.' : 'A shipped street, open to look at. Fork it into a draft to change it.') : `${s.hubName || ''} · ${streetWidth(s)} by ${streetHeight(s)}` }),
+        el('p', { class: 'builder-sub', text: S.mode === 'view' ? (player ? 'A street from the game, open to look at. "Copy into" puts a copy in the map you are making, to change as a suggestion; "Start from this street" begins a new map with it.' : 'A shipped street, open to look at. Fork it into a draft to change it.') : `${s.hubName || ''} · ${streetWidth(s)} by ${streetHeight(s)}` }),
         el('p', { class: 'builder-sub', text: 'Click a deco on the active layer to select it, or a line, wall, ladder or signpost. Right-click lists everything under the pointer.' }));
       if (editable()) {
         add(el('h3', { class: 'builder-h3', text: 'Add at the view centre' }),
           el('div', { class: 'builder-row builder-wrap' }, ...GEO_KINDS.map((kind) => btn(GEO_WORDS[kind], { class: 'builder-mini', 'data-add': kind, onclick: () => addAtCentre(kind) }))));
       }
+      const copied = S.mode === 'draft' ? copyPanel(s) : null;
+      if (copied) add(copied);
       const row = streetRowShown();
       if (row) {
         add(populationSection({ el, btn, field, row, editable: editable(), commit, spotsShown: S.overlays.populations, toggleSpots: (on) => setOverlay('populations', on), planned: S.spots?.spots?.length || 0 }));
@@ -2749,7 +2776,7 @@ async function boot() {
     // `new URL(...)` written here would not be keyed by tools/module-keys).
     if (!V.workerUrl) {
       if (!V.loading) {
-        V.loading = import('./validate-worker.js?v=989bee62').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
+        V.loading = import('./validate-worker.js?v=e2b7c171').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
       }
       return null;
     }
@@ -3144,6 +3171,32 @@ async function boot() {
   forkDraft.addEventListener('change', () => { forkNew.hidden = forkDraft.value !== ''; });
   forkNewTitle.addEventListener('input', () => { forkNewId.value = streetKeyFrom(forkNewTitle.value).slice(0, 48); });
   forkLabel.addEventListener('input', () => { forkKey.value = streetKeyFrom(forkLabel.value); });
+  copyBtn.addEventListener('click', async () => {
+    const shipped = S.viewStreet;
+    const session = S.session;
+    if (!shipped || !session) return;
+    copyBtn.disabled = true;
+    try {
+      const raw = await originalStreet(S.viewTsid);
+      if (!raw) throw new Error('That street did not load.');
+      if (copiesIn(session.zone).has(originalOf({ source: `(fork of ${S.viewTsid})` }))) throw new Error(`${raw.label} is in this map already.`);
+      if (session.zone.streets.length >= PLAYER_LIMITS.streets) throw new Error(`A map has at most ${PLAYER_LIMITS.streets} streets.`);
+      await Promise.all([...copiesIn(session.zone).keys()].map(originalStreet));
+      const made = copyStreetOps(session.zone, raw, {
+        tsid: newTsid(), indexRow: STREET_INDEX.streets[S.viewTsid], catalog: await loadCatalog(), twins: DECO_TWINS,
+        ecologyRow: ecologyForStreet(S.viewTsid), knownMissing: await loadKnownMissing(), originals,
+      });
+      const n = session.zone.streets.length;
+      const cam = { ...S.cam };
+      // The site takes so many changes at once: the art's rows first, the street after them.
+      for (let i = 0; i < made.ops.length; i += PLAYER_LIMITS.opsPerBatch) { commitZone(made.ops.slice(i, i + PLAYER_LIMITS.opsPerBatch), `copy of ${made.label}`); if (i + PLAYER_LIMITS.opsPerBatch < made.ops.length) await session.flush(); }
+      if (session.zone.streets.length === n) return;
+      store.set(`groddle.builder.camera:${session.id}/${made.key}`, cam);
+      S.mode = 'draft';
+      openDraftStreet(made.key);
+      say(`${made.label} is copied into your map.${made.joined.length ? ` Its roads to ${made.joined.join(' and ')} are joined up.` : ''} The real one stays as it is.`);
+    } catch (err) { failed(err); } finally { copyBtn.disabled = false; }
+  });
   forkBtn.addEventListener('click', () => {
     const s = street();
     if (!s) return;

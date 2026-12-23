@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DECO_TWINS } from '../public/js/street-render.js?v=d58f23e0';
 import { NEW_DECOS, NEW_DECOS_HIRES } from '../public/js/deco-new-list.js?v=1647d194';
-import { forkGapList, forkStreet } from '../public/js/builder/zone.js?v=7e2fc46a';
+import { forkGapList, forkStreet } from '../public/js/builder/zone.js?v=69459685';
 
 const root = join(import.meta.dirname, '..');
 const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));

@@ -12,8 +12,9 @@
  * The editor gives each a context (ctx) with its helpers and its state; nothing here keeps the
  * draft itself. Every change is an op the editor commits (one undo step).
  */
-import { TEMPLATES, WIDTH, HEIGHT, MAP_W, MAP_H, templateOf, newStreet, newStreetOps, newHub, nextHubId, mapWithStreet } from './templates.js?v=17498565';
-import { streetKeyFrom, POPULATION_CLASSES } from './zone.js?v=7e2fc46a';
+import { RIDE_KINDS, RIDE_LIMITS, newRide, normaliseRides, rideInsides, rideProblems, ridesElement } from '../map-rides.js?v=8b6caac6';
+import { TEMPLATES, WIDTH, HEIGHT, MAP_W, MAP_H, templateOf, newStreet, newStreetOps, newHub, nextHubId, mapWithStreet } from './templates.js?v=f959c7f4';
+import { streetKeyFrom, POPULATION_CLASSES } from './zone.js?v=69459685';
 import { hubColour } from '../hub-colour.js?v=51e3ad0e';
 
 /** Plain words for the population classes (street-ecology.json counts). */
@@ -226,11 +227,22 @@ export function moveMapLine(line, part, dx, dy) {
   return out;
 }
 
-/** PURE: the map with exactly the zone's streets drawn (missing lines added, others dropped; NAV-006). */
+/** PURE: the map with exactly the zone's streets drawn (missing lines added, others dropped; NAV-006), but for a street that is ridden in (js/map-rides.js). */
 export function mapForStreets(map, streets) {
   let next = { ...(map || {}), streets: (map?.streets || []).filter((x) => streets.some((s) => s.tsid === x.tsid)) };
-  for (const s of streets) next = mapWithStreet(next, s);
+  const rode = rideInsides(map);
+  for (const s of streets) if (!rode.has(s.tsid) || next.streets.some((x) => x.tsid === s.tsid)) next = mapWithStreet(next, s);
   return next;
+}
+
+/** PURE: a map with one ride's stop (`part` "<stop>") or a point on its way (`part` "<stop>v<point>") moved, kept on the map. */
+export function moveRidePoint(map, i, part, dx, dy) {
+  const [stop, point] = String(part).split('v').map(Number);
+  return { ...map, rides: map.rides.map((r, n) => (n !== i ? r : { ...r, stops: r.stops.map((s, j) => {
+    if (j !== stop) return s;
+    if (!Number.isInteger(point)) return { ...s, x: clampMap(s.x + dx, MAP_W), y: clampMap(s.y + dy, MAP_H) };
+    return { ...s, via: s.via.map((p, k) => (k === point ? [clampMap(p[0] + dx, MAP_W), clampMap(p[1] + dy, MAP_H)] : p)) };
+  }) })) };
 }
 
 /**
@@ -289,6 +301,14 @@ export function hubMapDialog(ctx) {
       g.append(line, text, handle('street', i, 'a', s.x1, s.y1, `${s.name}: one end, at ${s.x1}, ${s.y1}`), handle('street', i, 'b', s.x2, s.y2, `${s.name}: other end, at ${s.x2}, ${s.y2}`));
       drawing.append(g);
     });
+    if (map.rides?.length) {
+      const drawn = ridesElement(normaliseRides(map.rides), { secs: Date.now() / 1000 });
+      if (drawn) drawing.append(drawn);
+      map.rides.forEach((r, i) => (r.stops || []).forEach((s, j) => {
+        drawing.append(handle('ride', i, String(j), s.x, s.y, `${r.name}, stop ${s.name}, at ${s.x}, ${s.y}`));
+        (s.via || []).forEach((p, k) => drawing.append(handle('ride', i, `${j}v${k}`, p[0], p[1], `${r.name}, a point on the way from ${s.name}, at ${p[0]}, ${p[1]}`)));
+      }));
+    }
     (map.hubs || []).forEach((x, i) => {
       const g = svg('g', { class: 'builder-hubmap-exit' });
       const text = svg('text', { x: x.x, y: x.y - 16, class: 'builder-hubmap-label', 'text-anchor': 'middle' });
@@ -306,7 +326,8 @@ export function hubMapDialog(ctx) {
   function renderSide() {
     const streets = map.streets || [];
     const want = zoneLines();
-    const missing = want.filter((s) => !streets.some((x) => x.tsid === s.tsid));
+    const rode = rideInsides(map);
+    const missing = want.filter((s) => !rode.has(s.tsid) && !streets.some((x) => x.tsid === s.tsid));
     const extra = streets.filter((x) => !want.some((s) => s.tsid === x.tsid));
     const syncBtn = btn('Draw the zone\'s streets', { class: 'builder-mini', 'data-builder-hubmap-sync': '', disabled: !missing.length && !extra.length ? true : null, title: 'Add a line for each street not on the map, and take off lines for streets not in the zone' });
     syncBtn.addEventListener('click', () => save(mapForStreets(map, want), 'hub map streets'));
@@ -354,9 +375,50 @@ export function hubMapDialog(ctx) {
           drop);
       }),
       ctx.player ? null : el('div', { class: 'builder-row builder-wrap' }, exitHub, exitStreet, addExit),
+      ...ridesPart(want),
       el('h3', { class: 'builder-h3', text: 'Colours' }),
       el('div', { class: 'builder-grid' }, colour('color', 'Streets'), colour('top_color', 'Top'), colour('btm_color', 'Bottom')),
     ].filter((k) => k != null));
+  }
+  /** The rides: a truck, a boat, anything that goes round by the clock (js/map-rides.js). */
+  function ridesPart(want) {
+    const rides = map.rides || [];
+    const put = (list, words = 'ride') => { const { rides: _, ...rest } = map; save(list.length ? { ...rest, rides: list } : rest, words); };
+    const change = (i, set) => put(rides.map((r, n) => { if (n !== i) return r; const next = { ...r, ...set }; for (const k of Object.keys(set)) if (set[k] === undefined) delete next[k]; return next; }));
+    const stopSet = (i, j, set) => change(i, { stops: rides[i].stops.map((s, n) => (n === j ? { ...s, ...set } : s)) });
+    const text = (name, value, on, label) => { const input = el('input', { type: 'text', name, value, maxlength: String(RIDE_LIMITS.name), autocomplete: 'off' }); input.addEventListener('change', () => { if (input.value.trim()) on(input.value.trim()); }); return field(label, input); };
+    const pick = (name, value, options, on, label) => { const s = el('select', { name }, ...options.map(([v, t]) => el('option', { value: v, selected: v === value ? true : null }, t))); s.addEventListener('change', () => on(s.value)); return field(label, s); };
+    const secs = (name, value, on, label, max) => field(label, num(name, value, on, max));
+    const small = (label, on, attrs = {}) => { const b = btn(label, { class: 'builder-mini', ...attrs }); b.addEventListener('click', on); return b; };
+    const add = small('Add a ride', () => put([...rides, newRide(rides, map.streets || [])]), { 'data-builder-add-ride': '', disabled: rides.length >= RIDE_LIMITS.rides || (map.streets || []).length < 2 ? true : null });
+    const bad = rideProblems(rides, want.map((s) => s.tsid));
+    return [
+      el('h3', { class: 'builder-h3', text: `Rides (${rides.length})` }),
+      el('p', { class: 'builder-sub', text: 'A truck, a boat or a balloon that goes round by the clock, the same for everybody. The Map shows its route, its stops and where it is now. Drag the stops and the points between them.' }),
+      ...bad.map((t) => el('p', { class: 'builder-sub builder-warn', text: t })),
+      ...rides.map((r, i) => el('fieldset', { class: 'builder-fieldset', 'data-builder-ride': r.id }, el('legend', { text: r.name }),
+        el('div', { class: 'builder-grid' },
+          text(`ride-${i}-name`, r.name, (name) => change(i, { name }), 'Name'),
+          pick(`ride-${i}-kind`, r.kind || 'truck', Object.entries(RIDE_KINDS), (kind) => change(i, { kind }), 'What it is'),
+          secs(`ride-${i}-round`, r.round, (round) => change(i, { round }), 'Goes round in (seconds)', RIDE_LIMITS.round[1]),
+          pick(`ride-${i}-inside`, r.inside || '', [['', 'No street of its own'], ...want.map((s) => [s.tsid, s.name])], (v) => change(i, { inside: v || undefined }), 'You ride in'),
+          (() => { const c = el('input', { type: 'color', name: `ride-${i}-color`, value: hubColour(r.color, '#c9502e') }); c.addEventListener('change', () => change(i, { color: c.value })); return field('Colour', c); })()),
+        ...(r.stops || []).map((s, j) => el('div', { class: 'builder-ride-stop' },
+          el('div', { class: 'builder-grid' },
+            text(`ride-${i}-stop-${j}-name`, s.name, (name) => stopSet(i, j, { name }), `Stop ${j + 1}`),
+            pick(`ride-${i}-stop-${j}-street`, s.tsid, want.map((x) => [x.tsid, x.name]), (t) => stopSet(i, j, { tsid: t }), 'On'),
+            secs(`ride-${i}-stop-${j}-from`, s.from, (from) => stopSet(i, j, { from }), 'Comes at', r.round),
+            secs(`ride-${i}-stop-${j}-to`, s.to, (to) => stopSet(i, j, { to }), 'Leaves at', r.round)),
+          el('p', { class: 'builder-sub' }, 'While it stands here: ', el('code', { text: `round:${r.round}:${s.from}-${s.to}` }), ', for an animal, a thing or a road that should know.'),
+          el('div', { class: 'builder-row builder-wrap' },
+            small('Bend the way on', () => { const next = r.stops[(j + 1) % r.stops.length]; stopSet(i, j, { via: [...(s.via || []), [clampMap((s.x + next.x) / 2, W), clampMap((s.y + next.y) / 2 + 30, H)]] }); }, { disabled: (s.via || []).length >= RIDE_LIMITS.via ? true : null }),
+            s.via?.length ? small('Straighten it', () => stopSet(i, j, { via: [] })) : null,
+            r.stops.length > 2 ? small('Remove the stop', () => change(i, { stops: r.stops.filter((_, n) => n !== j) })) : null))),
+        el('div', { class: 'builder-row builder-wrap' },
+          small('Add a stop', () => { const last = r.stops.at(-1); const free = r.round - last.to; const from = last.to + Math.max(1, Math.floor(free / 3)); const line = (map.streets || []).find((x) => !r.stops.some((s) => s.tsid === x.tsid)) || map.streets[0]; change(i, { stops: [...r.stops, { tsid: line.tsid, name: line.name.slice(0, RIDE_LIMITS.name), x: clampMap((line.x1 + line.x2) / 2, W), y: clampMap((line.y1 + line.y2) / 2 + 16, H), from, to: Math.min(r.round, from + Math.max(1, Math.floor(free / 3))) }] }); }, { disabled: r.stops.length >= RIDE_LIMITS.stops || r.round - (r.stops.at(-1)?.to || 0) < 3 ? true : null }),
+          small('Remove the ride', () => put(rides.filter((_, n) => n !== i)))))),
+      add,
+    ];
   }
   function partOf(target) {
     const k = target?.getAttribute?.('data-hubmap');
@@ -368,6 +430,7 @@ export function hubMapDialog(ctx) {
     if (p.kind === 'street') {
       return { ...map, streets: map.streets.map((s, j) => (j === p.i ? moveMapLine(s, p.part, dx, dy) : s)) };
     }
+    if (p.kind === 'ride') return moveRidePoint(map, p.i, p.part, dx, dy);
     return { ...map, hubs: map.hubs.map((h, j) => (j === p.i ? { ...h, x: clampMap(h.x + dx, W), y: clampMap(h.y + dy, H) } : h)) };
   }
   drawing.addEventListener('pointerdown', (e) => {

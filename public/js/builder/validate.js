@@ -58,11 +58,13 @@ import { REAL_KEYS, mapCan, realProblems, realSprites } from '../map-real.js?v=6
 import { aftersOf, creatureSprites, routineProblems, thingsOf } from '../map-routines.js?v=9ec24587';
 import { normaliseCreature } from '../map-creatures.js?v=a901c90d';
 import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=5091d52d';
-import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=b3464462';
-import { postOffFloor, offFloorWords } from './posts.js?v=7d7045a5';
-import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=8b6c8afe';
-import { PLAYER_LIMITS } from './limits.js?v=fe3ea527';
-import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=c94ac1c3';
+import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=3e6eb835';
+import { originalOf } from '../street-changes.js?v=13cfb06f';
+import { rideInsides, rideProblems } from '../map-rides.js?v=8b6caac6';
+import { postOffFloor, offFloorWords } from './posts.js?v=77e99231';
+import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=67ffb248';
+import { PLAYER_LIMITS } from './limits.js?v=05ead113';
+import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=51affbe7';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';
 
 export const RULES = Object.freeze({
@@ -91,6 +93,7 @@ export const RULES = Object.freeze({
   'NAV-004': ['error', 'Zone unreachable from the world'],
   'NAV-005': ['info', 'Arm label differs from street name'],
   'NAV-006': ['error', 'Hub map and streets disagree'],
+  'NAV-008': ['error', 'A ride does not add up'],
   // Community maps (plan 2.5): the community profile only.
   'NAV-007': ['error', 'Leads out of the map'],
   'AST-001': ['fatal', 'Missing art'],
@@ -488,6 +491,7 @@ export function validateZone(zone, ctx = {}) {
   if (community) {
     const bad = badWords(zone?.title);
     if (bad.length) add('TXT-001', null, 'title', `The map's title "${zone.title}" uses ${bad.join(' and ')}.`, null, { words: bad }, 'Reword it.');
+    if (hasBadWord(zone?.proposal)) add('TXT-003', null, 'proposal', 'The note on bringing it to Ur has a word the filter catches.', null, {}, 'Reword it.');
     if (hasBadWord(zone?.title)) add('TXT-003', null, 'title', `The map's title "${zone.title}" has a word the filter catches.`, null, {}, 'Pick a different title.');
   }
   const arrivals = zoneArrivals(zone);
@@ -550,7 +554,9 @@ export function validateZone(zone, ctx = {}) {
     const H = streetHeight(s);
     // STR-004, PRF-001 size.
     if (W < MIN_VIEW.w || H < MIN_VIEW.h) f('STR-004', 'bounds', `The street is ${W} by ${H}; the view is ${MIN_VIEW.w} by ${MIN_VIEW.h}.`, null, { w: W, h: H }, 'Make it at least 1000 wide and 600 tall.');
-    if (W > L.width || H > L.height) f('PRF-001', 'bounds', `The street is ${W} by ${H} (at most ${L.width} by ${L.height}).`, null, { w: W, h: H });
+    // A copy of one of the game's streets may be as big as that street is.
+    const [maxW, maxH] = community && originalOf(s) ? [PLAYER_LIMITS.forkW, PLAYER_LIMITS.forkH] : [L.width, L.height];
+    if (W > maxW || H > maxH) f('PRF-001', 'bounds', `The street is ${W} by ${H} (at most ${maxW} by ${maxH}).`, null, { w: W, h: H });
     // STR-005.
     for (const l of s.layers || []) {
       if (l.id === 'middleground' || !(l.w > 0 && l.h > 0)) continue;
@@ -569,9 +575,10 @@ export function validateZone(zone, ctx = {}) {
     }
     // PRF-001 counts.
     const decoCount = (s.layers || []).reduce((n, l) => n + (l.decos || []).length, 0);
-    // The street forked from a shipped one (the draft's basedOn.street) may keep Tiny Speck's own deco count.
-    const decoMax = community && forkTsid && s.tsid === forkTsid ? Math.max(L.decos, PLAYER_LIMITS.forkDecos) : L.decos;
-    const counts = [['layers', (s.layers || []).length, L.layers], ['decos', decoCount, decoMax], ['platforms', (s.platforms || []).length, L.platforms]];
+    // A copy of a shipped street may keep Tiny Speck's own deco count.
+    const decoMax = community && (originalOf(s) || (forkTsid && s.tsid === forkTsid)) ? Math.max(L.decos, PLAYER_LIMITS.forkDecos) : L.decos;
+    const own = community && originalOf(s) ? { layers: PLAYER_LIMITS.forkLayers, platforms: PLAYER_LIMITS.forkPlatforms } : L;
+    const counts = [['layers', (s.layers || []).length, own.layers], ['decos', decoCount, decoMax], ['platforms', (s.platforms || []).length, own.platforms]];
     for (const [what, n, max] of counts) {
       if (n > max) f('PRF-001', what, `${n} ${what} (at most ${max}).`, null, { n, max });
       else if (n > max * 0.8) add('PRF-001', key, what, `${n} ${what}, near the limit of ${max}.`, null, { n, max, warn: true }, '', sig);
@@ -767,7 +774,9 @@ export function validateZone(zone, ctx = {}) {
       if (community && hasBadWord(d.signText)) f('TXT-003', d.id, `Sign ${d.id} says "${d.signText}"; the filter will hide a word of it.`, null, { sign: true }, 'Reword it.');
     }
     if (community && ctx.ownLabels?.has?.(lc(s.label))) f('TXT-002', 'label', `Another of your maps already has a street called "${s.label}".`, null, { label: s.label, own: true }, 'Pick another name.');
-    if (shippedLabels && shippedLabels.has(lc(s.label))) f('TXT-002', 'label', `A shipped street is already called "${s.label}".`, null, { label: s.label }, 'Pick another name, so /tp and the map stay clear.');
+    // A copy of one of the game's streets keeps its name: the map shows that street as it would be (js/street-changes.js).
+    const copied = community && originalOf(s);
+    if (shippedLabels && shippedLabels.has(lc(s.label)) && !(copied && lc(labelOf(copied)) === lc(s.label))) f('TXT-002', 'label', `A shipped street is already called "${s.label}".`, null, { label: s.label }, 'Pick another name, so /tp and the map stay clear.');
 
     // AST-001, AST-005, AST-006.
     for (const l of s.layers || []) for (const d of l.decos || []) {
@@ -924,9 +933,17 @@ export function validateZone(zone, ctx = {}) {
   if (zone.hub?.isNew && zone.hub.map) {
     const mapped = new Set((zone.hub.map.streets || []).map((x) => x.tsid));
     const have = new Set(streets.map((s) => s.street?.tsid));
-    const missing = [...have].filter((t) => !mapped.has(t));
+    const rode = rideInsides(zone.hub.map);
+    const missing = [...have].filter((t) => !mapped.has(t) && !rode.has(t));
     const extra = [...mapped].filter((t) => !have.has(t));
     if (missing.length || extra.length) add('NAV-006', null, 'hub', `The hub map ${missing.length ? `is missing ${missing.map(labelOf).join(', ')}` : ''}${missing.length && extra.length ? ' and ' : ''}${extra.length ? `lists streets not in the zone (${extra.join(', ')})` : ''}.`, null, { missing, extra }, 'Draw each of the zone\'s streets on the hub map, and only those.');
+  }
+  // NAV-008, TXT-001, TXT-003 on the rides the Map draws (js/map-rides.js).
+  for (const why of rideProblems(zone.hub?.map?.rides, streets.map((s) => s.street?.tsid))) add('NAV-008', null, 'hub/rides', why, null, {}, 'Mend it in the region map (Rides).');
+  for (const text of (Array.isArray(zone.hub?.map?.rides) ? zone.hub.map.rides : []).flatMap((r) => [r?.name, ...(Array.isArray(r?.stops) ? r.stops : []).map((s) => s?.name)])) {
+    const bad = badWords(text);
+    if (bad.length) add('TXT-001', null, 'hub/rides', `The ride's words "${text}" use ${bad.join(' and ')}.`, null, { words: bad }, 'Reword it.');
+    if (community && hasBadWord(text)) add('TXT-003', null, 'hub/rides', `The ride's words "${text}" have a word the filter catches.`, null, {}, 'Reword it.');
   }
   if (zone.hub) {
     const bad = badWords(zone.hub.name);

@@ -29,8 +29,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { applyOps } from '../../public/js/builder/ops.js?v=bc34170a';
-import { newHub, nextHubId } from '../../public/js/builder/templates.js?v=17498565';
+import { applyOps } from '../../public/js/builder/ops.js?v=4fa9ec0f';
+import { newHub, nextHubId } from '../../public/js/builder/templates.js?v=f959c7f4';
 import { isStandable } from '../../public/js/street-model.js?v=ddb8ecaf';
 
 const clone = (v) => JSON.parse(JSON.stringify(v));

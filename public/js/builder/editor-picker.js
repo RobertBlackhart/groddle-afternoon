@@ -22,8 +22,8 @@
  * Theme chips (Trees, Plants, Ground, ...) narrow the results to a group, and a Recent row shows the
  * last decos placed (js/builder/picker-groups.js, the LocoDeco video review item 4).
  */
-import { ROLES, SIZES, NEW_ART_BUNDLE, searchDecos, facetCounts, newArtRows, thumbUrl, drawnSize } from './deco-search.js?v=fc2c982c';
-import { THEME_GROUPS, inGroup, groupCounts, recentRows } from './picker-groups.js?v=21e14a62';
+import { ROLES, SIZES, NEW_ART_BUNDLE, searchDecos, facetCounts, newArtRows, thumbUrl, drawnSize } from './deco-search.js?v=ea6a69ba';
+import { THEME_GROUPS, inGroup, groupCounts, recentRows } from './picker-groups.js?v=f7ef6d49';
 
 export const PICK_MIME = 'application/x-groddle-deco';
 const PAGE = 48;

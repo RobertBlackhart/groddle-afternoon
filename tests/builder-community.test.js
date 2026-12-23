@@ -13,8 +13,8 @@ import { describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateZone, RULES, COMMUNITY_RULES, COMMUNITY_LIMITS, LIMITS, communitySeverity } from '../public/js/builder/validate.js?v=7322f244';
-import { PLAYER_LIMITS, PLAYER_HUB_ID } from '../public/js/builder/limits.js?v=fe3ea527';
+import { validateZone, RULES, COMMUNITY_RULES, COMMUNITY_LIMITS, LIMITS, communitySeverity } from '../public/js/builder/validate.js?v=33319901';
+import { PLAYER_LIMITS, PLAYER_HUB_ID } from '../public/js/builder/limits.js?v=05ead113';
 import { hasBadWord } from '../public/js/word-filter.js?v=bbb92ee0';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';
 import { communityMapZone } from './fixtures/builder/community-map.mjs';
@@ -43,7 +43,7 @@ function fire(rule, change = () => {}, extra = community) {
 describe('the player limits (js/builder/limits.js, plan 2.4)', () => {
   it('are the plan\'s table, smaller than the admin limits', () => {
     assert.deepEqual({ ...PLAYER_LIMITS }, {
-      streets: 8, boundsW: 6000, boundsH: 3000, layers: 12, decos: 800, forkDecos: 1500, platforms: 200, connects: 4,
+      streets: 8, boundsW: 6000, boundsH: 3000, layers: 12, decos: 800, forkDecos: 1500, forkW: 8000, forkH: 6000, forkLayers: 24, forkPlatforms: 600, platforms: 200, connects: 4,
       zoneBytes: 512 * 1024, opsPerBatch: 200, writesPerMinute: 20, emitters: 10, particles: 150, creatures: 60, gadgets: 16, rumble: 8,
       populationPerClass: 12, population: 40, quoins: 30, textureMB: 160, artPieces: 160, artMB: 32, thumbW: 640, thumbH: 272, thumbBytes: 150 * 1024,
     });
@@ -125,6 +125,26 @@ describe('the validator\'s community profile (plan 2.5): one fixture per rule', 
     const own = fire('TXT-002', () => {}, { ...community, ownLabels: new Set(['mossy lane']) });
     assert.equal(own.length, 1);
     assert.equal(own[0].data.own, true);
+  });
+
+  it('a copy of one of the game\'s streets keeps that street\'s name and size; anything else may not', () => {
+    const copy = (z, tsid) => Object.assign(lane(z), { label: 'Hechey Track', source: `groddle-builder m1-aaaaaa (fork of ${tsid})` });
+    assert.equal(fire('TXT-002', (z) => copy(z, 'GLI2V0UN7RD1T2J')).length, 0, 'its own name');
+    assert.equal(fire('TXT-002', (z) => copy(z, 'GM413RQ6LRG9N')).length, 1, 'another street\'s name');
+    assert.equal(fire('TXT-002', (z) => copy(z, 'GLI2V0UN7RD1T2J'), { ...community, profile: undefined }).length, 1, 'not in a zone for the world');
+    const wide = (z) => { lane(z).bounds = { ...lane(z).bounds, l: -4000, r: 4000 }; };
+    assert.equal(fire('PRF-001', wide).filter((f) => f.at.endsWith('/bounds')).length, 1);
+    assert.equal(fire('PRF-001', (z) => { copy(z, 'GLI2V0UN7RD1T2J'); wide(z); }).filter((f) => f.at.endsWith('/bounds')).length, 0);
+  });
+
+  it('NAV-008: a ride\'s stops are the map\'s own streets, in order, within the round', () => {
+    const t = base.streets.map((s) => s.street.tsid);
+    const ride = (over = {}, stop = {}) => (z) => { z.hub.map = { streets: [], ...z.hub.map, rides: [{ id: 'boat', name: 'The Boat', kind: 'boat', round: 60, stops: [{ tsid: t[0], name: 'Here', x: 100, y: 100, from: 0, to: 10 }, { tsid: t[1], name: 'There', x: 300, y: 200, from: 30, to: 40, ...stop }], ...over }] }; };
+    assert.deepEqual(fire('NAV-008', ride()).map((f) => f.message), []);
+    assert.equal(fire('NAV-008', ride({}, { tsid: 'GZ0000000000000' })).length, 1);
+    assert.equal(fire('NAV-008', ride({}, { from: 5 })).length, 1);
+    assert.equal(fire('NAV-008', ride({ round: 35 })).length, 1);
+    assert.equal(fire('TXT-003', ride({ name: `The ${RUDE} boat` })).length, 1);
   });
 
   it('NAV-004 is off: a player\'s map is not reached from the world (the admin publish gate still asks for it)', () => {

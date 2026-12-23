@@ -8,12 +8,12 @@ import { HAS_PHP, PHP } from './php.js';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { GADGET_KINDS, GADGET_RANGES, POOL_LOOKS, TOSS_WORDS, gadgetReach, inPool, moverAt, newGadget, normaliseGadget, streamSpeed, streamTiles, tossPath, ventAt, ventLift, VENT_SPEED } from '../public/js/map-gadgets.js?v=04666efc';
 import { nearest } from '../public/js/features/map-gadgets-feature.js?v=bc224901';
-import { applyOps } from '../public/js/builder/ops.js?v=bc34170a';
+import { applyOps } from '../public/js/builder/ops.js?v=4fa9ec0f';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=60dd4e8d';
-import { COMMUNITY_LIMITS } from '../public/js/builder/validate.js?v=7322f244';
-import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=fe3ea527';
+import { COMMUNITY_LIMITS } from '../public/js/builder/validate.js?v=33319901';
+import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=05ead113';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
-import { dragHandle, geoHandles, moveBy } from '../public/js/builder/geometry-handles.js?v=ea42ab57';
+import { dragHandle, geoHandles, moveBy } from '../public/js/builder/geometry-handles.js?v=cceef9cf';
 import { fieldsToDrop } from '../public/js/builder/editor-gadgets.js?v=e201a869';
 
 const schema = JSON.parse(readFileSync(new URL('../docs/level-builder/zone.schema.json', import.meta.url)));

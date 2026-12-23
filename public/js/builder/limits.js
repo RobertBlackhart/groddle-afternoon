@@ -10,7 +10,8 @@
  *   streets            streets in one map (admin 40; 4 in phase A+, 6 and then 8 since 2026-12-22)
  *   boundsW, boundsH   a street's bounds (admin 8000 x 6000)
  *   layers, decos, platforms   per street (admin 24 / 1500 / 600)
- *   forkDecos          decos the street forked from a shipped one may keep (the draft's basedOn.street)
+ *   forkDecos          decos a copy of a shipped street may keep (its source names the street: js/street-changes.js originalOf)
+ *   forkW, forkH, forkLayers, forkPlatforms   how big such a copy may be: as its street is, up to the admin's limits
  *   connects           arms on one signpost (the game draws four)
  *   zoneBytes          the zone document, as JSON (admin 4 MB)
  *   opsPerBatch        ops in one batch (admin 500)
@@ -36,6 +37,10 @@ export const PLAYER_LIMITS = Object.freeze({
   layers: 12,
   decos: 800,
   forkDecos: 1500,
+  forkW: 8000,
+  forkH: 6000,
+  forkLayers: 24,
+  forkPlatforms: 600,
   platforms: 200,
   connects: 4,
   zoneBytes: 524288,

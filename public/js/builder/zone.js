@@ -5,6 +5,8 @@
  * parallax). No DOM, no Pixi.
  */
 import { worldToScreen, screenToWorld } from '../street-model.js?v=ddb8ecaf';
+import { originalOf, plainTsid } from '../street-changes.js?v=13cfb06f';
+import { PLAYER_LIMITS } from './limits.js?v=05ead113';
 import { withoutZoneConnects } from '../zone-streets.js?v=b40010d5';
 
 /** Fields a builder street never carries (schema $defs/draftStreet; feature-owned or events). */
@@ -267,4 +269,71 @@ export function linkEdit({ shippedTsid, signpost, target, arrive = null }) {
   if (/^[0-9]{1,4}$/.test(String(target.hubId || ''))) connect.hub_id = String(target.hubId);
   if (arrive && Number.isFinite(arrive.x) && Number.isFinite(arrive.y)) connect.arrive = { x: Math.round(arrive.x), y: Math.round(arrive.y) };
   return { tsid: shippedTsid, op: 'add-connect', signpost, connect };
+}
+
+/** PURE: a population kept within a player's map's limits, first classes first (the site's MapFork does the same). */
+export function playerPopulation(pop) {
+  if (!pop) return pop;
+  let room = PLAYER_LIMITS.population;
+  for (const [cls, n] of Object.entries(pop.counts || {})) {
+    const keep = Math.min(n, PLAYER_LIMITS.populationPerClass, room);
+    room -= keep;
+    if (keep > 0) pop.counts[cls] = keep;
+    else delete pop.counts[cls];
+  }
+  if (Number.isInteger(pop.quoins)) pop.quoins = Math.max(0, Math.min(PLAYER_LIMITS.quoins, pop.quoins));
+  return pop;
+}
+
+/** The streets of a zone that are copies, by the street each is a copy of: Map tsid -> its row. */
+export const copiesIn = (zone) => new Map((zone?.streets || []).map((r) => [originalOf(r.street), r]).filter(([t]) => t));
+
+/** Arms of a shipped post that lead to a street the map has a copy of, leading to the copy instead. A whole copy keeps every place, so where you arrive is the same. */
+const armsInto = (post, copies) => (post?.connects || []).filter((c) => !c.hidden && copies.has(plainTsid(c.tsid))).map((c) => {
+  const s = copies.get(plainTsid(c.tsid)).street;
+  return { tsid: s.tsid, label: s.label, ...(s.hubId ? { hub_id: String(s.hubId) } : {}), ...(c.arrive ? { arrive: { ...c.arrive } } : {}) };
+});
+
+/**
+ * PURE: the ops that put a copy of one of the game's streets into a map that is already being made (Austin 2026-12-23:
+ * a map as a suggestion for the real world). The copy keeps the street's own name, size and place, and the roads and
+ * doors between it and the copies already there join up by themselves, both ways, as they do in the world. Signs and
+ * doors that lead anywhere else are left out: a map has no ways out of it.
+ *
+ * originals: Map of shipped street by plain tsid, for the copies already in the zone (one that is missing is not joined back).
+ * Everything else as forkStreet. Returns { ops, key, label, joined: [labels], dropped }.
+ */
+export function copyStreetOps(zone, shipped, { tsid, indexRow = {}, catalog, twins = {}, ecologyRow = null, knownMissing = [], originals = new Map() }) {
+  const label = String(indexRow.label || shipped.label || 'Street').slice(0, 48);
+  const key = streetKeyFrom(label, (zone.streets || []).map((r) => r.key));
+  const from = plainTsid(shipped.tsid);
+  const fork = forkStreet({ ...shipped, tsid: from }, { zoneId: zone.id, key, label, tsid, indexRow, catalog, twins, ecologyRow, knownMissing });
+  const street = fork.draftStreet.street;
+  street.hubId = String(zone.hub?.id ?? street.hubId);
+  street.hubName = String(zone.hub?.name ?? street.hubName);
+  playerPopulation(fork.draftStreet.population);
+  const before = copiesIn(zone);
+  street.signposts = (shipped.signposts || []).map((p) => ({ ...JSON.parse(JSON.stringify(p)), connects: armsInto(p, before) })).filter((p) => p.connects.length);
+  const doors = (shipped.doors || []).filter((d) => before.has(plainTsid(d.connect?.tsid))).map((d) => {
+    const to = before.get(plainTsid(d.connect.tsid)).street;
+    return { ...JSON.parse(JSON.stringify(d)), connect: { tsid: to.tsid, street: to.tsid, label: to.label, ...(to.hubId ? { hub_id: String(to.hubId) } : {}), ...(d.connect.arrive ? { arrive: { ...d.connect.arrive } } : {}) } };
+  });
+  if (doors.length) street.doors = doors;
+  else delete street.doors;
+  street.stats = streetStats(street);
+  const ops = forkOps(zone, fork);
+  // The other way: the signs on the copies already there that led here in the world.
+  const now = new Map([[from, { key, street }]]);
+  const joined = new Set([...street.signposts.flatMap((p) => p.connects), ...doors.map((d) => d.connect)].map((c) => c.label));
+  for (const [t, row] of before) {
+    for (const p of originals.get(t)?.signposts || []) {
+      const arms = armsInto(p, now);
+      if (!arms.length) continue;
+      joined.add(row.street.label);
+      const there = (row.street.signposts || []).find((q) => Math.abs(q.x - p.x) < 2 && Math.abs(q.y - p.y) < 2);
+      if (!there) ops.push({ op: 'signpost.add', street: row.key, signpost: { x: p.x, y: p.y, w: p.w, h: p.h, connects: arms } });
+      else for (const c of arms) if (!there.connects?.some((q) => q.tsid === c.tsid)) ops.push({ op: 'connect.add', street: row.key, signpost: there.id, connect: c });
+    }
+  }
+  return { ops, key, label, joined: [...joined], dropped: fork.dropped };
 }

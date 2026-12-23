@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { GAME_DIR } from '../tools/repos.mjs';
 import { createRenderer, renderInput, RENDERS_ANYWAY } from '../tools/builder/render.mjs';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';
-import { forkStreet } from '../public/js/builder/zone.js?v=7e2fc46a';
+import { forkStreet } from '../public/js/builder/zone.js?v=69459685';
 import { DECO_TWINS } from '../public/js/street-render.js?v=d58f23e0';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -31,7 +31,7 @@ function hecheyZone() {
 }
 
 describe('the render page\'s frame (pure)', async () => {
-  const { renderFrame, gridLines } = await import('../public/builder-render/render.js?v=b319ffae');
+  const { renderFrame, gridLines } = await import('../public/builder-render/render.js?v=fe2ac143');
   const street = { bounds: { l: -1500, r: 1500, t: -1000, b: 0 } };
   it('full: the whole street at the scale, at most 4096 px a side', () => {
     const f = renderFrame(street, { view: 'full', scale: 0.25 });

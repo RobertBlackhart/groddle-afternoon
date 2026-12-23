@@ -13,7 +13,8 @@
  * Pure, no DOM. js/builder/draft-play.js makes the region and hands it to js/community-map.js; game.js
  * (loadHubMapData, ensureMapIndex) and js/street-graph.js read it.
  */
-import { mapWithStreet } from './builder/templates.js?v=17498565';
+import { mapWithStreet } from './builder/templates.js?v=f959c7f4';
+import { rideInsides } from './map-rides.js?v=8b6caac6';
 import { hubColour } from './hub-colour.js?v=51e3ad0e';
 
 export const REGION_W = 760;
@@ -25,7 +26,9 @@ const coord = (v, max) => Math.round(Math.max(0, Math.min(max, Number(v) || 0)))
 export function regionLines(map, streets) {
   const want = (streets || []).filter((s) => s?.tsid);
   let next = { streets: (Array.isArray(map?.streets) ? map.streets : []).filter((x) => want.some((s) => s.tsid === x?.tsid)) };
-  for (const s of want) next = mapWithStreet(next, { tsid: s.tsid, name: s.label || s.tsid });
+  // A street you ride in is on the move: it has no road unless its maker drew one.
+  const rode = rideInsides(map);
+  for (const s of want) if (!rode.has(s.tsid) || next.streets.some((x) => x.tsid === s.tsid)) next = mapWithStreet(next, { tsid: s.tsid, name: s.label || s.tsid });
   return next.streets.map((x) => ({ tsid: x.tsid, name: x.name, x1: coord(x.x1, REGION_W), y1: coord(x.y1, REGION_H), x2: coord(x.x2, REGION_W), y2: coord(x.y2, REGION_H) }));
 }
 
@@ -72,6 +75,7 @@ export function playRegion({ hub, title = '', streets, pictureUrl = () => '' }) 
       btm_color: hubColour(map.btm_color, '#6a6d7f'),
       streets: regionLines(map, list),
       hubs: [],
+      ...(Array.isArray(map.rides) ? { rides: map.rides } : {}),
     },
   });
 }

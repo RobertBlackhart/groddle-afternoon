@@ -279,6 +279,7 @@ describe('players\' art, sharing and the import on a throwaway database', { skip
 
   it('the import: the map names its pieces (and carries a small one inline); the owner\'s map with its art, hub 899, shared; the testers see and play it', () => {
     const d = r.import.done;
+    assert.equal(d.proposal, 'WHO MAY RIDE\n\nA quest first.', 'what it would take to bring it to Ur comes along, and anybody may read it');
     assert.equal(d.status, 201, `${d.code}: ${d.message}`);
     assert.match(d.body.id, /^m924-[0-9a-f]{6}$/);
     assert.deepEqual([d.body.rev, d.body.title, d.body.owner, d.body.shared], [1, 'Mount Test', { id: 924, name: 'Zz Root' }, true]);

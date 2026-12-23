@@ -54,7 +54,7 @@ const CY = 922;    // a player, not a tester
 const DEE = 923;   // a tester, suspended
 const ROOT = 924;  // an administrator
 const FORK = 'GLI104NPBDC1DC2';   // Market St: small enough for a player's map
-const BIG = 'GLI1018LOKA18M6';    // Groddle Forest Junction: 8,000 wide
+const BIG = 'GIF102JCHL027DO';    // Ventilation Room: 6,250 high, the one street too big for a copy
 
 function connect(string $host, string $user, string $pass, ?string $db = null): mysqli
 {

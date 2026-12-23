@@ -32,14 +32,14 @@ import { GAME_DIR } from '../repos.mjs';
 import { signKey, parseKey, parseEnv, configDir, canonicalQuery } from './sign.mjs';
 import { catalog, searchDecos, styleProfile, styleProfiles } from './catalog.mjs';
 import { builderGuide } from './guide.mjs';
-import { applyOps, applyOp, nextDecoId, nextGeometryId, findGeometry, findDeco, GEOMETRY, OpError, OP_NAMES } from '../../public/js/builder/ops.js?v=bc34170a';
-import { forkStreet, forkGapList, forkOps, newTsid, libraryAsset, linkEdit, editsOn } from '../../public/js/builder/zone.js?v=7e2fc46a';
-import { newStreet, newStreetOps, newHub, nextHubId, mapWithStreet, mapWithoutStreet, TEMPLATES, DEFAULT_MAP_COLOURS } from '../../public/js/builder/templates.js?v=17498565';
-import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=ea42ab57';
-import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=7d7045a5';
+import { applyOps, applyOp, nextDecoId, nextGeometryId, findGeometry, findDeco, GEOMETRY, OpError, OP_NAMES } from '../../public/js/builder/ops.js?v=4fa9ec0f';
+import { copiesIn, copyStreetOps, forkStreet, forkGapList, forkOps, newTsid, libraryAsset, linkEdit, editsOn } from '../../public/js/builder/zone.js?v=69459685';
+import { newStreet, newStreetOps, newHub, nextHubId, mapWithStreet, mapWithoutStreet, TEMPLATES, DEFAULT_MAP_COLOURS } from '../../public/js/builder/templates.js?v=f959c7f4';
+import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=cceef9cf';
+import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=77e99231';
 import { platformsScreen, isStandable } from '../../public/js/street-model.js?v=ddb8ecaf';
 import { DECO_TWINS } from '../../public/js/street-render.js?v=d58f23e0';
-import { groundOps, floatingLines, FLOAT_REACH } from '../../public/js/builder/ground.js?v=8b6c8afe';
+import { groundOps, floatingLines, FLOAT_REACH } from '../../public/js/builder/ground.js?v=67ffb248';
 import { EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_DEFAULTS, effectsCost, normaliseEmitter, rumbleShare } from '../../public/js/street-effects.js?v=5091d52d';
 import { mapsSettings, createMapsClient } from './maps-client.mjs';
 import { runMaps, mapsTarget, rememberMap, rememberedMap, MAPS_HELP } from './cli-maps.mjs';
@@ -763,6 +763,7 @@ export const HELP = `Groddle level builder (docs/level-builder/spec.md 8.2)
   pull <id> [--out f]   push <f> [-m note]    copy a draft to a file and back
   street add --key k --label L [--template meadow|tall|forest|cave|blank] [--width 3000 --height 1000]
   street fork <shipped tsid> --key k --label L
+  street copy <shipped tsid>                  the street as it is, under its own name, joined to the copies there
   place --street k --layer middleground --sprite bush_3 --x 300 --y -60 [--w --h --flip --z --r]
   set <street>[/<id>[/<arm>]] key=value ...   (key= removes; a moved line carries its signposts, --no-carry keeps them)
   rm <street>[/<id>[/<arm>]]
@@ -906,6 +907,26 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
       const verb = args[0];
       const key = flags.key;
       const label = flags.label;
+      if (verb === 'copy') {
+        // One of the game's streets into the map as it is, under its own name, its roads joined to the copies there (js/street-changes.js).
+        const tsid = String(args[1] || '').replace(/^L/, 'G');
+        const shippedFile = (t2) => pub(`assets/streets/${t2}.json`);
+        if (!/^G[A-Z0-9]+$/.test(tsid) || /^GZ/.test(tsid) || !existsSync(shippedFile(tsid))) throw new CliError(`street copy <shipped tsid>: no shipped street ${args[1] || ''}.`, { code: 'builder_not_found' });
+        const rows = new Map(catalog().map((d) => [d.name, d]));
+        const ecology = readJson(pub('assets/content/street-ecology.json')).streets;
+        const knownMissing = forkGapList(readJson(pub('assets/streets/missing-decos.json')));
+        const fresh = newTsid();
+        let made = null;
+        const r = await target().write((zone) => {
+          const there = copiesIn(zone);
+          if (there.has(tsid)) throw new CliError(`This map has a copy of that street already (${there.get(tsid).key}).`);
+          const originals = new Map([...there.keys()].filter((x) => existsSync(shippedFile(x))).map((x) => [x, readJson(shippedFile(x))]));
+          made = copyStreetOps(zone, readJson(shippedFile(tsid)), { tsid: fresh, catalog: rows, twins: DECO_TWINS, ecologyRow: ecology[tsid] || null, knownMissing, originals });
+          if (zone.hub?.isNew) made.ops.push({ op: 'hubmap.set', map: mapWithStreet(zone.hub.map, { tsid: fresh, name: made.label }) });
+          return made.ops;
+        }, `copy ${tsid}`);
+        return wrote(r, { street: fresh, key: made.key, joined: made.joined }, `street ${made.key} ${fresh}: a copy of ${made.label}${made.joined.length ? `, joined to ${made.joined.join(', ')}` : ''}`);
+      }
       if (typeof key !== 'string' || typeof label !== 'string') throw new CliError(`street ${verb || '<add|fork>'} needs --key and --label.`);
       const t = target();
       if (verb === 'fork') {
@@ -940,7 +961,7 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
         const added = r.ops.find((o) => o.op === 'street.add');
         return wrote(r, { street: added?.draftStreet?.street?.tsid, layers: added?.draftStreet?.street?.layers?.map((l) => l.id) }, `street ${key}`);
       }
-      throw new CliError('street add | street fork');
+      throw new CliError('street add | street fork | street copy');
     }
 
     case 'place': {
@@ -1196,7 +1217,7 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
       let report;
       let rev;
       if (local()) {
-        const { validateZone } = await import('../../public/js/builder/validate.js?v=7322f244');
+        const { validateZone } = await import('../../public/js/builder/validate.js?v=33319901');
         const { loadValidatorContext } = await import('./validator-context.mjs');
         const zone = readJson(resolve(flags.file));
         rev = zone.rev;

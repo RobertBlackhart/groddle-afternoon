@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateZone, RULES, COMMUNITY_RULES, hash16, healOps, plainApex, badWords, zoneArrivals } from '../public/js/builder/validate.js?v=7322f244';
+import { validateZone, RULES, COMMUNITY_RULES, hash16, healOps, plainApex, badWords, zoneArrivals } from '../public/js/builder/validate.js?v=33319901';
 import { streetWorld, jumpArc, jumpArcs, reachStreet } from '../public/js/builder/reach-graph.js?v=60dd4e8d';
 import { GRAVITY, stepAvatar, avatarGround, steerBody, coastX, NORMAL_BUFF } from '../public/js/avatar-step.js?v=b61c9a54';
 import { platformsScreen } from '../public/js/street-model.js?v=ddb8ecaf';
@@ -153,6 +153,7 @@ describe('the validator (js/builder/validate.js): one fixture per rule', () => {
     ['NAV-004', (z) => { z.edits = []; }],
     ['NAV-005', (z) => { lane(z).signposts[0].connects[0].label = 'The Hollow'; }],
     ['NAV-006', (z) => { z.hub.map.streets.pop(); }],
+    ['NAV-008', (z) => { z.hub.map.rides = [{ id: 'boat', name: 'The Boat', round: 60, stops: [{ tsid: lane(z).tsid, name: 'Here', x: 1, y: 1, from: 0, to: 9 }] }]; }],
     ['AST-001', (z) => { lane(z).layers[1].decos[0].sprite = 'gz_not_a_thing'; z.assets.gz_not_a_thing = { origin: 'tinyspeck-cc0', licence: 'CC0-1.0' }; delete z.assets.gz_not_a_thing; }],
     ['AST-002', (z) => { delete z.assets.bush_3; }],
     ['AST-003', (z) => { lane(z).layers[1].decos[0].sprite = 'gz_moss'; z.assets.gz_moss = { origin: 'tinyspeck-cc0', licence: 'CC0-1.0' }; }],
@@ -297,7 +298,7 @@ describe('ART-001: art that floats (js/builder/ground.js, lane GROUNDED)', () =>
   const rock = { id: 'd_5', sprite: 'gz_rock', x: 0, y: -40, w: 300, h: 120, z: 0, r: 0 };
 
   it('a low ledge with open space under it floats; the floor past the bottom edge does not; a high one may float', async () => {
-    const { floatingLines, FLOAT_REACH, FLOAT_OPEN } = await import('../public/js/builder/ground.js?v=8b6c8afe');
+    const { floatingLines, FLOAT_REACH, FLOAT_OPEN } = await import('../public/js/builder/ground.js?v=67ffb248');
     assert.equal(FLOAT_REACH, 450);
     assert.equal(FLOAT_OPEN, 24);
     const f = floatingLines(street());

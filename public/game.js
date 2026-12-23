@@ -828,7 +828,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=3ed093da';
 import { loadStreetExt } from './js/street-ext.js?v=fcaea409';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=e9af37fa';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=91e6ce6e';
 import { versionGone } from './js/map-versions.js?v=98a098c9';
 import { startClimbLab } from './js/climb-lab-boot.js?v=7fd2afda';
 import { communityMap, playRegionNow } from './js/community-map.js?v=d452f4a4';
@@ -1222,6 +1222,7 @@ import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSu
 import { createMapBgPreloader, mapBgFiles, prepareMapBg, prepareSubwayPaper, prepareWorldCharts, subwayPaperFile, watchMapBg, worldChartFiles } from './js/map-bg-preload.js?v=e305158e';
 import { hubMapArtNote, hubMapSubtitle, questLogSummary } from './js/panel-copy.js?v=2c6a8507';
 import { bindMapIconTips } from './js/ui/map-icon-tips.js?v=6b3eb3f9';
+import { followRides } from './js/map-rides.js?v=8b6caac6';
 import { createMapZoom } from './js/map-zoom.js?v=6c8f6b2f';
 import {
   loadStreetEcologyCatalog,
@@ -34643,6 +34644,9 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
   if (frame[2] > 0 && frame[3] > 0) canvas.style.setProperty('--map-aspect', `${frame[2]} / ${frame[3]}`);
   // MAPZOOM: zoom and pan (js/map-zoom.js); a redraw of the region on show keeps the view, another region opens at fit.
   mapZoomFor(canvas).attach(canvas.querySelector('svg'), targetHub);
+  // Rides that go round this region by the clock (js/map-rides.js): their route, stops and where each is now.
+  const rides = followRides(canvas, hubData.rides, { here: currentStreetTsid });
+  setCanvasData('mapRides', rides ? String(canvas.querySelectorAll('.map-ride').length) : '');
 
   // #1537: a street standing in for where you are (the way out of your home after a teleport home,
   // a tower's lobby, a station's street) wears the You mark, but you are not on it: its menu opens as

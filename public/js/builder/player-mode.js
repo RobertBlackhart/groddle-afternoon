@@ -22,7 +22,7 @@ import { streetRows } from './api.js?v=d3f93eb4';
 import { REAL_KINDS } from '../map-real.js?v=68e5fd17';
 import { creatureSprites } from '../map-routines.js?v=9ec24587';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';
-import { PLAYER_ART_ORIGIN, isPlayerArtName } from './player-art.js?v=c94ac1c3';
+import { PLAYER_ART_ORIGIN, isPlayerArtName } from './player-art.js?v=51affbe7';
 
 /** The hub every player map sits in (plan 2.2; the schema's hubId is 1 to 4 digits). */
 export const PLAYER_HUB_ID = '899';

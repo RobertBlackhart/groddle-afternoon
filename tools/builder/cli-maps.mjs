@@ -27,9 +27,9 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
-import { playerRefusal, mapPlayUrl, communityValidation } from '../../public/js/builder/player-mode.js?v=be54c60c';
-import { partName, partRefusal, maxUploadBytes } from '../../public/js/builder/player-art.js?v=c94ac1c3';
-import { PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=fe3ea527';
+import { playerRefusal, mapPlayUrl, communityValidation } from '../../public/js/builder/player-mode.js?v=59fd586e';
+import { partName, partRefusal, maxUploadBytes } from '../../public/js/builder/player-art.js?v=51affbe7';
+import { PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=05ead113';
 
 /** Commands maps mode refuses, and what to do instead. */
 export const MAPS_REFUSED = Object.freeze({
@@ -49,6 +49,7 @@ export const MAPS_HELP = `Maps mode (community maps: your own maps, with a map k
   me                                          may you make maps, your maps, the limits
   drafts                                      your maps
   new --title T [--fork <shipped tsid>]       a new map (the site names it m<id>-<hex>); --fork copies a street
+  street copy <shipped tsid>                  a copy of one of the game's streets into your map, to suggest changes to it
   archive [<id>]                              put a map away
   shared                                      the maps testers shared
   guide                                       the site's guide for agents (sizes, jump, limits, ops, allowlist)
@@ -182,7 +183,7 @@ export async function runMaps(cmd, ctx) {
     }
 
     case 'street': {
-      if (args[0] === 'fork') throw makeError('In maps mode a copy of one of the game\'s streets is made by the site: new --title T --fork <tsid>.', { code: 'maps_not_here' });
+      if (args[0] === 'fork') throw makeError('In maps mode a copy of one of the game\'s streets is made by the site: new --title T --fork <tsid>. To put one into a map you have: street copy <tsid>.', { code: 'maps_not_here' });
       return null;
     }
 
@@ -244,7 +245,7 @@ export async function runMaps(cmd, ctx) {
       }
       if (!report) {
         where = 'local';
-        const [{ validateZone }, { loadValidatorContext }] = await Promise.all([import('../../public/js/builder/validate.js?v=7322f244'), import('./validator-context.mjs')]);
+        const [{ validateZone }, { loadValidatorContext }] = await Promise.all([import('../../public/js/builder/validate.js?v=33319901'), import('./validator-context.mjs')]);
         const { zone, rev } = await ctx.target().zone();
         let extra;
         if (context) {

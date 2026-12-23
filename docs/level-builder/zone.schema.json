@@ -26,6 +26,7 @@
       "pattern": "^[0-9a-f]{7,40}$"
     },
     "notes": { "type": "string", "maxLength": 4000 },
+    "proposal": { "description": "What it would take to bring this map into the game, in its maker's words: anybody can read it on the map's own page (js/map-inside.js). A line in capitals is a heading, an empty line starts a paragraph.", "type": "string", "maxLength": 4000 },
     "ledges": { "description": "How the zone's ledges stand (lane GROUNDED): grounded, the default, on supports, walls or the floor (the validator's ART-001 warns about a low ledge with open space under it); floating, for a place that floats on purpose (heights, clouds), and ART-001 stays quiet.", "enum": ["grounded", "floating"] },
     "hub": { "$ref": "#/$defs/hub" },
     "wardrobe": {
@@ -901,6 +902,43 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "rides": {
+              "description": "What goes round by the clock (public/js/map-rides.js): the Map draws its route, its stops and where it is now. x, y on the 760 x 460 map; from and to, when it stands at a stop, in seconds of the round; inside, the street it is ridden in.",
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "required": ["id", "name", "round", "stops"],
+                "additionalProperties": false,
+                "properties": {
+                  "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,23}$" },
+                  "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+                  "kind": { "enum": ["truck", "bus", "train", "boat", "balloon"] },
+                  "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+                  "round": { "type": "integer", "minimum": 10, "maximum": 3600 },
+                  "inside": { "$ref": "#/$defs/tsid" },
+                  "stops": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 8,
+                    "items": {
+                      "type": "object",
+                      "required": ["tsid", "name", "x", "y", "from", "to"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "tsid": { "$ref": "#/$defs/tsid" },
+                        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+                        "x": { "type": "number", "minimum": 0, "maximum": 760 },
+                        "y": { "type": "number", "minimum": 0, "maximum": 460 },
+                        "from": { "type": "integer", "minimum": 0, "maximum": 3600 },
+                        "to": { "type": "integer", "minimum": 1, "maximum": 3600 },
+                        "via": { "type": "array", "maxItems": 6, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0, "maximum": 760 } } }
+                      }
+                    }
+                  }
+                }
+              }
+            },
             "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
             "top_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
             "btm_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },

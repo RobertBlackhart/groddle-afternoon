@@ -13,11 +13,11 @@
  *
  * Pure but for the fetches it is given (fetchJson), so tests run it in Node.
  */
-import { applyOps } from './ops.js?v=bc34170a';
-import { playerRefusal, PLAYER_HUB_ID, TITLE_MAX } from './player-mode.js?v=be54c60c';
-import { PLAYER_LIMITS } from './limits.js?v=fe3ea527';
+import { applyOps } from './ops.js?v=4fa9ec0f';
+import { playerRefusal, PLAYER_HUB_ID, TITLE_MAX } from './player-mode.js?v=59fd586e';
+import { PLAYER_LIMITS } from './limits.js?v=05ead113';
 import { streetRows } from './api.js?v=d3f93eb4';
-import { forkStreet, newTsid, streetKeyFrom } from './zone.js?v=7e2fc46a';
+import { forkStreet, newTsid, playerPopulation, streetKeyFrom } from './zone.js?v=69459685';
 
 /** The maps one player may have (site PlayerMaps::MAX_DRAFTS). */
 export const DEMO_MAX_DRAFTS = 5;
@@ -59,17 +59,7 @@ export function playerFork(shipped, { id, title, tsid, indexRow = {}, catalog, t
   street.hubId = PLAYER_HUB_ID;
   street.hubName = name;
   street.stats.signpostCount = 0;
-  const pop = fork.draftStreet.population;
-  if (pop) {
-    let room = PLAYER_LIMITS.population;
-    for (const [cls, n] of Object.entries(pop.counts || {})) {
-      const keep = Math.min(n, PLAYER_LIMITS.populationPerClass, room);
-      room -= keep;
-      if (keep > 0) pop.counts[cls] = keep;
-      else delete pop.counts[cls];
-    }
-    if (Number.isInteger(pop.quoins)) pop.quoins = Math.max(0, Math.min(PLAYER_LIMITS.quoins, pop.quoins));
-  }
+  playerPopulation(fork.draftStreet.population);
   const zone = {
     format: 'groddle-zone/1',
     id,

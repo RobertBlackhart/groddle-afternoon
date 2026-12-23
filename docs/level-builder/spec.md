@@ -638,7 +638,8 @@ A **waiver** (schema `waivers[]`) accepts one finding at one place after a play-
 | NAV-003 | warn | One-way road | A to B without B to A |
 | NAV-004 | error | Zone unreachable from the world | No `edits[]` connect or door leads into the zone from a shipped street (publish only) |
 | NAV-005 | info | Arm label differs from street name | Connect label differs from the target's label |
-| NAV-006 | error | Hub map and streets disagree | A new hub's map lists exactly the zone's streets |
+| NAV-006 | error | Hub map and streets disagree | A new hub's map lists exactly the zone's streets (a street that is ridden in, `rides[].inside`, may be left out) |
+| NAV-008 | error | A ride does not add up | `hub.map.rides` (public/js/map-rides.js): each stop is on one of the zone's streets, in order, within the round |
 | AST-001 | fatal | Missing art | A sprite is neither in the library manifest nor in zone assets |
 | AST-002 | error | No provenance | A used sprite has no `assets` row |
 | AST-003 | error | Wrong provenance | A `tinyspeck-cc0` row for a sprite not in the library, or a `new` row whose sha256 does not match the stored file |
@@ -652,7 +653,7 @@ A **waiver** (schema `waivers[]`) accepts one finding at one place after a play-
 | STY-004 | warn | No sky gradient | No `gradient`: the painted fallback sky shows |
 | STY-005 | info | Unusual layer for this deco | Deco placed on a layer role where the catalog shows it is never placed |
 | TXT-001 | error | Words not allowed | Street, hub, signpost arm or sign text contains "glitch" (any case) or an em dash |
-| TXT-002 | error | Name taken | A street label equal to a shipped street's label (case-insensitive), which would make `/tp` and the map ambiguous |
+| TXT-002 | error | Name taken | A street label equal to a shipped street's label (case-insensitive), which would make `/tp` and the map ambiguous. In a community map a copy of a street (`source` "(fork of <tsid>)") may keep that street's own name |
 | PRF-001 | warn / error | Too heavy | Over the limits in section 12 (warn at 80%, error over); for effects, a street's emitters, the most particles alive at once, and their overdraw |
 | FX-001 | error | Effect on a missing layer | An emitter's `layer` is not one of the street's layers |
 | FX-002 | warn | Effect off its layer | An emitter's mouth is outside its layer (the street for the middleground), so nobody sees it |

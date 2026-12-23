@@ -10,7 +10,7 @@
  *
  * No DOM; Pixi only through the Graphics handed in.
  */
-import { geoShape, permName, dashes, wallSides, shapeBounds } from './geometry-handles.js?v=ea42ab57';
+import { geoShape, permName, dashes, wallSides, shapeBounds } from './geometry-handles.js?v=cceef9cf';
 import { floorLine, normaliseGadget } from '../map-gadgets.js?v=04666efc';
 import { normaliseEmitter } from '../street-effects.js?v=5091d52d';
 

@@ -31,7 +31,7 @@
  *   openDraft(id, key), reloadDraft(id), commitZone(ops, label), closeDraft(), newStreet(), saveNow(), hide: [elements],
  *   playBtn, playTest({ fresh }) }.
  */
-import { TITLE_MAX, draftCount, quotaFull, quotaWords, titleRefusal } from './player-mode.js?v=be54c60c';
+import { TITLE_MAX, draftCount, quotaFull, quotaWords, titleRefusal } from './player-mode.js?v=59fd586e';
 import { sharedMapRows, sharedPlayUrl } from './shared-maps.js?v=55c66404';
 import { versionsDialog } from './editor-versions.js?v=ccdb2b6e';
 
@@ -92,7 +92,7 @@ export function mountPlayerMode(ctx) {
   // —— Save, Archive, New map ——
   const newMapBtn = btn('New map', { class: 'builder-btn builder-primary', 'data-builder-new-map': '', 'aria-haspopup': 'dialog', title: 'A new map from a template street, or a copy of one of the game\'s streets' });
   const saveBtn = btn('Save', { 'data-builder-save': '', 'aria-keyshortcuts': 'Control+S Meta+S', title: 'Your map saves by itself 10 seconds after a change. Save sends it now.' });
-  const renameBtn = btn('Rename', { 'data-builder-rename': '', hidden: true, 'aria-haspopup': 'dialog', title: 'Change this map\'s name' });
+  const renameBtn = btn('Details', { 'data-builder-rename': '', hidden: true, 'aria-haspopup': 'dialog', title: 'This map\'s name, and what it would take to bring it to Ur' });
   const archiveBtn = btn('Archive map', { 'data-builder-archive': '', hidden: true, title: 'Put this map away. It no longer counts toward your maps.' });
   const shareBtn = btn('Shared with testers', { class: 'builder-btn builder-share', 'data-builder-share': '', hidden: true, 'aria-pressed': 'false', title: 'When this is on, the other testers can play this map (never change it). Archiving a map stops sharing it.' });
   const proposeBtn = btn('Propose for Ur', { class: 'builder-btn builder-share builder-propose', 'data-builder-propose': '', hidden: true, 'aria-pressed': 'false' });
@@ -252,15 +252,18 @@ export function mountPlayerMode(ctx) {
 
   // —— Rename ——
   const newName = el('input', { type: 'text', name: 'map-rename', maxlength: String(TITLE_MAX), required: true, autocomplete: 'off' });
+  const idea = el('textarea', { name: 'map-proposal', rows: '7', maxlength: '4000', placeholder: 'Where it would open, who may go, what it would change.' });
   const renameNote = el('p', { class: 'builder-sub', role: 'status', 'aria-live': 'polite' });
-  const renameForm = el('form', { class: 'builder-form' }, field('Map name', newName), renameNote,
-    el('div', { class: 'builder-row' }, el('button', { type: 'submit', class: 'builder-btn builder-primary', text: 'Rename' }), el('button', { type: 'button', class: 'builder-btn', text: 'Cancel', onclick: () => renameDialog.close() })));
-  const renameDialog = el('dialog', { class: 'builder-dialog', 'aria-labelledby': 'builder-rename-title', 'data-builder-rename-dialog': '' }, el('h2', { id: 'builder-rename-title', text: 'Rename map' }), renameForm);
+  const renameForm = el('form', { class: 'builder-form' }, field('Map name', newName), field('If it came to Ur (optional)', idea),
+    el('p', { class: 'builder-sub', text: 'What it would take to bring this map into the game. Anybody can read it on the map\'s own page.' }), renameNote,
+    el('div', { class: 'builder-row' }, el('button', { type: 'submit', class: 'builder-btn builder-primary', text: 'Save' }), el('button', { type: 'button', class: 'builder-btn', text: 'Cancel', onclick: () => renameDialog.close() })));
+  const renameDialog = el('dialog', { class: 'builder-dialog', 'aria-labelledby': 'builder-rename-title', 'data-builder-rename-dialog': '' }, el('h2', { id: 'builder-rename-title', text: 'About this map' }), renameForm);
   root.append(renameDialog);
   renameBtn.addEventListener('click', () => {
     const s = ctx.session();
     if (!s) return;
     newName.value = s.zone.title || '';
+    idea.value = s.zone.proposal || '';
     renameNote.textContent = '';
     renameDialog.showModal();
     newName.select();
@@ -272,6 +275,8 @@ export function mountPlayerMode(ctx) {
     const why = titleRefusal(t);
     if (why) { renameNote.textContent = why; return; }
     if (s && t !== s.zone.title) ctx.commitZone([{ op: 'zone.set', set: { title: t } }], 'rename');
+    const said = idea.value.trim();
+    if (s && said !== (s.zone.proposal || '')) ctx.commitZone([said ? { op: 'zone.set', set: { proposal: said } } : { op: 'zone.set', set: {}, unset: ['proposal'] }], 'note for Ur');
     renameDialog.close();
   });
 

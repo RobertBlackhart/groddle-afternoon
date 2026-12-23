@@ -20,18 +20,18 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createMapsApi } from '../public/js/builder/api.js?v=d3f93eb4';
-import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=fe3ea527';
+import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=05ead113';
 import {
   CC0_TICK, PLAYER_ART_ORIGIN, artOwner, artQuota, artQuotaWords, isPlayerArt, isPlayerArtName, mapArtUsage, partName,
   partRefusal, playerArtName, maxUploadBytes, playerArtProblems, playerArtUrl, shownArtName, uploadBody, uploadRefusal,
-} from '../public/js/builder/player-art.js?v=c94ac1c3';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=be54c60c';
-import { validateZone } from '../public/js/builder/validate.js?v=7322f244';
-import { newArtRows, thumbUrl } from '../public/js/builder/deco-search.js?v=fc2c982c';
-import { newArtUrl, withNewArt, provenanceSection, provenanceRows } from '../public/js/builder/new-art.js?v=b3464462';
-import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=e9af37fa';
+} from '../public/js/builder/player-art.js?v=51affbe7';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=59fd586e';
+import { validateZone } from '../public/js/builder/validate.js?v=33319901';
+import { newArtRows, thumbUrl } from '../public/js/builder/deco-search.js?v=ea6a69ba';
+import { newArtUrl, withNewArt, provenanceSection, provenanceRows } from '../public/js/builder/new-art.js?v=3e6eb835';
+import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=91e6ce6e';
 import { sharedMapRows, sharedPlayUrl, sharedByline } from '../public/js/builder/shared-maps.js?v=55c66404';
-import { reportLines, ownerOfDraft } from '../public/js/builder/editor-player-art.js?v=30b8e728';
+import { reportLines, ownerOfDraft } from '../public/js/builder/editor-player-art.js?v=c0077a24';
 import { packZone, packArt, packProblems, ownerArtName } from '../tools/maps/export-draft.mjs';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
@@ -354,6 +354,7 @@ describe('tools/maps/import-map.mjs: the import in pieces, each request under 7 
     assert.deepEqual(art, [{ owner: 1, name: 'gz_u1_mossy_stone', file2: 'YWJj', tool: 'T', inputs: ['deco:bush_3'] }]);
     assert.deepEqual(Object.keys(map), ['owner', 'title', 'zone', 'share']);
     assert.deepEqual(Object.keys(map.zone), ['streets', 'assets']);
+    assert.equal(importRequests({ ...pack, zone: { ...zone, proposal: 'A quest first.' } }, { owner: 1, readFile: () => Buffer.from('abc') }).map.zone.proposal, 'A quest first.');
     assert.equal(MAX_BODY, 7_000_000);
     assert.throws(() => importRequests(pack, { owner: 2, readFile: () => Buffer.from('') }), /--owner 2/);
     assert.throws(() => importRequests({ ...pack, format: 'x' }, { owner: 1, readFile: () => Buffer.from('') }), /Not a map pack/);

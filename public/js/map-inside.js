@@ -13,6 +13,8 @@
 import { aftersOf, givesOf, takesOf } from './map-routines.js?v=9ec24587';
 import { isGameItem, loopOf, mapPlan, nameOf, shrineOf, worthOf } from './map-real.js?v=68e5fd17';
 import { ITEM_NAMES } from './item-names-data.js?v=0553cee9';
+import { normaliseRides, ridesElement } from './map-rides.js?v=8b6caac6';
+import { changesWords, originalOf, streetChanges } from './street-changes.js?v=13cfb06f';
 import { giantDisplayName } from './giant-names.js?v=0e295891';
 
 const listOf = (v) => (Array.isArray(v) ? v : []);
@@ -126,6 +128,8 @@ export function insideOf(bundle) {
   });
 
   return {
+    copies: streets.map((s) => ({ of: originalOf(s), street: s })).filter((x) => x.of),
+    proposal: proposalOf(bundle?.proposal),
     title: plan.title, sky: streets[0]?.gradient || null, streets: streets.map((s) => ({ tsid: s.tsid, name: String(s.label || '') })), region: regionOf(bundle?.hub, streets),
     people, lying: [...lying.values()].map(({ seen, ...r }) => r), stations, shops, shrines, items, quests,
     outfits: listOf(bundle?.wardrobe).map((o) => ({ name: String(o?.name || ''), svg: String(o?.svg || '') })).filter((o) => o.svg.startsWith('<svg')),
@@ -133,10 +137,15 @@ export function insideOf(bundle) {
   };
 }
 
+/** PURE: a map's proposal as [{ head } | { text }]: a line in capitals is a heading, an empty line starts a paragraph. */
+export function proposalOf(text) {
+  return String(text || '').split(/\n\s*\n/).flatMap((part) => part.split('\n').map((l) => l.trim()).filter(Boolean)).map((l) => (l.length < 60 && l === l.toUpperCase() && /[A-Z]{3}/.test(l) ? { head: l } : { text: l }));
+}
+
 /** The region map as the maker drew it: its picture, and each street's line on it, as shares of its size. */
 function regionOf(hub, streets) {
   const lines = listOf(hub?.map?.streets).filter((l) => streets.some((s) => s.tsid === l.tsid) && [l.x1, l.y1, l.x2, l.y2].every(Number.isFinite));
-  return lines.length > 1 ? { bg: typeof hub.map.bg === 'string' ? hub.map.bg : '', color: HEX.test(hub.map.color || '') ? hub.map.color : '', lines: lines.map((l) => ({ name: String(l.name || ''), x1: l.x1 / HUB.w, y1: l.y1 / HUB.h, x2: l.x2 / HUB.w, y2: l.y2 / HUB.h })) } : null;
+  return lines.length > 1 ? { bg: typeof hub.map.bg === 'string' ? hub.map.bg : '', color: HEX.test(hub.map.color || '') ? hub.map.color : '', rides: normaliseRides(hub.map.rides), lines: lines.map((l) => ({ name: String(l.name || ''), x1: l.x1 / HUB.w, y1: l.y1 / HUB.h, x2: l.x2 / HUB.w, y2: l.y2 / HUB.h })) } : null;
 }
 
 /**
@@ -227,10 +236,13 @@ export function drawInside(el, m, bundle) {
     svg.setAttribute('viewBox', `0 0 ${HUB.w} ${HUB.h}`);
     svg.setAttribute('aria-hidden', 'true');
     for (const [w, col] of [[9, 'rgba(20,16,14,.55)'], [4, '#fff']]) for (const l of m.region.lines) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'line'); for (const [k, v] of Object.entries({ x1: l.x1 * HUB.w, y1: l.y1 * HUB.h, x2: l.x2 * HUB.w, y2: l.y2 * HUB.h, stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' })) s.setAttribute(k, v); svg.append(s); }
+    const rides = ridesElement(m.region.rides, { secs: Date.now() / 1000 });
+    if (rides) svg.append(rides);
     const map = h('div', { class: 'in-region' }, bg ? h('img', { src: bg, alt: '', loading: 'lazy' }) : null, svg, m.region.lines.map((l) => h('span', { style: `left:${((l.x1 + l.x2) / 2 * 100).toFixed(1)}%;top:${((l.y1 + l.y2) / 2 * 100).toFixed(1)}%` }, l.name)));
     if (!bg && m.region.color) map.style.background = m.region.color.startsWith('#') ? m.region.color : `#${m.region.color}`;
-    out.push(section('in-where', `${m.streets.length} streets to walk`, '', map));
+    out.push(section('in-where', `${m.streets.length} streets to walk`, m.region.rides.length ? `${list(m.region.rides.map((r) => r.name))} ${m.region.rides.length === 1 ? 'goes' : 'go'} round by the clock: ${m.region.rides.map((r) => list(r.stops.map((s) => s.name))).join('; ')}.` : '', map));
   }
+  if (m.changes?.length) out.push(section('in-changes', m.changes.length === 1 ? 'A real street, changed' : `${m.changes.length} real streets, with this map's changes`, 'These are copies. The streets in Ur stay as they are.', h('ul', { class: 'in-row in-row-wide' }, m.changes.map((c) => h('li', {}, h('span', {}, h('b', {}, c.name), h('small', {}, c.same ? 'As it is in Ur' : [c.fresh.length ? `New here: ${list(c.fresh)}` : '', c.moved.length ? `Moved: ${list(c.moved)}` : '', c.removed.length ? `Taken away: ${list(c.removed)}` : '', c.set.length ? `Changed: ${list(c.set)}` : ''].filter(Boolean).join('. '))))))));
   if (m.people.length) {
     const daily = m.people.some((p) => p.hearts);
     out.push(section('in-people', m.people.length === 1 ? 'Who lives here' : `${m.people.length} characters live here`, daily ? 'Look after one once a game day and it earns you a heart. More hearts open more.' : '', h('ul', { class: 'in-who' }, m.people.map((p) => {
@@ -254,8 +266,21 @@ export function drawInside(el, m, bundle) {
     out.push(section('in-quests', m.quests.length === 1 ? 'One quest' : `${m.quests.length} quests`, 'What starts each one, and what it pays.', h('ul', { class: 'in-qs' }, m.quests.map((q) => h('li', {}, q.badge ? P.cut(q.badge.pic?.sprite, q.badge.pic?.frame, 72, 72) : h('span', { class: 'in-nobadge' }), h('div', {}, h('h3', {}, q.title), h('p', {}, q.verb ? [[q.who, q.where].filter(Boolean).join(', '), ': ', h('b', {}, q.verb)] : 'Starts by itself'), q.start.length ? h('p', {}, `Once ${list(q.start)}`) : null, q.daily ? h('p', {}, 'Can be done again every game day') : null), h('details', { open: '' }, h('summary', {}, q.steps.length === 1 ? 'One step' : `${q.steps.length} steps`), h('ol', {}, q.steps.map((s) => h('li', {}, s)))), h('div', { class: 'in-pay' }, h('div', {}, q.rewards.img ? chip(`${q.rewards.img} iMG`) : null, q.rewards.currants ? chip(`${q.rewards.currants} currants`) : null, q.rewards.mood ? chip(`${q.rewards.mood} mood`) : null, q.rewards.energy ? chip(`${q.rewards.energy} energy`) : null, q.rewards.favor ? chip(`${q.rewards.favor.points} favor with ${q.rewards.favor.giant}`) : null, q.rewards.items.map((i) => chip(item(i.id, 22), many(m, i))), q.rewards.wear ? chip(`${q.rewards.wear}, to wear`) : null), q.badge ? h('small', {}, `Badge: ${q.badge.name}`) : null))))));
   }
   if (m.outfits.length) out.push(section('in-wear', m.outfits.length === 1 ? 'One thing to wear' : `${m.outfits.length} things to wear`, 'Only while you are on the map.', h('ul', { class: 'in-row' }, m.outfits.map((o) => h('li', {}, h('img', { class: 'in-outfit', alt: '', loading: 'lazy', src: `data:image/svg+xml,${encodeURIComponent(o.svg)}` }), h('b', {}, o.name))))));
+  if (m.proposal.length) out.push(section('in-proposal', 'If it came to Ur', 'What it would take, in its maker\'s words.', h('details', {}, h('summary', {}, 'Read it'), m.proposal.map((p) => (p.head ? h('h3', {}, p.head.charAt(0) + p.head.slice(1).toLowerCase()) : h('p', {}, p.text))))));
   el.replaceChildren(...out);
   return out.length;
+}
+
+/** What the map changes about the game's own streets it holds copies of (js/street-changes.js); one whose original does not come is left out. */
+export async function changesOf(copies, fetchImpl = globalThis.fetch) {
+  const get = (path) => fetchImpl(path).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (!copies.length) return [];
+  const [missing, ...real] = await Promise.all([get('/assets/streets/missing-decos.json'), ...copies.map((c) => get(`/assets/streets/${encodeURIComponent(c.of)}.json`))]);
+  return copies.flatMap(({ street }, i) => {
+    if (!real[i]) return [];
+    const w = changesWords(streetChanges(real[i], street, { gaps: missing?.missing || [] }));
+    return [{ name: String(street.label || ''), same: w.same, fresh: [...w.names, ...w.added], moved: w.moved, removed: w.removed, set: w.set }];
+  });
 }
 
 /** The page itself: <div id="map-inside" data-map="m1-..." data-v="">. */
@@ -266,6 +291,7 @@ export async function openInside(el, fetchImpl = globalThis.fetch) {
     if (!res.ok) throw new Error(String(res.status));
     const bundle = await res.json();
     const m = insideOf(bundle);
+    m.changes = await changesOf(m.copies, fetchImpl);
     const page = document.documentElement.style;
     const hex = (x) => HEX.exec(String(x || ''))?.[1];
     if (hex(bundle.hub?.map?.color)) page.setProperty('--in-map', `#${hex(bundle.hub.map.color)}`);

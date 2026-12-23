@@ -19,14 +19,14 @@ import { CREATURE_LIMITS, createCreatureMind, createPathWalk, creatureVerbs, nor
 import { snowFalls } from '../public/js/features/seasons-feature.js?v=8e482124';
 import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=c05c4ed6';
 import { floorLine, gadgetReach, normaliseGadget } from '../public/js/map-gadgets.js?v=04666efc';
-import { applyOp, applyOps } from '../public/js/builder/ops.js?v=bc34170a';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=be54c60c';
+import { applyOp, applyOps } from '../public/js/builder/ops.js?v=4fa9ec0f';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=59fd586e';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
 import { choiceWords, conditionChoices, newId, whenChips } from '../public/js/builder/editor-quests.js?v=67289c07';
 import { tidy } from '../public/js/builder/editor-own.js?v=a7b3a122';
 import { asWritten, findItems, itemWords } from '../public/js/builder/editor-items.js?v=ebadd572';
 import { conditionWords, parseConditions } from '../public/js/builder/editor-routine.js?v=c816e98b';
-import { dragHandle, geoHandles } from '../public/js/builder/geometry-handles.js?v=ea42ab57';
+import { dragHandle, geoHandles } from '../public/js/builder/geometry-handles.js?v=cceef9cf';
 import { parseQuestConversation } from '../public/js/quests.js?v=b522f4a3';
 import { populationForStreet } from '../public/js/street-ecology.js?v=03e1b219';
 import { vendorSellValue } from '../public/js/vendor.js?v=42b5efe9';
