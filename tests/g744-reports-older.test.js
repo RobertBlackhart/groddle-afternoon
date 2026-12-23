@@ -346,6 +346,12 @@ describe('Older reports in Chrome (both skins, phone and computer)', { skip: !ch
     await (phone ? tab.locator(sel).tap() : tab.locator(sel).click());
     await tab.waitForFunction(() => document.querySelectorAll('#bug-report-panel .reports-row').length === 234, null, { timeout: 5000 });
     out.after = await tab.evaluate(() => ({ rows: document.querySelectorAll('#bug-report-panel .reports-row').length, last: document.querySelector('#bug-report-panel .reports-row:last-child')?.dataset.ticket, hidden: document.querySelector('#bug-report-panel [data-reports-older]').hidden, focus: document.activeElement?.closest?.('.reports-row')?.dataset?.ticket || '', asked: window.asked }));
+    // #1763: the Idea List line stays under every row (Modern let the list shrink under a long one, and the rows ran over it).
+    out.idea = await tab.evaluate(() => {
+      const line = document.querySelector('#bug-report-panel .reports-list-view [data-reports-idea-list]').getBoundingClientRect();
+      const rows = [...document.querySelectorAll('#bug-report-panel .reports-row')].map((n) => n.getBoundingClientRect().bottom);
+      return { shown: line.height > 0, below: line.top >= Math.max(...rows) - 0.5 };
+    });
     out.errors = errors;
     await ctx.close();
     return out;
@@ -362,6 +368,7 @@ describe('Older reports in Chrome (both skins, phone and computer)', { skip: !ch
         assert.ok(b.inCard && b.onTop && b.below && b.centred && b.pageWide, JSON.stringify(b));
         if (phone) assert.ok(b.h >= 40, `a finger's height: ${b.h}`);
         // The 201st in the site's order (the 13th closed one, 170) has the focus; the last is the oldest closed (5).
+        assert.deepEqual(out.idea, { shown: true, below: true }, 'the Idea List line is under the last row (#1763)');
         assert.deepEqual(out.after, { rows: 234, last: '5', hidden: true, focus: '170', asked: [0, 200] });
       });
     }

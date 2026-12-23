@@ -1046,7 +1046,7 @@ const STYLE = `
 [data-ui="modern"] #bug-report-panel .reports-tab-count { min-width: 16px; padding: 0 var(--space-1); border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--text-muted); font-size: var(--fs-xs); font-weight: var(--fw-heavy); text-align: center; }
 [data-ui="modern"] #bug-report-panel .reports-tab[data-count="0"] .reports-tab-count { opacity: 0.6; }
 [data-ui="modern"] #bug-report-panel .reports-tab-dot { min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--danger); color: var(--text-inverse); font-size: var(--fs-2xs); font-weight: var(--fw-heavy); line-height: 16px; text-align: center; }
-[data-ui="modern"] #bug-report-panel .reports-tabpanel { display: flex; flex-direction: column; gap: var(--space-2); min-height: 0; }
+[data-ui="modern"] #bug-report-panel .reports-tabpanel { display: flex; flex-direction: column; gap: var(--space-2); flex: none; }
 [data-ui="modern"] #bug-report-panel .reports-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
 #bug-report-panel .reports-lab-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-parchment); }
 #bug-report-panel .reports-lab-banner[hidden] { display: none; }
