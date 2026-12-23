@@ -274,7 +274,22 @@ describe('CHOOSER1201 in the browser: the Fuelmaker\'s Refuel How many and the o
       await tab.waitForSelector('#vendor-detail.count-pop:not([hidden]) [data-v-go]');
       await tab.waitForTimeout(400);
       if (shots) await tab.locator('#vendor-detail').screenshot({ path: join(shots, 'sell.png') }).catch(() => {});
-      return tab.evaluate(layoutFaults, { sel: '#vendor-detail' });
+      const faults = await tab.evaluate(layoutFaults, { sel: '#vendor-detail' });
+      // #1766: at 1 and at Max, Just One and Sell stand where they stood (a stack whose price grows by digits).
+      await tab.evaluate(() => window.groddlePack.grant('milk_butterfly', 250));
+      await tab.evaluate(() => { document.querySelector('.vendor-tab[data-tab="buy"]').click(); document.querySelector('.vendor-tab[data-tab="sell"]').click(); });
+      await tab.waitForTimeout(400);
+      await tab.locator('#vendor-list [data-vendor-item="milk_butterfly"]').first().click();
+      const at = () => tab.evaluate(() => ['[data-v-one]', '[data-v-go]', '[data-vq="max"]'].map((q) => { const r = document.querySelector(`#vendor-detail ${q}`).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(' '); }));
+      await tab.waitForTimeout(400);
+      const one = await at();
+      if (shots) await tab.locator('#vendor-detail').screenshot({ path: join(shots, 'sell-one.png') });
+      await tab.click('#vendor-detail [data-vq="max"]');
+      await tab.waitForTimeout(300);
+      const max = await at();
+      if (shots) await tab.locator('#vendor-detail').screenshot({ path: join(shots, 'sell-max.png') });
+      if (one.join() !== max.join()) faults.push(`the buttons moved: ${one.join(' | ')} then ${max.join(' | ')}`);
+      return [...faults, ...(await tab.evaluate(layoutFaults, { sel: '#vendor-detail' }))];
     });
     // The pack's Drop how many (the stack's own card), 30 Butterfly Milks in the pack.
     out.drop = await withPage('drop', {}, async (tab) => {
@@ -296,7 +311,15 @@ describe('CHOOSER1201 in the browser: the Fuelmaker\'s Refuel How many and the o
       await tab.waitForSelector('#pack-popover [data-pack-drop-panel]');
       await tab.waitForTimeout(400);
       if (shots) await tab.locator('#pack-popover').screenshot({ path: join(shots, 'drop.png') }).catch(() => {});
-      return tab.evaluate(layoutFaults, { sel: '#pack-popover' });
+      const faults = await tab.evaluate(layoutFaults, { sel: '#pack-popover' });
+      // #1766: a long count keeps Just One and Drop on their line.
+      const wrapped = await tab.evaluate(() => {
+        const row = document.querySelector('#pack-popover .count-pop-actions');
+        const go = row.querySelector('.count-pop-go');
+        go.textContent = go.textContent.replace(/\d+/, '2,500');
+        return Math.abs(row.querySelector('.count-pop-one').getBoundingClientRect().top - go.getBoundingClientRect().top) > 4 ? [`Drop wrapped at "${go.textContent.trim()}"`] : [];
+      });
+      return [...faults, ...wrapped];
     });
     assert.deepEqual(out, { feed: [], sell: [], drop: [] });
   });

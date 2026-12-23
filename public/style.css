@@ -16077,7 +16077,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #pack-bar.is-drop-target { box-shadow: var(--shadow-3), inset 0 0 0 2px var(--accent); }
 [data-ui="modern"] #game-root .hb-builder.is-dragging .hb-tray { cursor: grabbing; }
 [data-ui="modern"] #game-root .hb-pop {
-  max-width: min(440px, calc(100% - 16px));
+  max-width: min(490px, calc(100% - 16px));
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-l);
@@ -16495,8 +16495,14 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
    as every How many's footer. A count of one shows only the footer. */
 [data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row { flex-wrap: wrap; gap: var(--space-1); margin: var(--space-2) 0 0; }
 [data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row .qty-break { display: block; flex: 0 0 100%; height: 0; margin: var(--space-2) 0 var(--space-1); border-top: 1px solid var(--border); }
-[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row .qty-break + * { margin-left: auto; }
-[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row .count-pop-one + .count-pop-go { margin-left: var(--space-1); }
+/* #1766: Max made Sell's words longer, so it dropped to a line of its own and Just One jumped under the
+   pointer. Just One is always at the left and Buy or Sell fills the rest, across the card's whole width;
+   an item whose words can grow past that (game.js VENDOR_GO_BESIDE) has a row for each at every count. */
+[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row .qty-break ~ * { margin-left: 0; }
+[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row .qty-break { flex-basis: calc(100% + 44px + var(--space-3)); margin-left: calc(-44px - var(--space-3)); }
+[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row .qty-break + * { margin-left: calc(-44px - var(--space-3)); }
+[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row .count-pop-go { flex: 1 1 0; }
+[data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row[data-count-long] > :is(.count-pop-one, .count-pop-go) { flex: 1 0 calc(100% + 44px + var(--space-3)); max-width: none; margin-left: calc(-44px - var(--space-3)); justify-content: center; }
 [data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row[data-count-single] > :is(.count-pop-dec, .count-pop-num, .count-pop-inc, .count-pop-max) { display: none; }
 [data-ui="modern"] #vendor-panel .vendor-detail.count-pop .qty-row[data-count-single] .qty-break { margin-top: 0; }
 [data-ui="modern"] #vendor-panel .vendor-detail.count-pop .count-pop-esc { margin: var(--space-2) 0 0; }

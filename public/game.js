@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=690fc18b';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=31cbc6d6';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=77086340';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=bef2d999';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=6324ebd5';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -859,7 +859,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=8136f5eb';
 import { tripStartSpot } from './js/trip-save.js?v=93b5d4b4';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=69600f67';
-import { hallDemo } from './js/hall-demo.js?v=f7cffe94';
+import { hallDemo } from './js/hall-demo.js?v=3a6029ff';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -1323,7 +1323,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=446f544f';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=0340e172';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7888480a';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=af7e8a9a';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=fe09d019';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1360,7 +1360,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=645c87d1';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=9b36ca57';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -39943,6 +39943,12 @@ function vendorGoLabel(isBuy, qty, unit, slots = 0) {
   return `${isBuy ? 'Buy' : 'Sell'}: ${qty} for ${priceText(unit * qty)}${isBuy && slots > 1 ? ` · fills ${slots} slots` : ''}`;
 }
 
+/**
+ * #1766: the footer's two buttons keep their places whatever the count. When the longest label this item
+ * can show (at its most) would not fit beside Just One, both have a row of their own from the start.
+ */
+const VENDOR_GO_BESIDE = 26;
+
 function renderVendorList() {
   const list = document.getElementById('vendor-list');
   const detail = document.getElementById('vendor-detail');
@@ -40035,7 +40041,7 @@ function renderVendorList() {
         <p class="vendor-slot-fit">${slotFit}</p>` : ''}${rockHint ? `
         <p class="vendor-slot-fit vendor-rock-hint"${vendorQty > fitRoom ? '' : ' hidden'}>${PACK_COPY.giftBoxToRockHint}</p>` : ''}${buyLimit ? `
         <p class="vendor-buy-limit" data-buy-limit="${buyLimit.kind}">${buyLimit.kind === 'room' ? escapeHtml(buyLimit.text) : `<b>${escapeHtml(buyLimit.text)}</b>`}</p>` : ''}
-        <div class="qty-row"${maxQ > 1 ? '' : ' data-count-single'}>
+        <div class="qty-row"${maxQ > 1 ? '' : ' data-count-single'}${vendorGoLabel(isBuy, maxQ, unit, buySlots(maxQ)).length > VENDOR_GO_BESIDE ? ' data-count-long' : ''}>
           <button type="button" class="count-pop-dec" data-vq="-">−</button>
           <input type="text" class="count-pop-num" value="${vendorQty}" data-vq-val inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="How many" />
           <button type="button" class="count-pop-inc" data-vq="+">+</button>
