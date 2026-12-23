@@ -1,16 +1,19 @@
 /**
  * The built-in things of a Firebog Bottletree apartment as its owner set them (#1715, ideas I726, I517, I580;
  * ours: Glitch's apartments had no Decorate): the way out (the exit door, or the ladder up to a ceiling hatch),
- * where the exit door stands, where the stock light switch is and where the stock lanterns hang.
+ * where the exit door stands, where the stock light switch is, where the stock lanterns hang and where the stock
+ * wall shelves are (idea I601).
  *
  * Kept with the apartment's room as `bogFixtures[layout] = { exit, door: { pod, x }, switch: { pod, x, y },
- * lights: { <lantern id>: { pod, x } } }`, each only when it is not the layout's own (world px). A save without
+ * lights: { <lantern id>: { pod, x } }, shelves: { <shelf id>: { pod, x, y } } }`, each only when it is not the layout's own (world px). A save without
  * it, or with a value that makes no sense, shows the layout exactly as drawn (js/bog-apartment.js). They are
  * places, never items: nothing here is owned, picked up, sold or packed.
  *
  * - The door stands on a pod's level floor, whole, clear of the ladder, the stock shelf and the pod frames drawn over it.
  * - The switch is on a pod's wall, clear of the door, the ladder and the stock shelf.
  * - A lantern hangs from a pod's ceiling, clear of the ladder's hole.
+ * - A shelf is on a pod's wall with room over it for things, clear of the door, the switch, the ladder, the lanterns
+ *   and the other shelf. What stands on it goes with it (home-decor.js carryBogShelves).
  * - The ladder out is the layout's own ladder carried on up to a hatch in the ceiling of its top pod.
  * - You arrive in front of the door, or at the ladder's foot, on that pod's floor.
  *
@@ -28,18 +31,20 @@ export const FIXTURE_TEXT = Object.freeze({
   doorTip: 'Leave by a door you can drag to another spot (free).',
   ladderTip: 'Leave by the ladder, up through a hatch in the ceiling (free).',
   putBack: 'Put all back',
-  putBackTip: 'Put the door, light switch and lanterns back where they started.',
+  putBackTip: 'Put the door, light switch, lanterns and wall shelves back where they started.',
   putOneBack: 'Put it back',
   putOneBackTip: 'Put this back where it started.',
   putOneBackOff: 'It is already where it started.',
   hint: 'Built in. Drag it to another spot.',
-  names: Object.freeze({ door: 'Exit Door', switch: 'Light Switch', light: 'Lantern' }),
+  hintShelf: 'Built in. Drag it to another spot. What stands on it comes along.',
+  names: Object.freeze({ door: 'Exit Door', switch: 'Light Switch', light: 'Lantern', shelf: 'Wall Shelf' }),
   choseDoor: 'Your apartment now has a door out.',
   choseLadder: 'Your apartment now has a ladder out.',
   allBack: 'The built-in things are back where they started.',
   allHome: 'The built-in things are already where they started.',
   inTheWay: (label) => `The ${label} is in the way. Move it first.`,
   noRoom: 'It does not fit there.',
+  tooTall: (label) => `The ${label} on it would not fit under the ceiling there. Try lower.`,
   noDoorRoom: 'There is no clear spot for a door. Move some furniture off the floor line first.',
 });
 
@@ -50,6 +55,8 @@ const HATCH = Object.freeze({ sprite: 'ladder_int_hole_cover', w: 120, h: 54, un
 const PLATE = Object.freeze({ x: 14, y: 22 });
 /** A lantern may hang this far down a pod's rounded corner. */
 const CORNER_DROP = 26;
+/** A stock shelf's plank (its underside): how far under its pod's ceiling and over its floor it stays, and the room over a shelf for things. */
+const SHELF = Object.freeze({ sprite: 'wall_shelf1', under: 70, over: 80, room: 70 });
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const isRow = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -104,7 +111,7 @@ function ladderCuts(spec, pod, y1, y2, half) {
 /** The pod's stock wall shelves between rows y1 and y2, as spans to keep `half` px clear of (things stand on them). */
 function shelfCuts(pod, y1, y2, half) {
   return (pod.decor || [])
-    .filter((d) => d.sprite === 'wall_shelf1' && d.y > y1 && d.y - d.h < y2)
+    .filter((d) => d.sprite === SHELF.sprite && d.y > y1 && d.y - d.h < y2)
     .map((d) => [d.x - d.w / 2 - half, d.x + d.w / 2 + half]);
 }
 
@@ -165,6 +172,54 @@ function lampSpans(spec, pod, lamp, frameRow) {
   let out = without(without(spans, [-Infinity, pod.inner.x + inset]), [pod.inner.x + pod.inner.w - inset, Infinity]);
   for (const cut of ladderCuts(spec, pod, pod.inner.y, pod.inner.y + lamp.h, half + 8)) out = without(out, cut);
   return out;
+}
+
+/** The stock wall shelves of a layout: [{ pod, d }] (`d` its row in the pod's decor; its label is its id). */
+const shelvesOf = (spec) => spec.pods.flatMap((pod) => (pod.decor || []).filter((d) => d.sprite === SHELF.sprite).map((d) => ({ pod, d })));
+
+/** The rows a shelf may have (its underside): things fit over it, and it is on the wall. */
+const shelfRows = (pod) => [pod.inner.y + SHELF.under, pod.floorY - SHELF.over];
+
+/** Where shelf `d` may go with its underside on row y, clear of the frames, the ladder, the shelves in `others` ([{ pod, d }]) and `boxes`. */
+function shelfSpans(spec, pod, d, y, frameRow, others = [], boxes = []) {
+  const half = d.w / 2;
+  let spans = openSpans(spec, pod, y - d.h, y, half, frameRow);
+  // The ladder's whole column, for it goes on up when the way out is by it.
+  const cuts = ladderCuts(spec, pod, pod.inner.y, pod.floorY, half);
+  for (const o of others) if (o.pod.id === pod.id && o.d.y > y - d.h - SHELF.room && o.d.y - o.d.h - SHELF.room < y) cuts.push([o.d.x - o.d.w / 2 - half - 4, o.d.x + o.d.w / 2 + half + 4]);
+  for (const b of boxes) if (b.y + b.h > y - d.h && b.y < y) cuts.push([b.x - half - 4, b.x + b.w + half + 4]);
+  for (const cut of cuts) spans = without(spans, cut);
+  return spans;
+}
+
+const shelfSpot = (spec, spot) => (isRow(spot) && podOf(spec, spot.pod) && num(spot.x) != null && num(spot.y) != null ? spot : null);
+
+/** `spec` with its stock shelves where `saved` has them (`spec` itself when none has moved). Everything else is fitted round them. */
+function shelvesSet(spec, saved, frameRow) {
+  if (!isRow(saved?.shelves)) return spec;
+  const now = shelvesOf(spec);
+  let moved = false;
+  now.forEach((s, i) => {
+    const spot = shelfSpot(spec, Object.prototype.hasOwnProperty.call(saved.shelves, s.d.label) ? saved.shelves[s.d.label] : null);
+    if (!spot) return;
+    const pod = podOf(spec, spot.pod);
+    const [y1, y2] = shelfRows(pod);
+    const y = Math.round(Math.max(y1, Math.min(y2, spot.y)));
+    // Clear of the shelves set before it, and of those still where they were drawn.
+    const others = now.filter((o, j) => j !== i && (j < i || !shelfSpot(spec, saved.shelves[o.d.label])));
+    const x = nearest(shelfSpans(spec, pod, s.d, y, frameRow, others), spot.x);
+    if (x == null || (x === s.d.x && y === s.d.y && pod === s.pod)) return;
+    now[i] = { pod, d: { ...s.d, x, y } };
+    moved = true;
+  });
+  if (!moved) return spec;
+  return {
+    ...spec,
+    pods: spec.pods.map((p) => {
+      const decor = [...(p.decor || []).filter((d) => d.sprite !== SHELF.sprite), ...now.filter((s) => s.pod === p).map((s) => s.d)];
+      return { ...p, decor };
+    }),
+  };
 }
 
 /* ------------------------------------------------------------------ the layout as set */
@@ -241,12 +296,13 @@ function swapExit(spec, exit, spot, frameRow) {
 }
 
 /**
- * The layout as its owner set it: `spec` with the way out, door, switch and lanterns `saved` names, and where you
- * arrive (`arriveX`, `arriveY`). With nothing saved, `spec` itself. A place that no longer fits goes to the
+ * The layout as its owner set it: `drawn` with the way out, door, switch and lanterns `saved` names, and where you
+ * arrive (`arriveX`, `arriveY`). With nothing saved, `drawn` itself. A place that no longer fits goes to the
  * nearest one that does, in the same pod.
  */
-export function fixtureSpec(spec, saved, frameRow) {
-  if (!isRow(saved)) return spec;
+export function fixtureSpec(drawn, saved, frameRow) {
+  if (!isRow(saved)) return drawn;
+  const spec = shelvesSet(drawn, saved, frameRow);
   const own = spec.door.ceilingExit ? 'ladder' : 'door';
   const exit = exitOf(spec, saved);
   let out = spec;
@@ -306,7 +362,7 @@ export const lampPod = (l) => l.podId || l.id;
 /* ------------------------------------------------------------------ moving them */
 
 /**
- * The built-in things to take hold of: [{ key: 'door' | 'switch' | 'light:<id>', x, y, w, h }] (world boxes),
+ * The built-in things to take hold of: [{ key: 'door' | 'switch' | 'light:<id>' | 'shelf:<id>', x, y, w, h }] (world boxes),
  * the front one first. The ladder and a lantern that is only a glow stay where they are.
  */
 export function fixtureBoxes(spec, { hiddenLights = [], noSwitch = false } = {}) {
@@ -315,15 +371,34 @@ export function fixtureBoxes(spec, { hiddenLights = [], noSwitch = false } = {})
   for (const l of spec.lanterns) if (l.sprite && !hiddenLights.includes(l.id)) out.push({ key: `light:${l.id}`, x: l.x - l.w / 2, y: l.y - l.h / 2, w: l.w, h: l.h });
   const D = spec.door;
   if (!D.ceilingExit) out.push({ key: 'door', x: D.x - D.w / 2, y: D.y - D.h, w: D.w, h: D.h });
+  for (const { d } of shelvesOf(spec)) out.push({ key: `shelf:${d.label}`, x: d.x - d.w / 2, y: d.y - d.h, w: d.w, h: d.h });
   return out;
+}
+
+/** A built-in thing's name for a player, by its key. */
+export const fixtureName = (key) => FIXTURE_TEXT.names[String(key).split(':')[0]] || '';
+
+/**
+ * What built-in thing would be pushed aside with `key` back where it was drawn, of `now` (the layout as set) and
+ * `next` (the same with `key` put back): its key, or null.
+ */
+export function putBackBlocker(now, next, key) {
+  const was = new Map(fixtureBoxes(now).map((b) => [b.key, b]));
+  const boxes = fixtureBoxes(next);
+  const solid = boxes.filter((b) => b.key !== key && (b.key === 'door' || b.key.startsWith('shelf:')));
+  const pushed = solid.find((b) => was.has(b.key) && (was.get(b.key).x !== b.x || was.get(b.key).y !== b.y));
+  if (pushed) return pushed.key;
+  const me = boxes.find((b) => b.key === key);
+  return (me && solid.find((b) => me.x < b.x + b.w && me.x + me.w > b.x && me.y < b.y + b.h && me.y + me.h > b.y)?.key) || null;
 }
 
 /**
  * `saved` with built-in `key` let go with its middle at world (x, y): it takes the nearest place there it may
- * have in the pod under it. Null when that pod has none. `spec` is the layout's own, not yet set.
+ * have in the pod under it. Null when that pod has none. `drawn` is the layout's own, not yet set.
  */
-export function dropFixture(spec, saved, key, x, y, frameRow) {
-  const now = fixtureSpec(spec, saved, frameRow);
+export function dropFixture(drawn, saved, key, x, y, frameRow) {
+  const now = fixtureSpec(drawn, saved, frameRow);
+  const spec = shelvesSet(drawn, saved, frameRow);
   const pod = podAt(spec, x, y);
   const next = { ...(isRow(saved) ? saved : {}) };
   if (key === 'door') {
@@ -336,28 +411,42 @@ export function dropFixture(spec, saved, key, x, y, frameRow) {
     const at = nearest(switchSpans(now, pod, sy, frameRow, now.door), x);
     if (at == null) return null;
     next.switch = { pod: pod.id, x: at, y: sy };
+  } else if (String(key).startsWith('shelf:')) {
+    const id = key.slice(6);
+    const all = shelvesOf(spec);
+    const mine = all.find((s) => s.d.label === id);
+    if (!mine) return null;
+    const [y1, y2] = shelfRows(pod);
+    const sy = Math.round(Math.max(y1, Math.min(y2, y + mine.d.h / 2)));
+    const boxes = fixtureBoxes(now).filter((b) => !b.key.startsWith('shelf:'));
+    const at = nearest(shelfSpans(spec, pod, mine.d, sy, frameRow, all.filter((s) => s !== mine), boxes), x);
+    if (at == null) return null;
+    next.shelves = { ...(isRow(next.shelves) ? next.shelves : {}), [id]: { pod: pod.id, x: at, y: sy } };
   } else {
     const id = String(key).replace(/^light:/, '');
     const lamp = spec.lanterns.find((l) => l.id === id && l.sprite);
     if (!lamp) return null;
-    // Clear of the other lanterns too.
+    // Clear of the other lanterns and the shelves too.
     let spans = lampSpans(now, pod, lamp, frameRow);
+    for (const cut of shelfCuts(pod, pod.inner.y, pod.inner.y + lamp.h, lamp.w / 2 + 4)) spans = without(spans, cut);
     for (const o of now.lanterns) if (o.id !== id && o.sprite && lampPod(o) === pod.id) spans = without(spans, [o.x - lamp.w - 4, o.x + lamp.w + 4]);
     const at = nearest(spans, x);
     if (at == null) return null;
     next.lights = { ...(isRow(next.lights) ? next.lights : {}), [id]: { pod: pod.id, x: at } };
   }
-  return cleanLayoutFixtures(spec, next, frameRow) || {};
+  return cleanLayoutFixtures(drawn, next, frameRow) || {};
 }
 
-/** The door places to try for a door put in at `spec`'s saved place, nearest first (every 4 px, that pod's before the others'). */
-export function doorSpots(spec, saved, frameRow) {
+/** The door places to try for a door put in at its saved place, nearest first (every 4 px, that pod's before the others'). */
+export function doorSpots(drawn, saved, frameRow) {
+  const spec = shelvesSet(drawn, saved, frameRow);
   const from = doorAt(spec, saved?.door, frameRow);
   const pods = [podOf(spec, from.podId), ...spec.pods.filter((p) => p.id !== from.podId)];
   return pods.flatMap((pod) => {
     const xs = [];
     for (const [a, b] of doorSpans(spec, pod, frameRow)) for (let x = Math.ceil(a); x <= b; x += 4) xs.push(x);
-    if (pod.id === from.podId) xs.push(from.x);
+    // Its own spot between the steps, but not where a shelf stands now.
+    if (pod.id === from.podId && nearest(doorSpans(spec, pod, frameRow), from.x) === from.x) xs.push(from.x);
     return xs.sort((a, b) => Math.abs(a - from.x) - Math.abs(b - from.x)).map((x) => ({ pod: pod.id, x }));
   });
 }
@@ -365,9 +454,10 @@ export function doorSpots(spec, saved, frameRow) {
 /* ------------------------------------------------------------------ what is kept */
 
 /** One layout's saved row cleaned: only what differs from the layout as drawn, each in a place it may have; null for none. */
-export function cleanLayoutFixtures(spec, raw, frameRow) {
+export function cleanLayoutFixtures(drawn, raw, frameRow) {
   if (!isRow(raw)) return null;
   const out = {};
+  const spec = shelvesSet(drawn, raw, frameRow);
   const own = spec.door.ceilingExit ? 'ladder' : 'door';
   if (FIXTURE_EXITS.includes(raw.exit) && raw.exit !== own) out.exit = raw.exit;
   const home = doorArt(spec).home;
@@ -390,20 +480,42 @@ export function cleanLayoutFixtures(spec, raw, frameRow) {
     }
     if (Object.keys(lights).length) out.lights = lights;
   }
+  if (spec !== drawn) {
+    const shelves = {};
+    const home = new Map(shelvesOf(drawn).map((s) => [s.d.label, s]));
+    for (const { pod, d } of shelvesOf(spec)) {
+      const was = home.get(d.label);
+      if (pod.id !== was.pod.id || d.x !== was.d.x || d.y !== was.d.y) shelves[d.label] = { pod: pod.id, x: d.x, y: d.y };
+    }
+    out.shelves = shelves;
+  }
   return Object.keys(out).length ? out : null;
 }
 
-/** The outer limits the site clamps to: per pod where a door, switch and lantern may be ([from, to], the switch's rows too), and the lanterns. */
-export function fixtureLimits(spec, frameRow) {
+/**
+ * The outer limits the site clamps to: per pod where a door, switch, lantern and shelf may be ([from, to], the switch's
+ * and shelf's rows too), and the lanterns and shelves. Measured with no shelf up, for a shelf can be moved out of the way.
+ */
+export function fixtureLimits(drawn, frameRow) {
+  const shelves = shelvesOf(drawn);
+  const spec = { ...drawn, pods: drawn.pods.map((p) => ({ ...p, decor: (p.decor || []).filter((d) => d.sprite !== SHELF.sprite) })) };
   const ends = (spans) => (spans.length ? [Math.ceil(Math.min(...spans.map((s) => s[0]))), Math.floor(Math.max(...spans.map((s) => s[1])))] : null);
   const lamp = spec.lanterns.find((l) => l.sprite);
+  const shelfEnds = (pod) => {
+    const [y1, y2] = shelfRows(pod);
+    const at = [];
+    for (let y = y1; y <= y2; y += 1) for (const { d } of shelves) at.push(...shelfSpans(spec, pod, d, y, frameRow));
+    const x = ends(at);
+    return x && [...x, y1, y2];
+  };
   return {
     lights: spec.lanterns.filter((l) => l.sprite).map((l) => l.id),
+    shelves: shelves.map((s) => s.d.label),
     pods: Object.fromEntries(spec.pods.map((pod) => {
       const [y1, y2] = switchRows(pod);
       const at = [];
       for (let y = y1; y <= y2; y += 1) at.push(...switchSpans(spec, pod, y, frameRow));
-      return [pod.id, { door: ends(doorSpans(spec, pod, frameRow)), switch: [...ends(at), y1, y2], light: ends(lampSpans(spec, pod, lamp, frameRow)) }];
+      return [pod.id, { door: ends(doorSpans(spec, pod, frameRow)), switch: [...ends(at), y1, y2], light: ends(lampSpans(spec, pod, lamp, frameRow)), shelf: shelfEnds(pod) }];
     })),
   };
 }

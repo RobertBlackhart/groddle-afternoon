@@ -198,6 +198,7 @@ import {
   setBogApartmentLayout,
   setBogExit,
   moveBogFixture,
+  carryBogShelves,
   resetBogFixtures,
   bogDoorBlocker,
   BOG_STOCK_FIXTURES,
@@ -516,7 +517,7 @@ import {
   resolveBogStyle,
   setActiveBogStyle,
 } from '../bog-apartment.js?v=00000000';
-import { FIXTURE_EXITS, FIXTURE_TEXT, exitOf, fixtureBoxes } from '../apartment-fixtures.js?v=00000000';
+import { FIXTURE_EXITS, FIXTURE_TEXT, exitOf, fixtureBoxes, fixtureName } from '../apartment-fixtures.js?v=00000000';
 import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=00000000';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=00000000';
 import { readVisitScene } from '../neighbours-mp.js?v=00000000';
@@ -7057,15 +7058,15 @@ function bogLayoutTray(engine) {
         attrs: { 'data-bog-exit': exit },
         onClick: () => setBogExitFor(engine, exit),
       })),
-      ...(['door', 'switch', 'lights'].some((kind) => decor?.bogFixtures?.[current]?.[kind]) ? [{ label: FIXTURE_TEXT.putBack, title: FIXTURE_TEXT.putBackTip, attrs: { 'data-bog-builtins': 'reset' }, onClick: () => resetBuiltins(engine) }] : []),
+      ...(['door', 'switch', 'lights', 'shelves'].some((kind) => decor?.bogFixtures?.[current]?.[kind]) ? [{ label: FIXTURE_TEXT.putBack, title: FIXTURE_TEXT.putBackTip, attrs: { 'data-bog-builtins': 'reset' }, onClick: () => resetBuiltins(engine) }] : []),
     ],
     note: BOG_APARTMENT_TEXT.layoutNote,
   };
 }
 
 // --- #1715: the built-in things of a Bog apartment (js/apartment-fixtures.js): the exit door, the light
-// switch and the stock lanterns, dragged in Decorate as furniture is. They are places kept with the room
-// (`bogFixtures`), not items, so they have no Pick up, and nothing of yours moves for them.
+// switch, the stock lanterns and (I601) the stock wall shelves, dragged in Decorate as furniture is. They are places kept with the room
+// (`bogFixtures`), not items, so they have no Pick up, and nothing of yours moves for them but what stands on a shelf.
 
 /** The built-in things to take hold of now, in world px (fixtureBoxes); none outside your Bog apartment. */
 function builtinBoxes() {
@@ -7076,9 +7077,33 @@ function builtinBoxes() {
 
 const builtinBox = (key) => builtinBoxes().find((b) => b.key === key) || null;
 
-/** The built-in thing under a world point, or null. */
+/** The built-in thing under a world point, or null (a shelf's thin plank by a little more). */
 function builtinAt(p) {
-  return builtinBoxes().find((b) => p.x >= b.x - 4 && p.x <= b.x + b.w + 4 && p.y >= b.y - 4 && p.y <= b.y + b.h + 4) || null;
+  return builtinBoxes().find((b) => {
+    const up = b.key.startsWith('shelf:') ? 10 : 4;
+    return p.x >= b.x - 4 && p.x <= b.x + b.w + 4 && p.y >= b.y - up && p.y <= b.y + b.h + up;
+  }) || null;
+}
+
+/** I601: what is set down on a built-in shelf goes with it (home-decor.js carryBogShelves moved the furniture): your stacks, and a thing like an Icon. */
+function carryOnShelves(engine, moves) {
+  if (!moves?.length) return;
+  const x0 = roomX0();
+  const y0 = roomY0();
+  // Found first: one shelf may go where the other was.
+  const on = (row) => moves.find(({ shelf }) => row.on == null && Math.abs(Number(row.y) - y0 - shelf.top) <= 2 && Number(row.x) - x0 >= shelf.left - 2 && Number(row.x) - x0 <= shelf.right + 2);
+  const carry = (row, m) => {
+    row.x += m.dx;
+    row.y += m.dy;
+  };
+  const stacks = roomStackRows(engine).map((row) => [row, on(row)]).filter(([, m]) => m);
+  const things = placedThings(engine).map((t) => [t, on(t.row)]).filter(([, m]) => m);
+  for (const [row, m] of stacks) carry(row, m);
+  if (stacks.length) engine.droppedItemsChanged?.();
+  for (const [t, m] of things) {
+    carry(t.row, m);
+    t.moved(engine);
+  }
 }
 
 /** The outline round the built-in thing selected, or a faint one under the cursor. */
@@ -7149,6 +7174,7 @@ function moveBuiltin(engine, key, x, y, { undoKey = null } = {}) {
   const start = captureArrange(engine, 'furniture');
   const res = moveBogFixture(decor, bogLayoutHere(), key, x, y);
   if (!res.ok) return builtinRefused(engine, res);
+  carryOnShelves(engine, res.carry);
   if (!commitArrange(engine, start, { key: undoKey })) return { ok: false, reason: 'edge' };
   return { ...res, drawn: builtinsChanged(engine) };
 }
@@ -7159,6 +7185,7 @@ function resetBuiltins(engine, key = null) {
   const start = captureArrange(engine, 'furniture');
   const res = resetBogFixtures(decor, bogLayoutHere(), key);
   if (res.ok || res.changed) {
+    carryOnShelves(engine, res.carry);
     commitArrange(engine, start);
     if (res.ok && !key) engine.toast?.(FIXTURE_TEXT.allBack, 2200);
     builtinsChanged(engine);
@@ -7179,9 +7206,10 @@ function builtinPop(engine) {
   const key = selected?.kind === 'builtin' ? selected.id : '';
   if (!key || !builtinBox(key)) return null;
   const saved = decor.bogFixtures?.[bogLayoutHere()];
-  const moved = Boolean(key.startsWith('light:') ? saved?.lights?.[key.slice(6)] : saved?.[key]);
+  const shelf = key.startsWith('shelf:');
+  const moved = Boolean(key.startsWith('light:') ? saved?.lights?.[key.slice(6)] : shelf ? saved?.shelves?.[key.slice(6)] : saved?.[key]);
   const pad = typeof document === 'undefined' ? [] : [nudgePad(document, {
-    vertical: key === 'switch',
+    vertical: key === 'switch' || shelf,
     labels: { pad: ARRANGE_TEXT.nudgePad, left: ARRANGE_TEXT.nudgeLeft, right: ARRANGE_TEXT.nudgeRight, up: ARRANGE_TEXT.nudgeUp, down: ARRANGE_TEXT.nudgeDown },
     // The room is drawn again for each: one press, one step.
     onNudge: (dir) => {
@@ -7191,8 +7219,8 @@ function builtinPop(engine) {
   })];
   return {
     key: `b:${key}:${moved}`,
-    title: FIXTURE_TEXT.names[key.split(':')[0]],
-    sub: FIXTURE_TEXT.hint,
+    title: fixtureName(key),
+    sub: shelf ? FIXTURE_TEXT.hintShelf : FIXTURE_TEXT.hint,
     actions: [{ label: FIXTURE_TEXT.putOneBack, title: moved ? FIXTURE_TEXT.putOneBackTip : FIXTURE_TEXT.putOneBackOff, disabled: !moved, attrs: { 'data-home-builtin': 'reset' }, onClick: () => resetBuiltins(engine, key) }],
     extra: pad,
   };
@@ -10212,6 +10240,15 @@ function applyArrange(engine, entry, side) {
   const snap = entry.parts.furniture?.[side] || {};
   const keep = snapshotRows(decor.placed, FURNITURE_FIELDS);
   const builtins = entry.parts.builtins?.[side]?.room;
+  const fixturesWere = decor.bogFixtures;
+  // Refused: the pieces and the built-in things as they were.
+  const keepAll = () => {
+    applySnapshot(decor.placed, keep, FURNITURE_FIELDS);
+    if (!builtins) return;
+    if (fixturesWere) decor.bogFixtures = fixturesWere;
+    else delete decor.bogFixtures;
+  };
+  let shelves = [];
   if (builtins) {
     // #1715: the door goes back only where nothing stands now.
     const next = JSON.parse(builtins.set);
@@ -10219,10 +10256,11 @@ function applyArrange(engine, entry, side) {
     if (bogDoorBlocker(decor, layout, bogStyleSpec(layout, next).door)) return { ok: false, reason: 'blocked', msg: ARRANGE_TEXT.blocked };
     if (Object.keys(next).length) decor.bogFixtures = next;
     else delete decor.bogFixtures;
-    if (selected?.kind === 'builtin') selected = null;
+    // I601: what stands on a shelf now goes with it, put there since or not.
+    shelves = carryBogShelves(decor, layout, fixturesWere, next);
   }
   const found = applySnapshot(decor.placed, snap, FURNITURE_FIELDS);
-  if (Object.keys(snap).length && !found) return { ok: false, reason: 'gone', msg: ARRANGE_TEXT.gone };
+  if (Object.keys(snap).length && !found && !builtins) return { ok: false, reason: 'gone', msg: ARRANGE_TEXT.gone };
   // The room's rules still hold: inside its walls (an Un-expand since), on a piece that is still there.
   const bogOpt = inBogApartment() ? { bogStyle: scene?.bogStyle || activeBogStyleNow() } : null;
   for (const id of Object.keys(snap)) {
@@ -10230,10 +10268,12 @@ function applyArrange(engine, entry, side) {
     if (!row || isYardPiece(row)) continue;
     const s = snapPlacement(decor, row.classTsid, { x: row.x, y: row.y, ...(row.plat ? { plat: row.plat } : {}), ...(bogOpt || {}) }, row.id, row.upgradeId);
     if ((row.on != null && !placedItem(decor, row.on)) || (row.on == null && s && s.x !== row.x)) {
-      applySnapshot(decor.placed, keep, FURNITURE_FIELDS);
+      keepAll();
       return { ok: false, reason: 'blocked', msg: ARRANGE_TEXT.blocked };
     }
   }
+  if (builtins && selected?.kind === 'builtin') selected = null;
+  carryOnShelves(engine, shelves);
   if (applySnapshot(roomStackRows(engine), entry.parts.stacks?.[side] || {}, STACK_FIELDS)) engine.droppedItemsChanged?.();
   const things = entry.parts.things?.[side] || {};
   for (const t of Object.keys(things).length ? placedThings(engine) : []) {
@@ -18799,7 +18839,7 @@ export const homesFeature = {
     return setBogExitFor(engine, exit);
   },
 
-  /** #1715: a built-in thing ('door' | 'switch' | 'light:<id>') moved, its middle at world (x, y). */
+  /** #1715: a built-in thing ('door' | 'switch' | 'light:<id>' | 'shelf:<id>') moved, its middle at world (x, y). */
   moveBuiltin(key, x, y, engine) {
     return moveBuiltin(engine, key, x, y);
   },

@@ -22,7 +22,7 @@ import {
   APARTMENT_ROOM_TEXT,
   APARTMENT_TSID,
 } from './apartment.js?v=5ffb955c';
-import { cleanLayoutFixtures, fixtureSpec, lampPod } from './apartment-fixtures.js?v=c609f93c';
+import { cleanLayoutFixtures, fixtureSpec, lampPod } from './apartment-fixtures.js?v=9792288a';
 import {
   makeWorldLabel,
   markWorldLabel,
@@ -869,7 +869,7 @@ const SOURCE_STYLES = Object.freeze({
 
 /**
  * Look up the full geometry & visual spec for a Bog Apartment style ('twin' | 'stacked' | 'grand' | 'loft' | 'den').
- * #1715: with `fixtures` (the room's saved `bogFixtures`), as its owner set the way out, the switch and the lanterns. PURE.
+ * #1715: with `fixtures` (the room's saved `bogFixtures`), as its owner set the way out, the switch, the lanterns and the wall shelves. PURE.
  */
 export function bogStyleSpec(style = 'twin', fixtures = null) {
   const id = Object.prototype.hasOwnProperty.call(SOURCE_STYLES, style) ? style : 'twin';
@@ -1459,11 +1459,12 @@ export function bogCellarLadderX(style = activeBogStyle) {
 }
 
 /**
- * #1411: Built-in `wall_shelf1` placeable surfaces across all pods of `style`, returning both
+ * #1411: Built-in `wall_shelf1` placeable surfaces across all pods of `style`, where the owner has them (I601:
+ * `fixtures`, the room's saved `bogFixtures`; without it, as drawn), returning both
  * room-relative (`top`, `left`, `right`) and world (`worldTop`, `worldLeft`, `worldRight`) bounds. PURE.
  */
-export function bogBuiltInShelves(style = activeBogStyle) {
-  const spec = bogStyleSpec(typeof style === 'string' ? style : activeBogStyle);
+export function bogBuiltInShelves(style = activeBogStyle, fixtures = null) {
+  const spec = bogStyleSpec(typeof style === 'string' ? style : activeBogStyle, fixtures);
   const out = [];
   for (const pod of spec.pods) {
     for (const d of pod.decor || []) {
@@ -1563,9 +1564,9 @@ export const BOG_APARTMENT_TEXT = Object.freeze({
   showRoomLightsTip: 'Show the stock lantern in the room you are standing in (free).',
   hidRoomLights: 'You hid the stock lights in one room of your apartment.',
   showedRoomLights: 'You showed the stock lights in one room of your apartment.',
-  decorateNote: 'Set out your furniture inside your Bottletree pods, switch pod layouts in the Layout tab, or restyle the walls and floor. Drag the door, light switch and lanterns to move them.',
+  decorateNote: 'Set out your furniture inside your Bottletree pods, switch pod layouts in the Layout tab, or restyle the walls and floor. Drag the door, light switch, lanterns and wall shelves to move them.',
   styleTip: 'Change the pod layout, walls, floors or ceilings inside your Bottletree apartment',
-  layoutNote: 'Switch freely between all five Bottletree apartment layouts. Your furniture and root cellar stay with you. Each layout keeps its own way out, door, switch and lantern spots.',
+  layoutNote: 'Switch freely between all five Bottletree apartment layouts. Your furniture and root cellar stay with you. Each layout keeps its own way out, and its own spots for the door, switch, lanterns and shelves.',
   // I571 (Austin 2026-12-19, Explainer dec-19-afternoon-check call 8): the swatch tabs' pick, every pod or the one clicked.
   paintScope: 'Paint',
   paintAll: 'Whole apartment',
@@ -1966,7 +1967,9 @@ export function bogFixturePicture(engine, { textureFromUrl, decoUrl, isLoaded, o
     leverOff.visible = false;
     return plate;
   }
-  const row = key === 'door' ? spec.door : spec.lanterns.find((l) => `light:${l.id}` === key);
+  const row = key === 'door' ? spec.door
+    : key.startsWith('shelf:') ? spec.pods.flatMap((p) => p.decor).find((d) => `shelf:${d.label}` === key)
+      : spec.lanterns.find((l) => `light:${l.id}` === key);
   return makeDecoSprite(engine.PIXI, decoUrl(row.sprite), { x: 0, y: row.h / 2, w: row.w, h: row.h }, { textureFromUrl, isLoaded, onLoaded });
 }
 
@@ -2633,7 +2636,7 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
 
   const shiftLines = (lines) => (spec.y0 ? lines.map((l) => ({ ...l, y1: l.y1 + spec.y0, y2: l.y2 + spec.y0 })) : lines);
   const shiftBarriers = (bars) => (spec.y0 ? bars.map((b) => ({ ...b, y: b.y + spec.y0 })) : bars);
-  const builtInShelfPlats = bogBuiltInShelves(resolved).map((s, i) => ({
+  const builtInShelfPlats = bogBuiltInShelves(resolved, state?.bogFixtures).map((s, i) => ({
     id: `bog-shelf-${i}`,
     x1: s.worldLeft,
     y1: s.worldTop,

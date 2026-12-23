@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
-import { buybackRoom, normalizeBuyback } from '../public/js/home-buyback.js?v=4fef4201';
+import { buybackRoom, normalizeBuyback } from '../public/js/home-buyback.js?v=00000000';
 import { Display, FakeEl, chain, fakePixi } from './fake-scene.js';
 
 class FakeSource { constructor() { this.destroyed = false; } emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }
@@ -47,9 +47,9 @@ globalThis.document = {
   querySelector: () => null,
 };
 
-const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6451e660');
-const { setBogApartment } = await import('../public/js/apartment.js?v=5ffb955c');
-const { FIXTURE_TEXT, doorSpots, dropFixture, exitOf, fixtureBoxes, fixtureLimits, fixtureSpec } = await import('../public/js/apartment-fixtures.js?v=c609f93c');
+const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=00000000');
+const { setBogApartment } = await import('../public/js/apartment.js?v=00000000');
+const { FIXTURE_TEXT, doorSpots, dropFixture, exitOf, fixtureBoxes, fixtureLimits, fixtureSpec } = await import('../public/js/apartment-fixtures.js?v=00000000');
 const {
   BOG_APARTMENT,
   BOG_APARTMENT_STYLES,
@@ -58,7 +58,7 @@ const {
   bogPodFrameRow,
   bogStyleSpec,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=53f8b434');
+} = await import('../public/js/bog-apartment.js?v=00000000');
 const {
   bogDoorBlocker,
   fitBogApartmentFurniture,
@@ -68,8 +68,8 @@ const {
   setBogApartmentLayout,
   setBogExit,
   snapPlacement,
-} = await import('../public/js/home-decor.js?v=2fa16865');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=11277d4b');
+} = await import('../public/js/home-decor.js?v=00000000');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=00000000');
 
 after(() => {
   setBogApartment(false);
@@ -374,7 +374,7 @@ describe('#1715 the switch and the lanterns', () => {
 
   it('there is nothing else to take hold of, and an unknown key does nothing', () => {
     const d = apt({ bogLayout: 'grand' });
-    assert.deepEqual(fixtureBoxes(bogStyleSpec('grand')).map((b) => b.key).sort(), ['door', 'light:lowerLeft', 'switch']);
+    assert.deepEqual(fixtureBoxes(bogStyleSpec('grand')).map((b) => b.key).sort(), ['door', 'light:lowerLeft', 'shelf:bog-wall-shelf', 'switch']);
     for (const key of ['light:upperRight', 'light:x', 'ladder', '', 'light:__proto__']) assert.equal(moveBogFixture(d, 'grand', key, 300, 400).ok, false, key);
     assert.equal(dropFixture(bogStyleSpec('loft'), null, 'door', 900, 400, bogPodFrameRow), null, 'no door while the ladder is the way out');
     assert.equal('bogFixtures' in d, false);

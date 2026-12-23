@@ -75,8 +75,8 @@ import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOr
 import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=a105fcb9';
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=b862b70d';
-import { FIXTURE_EXITS, FIXTURE_TEXT, cleanLayoutFixtures, doorSpots, dropFixture, exitOf } from './apartment-fixtures.js?v=c609f93c';
-import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=53f8b434';
+import { FIXTURE_EXITS, FIXTURE_TEXT, cleanLayoutFixtures, doorSpots, dropFixture, exitOf, fixtureName, putBackBlocker } from './apartment-fixtures.js?v=9792288a';
+import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=86d63d98';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -1254,6 +1254,67 @@ export function bogDoorBlocker(state, layout, door) {
   }) || null;
 }
 
+/** The built-in shelf (bogBuiltInShelves) a piece at room (x, y) rests on: the nearest one, or null with none. */
+function shelfNearest(shelves, { x, y }) {
+  let best = null;
+  for (const s of shelves) {
+    const cx = finite(x, (s.left + s.right) / 2);
+    const d = Math.max(s.left - cx, 0, cx - s.right) + Math.abs(finite(y, s.top) - s.top);
+    if (!best || d < best.d) best = { s, d };
+  }
+  return best?.s || null;
+}
+
+/** I601: the built-in shelves that differ between two `bogFixtures`: [{ id, shelf (as it was), dx, dy }]. */
+function shelvesMoved(layout, before, after) {
+  const now = new Map(bogBuiltInShelves(layout, after).map((s) => [s.id, s]));
+  return bogBuiltInShelves(layout, before).map((shelf) => {
+    const to = now.get(shelf.id);
+    return { id: shelf.id, shelf, dx: to.left - shelf.left, dy: to.top - shelf.top };
+  }).filter((m) => m.dx || m.dy);
+}
+
+/** The furniture standing on built-in shelf `id`, with what rests on it: its rows. */
+function shelfPieces(state, shelves, id) {
+  const ids = new Set((state.placed || []).map((row) => row.id));
+  return (state.placed || [])
+    .filter((row) => row.builtInShelf === true && !(row.on && ids.has(row.on)) && shelfNearest(shelves, row)?.id === id)
+    .flatMap((row) => [row, ...riders(state, row.id)]);
+}
+
+/**
+ * I601: the shelves have gone from where `before` had them to where `after` has them (two `bogFixtures`): the
+ * furniture on each goes with it, and what rests on that. Returns the moves (shelvesMoved), for the caller to take
+ * the items set down on them along (homes-feature.js carryOnShelves).
+ */
+export function carryBogShelves(state, layout, before, after) {
+  const moves = shelvesMoved(layout, before, after);
+  if (!moves.length) return moves;
+  const shelves = bogBuiltInShelves(layout, before);
+  const sets = moves.map((m) => [m, shelfPieces(state, shelves, m.id)]);
+  for (const [m, rows] of sets) {
+    for (const row of rows) {
+      row.x += m.dx;
+      row.y += m.dy;
+    }
+  }
+  return moves;
+}
+
+/** The first piece on a shelf that would reach through the ceiling with the shelf at `spec`'s place for it, or null. */
+function tooTallForShelf(state, layout, id, before, after) {
+  const move = shelvesMoved(layout, before, after).find((m) => m.id === id);
+  if (!move) return null;
+  const spec = bogStyleSpec(layout, after);
+  const pod = spec.pods.find((p) => (p.decor || []).some((d) => d.label === id));
+  const room = pod.inner.y - spec.y0;
+  return shelfPieces(state, bogBuiltInShelves(layout, before), id).find((row) => {
+    const top = row.y - furnitureSize(row.classTsid, row.upgradeId, row).h + move.dy;
+    // One already through its ceiling may go along level or lower.
+    return top < room && move.dy < 0;
+  }) || null;
+}
+
 const doorInTheWay = (row) => ({ ok: false, reason: 'blocked', id: row.id, msg: FIXTURE_TEXT.inTheWay(furnitureDef(row.classTsid)?.label || 'furniture') });
 
 /**
@@ -1279,8 +1340,9 @@ export function setBogExit(state, layout, exit) {
 }
 
 /**
- * #1715: built-in `key` ('door', 'switch', 'light:<id>') let go with its middle at world (x, y): it takes the
- * nearest place it may have there. Returns { ok, spec (the layout with it there), msg }. `dryRun` only looks.
+ * #1715: built-in `key` ('door', 'switch', 'light:<id>', I601 'shelf:<id>') let go with its middle at world (x, y):
+ * it takes the nearest place it may have there. Returns { ok, spec (the layout with it there), msg }, and for a
+ * shelf `carry` (carryBogShelves: the furniture on it has gone with it). `dryRun` only looks.
  */
 export function moveBogFixture(state, layout, key, x, y, { dryRun = false } = {}) {
   if (!state || state.place !== 'apartment' || !BOG_APARTMENT_LAYOUTS.includes(layout)) return { ok: false, reason: 'unknown' };
@@ -1289,33 +1351,61 @@ export function moveBogFixture(state, layout, key, x, y, { dryRun = false } = {}
   const spec = bogStyleSpec(layout, { [layout]: row });
   const hit = key === 'door' ? bogDoorBlocker(state, layout, spec.door) : null;
   if (hit) return { ...doorInTheWay(hit), spec };
-  if (!dryRun) keepBogFixtures(state, layout, row);
-  return { ok: true, spec };
+  const before = state.bogFixtures || null;
+  const tall = key.startsWith('shelf:') ? tooTallForShelf(state, layout, key.slice(6), before, { [layout]: row }) : null;
+  if (tall) return { ok: false, reason: 'too_tall', id: tall.id, msg: FIXTURE_TEXT.tooTall(furnitureDef(tall.classTsid)?.label || 'furniture'), spec };
+  if (dryRun) return { ok: true, spec };
+  keepBogFixtures(state, layout, row);
+  return { ok: true, spec, carry: carryBogShelves(state, layout, before, state.bogFixtures) };
+}
+
+/** One layout's saved row without built-in `key`. */
+function withoutFixture(saved, key) {
+  const next = { ...saved, lights: { ...(saved.lights || {}) }, shelves: { ...(saved.shelves || {}) } };
+  if (key.startsWith('light:')) delete next.lights[key.slice(6)];
+  else if (key.startsWith('shelf:')) delete next.shelves[key.slice(6)];
+  else delete next[key];
+  return next;
 }
 
 /**
  * #1715: built-in `key`, or with none all of them, back where the layout has it (the way out chosen stays). The
- * door only when nothing stands there now; the rest go back either way.
+ * door only when nothing stands there now, and nothing where another built-in thing is; the rest go back either way.
+ * A shelf takes what stands on it along (`carry`, as moveBogFixture).
  */
 export function resetBogFixtures(state, layout, key = null) {
-  const saved = state?.bogFixtures?.[layout];
+  const before = state?.bogFixtures || null;
+  const saved = before?.[layout];
   if (!saved) return { ok: false, reason: 'same', msg: FIXTURE_TEXT.allHome };
   const spec = bogStyleSpec(layout);
-  const next = { ...saved, lights: { ...(saved.lights || {}) } };
-  if (!key) next.lights = {};
-  else if (key.startsWith('light:')) delete next.lights[key.slice(6)];
-  if (!key || key === 'switch') delete next.switch;
+  const specOf = (row) => bogStyleSpec(layout, { [layout]: row });
+  let next = saved;
+  let left = key ? [key] : [
+    ...Object.keys(saved.lights || {}).map((id) => `light:${id}`), 'switch', 'door',
+    ...Object.keys(saved.shelves || {}).map((id) => `shelf:${id}`),
+  ];
+  // Round again while one going back makes room for another.
   let hit = null;
-  if ((!key || key === 'door') && next.door) {
-    const { door, ...rest } = next;
-    hit = exitOf(spec, saved) === 'door' ? bogDoorBlocker(state, layout, bogStyleSpec(layout, { [layout]: rest }).door) : null;
-    if (!hit) delete next.door;
+  for (let tries = left.length; tries > 0 && left.length; tries -= 1) {
+    hit = null;
+    left = left.filter((k) => {
+      const row = withoutFixture(next, k);
+      const blocker = k === 'door' && saved.door && exitOf(spec, saved) === 'door' ? bogDoorBlocker(state, layout, specOf(row).door) : null;
+      const other = blocker || k === 'switch' || k.startsWith('light:') ? null : putBackBlocker(specOf(next), specOf(row), k);
+      if (!blocker && !other) {
+        next = row;
+        return false;
+      }
+      hit = blocker ? doorInTheWay(blocker) : { ok: false, reason: 'blocked', msg: FIXTURE_TEXT.inTheWay(fixtureName(other)) };
+      return true;
+    });
   }
   const row = cleanLayoutFixtures(spec, next, bogPodFrameRow);
   const changed = JSON.stringify(row || {}) !== JSON.stringify(saved);
   if (changed) keepBogFixtures(state, layout, row);
-  if (hit) return { ...doorInTheWay(hit), changed };
-  return changed ? { ok: true } : { ok: false, reason: 'same', msg: FIXTURE_TEXT.allHome };
+  const carry = changed ? carryBogShelves(state, layout, before, state.bogFixtures) : [];
+  if (hit) return { ...hit, changed, carry };
+  return changed ? { ok: true, carry } : { ok: false, reason: 'same', msg: FIXTURE_TEXT.allHome };
 }
 
 /**
@@ -1440,14 +1530,7 @@ export function fitBogApartmentFurniture(state, style = state?.bogLayout) {
       row.y = Math.round(restY(row.classTsid, 'rug', row.upgradeId) + floorDelta);
     } else if (row.slot === 'floor') {
       if (row.builtInShelf === true) {
-        const podShelves = bogBuiltInShelves(resolved).filter((s) => s.podId === pod.podId);
-        const shelf = podShelves.length
-          ? podShelves.reduce((best, s) => {
-              const cx = (s.left + s.right) / 2;
-              const d = Math.abs(finite(row.x, cx) - cx);
-              return !best || d < best.d ? { s, d } : best;
-            }, null).s
-          : null;
+        const shelf = shelfNearest(bogBuiltInShelves(resolved, state.bogFixtures).filter((s) => s.podId === pod.podId), row);
         if (shelf) {
           row.x = Math.round(Math.max(shelf.left, Math.min(shelf.right, finite(row.x, (shelf.left + shelf.right) / 2))));
           row.y = shelf.top;
@@ -2110,7 +2193,7 @@ export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPie
   }
   // #1411: Built-in Bog Apartment `wall_shelf1` ledges hold items and tabletop decor (`on` stays null).
   if (bog && pod && wallPieces !== false) {
-    for (const line of bogBuiltInShelves(bog)) {
+    for (const line of bogBuiltInShelves(bog, state?.bogFixtures)) {
       if (line.podId !== pod.podId) continue;
       if (px < line.left || px > line.right) continue;
       if (line.top < py - give) continue;
@@ -2266,6 +2349,8 @@ export function settleStacks(state, rows, x0 = 0, y0 = 0) {
   if (!state || !Array.isArray(rows)) return 0;
   let moved = 0;
   let rank = null; // #1625: renderRank, made the first time a stack on a piece is checked
+  const bog = bogStyleFor(state);
+  const builtIn = bog ? bogBuiltInShelves(bog, state.bogFixtures) : [];
   const lines = new Map();
   for (const row of state.placed || []) {
     const got = restLines(row);
@@ -2290,6 +2375,8 @@ export function settleStacks(state, rows, x0 = 0, y0 = 0) {
         }
         continue;
       }
+      // I601: one on a built-in shelf stays there, whatever stands before the wall under it.
+      if (builtIn.some((l) => Math.abs(y - l.top) <= 2 && rx >= l.left - 2 && rx <= l.right + 2)) continue;
       // A stack from before `on`: the piece under it, nearest its surface.
       let best = null;
       for (const row of state.placed || []) {

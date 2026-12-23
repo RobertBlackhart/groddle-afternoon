@@ -16964,7 +16964,7 @@
   },
   {
    "id": "bog-builtins",
-   "title": "Bog apartments: a door or a ladder out on any layout, and the exit door, light switch and stock lanterns moved in Decorate",
+   "title": "Bog apartments: a door or a ladder out on any layout, and the exit door, light switch, stock lanterns and wall shelves moved in Decorate",
    "kind": "feature",
    "status": "kept",
    "where": [
@@ -16974,15 +16974,15 @@
     },
     {
      "file": "public/js/home-decor.js",
-     "symbol": "setBogExit, moveBogFixture, resetBogFixtures"
+     "symbol": "setBogExit, moveBogFixture, resetBogFixtures, carryBogShelves"
     },
     {
      "file": "public/js/features/homes-feature.js",
-     "symbol": "setBogExitFor, moveBuiltin, builtinPop"
+     "symbol": "setBogExitFor, moveBuiltin, builtinPop, carryOnShelves"
     }
    ],
-   "why": "Ideas I726, I517 and I580: Glitch's apartments had no Decorate, and the remake's five Bottletree layouts each had a fixed way out, switch and lanterns.",
-   "ruling": "Austin 2026-12-22 (#1715, idea I726): build both, the choice of door or ladder on any layout and the built-in things dragged as furniture.",
+   "why": "Ideas I726, I517 and I580: Glitch's apartments had no Decorate, and the remake's five Bottletree layouts each had a fixed way out, switch and lanterns. Idea I601 added the wall shelves; what stands on a shelf moves with it.",
+   "ruling": "Austin 2026-12-22 (#1715, idea I726): build both, the choice of door or ladder on any layout and the built-in things dragged as furniture. Austin 2026-12-22: build I601, the shelves too.",
    "noCompare": "Our own layouts, set out with their own door, ladder and lantern art; nothing new was drawn.",
    "rows": []
   },
