@@ -52,10 +52,10 @@ import { gainMetabolic, loseMood, shiftMetabolic } from '../metabolics.js?v=48f7
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { getGameDayKey } from '../game-day.js?v=6a8d27b7';
-import { cleanQuestMarkup } from '../quests.js?v=40bb2830';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=22f6bf7b';
+import { cleanQuestMarkup } from '../quests.js?v=f304b29a';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=3d8bb68e';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=73986513';
-import { followPath } from '../street-creatures.js?v=db4f6009';
+import { followPath } from '../street-creatures.js?v=3540d7c0';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=7b735c25';
 import { isStandable } from '../street-model.js?v=ddb8ecaf';
 import {
@@ -73,6 +73,7 @@ import {
   CRABATO_JUICE,
   CRABATO_JUICE_USE,
   CRABPHONES,
+  crabCanPlayTune,
   crabHearBlock,
   crabPlacementGroups,
   crabRoamTarget,
@@ -89,7 +90,7 @@ import {
   musicblocksInPack,
   normalizeCrabMemory,
   playToday,
-} from '../crabs.js?v=e2383bbd';
+} from '../crabs.js?v=11c29510';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { placeCardBySpeaker, placeCardOverSpeaker } from '../speaker-card.js?v=1b69fa6e';
 import { measureLocationViewport } from '../familiar.js?v=3e8b85a8';
@@ -615,6 +616,8 @@ function onSettle(engine, row) {
       exact: true,
       slugs: slugsFromEffects({ mood: effects.mood, energy: effects.energy, xp: effects.xp, currants: r.currants }),
     });
+    // Hold the settle pose (like_off / dislike_off) online so walkShared does not overwrite it on the next tick.
+    row.crab.reactUntil = now() + CRAB_RESUME_MS;
     resume(row.crab, CRAB_RESUME_MS);
   }
   engine.pushActivity({ base: `The Crab: "${row.heard.reply}"`, effects });
@@ -947,13 +950,31 @@ export const crabsFeature = {
    * (no holdsEnter): Enter opens its menu as anywhere else, and the call-out stays up.
    */
 
-  verbsFor(target) {
+  verbsFor(target, engine) {
     const crab = crabs.find((c) => c.target === target);
-    return crab ? crabVerbs(crab.memory, dayKey()) : [];
+    if (!crab) return [];
+    const offering = Boolean((talk && talk.crab === crab) || pending.some((p) => p.crab === crab));
+    return crabVerbs(crab.memory, dayKey(), engine ? { inv: engine.inv, offering } : null);
   },
 
   runVerb(target, verbId, engine) {
     const crab = crabs.find((c) => c.target === target);
+    if (crab && verbId === 'crab_play_tune') {
+      const offering = Boolean((talk && talk.crab === crab) || pending.some((p) => p.crab === crab));
+      const can = crabCanPlayTune(crab.memory, { inv: engine?.inv, dayKey: dayKey(), offering });
+      if (!can.ok) {
+        if (can.reason) engine.toast(can.reason, 2200);
+        last = 'play_tune:blocked';
+      } else {
+        if (talk) closeTalk(engine);
+        hold(crab);
+        setClip(crab, crab.idleClip);
+        talk = { crab, step: 'offer', timeoutAt: Infinity };
+        openPick(engine);
+      }
+      publish(engine);
+      return true;
+    }
     // G1311: a street Crab the server holds is not flattered, hugged, insulted or pinched on this
     // page's own rules while the street is not live (street-objects-feature sharedWalkerOffline).
     const offline = crab ? offlineFor(engine, crab) : null;

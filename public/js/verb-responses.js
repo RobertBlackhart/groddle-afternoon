@@ -6,7 +6,7 @@
  * 1060-1065 -> sendBubble(choice, 3500, pc, slugs)).
  */
 
-import { VERB_RESPONSE_POOLS } from './verb-responses-data.js?v=0777b59b';
+import { VERB_RESPONSE_POOLS } from './verb-responses-data.js?v=53e93b4b';
 
 /** item.js sendResponse: the bubble stays 3,500 ms. */
 export const VERB_RESPONSE_MS = 3500;
@@ -128,9 +128,10 @@ export function shrineDonationResponseKey(baseCost, bonus = null) {
  * mortar_barnacle.js 290 scrape; ice_knob.js 136-176 + 308 the yield's key
  * ("we don't have talkbacks for 5": scrape); peat_1.js 288-293 the drop
  * line when the package's drop came up; dirt_pile.js 360-445 the gone line
- * when the pile is dug out, else dig_loam / dig_dirt (_helped with a crew).
+ * when the pile is dug out, else dig_loam / dig_dirt (_helped with a crew);
+ * paper_tree.js 477, 586, 594 harvest / water / pet haikus.
  */
-export function resourceNodeResponseKey(classTsid, { qty = 0, gotDrop = false, gone = false, loam = false, helped = false } = {}) {
+export function resourceNodeResponseKey(classTsid, { verbId = null, qty = 0, gotDrop = false, gone = false, loam = false, helped = false } = {}) {
   if (classTsid === 'mortar_barnacle') return 'scrape';
   if (classTsid === 'ice_knob') {
     // 1 (and 5, with Ice Scraping Yield) is plain scrape; 2-4 have their own lines.
@@ -141,6 +142,9 @@ export function resourceNodeResponseKey(classTsid, { qty = 0, gotDrop = false, g
   if (classTsid === 'dirt_pile') {
     if (gone) return 'dirt_pile_gone';
     return `${loam ? 'dig_loam' : 'dig_dirt'}${helped ? '_helped' : ''}`;
+  }
+  if (classTsid === 'paper_tree') {
+    return verbId === 'harvest' || verbId === 'pet' || verbId === 'water' ? verbId : null;
   }
   return null;
 }

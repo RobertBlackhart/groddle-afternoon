@@ -12,11 +12,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createAchievementState, applyAchievementProgress, unlockAchievement } from '../public/js/achievements.js?v=d74231cb';
-import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=9f659afe';
+import { createAchievementState, applyAchievementProgress, unlockAchievement } from '../public/js/achievements.js?v=39d13ba0';
+import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=51df7635';
 import {
   GREETING_LOCATIONS, TRANSIT_STATIONS, applyStreetVisit, availableHubStreets, countsTowardHub, streetVisitCounters, topUpCompletists,
-} from '../public/js/exploration.js?v=7dd8c1ab';
+} from '../public/js/exploration.js?v=3f271117';
 import { ACHIEVEMENT_CONDITION_OVERRIDES, withAchievementOverrides } from '../tools/achievement-overrides.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -52,7 +52,6 @@ describe('#441 hub Completists: every street', () => {
       const hub = c.name.slice('number_'.length);
       const streets = availableHubStreets(hub, index);
       if (hub === '40') { assert.equal(c.num, 7, 'Naraka: js/hell.js counts its seven streets (the Hell Bar is a room off its map)'); continue; }
-      if (HIDDEN_FLOOR_HUBS.has(hub)) { assert.ok(c.num < streets.length, `${id}: Glitch's count, the hidden floor not needed`); continue; }
       assert.equal(c.num, streets.length, `${id}: asks ${c.num}, hub ${hub} has ${streets.length}`);
       n++;
     }
@@ -95,11 +94,9 @@ describe('#441 hub Completists: every street', () => {
     assert.deepEqual(visit.map((v) => v.counter), ['locations_visited:GHV2CQPL1E32QM8', 'hubs_visited:75'], 'still a location visited');
   });
 
-  it('Uralia\'s badge text follows its count: four streets again, Glitch\'s (#1611)', () => {
-    const text = getAchievementCatalog().uralia_completist.statusText;
-    assert.match(text, /roamed four streets/);
-    assert.equal(getAchievementCatalog().uralia_completist.conditions[0].num, 4);
-    assert.equal(availableHubStreets('51', index).length, 6);
+  it('Uralia\'s Completist matches its 5 non-secret streets (4 drawn + Symphonious Maximus, #1724)', () => {
+    assert.equal(getAchievementCatalog().uralia_completist.conditions[0].num, 5);
+    assert.equal(availableHubStreets('51', index).length, 5);
   });
 
   it('Groddle Meadow: 40 is no longer enough, all 43 earn it', () => {

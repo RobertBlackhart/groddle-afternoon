@@ -11,16 +11,16 @@ import {
   createAchievementState,
   applyAchievementProgress,
   groupLabelCount,
-} from '../public/js/achievements.js?v=d74231cb';
-import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=9f659afe';
-import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=e5f67bf0';
+} from '../public/js/achievements.js?v=39d13ba0';
+import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=51df7635';
+import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=45337ebc';
 import {
   applyStreetVisit,
   availableHubStreets,
   countsTowardHub,
   hubMapStreetCount,
   streetVisitCounters,
-} from '../public/js/exploration.js?v=7dd8c1ab';
+} from '../public/js/exploration.js?v=3f271117';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -167,7 +167,7 @@ import {
   recordStreetEntry,
   streetFeaturesFromTargets,
   streetLoadingVisit,
-} from '../public/js/exploration.js?v=7dd8c1ab';
+} from '../public/js/exploration.js?v=3f271117';
 
 describe('location loading card (LoadingLocationView.as, location.js getLoadingInfo)', () => {
   it('formats time and ordinals like StringUtil', () => {

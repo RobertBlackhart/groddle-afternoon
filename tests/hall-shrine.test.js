@@ -23,12 +23,12 @@ import {
   HALL_SHRINE_BLESSING, HALL_SHRINE_DAIS, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_RULES, HALL_SHRINE_SPOTS,
   daisPlacement, emblemIcon, giantName, groupFavorFrom, hasPerk, nextPerk, perksAt, shrineRows, shrineSub, shrineView, voteWinner,
 } from '../public/js/group-hall-shrine.js?v=5ad1b429';
-import { GIANTS, inEmblemHitbox } from '../public/js/shrines.js?v=e1adad14';
+import { GIANTS, inEmblemHitbox } from '../public/js/shrines.js?v=5ed3cc97';
 import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=22ed396c';
 import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=db0c506a';
 import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { groupHallShrineFeature as feature, shrinePlace } from '../public/js/features/group-hall-shrine-feature.js?v=782f02e9';
-import { FEATURES } from '../public/js/features/index.js?v=5a4b5926';
+import { FEATURES } from '../public/js/features/index.js?v=2a78b2f1';
 import { fakePixi } from './fake-scene.js';
 import { GAME_DIR, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 

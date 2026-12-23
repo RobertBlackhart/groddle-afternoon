@@ -25,7 +25,7 @@ import {
   isEnterCardArming,
   otherChoice,
 } from '../public/js/ui/enter-primary.js?v=722c81f9';
-import { createItemInfoWindow } from '../public/js/ui/item-info-window.js?v=2811c042';
+import { createItemInfoWindow } from '../public/js/ui/item-info-window.js?v=53a9568f';
 import {
   REMAKE_SCREEN_GATES,
   SCREEN_CLOSED_RETRY_MS,
@@ -33,7 +33,7 @@ import {
   screenQueueHold,
   waitForScreenGates,
 } from '../public/js/screen-queue.js?v=b4a77e6b';
-import { foxesFeature, hasActiveFoxBait } from '../public/js/features/foxes-feature.js?v=977493ae';
+import { foxesFeature, hasActiveFoxBait } from '../public/js/features/foxes-feature.js?v=fb752660';
 import { FOX_BAIT_ID, FOX_BRUSH_ID } from '../public/js/foxes.js?v=405e5cf5';
 
 /** Minimal fake DOM node supporting the subset used by enter-primary and item-info-window. */

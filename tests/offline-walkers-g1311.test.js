@@ -13,10 +13,10 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { OFFLINE_LINE, RECONNECTING_LINE } from '../public/js/online-request.js?v=5fa7a635';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=edfcf3a7';
-import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=646152d5';
-import { crabsFeature } from '../public/js/features/crabs-feature.js?v=af739d40';
-import { fireDragonFeature } from '../public/js/features/fire-dragon-feature.js?v=2dd86f5d';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=d9d1080f';
+import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=7b12babd';
+import { crabsFeature } from '../public/js/features/crabs-feature.js?v=d1257325';
+import { fireDragonFeature } from '../public/js/features/fire-dragon-feature.js?v=40a3f434';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=66db06fe';
 import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=9ea64a83';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';

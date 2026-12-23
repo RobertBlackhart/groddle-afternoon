@@ -233,7 +233,6 @@ export const BADGE_HUB_STREETS = Object.freeze({
       ["GIF102FDNU11314", "Ilmenskie"],
       ["GIF101NCNU112O2", "Oktyabrya"],
       ["GUVR3SGQ6EF3400", "Symphonious Maximus"],
-      ["GUV1CSSE49J2P2C", "The missing floor"],
     ]) }),
   "56": Object.freeze({ lost: 12, streets: Object.freeze([
       ["GLI2V30ECRD1GAU", "Adanac"],
@@ -795,7 +794,6 @@ export const BADGE_HUB_STREETS = Object.freeze({
       ["GIF1AJ58K972JHJ", "Sini Shake"],
       ["GIF154IEV872JTD", "Tejj Trades"],
       ["GIF16IHL8972EAC", "Tella Hella"],
-      ["GA9QUBPI49J2MOB", "The lost floor"],
       ["GIFU9C04IE72O8K", "Xhola Mades"],
     ]) }),
   "93": Object.freeze({ lost: 1, streets: Object.freeze([
@@ -906,7 +904,6 @@ export const BADGE_HUB_STREETS = Object.freeze({
       ["GA9KKVJDTC829U8", "Sobane Banes"],
       ["GA996D5KMF82E41", "Takeno Tides"],
       ["GA9BSVRN5I82JIQ", "Takuan This"],
-      ["GDOOSA8V29J24I3", "The forgotten floor"],
       ["GHVK0T750DT2D3K", "Tuara Park"],
       ["GA9KL58B1D82CDV", "Umebo Bodes"],
       ["GA93EC9GHI824JT", "Zaruu Zilch"],

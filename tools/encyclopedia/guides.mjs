@@ -37,7 +37,7 @@ import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt 
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=97efb054';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=0ac9a0f1';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
-import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=e1adad14';
+import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=5ed3cc97';
 import { esc } from './parts.mjs';
 import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=b4a82798';
 import { HOME_STYLES } from '../../public/js/homes.js?v=33c6b093';
@@ -63,7 +63,7 @@ import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../publi
 import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=3fe4e59c';
 import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, offerDefaultCount, strikeDamageFor } from '../../public/js/rook-attack.js?v=7cc71548';
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=a03f220d';
-import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=22f6bf7b';
+import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=3d8bb68e';
 import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=2c4cd597';
 import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=42b5efe9';
 import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=97efb054';

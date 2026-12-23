@@ -17,7 +17,7 @@ import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=e21bb
 import { PAIR_GAP, PAIR_HEAD, PAIR_TOES_MAX, SIT_LIE_TEXT, bedPair, pillowFor, sameSeatPiece, seatFor, seatLines, seatRun, seatedAvatarZ } from '../public/js/sit-lie.js?v=1923fd89';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 
-const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=022f8615');
+const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=79dd3f8a');
 
 function fakeEngine() {
   class Node { constructor() { this.children = []; this.destroyed = false; this.zIndex = 0; } addChild(c) { this.children.push(c); return c; } destroy() { this.destroyed = true; } }

@@ -112,7 +112,7 @@
 
 import { itemName } from '../item-names.js?v=02574403';
 import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';
-import { runStreetTransition } from '../screen-fx.js?v=6286c524';
+import { runStreetTransition } from '../screen-fx.js?v=5e1a249a';
 import { waitForSceneTextures } from '../start-backdrop.js?v=e69844d6';
 import { isFailed, isLoaded, whenLoaded } from '../textures.js?v=70e1b100';
 import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
@@ -122,10 +122,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=333d1
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=68b56577';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=9993f8ed';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=08f06ec1';
-import { butlerApi } from './butler-feature.js?v=78fc010b';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=47e7253c';
+import { butlerApi } from './butler-feature.js?v=ec6a06bd';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=0053968d';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=dce86992';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=5fd19bda';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=10154669';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=5341105a';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=4c6863fa';

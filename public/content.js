@@ -97,7 +97,7 @@ import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=96767d14';
 import { hasPouch } from './js/elemental-pouch.js?v=12e58c61';
 import { ITEM_CATALOG, countItem } from './js/inventory.js?v=f2b875a0';
 import { slugsFromEffects } from './js/speech-slugs.js?v=2fb98575';
-import { animalResponseKey, failureResponseKey, trantCareResponseKey, rockResponseKey, verbResponse } from './js/verb-responses.js?v=97df8351';
+import { animalResponseKey, failureResponseKey, trantCareResponseKey, rockResponseKey, verbResponse } from './js/verb-responses.js?v=a6c50890';
 
 /**
  * Naming / capture context for an animal target. ownYard (naming, set free): the home street.

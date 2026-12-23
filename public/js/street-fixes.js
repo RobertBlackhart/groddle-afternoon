@@ -81,6 +81,164 @@ export const STREET_FIXES = Object.freeze({
       }),
     ]),
   }),
+
+  // Trabriz Tale (live report #1722, flask, Root R22/R2): Tiny Speck's archived `new asset mg`
+  // (`T_1308788122485`, 1x layer) leaves a 64x8 px transparent hole at x=[2251..2314], y=[859..868]
+  // where `dirt_platform_long` and `patch_dirt_2a` tapered margins fail to meet. Live Glitch hid it
+  // under a Dirt Pile at x≈2249; placing one backing `dirt_platform_long` at z=-1 seals it cleanly
+  // even when the pile is elsewhere or dug down.
+  GHV144684H42FI4: Object.freeze({
+    why: 'transparent ground deco hole at x 2251..2314, y 859..868 showed yellow sky through the dirt',
+    decos: Object.freeze([
+      Object.freeze({
+        id: 'fix_1722_trabriz_ground_backing',
+        layer: 'T_1308788122485',
+        sprite: 'dirt_platform_long',
+        x: 2285,
+        y: 905,
+        w: 400,
+        h: 69,
+        z: -1,
+        r: 0,
+      }),
+    ]),
+  }),
+
+  // Kajuu R22 wide-viewport siblings of #1664 Vada Widens / #1722 Trabriz Tale (cloned savanna
+  // templates whose 1x `new asset mg` ground layer leaves a sky-leaking wedge when `bg_1` slides past
+  // on wide viewports): Uppma Uplands, Sadam Savanna, Piyaz Prone, Robenaa Range, Tonga Trips,
+  // Pitika Parse. Each gets one `dirt_horizon` backing at z=-1 on its 1x ground layer.
+  GHV14CBAO352I1I: Object.freeze({
+    why: 'wide-viewport parallax uncovered sky through a ground wedge at x 3013..3483, y 833..853 (Kajuu sibling of #1664/#1722)',
+    decos: Object.freeze([
+      Object.freeze({
+        id: 'fix_1722_uppma_ground_backing',
+        layer: 'T_1308589170049',
+        sprite: 'dirt_horizon',
+        x: 3250,
+        y: 900,
+        w: 1080,
+        h: 97,
+        z: -1,
+        r: 0,
+      }),
+    ]),
+  }),
+
+  GHV43I0BI352TG6: Object.freeze({
+    why: 'wide-viewport parallax uncovered sky through a ground wedge at x 2250..3091, y 838..912 (Kajuu sibling of #1664/#1722)',
+    decos: Object.freeze([
+      Object.freeze({
+        id: 'fix_1722_sadam_ground_backing',
+        layer: 'T_1308589170049',
+        sprite: 'dirt_horizon',
+        x: 2750,
+        y: 925,
+        w: 1080,
+        h: 97,
+        z: -1,
+        r: 0,
+      }),
+    ]),
+  }),
+
+  GHV5B9093K42J9S: Object.freeze({
+    why: 'wide-viewport parallax uncovered sky through a ground wedge at x 3043..3097, y 860..885 (Kajuu sibling of #1664/#1722)',
+    decos: Object.freeze([
+      Object.freeze({
+        id: 'fix_1722_piyaz_ground_backing',
+        layer: 'T_1308780325301',
+        sprite: 'dirt_horizon',
+        x: 3250,
+        y: 920,
+        w: 1080,
+        h: 97,
+        z: -1,
+        r: 0,
+      }),
+    ]),
+  }),
+
+  GHV9BF0AUJ42CLQ: Object.freeze({
+    why: 'wide-viewport parallax uncovered sky through a ground wedge at x 3057..3093, y 879..889 (Kajuu sibling of #1664/#1722)',
+    decos: Object.freeze([
+      Object.freeze({
+        id: 'fix_1722_robenaa_ground_backing',
+        layer: 'T_1308777036538',
+        sprite: 'dirt_horizon',
+        x: 3250,
+        y: 930,
+        w: 1080,
+        h: 97,
+        z: -1,
+        r: 0,
+      }),
+    ]),
+  }),
+
+  GHVB16RSG652GJ4: Object.freeze({
+    why: 'wide-viewport parallax uncovered sky through a ground wedge at x 3057..3093, y 879..889 (Kajuu sibling of #1664/#1722)',
+    decos: Object.freeze([
+      Object.freeze({
+        id: 'fix_1722_tonga_ground_backing',
+        layer: 'T_1308777036538',
+        sprite: 'dirt_horizon',
+        x: 3250,
+        y: 930,
+        w: 1080,
+        h: 97,
+        z: -1,
+        r: 0,
+      }),
+    ]),
+  }),
+
+  GHVE9CULH652BV2: Object.freeze({
+    why: 'wide-viewport parallax uncovered sky through a ground wedge at x 3057..3096, y 879..893 (Kajuu sibling of #1664/#1722)',
+    decos: Object.freeze([
+      Object.freeze({
+        id: 'fix_1722_pitika_ground_backing',
+        layer: 'T_1308777036538',
+        sprite: 'dirt_horizon',
+        x: 3250,
+        y: 930,
+        w: 1080,
+        h: 97,
+        z: -1,
+        r: 0,
+      }),
+    ]),
+  }),
+
+  // Mino Kree (live report #1730, Jark, Root R22): cliff rocks in `middleground` right of the
+  // upper signpost (2618, -718) leave sky-leaking gaps at world x=2971..2999, y=-344..-320 (392 px)
+  // and x=2887..2991, y=-684..-671 (11 px). Two native `mound_modular_1b_al1` pieces at z=-1 seal
+  // every gap behind the cliff rockwork cleanly.
+  GNV19KE3NSH2JG3: Object.freeze({
+    why: 'cliff rock gaps right of the upper signpost showed sky underneath the rocks (#1730)',
+    decos: Object.freeze([
+      Object.freeze({
+        id: 'fix_1730_mino_cliff_backing_low',
+        sprite: 'mound_modular_1b_al1',
+        x: 2960,
+        y: -290,
+        w: 298,
+        h: 139,
+        z: -1,
+        r: 0,
+      }),
+      Object.freeze({
+        id: 'fix_1730_mino_cliff_backing_high',
+        sprite: 'mound_modular_1b_al1',
+        x: 2945,
+        y: -610,
+        w: 298,
+        h: 139,
+        z: -1,
+        r: 0,
+      }),
+    ]),
+  }),
 });
 
 /** The fix for a street (by its G tsid), or null. */

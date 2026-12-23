@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOME_VISITS_KEEP, homeVisitKey, homeVisitSeen, normalizeNeighboursSlice } from '../public/js/neighbours-mp.js?v=a0bfccba';
-import { polVisitLine } from '../public/js/screen-fx.js?v=6286c524';
+import { polVisitLine } from '../public/js/screen-fx.js?v=5e1a249a';
 import { GAME_DIR } from '../tools/repos.mjs';
 
 const MIN = 60000;

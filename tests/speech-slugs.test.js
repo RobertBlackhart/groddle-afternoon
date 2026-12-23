@@ -31,10 +31,10 @@ import {
   rockResponseKey,
   trantCareResponseKey,
   verbResponse,
-} from '../public/js/verb-responses.js?v=97df8351';
-import { VERB_RESPONSE_POOLS } from '../public/js/verb-responses-data.js?v=0777b59b';
+} from '../public/js/verb-responses.js?v=a6c50890';
+import { VERB_RESPONSE_POOLS } from '../public/js/verb-responses-data.js?v=53e93b4b';
 import { buildVerbResponses, render } from '../tools/build-verb-responses.mjs';
-import { runVerb } from '../public/content.js?v=02035e81';
+import { runVerb } from '../public/content.js?v=10f1a38e';
 import { createAnimalState } from '../public/js/animals.js?v=5a44cfda';
 import { createToolConditionState } from '../public/js/tools.js?v=462473ca';
 import { setTrantTables, createTrantState } from '../public/js/trants.js?v=b9577da7';

@@ -81,10 +81,10 @@ import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=f2b875a0';
 import { setToolRemaining, toolCopies } from '../tools.js?v=462473ca';
 import { isItemFloor, platformYAt } from '../street-model.js?v=ddb8ecaf';
 import { hiresSpriteUrl } from '../sprite-hires.js?v=3d11e1e4';
-import { rollResourceNodeDrop } from './drops-feature.js?v=d680fd0d';
+import { rollResourceNodeDrop } from './drops-feature.js?v=af8b45ee';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { resourceNodeResponseKey, verbResponse } from '../verb-responses.js?v=97df8351';
+import { resourceNodeResponseKey, verbResponse } from '../verb-responses.js?v=a6c50890';
 import { rollSlothBonusSnails } from '../imagination-effects.js?v=97efb054';
 import { SLOTH_ART_DIR, SLOTH_KNOCKER_ART, SLOTH_LOOPERS, SLOTH_SHEETS } from '../sloth-art.js?v=01556b75';
 import { SLOTH_FULL_PEEK_GAP_MS, SLOTH_PEEK_GAP_MS, chooseSlothLine, slothCellAt, slothIdleTick, slothTimeline } from '../sloth-encounter.js?v=d5b2b548';
@@ -127,14 +127,14 @@ import {
   springDustTrapsOnArrival,
 } from '../resource-nodes.js?v=fe8b247a';
 import { frameTexture as sheetFrameTexture, loadKeptTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
-import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=22f6bf7b';
+import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=3d8bb68e';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=7c8cc032';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=b5d26d9a';
 import { playItemOverlay } from '../item-overlay.js?v=49e32bef';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=f1fceb7c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { salmonSwimAt } from '../street-creatures.js?v=db4f6009';
+import { salmonSwimAt } from '../street-creatures.js?v=3540d7c0';
 import { GAME_EPOCH_MS } from '../game-day.js?v=6a8d27b7';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
@@ -1598,16 +1598,17 @@ export function sfxFor(result) {
 }
 
 /**
- * sendResponse(key, pc, slugs) after a scrape, peat harvest or dig: the
- * energy, mood and iMG the package moved (inc_skill_packages.js 485-575),
- * plus a drop's currants and favor (557-571). mortar_barnacle.js 290,
- * ice_knob.js 308, peat_1.js 288-293, dirt_pile.js 360-445
- * (js/verb-responses.js resourceNodeResponseKey).
+ * sendResponse(key, pc, slugs) after a scrape, peat harvest, dig or paper tree
+ * verb: the energy, mood and iMG the package moved (inc_skill_packages.js
+ * 485-575), plus a drop's currants and favor (557-571). mortar_barnacle.js 290,
+ * ice_knob.js 308, peat_1.js 288-293, dirt_pile.js 360-445, paper_tree.js 477,
+ * 586, 594 (js/verb-responses.js resourceNodeResponseKey).
  */
 export function talkbackFor(result, drop = null) {
   if (!result?.ok) return null;
   const hit = Boolean(drop?.hit && drop.result);
   const key = resourceNodeResponseKey(result.classTsid, {
+    verbId: result.verbId || null,
     qty: result.outputs?.[0]?.qty || 0,
     gotDrop: hit,
     gone: result.dugOut === true,

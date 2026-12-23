@@ -16,14 +16,14 @@ import {
   responsePool,
   shrineDonationResponseKey,
   verbResponse,
-} from '../public/js/verb-responses.js?v=97df8351';
-import { VERB_RESPONSE_POOLS } from '../public/js/verb-responses-data.js?v=0777b59b';
-import { runVerb } from '../public/content.js?v=02035e81';
+} from '../public/js/verb-responses.js?v=a6c50890';
+import { VERB_RESPONSE_POOLS } from '../public/js/verb-responses-data.js?v=53e93b4b';
+import { runVerb } from '../public/content.js?v=10f1a38e';
 import { setTrantTables, createTrantState } from '../public/js/trants.js?v=b9577da7';
 import { setMetabolicLossGate } from '../public/js/metabolics.js?v=48f784bf';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=fe8b247a';
-import { talkbackFor } from '../public/js/features/resource-nodes-feature.js?v=16d96ad5';
-import { plotVerbSlugs } from '../public/js/features/patches-feature.js?v=c1a39a1c';
+import { talkbackFor } from '../public/js/features/resource-nodes-feature.js?v=dfb1488d';
+import { plotVerbSlugs } from '../public/js/features/patches-feature.js?v=97681448';
 import { createKitty, petKitty } from '../public/js/heli-kitties.js?v=741e5bfd';
 import { createToolConditionState } from '../public/js/tools.js?v=462473ca';
 
@@ -166,7 +166,45 @@ describe('resource nodes and patches', () => {
     assert.equal(resourceNodeResponseKey('dirt_pile', { gone: true, loam: true }), 'dirt_pile_gone');
     assert.equal(resourceNodeResponseKey('dirt_pile', { loam: true, helped: true }), 'dig_loam_helped');
     assert.equal(resourceNodeResponseKey('dirt_pile', {}), 'dig_dirt');
+    assert.equal(resourceNodeResponseKey('paper_tree', { verbId: 'harvest' }), 'harvest');
+    assert.equal(resourceNodeResponseKey('paper_tree', { verbId: 'pet' }), 'pet');
+    assert.equal(resourceNodeResponseKey('paper_tree', { verbId: 'water' }), 'water');
+    assert.equal(resourceNodeResponseKey('paper_tree', {}), null);
     assert.equal(resourceNodeResponseKey('jellisac'), null);
+  });
+
+  it('Paper Tree speaks its 31 original 3-line haikus on harvest, pet, and water (I731)', () => {
+    assert.equal(VERB_RESPONSE_POOLS.paper_tree.harvest.length, 11);
+    assert.equal(VERB_RESPONSE_POOLS.paper_tree.pet.length, 10);
+    assert.equal(VERB_RESPONSE_POOLS.paper_tree.water.length, 10);
+    for (const verb of ['harvest', 'pet', 'water']) {
+      for (const haiku of VERB_RESPONSE_POOLS.paper_tree[verb]) {
+        assert.doesNotMatch(haiku, /<br/i);
+        assert.equal(haiku.split('\n').length, 3, `${verb} haiku should have 3 lines: ${haiku}`);
+      }
+    }
+    const node = createResourceNode('paper_tree', { seed: 'haiku' });
+    const pc = { energy: 80, mood: 40, imagination: 0, xp: 0 };
+    const harvested = harvestResourceNode(node, {}, pc, { verbId: 'harvest', now: 1_800_000_000_000, dayKey: '2026-01-01', rng: () => 0 });
+    assert.equal(harvested.ok, true, harvested.message);
+    const hBubble = talkbackFor(harvested);
+    assert.equal(hBubble.key, 'harvest');
+    assert.ok(VERB_RESPONSE_POOLS.paper_tree.harvest.includes(hBubble.text));
+    assert.equal(hBubble.slugs, null);
+
+    const petted = harvestResourceNode(node, {}, pc, { verbId: 'pet', now: 1_800_000_000_000, dayKey: '2026-01-01', rng: () => 0 });
+    assert.equal(petted.ok, true, petted.message);
+    const pBubble = talkbackFor(petted);
+    assert.equal(pBubble.key, 'pet');
+    assert.ok(VERB_RESPONSE_POOLS.paper_tree.pet.includes(pBubble.text));
+    assert.ok(pBubble.slugs?.xp > 0);
+
+    const watered = harvestResourceNode(node, { watering_can: 1 }, pc, { verbId: 'water', now: 1_800_000_000_000, dayKey: '2026-01-01', rng: () => 0, toolState: createToolConditionState() });
+    assert.equal(watered.ok, true, watered.message);
+    const wBubble = talkbackFor(watered);
+    assert.equal(wBubble.key, 'water');
+    assert.ok(VERB_RESPONSE_POOLS.paper_tree.water.includes(wBubble.text));
+    assert.ok(wBubble.slugs?.xp > 0);
   });
 
   it('a scrape answers with the energy and iMG it moved, and a drop\'s currants', () => {

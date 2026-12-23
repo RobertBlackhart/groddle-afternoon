@@ -36,7 +36,7 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { mountNoteView, closeNoteView } from '../note-view.js?v=309ed2ae';
 import { SNAP_TEXT, appendSnapRichText } from '../snap-links.js?v=413ce5e8';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { greyWaitingVerbs } from '../street-objects.js?v=56103cd3';
+import { greyWaitingVerbs } from '../street-objects.js?v=32d1bfba';
 import { answerWaitMs } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=e9b89017';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=22ed396c';
@@ -89,7 +89,7 @@ import {
   setHallGoals,
   stageTended,
   tendsLeft,
-} from '../hall-goals.js?v=6e595913';
+} from '../hall-goals.js?v=8f4c705b';
 
 export const HALL_GOALS_FEATURE_ID = 'hall-goals';
 const BOARD_CLASS = 'hall_request_board';

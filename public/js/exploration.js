@@ -57,14 +57,26 @@ export const GREETING_LOCATIONS = new Set([
 /** config_prod.js:662 transit_instances stations (the subway's twelve), left out by location.js:2759 transit_is_station. */
 export const TRANSIT_STATIONS = new Set(SUBWAY_LINE.stations.map((s) => s.streetTsid));
 
+/**
+ * #1724 (Austin Option A, 2026-12-22, reconciling #441 and #1611): the three secret hidden floors
+ * (js/hidden-floors.js HIDDEN_FLOOR_TSIDS) are left out of Completist hub counts so no player ever
+ * misses a Completist badge for a secret AND visiting an ordinary off-map place (Afar Cleft,
+ * Hakusan Heaps Towers, Symphonious Maximus) never lets a drawn map street stay unvisited.
+ */
+export const HIDDEN_FLOOR_STREETS = new Set([
+  'GA9QUBPI49J2MOB', // The lost floor (Tamila, hub 92)
+  'GDOOSA8V29J24I3', // The forgotten floor (Muufo, hub 97)
+  'GUV1CSSE49J2P2C', // The missing floor (Uralia, hub 51)
+]);
+
 const G = (tsid) => String(tsid || '').replace(/^L/, 'G');
 
 /**
  * location.js:2756-2770 countsTowardHubAchievement: never a transit station, a
- * machine room or a start (greeting) street. Every visit still counts as a
- * location (locations_visited, or hidden_locations_visited for a machine room).
+ * machine room, a start (greeting) street, or a secret hidden floor (#1724). Every visit still
+ * counts as a location (locations_visited, or hidden_locations_visited for a machine room).
  */
-export const isNonCountingStreet = (tsid) => isMachineRoom(tsid) || GREETING_LOCATIONS.has(G(tsid)) || TRANSIT_STATIONS.has(G(tsid));
+export const isNonCountingStreet = (tsid) => isMachineRoom(tsid) || GREETING_LOCATIONS.has(G(tsid)) || TRANSIT_STATIONS.has(G(tsid)) || HIDDEN_FLOOR_STREETS.has(G(tsid));
 
 /**
  * Streets nothing in the remake leads to (no signpost, door, teleporter, quest room entry, subway or

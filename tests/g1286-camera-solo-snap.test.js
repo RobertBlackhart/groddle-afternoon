@@ -30,7 +30,7 @@ import { cameraModeFeature } from '../public/js/features/camera-mode-feature.js?
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=g1286';
 import { SNAP_COPY, snapFileName } from '../public/js/snaps.js?v=b581ad49';
 import { remakeStatus, isOfferedInRemake } from '../public/js/imagination-remake.js?v=da30679f';
-import { HOUSE_FILE_SNAP_NOTE, grantPracticeSnapshottery, showHouseFileReport } from '../public/js/house-file-loader.js?v=2832f20d';
+import { HOUSE_FILE_SNAP_NOTE, grantPracticeSnapshottery, showHouseFileReport } from '../public/js/house-file-loader.js?v=5f56af55';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=6b81d39a';
 import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=fe489359';
 

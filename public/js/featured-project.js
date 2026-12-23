@@ -17,7 +17,7 @@
  */
 
 import { projectReachable } from './open-roads.js?v=47e24943';
-import { inWords } from './hall-goals.js?v=6e595913';
+import { inWords } from './hall-goals.js?v=8f4c705b';
 import { TOWER_RESTORES } from './apartment-tower-restore.js?v=f0ef2589';
 
 export const FEATURED_TEXT = Object.freeze({

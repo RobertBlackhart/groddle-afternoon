@@ -124,7 +124,7 @@ import {
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=414f0c6e';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=5fd19bda';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=10154669';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=8ab7e565';
 import { loadStreetData } from '../street-loader.js?v=85f922cb';
@@ -2636,7 +2636,13 @@ function openCabinet(engine) {
     slots,
     item: (cls) => ({ label: labelOf(cls), plural: pluralOf(cls), icon: iconOf(cls), wear: null }),
     stackmax,
-    accepts: (cls) => (isTool(cls) ? 'Tools stay out of the group cabinet.' : isFurniture(cls) ? STORAGE_TEXT.cantGoIn : null),
+    accepts: (cls) => {
+      if (isTool(cls)) return 'Tools stay out of the group cabinet.';
+      if (isFurniture(cls)) return STORAGE_TEXT.cantGoIn;
+      const empty = engine.query?.('packSaleBags', cls, engine);
+      if (empty != null && empty < 1) return 'Empty a bag before putting it in the group cabinet.';
+      return null;
+    },
     moveHere: STORAGE_TEXT.moveHere,
     put: ({ cls, count, slot }) => cabinetMove(engine, 'put', cls, count, slot),
     take: (slot, n) => {
@@ -2659,7 +2665,16 @@ function cabinetMove(engine, kind, cls, n, slot = null) {
     return 0;
   }
   const count = Math.max(1, Math.floor(Number(n) || 0));
-  if (kind === 'put' && countItem(engine.inv, cls) < count) return 0;
+  if (kind === 'put') {
+    if (countItem(engine.inv, cls) < count) return 0;
+    // R63/R76: group cabinets store { class, n } only (no bag contents), so line up empty bags
+    // via packSaleBags and refuse putting filled bags in (matching mail and key-holder cabinets).
+    const empty = engine.query?.('packSaleBags', cls, engine);
+    if (empty != null && count > empty) {
+      cabWin?.handle?.note?.('Empty a bag before putting it in the group cabinet.', true);
+      return 0;
+    }
+  }
   const frame = { group: room.group, op: newOpId('hcab'), kind, class: cls, n: count, slot: Number.isInteger(slot) ? slot : null };
   c.send('hall_cabinet_move', frame);
   cabWin?.handle?.note?.('…');

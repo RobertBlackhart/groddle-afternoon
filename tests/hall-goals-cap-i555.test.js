@@ -19,10 +19,10 @@ import {
   requestCapMax,
   requestCapPercent,
   requestTarget,
-} from '../public/js/hall-goals.js?v=6e595913';
+} from '../public/js/hall-goals.js?v=8f4c705b';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
-import { hallGoalsFeature as feature, demoGoalsClient, openBoard } from '../public/js/features/hall-goals-feature.js?v=bb1c77b3';
+import { hallGoalsFeature as feature, demoGoalsClient, openBoard } from '../public/js/features/hall-goals-feature.js?v=4cace4e6';
 import { setHallDemo } from '../public/js/hall-demo.js?v=414f0c6e';
 import { fakePixi } from './fake-scene.js';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
@@ -163,9 +163,9 @@ describe('I555 adaptive cap tiers and scaled totals', () => {
       [5, 30, 30, 21],
       [6, 30, 30, 21],
       [7, 30, 30, 21],
-      [8, 25, 25, 18],
-      [10, 25, 25, 18],
-      [12, 25, 25, 18],
+      [8, 15, 15, 11],
+      [10, 15, 15, 11],
+      [12, 15, 15, 11],
     ];
     for (const [m, pct, cap100, cap70] of tiers) {
       assert.equal(requestCapPercent(m), pct, `M=${m} pct`);

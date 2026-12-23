@@ -35,7 +35,7 @@
  * window.groddleTreehouse { buy(lot), sell(), listing(), refresh(), name(show), soloName(name) } on a local host.
  */
 
-import { loadDecoManifest } from '../street-render.js?v=95aa0f01';
+import { loadDecoManifest } from '../street-render.js?v=83852f44';
 import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=1beebc9d';
 import { loadStreetData } from '../street-loader.js?v=85f922cb';
 import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';

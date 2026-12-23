@@ -176,7 +176,7 @@ import {
   treeSkill,
   usedToday,
   waitingIds,
-} from '../street-objects.js?v=56103cd3';
+} from '../street-objects.js?v=32d1bfba';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=00476de8';
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
@@ -214,7 +214,7 @@ import {
   dragonWalkAt,
   kittyWalkAt,
   walkerSpan,
-} from '../street-creatures.js?v=db4f6009';
+} from '../street-creatures.js?v=3540d7c0';
 
 export const STREET_OBJECTS_FEATURE_ID = 'street-objects';
 const RECONCILE_MS = 250;

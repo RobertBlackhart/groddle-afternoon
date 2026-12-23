@@ -47,7 +47,7 @@ import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimin
 import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from './game-day.js?v=6a8d27b7';
 import { SING_TO, singUsesToday } from './animal-flattery.js?v=00eec4db';
 import { isNodeId, isRockId } from './yard-stock-mp.js?v=30602925';
-import { STICK_ANIMAL } from './yard-wander.js?v=9a4e7861';
+import { STICK_ANIMAL } from './yard-wander.js?v=b1363b02';
 import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
 import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=748586dd';
 import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=333d18ae';

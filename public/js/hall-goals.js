@@ -160,9 +160,10 @@ export function requestTarget(def, active = 1) {
 }
 
 /**
- * I555 (Austin Option A): adaptive per-member share cap percentage by active group member count.
- * Solo halls (<= 1) are uncapped (0) so they never wait 12 hours; small groups get wider shares
- * so they can finish without stalling; 8+ active groups cap at 25% (matches hall_goals.go).
+ * I555 / #1739 (I735, Austin Option A 2026-12-22): adaptive per-member share cap percentage by
+ * active group member count. Solo halls (<= 1) are uncapped (0) so they never wait 12 hours; small
+ * groups get wider shares so they can finish without stalling; 8+ active groups cap at 15%
+ * (matches hall_goals.go).
  */
 export function requestCapPercent(active = 1) {
   const m = Math.floor(Number(active) || 0);
@@ -171,7 +172,7 @@ export function requestCapPercent(active = 1) {
   if (m === 3) return 50;
   if (m === 4) return 40;
   if (m <= 7) return 30;
-  return 25;
+  return 15;
 }
 
 /** Adaptive per-member share cap for `target` and `active` members (0 when uncapped or target < 4). */

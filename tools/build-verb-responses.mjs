@@ -9,7 +9,7 @@
  *
  * Only the verb keys the remake plays are kept (pet, nibble, squeeze,
  * massage, milk, water, mining, shrine donations, barnacle and ice
- * scraping, peat harvests, dirt digging). Harvest talk for the living trees
+ * scraping, peat harvests, dirt digging, paper tree haikus). Harvest talk for the living trees
  * is in js/trants.js, the wood tree's in js/woodcutting.js, the patches' in
  * js/patches.js. The twelve rock classes share one table (include/mining.js
  * keys) and the three peat bogs another; the build throws if one differs.
@@ -33,7 +33,7 @@ const PEATS = ['peat_1', 'peat_2', 'peat_3'];
 /** js/shrines.js GIANTS ids; the shrine classes are npc_shrine_<id>. */
 const SHRINE_GIANTS = ['alph', 'cosma', 'friendly', 'grendaline', 'humbaba', 'lem', 'mab', 'pot', 'spriggan', 'ti', 'zille'];
 const SHRINES = SHRINE_GIANTS.map((g) => `npc_shrine_${g}`);
-const RESOURCE_NODES = ['mortar_barnacle', 'ice_knob', 'dirt_pile'];
+const RESOURCE_NODES = ['mortar_barnacle', 'ice_knob', 'dirt_pile', 'paper_tree'];
 
 /** Which response keys each class keeps (a RegExp over the key). */
 const KEEP = {
@@ -46,6 +46,7 @@ const KEEP = {
   mortar_barnacle: /^scrape/,
   ice_knob: /^scrape/,
   dirt_pile: /^(dig_|dirt_pile_gone$)/,
+  paper_tree: /^(harvest|pet|water)$/,
   peat_1: /^harvest_peat_/,
 };
 
@@ -81,9 +82,14 @@ function readResponses(gsjs, cls) {
   const src = readFileSync(join(gsjs, file), 'utf8');
   const { text, line } = responsesLiteral(src, file);
   const all = vm.runInNewContext(`(${text})`, Object.create(null), { timeout: 1000 });
-  // G955 (#472): the lines are Flash htmlText ("i &lt;3 u"); the bubbles draw plain text, so the
-  // entities become characters here, once (js/html-text.js).
-  for (const key of Object.keys(all)) if (Array.isArray(all[key])) all[key] = all[key].map((line) => (typeof line === 'string' ? decodeEntities(line) : line));
+  // G955 (#472): the lines are Flash htmlText ("i &lt;3 u", Paper Tree "<br>" haiku breaks);
+  // the bubbles draw plain text (PIXI.Text splits on "\n"), so <br> and entities become plain
+  // characters here, once (js/html-text.js).
+  for (const key of Object.keys(all)) {
+    if (Array.isArray(all[key])) {
+      all[key] = all[key].map((line) => (typeof line === 'string' ? decodeEntities(line.replace(/\s*<br\s*\/?>\s*/gi, '\n')) : line));
+    }
+  }
   return { all, source: `${file} ${line}` };
 }
 

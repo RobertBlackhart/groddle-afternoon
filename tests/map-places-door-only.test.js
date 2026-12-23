@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { availableHubStreets, countingStreetsOffMap, hubStreetTotal } from '../public/js/exploration.js?v=7dd8c1ab';
-import { buildHubMapView } from '../public/js/map-graph.js?v=f58ba7bb';
+import { availableHubStreets, countingStreetsOffMap, hubStreetTotal } from '../public/js/exploration.js?v=3f271117';
+import { buildHubMapView } from '../public/js/map-graph.js?v=2348a6cb';
 import { hubMapSubtitle } from '../public/js/panel-copy.js?v=2c6a8507';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { mapPlacesFor, mapPlacesSummary } from '../public/js/map-places.js?v=aceb338a';
@@ -39,9 +39,8 @@ const viewOf = (hubId) => {
  * on. (Streets nothing leads to at all are out of the count: tests/completist-reachable.test.js.)
  */
 const NO_DOOR = Object.freeze({
-  GUV1CSSE49J2P2C: 'The missing floor: a secret, by a hidden teleporter on Ilmenskie',
-  GA9QUBPI49J2MOB: 'The lost floor: a secret, by a hidden teleporter on Goorsh Gam',
-  GDOOSA8V29J24I3: 'The forgotten floor: a secret, by a hidden teleporter on Odena Odes',
+  // #1724: the three secret hidden floors (GUV1CSSE49J2P2C, GA9QUBPI49J2MOB, GDOOSA8V29J24I3) are
+  // excluded from Completist hub counting in exploration.js HIDDEN_FLOOR_STREETS.
   GTJ101M7R9O1HTT: 'Subway Train: the subway takes you',
   GIFH2AKJ5I735SV: 'Winter Walk: its quest takes you',
   GIFNNTRK1073PQ6: 'Winter Haven: its quest takes you',

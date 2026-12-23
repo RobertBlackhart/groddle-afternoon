@@ -60,8 +60,8 @@ import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadTe
 import { HOME_APARTMENT_TSID } from '../homes.js?v=33c6b093';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=5fd19bda';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=95aa0f01';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=10154669';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=83852f44';
 import { homeStreetLayout } from '../home-cultivation.js?v=333d18ae';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=85f922cb';
@@ -136,9 +136,9 @@ import {
   REAL_ESTATE_DEED_2,
   REAL_ESTATE_DEED_2_DEF,
 } from '../abode-deed-quests.js?v=868c8370';
-import { acceptOffer } from '../quest-offers.js?v=22f6bf7b';
-import { parseQuestConversation } from '../quests.js?v=40bb2830';
-import { towerApi } from './home-tower-feature.js?v=47e7253c';
+import { acceptOffer } from '../quest-offers.js?v=3d8bb68e';
+import { parseQuestConversation } from '../quests.js?v=f304b29a';
+import { towerApi } from './home-tower-feature.js?v=0053968d';
 import { TREEHOUSE_STYLES, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=dfcafb09';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=0c250885';
 import { homeSaleDialog } from '../home-sale.js?v=dd477149';
@@ -399,7 +399,7 @@ export async function unlockAbodeSlot(engine, tier) {
     const unlockedTiers = soloBonusUnlocked >= 3 ? [1, 2] : soloBonusUnlocked >= 1 ? [1] : [];
     if (unlockedTiers.includes(t)) return { ok: false, why: 'already', text: 'You have already unlocked this extra abode deed.', slots: getAbodeSlots(engine) };
     if (def.requiresTier && !unlockedTiers.includes(def.requiresTier)) return { ok: false, why: 'prereq', text: 'Unlock the first extra abode deed first.', slots: getAbodeSlots(engine) };
-    const completed = engine?.pc?.quests?.completed || engine?.query?.('completedQuests') || [];
+    const completed = engine?.questState?.completed || engine?.pc?.quests?.completed || engine?.query?.('completedQuests') || [];
     if (!Array.isArray(completed) || !completed.includes(def.quest)) return { ok: false, why: 'quest', text: `Complete "${def.title}" first.`, slots: getAbodeSlots(engine) };
     if ((Number(engine?.pc?.level) || 1) < def.minLevel) return { ok: false, why: 'level', text: `You need to reach level ${def.minLevel} first.`, slots: getAbodeSlots(engine) };
     if (purse(engine) < def.price) return { ok: false, why: 'currants', text: QUARTER_TEXT.notEnough, slots: getAbodeSlots(engine) };
@@ -1857,7 +1857,7 @@ async function abodePlaceSell(engine, id) {
 /** The slot fold's model (js/ui/abode-slots.js abodeDeedModel). */
 function abodeSlotCards(engine) {
   if (engine.homeContext?.()?.owned !== true) return null;
-  const completed = engine?.pc?.quests?.completed || engine?.query?.('completedQuests') || [];
+  const completed = engine?.questState?.completed || engine?.pc?.quests?.completed || engine?.query?.('completedQuests') || [];
   return abodeDeedModel(getAbodeSlots(engine), ABODE_DEED_TIERS, { completed, level: engine?.pc?.level, currants: purse(engine) });
 }
 

@@ -66,11 +66,19 @@ export const ACHIEVEMENT_CONDITION_OVERRIDES = Object.freeze({
     'GCR10281EUK11H0 Old Gregarious Towers (not archived)']),
   rasana_completist: everyStreet('655', '109', 37, 38, [
     'GUV47PRP8DF2CG6 ZZ Kumbham Bham obs, GUV3BKB1DOE2BJ2 main street for hub 109 (dev)']),
-  // #1611 (call 185, Austin 2026-12-20: nobody misses a badge for a secret). Muufo, Tamila and Uralia
-  // keep Tiny Speck's own counts (achievements/muufo_completist.js:17-22 32, tamila_completist.js 31,
-  // uralia_completist.js 4, and its "four streets"), not #441's every street: each hub holds a hidden
-  // floor (js/hidden-floors.js HIDDEN_FLOOR_TSIDS), which every street would require. The counter counts
-  // any street of the hub's map, the floor included (location.js:2756-2774), so any 32 of Muufo's 35 do.
+  // #1724 (Austin Option A, 2026-12-22, reconciling #441 and #1611): the three secret hidden floors
+  // (The lost floor, The forgotten floor, The missing floor) are excluded from counting in
+  // exploration.js HIDDEN_FLOOR_STREETS so no player ever needs a secret for a Completist, while
+  // every non-secret street of Tamila (31 drawn + Afar Cleft = 32), Muufo (32 drawn + Hakusan Heaps
+  // Towers & Basement = 34), and Uralia (4 drawn + Symphonious Maximus = 5) is required 1:1 so no
+  // drawn street can remain unvisited after earning the badge.
+  tamila_completist: everyStreet('605', '92', 31, 32, [
+    'GA9QUBPI49J2MOB The lost floor (secret hidden floor, exploration.js HIDDEN_FLOOR_STREETS)']),
+  muufo_completist: everyStreet('599', '97', 32, 34, [
+    'GHVHDUF7PVC2D3E GHVC6LAT70D23MG GHVDQMOA80D245R Muufo Start (greeting)',
+    'GDOOSA8V29J24I3 The forgotten floor (secret hidden floor, exploration.js HIDDEN_FLOOR_STREETS)']),
+  uralia_completist: everyStreet('493', '51', 4, 5, [
+    'GUV1CSSE49J2P2C The missing floor (secret hidden floor, exploration.js HIDDEN_FLOOR_STREETS)']),
 
   // #154 (Austin 2026-11-09: make it earnable, Eleven Giants' rule). Tiny Speck's
   // achievements/brillah_completist.js:17 ships `var conditions = {};`, so nothing

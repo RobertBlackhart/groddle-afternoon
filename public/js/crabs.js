@@ -402,14 +402,38 @@ export function crabHugTooltip(memory, dayKey) {
   return CRAB_COPY.hugTooltip;
 }
 
+/**
+ * #1725 (I732, Austin Option A 2026-12-22): whether the player can initiate a tune from the crab's
+ * verb menu. Unlike crabWantsMusic (the automatic collision call-out), this ignores `ignoredToday`
+ * so a 30 s AFK timeout, walk-away, or "Never mind" only silences automatic call-outs.
+ */
+export function crabCanPlayTune(memory, { inv, dayKey, offering = false } = {}) {
+  if (offering) return { ok: false, reason: 'This crab is already listening.' };
+  if (hasPlayedToday(memory, dayKey)) return { ok: false, reason: 'This crab has already heard a tune today.' };
+  if (!musicblocksInPack(inv).length) return { ok: false, reason: 'Carry a Musicblock to play a tune.' };
+  return { ok: true, reason: '' };
+}
+
 /** The crab's menu (sort_on 50 each, so alphabetical). debug/engage are admin only. */
-export function crabVerbs(memory, dayKey) {
-  return [
+export function crabVerbs(memory, dayKey, opts = null) {
+  const verbs = [
     { id: 'crab_flatter', label: 'flatter', tooltip: CRAB_COPY.flatterTooltip, enabled: true, reason: '', durationMs: 0 },
     { id: 'crab_hug', label: 'hug', tooltip: crabHugTooltip(memory, dayKey), enabled: true, reason: '', durationMs: 0 },
     { id: 'crab_insult', label: 'insult', tooltip: CRAB_COPY.insultTooltip, enabled: true, reason: '', durationMs: 0 },
     { id: 'crab_pinch', label: 'pinch', tooltip: CRAB_COPY.pinchTooltip, enabled: true, reason: '', durationMs: 0 },
   ];
+  if (opts && musicblocksInPack(opts.inv).length > 0) {
+    const can = crabCanPlayTune(memory, { inv: opts.inv, dayKey, offering: Boolean(opts.offering) });
+    verbs.push({
+      id: 'crab_play_tune',
+      label: 'play a tune',
+      tooltip: 'Play a Musicblock for this crab.',
+      enabled: can.ok,
+      reason: can.reason,
+      durationMs: 0,
+    });
+  }
+  return verbs;
 }
 
 /**
