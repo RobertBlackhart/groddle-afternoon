@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.122.0",
+      "date": "2026-12-23",
+      "lines": [
+        "Every home you own now has its own room, furniture and door setting.",
+        "Houses with more floors and flat-topped Towers have a hatch to the roof. You can walk it, or jump off.",
+        "New small wire-rimmed glasses, and an Away button beside Happy, Surprised and Angry.",
+        "Community maps can have rides, seats, and people who lift and carry. You keep what you buy in their shops.",
+        "Tii Street has 14 more treehouses for sale. Cabinets and display boxes now move only in Decorate."
+      ]
+    },
+    {
       "version": "v0.121.0",
       "date": "2026-12-22",
       "lines": [
@@ -205,17 +216,6 @@
         "Unbind a Book into its notes, copy a whole Book, pick a cover colour, and fill a Bookcase's shelves.",
         "Isalan Interval Quarter's 1300 block opens, the Plexus Ball is back, and your Mailbox is on the website.",
         "Routes can skip the subway (Settings), and friends see the same trees, Patches and Fireflies."
-      ]
-    },
-    {
-      "version": "v0.103.0",
-      "date": "2026-12-10",
-      "lines": [
-        "Sit or lie down anywhere, take a nap at home for a little energy, or type /sit, /lie, /nap and /stand.",
-        "Home lights dim or switch off, shelves take under-shelf lights, and fireplaces light and go out like a lamp.",
-        "Copy a note onto Paper with Penpersonship; the copy keeps who wrote it.",
-        "New Encyclopedia guides: getting a home, decorating, trading, travel, street projects and Rook attacks.",
-        "Fixes: Menu > Groups no longer freezes, /home works in group halls, and harvesting keeps your Feat kindnesses."
       ]
     }
   ]
