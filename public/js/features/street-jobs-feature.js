@@ -173,7 +173,7 @@ import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';
 import { normalizeGroups } from '../groups.js?v=6ddec40a';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
-import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=28e4431b';
+import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=882bd7f0';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_SIGNPOST, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, walkFloorAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotSignpostDestinations, lotSignpostHitArm, lotSignpostKey, lotSignpostLayout, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=39c307d6';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=2c222d49';
@@ -184,15 +184,15 @@ import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=fc68b987';
 import { signWords } from '../deco-sign.js?v=9fc97969';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=541efd4a';
 import { WORLD_LABEL_Z, itemZ } from '../item-bands.js?v=ef8603a4';
-import { SIGN_ARMS } from '../map-routes.js?v=3fe4e59c';
+import { SIGN_ARMS } from '../map-routes.js?v=b8a4a767';
 import { TELEPORTERS } from '../hidden-floors.js?v=b1c7b6cb';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
-import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=54ab8831';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=c3dc838a';
+import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList, waitLine } from '../projects-tracker.js?v=7440f1aa';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=f3e70996';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=32b2753f';
-import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=7ec6d328';
-import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=18c12f62';
+import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=0c8a6340';
+import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=6eef7b91';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=01a8d317';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phaseDelayNotice, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=f57a918e';
@@ -4195,6 +4195,7 @@ function openFeatured(engine) {
  * QA (&projectsdemo=1, solo only, G1116): the Projects panel filled for a look without playing for
  * it: the first street upgrades, 2 under way and the rest finished an hour apart (upgrades only, so
  * no road opens), then the panel opens. Kept in the save like any contribution.
+ * &projectsdemo=wait (#1776): the same, the first one's next phase 5 hours 48 min off.
  * &projectsdemo=featured (G805): instead, the featured project's line in the street name bubble as
  * online, for a street project at 40%, and nothing seeded or opened.
  * &projectsdemo=featuredback (#1195): that project featured again after a stand-in, its phase 2 still
@@ -4239,6 +4240,7 @@ function qaProjectsDemo(engine) {
       state.jobs[id] = row;
       const reqs = phaseRequirements(state, catalog, id);
       for (const r of reqs.slice(0, 1 + i)) row.got[r.id] = Math.ceil(r.need / 2);
+      if (demo === 'wait' && i === 0) row.readyAt = now + 348 * 60_000;
     }
     state.jobs[id] = row;
   });
@@ -4421,7 +4423,7 @@ function renderProjectsPanel(engine) {
   const sig = JSON.stringify([
     meta,
     list.featured ? `f:${list.featured.jobId}` : '',
-    ...[...(list.featured ? [list.featured] : []), ...list.active, ...list.done].map((e) => [e.jobId, e.status, e.phase, Math.round(e.progress * 1000), e.known, e.isNew, e.doneAt ? agoMinute(e.doneAt) : 0, e.needs.map((n) => `${n.id}:${n.left}:${n.open}:${n.can}:${n.mark}`).join(','), e.shares.map((s) => Math.round(s.share * 100)).join(','), JSON.stringify(teleport(e)), e.place, e.keptForYou ? 1 : 0]),
+    ...[...(list.featured ? [list.featured] : []), ...list.active, ...list.done].map((e) => [e.jobId, e.status, e.phase, Math.round(e.progress * 1000), e.known, e.isNew, e.doneAt ? agoMinute(e.doneAt) : 0, waitLine(e)?.text || '', e.needs.map((n) => `${n.id}:${n.left}:${n.open}:${n.can}:${n.mark}`).join(','), e.shares.map((s) => Math.round(s.share * 100)).join(','), JSON.stringify(teleport(e)), e.place, e.keptForYou ? 1 : 0]),
   ]);
   if (sig !== pj.sig) {
     pj.sig = sig;
@@ -4568,13 +4570,13 @@ function renderProjectsAhead(engine, { teleport, force = false } = {}) {
 /**
  * Ticket 81: the open panel follows your pack and skills (its can-do marks), as the board follows
  * "you have N" (inventory.js packStamp). Checked once a second; the panel redraws only when what it
- * shows changed (renderProjectsPanel's signature).
+ * shows changed (renderProjectsPanel's signature). And once a minute, for a wait counting down (#1776).
  */
 function tickProjectsPack(engine, now) {
   if (!pj.open || now - (pj.packAt || 0) < 1000) return;
   pj.packAt = now;
   // G801: and the street you stand on (the Roads to a region start there).
-  const stamp = `${packStamp(engine.inv, { currants: engine.pc?.currants }, engine.toolState)}|${(engine.learnedSkills || []).length}|${engine.streetTsid || ''}`;
+  const stamp = `${packStamp(engine.inv, { currants: engine.pc?.currants }, engine.toolState)}|${(engine.learnedSkills || []).length}|${engine.streetTsid || ''}|${Math.floor(Date.now() / 60000)}`;
   if (stamp === pj.pack) return;
   pj.pack = stamp;
   renderProjectsPanel(engine);

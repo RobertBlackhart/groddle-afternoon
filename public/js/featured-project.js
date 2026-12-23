@@ -16,6 +16,7 @@
  * (js/ui/featured-project.js).
  */
 
+import { waitShort } from './opens-when.js?v=be99d655';
 import { projectReachable } from './open-roads.js?v=47e24943';
 import { inWords } from './hall-goals.js?v=8f4c705b';
 import { TOWER_RESTORES } from './apartment-tower-restore.js?v=f0ef2589';
@@ -33,9 +34,9 @@ export const FEATURED_TEXT = Object.freeze({
   againWaiting: (phase, label, when) => `${phase} of ${label} opens ${when}. It is the featured street project again.`,
   // #1195: that wait over, the phase is open (said once, if it is still the featured one).
   opened: (label) => `The next phase of ${label} is open.`,
-  backIn: (back, mins) => `${back} is back in ${mins} min`,
+  backIn: (back, mins) => `${back} is back in ${waitShort(mins)}`,
   // G1023: a street in its 30-minute post-build rest shows no board (Glitch inc_jobs.js 463-467).
-  waiting: (mins) => `Opens in ${mins} min`,
+  waiting: (mins) => `Opens in ${waitShort(mins)}`,
   needs: 'Needs',
   // G802: the skills its tool work needs, marked when you don't know one.
   skills: 'Skills',
@@ -184,7 +185,8 @@ export function featuredWaitMins(f, now = Date.now()) {
  */
 export function featuredPillText(f, now = Date.now()) {
   if (!f) return '';
-  const mins = f.resting ? featuredWaitMins(f, now) : 0;
+  // #1776: waiting between phases too, so the line says it is closed before you go.
+  const mins = featuredWaitMins(f, now);
   return `${FEATURED_TEXT.tag}: ${featuredTitle(f)} · ${mins ? FEATURED_TEXT.waiting(mins).toLowerCase() : `${f.percent}%`}`;
 }
 
@@ -195,7 +197,7 @@ export function featuredStatus(f, now = Date.now()) {
   const mins = featuredWaitMins(f, now);
   if (mins && f.resting) return FEATURED_TEXT.waiting(mins);
   if (mins) {
-    return `${phase || 'The next phase'} opens in ${mins} min`;
+    return `${phase || 'The next phase'} opens in ${waitShort(mins)}`;
   }
   // G1140: standing in for the featured project waiting between phases, and when that one is back.
   const backMins = f.back ? featuredWaitMins(f.back, now) : 0;

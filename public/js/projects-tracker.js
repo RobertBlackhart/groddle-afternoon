@@ -18,6 +18,8 @@
 
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
 import { jobDef, jobDivisor, jobStatus, phaseBaseCost, phaseClass, phaseName, phaseRequirements, workGear } from './street-jobs.js?v=6ee47fb4';
+import { opensWhen } from './opens-when.js?v=be99d655';
+import { reqCapInfo } from './street-jobs-mp.js?v=5c8cf18d';
 import { keptOpen } from './open-roads.js?v=47e24943';
 import { SOLO_PANEL_LINE } from './street-jobs-solo.js?v=60465b24';
 
@@ -46,6 +48,11 @@ export const PROJECTS_TEXT = Object.freeze({
   ready: 'You can do this',
   readySome: 'you can do now',
   haveNone: 'You have none',
+  // Report #1776 (2026-12-23): a project that is not open yet says when, first, and none of its needs says you can do it now.
+  waitNote: 'Nothing can be put in until then.',
+  needsLater: 'Needed when it opens',
+  readyLater: 'You have what it takes',
+  capped: 'You have done your share for now',
   // G656: the featured street project (js/featured-project.js), online only.
   featured: 'Featured',
   featuredCopy: 'The street project everyone is building together. It stays featured until it is built, and another stands in while it waits between phases.',
@@ -186,12 +193,17 @@ export function needCan(r, ctx, labels = {}) {
 }
 
 /** One need as the panel draws it: its words, its picture and count, and whether you can do it now. */
-export function needEntry(r, labels = {}, ctx = null) {
+export function needEntry(r, labels = {}, ctx = null, { waiting = false, cap = null } = {}) {
   const left = Math.max(0, whole(r.need) - whole(r.got));
   const icon = r.type === 'currants' ? CURRANTS_ICON : labels.icon ? labels.icon(r.type === 'work' ? r.classIds?.[0] || r.classId : r.classId) : '';
   // G802: a work need's skill by name, and whether you lack it (null without a ctx), for the featured line.
   const skill = r.type === 'work' && r.skill ? { skill: r.skill, skillName: labels.skill ? labels.skill(r.skill) : String(r.skill), skillMissing: ctx ? !(ctx.learned || []).includes(r.skill) : null } : {};
-  return { id: r.id, type: r.type, classId: r.classId, open: Boolean(r.open), left, text: needLine(r, labels), icon, ...skill, ...needCan(r, ctx, labels) };
+  const able = needCan(r, ctx, labels);
+  // #1776: your share of it is in (the server's cap, js/street-jobs-mp.js reqCapInfo), or the phase is not open yet.
+  const capped = !waiting && Boolean(cap && cap.capLeft <= 0);
+  if (capped) Object.assign(able, { can: 'wait', mark: PROJECTS_TEXT.capped });
+  else if (waiting && able.mark === PROJECTS_TEXT.ready) able.mark = PROJECTS_TEXT.readyLater;
+  return { id: r.id, type: r.type, classId: r.classId, open: Boolean(r.open), left, text: needLine(r, labels), icon, ...skill, ...able, ...(capped ? { capUntil: cap.capLiftsAt } : {}) };
 }
 
 /**
@@ -227,6 +239,7 @@ export function projectEntry(state, catalog, jobId, row, o = {}) {
     const total = phaseBaseCost(def, divisor);
     shares.push({ index: i, name: phaseName(job, p, def), share: total ? Math.min(1, mine / total) : 0, current: i === index && !finished });
   });
+  const waiting = (st.status === 'delayed' || st.status === 'cooldown') && whole(st.until) > now;
   const place = projectPlace(catalog, jobId, { done: finished, closed: o.closed });
   const boards = boardStreets(catalog).get(jobId) || [];
   return {
@@ -241,6 +254,7 @@ export function projectEntry(state, catalog, jobId, row, o = {}) {
     place,
     status: st.status,
     until: whole(st.until),
+    waiting,
     finished,
     known,
     phase: index,
@@ -248,7 +262,7 @@ export function projectEntry(state, catalog, jobId, row, o = {}) {
     phaseName: pc ? phaseName(job, pc.phase, pc.def) : '',
     progress: finished ? 1 : need ? got / need : 0,
     shares,
-    needs: reqs.filter((r) => !r.done).map((r) => needEntry(r, labels, o.ctx || null)),
+    needs: reqs.filter((r) => !r.done).map((r) => needEntry(r, labels, o.ctx || null, { waiting, cap: reqCapInfo(row, r.id, now) })),
     doneAt,
     isNew: finished && doneAt > 0 && doneAt > whole(o.seenAt),
     // G1075: still being built for the world, but its road is open for you (the Map shows it open).
@@ -344,7 +358,6 @@ export function agoWords(ms, now = Date.now()) {
 /** The line under a project's title: where it is and how it stands. */
 export function statusLine(e, now = Date.now()) {
   const where = [e.label && e.kind === 'street' ? `${e.label}, ${e.hub}` : e.hub].filter(Boolean).join('');
-  const mins = (t) => Math.max(1, Math.ceil((t - now) / 60000));
   if (e.finished) {
     if (!e.doneAt) return `${where ? `${where}. ` : ''}The road is open for you.`;
     return `${where ? `${where}. ` : ''}Finished ${agoWords(e.doneAt, now)}.`;
@@ -352,10 +365,29 @@ export function statusLine(e, now = Date.now()) {
   // A one-phase project's phase is often titled the street itself ("{job_location}"): then it says nothing more.
   const own = e.phaseName && e.phaseName !== e.label ? e.phaseName : '';
   const phase = e.phaseCount > 1 ? `Phase ${e.phase + 1} of ${e.phaseCount}${e.phaseName ? `: ${e.phaseName}` : ''}` : own;
-  if (e.status === 'delayed') return `${where ? `${where}. ` : ''}${phase ? `${phase}, opens` : 'Opens'} in ${mins(e.until)} min.`;
-  if (e.status === 'cooldown') return `${where ? `${where}. ` : ''}Opens in ${mins(e.until)} min.`;
+  // #1776: when it opens is its own line on the card (waitLine). A resting street's phase is not next yet.
+  if (e.status === 'cooldown') return where ? `${where}.` : '';
   if (!phase) return where ? `${where}.` : '';
   return `${where ? `${where}. ` : ''}${phase}${/[.!?]$/.test(phase) ? '' : '.'}`;
+}
+
+/**
+ * #1776: when you can next put something in, or null when you can now: { text, note, until }. A phase not open
+ * yet (or a street resting after a build), and a phase where your share of everything it needs is in.
+ */
+export function waitLine(e, now = Date.now()) {
+  if (!e || e.finished) return null;
+  if (e.waiting) {
+    const when = opensWhen(e.until, now);
+    if (!when) return null;
+    const what = e.status === 'delayed' && e.phaseCount > 1 ? `Phase ${e.phase + 1} opens` : 'Opens';
+    return { text: `${what} ${when}.`, note: PROJECTS_TEXT.waitNote, until: e.until };
+  }
+  const open = (e.needs || []).filter((n) => n.open);
+  if (!open.length || !open.every((n) => n.can === 'wait')) return null;
+  const until = Math.min(...open.map((n) => whole(n.capUntil) || Infinity));
+  const when = Number.isFinite(until) ? opensWhen(until, now) : '';
+  return { text: `${PROJECTS_TEXT.capped}, so others can join in.`, note: when ? `You can add more ${when}.` : '', until: when ? until : 0 };
 }
 
 /** "Your part: 40% of phase 1, 12% of phase 2 so far" (the completion card's per-phase share, contributionsText). */

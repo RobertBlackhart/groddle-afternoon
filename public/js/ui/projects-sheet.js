@@ -38,8 +38,8 @@
  * #projects-ahead-list, cards [data-project] with [data-step].
  */
 
-import { PROJECTS_TEXT as T, shareLine, statusLine } from '../projects-tracker.js?v=54ab8831';
-import { featuredTag } from './featured-project.js?v=18c12f62';
+import { PROJECTS_TEXT as T, shareLine, statusLine, waitLine } from '../projects-tracker.js?v=7440f1aa';
+import { featuredTag } from './featured-project.js?v=6eef7b91';
 import { markOff } from './why-off.js?v=98613a13';
 
 export const PROJECTS_PANEL_ID = 'projects-panel';
@@ -285,10 +285,11 @@ function pickSort(doc, id) {
 }
 
 /** The marks beside "You can do this" and the rest; the words say it too (never colour alone). */
-const CAN_MARK = Object.freeze({ yes: '✓', some: '◐', no: '✕' });
+const CAN_MARK = Object.freeze({ yes: '✓', some: '◐', no: '✕', wait: '◷' });
 
 /** "Still needed (5)", and "Still needed (5) · 2 you can do now" once the panel knows your pack. */
-export function needsSummary(needs) {
+export function needsSummary(needs, waiting = false) {
+  if (waiting) return `${T.needsLater} (${needs.length})`;
   const now = needs.filter((n) => n.open && (n.can === 'yes' || n.can === 'some')).length;
   const known = needs.some((n) => n.can);
   return `${T.needs} (${needs.length})${known && now ? ` · ${now} ${T.readySome}` : ''}`;
@@ -345,6 +346,15 @@ export function projectCard(doc, e, o = {}) {
   if (e.isNew) title.append(doc.createTextNode(' '), el(doc, 'span', { class: 'pj-new' }, T.newMark));
   head.append(title, el(doc, 'p', { class: 'pj-where' }, statusLine(e, now)));
   card.append(head);
+  // #1776: when it opens, over everything else: before the needs, and before a Teleport there.
+  const wait = waitLine(e, now);
+  if (wait) {
+    card.dataset.pjWait = String(wait.until);
+    const strip = el(doc, 'p', { class: 'pj-wait' });
+    strip.append(el(doc, 'b', {}, wait.text));
+    if (wait.note) strip.append(doc.createTextNode(' '), el(doc, 'span', {}, wait.note));
+    card.append(strip);
+  }
   if (e.keptForYou) card.append(el(doc, 'p', { class: 'pj-note pj-kept' }, T.keptForYou));
   if (!e.finished) {
     const bar = el(doc, 'div', { class: 'pj-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(e.progress * 100)), 'aria-label': `${e.title}: ${Math.round(e.progress * 100)}% of this phase` });
@@ -365,7 +375,7 @@ export function projectCard(doc, e, o = {}) {
         if (needs.open) o.openNeeds.add(e.jobId);
         else o.openNeeds.delete(e.jobId);
       });
-      needs.append(el(doc, 'summary', {}, needsSummary(e.needs)));
+      needs.append(el(doc, 'summary', {}, needsSummary(e.needs, e.waiting)));
       const ul = el(doc, 'ul', { class: 'pj-need-list' });
       for (const n of e.needs) ul.append(needRow(doc, n));
       needs.append(ul);
