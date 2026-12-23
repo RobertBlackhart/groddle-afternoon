@@ -64,7 +64,7 @@
  */
 
 import { homeRoomOfKey, placeKey } from '../home-rooms.js?v=ad14001e';
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=88a6c9da';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=f62813bc';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { animalFloorY, nearestSurfaceY, stackRestY, underFloorRestY } from '../walk-surface.js?v=7b735c25';

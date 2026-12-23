@@ -31,7 +31,7 @@ import {
   vendorNpcsFor,
   vendorSheet,
 } from '../public/js/vendor-npcs.js?v=90b0c123';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=42b5efe9';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=22b2e457';
 import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=3104135b';
 import { createQuestState } from '../public/js/quests.js?v=0cd0ce93';
 import {

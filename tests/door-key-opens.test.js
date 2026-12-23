@@ -14,9 +14,9 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DOOR_KEYS } from '../public/js/doors.js?v=c68aff30';
-import { DOOR_KEY_OPENS } from '../public/js/door-key-opens-data.js?v=f6c89a93';
-import { doorKeyIdOf, doorKeyOpensShort, doorKeyOpensText } from '../public/js/door-key-opens.js?v=4b86299e';
-import { itemInfoCard } from '../public/js/item-info.js?v=0340e172';
+import { DOOR_KEY_OPENS } from '../public/js/door-key-opens-data.js?v=538fcfff';
+import { doorKeyIdOf, doorKeyOpensShort, doorKeyOpensText } from '../public/js/door-key-opens.js?v=96829f78';
+import { itemInfoCard } from '../public/js/item-info.js?v=d58691b4';
 import { keyedDoors, opensWords } from '../tools/build-door-key-opens.mjs';
 
 const root = join(import.meta.dirname, '..');

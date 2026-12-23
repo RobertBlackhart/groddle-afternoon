@@ -58,7 +58,7 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=4c14cf75';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=857d90c1';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=db2d63a0';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
@@ -67,7 +67,7 @@ import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=462473ca';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=27047263';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=59c1d39a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_DECOR } from './refrigerator.js?v=80989f10';
-import { isBagClass, stackMaxOf } from './pack-slots.js?v=96767d14';
+import { isBagClass, stackMaxOf } from './pack-slots.js?v=7a0cae5b';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=06defa9c';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=e005f10d';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=6ccc40d5';

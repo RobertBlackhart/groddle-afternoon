@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 
 import { isZoneDialog } from '../public/js/notify-view.js?v=774dca90';
 import { REPORT_WINDOW_SELECTOR } from '../public/js/window-stack.js?v=f9167166';
-import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=6a0af777';
+import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=7d2e4c91';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

@@ -29,10 +29,10 @@ import {
   specializeBag,
   stackUp,
   unitOrder,
-} from '../public/js/pack-slots.js?v=96767d14';
+} from '../public/js/pack-slots.js?v=7a0cae5b';
 import { SORT_TAG_CLASSES } from '../public/js/pack-slots-data.js?v=27047263';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=23f85a2c';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=e6c8becc';
 import { createToolConditionState } from '../public/js/tools.js?v=462473ca';
 import { remakeStatus, isOfferedInRemake } from '../public/js/imagination-remake.js?v=da30679f';
 

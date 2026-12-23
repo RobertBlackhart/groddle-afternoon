@@ -36,7 +36,7 @@ import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-ob
 import { indoorReason } from '../public/js/indoors.js?v=8d5922cc';
 import { GAME_HOUR_MS } from '../public/js/game-day.js?v=6a8d27b7';
 import { snowRegionKey, snowSpellAt } from '../public/js/snow-spells.js?v=2e283662';
-import { snowFalls, snowForTests, snowHubFor } from '../public/js/features/seasons-feature.js?v=05cdb781';
+import { snowFalls, snowForTests, snowHubFor } from '../public/js/features/seasons-feature.js?v=2b41a229';
 import { homePlaceAt } from '../public/js/sky-clock.js?v=ba41bb20';
 
 import { TREE_BADGE, TREE_BADGE_COUNTER } from '../public/js/glitchmas-tree.js?v=09711471';
@@ -48,7 +48,7 @@ import {
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3104135b';
 import {
   maybeAwardTreeLighter,
-} from '../public/js/features/glitchmas-keepsake-feature.js?v=fa3d4c98';
+} from '../public/js/features/glitchmas-keepsake-feature.js?v=ee76e28d';
 
 const root = join(import.meta.dirname, '..');
 const streetsDir = join(root, 'public/assets/streets');

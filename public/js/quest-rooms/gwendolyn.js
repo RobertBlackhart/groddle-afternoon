@@ -74,7 +74,7 @@
  * Leave and restart cannot hand out drink after drink.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=88a6c9da';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=f62813bc';
 import { ensureQuestOfferState } from '../quest-offers.js?v=c3044c26';
 import { MEDITATION_MUSIC, ORB_TOOL_SHEET } from '../meditation.js?v=424ebee6';
 import { gainMetabolic, loseMood } from '../metabolics.js?v=48f784bf';

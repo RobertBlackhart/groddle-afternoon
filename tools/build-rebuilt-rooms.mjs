@@ -109,7 +109,7 @@ import {
   bogVillaStreet,
   froughtfulVillaIndexEntry,
 } from '../public/js/bog-apartments.js?v=6451e660';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=64753264';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=24e6b2ea';
 import {
   EVENT_HALL_ARRIVE,
   EVENT_HALL_TSID,

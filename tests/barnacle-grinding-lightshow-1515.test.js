@@ -17,7 +17,7 @@ import {
   setRecipeCatalog,
 } from '../public/js/making.js?v=feb3adc3';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { createDroppedItemState, dropInventoryStack, listDroppedStacks } from '../public/js/world-items.js?v=65cc59e6';
+import { createDroppedItemState, dropInventoryStack, listDroppedStacks } from '../public/js/world-items.js?v=03087fb1';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const game = readFileSync(join(pub, 'game.js'), 'utf8');

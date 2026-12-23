@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createAnimalState } from '../public/js/animals.js?v=5821059f';
-import { getVerbsFor } from '../public/content.js?v=690fc18b';
+import { getVerbsFor } from '../public/content.js?v=f143f68a';
 
 const GSJS = join(import.meta.dirname, '../../glitch-GameServerJS/items/include/animal_naming.js');
 const LEARNED = ['animalkinship_5', 'herdkeeping_1'];

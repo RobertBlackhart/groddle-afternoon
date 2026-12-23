@@ -66,7 +66,7 @@ import {
   ticketDue,
 } from '../hell-tickets.js?v=c497dbea';
 import { hellFeature } from './hell-feature.js?v=7538c740';
-import { doorsFeature } from './doors-feature.js?v=db5aa91a';
+import { doorsFeature } from './doors-feature.js?v=dc00a7c0';
 
 export const HELL_TICKETS_FEATURE_ID = 'hell-tickets';
 

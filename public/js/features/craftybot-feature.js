@@ -59,8 +59,8 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=462473ca';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=feb3adc3';
-import { listDroppedStacks } from '../world-items.js?v=65cc59e6';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=1d181e0c';
+import { listDroppedStacks } from '../world-items.js?v=03087fb1';
+import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=392765a0';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=197fe0e4';
 import {
   CRAFTYBOT,
@@ -105,7 +105,7 @@ import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from 
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b5d26d9a';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=88a6c9da';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=f62813bc';
 import { countFromField, typedCount } from '../ui/count-chooser.js?v=b8570511';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
@@ -113,7 +113,7 @@ import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.
 import { CRAFTY_QUESTS, CRAFTY_QUEST_EVENTS, craftyQuestToOffer } from '../crafty-bot-quests.js?v=a19b0212';
 import { acceptOffer } from '../quest-offers.js?v=c3044c26';
 import { parseQuestConversation } from '../quests.js?v=0cd0ce93';
-import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=0340e172';
+import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=d58691b4';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { saveStore, savedThrough } from '../save-store.js?v=e9b89017';
 

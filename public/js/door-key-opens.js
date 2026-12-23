@@ -7,7 +7,7 @@
  *
  * Pure: no DOM.
  */
-import { DOOR_KEY_OPENS } from './door-key-opens-data.js?v=f6c89a93';
+import { DOOR_KEY_OPENS } from './door-key-opens-data.js?v=538fcfff';
 
 /** door_key_N (or N) -> N, else 0. */
 export function doorKeyIdOf(clsOrId) {

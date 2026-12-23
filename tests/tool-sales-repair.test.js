@@ -20,7 +20,7 @@ import {
   toolWornBaseCost,
 } from '../public/js/tools.js?v=462473ca';
 import { addItem, countItem, createInventory, ensureItem } from '../public/js/inventory.js?v=f2b875a0';
-import { VENDOR_TOOL_ONE, createVendorSellQuote, listSellOffers, vendorSell, vendorSellLine } from '../public/js/vendor.js?v=42b5efe9';
+import { VENDOR_TOOL_ONE, createVendorSellQuote, listSellOffers, vendorSell, vendorSellLine } from '../public/js/vendor.js?v=22b2e457';
 import { createShrineState, donateToShrine, listShrineDonationOptions, quoteShrineDonation } from '../public/js/shrines.js?v=30c3a6b3';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');

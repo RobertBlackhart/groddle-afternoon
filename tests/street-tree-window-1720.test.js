@@ -11,7 +11,7 @@ import { applyTreeState } from '../public/js/street-objects.js?v=6b6e467a';
 import { pickTendBubble, tendVerbStates } from '../public/js/tend-status.js?v=2c8dbc38';
 import { brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=462473ca';
 import { verbRowInner } from '../public/js/ui/verb-menu.js?v=450a7d1d';
-import { getVerbsFor } from '../public/content.js?v=690fc18b';
+import { getVerbsFor } from '../public/content.js?v=f143f68a';
 
 const T0 = 1_700_000_000_000;
 const tree = (over = {}) => ({ ...createTrantState('trant_fruit', { maturity: 10, health: 7 }), ...over });

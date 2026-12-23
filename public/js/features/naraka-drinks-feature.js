@@ -19,7 +19,7 @@
  * narakaDrinkLast (got:id | far:id | gone:id).
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=88a6c9da';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=f62813bc';
 import { itemName } from '../item-names.js?v=02574403';
 import { addItem, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { narakaStreet } from '../hell.js?v=ee626a09';

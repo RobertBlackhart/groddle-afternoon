@@ -31,7 +31,7 @@ import {
   signpostToward,
 } from '../public/js/map-routes.js?v=3fe4e59c';
 import { mapRoutesFeature, hopInReach, DOOR_REACH_Y } from '../public/js/features/map-routes-feature.js?v=6562614a';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=b92b5826';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=ffd00c91';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=7538c740';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=3ed093da';
@@ -43,7 +43,7 @@ import { doorRooms, doorToward, routeGraph } from '../public/js/map-routes.js?v=
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
 import { afterStreetCard, runStreetTransition, streetCardUp } from '../public/js/screen-fx.js?v=5e1a249a';
 import { EMITTED_EVENTS } from '../public/js/quest-offers.js?v=c3044c26';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=f247c696';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=f4e01b2f';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
 import { resurrect } from '../public/js/hell.js?v=ee626a09';
 

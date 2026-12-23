@@ -26,7 +26,7 @@ import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3
 import { createQuestState } from '../public/js/quests.js?v=0cd0ce93';
 import { markOffered, waitingOffers } from '../public/js/quest-offers.js?v=c3044c26';
 import { questOffersFeature, EMERGENCY_SNOOZE_MS } from '../public/js/features/quest-offers-feature.js?v=efb190e6';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=b92b5826';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=ffd00c91';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=7538c740';
 import { HELL_LOCATION, createHellState, croak } from '../public/js/hell.js?v=ee626a09';
 

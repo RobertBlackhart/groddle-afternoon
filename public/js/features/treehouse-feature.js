@@ -70,7 +70,7 @@ import {
 import { abodeDeedHint } from '../ui/abode-slots.js?v=ff6f7bf5';
 import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=742f32b1';
 import { homeSaleDialog } from '../home-sale.js?v=d1ffd282';
-import { buybackLine } from '../home-buyback.js?v=0d131212';
+import { buybackLine } from '../home-buyback.js?v=c52ca445';
 import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=b51c088c';
 import { GAZETTE_TEXT } from '../gazette.js?v=c407880e';
 import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=303e68f2';
