@@ -891,4 +891,4 @@ body.sandbox-page {
 .claude-fixes[hidden] { display: none; }
 .claude-fixes li + li { margin-top: 0.25rem; }
 
-.sb-btn[hidden], .wb-card[hidden] { display: none; }
+.sb-btn[hidden], .sb-check[hidden], .wb-card[hidden] { display: none; }

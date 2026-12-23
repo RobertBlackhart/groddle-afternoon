@@ -504,6 +504,12 @@
     "ours: only on a lab page (ensureItem in the feature): our own art (tools/climb-art).": "climb-lab",
     "ours: the ropes, the tiers and every number below are ours, an experiment to feel": "climb-lab"
   },
+  "public/js/clothing-reskin.js": {
+    "ours: 'Glasses', clears: Object.freeze([]) }), // ours, not Glitch's (#1741,": "avatar-glasses"
+  },
+  "public/js/clothing-sandbox.js": {
+    "ours: // Ours (#1758, I750): the glasses slot of #1741,": "avatar-glasses"
+  },
   "public/js/clothing-sets.js": {
     "ours: config_base.js clothing_slots), and glasses (ours, #1741).": "avatar-glasses"
   },

@@ -9,7 +9,7 @@ import { ANIMS } from '../js/avatar-anims.js?v=88190182';
 import { drawListFor, loadCatalog, paintItems, paintPreview, prepareIdle, prepareLook } from '../js/avatar-compositor.js?v=149ba93f';
 import { createClaudePanel } from './claude-panel.js?v=c793a434';
 import { OUTFIT_SLOTS } from '../js/outfit-svg.js?v=d54912a6';
-import { createReskinPanel } from './reskin-panel.js?v=482f556f';
+import { createReskinPanel } from './reskin-panel.js?v=22a230e9';
 import { defaultVectorFields, randomVectorFields, resolveLook } from '../js/avatar-looks.js?v=4d581d65';
 import { drawListBounds } from '../js/avatar-rig.js?v=7a71faa8';
 import { createMinnAccountCore } from '../js/minn-account-core.js?v=aa712f25';
@@ -29,7 +29,7 @@ import {
   sandboxSlot,
   sanitizePastedSvg,
   serializeDesignPack,
-} from '../js/clothing-sandbox.js?v=da3b1c8e';
+} from '../js/clothing-sandbox.js?v=4b616c1a';
 
 const AVATAR_DIR = '../assets/avatar/';
 const SOLO_APPEARANCE_KEY = 'groddle.avatar.appearance.v1';
@@ -114,7 +114,7 @@ function svgToDataUrl(svg) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-async function processRawDataUrl(dataUrl, cleanOpts) {
+async function processRawDataUrl(dataUrl, cleanOpts, slotId) {
   if (!dataUrl) return null;
   const img = await loadDataUrlImage(dataUrl);
   const maxDim = 512;
@@ -132,7 +132,7 @@ async function processRawDataUrl(dataUrl, cleanOpts) {
   sctx.drawImage(img, 0, 0, w, h);
 
   const imgData = sctx.getImageData(0, 0, w, h);
-  const cleaned = cleanImagePixels(imgData.data, w, h, cleanOpts);
+  const cleaned = cleanImagePixels(imgData.data, w, h, { ...cleanOpts, clearHoles: sandboxSlot(slotId).clearHoles === true });
 
   const outCanvas = document.createElement('canvas');
   outCanvas.width = cleaned.width;
@@ -445,6 +445,9 @@ function refreshPromptUi() {
   const activeLabel = $('#active-slot-label');
   if (activeLabel) activeLabel.textContent = slot.label;
 
+  const backNote = $('#back-view-note');
+  if (backNote) backNote.textContent = slot.backOnlyWhenDrawn ? 'Used when climbing; only for a strap or anything else behind the head' : 'Used when climbing; mirrors Side if empty';
+
   const hairWrap = $('#wrap-allows-hair');
   if (hairWrap) hairWrap.hidden = slot.id !== 'hat';
 
@@ -528,7 +531,7 @@ async function downloadSilhouetteGuidePng() {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#0f172a';
   ctx.font = 'bold 24px system-ui, sans-serif';
-  ctx.fillText(`Groddle guide: a real Glitch ${slot.shortLabel.toLowerCase()} (${label}) in the pink box`, 24, 38);
+  ctx.fillText(`Groddle guide: ${slot.id === 'glasses' ? "the game's own glasses" : `a real Glitch ${slot.shortLabel.toLowerCase()}`} (${label}) in the pink box`, 24, 38);
   ctx.strokeStyle = '#e2e8f0';
   ctx.beginPath();
   ctx.moveTo(512, 100);
@@ -578,10 +581,10 @@ function updateDropzonePreview(id, canvas, placeholder) {
 async function reprocessActiveImages() {
   try {
     state.sideCanvas = state.sideRawDataUrl
-      ? await processRawDataUrl(state.sideRawDataUrl, state.clean)
+      ? await processRawDataUrl(state.sideRawDataUrl, state.clean, state.slot)
       : null;
     state.backCanvas = state.backRawDataUrl
-      ? await processRawDataUrl(state.backRawDataUrl, state.clean)
+      ? await processRawDataUrl(state.backRawDataUrl, state.clean, state.slot)
       : null;
     updateDropzonePreview('#preview-side', state.sideCanvas, 'Side');
     updateDropzonePreview('#preview-back', state.backCanvas, 'Back');
@@ -662,8 +665,8 @@ async function rebuildClosetCanvases() {
   for (const item of state.closet) {
     if (item.kind === 'reskin' || item.kind === 'drawn') continue;
     try {
-      const sideCanvas = await processRawDataUrl(item.sideDataUrl, item.clean);
-      const backCanvas = item.backDataUrl ? await processRawDataUrl(item.backDataUrl, item.clean) : null;
+      const sideCanvas = await processRawDataUrl(item.sideDataUrl, item.clean, item.slot);
+      const backCanvas = item.backDataUrl ? await processRawDataUrl(item.backDataUrl, item.clean, item.slot) : null;
       state.closetCanvases.set(item.id, { sideCanvas, backCanvas });
     } catch {
       // Skip corrupted item
@@ -896,7 +899,8 @@ function renderSlotButtons() {
     btn.addEventListener('click', () => {
       state.slot = slot.id;
       refreshPromptUi();
-      if (state.sideCanvas) rebuildAvatar();
+      // From the picture itself: glasses cut their clear lenses out too (#1758).
+      if (state.sideRawDataUrl) reprocessActiveImages();
       else drawCurrentFrame();
     });
     grid.appendChild(btn);

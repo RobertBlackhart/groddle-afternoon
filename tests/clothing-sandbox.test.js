@@ -19,15 +19,15 @@ import {
   sandboxSlot,
   sanitizePastedSvg,
   serializeDesignPack,
-} from '../public/js/clothing-sandbox.js?v=da3b1c8e';
+} from '../public/js/clothing-sandbox.js?v=4b616c1a';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=64753264';
 
 const ROOT = join(import.meta.dirname, '..');
 
 describe('clothing-sandbox pure engine (I598 / #1683)', () => {
-  it('defines all six garment slots with valid empirical rig bounds', () => {
+  it('defines all seven garment slots with valid empirical rig bounds', () => {
     const ids = SANDBOX_SLOTS.map((s) => s.id);
-    assert.deepEqual(ids, ['dress', 'shirt', 'skirt', 'coat', 'hat', 'shoes']);
+    assert.deepEqual(ids, ['dress', 'shirt', 'skirt', 'coat', 'hat', 'glasses', 'shoes']);
     for (const slot of SANDBOX_SLOTS) {
       assert.ok(slot.sideParts.length >= 1, slot.id);
       assert.ok(slot.backParts.length >= 1, slot.id);
@@ -143,7 +143,8 @@ describe('clothing-sandbox pure engine (I598 / #1683)', () => {
       assert.equal(art.data.idleMerged, true);
       assert.equal(isBoot(art.name), false, `${slot.id} name must never trigger isBoot()`);
       assert.equal(art.source.bitmaps.size, 1);
-      for (const spec of [...slot.sideParts, ...slot.backParts]) {
+      // Glasses have a back only when one is drawn (#1758).
+      for (const spec of [...slot.sideParts, ...(slot.backOnlyWhenDrawn ? [] : slot.backParts)]) {
         assert.ok(art.data.parts[spec.part], `${slot.id} missing part ${spec.part}`);
         assert.equal(art.data.parts[spec.part].frames.length, SANDBOX_TOTAL_FRAMES);
       }

@@ -4,7 +4,7 @@
  * animated Glitch avatar articles for js/avatar-compositor.js.
  *
  * Pure JS (no DOM, no network):
- *  - Empirically measured Glitch rig slot bounds for dress, shirt, skirt, coat, hat, shoes
+ *  - Empirically measured Glitch rig slot bounds for dress, shirt, skirt, coat, hat, shoes, and our glasses (#1758)
  *  - Copy-paste BYO-AI prompts (image-gen PNG or zero-file SVG paste)
  *  - Edge flood-fill background remover + transparent-margin auto-trimmer
  *  - Live affine-rigged custom article builder ({ data, source }) for prepareLook()
@@ -14,7 +14,7 @@
 
 import { CORE_FRAMES, IDLE_FRAMES } from './avatar-anims.js?v=88190182';
 import { normalizeDrawnRecord } from './outfit-svg.js?v=d54912a6';
-import { normalizeReskinRecord } from './clothing-reskin.js?v=733a1092';
+import { normalizeReskinRecord } from './clothing-reskin.js?v=022b42d0';
 
 export const SANDBOX_PACK_KIND = 'groddle-clothing-sandbox-pack';
 export const SANDBOX_PACK_FORMAT = 1;
@@ -135,6 +135,30 @@ export const SANDBOX_SLOTS = Object.freeze([
     sideAngle: 'The hat sits on a very big, round head (about as wide as it is tall) and covers its top and back. Its front (brim, visor, badge, any face opening) points right and its back is on the left. A helmet or mask has its face opening on the right, with the eye holes near the right edge. Keep it wider than it is tall, open at the bottom where the head goes in.',
     backAngle: 'The back of the hat covering the back of a big round head, open at the bottom where the head goes in.',
   }),
+  // Ours (#1758, I750): the glasses slot of #1741, measured on our own pairs (tools/glasses). Drawn over the eyes,
+  // under the hair and the near ear. Nothing shows from behind unless a back picture is given.
+  Object.freeze({
+    id: 'glasses',
+    label: 'Glasses',
+    shortLabel: 'Glasses',
+    recommendedSize: '900 x 380 px',
+    guideViewBox: Object.freeze([-17, -29, 33, -8]),
+    sideParts: Object.freeze([
+      Object.freeze({ part: 'sideGlasses', bounds: Object.freeze([-17, -29, 33, -8]) }),
+    ]),
+    backParts: Object.freeze([
+      Object.freeze({ part: 'backGlasses', bounds: Object.freeze([-27, -22, 27, -8]) }),
+    ]),
+    backOnlyWhenDrawn: true,
+    clearHoles: true,
+    clearsSlots: Object.freeze([]),
+    promptHint: 'A pair of glasses seen turned three quarters to the right: two lenses, the bridge between them and one arm running back to the left.',
+    example: 'glasses_round',
+    sideAngle: 'Both lenses show. The near lens is the wide one, in the middle; the far lens is on the right, narrower (about two thirds as wide) because it is turned away. One arm runs from the near lens to the left edge, where the ear is. Thick frames read best, because the game shows them small.',
+    backAngle: 'Only what shows on the back of the head, such as a strap or the two ends of the arms, with nothing between them. Most glasses need no back picture.',
+    extra: 'Lenses: if they are clear, fill them with exactly the same colour as the background, so they cut out and the eyes show through. Tinted or dark lenses are fine as they are.',
+    extraSvg: 'Lenses: if they are clear, fill them with white at 0.25 opacity, so the eyes show through. Tinted or dark lenses are fine as they are.',
+  }),
   Object.freeze({
     id: 'shoes',
     label: 'Shoes',
@@ -205,8 +229,9 @@ export const SANDBOX_PROMPT_VIEWS = Object.freeze(['side', 'back']);
 export function buildAiDesignPrompt({ slot = 'dress', idea = '', mode = 'image', bgColor = 'white', view = 'side' } = {}) {
   const s = sandboxSlot(slot);
   const what = s.shortLabel.toLowerCase();
+  const a = s.id === 'glasses' ? 'a pair of' : 'a';
   const back = view === 'back';
-  const desc = String(idea || '').trim() || `a whimsical ${what} with playful colour-blocked details`;
+  const desc = String(idea || '').trim() || `${a} whimsical ${what} with playful colour-blocked details`;
   const angle = back
     ? [
       `Angle: the BACK view, which the game shows while the character climbs a ladder. Draw the ${what} exactly as it looks from directly behind the character: symmetrical left to right, showing only its back (no face openings, buttons or front details).`,
@@ -217,7 +242,7 @@ export function buildAiDesignPrompt({ slot = 'dress', idea = '', mode = 'image',
       s.sideAngle,
     ];
   const style = `Style: Tiny Speck's Glitch. Soft, rounded cartoon shapes, gentle shading (a little lighter on top, a little darker underneath and in the folds) and thin edges only slightly darker than the fill colour. Not a sticker, icon or emoji: no thick black outline and no white border around the shape.`;
-  const guide = `If you can attach a picture, attach the Groddle guide picture: it shows a real Glitch ${what} worn from the side and from the back. Match its angle, and make yours about the size of the dashed box.`;
+  const guide = `If you can attach a picture, attach the Groddle guide picture: it shows ${s.id === 'glasses' ? 'a pair of the game\'s own glasses' : `a real Glitch ${what}`} worn from the side and from the back. Match its angle, and make yours about the size of the dashed box.`;
   const original = 'Make it an original design: no logos, brand names or copies of famous characters\' costumes.';
   const only = `Draw ONLY the ${what} by itself, filling most of the frame. No character, head, hair, body, arms or legs, no text and no watermark.`;
   if (mode === 'svg') {
@@ -227,6 +252,7 @@ export function buildAiDesignPrompt({ slot = 'dress', idea = '', mode = 'image',
       `Design: ${desc}.`,
       ...angle,
       style,
+      ...(s.extraSvg && !back ? [s.extraSvg] : []),
       original,
       only,
       'Transparent background (no background rectangle). Return ONLY the raw <svg>...</svg> markup so it can be pasted straight into the Groddle Clothing Sandbox.',
@@ -246,6 +272,7 @@ export function buildAiDesignPrompt({ slot = 'dress', idea = '', mode = 'image',
     guide,
     original,
     only,
+    ...(s.extra && !back ? [bgColor === 'transparent' ? 'Lenses: if they are clear, leave them transparent, so the eyes show through. Tinted or dark lenses are fine as they are.' : s.extra] : []),
     bgLine,
   ].join('\n');
 }
@@ -273,7 +300,8 @@ export function sanitizePastedSvg(raw) {
  * Pure RGBA pixel cleanup:
  *  1. Optional edge flood-fill background removal (samples opaque corners, flood-fills
  *     from image borders only so interior white highlights or dark fabric never get punched out,
- *     plus 1px soft alpha feathering along the cutout edge).
+ *     plus 1px soft alpha feathering along the cutout edge). `clearHoles` (glasses) also clears
+ *     background-coloured patches the drawing closes off, the clear lenses.
  *  2. Optional transparent-margin auto-trim with a small transparent pad so Canvas2D pattern
  *     sampling stays crisp at every zoom level.
  */
@@ -343,6 +371,35 @@ export function cleanImagePixels(rgba, width, height, opts = {}) {
         if (x + 1 < w) trySeed(x + 1, y);
         if (y > 0) trySeed(x, y - 1);
         if (y + 1 < h) trySeed(x, y + 1);
+      }
+
+      // Glasses (#1758): the clear lenses are background too, but the frame closes them off from the edges. Any
+      // patch of background colour at least 0.4% of the picture goes; a glint or a stud stays.
+      if (opts?.clearHoles) {
+        const least = Math.max(12, Math.round(w * h * 0.004));
+        for (let start = 0; start < w * h; start++) {
+          if (visited[start]) continue;
+          const from = tail;
+          trySeed(start % w, Math.floor(start / w));
+          if (tail === from) continue;
+          for (let at = from; at < tail; at++) {
+            const p = queue[at];
+            const x = p % w;
+            const y = (p - x) / w;
+            if (x > 0) trySeed(x - 1, y);
+            if (x + 1 < w) trySeed(x + 1, y);
+            if (y > 0) trySeed(x, y - 1);
+            if (y + 1 < h) trySeed(x, y + 1);
+          }
+          if (tail - from < least) continue;
+          for (let at = from; at < tail; at++) {
+            const p = queue[at];
+            if (out[p * 4 + 3] === 0) continue;
+            out[p * 4 + 3] = 0;
+            cleared[p] = 1;
+            removedPixels++;
+          }
+        }
       }
 
       // 1-pixel anti-alias edge feathering on pixels adjacent to the cleared background.
@@ -525,7 +582,7 @@ export function buildCustomArticle({
   const backSource = hasBack ? backImage : sideImage;
   const backBitmapId = hasBack ? 2 : 1;
   const backFit = hasBack ? f : { ...f, dx: -f.dx, flipX: !f.flipX };
-  for (const spec of s.backParts) {
+  for (const spec of s.backOnlyWhenDrawn && !hasBack ? [] : s.backParts) {
     const sid = String(nextShapeId++);
     shapes[sid] = partBitmapShape({
       imgW: backSource.width,

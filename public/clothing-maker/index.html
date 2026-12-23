@@ -128,7 +128,7 @@
             <h3>What would you like to wear?</h3>
             <span class="wb-hint">Uses your own Claude</span>
           </div>
-          <label class="field-label" for="claude-wish">Describe a hat, a coat or a whole outfit</label>
+          <label class="field-label" for="claude-wish">Describe a hat, glasses, a coat or a whole outfit</label>
           <input type="text" id="claude-wish" class="sb-input" maxlength="300" placeholder="e.g. a beekeeper's suit with a hat like a hive" autocomplete="off" />
           <label class="field-label" for="claude-line">Give this to Claude</label>
           <textarea id="claude-line" class="sb-textarea" rows="4" readonly></textarea>
@@ -195,7 +195,7 @@
             <h3>Pick a real piece</h3>
             <span class="wb-hint" id="real-count"></span>
           </div>
-          <p class="wb-note">Every piece keeps its own shape, sleeves, back view and hat rules, so it moves like the game's clothes.</p>
+          <p class="wb-note">Every piece keeps its own shape, sleeves, back view and hat rules, so it moves like the game's clothes. The glasses are Groddle's own.</p>
           <div class="slot-grid" id="real-slot-grid" role="group" aria-label="Kind of piece"></div>
           <input type="search" id="real-search" class="sb-input" placeholder="Search pieces" aria-label="Search pieces" autocomplete="off" />
           <div class="real-list" id="real-list" aria-label="Real pieces"></div>
@@ -323,7 +323,7 @@
               <div class="dropzone-preview" id="preview-back"></div>
               <div class="dropzone-copy">
                 <strong>Back View (Optional)</strong>
-                <span>Used when climbing; mirrors Side if empty</span>
+                <span id="back-view-note">Used when climbing; mirrors Side if empty</span>
               </div>
             </label>
           </div>
@@ -435,6 +435,6 @@
     </p>
   </footer>
 
-  <script type="module" src="clothing-sandbox.js?v=c0b05f2b"></script>
+  <script type="module" src="clothing-sandbox.js?v=a43dcd60"></script>
 </body>
 </html>
