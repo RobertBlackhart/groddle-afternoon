@@ -11,7 +11,7 @@ import {
   signpostNear,
   pickConnection,
 } from './street-model.js?v=ddb8ecaf';
-import { availableStreetTsids } from './street-loader.js?v=85f922cb';
+import { availableStreetTsids } from './street-loader.js?v=3ed093da';
 import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=70e1b100';
 import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDeco, NEW_DECOS } from './deco-hires.js?v=fc68b987';
 import { LADDER_TILE_Z, ladderTilePieces } from './ladder-tiling.js?v=4f9e07fa';

@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown, STREET_INDEX } from '../../public/js/street-loader.js?v=85f922cb';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown, STREET_INDEX } from '../../public/js/street-loader.js?v=3ed093da';
 import { platformsScreen, streetWidth } from '../../public/js/street-model.js?v=ddb8ecaf';
 import {
   PLACEMENT_FOOTPRINTS,
@@ -27,7 +27,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../../public/js/street-ecology.js?v=2bce4136';
+} from '../../public/js/street-ecology.js?v=03e1b219';
 import { placementRequests, plannedStreet, setCreatureEcology, streetEcology } from '../build-realtime-objects.mjs?v=9d65af5b';
 
 const KINDS = ['trees', 'vendor', 'shrine', 'rocks'];

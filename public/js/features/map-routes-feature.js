@@ -74,7 +74,7 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { isPhoneDevice } from '../touch-controls.js?v=2ffcb543';
-import { STREET_INDEX } from '../street-loader.js?v=85f922cb';
+import { STREET_INDEX } from '../street-loader.js?v=3ed093da';
 import { SUBWAY_STREETS } from '../street-jobs.js?v=6ee47fb4';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=132d381e';
 import { countItem } from '../inventory.js?v=f2b875a0';

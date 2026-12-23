@@ -21,14 +21,15 @@
  * (the thing you hold), mapFriends, mapHearts (all of them).
  */
 import { mapOutfit, wearOutfit, wornOutfit } from '../map-wardrobe.js?v=f5132b38';
-import { createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=aa87738c';
+import { createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=64161fb3';
 import { createFieldGuide, GUIDE_COPY, heartsOf } from '../map-field-guide.js?v=882a5eec';
 import { mapGuide, mapStory } from '../community-map.js?v=d452f4a4';
-import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=123f864d';
+import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=2eb98055';
+import { wayFrom } from '../map-real.js?v=87efc8f1';
 import { createMapBook } from '../map-journal.js?v=461f38ba';
-import { layItems, offerMapQuest, openMapShop, openStation, pay, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=04444fc4';
-import { ROUTINE_COPY } from '../map-routines.js?v=0746368a';
-import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=f155543e';
+import { layItems, offerMapQuest, openMapShop, openStation, pay, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=22f5f5f2';
+import { ROUTINE_COPY } from '../map-routines.js?v=9ec24587';
+import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=f2fda1d4';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
 import { isSolo, resolveGameMode } from '../game-mode.js?v=1ecf2899';
 
@@ -160,8 +161,22 @@ function nameHands(engine) {
   });
 }
 
+/** Off by a post's road (a verb's `goes`, or `near`'s): the first of its arms that is open, or why there is none. */
+function takeWay(engine, id) {
+  const { arm, why } = wayFrom(engine.street, id, visit.all);
+  if (!arm) { engine.toast?.(why, 3000); return; }
+  keepVisit(Date.now(), true);
+  engine.travel?.(arm.tsid, { label: arm.label, arrive: arm.arrive, via: 'door' });
+}
+
 /** Everyone's mood, and whether they hide, as the visit has them now. */
 function setMoods(engine) {
+  // What nobody can talk to has its moods too: a wheel that turns while the truck moves.
+  for (const c of live.creatures) {
+    if (c.n.name || !c.n.moods) continue;
+    const m = visit.mood(c.n, keyOf(c));
+    if (c.mood !== m) { c.mood = m; c.mind.mood(m); }
+  }
   for (const [target, c] of targets) {
     const { n } = c;
     if (n.moods) {
@@ -274,6 +289,7 @@ function routines(dtMs, now, engine) {
     if (d.drops) layItems(engine, d.tsid, d.drops);
   }
   const busyWith = engine.interactionTarget?.();
+  let goes = '';
   for (const [target, c] of targets) {
     if (!c.routine || c.sprite.destroyed) continue;
     const x = c.sprite.x + (c.lc?.x || 0);
@@ -291,12 +307,16 @@ function routines(dtMs, now, engine) {
     changed = true;
     act(engine, c, target, { ...seen, face: c.n.move ? Math.sign(p.x - x) : 0 });
     if (seen.friend) befriend(engine, key, c.n.name);
+    if (seen.goes) goes = seen.goes;
   }
   // A marker nobody can talk to (no name, no verbs) still notices you: "you have been here".
   for (const c of markers) {
     if (!c.here || c.sprite.destroyed) continue;
-    if (visit.sense(c.n, keyOf(c), { dx: p.x - c.sprite.x - (c.lc?.x || 0), dy: p.y - c.sprite.y - (c.lc?.y || 0), speed: feet.speed, dt, now })) changed = true;
+    const seen = visit.sense(c.n, keyOf(c), { dx: p.x - c.sprite.x - (c.lc?.x || 0), dy: p.y - c.sprite.y - (c.lc?.y || 0), speed: feet.speed, dt, now });
+    if (seen) changed = true;
+    if (seen?.goes) goes = seen.goes;
   }
+  if (goes) takeWay(engine, goes);
   comeAndGo();
   setMoods(engine);
   if (changed) { showThings(engine); publish(engine); }
@@ -378,7 +398,7 @@ export const mapCreaturesFeature = {
       }
       // The hover rim needs the pointer to reach into the creature's own layer.
       if (c.lc) c.lc.interactiveChildren = true;
-      const target = engine.register({ classId: MAP_CREATURE_CLASS, featureId: MAP_CREATURES_FEATURE_ID, label: c.n.name, subtitle: c.n.about, sprite: c.sprite, creature: c, turn: 0 });
+      const target = engine.register({ classId: MAP_CREATURE_CLASS, featureId: MAP_CREATURES_FEATURE_ID, label: c.n.name, subtitle: c.n.about, sprite: c.sprite, creature: c, turn: 0, ...(c.n.click ? { firstVerb: true } : {}) });
       targets.set(target, c);
       visit.know(keyOf(c), c.n);
       c.routine = Boolean(c.n.when || c.n.near || c.n.shy || c.n.moods || c.n.friend || c.n.hearts || c.n.verbs.some((v) => Object.keys(v).some((k) => !['label', 'clip', 'says', 'wear', 'tip', 'sound'].includes(k))));
@@ -485,6 +505,7 @@ export const mapCreaturesFeature = {
       meet(engine, c);
       if (did.friend) befriend(engine, key, c.n.name);
       if (did.offers) offer(engine, c, did.offers);
+      else if (did.goes) takeWay(engine, did.goes);
       else if (did.make) openStation(did.make);
       else if (did.shop) openMapShop(did.shop);
       else if (did.open === 'map') engine.openMap?.();

@@ -14,14 +14,14 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isItemSolid, platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=2bce4136';
-import { chickenSeed, walkerSpan } from '../public/js/street-creatures.js?v=e09e41ce';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=03e1b219';
+import { chickenSeed, walkerSpan } from '../public/js/street-creatures.js?v=48a7a1a3';
 import { VENDOR_PLACEMENT_KEY, vendorNpcList, vendorNpcPlacementGroups, vendorNpcsFor } from '../public/js/vendor-npcs.js?v=90b0c123';
 import { measuredGardenVendor } from '../public/js/garden-beds.js?v=04d74264';
-import { VENDOR_REACH, VENDOR_WALK, vendorPlan, vendorWalkAt } from '../public/js/vendor-walk.js?v=8f91655e';
+import { VENDOR_REACH, VENDOR_WALK, vendorPlan, vendorWalkAt } from '../public/js/vendor-walk.js?v=237e8462';
 import { followFloorY, walkSurfaceY } from '../public/js/walk-surface.js?v=7b735c25';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=85f922cb';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=3ed093da';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

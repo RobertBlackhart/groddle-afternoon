@@ -50,19 +50,19 @@
  * this map" (js/map-vote.js), reading "You voted" once pressed. A guest, or the map's owner, gets
  * no button. Pressing it is the only write a map play makes.
  */
-import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=85f922cb';
+import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=3ed093da';
 import { streetWithEdits, editsOn } from './zone.js?v=7e2fc46a';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=2bce4136';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=03e1b219';
 import { createBuilderApi } from './api.js?v=d3f93eb4';
 import { installNewArt } from './new-art.js?v=b3464462';
-import { loadDecoManifest } from '../street-render.js?v=83852f44';
+import { loadDecoManifest } from '../street-render.js?v=d58f23e0';
 import * as textureUrls from '../textures.js?v=70e1b100';
 import { foldForPhone } from '../map-banner-phone.js?v=4ca4efb6';
 import { setCommunityMap, setMapGuide, setMapStory, setPlayRegion } from '../community-map.js?v=d452f4a4';
 import { playRegion } from '../map-region.js?v=bae78ddf';
 import { addVisitRoads } from '../street-graph.js?v=f8e1e050';
-import { fieldGuide } from '../map-creatures.js?v=aa87738c';
-import { REAL_KEYS, mapPlan, withShrine } from '../map-real.js?v=f1c2d894';
+import { fieldGuide } from '../map-creatures.js?v=64161fb3';
+import { REAL_KEYS, mapPlan, withShrine } from '../map-real.js?v=87efc8f1';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=c94ac1c3';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
 import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=a6bd313e';

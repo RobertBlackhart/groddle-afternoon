@@ -9,12 +9,12 @@
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown, STREET_INDEX } from '../public/js/street-loader.js?v=85f922cb';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown, STREET_INDEX } from '../public/js/street-loader.js?v=3ed093da';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
 import {
   ecologyForStreet, frontDecoCovers, hiddenBehindFront, planStreetPlacements, populationForStreet,
   setStreetEcologyCatalog, streetReservedSpots,
-} from '../public/js/street-ecology.js?v=2bce4136';
+} from '../public/js/street-ecology.js?v=03e1b219';
 import { FURNITURE_GROUPS, clearOfDoors, treeObstacles, STONE_ART, BOARD_ART } from '../public/js/street-furniture.js?v=c7ffdb87';
 import { creatureRequests, setCreatureEcology } from './build-realtime-objects.mjs';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';

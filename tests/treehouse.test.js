@@ -76,8 +76,8 @@ const {
   setTreehouseGround,
 } = await import('../public/js/treehouse.js?v=ac0c9e10');
 const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=cc06a6aa');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=e74eff9c');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=6a198178');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=bd70e15a');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=257f9369');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=bb256f6a');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=e14e6264');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=4d1e9a2f');
@@ -88,7 +88,7 @@ const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter
 const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=7970b823');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=ddb8ecaf');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
-const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=463b1901');
+const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=afe312b2');
 const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=6a49c419');
 const { QUARTERS } = await import('../public/js/quarter.js?v=5d4ea2ab');
 

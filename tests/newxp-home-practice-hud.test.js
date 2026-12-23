@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tutorialWindowLocked } from '../public/js/newxp.js?v=c2020e96';
 import { ALWAYS_OPEN_WINDOWS } from '../public/js/window-gate.js?v=a4ba8d6a';
-import { HOME_PRACTICE_HUD, __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=7e66fbf9';
+import { HOME_PRACTICE_HUD, __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=f2b38a7e';
 
 const root = join(import.meta.dirname, '..');
 const feature = readFileSync(join(root, 'public/js/features/newxp-feature.js'), 'utf8');

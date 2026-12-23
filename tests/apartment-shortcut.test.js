@@ -17,8 +17,8 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=a2775e28';
-import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=85f922cb';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=69c875fc';
+import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=3ed093da';
 
 const root = join(import.meta.dirname, '..');
 const pub = join(root, 'public');

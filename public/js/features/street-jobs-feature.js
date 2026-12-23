@@ -51,16 +51,16 @@
 
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { ensureStreetIndex } from '../street-loader.js?v=85f922cb';
+import { ensureStreetIndex } from '../street-loader.js?v=3ed093da';
 import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=f2b875a0';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=462473ca';
-import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=2bce4136';
-import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=93ecf752';
+import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=03e1b219';
+import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=1d27d55c';
 import { floorRun } from '../street-spirits.js?v=bef2d999';
 import { worldToScreen } from '../street-model.js?v=ddb8ecaf';
-import { signArmWidth } from '../street-render.js?v=83852f44';
+import { signArmWidth } from '../street-render.js?v=d58f23e0';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { getSkillCatalog } from '../content-catalogs.js?v=cbf055ec';
 import { listRecipesProducing } from '../making.js?v=feb3adc3';
@@ -178,7 +178,7 @@ import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_ST
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=39c307d6';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=339ccd3e';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=22ed396c';
-import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=04e6a824';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=a40d2697';
 import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=75dca311';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=fc68b987';
 import { signWords } from '../deco-sign.js?v=9fc97969';

@@ -47,20 +47,20 @@
  *     error there (the site refuses it too), near one stays a warning.
  */
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=4d82b144';
+import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=65a89328';
 import { platformsScreen, barriersScreen, isStandable, isSolidFromBelow, isItemFloor, assertStreetGeometry, avatarHeadReach, platformYAt, worldToScreen, streetWidth, streetHeight } from '../street-model.js?v=ddb8ecaf';
-import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=2bce4136';
+import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=03e1b219';
 import { jumpApex } from '../avatar-step.js?v=b61c9a54';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
-import { normaliseGadget } from '../map-gadgets.js?v=ee60895f';
-import { REAL_KEYS, mapCan, realProblems, realSprites } from '../map-real.js?v=f1c2d894';
-import { aftersOf, creatureSprites, routineProblems, thingsOf } from '../map-routines.js?v=0746368a';
-import { normaliseCreature } from '../map-creatures.js?v=aa87738c';
-import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=5cbaf942';
+import { normaliseGadget } from '../map-gadgets.js?v=533f5807';
+import { REAL_KEYS, mapCan, realProblems, realSprites } from '../map-real.js?v=87efc8f1';
+import { aftersOf, creatureSprites, routineProblems, thingsOf } from '../map-routines.js?v=9ec24587';
+import { normaliseCreature } from '../map-creatures.js?v=64161fb3';
+import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=5091d52d';
 import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=b3464462';
-import { postOffFloor, offFloorWords } from './posts.js?v=ad1d732e';
-import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=f2089e5e';
+import { postOffFloor, offFloorWords } from './posts.js?v=1e02df37';
+import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=7b330aae';
 import { PLAYER_LIMITS } from './limits.js?v=fe3ea527';
 import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=c94ac1c3';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';
@@ -443,7 +443,7 @@ export function reachFindings(key, street, arrivals, { want = () => true, reach 
  * built, an arm that opens: js/map-real.js), or '' when there is always a way.
  */
 function shutIn(street, arrivals, now) {
-  const arms = (street.signposts || []).flatMap((p) => (p.connects || []).filter((c) => !c.hidden).map((c) => ({ id: p.id, shut: Boolean(c.when?.length) })));
+  const arms = (street.signposts || []).flatMap((p) => (p.connects || []).filter((c) => !c.hidden).map((c) => ({ id: p.id, shut: Boolean(c.when?.some((w) => !/^!?(?:round|time):/.test(w))) })));
   const comes = (street.gadgets || []).some((g) => g?.when?.length);
   if ((!comes && !arms.some((a) => a.shut)) || !now.targets.some((t) => t.reached)) return '';
   const r = comes ? reachStreet(street, arrivals, { jumpGrab: true, always: true }) : now;
@@ -643,6 +643,8 @@ export function validateZone(zone, ctx = {}) {
         if (Array.isArray(c.move?.clips)) asked.push(...c.move.clips.flatMap((k) => [k?.wait, k?.walk]).filter(Boolean));
         const missing = asked.filter((k) => !c.clips?.[k]);
         if (missing.length) f('CRT-003', c.id, `${who} plays ${missing.join(' and ')}, which is not one of its clips.`, null, { missing }, 'Name a clip it has, or add the clip.');
+        const lost = [...(Array.isArray(c.verbs) ? c.verbs : []), c.near].find((v) => v?.goes && !(s.signposts || []).some((p) => p?.id === v.goes && p.connects?.length));
+        if (lost) f('CRT-003', c.id, `${who} goes by ${lost.goes}, which is not a signpost with an arm on this street.`, null, { goes: lost.goes }, 'Name one of this street\'s signposts.');
         const said = [c.name, c.about, ...(c.says || []), ...(c.verbs || []).flatMap((v) => [v?.label, v?.says, v?.tip, v?.why, v?.refuse?.says, ...aftersOf(v).map((a) => a.says)]), ...thingsOf(c).flatMap((t) => [t.thing.name, t.thing.about]), ...(Array.isArray(c.moods) ? c.moods.flatMap((m) => [m?.about, ...(m?.says || [])]) : []), ...(c.near?.says || []), ...(Array.isArray(c.hearts?.at) ? c.hearts.at.map((h) => h?.says) : [])].filter((t) => typeof t === 'string');
         for (const t of said) {
           const bad = badWords(t);

@@ -77,7 +77,7 @@ import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { createKeptCache } from '../late-art.js?v=4b9015ba';
 import { worldCanvasFont } from '../world-text.js?v=965e337a';
 import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
-import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=85f922cb';
+import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=3ed093da';
 import {
   CAMERA_CLASS, CAPTION_MAX, FORGET_RECHARGE_SEC, RECHARGE_BUFF, SNAP_COPY as T, SNAP_MAX_BYTES, SNAP_MAX_H, TRAVEL,
   SNAPSHOTTERY, albumSnaps, base64Bytes, canSnap, cleanCaption, isSnapDownload, isSnapUrl, jpegBase64, savedActions, snapAuthor, snapDate, snapEmptyCopy, snapLocationLabel, snapPlace,

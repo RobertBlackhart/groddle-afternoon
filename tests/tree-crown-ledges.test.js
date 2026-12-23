@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import * as ecology from '../public/js/street-ecology.js?v=2bce4136';
+import * as ecology from '../public/js/street-ecology.js?v=03e1b219';
 import { isStandable } from '../public/js/street-model.js?v=ddb8ecaf';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { streetPlans } from '../tools/canopy-placements.mjs';

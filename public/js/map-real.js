@@ -18,8 +18,8 @@
  * pure (no Pixi, no DOM): the shapes, the game's own definitions made from them, and the maker's checks.
  * features/map-real-feature.js puts them into the game; js/map-memory.js remembers them in the browser.
  */
-import { FLAG, ITEM_REF, MAP_CONDITION, ROUTINE_LIMITS, SETTING, aftersOf, givesOf, isRef, itemRefsOf, normaliseThing, takesOf, thingsOf } from './map-routines.js?v=0746368a';
-import { normaliseCreature } from './map-creatures.js?v=aa87738c';
+import { FLAG, ITEM_REF, MAP_CONDITION, ROUTINE_LIMITS, SETTING, aftersOf, givesOf, isRef, itemRefsOf, normaliseThing, takesOf, thingsOf } from './map-routines.js?v=9ec24587';
+import { normaliseCreature } from './map-creatures.js?v=64161fb3';
 import { ITEM_NAMES } from './item-names-data.js?v=0553cee9';
 import { ITEM_BASE_COSTS } from './store-catalog.js?v=0f856000';
 import { OUTFIT_ID } from './outfit-rules.js?v=d0f70f5b';
@@ -343,7 +343,7 @@ export function whensOf(streets) {
  * that leads there: another post may lead there too, over the bridge you have not built. `all` is the visit's.
  */
 export function closedArm(street, tsid, all, at = null) {
-  const posts = (street?.signposts || []).map((p) => ({ p, arms: (p.connects || []).filter((c) => !c.hidden && c.tsid === tsid) })).filter((x) => x.arms.length);
+  const posts = [...(street?.signposts || []), ...(street?.ways || [])].map((p) => ({ p, arms: (p.connects || []).filter((c) => !c.hidden && c.tsid === tsid) })).filter((x) => x.arms.length);
   const far = ({ p }) => (at ? Math.hypot(p.x - at.x, p.y - at.y) : 0);
   const near = posts.length ? posts.reduce((a, b) => (far(b) < far(a) ? b : a)) : null;
   if (!near || near.arms.some((c) => !c.when || all('', normaliseWhen(c.when)))) return null;
@@ -351,6 +351,15 @@ export function closedArm(street, tsid, all, at = null) {
 }
 
 // —— The maker's checks ——
+
+/** PURE: the road a verb `goes`: the first arm of that post that is open now ({ arm }), or why there is none ({ why }). */
+export function wayFrom(street, id, all) {
+  const post = [...listOf(street?.signposts), ...listOf(street?.ways)].find((p) => p?.id === id);
+  const arms = (post?.connects || []).filter((c) => c?.tsid && !c.hidden);
+  const arm = arms.find((c) => !c.when || all('', normaliseWhen(c.when)));
+  if (arm) return { arm };
+  return { why: (typeof arms[0]?.why === 'string' ? arms[0].why.trim().slice(0, REAL_WORDS.why) : '') || 'Not that way, not yet.' };
+}
 
 /** PURE: what a map can ever have, for the checks: { things (inline), flags (map: ones), quests, recipes, badges, items (Sets), real(id), badge(id), gives(id) }. */
 export function mapCan(zone, { gameBadge = null } = {}) {

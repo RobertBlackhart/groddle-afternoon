@@ -13,9 +13,9 @@
  *           3 hearts, doing quest warm, badge fire starter, knows stew, level 5, at night  →  ["hearts:3", "quest:warm:now", ...]
  *   sets    fed, no longer hungry, map bell rung               →  ["fed", "-hungry", "map:bell_rung"]
  */
-import { CREATURE_LIMITS } from '../map-creatures.js?v=aa87738c';
-import { CONDITION, CREATURE_SOUNDS, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, SETTING, aftersOf, givesOf, isRef, takesOf, thingsOf } from '../map-routines.js?v=0746368a';
-import { asWritten, itemRows } from './editor-items.js?v=d0fbecfd';
+import { CREATURE_LIMITS } from '../map-creatures.js?v=64161fb3';
+import { CONDITION, CREATURE_SOUNDS, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, SETTING, aftersOf, givesOf, isRef, takesOf, thingsOf } from '../map-routines.js?v=9ec24587';
+import { asWritten, itemRows } from './editor-items.js?v=db20d24c';
 
 const plain = (flag) => flag.replace(/_/g, ' ');
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
@@ -59,7 +59,7 @@ const HAS = { re: /^(?:holding\s+|has:)/, as: 'has:', counts: true, long: true }
 const DONE = { re: /^(?:finished quest\s+|quest:(?=[a-z0-9_]+:done$))/, as: 'quest:', end: ':done' };
 const DOING = { re: /^(?:doing quest\s+|quest:(?=[a-z0-9_]+:now$))/, as: 'quest:', end: ':now' };
 const OTHERS = ['badge', 'skill', 'knows', 'holiday'].map((k) => ({ re: new RegExp(`^${k}[ :]\\s*`), as: `${k}:`, long: k !== 'knows' }));
-const WHOLE = [[/^(\d) hearts?$/, 'hearts:$1'], [/^hearts:(\d)$/, 'hearts:$1'], [/^level[ :]\s*(\d+)$/, 'level:$1'], [/^(?:at night|time:night)$/, 'time:night'], [/^(?:by day|time:day)$/, 'time:day']];
+const WHOLE = [[/^(\d) hearts?$/, 'hearts:$1'], [/^hearts:(\d)$/, 'hearts:$1'], [/^level[ :]\s*(\d+)$/, 'level:$1'], [/^(?:at night|time:night)$/, 'time:night'], [/^(?:by day|time:day)$/, 'time:day'], [/^(round:\S+)$/, '$1']];
 const BEGUN = { re: /^(?:started quest\s+|quest:)/, as: 'quest:' };
 /** PURE: the words back: { list } or { error }. */
 export const parseConditions = (text) => parse(text, /^(?:not\s+|!)/, '!', [HAS, DONE, DOING, BEGUN, ...OTHERS, MAP], CONDITION);

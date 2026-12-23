@@ -135,6 +135,13 @@ export const ONE_CLICK_ITEM_OF = Object.freeze({
   clubhouse_wall_button: 'wall_button',
 });
 
+/**
+ * A community map's own people and things (js/map-creatures.js `click`): their target is marked `firstVerb`, and a
+ * click runs the first of its verbs that can be done now. Which one that is changes with what you carry and what
+ * you have done, so it is never one id; with none to do the menu opens and says why.
+ */
+const firstVerb = (verbs) => (verbs || []).find((v) => v?.id && v.enabled !== false && !v.picker) || null;
+
 /** PURE: the Glitch item a thing is, for the one-click list. */
 export function oneClickItem(thing) {
   const cls = String(thing?.classId || '');
@@ -165,6 +172,10 @@ export function isOneClick(thing) {
  * `verbs`: the list, or a function that gives it (asked only for a thing on the list).
  */
 export function oneClickChoice(thing, verbs = []) {
+  if (thing?.firstVerb === true) {
+    const verb = firstVerb(typeof verbs === 'function' ? verbs() : verbs);
+    return verb ? { kind: 'run', verb } : { kind: 'menu' };
+  }
   const item = oneClickItem(thing);
   const door = Object.prototype.hasOwnProperty.call(GLITCH_ONE_CLICK_DOORS, String(thing?.classId || '')) ? { verb: GLITCH_ONE_CLICK_DOORS[thing.classId] } : null;
   const entry = door

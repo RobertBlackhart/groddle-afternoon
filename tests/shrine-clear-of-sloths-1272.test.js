@@ -15,12 +15,12 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=85f922cb';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=3ed093da';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=ddb8ecaf';
-import * as E from '../public/js/street-ecology.js?v=2bce4136';
+import * as E from '../public/js/street-ecology.js?v=03e1b219';
 import { SHRINE_SPOTS } from '../public/js/shrine-spots-data.js?v=95895eac';
 import { slothGeometry } from '../public/js/sloth-geometry.js?v=c1b4e6f3';
-import { slothGeometry as drawnGeometry } from '../public/js/features/resource-nodes-feature.js?v=30fef6c1';
+import { slothGeometry as drawnGeometry } from '../public/js/features/resource-nodes-feature.js?v=71eb3d56';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 

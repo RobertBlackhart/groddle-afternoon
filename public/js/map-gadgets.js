@@ -15,7 +15,8 @@
  *             its two ends, when it slopes (its picture is not turned: draw the slope)
  *     stream  scenery that rolls past, as the tunnel does behind the subway's windows (Austin 2026-12-23): its picture
  *             laid side by side over w, its foot at y, going by at `speed` px a second (below 0: to the left).
- *             runs: conditions; it rolls only while they hold, and pulls away and brakes gently. Nobody stands on it
+ *             runs: conditions; it rolls only while they hold, and pulls away and brakes gently. Nobody stands on it.
+ *             Narrower than its street, it is cut off at the ends of its w (a belt between two hoods)
  *     when    conditions of the whole map's (js/map-routines.js MAP_CONDITION): it is there only while they
  *             hold, its floor too, and fades in and out
  *     sprite  its picture (the maker's own upload, or a library deco): a pool's is laid side by side across
@@ -32,10 +33,10 @@
  * across depends on them.
  */
 import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
-import { COMES, frameBox, sheetFrames } from './map-creatures.js?v=aa87738c';
-import { MAP_CONDITION, ROUTINE_LIMITS } from './map-routines.js?v=0746368a';
+import { COMES, frameBox, sheetFrames } from './map-creatures.js?v=64161fb3';
+import { MAP_CONDITION, ROUTINE_LIMITS } from './map-routines.js?v=9ec24587';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, onLoaded } from './textures.js?v=70e1b100';
-import { prefersReducedMotion } from './street-effects.js?v=5cbaf942';
+import { prefersReducedMotion } from './street-effects.js?v=5091d52d';
 
 export const GADGET_KINDS = Object.freeze(['pool', 'vent', 'mover', 'floor', 'stream']);
 /** Plain words for each kind (inspector, CLI, guide). */
@@ -307,6 +308,14 @@ export function createMapGadgets(street, PIXI, view, opts = {}) {
         s.y = pic.drop;
         box.addChild(s);
         g.sprites.push(s);
+      }
+      // Its pictures come and go past its ends: one narrower than the street is cut off there, so it runs out of one
+      // place and into another (a belt between two hoods) and no picture is seen to turn up.
+      if (n.kind === 'stream' && n.w < (street?.bounds?.r ?? 0) - l) {
+        const edge = new PIXI.Graphics();
+        edge.rect(-n.w / 2, pic.drop - pic.h - 4, n.w, pic.h + 8).fill(0xffffff);
+        box.addChild(edge);
+        box.mask = edge;
       }
       // A hair wider than its place, so no seam shows between two.
       g.drawn = { w: n.kind === 'pool' ? n.w / count + 1 : n.kind === 'stream' ? pic.w + 1 : pic.w, h: pic.h };

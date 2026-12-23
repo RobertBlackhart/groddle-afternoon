@@ -19,7 +19,7 @@ import {
   slipLandmarkGroundY,
   slipTerrainY,
 } from '../public/js/paradise-flight.js?v=1cf12264';
-import { GLITCH_ONE_CLICK_DOORS } from '../public/js/world-context-menu.js?v=116e874c';
+import { GLITCH_ONE_CLICK_DOORS } from '../public/js/world-context-menu.js?v=6e0061cb';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const game = () => readFileSync(join(ROOT, 'game.js'), 'utf8');

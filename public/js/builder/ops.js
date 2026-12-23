@@ -60,8 +60,8 @@
  * Key order is kept: an inverse that puts back a field an op removed also carries `order`, the
  * object's keys as they were, so undo gives the same bytes and not just the same values.
  */
-import { REAL_KINDS, REAL_LIMITS, REAL_WORDS } from '../map-real.js?v=f1c2d894';
-import { FLAG, ITEM_REF } from '../map-routines.js?v=0746368a';
+import { REAL_KINDS, REAL_LIMITS, REAL_WORDS } from '../map-real.js?v=87efc8f1';
+import { FLAG, ITEM_REF } from '../map-routines.js?v=9ec24587';
 import { OUTFIT_ID, outfitRefusal, WARDROBE_LIMITS } from '../outfit-rules.js?v=d0f70f5b';
 
 export class OpError extends Error {
@@ -94,11 +94,11 @@ export const GEOMETRY = Object.freeze({
   platform: Object.freeze({ list: 'platforms', prefix: 'plat_', fields: Object.freeze(['x1', 'y1', 'x2', 'y2', 'pc_perm', 'item_perm']) }),
   barrier: Object.freeze({ list: 'barriers', prefix: 'wall_', fields: Object.freeze(['x', 'y', 'h', 'pc_perm']) }),
   ladder: Object.freeze({ list: 'ladders', prefix: 'ladder_', fields: Object.freeze(['x', 'y', 'w', 'h', 'tiling']) }),
-  signpost: Object.freeze({ list: 'signposts', prefix: 'signpost_', fields: Object.freeze(['x', 'y', 'w', 'h']) }),
+  signpost: Object.freeze({ list: 'signposts', prefix: 'signpost_', fields: Object.freeze(['x', 'y', 'w', 'h', 'bare']) }),
   // Zone ambient effects (js/street-effects.js): steam vents, lava squirts, embers.
   emitter: Object.freeze({ list: 'emitters', prefix: 'fx_', fields: Object.freeze(['kind', 'layer', 'x', 'y', 'sprite', 'rate', 'size', 'height', 'spread', 'period', 'burst', 'hidden', 'when', 'w', 'sway', 'speed', 'frame']) }),
   // A map maker's own animals and moving things (js/map-creatures.js).
-  creature: Object.freeze({ list: 'creatures', prefix: 'creature_', fields: Object.freeze(['sprite', 'layer', 'x', 'y', 'w', 'h', 'z', 'flip', 'alpha', 'sheet', 'clips', 'move', 'rest', 'habits', 'name', 'about', 'says', 'verbs', 'guide', 'glow', 'hidden', 'friend', 'near', 'shy', 'moods', 'when', 'flicker', 'hearts']) }),
+  creature: Object.freeze({ list: 'creatures', prefix: 'creature_', fields: Object.freeze(['sprite', 'layer', 'x', 'y', 'w', 'h', 'z', 'flip', 'alpha', 'sheet', 'clips', 'move', 'rest', 'habits', 'name', 'about', 'says', 'verbs', 'guide', 'click', 'glow', 'hidden', 'friend', 'near', 'shy', 'moods', 'when', 'flicker', 'hearts']) }),
   // Lava, steam lifts, rafts and floors that come and go (js/map-gadgets.js).
   gadget: Object.freeze({ list: 'gadgets', prefix: 'gadget_', fields: Object.freeze(['kind', 'look', 'x', 'y', 'w', 'x2', 'y2', 'rise', 'secs', 'wait', 'on', 'off', 'z', 'sprite', 'pic', 'sheet', 'fps', 'hidden', 'when', 'speed', 'runs']) }),
 });

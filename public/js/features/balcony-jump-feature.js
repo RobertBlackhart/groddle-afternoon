@@ -36,7 +36,7 @@ import {
   towerOfFloor,
   towerStreetExit,
 } from '../balcony-jump.js?v=6a49c419';
-import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=85f922cb';
+import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=3ed093da';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { roofJumpStep } from '../rooftop.js?v=b2264ed0';
 

@@ -85,6 +85,11 @@ export function registerDraftStreets(rows, streetsByTsid) {
     delete row.file;
     applyIndexHub(data, row);
     data.signposts = navigableSignposts(data.signposts, data.tsid || tsid);
+    // A bare post is a way out nobody sees a sign for (a tailgate, a hatch): something's verb `goes` there (js/map-routines.js).
+    if (data.signposts?.some((p) => p?.bare === true)) {
+      data.ways = data.signposts.filter((p) => p.bare === true);
+      data.signposts = data.signposts.filter((p) => p.bare !== true);
+    }
     draftStreets.set(tsid, { row, data });
     STREET_INDEX.streets[tsid] = row;
     cache.set(tsid, data);

@@ -14,16 +14,19 @@
  *             ox, oy], ...] } frames packed tight: each one's box in the sheet and where it sits in the
  *             whole w x h frame (all in the sheet's own px). Without one the picture is a single frame
  *     clips   { <name>: { from, count, fps } } runs of frames. `idle` loops while it stands, `walk`
- *             while it moves, `hello` plays when a player says hello; others are its tricks
+ *             while it moves, `hello` plays when a player says hello, `come` as its `when` brings it (a box that falls
+ *             off a shelf); others are its tricks
  *     move    { kind: 'walk' | 'float' | 'pass', from, to, speed, rise?, ground? }. walk: strolls between two
  *             x's and rests; with ground: true it goes up and down with the floor under it and turns back at a drop; float: swims or flies to and fro, bobbing `rise` px; pass: crosses from `from` to
- *             `to`, waits, and comes round again (a train, a cloud). Without it, it stays put. Or
- *             { kind: 'path', points: [[x, y, wait?], ...], speed, loop: 'round' | 'back' }: from point to
+ *             `to`, waits, and comes round again (a train, a cloud); with its x between the two it starts there, and
+ *             several with one speed and one rest keep their distance (parcels on a belt). Without it, it stays put. Or
+ *             { kind: 'path', points: [[x, y, wait?], ...], speed, loop: 'round' | 'back' | 'once' }: from point to
  *             point, needing no floor (a squirrel up a tree). On a leg steeper than 60 degrees it plays its
  *             `climb` clip, upside down on the way down, and `cling` while it waits on one. Its `clips`,
  *             one a point ({ wait?, walk? }), name what it waits in there and what it goes on in: a porter
  *             lifts, carries, puts down and walks back empty-handed.
- *             `ease`: it brakes for the points it waits at and gathers way after them (a truck)
+ *             `ease`: it brakes for the points it waits at and gathers way after them (a truck). loop 'once': it goes
+ *             its way a single time and stays at the end, from the start again each time its `when` calls it back
  *     rest    [min, max] seconds between its walks and habits
  *     habits  clips it plays by itself now and then
  *     name    makes it someone: a click opens its menu, and the map's field guide counts it
@@ -33,6 +36,8 @@
  *             to keep. A verb may also want something first, hand something over and be remembered: that, and
  *             friend, near, shy and moods, are its routine (js/map-routines.js)
  *     guide   false: a thing with a name that the field guide leaves out (a fountain)
+ *     click   true: a click does the first of its verbs that can be done now, and says hello when there is none, as
+ *             Glitch's one-click items did (js/world-context-menu.js); a right-click or a long press opens its menu
  *     glow    a light: hidden by day, it comes up over the world's night wash as the sky darkens; flicker: true,
  *             it wavers a little, as a fire's does
  *     when    conditions (js/map-routines.js): it is there only while they hold, and fades in and out
@@ -44,17 +49,17 @@
  * page. Off screen a creature keeps walking but is not drawn. Under prefers-reduced-motion it stands
  * still on its first frame until a player asks something of it.
  */
-import { CONDITION, ROUTINE_LIMITS, normaliseRoutine, normaliseVerbRoutine } from './map-routines.js?v=0746368a';
+import { CONDITION, ROUTINE_LIMITS, normaliseRoutine, normaliseVerbRoutine } from './map-routines.js?v=9ec24587';
 import { OUTFIT_ID } from './outfit-rules.js?v=d0f70f5b';
 import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
 import { worldToScreen } from './street-model.js?v=ddb8ecaf';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, isFailed, onLoaded } from './textures.js?v=70e1b100';
-import { seededRandom, prefersReducedMotion } from './street-effects.js?v=5cbaf942';
+import { seededRandom, prefersReducedMotion } from './street-effects.js?v=5091d52d';
 
 export const MOVE_KINDS = Object.freeze(['walk', 'float', 'pass', 'path']);
 /** A path's points, and how it goes on at its last one. */
 export const PATH_POINTS = Object.freeze([2, 12]);
-export const PATH_LOOPS = Object.freeze(['round', 'back']);
+export const PATH_LOOPS = Object.freeze(['round', 'back', 'once']);
 /** How much a leg climbs for each px across before it is a climb (60 degrees). */
 const STEEP = Math.tan(Math.PI / 3);
 export const MOVE_WORDS = Object.freeze({ walk: 'Strolls and rests', float: 'Swims or flies', pass: 'Passes by, again and again', path: 'Goes from point to point, up trees too' });
@@ -141,6 +146,7 @@ export function normaliseCreature(c) {
     says: (Array.isArray(c?.says) ? c.says : []).map((s) => words(s, L.line)).filter(Boolean).slice(0, L.says),
     verbs: (Array.isArray(c?.verbs) ? c.verbs : []).map((v) => ({ label: words(v?.label, L.label), clip: clips[v?.clip] ? v.clip : null, says: words(v?.says, L.line), ...(OUTFIT_ID.test(String(v?.wear || '')) ? { wear: v.wear } : {}), ...normaliseVerbRoutine(v, clips, L.line) })).filter((v) => v.label).slice(0, L.verbs),
     guide: Boolean(name) && c?.guide !== false,
+    ...(c?.click === true && name ? { click: true } : {}),
     glow: c?.glow === true,
     hidden: c?.hidden === true,
     ...(c?.glow === true && c.flicker === true ? { flicker: true } : {}),
@@ -153,10 +159,12 @@ export function normaliseCreature(c) {
 export function creatureVerbs(n, wearing = '', rows = null) {
   if (!n.name) return [];
   const hello = n.guide || n.says.length || n.clips.hello || n.moods?.some((m) => m.says.length) ? [{ ...HELLO_VERB, enabled: true, reason: '' }] : [];
-  return [...hello, ...(rows || n.verbs.map((v, i) => ({ i, enabled: true, reason: '', tip: v.tip }))).map(({ i, enabled, reason, tip }) => {
+  const own = (rows || n.verbs.map((v, i) => ({ i, enabled: true, reason: '', tip: v.tip }))).map(({ i, enabled, reason, tip }) => {
     const v = n.verbs[i];
     return { id: `creature_${i}`, label: v.wear && v.wear === wearing ? 'Take it off' : v.label, enabled, reason, ...(v.secs ? { durationMs: Math.round(v.secs * 1000) } : {}), ...(tip ? { tooltip: tip } : {}) };
-  })];
+  });
+  // One a click acts on has what matters first and the hello last.
+  return n.click ? [...own, ...hello] : [...hello, ...own];
 }
 
 /**
@@ -301,7 +309,7 @@ export function createPathWalk(m, face = 1) {
         gone = 0;
         at.point = i;
         if (m.loop !== 'round' && (i === P.length - 1 || i === 0)) dir = i === 0 ? 1 : -1;
-        at.waiting = b[2];
+        at.waiting = m.loop === 'once' && i === P.length - 1 ? Infinity : b[2];
         if (at.waiting > 0 || at.stop) land(a);
       }
       return at;
@@ -329,6 +337,7 @@ export function createCreatureMind(n, seed = '', { calm = false, platforms = nul
   let walkClip = n.clips.walk || n.clips.idle;
   let still = false;
   let hidden = false;
+  let unseen = false;
   let hideClip = null;
   // Neighbours made from one sheet start on different frames, so a row of penguins never breathes as one.
   let clock = rnd() * (n.clips.idle.count / n.clips.idle.fps);
@@ -344,9 +353,10 @@ export function createCreatureMind(n, seed = '', { calm = false, platforms = nul
     mode = 'pass';
     out.face = n.move.to >= n.move.from ? 1 : -1;
     // Somewhere along its way when the street opens, so a train is not always at the station.
-    out.x = n.move.from + (n.move.to - n.move.from) * rnd();
+    // One placed between its ends starts right there, so several on one belt keep their distance.
+    out.x = (n.x - n.move.from) * (n.move.to - n.x) > 0 ? n.x : n.move.from + (n.move.to - n.move.from) * rnd();
   }
-  const walkway = n.move?.kind === 'path' ? createPathWalk(n.move, start) : null;
+  let walkway = n.move?.kind === 'path' ? createPathWalk(n.move, start) : null;
   if (walkway) {
     mode = 'path';
     until = t + walkway.at.waiting * rnd();
@@ -371,6 +381,16 @@ export function createCreatureMind(n, seed = '', { calm = false, platforms = nul
       out.up = 1;
       once = { clip, at: clock, ...(secs ? { secs } : {}) };
       return secs || clip.count / clip.fps;
+    },
+    /** It is back after being away: something passing by is seen again as it next comes round (it kept its place in the row), a way gone once starts over; one with a `come` clip plays it. */
+    again() {
+      if (calm) return;
+      if (n.move?.kind === 'pass') { unseen = mode === 'pass'; return; }
+      if (n.move?.loop === 'once') walkway = createPathWalk(n.move, start);
+      else if (!n.clips.come) return;
+      clock = 0;
+      once = n.clips.come ? { clip: n.clips.come, at: 0 } : null;
+      held = 0;
     },
     /** Leave off what it was asked to do (a verb called off). */
     stop() {
@@ -431,7 +451,7 @@ export function createCreatureMind(n, seed = '', { calm = false, platforms = nul
         out.dy = w.y - n.y;
         // What this point of its round asks for: a clip to wait in and one to go on in (move.clips).
         const task = m.clips?.[w.point];
-        if (w.rests && task?.wait) {
+        if (w.rests && task?.wait && w.waiting < Infinity) {
           const clip = n.clips[task.wait];
           const secs = m.points[w.point][2];
           // From its start as it arrives; round again when the wait is twice as long or more, else held at its end.
@@ -461,11 +481,12 @@ export function createCreatureMind(n, seed = '', { calm = false, platforms = nul
           if (t < until) return out;
           out.x = m.from;
           mode = 'pass';
+          unseen = false;
         }
         const dir = m.to >= m.from ? 1 : -1;
         out.x += dir * m.speed * d;
         out.face = dir;
-        out.shown = true;
+        out.shown = !unseen;
         out.frame = clipFrame(walkClip, clock);
         if ((m.to - out.x) * dir <= 0) settle('rest', span(n.rest));
         return out;
@@ -624,6 +645,7 @@ export function createMapCreatures(street, PIXI, view, opts = {}) {
     creatures,
     /** Whether one with a `when` is there now; it comes and goes with a short fade (`at once` as a street opens). */
     here(c, on, atOnce = false) {
+      if (on && !atOnce && !c.here) c.mind.again();
       c.here = on;
       if (atOnce) c.seen = Number(on);
     },

@@ -18,8 +18,8 @@
  * so nothing done here reaches the player's saved game.
  */
 import { communityMap, travelAllowed, LEAVE_FROM_BANNER } from '../community-map.js?v=d452f4a4';
-import { closedArm } from '../map-real.js?v=f1c2d894';
-import { openVisit } from '../map-memory.js?v=123f864d';
+import { closedArm } from '../map-real.js?v=87efc8f1';
+import { openVisit } from '../map-memory.js?v=2eb98055';
 
 export const COMMUNITY_MAP_FEATURE_ID = 'community-map';
 

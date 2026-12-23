@@ -18,11 +18,15 @@ import { execFileSync } from 'node:child_process';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import {
   CREATURE_LIMITS, HELLO_VERB, clipFrame, createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, frameBox, normaliseCreature, sheetFrames,
-} from '../public/js/map-creatures.js?v=aa87738c';
+} from '../public/js/map-creatures.js?v=64161fb3';
+import { oneClickChoice } from '../public/js/world-context-menu.js?v=6e0061cb';
+import { wayFrom, closedArm } from '../public/js/map-real.js?v=87efc8f1';
+import { registerDraftStreets } from '../public/js/street-loader.js?v=3ed093da';
+import { CONDITION, MAP_CONDITION, createVisit, inRound, plainWorld } from '../public/js/map-routines.js?v=9ec24587';
 import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=882a5eec';
-import { lampShare } from '../public/js/features/map-creatures-feature.js?v=a674765c';
-import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=74f8b8ad';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=ba5f618c';
+import { lampShare } from '../public/js/features/map-creatures-feature.js?v=7e517048';
+import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=b88a1740';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=39d89716';
 import { HAS_PHP, PHP } from './php.js';
 
 const goat = (extra = {}) => ({
@@ -243,5 +247,108 @@ describe('a route with work on it (move.clips)', () => {
   it('drops a clip it does not have, and goes on without any', () => {
     assert.equal(normaliseCreature(porter({ clips: [{ wait: 'juggle' }] })).move.clips, undefined);
     assert.deepEqual(normaliseCreature(porter({ clips: [null, { walk: 'carry', wait: 'juggle' }, { wait: 'lift' }] })).move.clips, [null, { walk: 'carry' }]);
+  });
+});
+
+describe('a click that does the one thing (click: true)', () => {
+  const box = { id: 'box', name: 'A box', pic: { sprite: 'gz_u7_box', w: 30, h: 30 } };
+  const n = normaliseCreature(goat({ click: true, verbs: [{ label: 'Hand it over', takes: 'box', hide: true, says: 'Ta.' }, { label: 'Ask', needs: ['!met'], hide: true, says: 'Hm.' }] }));
+  const shelf = normaliseCreature(goat({ id: 'creature_2', name: 'Shelf', guide: false, says: [], clips: { idle: { from: 0, count: 1 } }, click: true, verbs: [{ label: 'Take it', gives: box }] }));
+  const target = { classId: 'map_creature', firstVerb: true };
+  it('runs the first verb that can be done, and says hello when there is none', () => {
+    const visit = createVisit({ world: plainWorld() });
+    visit.know('a', n);
+    visit.know('b', shelf);
+    const click = () => oneClickChoice(target, () => creatureVerbs(n, '', visit.rows(n, 'a', 1000))).verb.label;
+    assert.equal(click(), 'Ask');
+    visit.choose(n, 'a', 1, { tsid: 's', x: 0, y: 0 }, 1000);
+    assert.equal(click(), HELLO_VERB.label, 'nothing left to do but talk');
+    visit.choose(shelf, 'b', 0, { tsid: 's', x: 0, y: 0 }, 1000);
+    assert.equal(click(), 'Hand it over', 'what you carry comes first');
+  });
+  it('opens the menu when nothing can be done, and for everyone without it', () => {
+    assert.deepEqual(oneClickChoice(target, [{ id: 'creature_0', label: 'Take one', enabled: false, reason: 'Come back tomorrow.' }]), { kind: 'menu' });
+    assert.equal(oneClickChoice({ classId: 'map_creature' }, [{ id: 'creature_0', enabled: true }]), null);
+    assert.equal(normaliseCreature(goat()).click, undefined);
+    assert.equal(creatureVerbs(normaliseCreature(goat()))[0].id, HELLO_VERB.id, 'its menu is as it was');
+  });
+});
+
+describe('coming back', () => {
+  const steps = (mind, secs) => { let o; for (let i = 0; i < Math.round(secs * 20); i += 1) o = mind.step(0.05); return o.x; };
+  it('a route gone once stays at its end, and starts over when it is called again', () => {
+    const mind = createCreatureMind(normaliseCreature(goat({ move: { kind: 'path', points: [[0, 0, 0.5], [100, 0, 1], [300, 0]], speed: 100, loop: 'once' } })), 's');
+    assert.equal(steps(mind, 10), 300);
+    assert.equal(steps(mind, 30), 300);
+    mind.again();
+    assert.equal(steps(mind, 0.4), 0);
+    assert.equal(steps(mind, 10), 300);
+  });
+  it('plays its come clip once as it turns up, then stands', () => {
+    const mind = createCreatureMind(normaliseCreature(goat({ clips: { idle: { from: 0, count: 1, fps: 1 }, come: { from: 8, count: 4, fps: 8 } } })), 's');
+    mind.again();
+    mind.step(0.05);
+    assert.equal(mind.out.frame, 8);
+    steps(mind, 1);
+    assert.equal(mind.out.frame, 0);
+  });
+  it('something passing by keeps its place in the row, and is seen again as it next comes round', () => {
+    const belt = (x) => createCreatureMind(normaliseCreature(goat({ x, rest: [2, 2], move: { kind: 'pass', from: 0, to: 1000, speed: 100 } })), `s${x}`);
+    const [a, b] = [belt(100), belt(400)];
+    assert.equal(steps(a, 1), 200, 'starts where it stands');
+    steps(b, 1);
+    a.again();
+    a.step(0.05);
+    b.step(0.05);
+    assert.equal(a.out.shown, false);
+    const at = steps(a, 14);
+    assert.equal(a.out.shown, true);
+    assert.ok(Math.abs(steps(b, 14) - at - 300) < 12, 'still as far apart');
+  });
+});
+
+describe('a timetable, and the way off (round:, goes, bare)', () => {
+  const arms = [{ tsid: 'GZDEPOT', label: 'Depot', when: ['round:68:0-16'], why: 'It is moving.' }, { tsid: 'GZIX', label: 'Ix', when: ['round:68:36-52'], why: 'It is moving.' }];
+  it('goes round by itself, the same for everybody', () => {
+    assert.deepEqual([0, 15.9, 16, 40, 68, 84].map((s) => inRound(68, '0-16+36-52', s)), [true, true, false, true, true, false]);
+    assert.deepEqual([61, 3, 5].map((s) => inRound(68, '60-4', s)), [true, true, false], 'over the end');
+    let now = 0;
+    const visit = createVisit({ world: plainWorld({ clock: () => now }) });
+    assert.equal(visit.all('', ['round:68:0-16', '!round:68:20-30']), true);
+    now = 20_000;
+    assert.equal(visit.all('', ['round:68:0-16']), false);
+    for (const re of [CONDITION, MAP_CONDITION]) {
+      assert.ok(re.test('round:68:0-16+36-52') && re.test('!round:90:5-9'));
+      assert.ok(!re.test('round:68') && !re.test('round:0:1-2') && !re.test('round:68:0-1+'));
+    }
+  });
+  it('takes the arm that is open, or says why there is none', () => {
+    const street = { ways: [{ id: 'signpost_1', connects: arms }] };
+    const at = (s) => (c) => createVisit({ world: plainWorld({ clock: () => s * 1000 }) }).all('', c);
+    const go = (s) => wayFrom(street, 'signpost_1', (_, c) => at(s)(c));
+    assert.equal(go(3).arm.tsid, 'GZDEPOT');
+    assert.equal(go(40).arm.tsid, 'GZIX');
+    assert.equal(go(25).why, 'It is moving.');
+    assert.equal(closedArm(street, 'GZIX', (_, c) => at(3)(c)), 'It is moving.');
+    assert.equal(normaliseCreature(goat({ verbs: [{ label: 'Climb down', goes: 'signpost_1' }, { label: 'Hop', goes: 'GZDEPOT' }] })).verbs.map((v) => v.goes).join(), 'signpost_1,');
+  });
+  it('walking up to it can be enough', () => {
+    const edge = normaliseCreature(goat({ name: undefined, near: { dist: 40, when: ['round:68:0-16'], goes: 'signpost_1', rest: 1 } }));
+    let now = 20_000;
+    const visit = createVisit({ world: plainWorld({ clock: () => now }) });
+    const near = (dx) => visit.sense(edge, 'e', { dx, speed: 0, dt: 0.1, now });
+    assert.equal(near(10), null, 'shut while it moves');
+    now = 70_000;
+    assert.equal(near(200), null);
+    assert.equal(near(10).goes, 'signpost_1');
+  });
+  it('a bare post is kept as a way and never as a sign', () => {
+    const line = { id: 'plat_1', x1: -100, y1: -50, x2: 100, y2: -50, pc_perm: -1, item_perm: -1 };
+    const street = { tsid: 'GZTESTBARE1', label: 'Truck', bounds: { l: -500, r: 500, t: -400, b: 0 }, platforms: [line], ladders: [], layers: [{ id: 'middleground', name: 'middleground', z: 0, w: 1000, h: 400, decos: [{ id: 'd_1', sprite: 'x', x: 0, y: 0, w: 1, h: 1 }] }], signposts: [{ id: 'signpost_1', x: 0, y: -50, w: 1, h: 1, bare: true, connects: arms }, { id: 'signpost_2', x: 50, y: -50, w: 1, h: 1, connects: arms }] };
+    registerDraftStreets({}, { GZTESTBARE1: street });
+    return import('../public/js/street-loader.js?v=3ed093da').then(async (m) => {
+      const s = await m.loadStreetData('GZTESTBARE1');
+      assert.deepEqual([s.signposts.map((p) => p.id), s.ways.map((p) => p.id)], [['signpost_2'], ['signpost_1']]);
+    });
   });
 });

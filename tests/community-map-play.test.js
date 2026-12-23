@@ -15,11 +15,11 @@ import { afterEach, describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { DRAFT_REFUSED, MAP_REFUSED, mapDraftParams, draftParams, mapMakerUrl, mapBannerWords, startDraftPlay, showDraftBanner } from '../public/js/builder/draft-play.js?v=c76eb19a';
+import { DRAFT_REFUSED, MAP_REFUSED, mapDraftParams, draftParams, mapMakerUrl, mapBannerWords, startDraftPlay, showDraftBanner } from '../public/js/builder/draft-play.js?v=2bde2026';
 import { communityMap, setCommunityMap, travelAllowed, LEAVE_FROM_BANNER } from '../public/js/community-map.js?v=d452f4a4';
-import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=d80fe4bc';
-import { clearStreetCache, clearStreetIndex, isDraftStreet } from '../public/js/street-loader.js?v=85f922cb';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=2bce4136';
+import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=0b9009b5';
+import { clearStreetCache, clearStreetIndex, isDraftStreet } from '../public/js/street-loader.js?v=3ed093da';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=03e1b219';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -215,7 +215,7 @@ describe('landing: a map play stays in the map, and the map maker checks a map a
   afterEach(() => setCommunityMap(null));
 
   it('a map play (or a level builder play-test) never offers the tutorial, which leaves the map for the clouds', async () => {
-    const { wantsStartCard } = await import('../public/js/features/newxp-feature.js?v=7e66fbf9');
+    const { wantsStartCard } = await import('../public/js/features/newxp-feature.js?v=f2b38a7e');
     const at = (params, more = {}) => wantsStartCard({ started: false, hadSave: false, param: (k) => params[k] ?? null, ...more });
     assert.equal(at({}), true, 'a brand-new solo save still gets the tutorial choice');
     assert.equal(at({ mapdraft: MAP_DRAFT_ID, street: 'lane' }), false);
@@ -233,7 +233,7 @@ describe('landing: a map play stays in the map, and the map maker checks a map a
   });
 
   it('the player editor validates with the community profile, the draft\'s basedOn and the other maps\' street names', async () => {
-    const { communityValidation } = await import('../public/js/builder/player-mode.js?v=ba5f618c');
+    const { communityValidation } = await import('../public/js/builder/player-mode.js?v=39d89716');
     const drafts = [
       { id: 'm7-aaaaaa', title: 'Hechey Remix', basedOn: { tsid: 'GLI2V0UN7RD1T2J', name: 'Hechey Track', street: 'GZFWF1FT852YY5A' }, streets: [{ key: 'hechey-remix', tsid: 'GZFWF1FT852YY5A', label: 'Hechey Remix' }] },
       { id: 'm7-bbbbbb', title: 'Mossy Hollow', basedOn: null, streets: [{ key: 'lane', tsid: 'GZ1', label: 'Mossy Lane' }, { key: 'dell', tsid: 'GZ2', label: 'Deep Dell' }] },

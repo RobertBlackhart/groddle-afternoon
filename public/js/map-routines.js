@@ -16,7 +16,8 @@
  *   after       { secs, sets, clip, says, gives, sound } on a verb: later. What it gives waits at its feet
  *   moods       [{ when, idle, walk, hello, refuse, says, about, still }]: the first whose `when` holds. idle,
  *               walk, hello and refuse (the one a verb it turns down plays) name clips
- *   near        { dist, clip, says [lines], when, sets, once, rest }: it notices you walk up
+ *   near        { dist, clip, says [lines], when, sets, once, rest, goes }: it notices you walk up; `goes` takes you
+ *               along that post's road, as walking off an open tailgate does
  *   shy         { run, back, hide }: run about within `run` px and it hides; stand still, or go away, for `back`
  *               seconds and it comes out. hide: the clip it hides in (held on its last frame); without one it is
  *               not seen at all
@@ -40,7 +41,11 @@
  *   after                        may be a list of up to 4, each later than the last; `cancel: true` on a verb drops
  *                                whatever is still to come from that creature before it does its own
  *   conditions                   has:<item>:<n>, quest:<id>, quest:<id>:done, quest:<id>:now, hearts:<n>, badge:<id>, skill:<id>,
- *                                level:<n>, knows:<recipe>, time:day | time:night, holiday:<season>
+ *                                level:<n>, knows:<recipe>, time:day | time:night, holiday:<season>, and a timetable
+ *                                everybody shares: round:68:0-16 holds for the first 16 seconds of every 68,
+ *                                round:68:0-16+36-52 for both stretches (a truck that stops, drives, stops and drives home)
+ *   goes "signpost_<n>"          takes the road of that post of the street's, the first arm that is open: a tailgate, a
+ *                                hatch, a boat. The post itself may be `bare` (never drawn)
  *
  * The visit asks a `world` (features/map-real-feature.js: the pack, the quest log, the skills, the clock) for all of
  * that and never touches it itself. What it remembers can be kept in this browser (js/map-memory.js).
@@ -52,10 +57,14 @@ export const FLAG = new RegExp(`^${WORD}$`);
 /** An item by its id: the map's own, or one of the game's classes. */
 const LONG = '[a-z][a-z0-9_]{0,39}';
 export const ITEM_REF = new RegExp(`^${LONG}$`);
-const WHOLE = `map:${WORD}|has:${LONG}(?::[1-9][0-9]?)?|quest:${WORD}(?::(?:done|now))?|badge:${LONG}|skill:${LONG}|level:[1-9][0-9]?|knows:${WORD}|time:(?:day|night)|holiday:${LONG}`;
+/** Part of a timetable: round:<seconds in a round>:<from>-<to>, up to four stretches joined by +. */
+const ROUND = 'round:[1-9][0-9]{0,3}:[0-9]{1,4}-[0-9]{1,4}(?:\\+[0-9]{1,4}-[0-9]{1,4}){0,3}';
+const WHOLE = `map:${WORD}|has:${LONG}(?::[1-9][0-9]?)?|quest:${WORD}(?::(?:done|now))?|badge:${LONG}|skill:${LONG}|level:[1-9][0-9]?|knows:${WORD}|time:(?:day|night)|holiday:${LONG}|${ROUND}`;
 export const CONDITION = new RegExp(`^!?(?:${WORD}|hearts:[1-5]|${WHOLE})$`);
 /** A condition that is the whole map's, for what is no creature's: a gadget, an effect, a road, a quest. */
 export const MAP_CONDITION = new RegExp(`^!?(?:${WHOLE})$`);
+/** A post of the street's own, for `goes`. */
+export const WAY = /^signpost_[0-9]{1,6}$/;
 export const SETTING = /^-?(?:map:)?[a-z][a-z0-9_]{0,23}$/;
 /** What a routine may carry (the schema's, and BuilderOps' on the site). */
 export const ROUTINE_LIMITS = Object.freeze({ flags: 10, moods: 6, nearSays: 4, tip: 80, why: 120, thing: 40, thingAbout: 120, gives: 4, takes: 4, afters: 4, maybe: 4, teaches: 4, hearts: 5 });
@@ -185,6 +194,7 @@ export function normaliseVerbRoutine(v, clips, line) {
   if (v?.gone === true) out.gone = true;
   put('maybe', (Array.isArray(v?.maybe) ? v.maybe : []).filter((m) => isObj(m) && isRef(m)).slice(0, L.maybe).map((m) => ({ id: m.id, n: count(m.n), chance: within(m.chance, 0.5, R.chance) })));
   if (v?.hearts === 1) out.hearts = 1;
+  if (WAY.test(String(v?.goes || ''))) out.goes = v.goes;
   for (const k of ['offers', 'make', 'shop']) if (FLAG.test(String(v?.[k] || ''))) out[k] = v[k];
   put('teaches', list(v?.teaches, FLAG, L.teaches));
   return out;
@@ -206,7 +216,7 @@ export function normaliseRoutine(c, clips, words) {
   }
   if (isObj(c?.near)) {
     const n = c.near;
-    out.near = { dist: within(n.dist, 180, ROUTINE_RANGES.dist), clip: clip(n.clip), says: says(n.says, L.nearSays), when: list(n.when, CONDITION, L.flags), sets: list(n.sets, SETTING, L.flags), once: n.once === true, rest: within(n.rest, 25, ROUTINE_RANGES.nearRest) };
+    out.near = { dist: within(n.dist, 180, ROUTINE_RANGES.dist), clip: clip(n.clip), says: says(n.says, L.nearSays), when: list(n.when, CONDITION, L.flags), sets: list(n.sets, SETTING, L.flags), once: n.once === true, rest: within(n.rest, 25, ROUTINE_RANGES.nearRest), ...(WAY.test(String(n.goes || '')) ? { goes: n.goes } : {}) };
   }
   if (isObj(c?.shy)) out.shy = { run: within(c.shy.run, 260, ROUTINE_RANGES.run), back: within(c.shy.back, 3, ROUTINE_RANGES.back), hide: clip(c.shy.hide) };
   const moods = (Array.isArray(c?.moods) ? c.moods : []).filter(isObj).slice(0, L.moods).map((m) => ({
@@ -272,6 +282,15 @@ export function plainWorld(over = {}) {
   };
 }
 
+/** PURE: whether a moment (seconds, by the wall clock) falls in one of a round's stretches ("0-16+36-52"); one may run over its end ("60-4"). */
+export function inRound(every, spans, secs) {
+  const at = ((secs % every) + every) % every;
+  return String(spans || '').split('+').some((s) => {
+    const [a, b] = s.split('-').map(Number);
+    return a <= b ? at >= a && at < b : at >= a || at < b;
+  });
+}
+
 /**
  * PURE: one visit's memory. Creatures go by a key, "<tsid>/<id>"; `n` is the creature, normalised.
  * `now` is any clock in ms (the browser's own, Date.now(), where it is remembered). `world` answers for the real
@@ -314,6 +333,7 @@ export function createVisit({ world = plainWorld(), inline = new Set(), things =
     knows: (id) => world.knows(id),
     time: (which) => world.night() === (which === 'night'),
     holiday: (id) => world.holiday(id),
+    round: (every, spans) => inRound(Number(every), spans, (world.clock?.() ?? Date.now()) / 1000),
   };
   const holds = (key, cond) => {
     const not = cond[0] === '!';
@@ -477,7 +497,7 @@ export function createVisit({ world = plainWorld(), inline = new Set(), things =
       if (b) return null;
       if (tired(v)) return { ok: false, tired: true, clip: null, says: '', sound: '' };
       const out = { ok: true, clip: v.clip, says: v.says, sound: v.sound || '', took: null, gave: null, left: null, friend: false };
-      for (const k of ['wear', 'open', 'offers', 'make', 'shop', 'energy', 'mood', 'img']) if (v[k]) out[k] = v[k];
+      for (const k of ['wear', 'open', 'offers', 'make', 'shop', 'goes', 'energy', 'mood', 'img']) if (v[k]) out[k] = v[k];
       if (v.cancel) waiting = waiting.filter((w) => w.key !== key);
       for (const t of takesOf(v)) {
         if (isItem(t.id)) {
@@ -552,7 +572,7 @@ export function createVisit({ world = plainWorld(), inline = new Set(), things =
       set(key, n.near.sets);
       const says = n.near.says.length ? n.near.says[s.turn % n.near.says.length] : '';
       s.turn += 1;
-      return { clip: n.near.clip, says, friend: befriended(n, key) };
+      return { clip: n.near.clip, says, friend: befriended(n, key), ...(n.near.goes ? { goes: n.near.goes } : {}) };
     },
 
     /** Put down what you hold, at your feet. Answers it, or null. */

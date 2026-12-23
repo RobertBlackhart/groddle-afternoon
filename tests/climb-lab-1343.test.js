@@ -11,9 +11,9 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 
 import { CLIMB_LAB_TSID, CLIMB_TUNING } from '../public/js/climb-lab.js?v=418ca8ac';
-import { startClimbLab } from '../public/js/climb-lab-boot.js?v=a2e0b9a5';
+import { startClimbLab } from '../public/js/climb-lab-boot.js?v=7fd2afda';
 import { climbLabStreet } from '../public/js/climb-lab-street.js?v=8abac868';
-import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=097847a6';
+import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=29208bfc';
 import { canUseOnlineReports, reportContext } from '../public/js/features/bug-report-feature.js?v=9531c427';
 import { bootMapVisit, clearMapVisit, mapVisit, mapVisitParams } from '../public/js/map-visit.js?v=a6bd313e';
 import { createBrowserSaveStore } from '../public/js/save-store.js?v=e9b89017';

@@ -58,7 +58,7 @@ export async function gutFeatures() {
   Object.defineProperty(globalThis.performance, 'now', { value: () => simMs, configurable: true, writable: true });
   const { puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=a9a5c3e2');
   const { locationEventsFeature: events, locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=587dd9af');
-  const { applyStreetIndex } = await import('../public/js/street-loader.js?v=85f922cb');
+  const { applyStreetIndex } = await import('../public/js/street-loader.js?v=3ed093da');
   applyStreetIndex(JSON.parse(readFileSync(join(PUB, 'assets/streets/index.json'), 'utf8')));
   loaded = { puzzles, events, api };
   return loaded;

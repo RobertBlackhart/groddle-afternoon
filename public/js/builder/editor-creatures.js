@@ -17,9 +17,9 @@
  *
  * Every change is an op (creature.set), so undo, autosave and an agent's edits work as for all else.
  */
-import { whenChips } from './editor-quests.js?v=cd385038';
-import { manners, verbRoutines } from './editor-routine.js?v=be4c17f5';
-import { CLIP_NAME, CREATURE_LIMITS, CREATURE_RANGES, PATH_POINTS, MOVE_DEFAULTS, MOVE_KINDS, MOVE_WORDS, normaliseCreature, sheetFrames } from '../map-creatures.js?v=aa87738c';
+import { whenChips } from './editor-quests.js?v=eb33e776';
+import { manners, verbRoutines } from './editor-routine.js?v=148ccef0';
+import { CLIP_NAME, CREATURE_LIMITS, CREATURE_RANGES, PATH_POINTS, MOVE_DEFAULTS, MOVE_KINDS, MOVE_WORDS, normaliseCreature, sheetFrames } from '../map-creatures.js?v=64161fb3';
 
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
 
@@ -145,7 +145,7 @@ export function creatureInspector(ctx) {
       else ctx.set({ move: { kind: v, from: path ? item.x - wide : item.move?.from ?? item.x - wide, to: path ? item.x + wide : item.move?.to ?? item.x + wide, ...MOVE_DEFAULTS[v] } }, 'move');
     }),
     path && n.move ? el('div', { 'data-builder-path': '' },
-      el('div', { class: 'builder-grid' }, num('speed', 'Speed (px a second)', n.move.speed, (v) => setMove({ speed: clamp(v, CREATURE_RANGES.speed) }), { min: '2' }), pick('loop', 'At the last point', [['back', 'Goes back the way it came'], ['round', 'Goes on to the first']], n.move.loop, (loop) => setMove({ loop }))),
+      el('div', { class: 'builder-grid' }, num('speed', 'Speed (px a second)', n.move.speed, (v) => setMove({ speed: clamp(v, CREATURE_RANGES.speed) }), { min: '2' }), pick('loop', 'At the last point', [['back', 'Goes back the way it came'], ['round', 'Goes on to the first'], ['once', 'Stays there']], n.move.loop, (loop) => setMove({ loop }))),
       ...path.points.map((p, i) => el('div', { class: 'builder-grid' },
         num(`p${i}-x`, `Point ${i + 1}: x`, p[0], (v) => setPoints(path.points.map((q, j) => (j === i ? [Math.round(v), ...q.slice(1)] : q)))),
         num(`p${i}-y`, 'y', p[1], (v) => setPoints(path.points.map((q, j) => (j === i ? [q[0], Math.round(v), ...q.slice(2)] : q)))),
@@ -187,6 +187,7 @@ export function creatureInspector(ctx) {
       return orUnset('verbs', 'lends')(verbs.length ? verbs : null);
     }) : null,
     check('guide', n.guide || (!n.name && item.guide !== false), 'In the map\'s field guide', (on) => (on ? ctx.unset(['guide'], 'guide') : ctx.set({ guide: false }, 'guide'))),
+    n.name ? check('click', item.click, 'A click does what it can, without the menu', (on) => (on ? ctx.set({ click: true }, 'click') : ctx.unset(['click'], 'click'))) : null,
     check('glow', item.glow, 'A light: it glows once the sky darkens', (on) => (on ? ctx.set({ glow: true }, 'glow') : ctx.unset(['glow'], 'glow'))),
     item.glow ? check('flicker', item.flicker, 'It wavers, as a fire\'s light does', (on) => (on ? ctx.set({ flicker: true }, 'flicker') : ctx.unset(['flicker'], 'flicker'))) : null,
     whenChips(ctx, { name: 'cr-when', label: 'It is there only while', when: item.when, own: flags, set: (when) => orUnset('when', 'only while')(when) }),
