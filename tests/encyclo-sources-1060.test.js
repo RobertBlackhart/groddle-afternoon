@@ -16,7 +16,7 @@ import { loadCubimalWays, oddsWords } from '../tools/encyclopedia/cubimal-ways.m
 import { RARE_STORE, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=e1eb301a';
 import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=aac69902';
 import * as FP from '../public/js/funpickle.js?v=95796317';
-import { CUBIMAL_SERIES } from '../public/js/cubimals.js?v=a3d243c6';
+import { CUBIMAL_SERIES } from '../public/js/cubimals.js?v=82649e36';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

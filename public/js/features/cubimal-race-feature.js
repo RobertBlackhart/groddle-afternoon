@@ -99,10 +99,10 @@ import {
   isCubimal,
   nameCubimal,
   rollCubimalRace,
-} from '../cubimals.js?v=a3d243c6';
+} from '../cubimals.js?v=82649e36';
 import { cleanCopyTagOf } from '../copy-tags.js?v=0824b483';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
-import { cubimalBattleLabel, cubimalBattleStats, cubimalTagName, cubimalTagWith } from '../cubimal-battle.js?v=9001ce17';
+import { cubimalBattleLabel, cubimalBattleStats, cubimalTagName, cubimalTagWith } from '../cubimal-battle.js?v=4679d820';
 import { readVisitScene } from '../neighbours-mp.js?v=ac2b411d';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { OBJECT_NAME_NEEDS_MSG, strippedNameNotice } from '../object-names.js?v=7bf96d88';
@@ -211,7 +211,7 @@ function feetY(engine, x, y) {
   return landingY(engine.platforms, x, y - 4) ?? walkSurfaceY(engine.platforms, x, y, { up: 120, down: 120 }) ?? y;
 }
 
-function makeFigure(engine, classTsid, x, y) {
+function makeFigure(engine, classTsid, x, y, dir = 1) {
   const PIXI = engine.PIXI;
   const def = cubimalRaceSheet(classTsid);
   const ready = Boolean(def && loader?.ready(def));
@@ -219,6 +219,7 @@ function makeFigure(engine, classTsid, x, y) {
   standOnFeet(sprite);
   sprite.x = x;
   sprite.y = y;
+  if (dir < 0 && sprite.scale) sprite.scale.x = -Math.abs(sprite.scale.x || 1);
   sprite.zIndex = RACER_Z;
   sprite.label = 'cubimal-figure';
   sprite.animationSpeed = pixiSpeed(CUBIMAL_RACE.fps);
@@ -298,7 +299,9 @@ function startRace(engine, classTsid, copy = null) {
   }
   const x = Math.round(player.x);
   const y = feetY(engine, x, player.y);
-  const sprite = makeFigure(engine, classTsid, x, y);
+  // #1775: race in the direction the player is facing (1 right, -1 left).
+  const dir = player.facing === 'left' || Number(player.facing) < 0 ? -1 : 1;
+  const sprite = makeFigure(engine, classTsid, x, y, dir);
   // onRaceStart's roll, made as the figure goes down so the street can be told it (#896).
   const roll = rollCubimalRace(Math.random, { speed: engine.param('cubimalracespeed'), secs: engine.param('cubimalracesecs') });
   const racer = {
@@ -311,6 +314,7 @@ function startRace(engine, classTsid, copy = null) {
     x,
     y,
     startX: x,
+    dir,
     roll,
     speed: null,
     secs: null,
@@ -358,7 +362,7 @@ function raceStart(engine, racer) {
 function raceEnd(engine, racer) {
   racer.state = 'stopped';
   racer.sprite?.gotoAndStop?.(0);
-  const planks = cubimalRacePlanks(racer.startX, racer.x);
+  const planks = cubimalRacePlanks(racer.startX, racer.x, racer.dir);
   const message = cubimalRaceEndMessage(racer.classTsid, planks);
   const outcome = cubimalRaceOutcome(planks);
   // npc_cubimal_*.js onRaceEnd 941-942: Tottly's Toys +2 at 5 planks or more (G143).
@@ -407,14 +411,18 @@ function returnToPack(engine, racer, { quiet = false } = {}) {
 
 function tickRacers(engine) {
   const t = now();
-  const limitX = Math.max(0, (Number(engine.worldW) || 0) - CUBIMAL_RACE.rightMargin);
+  const worldW = Math.max(0, Number(engine.worldW) || 0);
+  const rightLimit = Math.max(0, worldW - CUBIMAL_RACE.rightMargin);
+  const leftLimit = Math.min(CUBIMAL_RACE.rightMargin, worldW);
   const surface = (x, y) => walkSurfaceY(engine.platforms, x, y, { up: 24, down: 24 });
   for (const racer of racers) {
     // &cubimalwindhold=1 (QA) keeps the figure wound up at the player's feet.
     if (racer.state === 'windup' && t - racer.placedAt >= CUBIMAL_RACE.windUpMs && engine.param('cubimalwindhold') !== '1') raceStart(engine, racer);
     if (racer.state === 'racing') {
       const elapsed = Math.min(t, racer.endAt) - racer.startAt;
-      const targetX = racer.startX + (cubimalRacePxPerSec(racer.speed) * elapsed) / 1000;
+      const dir = racer.dir < 0 ? -1 : 1;
+      const targetX = racer.startX + dir * (cubimalRacePxPerSec(racer.speed) * elapsed) / 1000;
+      const limitX = dir < 0 ? leftLimit : rightLimit;
       const next = advanceCubimalRacer(racer, targetX, surface, limitX);
       racer.x = next.x;
       racer.y = next.y;
@@ -456,6 +464,7 @@ function tellStreet(engine, racer) {
     name: racer.name || '',
     x: Math.round(racer.x),
     y: Math.round(racer.y),
+    dir: racer.dir < 0 ? -1 : 1,
     speed: racer.roll.speed,
     secs: racer.roll.secs,
   });
@@ -469,7 +478,8 @@ function addOther(engine, race) {
   if (!id || others.has(id)) return;
   const x = Math.round(Number(race.x) || 0);
   const y = feetY(engine, x, Number(race.y) || 0);
-  const sprite = makeFigure(engine, race.c, x, y);
+  const dir = Number(race.dir) < 0 ? -1 : 1;
+  const sprite = makeFigure(engine, race.c, x, y, dir);
   const roll = rollCubimalRace(() => 0, { speed: race.speed, secs: race.secs });
   const placedAt = now() - Math.max(0, Number(race.ago) || 0);
   const other = {
@@ -483,6 +493,7 @@ function addOther(engine, race) {
     x,
     y,
     startX: x,
+    dir,
     speed: roll.speed,
     secs: roll.secs,
     placedAt,
@@ -544,7 +555,9 @@ function otherEnd(engine, msg) {
 
 function tickOthers(engine) {
   const t = now();
-  const limitX = Math.max(0, (Number(engine.worldW) || 0) - CUBIMAL_RACE.rightMargin);
+  const worldW = Math.max(0, Number(engine.worldW) || 0);
+  const rightLimit = Math.max(0, worldW - CUBIMAL_RACE.rightMargin);
+  const leftLimit = Math.min(CUBIMAL_RACE.rightMargin, worldW);
   const surface = (x, y) => walkSurfaceY(engine.platforms, x, y, { up: 24, down: 24 });
   for (const o of [...others.values()]) {
     if (o.state === 'windup' && t >= o.startAt) {
@@ -553,7 +566,10 @@ function tickOthers(engine) {
     }
     if (o.state === 'racing') {
       const elapsed = Math.min(t, o.endAt) - o.startAt;
-      const next = advanceCubimalRacer(o, o.startX + (cubimalRacePxPerSec(o.speed) * elapsed) / 1000, surface, limitX);
+      const dir = o.dir < 0 ? -1 : 1;
+      const targetX = o.startX + dir * (cubimalRacePxPerSec(o.speed) * elapsed) / 1000;
+      const limitX = dir < 0 ? leftLimit : rightLimit;
+      const next = advanceCubimalRacer(o, targetX, surface, limitX);
       o.x = next.x;
       o.y = next.y;
       if (o.sprite && !o.sprite.destroyed) {

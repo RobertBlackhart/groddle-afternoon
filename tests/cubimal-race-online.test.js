@@ -15,9 +15,9 @@ import assert from 'node:assert/strict';
 
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=462473ca';
-import { cubimalRaceServerData, ensureCubimalItems } from '../public/js/cubimals.js?v=a3d243c6';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=c8d3cd95';
-import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=cc212700';
+import { cubimalRaceServerData, ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=56b5d58f';
+import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=317f5b27';
 
 const { cubimalRaceFeature: boRaceFeature } = await import('../public/js/features/cubimal-race-feature.js?fresh=cubimal-race-bo');
 
@@ -102,7 +102,7 @@ describe('#896 Cubimal race online', () => {
     // ... and the realtime server hears the set down (with the roll) and where it stopped.
     assert.ok(client.sent.length > 0, 'no race message reaches the realtime server (others on the street see nothing)');
     assert.deepEqual(client.sent.map((m) => m.kind), ['cubi_race', 'cubi_race_end']);
-    assert.deepEqual(client.sent[0], { kind: 'cubi_race', ref: client.sent[0].ref, c: 'npc_cubimal_trisor', name: '', x: 300, y: 500, speed: 85, secs: 6 });
+    assert.deepEqual(client.sent[0], { kind: 'cubi_race', ref: client.sent[0].ref, c: 'npc_cubimal_trisor', name: '', x: 300, y: 500, dir: 1, speed: 85, secs: 6 });
     assert.deepEqual(client.sent[1], { kind: 'cubi_race_end', ref: client.sent[0].ref, x: 1320 });
     clock += 3000;
     cubimalRaceFeature.onTick(16, clock, engine);

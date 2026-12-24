@@ -36,7 +36,7 @@ import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=46
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b5d26d9a';
-import { CUBIMAL_RACE, cubimalArticle, cubimalInfo, cubimalRaceSheet } from '../cubimals.js?v=a3d243c6';
+import { CUBIMAL_RACE, cubimalArticle, cubimalInfo, cubimalRaceSheet } from '../cubimals.js?v=82649e36';
 import {
   CUBIMAL_BATTLE,
   battleStyleOfVerb,
@@ -47,7 +47,7 @@ import {
   cubimalEgo,
   cubimalTagName,
   cubimalTagWith,
-} from '../cubimal-battle.js?v=9001ce17';
+} from '../cubimal-battle.js?v=4679d820';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { readVisitScene } from '../neighbours-mp.js?v=ac2b411d';
 

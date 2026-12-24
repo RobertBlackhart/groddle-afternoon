@@ -21,7 +21,7 @@ import {
 } from '../public/js/collection-trophies.js?v=a67c4657';
 import { DROP_TABLES, rollDropTable, rollPackageDrop } from '../public/js/drop-tables.js?v=174f3013';
 import { GEM_SMALL_DROPS, rollGemSmall } from '../public/js/imagination-effects.js?v=97efb054';
-import { CUBIMAL_SERIES, openCubimalPackage, selectCubimal } from '../public/js/cubimals.js?v=a3d243c6';
+import { CUBIMAL_SERIES, openCubimalPackage, selectCubimal } from '../public/js/cubimals.js?v=82649e36';
 import { rollSoilDropTable } from '../public/js/patches.js?v=c3529e10';
 import { selectSpinningWheelReward, startSpinningWheel, createSpinningWheelState } from '../public/js/spinning-wheel.js?v=0130c80d';
 import { rollDropTable as rollStreetJobDropTable } from '../public/js/street-jobs.js?v=6ee47fb4';

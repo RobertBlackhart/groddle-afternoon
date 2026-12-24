@@ -16,9 +16,9 @@ import {
   transformCheck,
 } from '../public/js/item-transforms.js?v=70f9f909';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { ensureCubimalItems } from '../public/js/cubimals.js?v=a3d243c6';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=c8d3cd95';
-import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=cc212700';
+import { advanceCubimalRacer, cubimalRacePlanks, ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=56b5d58f';
+import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=317f5b27';
 
 ensureCubimalItems();
 
@@ -233,5 +233,58 @@ describe('#1774: Cubimal racing and battles work in owned and visited homes', ()
     assert.equal(registered.length, countBefore, 'stale snapshot for another street must not clear current home racers');
     cubimalRaceFeature.onStreetClear(engine);
     cubimalBattleFeature.onStreetClear(engine);
+  });
+});
+
+describe('#1775: Cubimals race in the direction the player is facing', () => {
+  it('cubimalRacePlanks and advanceCubimalRacer support left-facing races (dir = -1)', () => {
+    assert.equal(cubimalRacePlanks(1000, 625, -1), 3.75);
+    assert.equal(cubimalRacePlanks(1000, 1200, -1), 0);
+    const surface = (x) => (x >= 250 && x <= 1800 ? 300 : null);
+    const run = advanceCubimalRacer({ x: 1000, y: 300, dir: -1 }, 600, surface, 200);
+    assert.deepEqual(run, { x: 600, y: 300, blocked: false });
+    const edge = advanceCubimalRacer({ x: 400, y: 300, dir: -1 }, 100, surface, 200);
+    assert.deepEqual(edge, { x: 250, y: 300, blocked: true });
+    const margin = advanceCubimalRacer({ x: 400, y: 300, dir: -1 }, 50, () => 300, 200);
+    assert.deepEqual(margin, { x: 200, y: 300, blocked: true });
+  });
+
+  it('races left with flipped sprite and sends dir:-1 when player is facing left', () => {
+    const sent = [];
+    const client = {
+      state: 'online',
+      street: 'GA5A',
+      me: { id: 1 },
+      on: () => () => {},
+      send(kind, payload) { sent.push({ kind, payload }); return true; },
+    };
+    const { engine, registered } = makeCubimalEngine({ streetTsid: 'GA5A', home: false, client });
+    engine.player.x = 1200;
+    engine.player.facing = 'left';
+    const data = {};
+    engine.setData = (k, v) => { data[k] = v; };
+    engine.param = (k) => (k === 'cubimalracespeed' ? '50' : k === 'cubimalracesecs' ? '4' : null);
+    const realNow = Date.now;
+    let t = 1_000_000;
+    Date.now = () => t;
+    try {
+      cubimalRaceFeature.restore({}, engine);
+      assert.equal(cubimalRaceFeature.runPackVerb('npc_cubimal_chick', 'cubimal_race', engine), true);
+      const racer = registered.find((r) => r.classId === 'cubimal_racer');
+      assert.ok(racer?.sprite, 'racer sprite must be registered');
+      assert.ok(racer.sprite.scale.x < 0, 'left-facing racer sprite must flip scale.x < 0');
+      const raceMsg = sent.find((m) => m.kind === 'cubi_race');
+      assert.equal(raceMsg?.payload?.dir, -1, 'online cubi_race must broadcast dir: -1');
+
+      t += 2000;
+      cubimalRaceFeature.onTick(16, t, engine);
+      t += 4000;
+      cubimalRaceFeature.onTick(16, t, engine);
+      assert.equal(racer.sprite.x, 800, '50 speed * 2 px/s * 4s = 400px left from 1200 -> 800');
+      assert.equal(data.cubimalRacePlanks, '4');
+      cubimalRaceFeature.onStreetClear(engine);
+    } finally {
+      Date.now = realNow;
+    }
   });
 });

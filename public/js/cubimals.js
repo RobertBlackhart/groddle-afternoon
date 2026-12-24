@@ -366,8 +366,9 @@ export function cubimalRacePxPerSec(speed) {
 }
 
 /** onRaceEnd: planks from whole-pixel positions, so at most two decimals (1.47, 7.24). */
-export function cubimalRacePlanks(startX, endX) {
-  return Math.max(0, Math.round((Number(endX) || 0) - (Number(startX) || 0))) / CUBIMAL_RACE.plankPx;
+export function cubimalRacePlanks(startX, endX, dir = 1) {
+  const sign = Number(dir) < 0 ? -1 : 1;
+  return Math.max(0, Math.round(((Number(endX) || 0) - (Number(startX) || 0)) * sign)) / CUBIMAL_RACE.plankPx;
 }
 
 /** buildVerbMessage(count, 'race', 'raced'): "You raced a Butterfly Cubimal." */
@@ -423,15 +424,30 @@ export function cubimalRaceOutcome(planks) {
 }
 
 /**
- * One step of the racer along the street: walks right toward targetX over the
- * surface under its feet (npc_can_fall / npc_can_jump / npc_can_climb false,
- * onCreate 872), stopping at a platform edge or the path's end (geo.r - 200).
+ * One step of the racer along the street: walks in racer.dir (1 right, -1 left)
+ * toward targetX over the surface under its feet (npc_can_fall / npc_can_jump /
+ * npc_can_climb false, onCreate 872), stopping at a platform edge or limitX.
  * surfaceY(x, y) returns the walkable surface at x near feet y, or null.
  */
 export function advanceCubimalRacer(racer, targetX, surfaceY, limitX, stepPx = 2) {
   let { x, y } = racer;
-  const goal = Math.min(Number(targetX) || x, limitX);
+  const dir = Number(racer?.dir) < 0 ? -1 : 1;
   let blocked = false;
+  if (dir < 0) {
+    const goal = Math.max(Number(targetX) || x, limitX);
+    while (x > goal) {
+      const nx = Math.max(goal, x - stepPx);
+      const ny = surfaceY(nx, y);
+      if (ny == null) {
+        blocked = true;
+        break;
+      }
+      x = nx;
+      y = ny;
+    }
+    return { x, y, blocked: blocked || x <= limitX };
+  }
+  const goal = Math.min(Number(targetX) || x, limitX);
   while (x < goal) {
     const nx = Math.min(goal, x + stepPx);
     const ny = surfaceY(nx, y);
