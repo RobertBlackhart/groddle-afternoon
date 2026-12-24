@@ -18,6 +18,14 @@
  * it for everyone on the street the player came out on, so online the realtime server passes it to
  * the others there (groddle-afternoon-server gutburp.go) and the arriving player plays it here.
  * The sound is Tiny Speck's own BURP (assets/audio/sfx/BURP.mp3, tools/sound/archiveorg-sfx-map.json).
+ *
+ * The other way out, down onto Shim Shiri, has a sound of its own in that street's data
+ * (LA9BT2I0ILD340S.xml, player_enter; W96, Austin 2026-12-23):
+ *
+ *   if(pc.y<-500) { pc.location.announce_sound_to_all("FART", 0, false, true); }
+ *
+ * The street runs from -1000 to 0 there and from 0 to 1000 here, so -500 is 500. The guts' teleports
+ * and posts all let you out near the top (-1000 to -887); a load on the floor is quiet.
  */
 
 /** The street you come out on -> the gut street you came from (location.js 290-295, G ids). */
@@ -31,6 +39,16 @@ export const GUT_EXITS = Object.freeze({
 });
 
 export const GUT_BURP_SOUND = 'BURP';
+
+export const GUT_FART_SOUND = 'FART';
+/** Shim Shiri, and the height (this game's y) above which an arrival is a drop out of a monster. */
+export const GUT_FART_STREET = 'GA9BT2I0ILD340S';
+export const GUT_FART_Y = 500;
+
+/** PURE: whether arriving on `to` at height `y` farts (Shim Shiri's player_enter). */
+export function gutFartDue(to, y) {
+  return gutStreetId(to) === GUT_FART_STREET && Number.isFinite(y) && y < GUT_FART_Y;
+}
 
 /** A street id as the table holds it (the source's L ids are the game's G ids). */
 export function gutStreetId(tsid) {

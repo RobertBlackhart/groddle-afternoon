@@ -273,6 +273,7 @@ const MOMENTS = {
   ITEM_EAT: 'Eat a food item',
   ITEM_DRINK: 'Drink a drink item',
   BURP: 'Arrive by dinosaur transit (GSJS location.js:289)',
+  FART: 'Drop into Shim Shiri out of a monster (its own player_enter)',
   QUOIN_GOT: 'Touch a quoin (all types)',
   QUORAZY_QUOIN: 'Touch a Qurazy quoin',
   TRIPLE_JUMP: 'Third jump of a Triple Jump chain',
@@ -496,6 +497,8 @@ for (const file of walk(CLIENT, '.as')) {
 // ImaginationHandUI.as 493 plays 'CARD_DEAL'+(card id+1) per dealt card; the id is the
 // hand slot and the hand has three (players/inc_imagination.js 497), so the family is 1-3.
 for (let n = 1; n <= 3; n += 1) note(`CARD_DEAL${n}`, { category: 'ui', where: 'client:com/tinyspeck/engine/view/ui/imagination/ImaginationHandUI.as:493', context: 'deal cards', via: 'family' });
+// Shim Shiri's player_enter announces FART in a code_player action, which the street build leaves out (js/gut-burp.js).
+note('FART', { category: 'event', where: 'streets:location_data/LA9BT2I0ILD340S.xml player_enter', context: 'Shim Shiri player_enter', via: 'street event' });
 note('FLIP_OVER', { category: 'ui', where: 'client:com/tinyspeck/engine/view/ui/imagination/ImgCardUI.as:540', context: 'flip', via: 'client' });
 note('Prisencolinensinainciusol', { category: 'ui', where: 'client:TSEngineAssets/src/Assets.as:8', context: 'embedded easter egg', via: 'embedded' });
 note('trumpet', { category: 'ui', where: 'client:TSEngineAssets/src/Assets.as:10', context: 'embedded', via: 'embedded' });

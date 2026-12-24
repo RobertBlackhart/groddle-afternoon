@@ -2387,12 +2387,12 @@
   "hubs": 60
  },
  "sounds": {
-  "keys": 662,
+  "keys": 663,
   "deadKeys": 3,
-  "withFile": 513,
-  "playable": 600,
+  "withFile": 514,
+  "playable": 601,
   "soundsZip": 233,
-  "archiveorgSfx": 212,
+  "archiveorgSfx": 213,
   "recoveredWayback": 38,
   "downloadsBestFit": 26,
   "otherFiles": 4,
@@ -2871,131 +2871,131 @@
   "deployed": "2026-12-23"
  },
  "git": {
-  "commits": 7450,
+  "commits": 7484,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-23",
-    "kind": "improve",
-    "text": "Rebuild the shared keys and data versions"
-   },
-   {
-    "date": "2026-12-23",
     "kind": "fix",
-    "text": "The Idea List line stays under a long list of reports (#1763)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "fix",
-    "text": "Every treehouse comes with its own cabinet and trophy case (#1749)"
+    "text": "Community maps: a shy animal lets you walk up when you chose something to do with it (W89)"
    },
    {
     "date": "2026-12-23",
     "kind": "improve",
-    "text": "Appear offline is easy to find on a phone and the Social drawer says when it is on (#1761)"
+    "text": "Map maker: a recipe may take up to seven things, as Glitch's own do (W93)"
    },
    {
     "date": "2026-12-23",
     "kind": "new",
-    "text": "Clothing maker: glasses are a piece of their own (#1758)"
+    "text": "Map maker: a verb can pay currants, for a tip or a wage (W93)"
    },
    {
     "date": "2026-12-23",
     "kind": "new",
-    "text": "Map maker: suggest changes to real streets, and rides on the Map"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "fix",
-    "text": "Keep Community Machine Room batch cap synced after refuel (#1753)"
+    "text": "Dark side panels, darker Bog nights with clearer dimmer steps, and the Greeter Badge on the Key Ring (#1772, #1755, #1771)"
    },
    {
     "date": "2026-12-23",
     "kind": "improve",
-    "text": "The Clothing maker is at /clothing-maker/"
+    "text": "Loading screen: What's New is up with the title, before any code loads"
    },
    {
     "date": "2026-12-23",
     "kind": "new",
-    "text": "Community maps: a click does the one thing that matters, and rides keep a timetable"
+    "text": "Decorate picks by the picture, reaches the piece behind, nudges dropped items and flips Icons (#1777, #1780, #1726)"
    },
    {
     "date": "2026-12-23",
     "kind": "improve",
-    "text": "Storage stays put outside Decorate, and three looks for the Light Switch"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "new",
-    "text": "Two more blocks of ground treehouses on Tii Street"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "new",
-    "text": "Community maps can have moving scenery and people with a job to do"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "new",
-    "text": "A roof hatch in every house and every flat-topped Tower (I745)"
+    "text": "Loading screen: three even seconds of growing, the sun and moon always up (W92)"
    },
    {
     "date": "2026-12-23",
     "kind": "fix",
-    "text": "Every place that reads a home's name knows further rooms"
+    "text": "Encode 3x word-progress atlas lossless and harden GPU drop-shadow/clip compositing (#1779)"
    },
    {
     "date": "2026-12-23",
-    "kind": "new",
-    "text": "Every home its own room (#1746, #1747)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "new",
-    "text": "Community maps can have chairs and couches to sit on, and keep what you buy there"
-   },
-   {
-    "date": "2026-12-22",
-    "kind": "new",
-    "text": "Away button, wire-rimmed glasses and the late check's six small fixes"
-   },
-   {
-    "date": "2026-12-22",
     "kind": "fix",
-    "text": "Paper Tree haikus (I731), Abode Buy deed (#1738), Crab play-a-tune (#1725), Completists (#1724), Spinning Wheel flicker (#1727), Trabriz/Mino Kree deco holes (#1722/#1730), Hall cap (#1739) & crab/cabinet polish"
+    "text": "Pad SWF stage bounds for Shim Shiri giant monster animated tails so swinging tips never clip (#1778)"
    },
    {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "kind": "improve",
-    "text": "Rebuild the encyclopedia, data versions, restoration data and keys"
+    "text": "Race cubimals in the player's facing direction (#1775)"
    },
    {
-    "date": "2026-12-22",
-    "kind": "new",
-    "text": "Glasses, a wardrobe slot of their own with four pairs to start (#1741)"
+    "date": "2026-12-23",
+    "kind": "improve",
+    "text": "Loading screen: the tree grows evenly through a slow load (W92)"
    },
    {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "kind": "new",
-    "text": "Move the built-in wall shelves in a Fen apartment (I601)"
+    "text": "Loading screen: Watch it grow, by day or by night (W92)"
    },
    {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "kind": "new",
-    "text": "A slip from the seller with an auction (I718)"
+    "text": "Map maker: buffs of a map's own, and verbs that sit you down or nap (W91)"
    },
    {
-    "date": "2026-12-22",
-    "kind": "new",
-    "text": "The encyclopedia finds American and British spellings alike (I741)"
+    "date": "2026-12-23",
+    "kind": "improve",
+    "text": "Community maps: you walk right up to an animal before you pet or feed it (W89)"
    },
    {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
+    "kind": "fix",
+    "text": "No empty box under a menu whose rows have nothing to add (W88)"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "improve",
+    "text": "Map maker: menus without rows that lead nowhere (W88)"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "fix",
+    "text": "Allow cubimal racing and battles in homes and sync home street snapshots (#1774)"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "fix",
+    "text": "Cap transform Max by safe energy/mood and prevent 0-energy croak on shake/compress/age (#1770)"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "fix",
+    "text": "Firebog apartment ceiling collision and upper earth mask (#1769)"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "fix",
+    "text": "Tower apartment bogLayout bounds (#1759), Finder floor bags (#1757), floor hole grace-exit (#1762)"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "improve",
+    "text": "The command list's layer from the shared list"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "improve",
+    "text": "Rebuild the shared keys"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "fix",
+    "text": "The Projects window says when a project opens before you go there (#1776)"
+   },
+   {
+    "date": "2026-12-23",
     "kind": "new",
-    "text": "Take everything off in one press, Streets only on the Map, and crafting bonuses on the Make card"
+    "text": "Sort achievements, Craftybot counts, a command list on /, stops between stops, and how long pop-ups stay (W83-W87)"
    }
   ]
  },
- "tests": 2819,
+ "tests": 2828,
  "generatedAt": "2026-12-23"
 }

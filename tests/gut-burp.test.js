@@ -9,8 +9,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { GUT_EXITS, gutBurpDue } from '../public/js/gut-burp.js?v=263c5082';
-import { gutBurpFeature } from '../public/js/features/gut-burp-feature.js?v=b1c2944a';
+import { GUT_EXITS, GUT_FART_STREET, GUT_FART_Y, gutBurpDue, gutFartDue } from '../public/js/gut-burp.js?v=80308036';
+import { gutBurpFeature } from '../public/js/features/gut-burp-feature.js?v=468f0a76';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS', 'locations', 'location.js');
@@ -76,6 +76,30 @@ describe('Giant\'s Gut burp', () => {
     assert.equal(e.played.length, 7);
   });
 
+  it('Shim Shiri farts when you drop in from above, as its own player_enter says', () => {
+    const xml = join(ROOT, '../streets/mnt/stos/location_data/LA9BT2I0ILD340S.xml');
+    if (existsSync(xml)) assert.match(readFileSync(xml, 'utf8'), /pc\.y&lt;-500\)\s*\{\s*pc\.location\.announce_sound_to_all\(&quot;FART&quot;/);
+    const shim = JSON.parse(readFileSync(join(ROOT, 'public/assets/streets', `${GUT_FART_STREET}.json`), 'utf8'));
+    assert.equal(-500 - shim.bounds.t, GUT_FART_Y);
+    // Every way down from the six guts, by teleport or by post, comes in above it.
+    for (const gut of Object.values(GUT_EXITS)) {
+      const text = JSON.stringify(JSON.parse(readFileSync(join(ROOT, 'public/assets/streets', `${gut}.json`), 'utf8')));
+      const ys = [...text.matchAll(/"LA9BT2I0ILD340S"[^{}]*"arrive":\{"x":-?\d+,"y":(-?\d+)\}/g)].map((m) => Number(m[1]));
+      assert.ok(ys.length, gut);
+      for (const y of ys) assert.equal(gutFartDue(GUT_FART_STREET, Math.max(40, y)), true, `${gut} at ${y}`);
+    }
+    assert.equal(gutFartDue(GUT_FART_STREET, 884), false, 'on the floor');
+    assert.equal(gutFartDue('GA9T7IFRDIA2N0K', 40), false);
+    gutBurpFeature._reset();
+    const e = fakeEngine();
+    e.player = { y: 40 };
+    gutBurpFeature.onStreetEnter({ tsid: 'GA9TKSRJ7LD3SGK' }, e);
+    gutBurpFeature.onStreetEnter({ tsid: GUT_FART_STREET }, e);
+    gutBurpFeature.onStreetEnter({ tsid: GUT_FART_STREET }, e);
+    assert.deepEqual(e.played, ['FART'], 'once, not again for the same street');
+    assert.ok(existsSync(join(ROOT, 'public/assets/audio/sfx/FART.mp3')));
+  });
+
   it('online it plays the server\'s BURP for the others on the street, and no other sound', () => {
     gutBurpFeature._reset();
     const e = fakeEngine('multiplayer');
@@ -83,7 +107,8 @@ describe('Giant\'s Gut burp', () => {
     assert.equal(typeof e.handlers['msg:sound'], 'function');
     e.handlers['msg:sound']({ t: 'sound', key: 'BURP' });
     e.handlers['msg:sound']({ t: 'sound', key: 'WILHELM_SCREAM' });
-    assert.deepEqual(e.played, ['BURP']);
+    e.handlers['msg:sound']({ t: 'sound', key: 'FART' });
+    assert.deepEqual(e.played, ['BURP', 'FART']);
   });
 
   it('is registered with the features and BURP has its recording', () => {

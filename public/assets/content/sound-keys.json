@@ -2,21 +2,21 @@
  "generatedBy": "build-sound-keys.mjs",
  "soundsXml": "http://c2.glitch.bz/sounds/2012-12/sounds_1354665929.xml (not archived)",
  "counts": {
-  "keys": 665,
-  "original": 629,
+  "keys": 666,
+  "original": 630,
   "music": 209,
   "remake": 33,
   "recoveredWayback": 38,
   "mirrored": 1,
   "downloadsBestFit": 26,
-  "archiveorgSfx": 212,
+  "archiveorgSfx": 213,
   "soundsZip": 233,
   "overlayFla": 3,
-  "withFile": 513,
+  "withFile": 514,
   "aliases": 87,
-  "playable": 600,
+  "playable": 601,
   "dead": 3,
-  "live": 662
+  "live": 663
  },
  "keys": {
   "11_SECRET_LOCATIONS_BEACON_LOOP": {
@@ -4102,6 +4102,23 @@
     "gsjs:items/fancy_pick.js (tool class sound while working)"
    ],
    "alias": "PICK"
+  },
+  "FART": {
+   "category": "event",
+   "moment": "Drop into Shim Shiri out of a monster (its own player_enter)",
+   "uses": 1,
+   "via": [
+    "street event"
+   ],
+   "sources": [
+    "streets:location_data/LA9BT2I0ILD340S.xml player_enter (Shim Shiri player_enter)"
+   ],
+   "file": "assets/audio/sfx/FART.mp3",
+   "origin": "archiveorg-sfx",
+   "source": "https://archive.org/download/glitch-mmo-sfx-tiny-speck/dinosaur-fart.mp3",
+   "archiveItem": "glitch-mmo-sfx-tiny-speck",
+   "archiveFile": "dinosaur-fart.mp3",
+   "why": "Shim Shiri's player_enter (LA9BT2I0ILD340S.xml): FART for everyone when somebody drops in from above, out of a monster. The same recording is heard there in player footage (OJ8hhmn7h14, 0:67)."
   },
   "FEED_PIGGY": {
    "category": "animal",

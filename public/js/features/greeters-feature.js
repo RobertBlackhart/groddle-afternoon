@@ -35,7 +35,7 @@
 
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { countWords } from '../words.js?v=274023af';
-import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=9ea64a83';
+import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=6b960726';
 import {
   BACKUP_ASK_SECONDS,
   BADGE,
@@ -62,7 +62,7 @@ import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';
 import { STREET_INDEX } from '../street-loader.js?v=d488b374';
 import { readHomeStreet } from '../neighbours-mp.js?v=790bbdff';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { giveCarriedNote } from './street-furniture-feature.js?v=415aeb2c';
+import { giveCarriedNote } from './street-furniture-feature.js?v=eade2316';
 import { peopleWindow, swBtn, swIcon, swRow } from '../ui/social-window.js?v=2e92b059';
 
 export const GREETERS_FEATURE_ID = 'greeters';

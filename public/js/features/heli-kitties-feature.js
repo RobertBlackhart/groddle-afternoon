@@ -43,7 +43,7 @@ import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
-import { followPath } from '../street-creatures.js?v=03596d16';
+import { followPath } from '../street-creatures.js?v=a7da61e2';
 import { followFloorY, landingY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=54572bce';
 import {

@@ -57,6 +57,7 @@
     { "item": "sfx", "file": "cubimal-race.mp3", "key": "CUBIMAL_RACE" },
     { "item": "sfx", "file": "cubimal-wind up.mp3", "key": "CUBIMAL_WIND_UP" },
     { "item": "sfx", "file": "dinosaur-burp.mp3", "key": "BURP", "why": "BURP is announced when you arrive by dinosaur transit (location.js:289 'dinosaur transit sound effect'), not when overeating." },
+    { "item": "sfx", "file": "dinosaur-fart.mp3", "key": "FART", "why": "Shim Shiri's player_enter (LA9BT2I0ILD340S.xml): FART for everyone when somebody drops in from above, out of a monster. The same recording is heard there in player footage (OJ8hhmn7h14, 0:67)." },
     { "item": "sfx", "file": "disappear.mp3", "key": "TELEPORTER_VISIBLE_DISAPPEARS", "why": "teleporter.js:73: the visible teleporter vanishes when you touch it.", "doubt": "generic name" },
     { "item": "sfx", "file": "door-close.mp3", "key": "DOOR_CLOSE" },
     { "item": "sfx", "file": "door-open close.mp3", "key": "DOOR_CREAK", "why": "Open-and-close in one take; DOOR_CREAK is the remake's house-entrance door moment." },
@@ -288,7 +289,6 @@
   "unmatched": [
     { "item": "sfx", "file": "blockmaker.mp3", "why": "Daniel Simmons's 7.5 s montage (no BLOCKMAKER key exists). ACTIVE previously used it as a stand-in, and now plays Tiny Speck's genuine 1.59 s server loop 1302285781-active_30.mp3 from Sounds.zip (#1430)." },
     { "item": "sfx", "file": "canduit.mp3", "why": "No canduit/conduit key in GSJS, the client, or street events." },
-    { "item": "sfx", "file": "dinosaur-fart.mp3", "why": "Dinosaur transit announces only BURP (location.js:289)." },
     { "item": "sfx", "file": "dinosaur-gulp.mp3", "why": "Dinosaur transit announces only BURP." },
     { "item": "sfx", "file": "elevator arrive at floor.mp3", "why": "The elevator dialog plays only ELEVATOR_OPENS and CHOOSE_LEVEL; arrival is a street load." },
     { "item": "sfx", "file": "fire blast.mp3", "why": "No fire/blast key survives." },

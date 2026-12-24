@@ -46,7 +46,7 @@ import { MAKE_TOOL_SHEETS } from '../public/js/make-tool-sheets.js?v=6f758e09';
 import { clearPlot, createGarden, getPlot, hasHoe, hasWateringCan, plantPlot, waterPlot } from '../public/js/garden.js?v=68b56577';
 import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=1b6c6182';
 import { createTrantState, setTrantTables } from '../public/js/trants.js?v=b9577da7';
-import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=c3529e10';
+import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=03bd74ef';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

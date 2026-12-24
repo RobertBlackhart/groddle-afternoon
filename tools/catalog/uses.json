@@ -1365,7 +1365,7 @@
  },
  "light_beam": {
   "lines": [
-   "On Shim Shiri, Beam Up into a Light Beam to travel to one of the colour levels: Bilicious Blues, Yellow Yawning, Greyving Grays, Glutton Greens, Organish Chute or Duodenal Browns."
+   "On Shim Shiri, Beam Up into a Light Beam to be swallowed by the monster above it: Bilicious Blues, Yellow Yawning, Greyving Grays, Glutton Greens, Organish Chute or Duodenal Browns. The town it names is the one at the far end."
   ],
   "evidence": [
    "public/js/features/puzzles-feature.js:21-24, 62-65 LIGHT_BEAM, verb Beam Up",

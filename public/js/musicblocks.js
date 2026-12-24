@@ -10,7 +10,7 @@ import { countItem, ensureItem } from './inventory.js?v=f2b875a0';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=6a8d27b7';
 import { gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
-import { SOUND_ALIASES, SOUND_FILES } from './sound-keys.js?v=fc6ed0dd';
+import { SOUND_ALIASES, SOUND_FILES } from './sound-keys.js?v=c5e48df6';
 
 export const MUSICBLOCK_MONTH_MS = Math.round(30.5 * 24 * 60 * 60 * 1000);
 export const MUSICBLOCK_REPLAY_MS = 4 * 60 * 60 * 1000;

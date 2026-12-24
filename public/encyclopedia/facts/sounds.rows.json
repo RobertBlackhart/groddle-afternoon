@@ -245,6 +245,7 @@
 {"s":"sounds","id":"failed_at_charades","n":"Failed at charades","g":"Quests, games and puzzles","st":"snd_original","ic":"","h":"encyclopedia/sounds/failed_at_charades/"},
 {"s":"sounds","id":"fairly_hallowed_shrine_powder","n":"Fairly Hallowed Shrine Powder","g":"Tools and verbs","st":"snd_standin","ic":"assets/sprites/icons/fairly_hallowed_shrine_powder.webp","h":"encyclopedia/sounds/fairly_hallowed_shrine_powder/"},
 {"s":"sounds","id":"fancy_pick","n":"Fancy Pick","g":"Tools and verbs","st":"snd_standin","ic":"assets/sprites/icons/fancy_pick.webp","h":"encyclopedia/sounds/fancy_pick/"},
+{"s":"sounds","id":"fart","n":"Fart","g":"Quests, games and puzzles","st":"snd_original","ic":"","h":"encyclopedia/sounds/fart/"},
 {"s":"sounds","id":"feed_piggy","n":"Feed Piggy","g":"Creatures and trees","st":"snd_original","ic":"assets/sprites/encyclopedia/npc_piggy.webp","h":"encyclopedia/sounds/feed_piggy/"},
 {"s":"sounds","id":"fertilidust","n":"Fertilidust","g":"Tools and verbs","st":"snd_standin","ic":"assets/sprites/icons/fertilidust.webp","h":"encyclopedia/sounds/fertilidust/"},
 {"s":"sounds","id":"fertilidust_lite","n":"Fertilidust Lite","g":"Tools and verbs","st":"snd_standin","ic":"assets/sprites/icons/fertilidust_lite.webp","h":"encyclopedia/sounds/fertilidust_lite/"},

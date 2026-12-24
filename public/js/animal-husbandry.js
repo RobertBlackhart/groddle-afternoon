@@ -46,7 +46,7 @@ import {
   sanitizeObjectName,
 } from './object-names.js?v=7bf96d88';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
-import { musicblockItemMeta } from './musicblocks.js?v=9ea64a83';
+import { musicblockItemMeta } from './musicblocks.js?v=6b960726';
 import { isEnchantedForest } from './enchanted-forests.js?v=f280df86';
 import { isSymphoniousTsid } from './symphonious-maximus.js?v=3c61f67b';
 import { isMissingFloorTsid } from './hidden-floors.js?v=f63cd83e';

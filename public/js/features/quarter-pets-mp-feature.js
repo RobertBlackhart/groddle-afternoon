@@ -22,12 +22,12 @@
  */
 
 import { getGameDayKey } from '../game-day.js?v=6a8d27b7';
-import { animalStatusLabel } from '../animals.js?v=ff3fe3b5';
-import { namedAnimalLabel } from '../animal-husbandry.js?v=33f094ed';
+import { animalStatusLabel } from '../animals.js?v=55004e3c';
+import { namedAnimalLabel } from '../animal-husbandry.js?v=a585e0e6';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { followYardPath, holdYardWalk } from '../yard-wander.js?v=0d8c7fb0';
+import { followYardPath, holdYardWalk } from '../yard-wander.js?v=b2b51e62';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=3d91b5dc';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
@@ -45,7 +45,7 @@ import {
   petRowsKey,
   relayedVerb,
   visitorMay,
-} from '../quarter-pets-mp.js?v=1f0033c2';
+} from '../quarter-pets-mp.js?v=ec4c275f';
 
 const HUSBANDRY_ID = 'animal-husbandry';
 const OWN_CHECK_MS = 1000;

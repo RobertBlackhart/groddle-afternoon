@@ -27,7 +27,7 @@
  *
  * A trigger with `verb` is an item the player clicks rather than walks into:
  * Shim Shiri's six Light Beams (items/light_beam.js beam_up "Beam Up", key e,
- * proximity_override 160, tooltip "Travel to " + dest) broadcast their event
+ * proximity_override 160, tooltip "Travel to " + its town) broadcast their event
  * from the verb (events_broadcast, target_pc), so they register as targets
  * on their beam art and never fire on contact.
  *
@@ -514,13 +514,13 @@ function startRun(engine, street, def) {
 function spawnVerbTargets(engine, def) {
   for (const t of def.triggers) {
     if (t.verb !== BEAM_UP_VERB) continue;
-    const view = run.artViews.find((v) => v.a.x === t.x);
+    const view = run.artViews.find((v) => Math.abs(v.a.x - t.x) <= t.w / 2);
     if (!view?.spr || typeof engine.register !== 'function') continue;
     engine.register({
       classId: LIGHT_BEAM_CLASS,
       featureId: PUZZLES_FEATURE_ID,
       label: LIGHT_BEAM.label,
-      subtitle: LIGHT_BEAM.tooltip(t.dest),
+      subtitle: LIGHT_BEAM.tooltip(t.town || t.dest),
       sprite: view.spr,
       state: { trigger: t.id },
       // The Map's GPS lights the beam, not the post on the ceiling, for a route on to its street (map-routes-feature).
@@ -1385,7 +1385,7 @@ export const puzzlesFeature = {
     if (target?.classId !== LIGHT_BEAM_CLASS) return null;
     const t = run?.def.triggers.find((tr) => tr.id === target.state?.trigger);
     if (!t) return [];
-    return [{ id: BEAM_UP_VERB, label: LIGHT_BEAM.verb, sort: 50, enabled: true, reason: '', energy: 0, durationMs: 0, tooltip: LIGHT_BEAM.tooltip(t.dest) }];
+    return [{ id: BEAM_UP_VERB, label: LIGHT_BEAM.verb, sort: 50, enabled: true, reason: '', energy: 0, durationMs: 0, tooltip: LIGHT_BEAM.tooltip(t.town || t.dest) }];
   },
 
   runVerb(target, verbId, engine) {

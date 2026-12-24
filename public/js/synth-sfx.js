@@ -673,6 +673,7 @@ const KEY_RECIPES = {
   ITEM_EAT: 'munch',
   ITEM_DRINK: 'gulp',
   BURP: 'burp',
+  FART: 'burp',
   QUOIN_GOT: 'quoinXp',
   QUOIN_XP: 'quoinXp',
   QUOIN_MOOD: 'quoinMood',

@@ -3657,7 +3657,8 @@
      ],
      "why": "Light Beam (blue): one of the six archived Light Beam objrefs (no x/y). Its beam_blue script centres the avatar on x=1903 (moveAvatar target -1097 world) before tp_blue lifts it into Bilicious Blues, so the beam stands there on the floor (y 880).",
      "verb": "beam_up",
-     "dest": "Bilicious Blues"
+     "dest": "Bilicious Blues",
+     "town": "Cinnabar Chibe"
     },
     {
      "id": "beam_yellow",
@@ -3671,7 +3672,8 @@
      ],
      "why": "Light Beam (yellow): one of the six archived Light Beam objrefs (no x/y). Its beam_yellow script centres the avatar on x=958 (moveAvatar target -2042 world) before tp_yellow lifts it into Yellow Yawning, so the beam stands there on the floor (y 874).",
      "verb": "beam_up",
-     "dest": "Yellow Yawning"
+     "dest": "Yellow Yawning",
+     "town": "Hazy Gate 3"
     },
     {
      "id": "beam_grey",
@@ -3685,7 +3687,8 @@
      ],
      "why": "Light Beam (grey): one of the six archived Light Beam objrefs (no x/y). Its beam_grey script centres the avatar on x=2761 (moveAvatar target -239 world) before tp_grey lifts it into Greyving Grays, so the beam stands there on the floor (y 891).",
      "verb": "beam_up",
-     "dest": "Greyving Grays"
+     "dest": "Greyving Grays",
+     "town": "Buna Belt"
     },
     {
      "id": "beam_green",
@@ -3699,7 +3702,8 @@
      ],
      "why": "Light Beam (green): one of the six archived Light Beam objrefs (no x/y). Its beam_green script centres the avatar on x=3447 (moveAvatar target 447 world) before tp_green lifts it into Glutton Greens, so the beam stands there on the floor (y 877).",
      "verb": "beam_up",
-     "dest": "Glutton Greens"
+     "dest": "Glutton Greens",
+     "town": "Teobocci Shasha"
     },
     {
      "id": "beam_orange",
@@ -3713,7 +3717,8 @@
      ],
      "why": "Light Beam (orange): one of the six archived Light Beam objrefs (no x/y). Its beam_orange script centres the avatar on x=4359 (moveAvatar target 1359 world) before tp_orange lifts it into Organish Chute, so the beam stands there on the floor (y 880).",
      "verb": "beam_up",
-     "dest": "Organish Chute"
+     "dest": "Organish Chute",
+     "town": "Indulcet Fames"
     },
     {
      "id": "beam_brown",
@@ -3727,80 +3732,75 @@
      ],
      "why": "Light Beam (brown): one of the six archived Light Beam objrefs (no x/y). Its beam_brown script centres the avatar on x=5273 (moveAvatar target 2273 world) before tp_brown lifts it into Duodenal Browns, so the beam stands there on the floor (y 889).",
      "verb": "beam_up",
-     "dest": "Duodenal Browns"
+     "dest": "Duodenal Browns",
+     "town": "Tambra Tiss"
     }
    ],
    "art": [
     {
      "sprite": "light_beam",
-     "x": 1903,
-     "y": 886,
-     "w": 176,
-     "h": 840,
-     "tint": 5219327,
-     "alpha": 0.55,
-     "blend": "add",
+     "x": 1909,
+     "y": 885,
+     "w": 164,
+     "h": 388,
+     "alpha": 1,
+     "steady": true,
      "z": 2
     },
     {
      "sprite": "light_beam",
-     "x": 958,
-     "y": 880,
-     "w": 176,
-     "h": 834,
-     "tint": 16767050,
-     "alpha": 0.55,
-     "blend": "add",
+     "x": 952,
+     "y": 868,
+     "w": 164,
+     "h": 388,
+     "alpha": 1,
+     "steady": true,
      "z": 2
     },
     {
      "sprite": "light_beam",
-     "x": 2761,
-     "y": 897,
-     "w": 176,
-     "h": 851,
-     "tint": 13224406,
-     "alpha": 0.55,
-     "blend": "add",
+     "x": 2767,
+     "y": 868,
+     "w": 164,
+     "h": 388,
+     "alpha": 1,
+     "steady": true,
      "z": 2
     },
     {
      "sprite": "light_beam",
-     "x": 3447,
-     "y": 883,
-     "w": 176,
-     "h": 837,
-     "tint": 7330922,
-     "alpha": 0.55,
-     "blend": "add",
+     "x": 3453,
+     "y": 877,
+     "w": 164,
+     "h": 388,
+     "alpha": 1,
+     "steady": true,
      "z": 2
     },
     {
      "sprite": "light_beam",
-     "x": 4359,
-     "y": 886,
-     "w": 176,
-     "h": 840,
-     "tint": 16751164,
-     "alpha": 0.55,
-     "blend": "add",
+     "x": 4358,
+     "y": 875,
+     "w": 164,
+     "h": 388,
+     "alpha": 1,
+     "steady": true,
      "z": 2
     },
     {
      "sprite": "light_beam",
-     "x": 5273,
-     "y": 895,
-     "w": 176,
-     "h": 849,
-     "tint": 12617807,
-     "alpha": 0.55,
-     "blend": "add",
+     "x": 5266,
+     "y": 871,
+     "w": 164,
+     "h": 388,
+     "alpha": 1,
+     "steady": true,
      "z": 2
     }
    ],
    "quoins": [],
-   "artWhy": "items/light_beam.js art (OGA glitch-assets light_beam__x1_1, 161x382, white) tinted per beam colour and stretched from the floor to the ceiling like the client's 176x415 asset box.",
-   "verbWhy": "items/light_beam.js: a Light Beam is clicked, not walked into: verb beam_up 'Beam Up' (key e, proximity_override 160, get_tooltip 'Travel to '+dest) broadcasts the instanceProps event to the street (events_broadcast with target_pc). The six beams' dest props were not archived; each says the tube its tp_<colour> teleport reaches."
+   "artWhy": "items/light_beam.js art (OGA glitch-assets light_beam__x1_1, 161x382, white, faint). The client's 176x414 asset box is the same drawing as the street's own dino_bum_spotlight deco (176x414), and player footage (OJ8hhmn7h14) shows one cone per monster, so each beam lies exactly on its deco's drawn part.",
+   "verbWhy": "items/light_beam.js: a Light Beam is clicked, not walked into: verb beam_up 'Beam Up' (key e, proximity_override 160, get_tooltip 'Travel to '+dest) broadcasts the instanceProps event to the street (events_broadcast with target_pc). The six beams' dest props were not archived. Player footage (OJ8hhmn7h14) reads 'Travel to Hazy Gate 3' (yellow), 'Buna Belt' (grey) and 'Tambra Tiss' (brown): the town on the sign beside each beam and beyond its tube. `town` is that name, the other three from their signs; `dest` stays the tube the tp_<colour> teleport reaches, for the Map's route."
   },
   "GA9UCEFP7LD3523": {
    "name": "Organish Chute",

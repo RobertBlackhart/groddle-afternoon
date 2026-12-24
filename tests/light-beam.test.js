@@ -1,7 +1,7 @@
 /**
  * G352 Light Beam: Shim Shiri's six Light Beams (items/light_beam.js) are
  * clicked, not walked into. Each is a target on its beam art with "Beam Up"
- * (tooltip "Travel to " + its tube), which broadcasts its beam_<colour>
+ * (tooltip "Travel to " + the town on the sign beside it, as in player footage), which broadcasts its beam_<colour>
  * event (features/puzzles-feature.js, assets/content/puzzle-triggers.json).
  * Run: node --test tests/light-beam.test.js
  */
@@ -11,6 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
+import { GUT_EXITS } from '../public/js/gut-burp.js?v=80308036';
 import { normalizePuzzleData, stepTriggers } from '../public/js/puzzle-triggers.js?v=7a6034de';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,6 +42,21 @@ describe('Light Beam: source', () => {
       const to = /teleportToLocation\('L([A-Z0-9]+)'/.exec(tp)?.[1] || /"street":"G([A-Z0-9]+)"/.exec(tp)?.[1];
       assert.ok(to, `${t.id} teleports`);
       assert.equal(index[`G${to}`].label, t.dest, `${t.id} -> ${t.dest}`);
+      // The town it names is the one the tube lets out onto (js/gut-burp.js GUT_EXITS), on the sign beside it.
+      const exit = Object.keys(GUT_EXITS).find((k) => GUT_EXITS[k] === `G${to}`);
+      assert.equal(t.town, index[exit].label);
+    }
+  });
+
+  it('one cone per monster: each beam lies on its own spotlight deco, untinted and still', () => {
+    const decos = street(SHIM).layers.flatMap((l) => l.decos).filter((d) => d.sprite === 'dino_bum_spotlight');
+    assert.equal(decos.length, 6);
+    for (const a of def.art) {
+      const d = decos.find((q) => q.x === a.x);
+      assert.ok(d, `a deco at ${a.x}`);
+      assert.ok(a.w <= d.w && a.h <= d.h && a.y <= d.y && a.y - a.h >= d.y - d.h - 1, 'inside it');
+      assert.deepEqual([a.tint, a.blend, a.steady], [undefined, undefined, true]);
+      assert.equal(def.triggers.filter((t) => Math.abs(a.x - t.x) <= t.w / 2).length, 1);
     }
   });
 
@@ -72,7 +88,7 @@ describe('Light Beam in Shim Shiri (puzzles-feature)', () => {
     globalThis.PIXI = { Sprite, Container: Display, Graphics: Display, Texture, ImageSource, Rectangle: class {} };
     globalThis.Image = class { set src(v) { this._s = v; } decode() { return Promise.resolve(); } };
     globalThis.fetch = async () => ({ json: async () => raw });
-    ({ puzzlesFeature: feature } = await import('../public/js/features/puzzles-feature.js?v=7d931b84'));
+    ({ puzzlesFeature: feature } = await import('../public/js/features/puzzles-feature.js?v=0b508c77'));
     ({ locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=b19c0cda'));
   });
 
@@ -98,9 +114,10 @@ describe('Light Beam in Shim Shiri (puzzles-feature)', () => {
     assert.equal(beams.length, 6);
     const blue = beams.find((t) => t.state.trigger === 'beam_blue');
     assert.equal(blue.label, 'Light Beam');
-    assert.equal(blue.subtitle, 'Travel to Bilicious Blues');
+    assert.equal(blue.subtitle, 'Travel to Cinnabar Chibe');
     const [verb] = feature.verbsFor(blue, engine);
-    assert.deepEqual([verb.id, verb.label, verb.tooltip], ['beam_up', 'Beam Up', 'Travel to Bilicious Blues']);
+    assert.deepEqual([verb.id, verb.label, verb.tooltip], ['beam_up', 'Beam Up', 'Travel to Cinnabar Chibe']);
+    assert.equal(blue.routeTo, 'Bilicious Blues', 'the Map routes by the street it goes to');
     assert.equal(feature.runVerb(blue, 'beam_up', engine), true);
     assert.deepEqual(fired, ['beam_blue']);
   });

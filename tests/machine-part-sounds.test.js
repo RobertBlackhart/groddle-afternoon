@@ -24,8 +24,8 @@ import {
   startAssembly,
   startDisassembly,
 } from '../public/js/machines.js?v=3f748fb5';
-import { resolveSound } from '../public/js/sound-board.js?v=8df09387';
-import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=fc6ed0dd';
+import { resolveSound } from '../public/js/sound-board.js?v=43549623';
+import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=c5e48df6';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=525e6f40';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
