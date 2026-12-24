@@ -10,7 +10,10 @@
  *   visit when that visit was within ROLL_UP_MS, else the newest release's alone.
  * - Every other load (a first visit, or the same version again) shows the newest release's top
  *   SHOW_LINES lines ("New in vX.Y"): Austin 2026-11-27, always show the latest.
- * - Nothing waits for it: on a fast load the card may be gone before the lines arrive.
+ * - The newest release's lines are written into both play pages (tools/release/whats-new.mjs pageWithNews;
+ *   Austin 2026-12-23: "Can we have that display immediately on page load?"), so they are up with the
+ *   card, before any code. The file is still read, for the version to remember, and the card changes only
+ *   when a recent visit rolls more than one release up, or the page is older than the file.
  *
  * - The card's "See all notes" asks for the What's new window (js/ui/whats-new-window.js), which opens
  *   only when the player asks: from there or from the Menu, never by itself (Austin 2026-11-27).
@@ -332,11 +335,24 @@ export async function offerWhatsNewFallback(doc = globalThis.document, {
   }
 }
 
+/** Whether the lines written into the page (data-news: their release) are the ones to show. */
+const writtenIn = (section, shown) => section.getAttribute?.('data-news') === shown.version && shown.title === WHATS_NEW_TEXT.one(shown.version);
+
+/** The page's own lines stay as they are; its See all notes already asks by itself (the page's #boot-news script). */
+function adoptNews(doc, section) {
+  const more = section.querySelector?.('.boot-loader-news-more');
+  if (whatsNewRequested(doc)) bootOf(doc).held = true;
+  more?.addEventListener('click', () => { bootOf(doc).held = true; });
+  return section;
+}
+
 /** Puts the lines on the loading card (#boot-loader). Returns the section, or null with no card. */
 export function mountWhatsNew(doc, shown) {
   const card = doc?.getElementById?.('boot-loader')?.querySelector?.('.boot-loader-card');
   if (!card || !shown) return null;
-  card.querySelector('.boot-loader-news')?.remove();
+  const there = card.querySelector('.boot-loader-news');
+  if (there && writtenIn(there, shown)) return adoptNews(doc, there);
+  there?.remove();
   const section = doc.createElement('section');
   section.className = 'boot-loader-news';
   const h = doc.createElement('h3');
@@ -401,8 +417,10 @@ async function loadWhatsNew(doc, {
     b.version = firstLookVersion(data, seen);
     // The lines are readable from now only when the card is still up (a fast load may have gone already).
     const up = cardShowing(doc);
-    if (shown) mountWhatsNew(doc, shown);
-    if (shown && up && b.shownAt == null) b.shownAt = clock();
+    const section = shown ? mountWhatsNew(doc, shown) : null;
+    // Lines written into the page have been up since it was drawn (data-at, the page's clock).
+    const since = Number(section?.getAttribute?.('data-at')) || 0;
+    if (shown && up && b.shownAt == null) b.shownAt = since || clock();
     const next = nextSeen(data, seen, t);
     if (next) writeSeen(storage, next);
     return shown;

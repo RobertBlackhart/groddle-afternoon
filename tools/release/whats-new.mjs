@@ -28,6 +28,9 @@
  *                                                       a tag has no entry or the newest is behind the tag
  *                                                       (tests/whats-new.test.js runs it)
  *
+ * Each write also puts the newest release's lines into both play pages (pageWithNews), so the loading
+ * card shows them the moment it is drawn.
+ *
  * --release and --backfill never overwrite an entry the file already has (a hand-trimmed entry stays)
  * unless --force. --date=YYYY-MM-DD sets --release's date.
  */
@@ -35,15 +38,18 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildOnlinePage } from '../play-online/build.mjs';
 import { GAME_DIR } from '../repos.mjs';
 import { forNotes, git, lastTag, nextVersion, noteText, since } from './notes.mjs';
 import {
-  KEEP_RELEASES, MAX_LINE, MAX_LINES, WHATS_NEW_ALL_PATH, WHATS_NEW_FORMAT, WHATS_NEW_PATH, compareVersions, validateWhatsNew,
-} from '../../public/js/whats-new.js?v=1b0e7bb9';
+  KEEP_RELEASES, MAX_LINE, MAX_LINES, WHATS_NEW_ALL_PATH, WHATS_NEW_FORMAT, WHATS_NEW_PATH, WHATS_NEW_REQUEST_EVENT, WHATS_NEW_TEXT, compareVersions, validateWhatsNew, whatsNewFor,
+} from '../../public/js/whats-new.js?v=0d56fda1';
 
 export const FILE = join(GAME_DIR, 'public', WHATS_NEW_PATH);
 export const ALL_FILE = join(GAME_DIR, 'public', WHATS_NEW_ALL_PATH);
 /** The next release's lines as they are written, previewed at /explainer/release: research, outside git. */
+const PLAY_PAGE = join(GAME_DIR, 'public/play/index.html');
+const ONLINE_PAGE = join(GAME_DIR, 'public/play/online/index.html');
 export const NEXT_FILE = join(GAME_DIR, '../research/release/whats-new-next.json');
 
 /** The hand-written lines for `version` ({ version, lines: [{ text }] }), or null when the draft is for another release. */
@@ -80,11 +86,58 @@ export function recentOf(all) {
   return { format: WHATS_NEW_FORMAT, about: ABOUT, releases: (all?.releases || []).slice(0, KEEP_RELEASES) };
 }
 
-/** Writes the whole history and the short file from it. */
+const NEWS_BLOCK = /( *<!-- whats-new:start [^\n]*-->\n)[\s\S]*?( *<!-- whats-new:end -->)/;
+const html = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/**
+ * PURE: the newest release's lines as the play page's own markup, the same section js/whats-new.js
+ * mountWhatsNew builds, with See all notes working before the game's code is in.
+ */
+export function newsHtml(data) {
+  const shown = whatsNewFor(data, null);
+  if (!shown) return '';
+  return `        <section class="boot-loader-news" data-news="${html(shown.version)}">
+          <h3>${html(shown.title)}</h3>
+          <ul>
+${shown.lines.map((l) => `            <li>${html(l)}</li>`).join('\n')}
+          </ul>
+          <button type="button" class="boot-loader-news-more">${WHATS_NEW_TEXT.more}</button>
+        </section>
+        <script id="boot-news">
+          (function bootNews(w, d) {
+            var news = d.querySelector('.boot-loader-news');
+            var more = news.querySelector('button');
+            news.setAttribute('data-at', String(w.performance ? w.performance.now() : 0));
+            more.addEventListener('click', function () {
+              d.documentElement.dataset.whatsNew = 'queued';
+              d.dispatchEvent(new Event('${WHATS_NEW_REQUEST_EVENT}'));
+              more.textContent = '${WHATS_NEW_TEXT.queued}';
+              more.disabled = true;
+            });
+          })(window, document);
+        </script>
+`;
+}
+
+/** PURE: the play page with those lines between its whats-new marks. */
+export function pageWithNews(page, data) {
+  if (!NEWS_BLOCK.test(page)) throw new Error('play/index.html has no whats-new:start and whats-new:end marks');
+  return page.replace(NEWS_BLOCK, (m, start, end) => `${start}${newsHtml(data)}${end}`);
+}
+
+/** Writes the newest lines into both play pages (the multiplayer one is built from the solo one). */
+export function writePages(data) {
+  const page = pageWithNews(readFileSync(PLAY_PAGE, 'utf8'), data);
+  writeFileSync(PLAY_PAGE, page);
+  writeFileSync(ONLINE_PAGE, buildOnlinePage(page));
+}
+
+/** Writes the whole history, the short file from it, and the newest lines into the play pages. */
 export function writeFiles(all, { file = FILE, allFile = ALL_FILE } = {}) {
   const whole = { format: WHATS_NEW_FORMAT, about: all.about || ABOUT_ALL, releases: all.releases };
   writeFileSync(allFile, formatFile(whole));
   writeFileSync(file, formatFile(recentOf(whole)));
+  if (file === FILE) writePages(whole);
 }
 
 /** Every vX.Y.Z tag reachable from `ref`, newest first. */
@@ -203,6 +256,10 @@ export function checkFile(file = FILE, dir = GAME_DIR, allFile = ALL_FILE) {
   if (JSON.stringify(recent.data.releases) !== JSON.stringify(recentOf(whole.data).releases)) {
     out.push(`${WHATS_NEW_PATH} is not the newest ${KEEP_RELEASES} releases of ${WHATS_NEW_ALL_PATH}: run node tools/release/whats-new.mjs --sync`);
   }
+  if (file === FILE) {
+    const page = readFileSync(PLAY_PAGE, 'utf8');
+    if (page !== pageWithNews(page, recent.data)) out.push('play/index.html does not carry the newest lines: run node tools/release/whats-new.mjs --sync');
+  }
   const have = new Set(whole.data.releases.map((r) => r?.version));
   const missing = tagsAt(dir, 'HEAD').filter((t) => !have.has(t));
   if (missing.length) out.push(`no entry for ${missing.join(', ')}: run node tools/release/whats-new.mjs --backfill`);
@@ -238,7 +295,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   if (args.includes('--sync')) {
     writeFiles(readFile());
-    console.log(`whats-new: wrote ${WHATS_NEW_PATH} from ${WHATS_NEW_ALL_PATH}`);
+    console.log(`whats-new: wrote ${WHATS_NEW_PATH} and the play pages from ${WHATS_NEW_ALL_PATH}`);
     process.exit(0);
   }
   if (args.includes('--backfill')) {

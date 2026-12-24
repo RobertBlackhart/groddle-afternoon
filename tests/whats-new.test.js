@@ -17,11 +17,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   KEEP_RELEASES, MAX_LINE, MAX_LINES, ROLL_UP_MS, SEEN_KEY, SHOW_LINES, WHATS_NEW_ALL_PATH, WHATS_NEW_PATH, compareVersions, nextSeen, startWhatsNew, validateWhatsNew, whatsNewFor,
-} from '../public/js/whats-new.js?v=1b0e7bb9';
-import {
+} from '../public/js/whats-new.js?v=0d56fda1';
+import { pageWithNews,
   ALL_FILE, FILE as RECENT_FILE, checkFile, draftFromBody, draftLines, handWritten, highlightOf, publishedDay, recentOf, tagsAt, withBackfill, withRelease,
 } from '../tools/release/whats-new.mjs';
-import { WHATS_NEW_MENU, installWhatsNewWindow, releaseDate, versionRows } from '../public/js/ui/whats-new-window.js?v=6fd04698';
+import { WHATS_NEW_MENU, installWhatsNewWindow, releaseDate, versionRows } from '../public/js/ui/whats-new-window.js?v=b728d952';
 import { menuRowFor } from '../public/js/ui/topbar.js?v=a7da0e05';
 import { FakeEl, page } from './social-fake-dom.js';
 
@@ -73,6 +73,42 @@ function fakeStorage(init = {}) {
 const fetchOf = (data, seen = []) => async (url) => { seen.push(url); return { ok: true, json: async () => data }; };
 
 describe('#745: What\'s new on the loading card', () => {
+  it('the newest lines are written into both play pages, up before any code (Austin 2026-12-23)', () => {
+    const [newest] = JSON.parse(read('public/play/whats-new.json')).releases;
+    for (const p of ['public/play/index.html', 'public/play/online/index.html']) {
+      const page = read(p);
+      const section = page.slice(page.indexOf('<section class="boot-loader-news"'), page.indexOf('</section>'));
+      assert.match(section, new RegExp(`data-news="${newest.version}"`), p);
+      assert.equal(section.match(/<li>/g).length, Math.min(SHOW_LINES, newest.lines.length), p);
+      assert.ok(page.indexOf('boot-loader-news') < page.indexOf('src="js/boot-progress.js'), 'ahead of the code');
+    }
+    const made = pageWithNews('a\n  <!-- whats-new:start x -->\nold\n  <!-- whats-new:end -->\nb', { releases: [{ version: 'v1.0.0', date: '', lines: ['Salt & <pepper>, $1.'] }] });
+    assert.match(made, /^a\n {2}<!-- whats-new:start x -->\n[\s\S]*<li>Salt &amp; &lt;pepper&gt;, \$1\.<\/li>[\s\S]*<!-- whats-new:end -->\nb$/);
+    assert.doesNotMatch(made, /old/);
+  });
+
+  it('lines the page already shows stay; a roll-up or an older page is redrawn', async () => {
+    const written = (version) => {
+      const doc = fakeDoc();
+      const section = doc.createElement('section');
+      section.className = 'boot-loader-news';
+      section.getAttribute = (k) => ({ 'data-news': version, 'data-at': '40' }[k] ?? null);
+      doc.card.append(section);
+      return { doc, section };
+    };
+    const load = (doc, seen) => startWhatsNew(doc, { fetch: fetchOf(FILE), storage: fakeStorage(seen ? { [SEEN_KEY]: JSON.stringify(seen) } : {}), now: () => NOW });
+    const same = written('v0.80.0');
+    await load(same.doc);
+    assert.deepEqual(same.doc.card.children, [same.section]);
+    const rolled = written('v0.80.0');
+    await load(rolled.doc, { version: 'v0.78.0', at: NOW - DAY });
+    assert.equal(rolled.doc.card.children[0].children[0].textContent, 'New since v0.78');
+    const stale = written('v0.79.1');
+    await load(stale.doc);
+    assert.equal(stale.doc.card.children.length, 1);
+    assert.equal(stale.doc.card.children[0].children[0].textContent, 'New in v0.80');
+  });
+
   it('a first visit shows the newest release, and remembers the version (Austin 2026-11-27: always show the latest)', async () => {
     const doc = fakeDoc();
     const storage = fakeStorage();
@@ -459,7 +495,7 @@ describe('#745: the What\'s new window, opened only when asked', () => {
   it('a click after the window is installed opens it at once when the game is ready', async () => {
     const { doc, fetch } = gamePage();
     const win = installWhatsNewWindow({ doc, fetch, ready: () => true });
-    const { requestWhatsNew } = await import('../public/js/whats-new.js?v=1b0e7bb9');
+    const { requestWhatsNew } = await import('../public/js/whats-new.js?v=0d56fda1');
     requestWhatsNew(doc);
     await tick();
     assert.equal(win.isOpen(), true);

@@ -27,7 +27,7 @@
  */
 import {
   WHATS_NEW_ALL_PATH, WHATS_NEW_PATH, WHATS_NEW_REQUEST_EVENT, releasesOf, shortVersion, takeWhatsNewRequest, whatsNewRequested,
-} from '../whats-new.js?v=1b0e7bb9';
+} from '../whats-new.js?v=0d56fda1';
 import { focusBack } from './focus-return.js?v=da190597';
 
 /**

@@ -160,7 +160,7 @@
           </script>
         </div>
       </div>
-      <div class="boot-loader-card">
+      <div class="boot-loader-card has-news">
         <div class="boot-loader-words">
           <img class="boot-wordmark" src="assets/boot/wordmark.webp?v=c2f16cdf" width="760" height="65" alt="Groddle Afternoon" />
           <strong id="boot-loader-title">Loading Groddle Afternoon</strong>
@@ -168,6 +168,30 @@
           <!-- G1117 (#592): which step of the start it is on (js/boot-progress.js fills it in). -->
           <b id="boot-loader-bar" class="boot-loader-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" hidden><i></i></b>
         </div>
+        <!-- whats-new:start (node tools/release/whats-new.mjs --sync writes this from play/whats-new.json) -->
+        <section class="boot-loader-news" data-news="v0.122.0">
+          <h3>New in v0.122</h3>
+          <ul>
+            <li>Every home you own now has its own room, furniture and door setting.</li>
+            <li>Houses with more floors and flat-topped Towers have a hatch to the roof. You can walk it, or jump off.</li>
+            <li>New small wire-rimmed glasses, and an Away button beside Happy, Surprised and Angry.</li>
+          </ul>
+          <button type="button" class="boot-loader-news-more">See all notes</button>
+        </section>
+        <script id="boot-news">
+          (function bootNews(w, d) {
+            var news = d.querySelector('.boot-loader-news');
+            var more = news.querySelector('button');
+            news.setAttribute('data-at', String(w.performance ? w.performance.now() : 0));
+            more.addEventListener('click', function () {
+              d.documentElement.dataset.whatsNew = 'queued';
+              d.dispatchEvent(new Event('groddle-whats-new-request'));
+              more.textContent = 'The notes open once the game is ready.';
+              more.disabled = true;
+            });
+          })(window, document);
+        </script>
+        <!-- whats-new:end -->
       </div>
     </div>
     <!-- Top bar (modern skin, phase 2 Warm paper; js/ui/topbar.js): three floating pills over the world.
@@ -1111,7 +1135,7 @@
   <!-- Password managers skip the game's own boxes (chat, searches, names); the account forms keep autofill. -->
   <script type="module" src="js/no-autofill.js?v=6a1a4382"></script>
   <!-- G1117: ahead of game.js, so the loading card counts the game's code as it downloads. -->
-  <script async type="module" src="js/boot-progress.js?v=8d4584c7"></script>
-  <script type="module" src="game.js?v=807793cd"></script>
+  <script async type="module" src="js/boot-progress.js?v=0c7558ed"></script>
+  <script type="module" src="game.js?v=1979430c"></script>
 </body>
 </html>
