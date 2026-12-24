@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.123.0",
+      "date": "2026-12-24",
+      "lines": [
+        "Clothing maker: design your own glasses, see them on your Glitchen and share them in Community Creations.",
+        "Tablets get an on-screen stick, Act and Jump, and touch screens a Water all button beside a dry garden.",
+        "Appear offline is now in the Social drawer, Settings and the phone page, with a badge when it is on.",
+        "Map maker: copy a real street into your map to suggest changes, and add a truck or boat that shows on the Map.",
+        "Every treehouse now comes with its own cabinet and trophy case, a second one too."
+      ]
+    },
+    {
       "version": "v0.122.0",
       "date": "2026-12-23",
       "lines": [
@@ -205,17 +216,6 @@
         "Apt Tree Lobby and its floors are open again through the door on Abbasid Walkway.",
         "Crop a snap, develop it in the Darkroom, and fit it to any size of Snap Frame.",
         "The / key opens Local chat with the slash typed, ready for a command; Enter opens it empty for chatting."
-      ]
-    },
-    {
-      "version": "v0.104.0",
-      "date": "2026-12-11",
-      "lines": [
-        "The Firebog House's flames flicker and glow, and a Camp Fire Pit can go out in your garden or yard.",
-        "Group halls open through the Hall Room, with seats, new Bookcases and a place to vote for your Giant.",
-        "Unbind a Book into its notes, copy a whole Book, pick a cover colour, and fill a Bookcase's shelves.",
-        "Isalan Interval Quarter's 1300 block opens, the Plexus Ball is back, and your Mailbox is on the website.",
-        "Routes can skip the subway (Settings), and friends see the same trees, Patches and Fireflies."
       ]
     }
   ]

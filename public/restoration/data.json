@@ -2871,9 +2871,54 @@
   "deployed": "2026-12-23"
  },
  "git": {
-  "commits": 7484,
+  "commits": 7499,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "Map maker: a creature with a long body that follows its head, can be climbed, and can be ridden (W99)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "fix",
+    "text": "The Butler stops suggesting Storage Display Boxes once one stands in any of your homes (I769)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "On-screen controls on tablets, and a Water all button by a dry bed (#1786, #1789)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "fix",
+    "text": "A phone's yard stands clear of the stick, Act, the pack and Cultivate's tray (#1790)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "improve",
+    "text": "Show card resurrection banner instead of grape-squish text for Get Out of Hell Free Card (#1785)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "fix",
+    "text": "Reject truncated/null HTTP 200 save loads instead of booting Level 1 tutorial (#1792)"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "new",
+    "text": "Map maker: a creature can swoop at you or at a bystander, and rows can ask what you are wearing (W98)"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "fix",
+    "text": "The Tower shortcut goes straight to your Tower, without a flash of your home street (#1782)"
+   },
+   {
+    "date": "2026-12-23",
+    "kind": "new",
+    "text": "Shim Shiri as in Glitch: a fart when you drop out of a monster, beams that name their town, one light shaft each (W96)"
+   },
    {
     "date": "2026-12-23",
     "kind": "fix",
@@ -2948,54 +2993,9 @@
     "date": "2026-12-23",
     "kind": "fix",
     "text": "No empty box under a menu whose rows have nothing to add (W88)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "improve",
-    "text": "Map maker: menus without rows that lead nowhere (W88)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "fix",
-    "text": "Allow cubimal racing and battles in homes and sync home street snapshots (#1774)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "fix",
-    "text": "Cap transform Max by safe energy/mood and prevent 0-energy croak on shake/compress/age (#1770)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "fix",
-    "text": "Firebog apartment ceiling collision and upper earth mask (#1769)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "fix",
-    "text": "Tower apartment bogLayout bounds (#1759), Finder floor bags (#1757), floor hole grace-exit (#1762)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "improve",
-    "text": "The command list's layer from the shared list"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "improve",
-    "text": "Rebuild the shared keys"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "fix",
-    "text": "The Projects window says when a project opens before you go there (#1776)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "new",
-    "text": "Sort achievements, Craftybot counts, a command list on /, stops between stops, and how long pop-ups stay (W83-W87)"
    }
   ]
  },
- "tests": 2828,
- "generatedAt": "2026-12-23"
+ "tests": 2835,
+ "generatedAt": "2026-12-24"
 }
