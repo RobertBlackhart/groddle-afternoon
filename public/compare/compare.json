@@ -96,7 +96,7 @@
     "cou-batterfly": { "title": "coUserver: lib/entities/npcs/animals/batterfly.dart", "url": "https://github.com/ChildrenOfUr/coUserver/blob/master/lib/entities/npcs/animals/batterfly.dart", "checked": "2026-11-04" },
     "cou-furniture-badges": { "title": "coUserver: lib/achievements/json/furniture.json (achievement data)", "url": "https://github.com/ChildrenOfUr/coUserver/blob/master/lib/achievements/json/furniture.json", "checked": "2026-11-04" },
     "cou2-server": { "title": "ChildrenOfUr/cou-server-2 on GitLab (Python server, MIT)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2", "checked": "2026-12-16" },
-    "cou2-commits": { "title": "cou-server-2 master branch history (releases of 9 and 14 December 2026)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/commits/master", "checked": "2026-12-16" },
+    "cou2-commits": { "title": "cou-server-2 master branch history (releases of 9, 14 and 21 December 2026)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/commits/master", "checked": "2026-12-24" },
     "cou2-client": { "title": "ChildrenOfUr/cou-python-client on GitLab (Python client, MIT)", "url": "https://gitlab.com/ChildrenOfUr/cou-python-client", "checked": "2026-12-24" },
     "cou2-boot": { "title": "cou-python-client web/files/js/boot.js (loads Pyodide)", "url": "https://gitlab.com/ChildrenOfUr/cou-python-client/-/blob/main/web/files/js/boot.js", "checked": "2026-12-17" },
     "cou2-joystick": { "title": "cou-python-client web/lib/game/joystick.py (touch joystick)", "url": "https://gitlab.com/ChildrenOfUr/cou-python-client/-/blob/main/web/lib/game/joystick.py", "checked": "2026-12-16" },
@@ -139,7 +139,7 @@
         { "label": "Server and rules", "text": "A Python server. Quests and systems are ported from Tiny Speck's GameServerJS, keeping Glitch's quest names; the archived Dart server's quests were carried over.", "sources": ["cou2-server", "cou2-quests"] },
         { "label": "Platform", "text": "Web browser, on computers and phones: the client has a phone layout and a touch joystick.", "sources": ["cou2-mobile-css", "cou2-joystick"] },
         { "label": "Licence and code", "text": "The Python server and client are MIT on GitLab. The Dart client and server stay archived on GitHub (MIT).", "sources": ["cou2-server", "cou2-client", "cou-client", "cou-server"] },
-        { "label": "Status", "text": "The Dart alphas reached 1.5.1, and a 2019 headline reported the team joining forces with Eleven. Live at play.childrenofur.com on the Python server since 1 December 2026, with tagged releases on 9 and 14 December 2026.", "sources": ["cou-blog", "mop-merge", "cou-play", "cou2-commits"] },
+        { "label": "Status", "text": "The Dart alphas reached 1.5.1, and a 2019 headline reported the team joining forces with Eleven. Live at play.childrenofur.com on the Python server since 1 December 2026, with tagged releases on 9, 14 and 21 December 2026.", "sources": ["cou-blog", "mop-merge", "cou-play", "cou2-commits"] },
         { "label": "How to play", "text": "Open play.childrenofur.com in a browser and sign in (signing up was not tested here). In August 2026 one developer published a local Docker setup that runs the archived Dart code.", "sources": ["cou-play", "cou-revival"] },
         { "label": "Team", "text": "Size not published.", "sources": ["cou-home"] }
       ]
