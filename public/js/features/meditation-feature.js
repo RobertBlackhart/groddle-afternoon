@@ -77,7 +77,7 @@ import { sourceFromUrl } from '../textures.js?v=70e1b100';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { rainbowSound, showRainbow } from '../overlays.js?v=7c8cc032';
 import { moodScaledXp } from '../mood-xp.js?v=ef83f02b';
-import { TOUCH_JUMP_EVENT, isPhoneDevice } from '../touch-controls.js?v=2ffcb543';
+import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=c358554c';
 import { createMinnAccount } from '../minn-account.js?v=3769746b';
 import { getSkillPackageOverride } from '../skill-packages.js?v=bfb87281';
 import {
@@ -440,7 +440,7 @@ function levitate(engine) {
   // G289: metabolics_lose_energy, nothing lost while dead (inc_metabolics.js 108-122).
   loseEnergy(engine.pc, out.energyCost);
   engine.pushActivity(out.message);
-  engine.toast(levitateHint(isPhoneDevice()), 2400);
+  engine.toast(levitateHint(hasTouchControls()), 2400);
   engine.updateHud();
   engine.save();
   publish(engine, true);

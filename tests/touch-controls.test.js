@@ -22,7 +22,7 @@ import {
   knobOffset,
   stickKeys,
   touchTapPlan,
-} from '../public/js/touch-controls.js?v=2ffcb543';
+} from '../public/js/touch-controls.js?v=c358554c';
 import { chooseVerbRow, stepVerbRow } from '../public/js/ui/verb-menu.js?v=d8cf0e09';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,10 +38,10 @@ describe('touch controls: who gets them', () => {
     assert.equal(isPhoneDevice({}), false);
     assert.equal(isPhoneDevice(null), false);
   });
-  it('game.js builds them only on a phone and taps walk only for touch pointers', () => {
+  it('game.js builds them on a phone or a tablet (#1786) and taps walk only for touch pointers', () => {
     assert.match(game, /const TOUCH_PHONE = isPhoneDevice\(window\);/);
-    assert.match(game, /if \(TOUCH_PHONE\) \{\s*(?:touchControls = )?installTouchControls\(/);
-    assert.match(game, /\} else if \(TOUCH_PHONE && e\.pointerType === 'touch'\) \{\s*\/\/[^\n]*\n\s*touchTapStreet\(sx, sy\);/);
+    assert.match(game, /const tabletControls = isTabletDevice\(window\) \? createTabletControls\(\{ win: window \}\) : null;\s*if \(TOUCH_PHONE \|\| tabletControls\) \{\s*touchControls = installTouchControls\(/);
+    assert.match(game, /\} else if \(hasTouchControls\(window\) && e\.pointerType === 'touch'\) \{\s*\/\/[^\n]*\n\s*touchTapStreet\(sx, sy\);/);
   });
 });
 

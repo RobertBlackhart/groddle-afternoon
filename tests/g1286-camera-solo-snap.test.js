@@ -25,7 +25,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { cameraKey } from '../public/js/features/camera-mode-feature.js?v=9b2b0313';
+import { cameraKey } from '../public/js/features/camera-mode-feature.js?v=372174e8';
 import { cameraModeFeature } from '../public/js/features/camera-mode-feature.js?fresh=g1286';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=g1286';
 import { SNAP_COPY, snapFileName } from '../public/js/snaps.js?v=b581ad49';
@@ -186,7 +186,7 @@ describe('Camera Mode keeps Enter from the street (fake window)', () => {
   });
 
   it('the phone hides Act and the stick while looking; a tap on the street never acts (#271, #500)', () => {
-    assert.match(read('public/style.css'), /:root\.touch-phone\.camera-mode-on \.touch-controls \{ display: none; \}/);
+    assert.match(read('public/style.css'), /:root:is\(\.touch-phone, \.touch-tablet\)\.camera-mode-on \.touch-controls \{ display: none; \}/);
     assert.match(read('public/game.js'), /if \(features\.query\('cameraModeActive', engine\) === true\) return;/);
   });
 });

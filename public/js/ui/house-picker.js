@@ -141,6 +141,7 @@ const CSS = `
 :root.touch-phone .house-picker .hp-row b{font-size:var(--fs-sm)}
 :root.touch-phone .house-picker .hp-row button{min-height:32px}
 :root.touch-phone[data-ui="modern"]:has(#house-picker:not([hidden])) :is(.pack-bar,.touch-controls){visibility:hidden}
+:root.touch-tablet:has(#house-picker:not([hidden])) .touch-controls{visibility:hidden}
 @media (orientation:portrait){
 :root.touch-phone .house-picker{align-items:flex-end;padding:0}
 :root.touch-phone .house-picker .hp-card{width:100%;height:min(44dvh,380px);max-height:none;overflow:hidden;border-radius:var(--radius-md) var(--radius-md) 0 0;border-bottom:0;padding-bottom:calc(var(--sp-3) + var(--safe-b,0px));padding-left:calc(var(--sp-3) + var(--safe-l,0px));padding-right:calc(var(--sp-3) + var(--safe-r,0px))}

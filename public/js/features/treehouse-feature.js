@@ -46,7 +46,7 @@ import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuart
 import { cleanRoomNo, freeRoomNo } from '../home-rooms.js?v=ad14001e';
 import { HOME_TREEHOUSE_TSID } from '../homes.js?v=cc06a6aa';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
-import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=3061935c';
+import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=ae7661c8';
 import {
   LEGACY_TREEHOUSE_TSID,
   TREEHOUSE_BLOCKS,

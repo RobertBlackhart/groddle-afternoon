@@ -169,8 +169,8 @@ describe('edge to edge on a phone', () => {
   });
   it('#653: navigator.standalone (iOS only) sets the class hook; layout C reads --safe-t resolved to px', () => {
     const tc = read('public/js/touch-controls.js');
-    assert.match(tc, /if \(win\?\.navigator\?\.standalone === true\) doc\.documentElement\.classList\.add\('ios-home-app'\);/);
-    assert.match(tc, /classList\.remove\('touch-phone', 'ios-home-app'\)/);
+    assert.match(tc, /if \(!tablet && win\?\.navigator\?\.standalone === true\) doc\.documentElement\.classList\.add\('ios-home-app'\);/);
+    assert.match(tc, /classList\.remove\('touch-phone', 'ios-home-app', TOUCH_TABLET_CLASS\)/);
     // A custom property's computed value is its calc() unresolved: parseFloat read 0 and the notices sat over the pills.
     const pl = read('public/js/ui/phone-layout.js');
     assert.doesNotMatch(pl, /getPropertyValue\(n\)/);

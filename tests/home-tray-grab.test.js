@@ -64,6 +64,6 @@ describe('the builder tray folds on a phone', () => {
     // Classic never folds: the swipe is Modern's.
     assert.match(src, /html\.dataset\.ui === 'classic'\) return;/);
     // The stick and Jump already ride the tray's top in Cultivation Mode.
-    assert.match(css, /:root\.touch-phone\[data-home-builder="cultivate"\] #game-root \.touch-controls \{ bottom: calc\(var\(--hb-tray-up, 0px\) \+ var\(--sp-2\)\); \}/);
+    assert.match(css, /:root:is\(\.touch-phone, \.touch-tablet\)\[data-home-builder="cultivate"\] #game-root \.touch-controls \{ bottom: calc\(var\(--hb-tray-up, 0px\) \+ var\(--sp-2\)\); \}/);
   });
 });

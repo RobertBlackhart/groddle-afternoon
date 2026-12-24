@@ -13,7 +13,7 @@ import { IMAGINATION_UPGRADES as SOURCE } from '../public/js/imagination-data.js
 import { REMAKE_CARDS } from '../public/js/imagination-remake-cards.js?v=f255632a';
 import { QUOIN_TYPES } from '../public/js/quoins.js?v=db9236c8';
 import * as QF from '../public/js/quoin-focus.js?v=3f33d807';
-import { MODERN_MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=422bf7a7';
+import { MODERN_MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=1364dded';
 import { WINDOW_BUTTONS } from '../public/js/window-gate.js?v=a4ba8d6a';
 import { QUOIN_FOCUS_MENU_ID, quoinFocusFeature as feature } from '../public/js/features/quoin-focus-feature.js?v=b12981c8';
 

@@ -7175,7 +7175,7 @@
     }
    ],
    "why": "Glitch put no words over things as you walked past: what the avatar touched glowed (MiddleGroundRenderer.as _findInteractionSprites 1092-1131), signposts and ladders too (glowSignPosts, glowLadders; SignpostView.as glow 612-617), a signpost's arms named their roads and the mouse named a thing (LocationItemstackView.as getTip). A phone has no mouse to name things, and the chips are how Act's choices are found there.",
-   "ruling": "Austin 2026-11-25 (#669, G1304): on a computer no walk-past chip, as Glitch (things in reach glow, the hover names them, Enter opens the chooser as before); keep the chip on phones (the gate's 'phone' device; tablets play as computers). Austin 2026-11-25 evening (G1310): the signpost and ladder chips too, glow only, as Glitch: on a computer the post at hand glows (no chip while climbing or at a ladder either), Enter still takes hold of the post and Up still climbs; phones keep both chips",
+   "ruling": "Austin 2026-11-25 (#669, G1304): on a computer no walk-past chip, as Glitch (things in reach glow, the hover names them, Enter opens the chooser as before); keep the chip on phones (the gate's 'phone' device; tablets play as computers). Austin 2026-11-25 evening (G1310): the signpost and ladder chips too, glow only, as Glitch: on a computer the post at hand glows (no chip while climbing or at a ladder either), Enter still takes hold of the post and Up still climbs; phones keep both chips. Austin 2026-12-24 (#1786): a tablet reads as a phone while its on-screen controls show, and as a computer with them off",
    "rows": [
     "G1304",
     "G1310"
@@ -14840,6 +14840,44 @@
    ],
    "why": "Glitch had no touch interface; saying hi used key 5 or typing 'hi' in local chat, and emotes used keys 1 to 3 (LocationInputHandler.as 134-185, Emotes.as 53-54). Report #1137 asked how to Say Hi on mobile without a keyboard. On phones (Modern phone-layout), a 44 px round trigger sits above Jump/Act in portrait and left of Act in landscape (wired into phoneRegions, leaving the top-right 4-icon pill fixed per Phone Layout C) and taps open a 5-item fan-out (Hi, Happy, Surprise, Angry, Away) matching the desktop X hub feel, with Hi closest to the thumb.",
    "ruling": "#1137 (Austin 2026-12-09): small 44 px icon on phones that taps open a 4-item fan-out (Hi, Happy, Surprise, Angry)",
+   "rows": []
+  },
+  {
+   "id": "touch-water-all",
+   "title": "Touch: a round Water all button beside Act, with the count of dry plots, while you stand by a bed that needs water",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/water-all-button.js",
+     "symbol": "mountWaterAllButton bedAtHand"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "waterAllAtHand pressWaterAll"
+    }
+   ],
+   "why": "Glitch had no touch controls, and its can watered one plot at a time (Water all is the remake's own, kept by Austin 2026-11-28). Report #1789: on a phone the bed's strip and name are too thin to hit, and a plot under the thumb takes the tap, so one plot gets watered. The button runs the same bed verb, at the same energy and can wear.",
+   "ruling": "Austin 2026-12-24 (#1789, Explainer dec-24-morning-calls pick A): a bigger, easier Water all on phones",
+   "rows": []
+  },
+  {
+   "id": "tablet-touch-controls",
+   "title": "Tablets: the phone's stick, Act and Jump over the computer's screen, with an On-screen controls switch; a walking key on a real keyboard puts them away",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/touch-controls.js",
+     "symbol": "createTabletControls hasTouchControls TABLET_CONTROLS_ROW"
+    },
+    {
+     "file": "public/js/ui/settings-window.js",
+     "symbol": "buildControls"
+    }
+   ],
+   "why": "Glitch was a keyboard and mouse game with no tablet version. Report #1786: an iPad with no keyboard had no way to walk.",
+   "ruling": "Austin 2026-12-24 (#1786, Explainer dec-24-morning-calls pick A): controls on tablets, clear of the Social drawer, with a Settings switch for keyboards",
    "rows": []
   },
   {

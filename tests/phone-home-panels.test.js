@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decorDragTarget } from '../public/js/features/homes-feature.js?v=d93cba9c';
+import { decorDragTarget } from '../public/js/features/homes-feature.js?v=59c528bc';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
@@ -38,8 +38,8 @@ describe('#275 the Cultivate bars on a phone', () => {
     assert.ok(media.startsWith('@media (max-width: 640px) {'));
   });
   it('lifts the stick and Jump over the tray in Cultivation Mode and hides them in Decoration Mode', () => {
-    assert.match(css, /:root\.touch-phone\[data-home-builder="cultivate"\] #game-root \.touch-controls \{ bottom: calc\(var\(--hb-tray-up, 0px\) \+ var\(--sp-2\)\); \}/);
-    assert.match(css, /:root\.touch-phone\[data-home-builder="decorate"\] #game-root \.touch-controls \{ display: none; \}/);
+    assert.match(css, /:root:is\(\.touch-phone, \.touch-tablet\)\[data-home-builder="cultivate"\] #game-root \.touch-controls \{ bottom: calc\(var\(--hb-tray-up, 0px\) \+ var\(--sp-2\)\); \}/);
+    assert.match(css, /:root:is\(\.touch-phone, \.touch-tablet\)\[data-home-builder="decorate"\] #game-root \.touch-controls \{ display: none; \}/);
   });
   it('the builder publishes the tray reach and clears it when it closes', () => {
     assert.match(builderJs, /function syncTrayUp\(\)/);
@@ -74,7 +74,7 @@ describe('#277 Decoration Mode on a phone', () => {
   });
   it('the tray takes the whole width and the stick and Jump wait (the avatar is held)', () => {
     assert.match(css, /\[data-ui="modern"\] #game-root \.hb-tray \{ right: var\(--hud-inset\); \}/);
-    assert.match(css, /:root\.touch-phone\[data-home-builder="decorate"\] #game-root \.touch-controls \{ display: none; \}/);
+    assert.match(css, /:root:is\(\.touch-phone, \.touch-tablet\)\[data-home-builder="decorate"\] #game-root \.touch-controls \{ display: none; \}/);
   });
   it('the Display field keeps 16 px (no iOS zoom) and the actions grow to meet it', () => {
     assert.match(css, /:root\.touch-phone :is\(input:not\(\[type="range"\], \[type="checkbox"\], \[type="radio"\], \[type="button"\], \[type="submit"\]\), textarea, select\) \{ font-size: var\(--fs-lg\) !important; \}/);

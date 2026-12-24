@@ -5198,7 +5198,7 @@
 :root[data-ui="classic"] .top-bar #more-list .menu-zoom-keys,
 :root[data-ui="classic"] .top-bar #more-list .menu-night-tint,
 :root[data-ui="classic"] .top-bar #more-list .menu-street-map,
-:root[data-ui="classic"] .top-bar #more-list .menu-float-stick,
+:root[data-ui="classic"] .top-bar #more-list .menu-touch-switch,
 :root[data-ui="classic"] .top-bar #more-list .menu-bag-packing-choice {
   column-gap: calc(5 * var(--cu));
   row-gap: var(--sp-1);
@@ -5212,7 +5212,7 @@
 :root[data-ui="classic"] .top-bar #more-list .menu-zoom-keys small,
 :root[data-ui="classic"] .top-bar #more-list .menu-night-tint small,
 :root[data-ui="classic"] .top-bar #more-list .menu-street-map small,
-:root[data-ui="classic"] .top-bar #more-list .menu-float-stick small,
+:root[data-ui="classic"] .top-bar #more-list .menu-touch-switch small,
 :root[data-ui="classic"] .top-bar #more-list .menu-bag-packing-choice small { color: var(--c-classic-text); font: 400 var(--fs-classic-body)/var(--lh-snug) var(--font-classic-body); }
 :root[data-ui="classic"] .top-bar #more-list .hud-toggle input[type="checkbox"] {
   appearance: none;

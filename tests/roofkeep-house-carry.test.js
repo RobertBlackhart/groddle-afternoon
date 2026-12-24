@@ -78,8 +78,8 @@ const doc = {
 globalThis.PIXI = testPixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document = doc;
-const homes = await import('../public/js/features/homes-feature.js?v=d93cba9c');
-const { closeHousePicker } = await import('../public/js/ui/house-picker.js?v=abdc7b26');
+const homes = await import('../public/js/features/homes-feature.js?v=59c528bc');
+const { closeHousePicker } = await import('../public/js/ui/house-picker.js?v=a8b6ae56');
 globalThis.window = { addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false }) };
 after(() => {
   closeHousePicker();

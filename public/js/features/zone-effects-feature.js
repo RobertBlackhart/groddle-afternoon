@@ -13,8 +13,8 @@
  *
  * Canvas data: zoneFx (emitters,live,pooled) and zoneRumble (on|off) for QA.
  */
-import { createStreetEffects, RUMBLE_SOUND } from '../street-effects.js?v=a7fe8a93';
-import { holdsNow, openVisit } from '../map-memory.js?v=60c080c4';
+import { createStreetEffects, RUMBLE_SOUND } from '../street-effects.js?v=8cd4d95d';
+import { holdsNow, openVisit } from '../map-memory.js?v=b8c2b2ba';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
 import { isSolo, resolveGameMode } from '../game-mode.js?v=1ecf2899';
 

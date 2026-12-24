@@ -77,7 +77,7 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=3663eedc';
-import { butlerApi } from './butler-feature.js?v=8fbf9881';
+import { butlerApi } from './butler-feature.js?v=2e515451';
 import { hellFeature } from './hell-feature.js?v=6b0ea779';
 import { locationEventsApi } from './location-events-feature.js?v=b19c0cda';
 import { towerApi } from './home-tower-feature.js?v=7aeed077';
@@ -89,7 +89,7 @@ import { minnUrls } from '../minn-account.js?v=3769746b';
 import { readVisitScene } from '../neighbours-mp.js?v=abf66e49';
 import { saveStore } from '../save-store.js?v=7b513f32';
 import { STREET_INDEX } from '../street-loader.js?v=d488b374';
-import { isPhoneDevice } from '../touch-controls.js?v=2ffcb543';
+import { isPhoneDevice } from '../touch-controls.js?v=c358554c';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=7c00c5d4';
 import { capturePicture, reportContext } from './bug-report-feature.js?v=feea1ce6';
 import { createReportsApi } from '../reports.js?v=2bd6d60b';

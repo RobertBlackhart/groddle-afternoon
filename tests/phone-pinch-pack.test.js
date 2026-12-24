@@ -15,7 +15,7 @@ import { MIN_PACK_HEIGHT, PHONE_CLOSEST_SHARE, VIEW_FLOOR_H, VIEW_HOLD_H, phoneS
 import { PHONE_ZOOM_DEFAULT, PHONE_ZOOM_STORAGE_KEY, ZOOM_DEFAULT, ZOOM_STORAGE_KEY, createWorldZoom, phoneZoomLabel } from '../public/js/world-zoom.js?v=34036a34';
 import { TAP_SLOP_PX, isWorldTap, pinchLevel } from '../public/js/touch-pinch.js?v=4534ee89';
 import { signpostBoardAt } from '../public/js/street-render.js?v=46446b5e';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=422bf7a7';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=1364dded';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -124,7 +124,7 @@ describe('signpost arms take a phone tap a little outside their boards', () => {
   });
   it('game.js pads it on a phone only, when nothing else is under the finger', () => {
     // #836: through signBoardUnder, so a thing drawn in front of the arm keeps the tap.
-    assert.match(game, /signBoardUnder\(sx, sy, TOUCH_PHONE && e\.pointerType === 'touch' \? \(\) => touchSignBoard\(sx, sy\) : null\);/);
+    assert.match(game, /signBoardUnder\(sx, sy, hasTouchControls\(window\) && e\.pointerType === 'touch' \? \(\) => touchSignBoard\(sx, sy\) : null\);/);
     const fn = game.slice(game.indexOf('function touchSignBoard('), game.indexOf('\n}\n', game.indexOf('function touchSignBoard(')));
     assert.match(fn, /signpostBoardAt\(signViewsHere\(\), sx, sy, \{ pad: SIGN_TOUCH_PAD_PX \/ \(STAGE_SCALE \|\| 1\) \}\)/);
     assert.match(fn, /if \(under && under !== near\.board\?\.target && under\.sprite !== near\.view\) return null;/);

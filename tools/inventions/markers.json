@@ -3288,6 +3288,9 @@
     "invented: (lane treestyle, Austin 2026-12-07; ours, inventions treehouse-change-style): a": "treehouse-change-style",
     "ours: treehouse (lane treestyle, Austin 2026-12-07; ours, inventions treehouse-change-style): a": "treehouse-change-style"
   },
+  "public/js/ui/water-all-button.js": {
+    "glitch-had-none: * A new idea, not Glitch's: Glitch had no touch controls, and its can watered one plot at": "touch-water-all"
+  },
   "public/js/ui/whats-new-window.js": {
     "glitch-had-none: to automatically open that for folks\"). Ours: Glitch had nothing like": "whats-new-loading-card",
     "ours: buttons into the groups), so it stays first. Ours: Glitch showed no": "whats-new-loading-card",

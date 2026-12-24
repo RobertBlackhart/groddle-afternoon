@@ -12,12 +12,12 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cf76b8f4';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=06461600';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=977e9b81';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=8c0305a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, ladderReach, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=1cb48301';
-import { createVogOverlay } from './js/vog-overlay.js?v=981d43e0';
+import { createVogOverlay } from './js/vog-overlay.js?v=a9655d84';
 import { createMovingOverlay } from './js/moving-overlay.js?v=dedb0cc5';
 import { createPromptStack } from './js/prompt-stack.js?v=42f7aab1';
 import { createWindowStack } from './js/window-stack.js?v=f9167166';
@@ -595,6 +595,7 @@ import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=913488da';
 import { GAIN_FLOAT, GAIN_FLOAT_MS, clampFloatY, gainFloatPose, gainFloatSinks } from './js/gain-float.js?v=de17139d';
 import { hasPouch } from './js/elemental-pouch.js?v=12e58c61';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
+import { bedAtHand, mountWaterAllButton } from './js/ui/water-all-button.js?v=c67dafce';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=3503e6b5';
 import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=b49f6608';
 import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=b49f6608';
@@ -649,7 +650,7 @@ import {
 import { homeRoomNo, placeKey, placeName } from './js/home-rooms.js?v=ad14001e';
 import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=49675c9e';
 import { houseLabel, shownHouse } from './js/home-house.js?v=62a06dcb';
-import { houseThumb } from './js/ui/house-picker.js?v=abdc7b26';
+import { houseThumb } from './js/ui/house-picker.js?v=a8b6ae56';
 import { towerThumb } from './js/apartment-tower-look.js?v=4c83c7d6';
 import { ABODE_TEXT, abodeSlotsHtml, multiKinds } from './js/ui/abode-slots.js?v=ff6f7bf5';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
@@ -799,6 +800,7 @@ import {
   hasHoe,
   plantSeedChoices,
   PLANT_PICK_TITLE,
+  plotNeedsWater,
 } from './js/garden.js?v=68b56577';
 import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=3be9aaba';
 import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenHitBoxes, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=3b210982';
@@ -830,7 +832,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=d488b374';
 import { loadStreetExt } from './js/street-ext.js?v=fcaea409';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=b3ed3c83';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=afd53a7a';
 import { versionGone } from './js/map-versions.js?v=98a098c9';
 import { startClimbLab } from './js/climb-lab-boot.js?v=5da3036b';
 import { communityMap, playRegionNow } from './js/community-map.js?v=d452f4a4';
@@ -1022,7 +1024,7 @@ import { groundStacks } from './js/ground-stacks.js?v=22792362';
 import { holdCloseToFloor } from './js/slope-walk.js?v=d98764cc';
 import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=91deacc2';
 import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from './js/user-path.js?v=219fb4e1';
-import { TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, installTouchControls, installTouchInput, isPhoneDevice, phoneChipShift, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=2ffcb543';
+import { TABLET_CONTROLS_KEYS_LINE, TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, createTabletControls, hasTouchControls, installTouchControls, installTouchInput, isPhoneDevice, isTabletDevice, phoneChipShift, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=c358554c';
 import { installPinchZoom } from './js/touch-pinch.js?v=4534ee89';
 import { FAILED_LINE, besideStandX, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=b560d9bb';
 import { hellBuffDesc } from './js/hell.js?v=2dc2024b';
@@ -1282,7 +1284,7 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=fc68b9
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=cc39ab34';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=422bf7a7';
+import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=1364dded';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1326,7 +1328,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=61909d7f';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=279fba81';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7a20c78c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=bf620866';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=70b5d123';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=77b2a735';
@@ -1366,7 +1368,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=ece6131e';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=74983418';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -3946,6 +3948,33 @@ const ladderUp = { held: false, pressAt: -Infinity };
 const stickHeld = new Set();
 // TOUCH: the phone's controls once built (installTouchControls), for the street change's stick release (#679).
 let touchControls = null;
+/** #1789: Water all beside Act, while you stand by a bed with dry plots (js/ui/water-all-button.js). */
+let waterAllButton = null;
+let waterAllAt = -Infinity;
+/** The bed at hand whose Water all would work now, with its verb and how many plots are dry; null for none. */
+function waterAllAtHand() {
+  if (!player || !state.started || menuTarget || currentAction || gardenTend || features.query('homeEditMode', engine)) return null;
+  const beds = [];
+  for (const t of gardens) {
+    if (t.sprite && !t.sprite.destroyed && t._bedW) beds.push({ x: t.sprite.x, y: t.sprite.y, w: t._bedW, target: t });
+  }
+  const bed = bedAtHand(beds, player);
+  if (!bed) return null;
+  const garden = bed.target.state?.garden;
+  const dry = Object.values(garden?.plots || {}).filter((plot) => plotNeedsWater(plot, Date.now(), garden)).length;
+  const verb = dry ? menuVerbsFor(bed.target).find((v) => v?.id === 'water_all') : null;
+  return verb && verb.enabled !== false ? { target: bed.target, verb, dry } : null;
+}
+function tickWaterAllButton(now = performance.now()) {
+  if (!waterAllButton || now - waterAllAt < 250) return;
+  waterAllAt = now;
+  waterAllButton.show(waterAllAtHand()?.dry || 0);
+}
+function pressWaterAll() {
+  const at = waterAllAtHand();
+  if (at) requestVerb(at.target, at.verb);
+  waterAllAt = -Infinity;
+}
 let homeMailboxTarget = null;
 let homeDoorTarget = null;
 let homeReturnTarget = null;
@@ -5130,6 +5159,7 @@ function tickNotices() {
   oneSheetOrDrawer();
   phoneLayout?.frame();
   syncPackCoverSoon();
+  tickWaterAllButton();
   followDrawerInset();
 }
 
@@ -10767,7 +10797,8 @@ function promptKeepClear(arms = null) {
   // PHONE LAYOUT (G1194, R1 audit #5): on a phone the chip ("Tap · choose from 4") sat under Act. It
   // keeps off Act, Jump, the stick and the pinned quest: it rises above them, or waits. Off the top
   // row (#1687's picture: a door's name lay over Report a problem, Social and the Menu) it steps down.
-  if (alpha && TOUCH_PHONE) {
+  // #1786: a tablet's chip too while its controls show.
+  if (alpha && hasTouchControls(window)) {
     const controls = phoneControlGlobalBoxes();
     const b = prompt.getBounds();
     const chip = { left: b.x, right: b.x + b.width, top: b.y, bottom: b.y + b.height };
@@ -23483,7 +23514,7 @@ function spawnPhantomQuestEncounter() {
     const first = encounter.found === 0;
     pushActivity(
       first
-        ? (TOUCH_PHONE
+        ? (hasTouchControls(window)
           ? 'You feel a chill. Something half-imagined is nearby. Tap the faint shape to notice it.'
           : 'You feel a chill. Something half-imagined is nearby. Click the faint shape, or stand by it and press Enter, to notice it.')
         : 'You feel a chill. Something half-imagined is nearby.'
@@ -30155,7 +30186,7 @@ function renderParadiseFlightHud() {
   if (icon) icon.src = `assets/sprites/icons/${course.ticketId}.webp`;
   if (title) title.textContent = course.name;
   if (controls) {
-    controls.textContent = paradiseControls(course, TOUCH_PHONE).controls;
+    controls.textContent = paradiseControls(course, hasTouchControls(window)).controls;
   }
   if (objective) objective.textContent = paradiseObjective(paradiseRun);
   if (progressEl) {
@@ -30412,7 +30443,7 @@ async function startParadiseFlight(courseId, opts = {}) {
     await transitionIntoParadise(course, points, opts.useTransition !== false, geometry);
     // paradise_ticket.js launchInstance 296: "Are you stuck?" four minutes in, and no time limit.
     roomStuck.arm('paradise', PARADISE_EXIT_PROMPT_MS, roomStuckHost());
-    const controls = paradiseControls(course, TOUCH_PHONE).hint;
+    const controls = paradiseControls(course, hasTouchControls(window)).hint;
     pushActivity(`${course.name}: ${controls} ${course.objective}.`);
     toast(controls, 3600);
     return paradiseRun;
@@ -40906,6 +40937,7 @@ function spawnGarden(opts = {}) {
     state: { garden, plotTargets: [], detached: Boolean(opts.detached) },
   });
   gardenEntity._gardenRoot = root;
+  gardenEntity._bedW = hits.foot.width;
   root.gardenTarget = gardenEntity;
   gardens.push(gardenEntity);
 
@@ -44041,7 +44073,7 @@ async function main() {
     // Each road-name board owns its own hover/click target; the post and the
     // other destination arms are deliberately inert for this click.
     // SIGNTAP (phone): a finger is wider than a pointer, so an arm takes a tap a little outside its board.
-    const signBoard = signBoardUnder(sx, sy, TOUCH_PHONE && e.pointerType === 'touch' ? () => touchSignBoard(sx, sy) : null);
+    const signBoard = signBoardUnder(sx, sy, hasTouchControls(window) && e.pointerType === 'touch' ? () => touchSignBoard(sx, sy) : null);
     // FRIENDPOST: a scene post's arm (the home street's signpost) runs its own verb.
     if (signBoard?.board?.scene) {
       takeSceneArm(signBoard);
@@ -44117,14 +44149,17 @@ async function main() {
         return;
       }
       openVerbMenu(best);
-    } else if (TOUCH_PHONE && e.pointerType === 'touch') {
+    } else if (hasTouchControls(window) && e.pointerType === 'touch') {
       // TOUCH: a tap on empty street walks there, or climbs the tapped ladder.
       touchTapStreet(sx, sy);
     }
   }
-  // TOUCH: the phone's stick and Jump (js/touch-controls.js) hold the same keys a keyboard does.
-  if (TOUCH_PHONE) {
+  // TOUCH: the phone's stick and Jump (js/touch-controls.js) hold the same keys a keyboard does; a tablet's
+  // too, over the computer's screen, while its setting is on (#1786).
+  const tabletControls = isTabletDevice(window) ? createTabletControls({ win: window }) : null;
+  if (TOUCH_PHONE || tabletControls) {
     touchControls = installTouchControls({
+      tablet: tabletControls,
       root: document.getElementById('game-root') || document.body,
       press: (k) => {
         // #695: while tending, the stick moves between the plots.
@@ -44179,6 +44214,24 @@ async function main() {
         app.canvas.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, pointerType: 'touch', isPrimary: true, bubbles: true }));
       },
     });
+    waterAllButton = mountWaterAllButton(document, {
+      controls: touchControls?.el,
+      icon: 'assets/sprites/icons/watering_can@3x.webp',
+      onPress: () => pressWaterAll(),
+      setData: setCanvasData,
+    });
+  }
+  if (tabletControls) {
+    // The corners a sheet or the Social drawer reaches down to, by the pack row's rule.
+    mountPackClearance({
+      root: document.getElementById('game-root'),
+      band: touchControls.el,
+      row: touchControls.el.querySelector('[data-touch-stick]'),
+      drawer: () => document.getElementById('local-chat-dock'),
+    });
+    window.addEventListener('keydown', (e) => {
+      if (tabletControls.keyDown(e)) toast(TABLET_CONTROLS_KEYS_LINE, 5200);
+    }, { capture: true });
   }
   // RIGHTCLICK (js/world-context-menu.js): a right-click (Ctrl+click on a Mac, a long press on Android)
   // opens the thing's verb menu, as a left click does; on a one-click thing its full menu; on a
@@ -45482,12 +45535,14 @@ async function main() {
         // #669 (G1304): on a computer no walk-past chip, as Glitch: in reach glows (updateReachGlow),
         // the mouse names a thing. A phone keeps the chip over the nearest thing (enterHintPick).
         const hoverInReach = Boolean(nearHover && withinReach(nearHover, 160));
+        // #1786: a tablet that shows the stick and Act reads as a phone does.
+        const byTouch = hasTouchControls(window);
         const pick = enterHintPick({
           recent,
           hover: nearHover,
           hoverInReach,
-          nearest: TOUCH_PHONE && !recent && !hoverInReach ? nearestInteractable(100) : null,
-          phone: TOUCH_PHONE,
+          nearest: byTouch && !recent && !hoverInReach ? nearestInteractable(100) : null,
+          phone: byTouch,
         });
         const near = pick?.target || null;
         const nearSign = currentStreet ? signpostNear(walkUpSignpostStreet(currentStreet), player.x, 140, player.y) : null;
@@ -45505,7 +45560,7 @@ async function main() {
         // G1310 (Austin 2026-11-25): on a computer no chip at a ladder or a post, as Glitch: the post
         // in reach glows (syncPostGlow), Up climbs and Enter takes hold of the post as before. A
         // phone keeps both chips (the gate's 'phone'), where they say which tap does it.
-        const placeHints = TOUCH_PHONE;
+        const placeHints = byTouch;
         if (climb.active) {
           if (placeHints) want = { key: '↑↓', label: 'climb · Space jump', x: player.x, y: player.y - 80 };
         } else if (armHover) {
@@ -45564,7 +45619,7 @@ async function main() {
                 : { key: 'Enter', label: postAtHand?.view?.signDeco ? 'Choose a floor' : postAtHand?.view?.signQuarter ? 'Choose a block' : 'Choose a road', x: nearSign.screen.x, y };
         }
         // TOUCH: a phone's hint chips name a tap or the stick, not a key (js/touch-controls.js touchPrompt).
-        settlePrompt(TOUCH_PHONE ? touchPrompt(want) : want, performance.now());
+        settlePrompt(byTouch ? touchPrompt(want) : want, performance.now());
         // QA: canvas data enterHint, "key|label" of the chip shown ('' for none).
         const hintLine = prompt.visible ? `${prompt.promptKey}|${prompt.promptLabel}` : '';
         setCanvasData('enterHint', hintLine);

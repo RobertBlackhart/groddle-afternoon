@@ -11,7 +11,7 @@
  */
 
 import { TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_TEXT, treehousePicksFor } from '../treehouse.js?v=a9eae7d3';
-import { ensureHousePickerCss, housePickerDockOf } from './house-picker.js?v=abdc7b26';
+import { ensureHousePickerCss, housePickerDockOf } from './house-picker.js?v=a8b6ae56';
 
 /** Where the cards' pictures are (the decos the street draws). */
 export const TREEHOUSE_PICKER_ART = 'assets/decos/groddle/';
@@ -25,6 +25,7 @@ const CSS = `
 :root.touch-phone .treehouse-picker .hp-styles{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}
 :root.touch-phone .treehouse-picker .hp-style{flex:none}
 :root.touch-phone[data-ui="modern"]:has(#treehouse-picker:not([hidden])) :is(.pack-bar,.touch-controls){visibility:hidden}
+:root.touch-tablet:has(#treehouse-picker:not([hidden])) .touch-controls{visibility:hidden}
 `;
 
 /**

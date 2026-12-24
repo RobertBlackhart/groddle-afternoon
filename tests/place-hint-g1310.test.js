@@ -55,7 +55,7 @@ describe('G1310: the post at hand glows on a computer', () => {
   it('game.js: no chip at a post or a ladder on a computer, both still on a phone', () => {
     const game = read('public/game.js');
     const run = game.slice(game.indexOf("run('prompt', () => {"), game.indexOf('// TOUCH: a phone\'s hint chips name a tap'));
-    assert.match(run, /const placeHints = TOUCH_PHONE;/);
+    assert.match(run, /const placeHints = byTouch;/);
     assert.match(run, /if \(climb\.active\) \{\s*if \(placeHints\) want = \{ key: '↑↓', label: 'climb · Space jump'/);
     assert.match(run, /\} else if \(placeHints && nearClimb && /);
     assert.match(run, /\} else if \(placeHints && nearSign\) \{/);

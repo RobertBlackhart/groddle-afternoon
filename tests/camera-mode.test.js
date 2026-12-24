@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CAMERA_MENU_ID, CAMERA_PHONE_COPY, CAMERA_RANGE, EYEBALLERY_SKILL, cameraRange, dragLook, stepLook } from '../public/js/features/camera-mode-feature.js?v=9b2b0313';
+import { CAMERA_MENU_ID, CAMERA_PHONE_COPY, CAMERA_RANGE, EYEBALLERY_SKILL, cameraRange, dragLook, stepLook } from '../public/js/features/camera-mode-feature.js?v=372174e8';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -71,7 +71,7 @@ describe('#271: Camera Mode on a phone, without a keyboard', () => {
     assert.deepEqual(dragLook({ x: 1, y: 2 }, 0, 0, 0, 400), { x: 1, y: 2 });
   });
   it('the phone Menu has a Camera Mode row in World, before Snaps', async () => {
-    const { MENU_ROWS, menuRowFor } = await import('../public/js/ui/topbar.js?v=422bf7a7');
+    const { MENU_ROWS, menuRowFor } = await import('../public/js/ui/topbar.js?v=1364dded');
     assert.equal(CAMERA_MENU_ID, 'menu-camera-btn');
     assert.deepEqual(menuRowFor(CAMERA_MENU_ID, { phone: true }), { group: 'world', rank: 2.5 });
     assert.ok(MENU_ROWS[CAMERA_MENU_ID].rank < MENU_ROWS['snaps-btn'].rank);
@@ -87,6 +87,6 @@ describe('#271: Camera Mode on a phone, without a keyboard', () => {
     // #500: no press on the street acts in Camera Mode, a finger's or a mouse's.
     assert.match(game, /\n    if \(features\.query\('cameraModeActive', engine\) === true\) return;/);
     const css = readFileSync(join(here, '../public/style.css'), 'utf8');
-    assert.match(css, /:root\.touch-phone\.camera-mode-on \.touch-controls \{ display: none; \}/);
+    assert.match(css, /:root:is\(\.touch-phone, \.touch-tablet\)\.camera-mode-on \.touch-controls \{ display: none; \}/);
   });
 });

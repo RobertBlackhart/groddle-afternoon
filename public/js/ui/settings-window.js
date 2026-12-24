@@ -44,6 +44,7 @@ import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fc
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, routePref } from '../route-pref.js?v=3db01881';
 import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=d40d26b7';
 import { OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
+import { TABLET_CONTROLS_LABEL } from '../touch-controls.js?v=c358554c';
 import { focusBack } from './focus-return.js?v=da190597';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
 import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=703e6044';
@@ -72,6 +73,7 @@ export const SETTINGS_HINTS = Object.freeze({
   packing: Object.freeze({ tight: 'Empty slots move to the end.', fixed: 'Things stay where you put them, as in 2012.' }),
   routes: Object.freeze({ shortest: 'Takes the subway and the Moshi Moshi doors when quicker.', streets: 'For a stroll: no subway, no Moshi Moshi doors.' }),
   stick: 'Walk from wherever your thumb lands, low on the left.',
+  touchControls: 'A stick, Act and Jump. Off is best with a keyboard.',
   background: 'When you switch to another tab or app.',
   otherMusic: "The game's music stays off; its effects still play.",
   mute: 'Every sound in the game, at once.',
@@ -440,19 +442,25 @@ export function createSettingsWindow(doc, opts = {}) {
       draws.push(s.draw);
       box.append(settingRow(doc, { title: FOCUS_FOLLOWS_MOUSE_LABEL, hint: SETTINGS_HINTS.focusFollowsMouse, control: s.input, data: { focusFollowsMouseControl: 'settings' } }));
     }
-    if (phone) {
-      // The stick's switch: the Menu's own (js/touch-controls.js keepFloatStickSwitch), pressed from here.
-      const menuInput = () => doc.getElementById('menu-float-stick');
+    // The touch controls' switches: the Menu's own (js/touch-controls.js keepTouchSwitch), pressed from here. A
+    // phone has the stick's; a tablet its On-screen controls too (#1786); a computer has neither, so no row.
+    for (const [menuId, key, title, hintText] of [
+      ['menu-touch-controls', 'touch-controls', TABLET_CONTROLS_LABEL, SETTINGS_HINTS.touchControls],
+      ['menu-float-stick', 'float-stick', 'Stick follows your thumb', SETTINGS_HINTS.stick],
+    ]) {
+      const menuInput = () => doc.getElementById(menuId);
       const setting = {
         get: () => Boolean(menuInput()?.checked),
         set: (on) => { const i = menuInput(); if (i && i.checked !== Boolean(on)) i.click(); },
       };
-      const s = switchInput(doc, 'settings-float-stick', 'Stick follows your thumb', setting);
-      const row = settingRow(doc, { title: 'Stick follows your thumb', hint: SETTINGS_HINTS.stick, control: s.input, data: { floatStickControl: 'settings' } });
-      draws.push(() => {
+      const s = switchInput(doc, `settings-${key}`, title, setting);
+      const row = settingRow(doc, { title, hint: hintText, control: s.input, data: { [key === 'float-stick' ? 'floatStickControl' : 'touchControlsControl']: 'settings' } });
+      const draw = () => {
         row.hidden = !menuInput();
         s.draw();
-      });
+      };
+      draws.push(draw);
+      draw();
       box.append(row);
     }
     if (opts.bagPacking) {

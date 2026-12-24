@@ -19,8 +19,8 @@ import {
   visitEntries,
 } from '../public/js/map-visit.js?v=e3bbec56';
 import { SAVE_KEYS, createBrowserSaveStore } from '../public/js/save-store.js?v=7b513f32';
-import { mapBannerWords } from '../public/js/builder/draft-play.js?v=b3ed3c83';
-import { mapPlayUrl } from '../public/js/builder/player-mode.js?v=195f67ff';
+import { mapBannerWords } from '../public/js/builder/draft-play.js?v=afd53a7a';
+import { mapPlayUrl } from '../public/js/builder/player-mode.js?v=20920212';
 import { sharedPlayUrl } from '../public/js/builder/shared-maps.js?v=55c66404';
 
 const ONLINE_SAVE = {

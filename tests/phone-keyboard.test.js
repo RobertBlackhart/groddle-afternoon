@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isTypingField, keyboardBox, keyboardUp, watchPhoneKeyboard } from '../public/js/touch-controls.js?v=2ffcb543';
+import { isTypingField, keyboardBox, keyboardUp, watchPhoneKeyboard } from '../public/js/touch-controls.js?v=c358554c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'public/style.css'), 'utf8');
@@ -77,7 +77,7 @@ describe('the on-screen keyboard on a phone', () => {
     assert.deepEqual(win.scrolled, [0, 0]);
   });
   it('style.css: the stick, Jump and the pack row wait (not the pack\'s own search)', () => {
-    assert.match(css, /:root\.touch-phone\.kbd-up \.touch-controls \{ display: none; \}/);
+    assert.match(css, /:root:is\(\.touch-phone, \.touch-tablet\)\.kbd-up \.touch-controls \{ display: none; \}/);
     assert.match(css, /:root\.touch-phone\.kbd-up \.pack-bar:not\(:focus-within\) \{ visibility: hidden; \}/);
   });
 });

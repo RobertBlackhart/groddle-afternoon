@@ -1,7 +1,10 @@
 /**
  * TOUCH: the controls of a phone that took the full game (window.GRODDLE_DEVICE === 'phone', the
- * phone gate on /play/; Austin 2026-11-12 on his iPhone: "Can't move yet."). Computers and tablets
- * never see them.
+ * phone gate on /play/; Austin 2026-11-12 on his iPhone: "Can't move yet."). Computers never see them.
+ * - TABLETS (#1786, Austin 2026-12-24): a tablet keeps the computer's screen and gets the same controls
+ *   over it (html.touch-tablet, never touch-phone, which is the phone's layout, camera and memory).
+ *   "On-screen controls" in the Menu's Settings turns them off, and a walking key on a real keyboard puts
+ *   them away by itself unless the player asked for them (createTabletControls).
  *
  * - A stick at the bottom left: hold it left or right to walk, up or down to climb a ladder (it
  *   holds the arrow keys in game.js's held keys, so walking, ladders and every street rule are
@@ -39,6 +42,19 @@ export const TOUCH_JUMP_EVENT = 'groddle:touch-jump';
 /** The phone gate's device (play/index.html): only a phone gets the touch controls. */
 export function isPhoneDevice(win = globalThis) {
   return win?.GRODDLE_DEVICE === 'phone';
+}
+
+/** The phone gate's device: a tablet (an iPad, an Android tablet). */
+export function isTabletDevice(win = globalThis) {
+  return win?.GRODDLE_DEVICE === 'tablet';
+}
+
+/** #1786: the class on <html> while a tablet's on-screen controls show (style.css TOUCH). */
+export const TOUCH_TABLET_CLASS = 'touch-tablet';
+
+/** The stick, Act and Jump are on the screen here: a phone, or a tablet that shows them. Lines that name a control read this. */
+export function hasTouchControls(win = globalThis) {
+  return isPhoneDevice(win) || Boolean(win?.document?.documentElement?.classList?.contains?.(TOUCH_TABLET_CLASS));
 }
 
 /** The class on <html> while the player plays by touch (style.css TOUCH INPUT). */
@@ -131,28 +147,81 @@ export function createFloatStick({ win = globalThis, storage } = {}) {
   };
 }
 
+/** #1786: where a tablet's choice is kept (this device only), and its words. */
+export const TABLET_CONTROLS_STORAGE_KEY = 'groddle.touchControls';
+export const TABLET_CONTROLS_LABEL = 'On-screen controls';
+export const TABLET_CONTROLS_HINT = 'A stick, Act and Jump for playing by touch.';
+export const TABLET_CONTROLS_KEYS_LINE = 'On-screen controls are away while you use a keyboard. Turn them back on in Settings, under Controls.';
+/** The keys that walk and jump: one of these from a real keyboard puts a tablet's controls away. */
+const WALK_CODES = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS', 'Space']);
+
 /**
- * FLOAT STICK: its switch, at the foot of the Menu's Settings group (after Zoom, Night tint and Street
- * map, which the top bar puts after Zoom). Returns the row, or null when there is no Menu.
+ * #1786: a tablet's on-screen controls, on or off: { get, set, onChange, keyDown }. On until something says
+ * otherwise. What is stored: 'on' or 'off' is the player's own choice (set) and stays; 'keys' is a walking
+ * key pressed on a real keyboard (keyDown), which puts them away unless the player chose 'on'. The controls'
+ * own presses never come here as real key events, and typing in a field is not walking.
  */
-export function installFloatStickSwitch(doc, setting) {
+export function createTabletControls({ win = globalThis, storage } = {}) {
+  const store = storage !== undefined ? storage : (() => { try { return win?.localStorage; } catch { return null; } })();
+  let kept = '';
+  try { kept = String(store?.getItem?.(TABLET_CONTROLS_STORAGE_KEY) || ''); } catch { /* the default */ }
+  const listeners = new Set();
+  const get = () => kept !== 'off' && kept !== 'keys';
+  const keep = (v) => {
+    const was = get();
+    kept = v;
+    try { store?.setItem?.(TABLET_CONTROLS_STORAGE_KEY, v); } catch { /* not remembered */ }
+    if (get() === was) return;
+    for (const fn of [...listeners]) {
+      try { fn(get(), v); } catch (err) { console.error(err); }
+    }
+  };
+  return {
+    get,
+    set(v) {
+      keep(v ? 'on' : 'off');
+      return get();
+    },
+    onChange(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    /** A keydown on the page; true when it put the controls away. */
+    keyDown(e) {
+      if (kept || !e?.isTrusted || e.ctrlKey || e.metaKey || e.altKey || !WALK_CODES.has(e.code) || isTypingField(e.target)) return false;
+      keep('keys');
+      return true;
+    },
+  };
+}
+
+/** A switch at the foot of the Menu's Settings group: its row's id and class, its name for QA and its words. */
+export const FLOAT_STICK_ROW = Object.freeze({ id: 'menu-float-stick', control: 'float-stick', label: FLOAT_STICK_LABEL, hint: FLOAT_STICK_HINT });
+export const TABLET_CONTROLS_ROW = Object.freeze({ id: 'menu-touch-controls', control: 'touch-controls', label: TABLET_CONTROLS_LABEL, hint: TABLET_CONTROLS_HINT });
+
+/**
+ * A touch setting's switch (FLOAT STICK, a tablet's On-screen controls), at the foot of the Menu's Settings
+ * group (after Zoom, Night tint and Street map, which the top bar puts after Zoom). Returns the row, or null
+ * when there is no Menu.
+ */
+export function installTouchSwitch(doc, setting, words) {
   const settings = doc?.querySelector?.('#more-list [data-menu-group="settings"]');
-  if (!settings || !setting || doc.getElementById?.('menu-float-stick')) return null;
-  const id = 'menu-float-stick';
+  if (!settings || !setting || doc.getElementById?.(words.id)) return null;
+  const { id } = words;
   const row = doc.createElement('label');
-  row.className = 'hud-toggle menu-float-stick';
+  row.className = `hud-toggle menu-touch-switch ${id}`;
   row.htmlFor = id;
-  row.dataset.menuControl = 'float-stick';
+  row.dataset.menuControl = words.control;
   const input = doc.createElement('input');
   Object.assign(input, { id, type: 'checkbox' });
   input.setAttribute('role', 'switch');
   input.setAttribute('aria-describedby', `${id}-hint`);
-  const words = doc.createElement('span');
-  words.textContent = FLOAT_STICK_LABEL;
+  const name = doc.createElement('span');
+  name.textContent = words.label;
   const hint = doc.createElement('small');
   hint.id = `${id}-hint`;
-  hint.textContent = FLOAT_STICK_HINT;
-  row.append(input, words, hint);
+  hint.textContent = words.hint;
+  row.append(input, name, hint);
   const draw = () => {
     const on = Boolean(setting.get?.());
     input.checked = on;
@@ -169,26 +238,29 @@ export function installFloatStickSwitch(doc, setting) {
   return row;
 }
 
+/** FLOAT STICK: its switch (installTouchSwitch). */
+export const installFloatStickSwitch = (doc, setting) => installTouchSwitch(doc, setting, FLOAT_STICK_ROW);
+
 /**
  * FLOAT STICK (Austin's iPhone, 2026-11-13: "Under settings I just see zoom and Night tint"): the switch
  * went in once, when the controls were built, and gave up when the Menu's Settings group was not there
  * yet. This keeps it there however the Menu is built or rebuilt: it goes in now if it can, when the
  * Settings group appears or is rebuilt (a watch on the page), and again as the Menu opens. One row only
- * (installFloatStickSwitch checks its id). Returns { row(), ensure(), destroy() }.
+ * (installTouchSwitch checks its id). Returns { row(), ensure(), destroy() }.
  */
-export function keepFloatStickSwitch(doc, setting, { win = globalThis.window } = {}) {
+export function keepTouchSwitch(doc, setting, words, { win = globalThis.window } = {}) {
   if (!doc || !setting) return { row: () => null, ensure: () => null, destroy() {} };
   let row = null;
   // The switch's input holds the id; the row is its label.
   const current = () => {
-    const input = doc.getElementById?.('menu-float-stick');
-    return input ? input.closest?.('.menu-float-stick') || input : null;
+    const input = doc.getElementById?.(words.id);
+    return input ? input.closest?.(`.${words.id}`) || input : null;
   };
   const ensure = () => {
     const there = current();
     // A rebuilt Settings group dropped the old row (or it never went in): put it back.
     if (there && there.isConnected !== false) return (row = there);
-    row = installFloatStickSwitch(doc, setting) || null;
+    row = installTouchSwitch(doc, setting, words) || null;
     return row;
   };
   ensure();
@@ -199,7 +271,7 @@ export function keepFloatStickSwitch(doc, setting, { win = globalThis.window } =
   const look = () => {
     const list = doc.getElementById?.('more-list') || null;
     const settings = doc.querySelector?.('#more-list [data-menu-group="settings"]');
-    if (settings && !settings.querySelector?.('#menu-float-stick')) ensure();
+    if (settings && !settings.querySelector?.(`#${words.id}`)) ensure();
     const target = list || doc.body || doc.documentElement;
     if (watch && target && target !== watching) {
       watch.disconnect();
@@ -229,6 +301,9 @@ export function keepFloatStickSwitch(doc, setting, { win = globalThis.window } =
     },
   };
 }
+
+/** FLOAT STICK: its switch, kept in the Menu (keepTouchSwitch). */
+export const keepFloatStickSwitch = (doc, setting, opts) => keepTouchSwitch(doc, setting, FLOAT_STICK_ROW, opts);
 
 /**
  * ACTPRESS (Austin 2026-11-15): a drag on Act moves a menu's highlight one row per this many CSS px
@@ -380,7 +455,7 @@ export function phoneChipShift(chip, controls = [], notices = [], { gap = 6, rea
  * PURE: an advance or prompt line in a phone's words: "Click anywhere" (the VOG lines, the tutorial's
  * overlays, the Hall of Rejected Concepts) is a tap there. `touch` false returns the text as given.
  */
-export function touchWords(text, touch = isPhoneDevice()) {
+export function touchWords(text, touch = isPhoneDevice() || isTabletDevice()) {
   const s = String(text ?? '');
   return touch ? s.replace(/\bClick anywhere/g, 'Tap anywhere').replace(/\bclick anywhere/g, 'tap anywhere') : s;
 }
@@ -389,9 +464,10 @@ export function touchWords(text, touch = isPhoneDevice()) {
  * Builds the stick and the Jump and Act buttons into `root` (the game's wrap) and wires them.
  * press(key) / release(key): the held keys (game.js `keys`); jump(): a jump's edge; act(): Enter;
  * actMenu(): the open menu Act drives ({ step(n), choose() }), or null (ACTPRESS).
+ * `tablet`: a tablet's (#1786), its on/off setting (createTabletControls); null on a phone, which always has them.
  * Returns { el, releaseAll, releaseStick, destroy }.
  */
-export function installTouchControls({ root, press, release, jump, act = null, actMenu = null, tapThrough = null, floatStick = null, doc = globalThis.document, win = globalThis.window } = {}) {
+export function installTouchControls({ root, tablet = null, press, release, jump, act = null, actMenu = null, tapThrough = null, floatStick = null, doc = globalThis.document, win = globalThis.window } = {}) {
   if (!root || !doc) return null;
   const el = doc.createElement('div');
   el.id = 'touch-controls';
@@ -401,9 +477,10 @@ export function installTouchControls({ root, press, release, jump, act = null, a
     <button type="button" class="touch-act" data-touch-act aria-label="Act on what is nearby">Act</button>
     <button type="button" class="touch-jump" data-touch-jump aria-label="Jump">Jump</button>`;
   root.appendChild(el);
-  doc.documentElement.classList.add('touch-phone');
+  const html = doc.documentElement;
+  if (!tablet) html.classList.add('touch-phone');
   // #653: the iOS Home Screen app (navigator.standalone is iOS only) clears the system's top fade (style.css --safe-t).
-  if (win?.navigator?.standalone === true) doc.documentElement.classList.add('ios-home-app');
+  if (!tablet && win?.navigator?.standalone === true) doc.documentElement.classList.add('ios-home-app');
   const zone = el.querySelector('[data-touch-stick]');
   const base = el.querySelector('.touch-stick-base');
   const knob = el.querySelector('.touch-stick-knob');
@@ -416,6 +493,7 @@ export function installTouchControls({ root, press, release, jump, act = null, a
   };
   drawFloat();
   const offFloat = floatStick?.onChange?.(drawFloat);
+  const tabletSwitch = tablet ? keepTouchSwitch(doc, tablet, TABLET_CONTROLS_ROW, { win }) : null;
   const floatSwitch = keepFloatStickSwitch(doc, floatStick, { win });
 
   let stickId = null;
@@ -657,6 +735,14 @@ export function installTouchControls({ root, press, release, jump, act = null, a
     actMenuWatch = win.setTimeout?.(watchActMenu, ACT_MENU_WATCH_MS) || 0;
   };
   if (actBtn && actMenu) watchActMenu();
+  // #1786: a tablet's controls show while its setting is on; its switch stands over the float stick's.
+  const drawTablet = () => {
+    const on = tablet.get();
+    if (!on) releaseAll();
+    el.hidden = !on;
+    html.classList.toggle(TOUCH_TABLET_CLASS, on);
+  };
+  const offTablet = tablet?.onChange?.(drawTablet);
   // iOS: no long-press callout or text selection on the controls.
   el.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -684,6 +770,7 @@ export function installTouchControls({ root, press, release, jump, act = null, a
   win.addEventListener('pagehide', releaseAll);
   win.addEventListener('blur', releaseAll);
   const keyboard = watchPhoneKeyboard({ doc, win });
+  if (tablet) drawTablet();
   return {
     el,
     releaseAll,
@@ -707,8 +794,10 @@ export function installTouchControls({ root, press, release, jump, act = null, a
       keyboard.destroy();
       if (typeof offFloat === 'function') offFloat();
       floatSwitch?.destroy?.();
+      if (typeof offTablet === 'function') offTablet();
+      tabletSwitch?.destroy?.();
       el.remove();
-      doc.documentElement.classList.remove('touch-phone', 'ios-home-app');
+      html.classList.remove('touch-phone', 'ios-home-app', TOUCH_TABLET_CLASS);
     },
   };
 }

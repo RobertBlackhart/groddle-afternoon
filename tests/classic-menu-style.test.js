@@ -70,7 +70,7 @@ describe('the Classic Menu: groups, currants and Settings', () => {
   });
 
   it('the switches (Zoom keys, Night tint, Street map, Float stick, Bag packing) are rows with the client\'s checkbox and a readable note', () => {
-    for (const c of ['menu-zoom-keys', 'menu-night-tint', 'menu-street-map', 'menu-float-stick', 'menu-bag-packing-choice']) {
+    for (const c of ['menu-zoom-keys', 'menu-night-tint', 'menu-street-map', 'menu-touch-switch', 'menu-bag-packing-choice']) {
       const row = decls(`${M} .${c}`);
       assert.ok(row.padding, `${c} has the rows' padding`);
       assert.equal(row.color, '#3d4447', `${c} words in the title colour`);

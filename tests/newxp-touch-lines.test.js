@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LINES, TOUCH_LINES, instructionFor } from '../public/js/newxp.js?v=9a7156c8';
-import { touchPrompt } from '../public/js/touch-controls.js?v=2ffcb543';
+import { touchPrompt } from '../public/js/touch-controls.js?v=c358554c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const feature = readFileSync(join(root, 'public/js/features/newxp-feature.js'), 'utf8');
@@ -37,8 +37,8 @@ describe('tutorial instructions on a phone', () => {
   it('any other text passes through', () => {
     assert.equal(instructionFor('Go and get that quoin.', { touch: true }), 'Go and get that quoin.');
   });
-  it('the overlay asks the phone gate', () => {
-    assert.match(feature, /const text = instructionFor\(keysText, \{ touch: globalThis\.GRODDLE_DEVICE === 'phone' \}\);/);
+  it('the overlay asks whether the stick and Jump show (a phone, or a tablet\'s: #1786)', () => {
+    assert.match(feature, /const text = instructionFor\(keysText, \{ touch: hasTouchControls\(\) \}\);/);
   });
 });
 
@@ -50,7 +50,7 @@ describe('the world hint chips on a phone', () => {
     assert.deepEqual(touchPrompt({ key: '2', label: 'Gregarious Grange', x: 1, y: 2 }), { key: '2', label: 'Gregarious Grange', x: 1, y: 2 });
     assert.equal(touchPrompt(null), null);
   });
-  it('game.js asks only on a phone', () => {
-    assert.match(game, /settlePrompt\(TOUCH_PHONE \? touchPrompt\(want\) : want, performance\.now\(\)\);/);
+  it('game.js asks only where the touch controls show', () => {
+    assert.match(game, /const byTouch = hasTouchControls\(window\);[\s\S]*settlePrompt\(byTouch \? touchPrompt\(want\) : want, performance\.now\(\)\);/);
   });
 });

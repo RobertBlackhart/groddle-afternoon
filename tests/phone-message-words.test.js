@@ -32,8 +32,8 @@ describe('phone message words', () => {
     assert.match(paradiseControls({}, false).hint, /Spacebar/);
     assert.equal(paradiseControls({}, true).hint, 'Hold Jump to fly. The stick steers.');
     const game = read('public/game.js');
-    assert.match(game, /paradiseControls\(course, TOUCH_PHONE\)\.controls/);
-    assert.match(game, /paradiseControls\(course, TOUCH_PHONE\)\.hint/);
+    assert.match(game, /paradiseControls\(course, hasTouchControls\(window\)\)\.controls/);
+    assert.match(game, /paradiseControls\(course, hasTouchControls\(window\)\)\.hint/);
   });
 
   it('the phone page mail says nothing about a computer', () => {
@@ -74,7 +74,7 @@ describe('phone message words', () => {
     assert.match(game, /Tap the faint shape to notice it\./);
     assert.match(game, /hint\.hidden = TOUCH_PHONE;/);
     const newxp = read('public/js/features/newxp-feature.js');
-    assert.equal((newxp.match(/\$\{isPhoneDevice\(\) \? 'tap' : 'click'\} the \$\{ITEM_LABEL/g) || []).length, 2);
+    assert.equal((newxp.match(/\$\{hasTouchControls\(\) \? 'tap' : 'click'\} the \$\{ITEM_LABEL/g) || []).length, 2);
     assert.doesNotMatch(newxp, /: click the \$\{ITEM_LABEL/);
     assert.match(read('public/js/features/map-routes-feature.js'), /\$\{isPhoneDevice\(\) \? 'Tap' : 'Click'\} a street to set it as your destination\./);
   });

@@ -199,7 +199,7 @@ import {
   createAkState,
 } from '../skillquest-ak.js?v=397a9d19';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
-import { isPhoneDevice, phoneScreenFrame, safeAreaInsets, touchWords } from '../touch-controls.js?v=2ffcb543';
+import { hasTouchControls, isPhoneDevice, phoneScreenFrame, safeAreaInsets, touchWords } from '../touch-controls.js?v=c358554c';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -501,7 +501,7 @@ function positionBubbles() {
   ui.instr.style.left = `${r.left + r.width / 2}px`;
   let instrTop = r.top + Math.min(r.height - 60, (engineRef?.camera?.h || 408) * (r.width / (engineRef?.camera?.w || 960)) - 44);
   // TOUCH: on a phone the instruction sits over the stick and Jump (js/touch-controls.js), never on them.
-  const thumbs = globalThis.GRODDLE_DEVICE === 'phone' ? document.querySelector('#touch-controls .touch-stick')?.getBoundingClientRect() : null;
+  const thumbs = hasTouchControls() ? document.querySelector('#touch-controls .touch-stick')?.getBoundingClientRect() : null;
   if (thumbs?.height > 0) instrTop = Math.min(instrTop, thumbs.top - ui.instr.offsetHeight - 8);
   // Never over the avatar (instructionClearTop): above its head, under the HUD's top row.
   if (!ui.instr.hidden) {
@@ -657,7 +657,7 @@ async function overlay(t, { title = '', body = '', button = 'OK' } = {}) {
 function instruction(keysText) {
   ensureUi();
   // A phone reads the touch controls' words (js/newxp.js TOUCH_LINES).
-  const text = instructionFor(keysText, { touch: globalThis.GRODDLE_DEVICE === 'phone' });
+  const text = instructionFor(keysText, { touch: hasTouchControls() });
   ui.instr.innerHTML = text.replace(/(Arrow Keys|Space Bar|Up\/Down Keys|Enter|the Stick|Jump|Tap|Click|\bAct\b)/g, '<b>$1</b>');
   ui.instr.hidden = false;
   ui.instrSince = Date.now();
@@ -2052,7 +2052,7 @@ async function runTraining2(t) {
   // food_wait_eat: the slot callout and the nagging.
   setStep('food_wait_eat');
   // "Eat This" / "Drink This": glitch-client graphics/callout_eat.png and callout_drink.png; the rest is remake copy.
-  instruction(`Eat This: ${isPhoneDevice() ? 'tap' : 'click'} the ${ITEM_LABEL(firstPick.classTsid)} in your pack, then Eat`);
+  instruction(`Eat This: ${hasTouchControls() ? 'tap' : 'click'} the ${ITEM_LABEL(firstPick.classTsid)} in your pack, then Eat`);
   let nag = 0;
   let nagAt = Date.now() + 3000;
   await until(t, () => {
@@ -2106,7 +2106,7 @@ async function runTraining2(t) {
   clearInstruction();
   await overlay(t, { title: LINES.firstDrink, button: 'OK' });
   setStep('drink_wait_drink');
-  instruction(`Drink This: ${isPhoneDevice() ? 'tap' : 'click'} the ${ITEM_LABEL(drinkPick.classTsid)} in your pack, then Drink`);
+  instruction(`Drink This: ${hasTouchControls() ? 'tap' : 'click'} the ${ITEM_LABEL(drinkPick.classTsid)} in your pack, then Drink`);
   setTimeout(() => { if (run?.stage === 'training2' && !run.data.drank) say(db, LINES.t2DrinkIt, 3000); }, 2000);
   await until(t, () => {
     if (inBox(L.boxes.leave_drink, P().x, P().y)) {
@@ -4782,7 +4782,7 @@ export const newxpFeature = {
 
   /** Home's way-out button while it leads back to Gentle Island (newxp.js islandWayBack), else null. */
   homeIslandWay(dest) {
-    return islandWayBack(save, dest?.tsid, { label: dest?.label || '', touch: globalThis.GRODDLE_DEVICE === 'phone' });
+    return islandWayBack(save, dest?.tsid, { label: dest?.label || '', touch: hasTouchControls() });
   },
 
   /** Back to Gentle Island's offer gate (quest-instances-feature customPrereq asks): a skipper who has not done it. */
