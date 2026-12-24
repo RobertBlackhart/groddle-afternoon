@@ -677,8 +677,8 @@ function keepOnPlanks(engine) {
   p.x = x;
 }
 
-async function goToFloor(engine, floor, via = 'elevator') {
-  if (!tower.built) return false;
+/** The floor you stand on is `floor` now; the scene drawn next is it. Returns the loading card's `pol`, null moving inside. */
+function setOnFloor(engine, floor, via) {
   const max = tower.floors + (tower.expanding ? 1 : 0);
   const idx = Math.max(0, Math.min(max - 1, Math.floor(Number(floor) || 0)));
   if (work) stopWork(engine, '');
@@ -696,8 +696,27 @@ async function goToFloor(engine, floor, via = 'elevator') {
   engine.playSound?.('DOOR_OPEN', { volume: 0.4 });
   // G249: coming in from outside loads the Tower (pol_type tower, a named
   // Tower's custom_name: location.js 3395-3398) behind the home card.
-  await engine.enter(HOME_INTERIOR_TSID, entering ? { pol: { type: 'tower', customName: tower.name || '', knownVisits: tower.visits - 1 } } : {});
+  return entering ? { type: 'tower', customName: tower.name || '', knownVisits: tower.visits - 1 } : null;
+}
+
+async function goToFloor(engine, floor, via = 'elevator') {
+  if (!tower.built) return false;
+  const pol = setOnFloor(engine, floor, via);
+  await engine.enter(HOME_INTERIOR_TSID, pol ? { pol } : {});
   return true;
+}
+
+/**
+ * #1782: to your Tower from away, one trip as /tower's was (main.js 1885-1893). It was two, home and then
+ * the Tower, and the home street showed for half a second between their cards. The floor is set only once
+ * the trip home is under way, so a refused one leaves the Tower as it was.
+ */
+async function teleportToFloor(engine, floor, via = 'door') {
+  if (!tower.built) return false;
+  return engine.homeTravel('teleport-inside', { onTrip: () => {
+    tower.floor = null;
+    return setOnFloor(engine, floor, via);
+  } });
 }
 
 async function leaveTower(engine) {
@@ -1816,6 +1835,7 @@ export const towerApi = {
   },
   /** `via` 'door' lands at the teleport point (tower_get_teleport_point), as /tower does; default the elevator. */
   goToFloor: (engine, floor, via) => goToFloor(engine, floor, via),
+  teleportToFloor: (engine, floor, via) => teleportToFloor(engine, floor, via),
   leaveTower: (engine) => leaveTower(engine),
   /** homes-feature: a street scene resets the floor pointer. */
   clearFloor() {

@@ -18,8 +18,8 @@ import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SLASH_TEXT, STUCK_TEXT, slashPlan } from '../public/js/slash-commands.js?v=b111bacb';
-import { slashCommandsFeature, runSlashCommand } from '../public/js/features/slash-commands-feature.js?v=a695b3d9';
+import { SLASH_TEXT, STUCK_TEXT, slashPlan } from '../public/js/slash-commands.js?v=0d34fd8e';
+import { slashCommandsFeature, runSlashCommand } from '../public/js/features/slash-commands-feature.js?v=d7cd06ba';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=790bbdff';
 
 const root = join(import.meta.dirname, '..');
@@ -86,7 +86,7 @@ describe('#827: home slash commands on another player\'s home street', () => {
     await flush();
     assert.ok(!engine.log.includes(SLASH_TEXT.finishQuest), `said: ${engine.log.join(' | ')}`);
     assert.deepEqual(engine.trips, ['teleport-inside']);
-    assert.deepEqual(slashPlan('/tower', { home: AWAY, towerBuilt: true, instance: true, homeVisit: true, homeTrip: null }).travel, ['teleport', 'tower']);
+    assert.deepEqual(slashPlan('/tower', { home: AWAY, towerBuilt: true, instance: true, homeVisit: true, homeTrip: null }).travel, ['teleport-tower']);
   });
 
   it('Teleport home\'s own refusal wins, a quest\'s in the source\'s words', async () => {

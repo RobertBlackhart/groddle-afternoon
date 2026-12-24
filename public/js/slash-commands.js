@@ -345,7 +345,8 @@ function travelBlock(ctx) {
  *   { command, say }                 a line for the activity log (sendActivity)
  *   { command, travel: [...steps] }  steps: 'teleport' | 'teleport-inside' |
  *                                    'inside' | 'outside' | 'return' |
- *                                    'house-from-tower' | 'tower'
+ *                                    'house-from-tower' | 'tower' |
+ *                                    'teleport-tower' (from away: one trip, never by the home street, #1782)
  *   { command, butler: true }        the Butler IMs you
  *   { command, apartment: true }     #865: to your apartment's door (the apartment shortcut)
  *   { command, treehouse: true }     to your treehouse's door (the treehouse shortcut)
@@ -392,7 +393,7 @@ export function slashPlan(text, ctx = {}) {
       if (!ctx.towerBuilt) return { command, say: SLASH_TEXT.noTower };
       const block = travelBlock(ctx);
       if (block) return { command, say: block };
-      return { command, travel: awayFromHome(home) ? ['teleport', 'tower'] : ['tower'] };
+      return { command, travel: awayFromHome(home) ? ['teleport-tower'] : ['tower'] };
     }
     case '/apartment': {
       // #865: ctx.apartment, the apartment you hold (the shortcut's answer), else none.

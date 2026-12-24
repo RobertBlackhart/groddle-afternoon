@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import * as auctions from '../public/js/features/auctions-feature.js?v=bf9e6248';
+import * as auctions from '../public/js/features/auctions-feature.js?v=43d2b176';
 
 const src = readFileSync(join(import.meta.dirname, '..', 'public/js/features/auctions-feature.js'), 'utf8');
 

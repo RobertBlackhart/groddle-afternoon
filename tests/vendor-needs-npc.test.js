@@ -16,8 +16,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hotkeySections } from '../public/js/client-hotkeys.js?v=6a7438b1';
-import { MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=9f57b469';
+import { hotkeySections } from '../public/js/client-hotkeys.js?v=6a8aa06f';
+import { MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=422bf7a7';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(here, '../public', p), 'utf8');

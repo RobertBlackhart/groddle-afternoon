@@ -144,8 +144,8 @@ const {
   testerLabFeature,
 } = await import('../public/js/features/tester-lab-feature.js?v=d339b9be');
 const { teleportationFeature } = await import('../public/js/features/teleportation-feature.js?v=8e550d33');
-const { SLASH_TEXT, slashPlan } = await import('../public/js/slash-commands.js?v=b111bacb');
-const { runSlashCommand, slashCommandsFeature, slashContext } = await import('../public/js/features/slash-commands-feature.js?v=a695b3d9');
+const { SLASH_TEXT, slashPlan } = await import('../public/js/slash-commands.js?v=0d34fd8e');
+const { runSlashCommand, slashCommandsFeature, slashContext } = await import('../public/js/features/slash-commands-feature.js?v=d7cd06ba');
 const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=22ed396c');
 const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=ff0849c6');
 const { hallRoomTsid: machineRoomTsid } = await import('../public/js/group-hall-room.js?v=bd836a40');
@@ -156,7 +156,7 @@ const {
   groupHallSocialFeature,
   hallSocialState,
   resetHallSocial,
-} = await import('../public/js/features/group-hall-social-feature.js?v=5e6949e8');
+} = await import('../public/js/features/group-hall-social-feature.js?v=13879954');
 const {
   enterHall,
   groupHallStreetFeature,
@@ -377,7 +377,7 @@ describe('#1421: Free exit from Testers Lab (teleports, slash commands, X -> B, 
 
     assert.deepEqual(slashPlan('/home', ctx)?.travel, ['teleport']);
     assert.deepEqual(slashPlan('/house', ctx)?.travel, ['teleport-inside']);
-    assert.deepEqual(slashPlan('/tower', { ...ctx, towerBuilt: true })?.travel, ['teleport', 'tower']);
+    assert.deepEqual(slashPlan('/tower', { ...ctx, towerBuilt: true })?.travel, ['teleport-tower']);
     assert.equal(slashPlan('/apartment', ctx)?.apartment, true);
     assert.equal(slashPlan('/treehouse', ctx)?.treehouse, true);
     assert.equal(slashPlan('/hall', ctx)?.hall, true);

@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MAP_HOME_SHORTCUTS, mapHomeShortcuts, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=a695b3d9';
-import { towerApi } from '../public/js/features/home-tower-feature.js?v=fade23e3';
+import { MAP_HOME_SHORTCUTS, mapHomeShortcuts, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=d7cd06ba';
+import { towerApi } from '../public/js/features/home-tower-feature.js?v=181bba5b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -37,7 +37,7 @@ function fakeEngine(over = {}) {
     whoIsHere: () => ['Ur'],
     acting: () => false,
     transientInstance: () => false,
-    homeTravel: async (step) => { trips.push(step); return { ok: true }; },
+    homeTravel: async (step, opts) => { trips.push(step); opts?.onTrip?.(); return { ok: true }; },
     enter: async (tsid) => { trips.push(`enter:${tsid}`); },
     refreshHomeScene: async (opts) => { trips.push(`refresh:${opts?.arrive}`); return true; },
     ...over,
@@ -91,7 +91,7 @@ describe('#722 House and Tower on the Map\'s home card', () => {
     slashCommandsFeature.mapHomeShortcut('/tower', engine);
     await flush();
     await flush();
-    assert.deepEqual(engine.trips, ['teleport', 'enter:RH_HOME_INT']);
+    assert.deepEqual(engine.trips, ['teleport-inside'], 'one trip, not by the home street (#1782)');
     assert.equal(towerApi.currentFloor(), 0);
     // Busy, or in a quest instance: the commands' own refusals, no travel.
     const busy = fakeEngine({ acting: () => true });

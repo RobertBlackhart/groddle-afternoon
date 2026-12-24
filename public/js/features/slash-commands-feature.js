@@ -77,12 +77,12 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=08f06ec1';
-import { butlerApi } from './butler-feature.js?v=01e845a5';
+import { butlerApi } from './butler-feature.js?v=96db82ed';
 import { hellFeature } from './hell-feature.js?v=af995d18';
 import { locationEventsApi } from './location-events-feature.js?v=b19c0cda';
-import { towerApi } from './home-tower-feature.js?v=fade23e3';
+import { towerApi } from './home-tower-feature.js?v=181bba5b';
 import { platformYAt, platformsScreen } from '../street-model.js?v=4ded635c';
-import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=b111bacb';
+import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=0d34fd8e';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
 import { codeAllowed } from '../code-mode.js?v=6d22b316';
 import { minnUrls } from '../minn-account.js?v=92ea5bf4';
@@ -359,6 +359,7 @@ async function stuck(engine, plan) {
 
 async function runStep(engine, step, { towerFloor = 0 } = {}) {
   if (step === 'tower') return towerApi.goToFloor(engine, towerFloor, towerFloor > 0 ? 'elevator' : 'door');
+  if (step === 'teleport-tower') return towerApi.teleportToFloor(engine, towerFloor, towerFloor > 0 ? 'elevator' : 'door');
   if (step === 'house-from-tower') {
     towerApi.clearFloor();
     return engine.refreshHomeScene?.({ arrive: 'door' });

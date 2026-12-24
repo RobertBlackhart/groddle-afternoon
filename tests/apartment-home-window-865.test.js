@@ -31,7 +31,7 @@ import {
   homePlaceOf,
   normalizeHomeState,
 } from '../public/js/homes.js?v=cc06a6aa';
-import { SLASH_TEXT, slashPlan } from '../public/js/slash-commands.js?v=b111bacb';
+import { SLASH_TEXT, slashPlan } from '../public/js/slash-commands.js?v=0d34fd8e';
 import { towerLook } from '../public/js/apartment-tower-look.js?v=4c83c7d6';
 
 const root = join(import.meta.dirname, '..');
@@ -80,7 +80,7 @@ describe('#865 which place you are in (R34)', () => {
     const ctx = (place, extra = {}) => ({ home: { owned: true, inHome: true, room: 'interior', place }, apartment: true, ...extra });
     assert.deepEqual(slashPlan('/home', ctx('apartment')).travel, ['teleport']);
     assert.deepEqual(slashPlan('/house', ctx('apartment')).travel, ['teleport-inside']);
-    assert.deepEqual(slashPlan('/tower', ctx('apartment', { towerBuilt: true })).travel, ['teleport', 'tower']);
+    assert.deepEqual(slashPlan('/tower', ctx('apartment', { towerBuilt: true })).travel, ['teleport-tower']);
     assert.deepEqual(slashPlan('/house', ctx('house')).silent, true);
     assert.equal(slashPlan('/apartment', ctx('house')).apartment, true);
     assert.equal(slashPlan('/apartment', ctx('apartment')).silent, true);

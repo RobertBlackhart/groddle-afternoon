@@ -22,7 +22,7 @@ import {
   resetTreehouseForTests,
   _treehouseStreetForTests,
 } from '../public/js/features/treehouse-feature.js?v=6fd715db';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=0d6f8729';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ec4e4a69';
 import {
   companionMourningAllowed,
 } from '../public/js/hell-tickets.js?v=c497dbea';
@@ -232,7 +232,7 @@ describe('#1691 treehouse and apartment shortcut return lifecycle', () => {
     const game = readPub('game.js');
     assert.match(game, /const shortcutWay = !atHome \? features\.query\('abodeReturnWay', engine\) : null;/);
     assert.match(game, /backBtn\.textContent = 'Return to Ur';/);
-    assert.match(game, /if \(homePlaceHere\(\) === 'apartment' && !placeBack\?\.tsid\) return teleportHomeFromApartment\(\{ room \}\);/);
+    assert.match(game, /if \(homePlaceHere\(\) === 'apartment' && !placeBack\?\.tsid\) return teleportHomeFromApartment\(\{ room, onTrip \}\);/);
   });
 });
 

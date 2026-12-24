@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=4a3544cf';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f2841e45';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e5716281';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=8c0305a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1282,7 +1282,7 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=fc68b9
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=cc39ab34';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=9f57b469';
+import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=422bf7a7';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1300,8 +1300,8 @@ import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=d
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
 import { mountNotifyView } from './js/notify-view.js?v=1a47e693';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
-import { mountSocialDrawer } from './js/ui/social-drawer.js?v=c8a1a32e';
-import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=c8a1a32e';
+import { mountSocialDrawer } from './js/ui/social-drawer.js?v=703e6044';
+import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=703e6044';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=060ebf76';
 import { mountPhoneHi } from './js/ui/phone-hi.js?v=7ef96074';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=bb3e768f';
@@ -1319,14 +1319,14 @@ import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuA
 import { sortPackRows } from './js/pack-verb-order.js?v=00cf5b34';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
-import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=6a7438b1';
+import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=6a8aa06f';
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=a4ba8d6a';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=dd527830';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=a7b0ef6c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=279fba81';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7888480a';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=30e9dfbd';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=480abb7b';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=77b2a735';
@@ -1364,7 +1364,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=3fd4388f';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=321afff9';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1380,7 +1380,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=b929e796';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=d329159b';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=12fc145e';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=170a8712';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=457393b9';
@@ -19070,9 +19070,10 @@ const engine = {
   homePlaceCount() {
     return homePlaceCount();
   },
-  homeTravel(action, { door = '', throughDoor = false } = {}) {
+  homeTravel(action, { door = '', throughDoor = false, onTrip = null } = {}) {
     // `door`: through a Quarter lot's front or an apartment door (features/quarter-feature.js), named on the home card.
-    if (action === 'teleport' || action === 'teleport-inside') return teleportHome({ room: action === 'teleport-inside' ? 'interior' : 'street', door, throughDoor });
+    // `onTrip` (#1782, the Tower's): called once the trip is under way, before the room is drawn; answers the card's `pol`.
+    if (action === 'teleport' || action === 'teleport-inside') return teleportHome({ room: action === 'teleport-inside' ? 'interior' : 'street', door, throughDoor, onTrip });
     if (action === 'inside' || action === 'outside') return switchHomeRoom(action === 'inside' ? 'interior' : 'street');
     if (action === 'return') return returnFromHome();
     return Promise.resolve(false);
@@ -32658,7 +32659,7 @@ function homeRoomLabel(room) {
   return features.query('homeRoomLabel', room, engine) || (room === 'interior' ? 'Your House' : 'Your Home Street');
 }
 
-async function teleportHome({ room = 'street', door = '', throughDoor = false } = {}) {
+async function teleportHome({ room = 'street', door = '', throughDoor = false, onTrip = null } = {}) {
   if (!homeState.owned) {
     openHomePanel();
     return { ok: false, reason: 'not_owned' };
@@ -32666,7 +32667,7 @@ async function teleportHome({ room = 'street', door = '', throughDoor = false } 
   // #865: your apartment is not home: the trip home starts there too, the apartment its way back.
   // #1691: unless you arrived via shortcut from Ur (placeReturnTo), in which case keep that Ur street.
   const placeBack = features.query('placeReturnTo', engine);
-  if (homePlaceHere() === 'apartment' && !placeBack?.tsid) return teleportHomeFromApartment({ room });
+  if (homePlaceHere() === 'apartment' && !placeBack?.tsid) return teleportHomeFromApartment({ room, onTrip });
   const fromApartmentShortcut = homePlaceHere() === 'apartment' && Boolean(placeBack?.tsid);
   // Your treehouse (js/treehouse.js, solo test) is a place of its own too, but never a way back: the trip
   // home leaves by its door, the street there its way back (homeState.returnLocation, set going in).
@@ -32691,6 +32692,7 @@ async function teleportHome({ room = 'street', door = '', throughDoor = false } 
   if (!result.ok) return result;
   // /house (inc_houses.js houses_go_to_new_house go_inside) lands straight inside the house.
   if (room === 'interior') homeState.room = 'interior';
+  const tripPol = onTrip?.() || null;
   // #767: saved as the trip starts, so a tab killed while the home loads comes back home.
   savePlayerState();
   closeHomePanel();
@@ -32700,7 +32702,7 @@ async function teleportHome({ room = 'street', door = '', throughDoor = false } 
     fromLabel: source.label,
     fromHub: source.hubName,
     toLabel: homeRoomLabel(homeState.room),
-    pol: { type: homeState.room === 'interior' ? 'interior' : 'exterior', ...(door ? { door } : {}) },
+    pol: tripPol || { type: homeState.room === 'interior' ? 'interior' : 'exterior', ...(door ? { door } : {}) },
     toHub: `${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home`,
     load: () => renderHomeScene(homeState.room),
   });
@@ -32709,7 +32711,7 @@ async function teleportHome({ room = 'street', door = '', throughDoor = false } 
   if (apartment) pushActivity(`You went into ${apartment}.`);
   else {
     pushActivity(`Teleported home from ${source.label}.`);
-    toast('Welcome home. Your mailbox is waiting.', 3000);
+    if (!tripPol) toast('Welcome home. Your mailbox is waiting.', 3000);
   }
   savePlayerState();
   return result;
@@ -32722,7 +32724,7 @@ async function teleportHome({ room = 'street', door = '', throughDoor = false } 
  * apartment as its way back (js/homes.js homeFromApartment), and Return to Ur, Back to Ur and
  * /leave take you back into it (backToApartmentTrip). No mailbox in the apartment: it waits at home.
  */
-async function teleportHomeFromApartment({ room = 'street' } = {}) {
+async function teleportHomeFromApartment({ room = 'street', onTrip = null } = {}) {
   const targetTsid = room === 'interior' ? HOME_INTERIOR_TSID : HOME_STREET_TSID;
   if (!(await confirmIncubationLeave(targetTsid))) return { ok: false, reason: 'cancelled' };
   const at = features.query('apartmentHere', engine);
@@ -32731,6 +32733,7 @@ async function teleportHomeFromApartment({ room = 'street' } = {}) {
   if (!result.ok) return result;
   // The house's room is the house again (homes-feature draws the apartment while it is noted).
   features.query('leaveApartmentForHome', engine);
+  const tripPol = onTrip?.() || null;
   savePlayerState();
   closeHomePanel();
   closeMap();
@@ -32739,12 +32742,12 @@ async function teleportHomeFromApartment({ room = 'street' } = {}) {
     fromLabel: from,
     fromHub: at?.hall || '',
     toLabel: homeRoomLabel(homeState.room),
-    pol: { type: homeState.room === 'interior' ? 'interior' : 'exterior' },
+    pol: tripPol || { type: homeState.room === 'interior' ? 'interior' : 'exterior' },
     toHub: `${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home`,
     load: () => renderHomeScene(homeState.room),
   });
   pushActivity(`Teleported home from ${from}.`);
-  toast('Welcome home. Your mailbox is waiting.', 3000);
+  if (!tripPol) toast('Welcome home. Your mailbox is waiting.', 3000);
   savePlayerState();
   return result;
 }

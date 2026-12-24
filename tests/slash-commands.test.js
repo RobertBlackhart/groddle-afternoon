@@ -17,13 +17,13 @@ import {
   slashPlan,
   slashWords,
   unknownLine,
-} from '../public/js/slash-commands.js?v=b111bacb';
-import { slashCommandsFeature, slashContext } from '../public/js/features/slash-commands-feature.js?v=a695b3d9';
-import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=946d5d97';
-import { towerApi } from '../public/js/features/home-tower-feature.js?v=fade23e3';
+} from '../public/js/slash-commands.js?v=0d34fd8e';
+import { slashCommandsFeature, slashContext } from '../public/js/features/slash-commands-feature.js?v=d7cd06ba';
+import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=c55878bf';
+import { towerApi } from '../public/js/features/home-tower-feature.js?v=181bba5b';
 import { BUTLER_STRINGS } from '../public/js/butler.js?v=08f06ec1';
-import { butlerFeature } from '../public/js/features/butler-feature.js?v=01e845a5';
-import { FEATURES } from '../public/js/features/index.js?v=f2841e45';
+import { butlerFeature } from '../public/js/features/butler-feature.js?v=96db82ed';
+import { FEATURES } from '../public/js/features/index.js?v=e5716281';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { countItem } from '../public/js/inventory.js?v=f2b875a0';
 
@@ -58,7 +58,7 @@ function fakeEngine(over = {}) {
     whoIsHere: () => ['Ur'],
     acting: () => false,
     transientInstance: () => false,
-    homeTravel: async (step) => { trips.push(step); return step === 'teleport' || step === 'teleport-inside' ? { ok: true } : true; },
+    homeTravel: async (step, opts) => { trips.push(step); opts?.onTrip?.(); return step === 'teleport' || step === 'teleport-inside' ? { ok: true } : true; },
     enter: async (tsid) => { trips.push(`enter:${tsid}`); },
     refreshHomeScene: async (opts) => { trips.push(`refresh:${opts?.arrive}`); return true; },
     ...over,
@@ -137,7 +137,7 @@ describe('slash command lines (main.js doChatCommand)', () => {
 
   it('/tower and /leave', () => {
     assert.deepEqual(slashPlan('/tower', { home: AWAY }), { command: '/tower', say: "You don't have a tower!" });
-    assert.deepEqual(slashPlan('/tower', { home: AWAY, towerBuilt: true }).travel, ['teleport', 'tower']);
+    assert.deepEqual(slashPlan('/tower', { home: AWAY, towerBuilt: true }).travel, ['teleport-tower']);
     assert.deepEqual(slashPlan('/tower', { home: { owned: true, inHome: true, room: 'street' }, towerBuilt: true }).travel, ['tower']);
     assert.deepEqual(slashPlan('/leave', { home: AWAY }), { command: '/leave', say: 'To leave, you must first go /home' });
     assert.deepEqual(slashPlan('/leave', { home: { owned: true, inHome: true, room: 'interior' } }).travel, ['return']);
@@ -217,7 +217,7 @@ describe('slash-commands feature', () => {
     slashCommandsFeature.chatCommand('/tower', engine);
     await flush();
     await flush();
-    assert.deepEqual(engine.trips, ['teleport', 'enter:RH_HOME_INT']);
+    assert.deepEqual(engine.trips, ['teleport-inside'], 'one trip, not by the home street (#1782)');
     assert.equal(towerApi.currentFloor(), 0);
     assert.equal(towerApi.takeFloorArrival(), 'door', 'tower_get_teleport_point, not the elevator');
     home = { owned: true, inHome: true, room: 'interior' };

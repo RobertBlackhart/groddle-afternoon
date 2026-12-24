@@ -35,7 +35,7 @@ import { ensureFoxItems } from '../public/js/foxes.js?v=7d5547a2';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
-import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=6a7438b1';
+import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=6a8aa06f';
 import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=1166b984';
 
 /**
