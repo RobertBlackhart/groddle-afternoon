@@ -41,7 +41,7 @@ import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '
 import { useBottle, bottleUsesLeft } from '../public/js/tree-poison.js?v=0cf0d1cb';
 import { usePotion as useGardenPotion, potionUsesLeft as gardenUsesLeft } from '../public/js/master-garden.js?v=4aee8f4d';
 import { potionsFeature, usePotionNow } from '../public/js/features/potions-feature.js?v=e02ad87b';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=6b94309c';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=fa3f4bbf';
 import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=467b906f';
 import { masterGardenFeature } from '../public/js/features/master-garden-feature.js?v=3956e9b2';
 import { itemVerbsMoreFeature } from '../public/js/features/item-verbs-more-feature.js?v=7c540c83';

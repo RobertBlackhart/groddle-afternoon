@@ -9,6 +9,8 @@ import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=883a
 import { bootDataFrom } from '../public/js/online-boot.js?v=931b589f';
 import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=e9b89017';
 import { joinableStreet, publicStreet, sharedStreet } from '../public/js/shared-street.js?v=576f48a9';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=c890fa58';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=acc3a06c';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 
@@ -160,5 +162,53 @@ describe('#1784: Leaving own home street never advertises transient RH_HOME_* to
     assert.equal(joinableStreet('RH_HOME_EXT', engine), true);
     // Once the destination public street loads, sharedStreet reports it normally.
     assert.equal(sharedStreet({ ...engine, streetTsid: 'GA5T' }), 'GA5T');
+  });
+});
+
+describe('#1785: Get Out of Hell Free Card uses card resurrection banner instead of grape-squish text', () => {
+  it('using upgrade_card_instant_resurrection logs card message, refills energy/mood before save, and never mentions squishing', () => {
+    const activities = [];
+    const savedSnapshots = [];
+    const inv = { upgrade_card_instant_resurrection: 1 };
+    const base = {
+      pc: { energy: 0, energyMax: 200, mood: 0, currants: 0 },
+      inv,
+      streetTsid: 'LA5PPFP86NF2FOS',
+      streetExists: () => true,
+      pushActivity: (msg) => activities.push(msg),
+      save: () => savedSnapshots.push({ energy: base.pc.energy, mood: base.pc.mood }),
+    };
+    const engine = new Proxy(base, { get: (t, k) => (k in t ? t[k] : () => undefined) });
+    hellFeature.restore({ isDead: true, croakedAt: Date.now() - 5000, visitId: 1 });
+    try {
+      assert.equal(hellFeature.isDead(), true);
+      const handled = imaginationFeature.runPackVerb('upgrade_card_instant_resurrection', 'img_resurrect', engine);
+      assert.equal(handled, true);
+      assert.equal(hellFeature.isDead(), false);
+      assert.equal(inv.upgrade_card_instant_resurrection || 0, 0);
+      assert.ok(activities.some((m) => /Get Out of Hell Free Card/.test(m)), `expected card message in ${JSON.stringify(activities)}`);
+      assert.equal(activities.some((m) => /squish/i.test(m)), false, `unexpected squish banner in ${JSON.stringify(activities)}`);
+      assert.deepEqual(savedSnapshots[0], { energy: 200, mood: 200 });
+    } finally {
+      hellFeature.restore({});
+    }
+  });
+
+  it('default resurrectNow() without custom activity still keeps the grape-squish message', () => {
+    const activities = [];
+    const base = {
+      pc: { energy: 0, energyMax: 100, mood: 0, currants: 0 },
+      streetTsid: 'LA5PPFP86NF2FOS',
+      streetExists: () => true,
+      pushActivity: (msg) => activities.push(msg),
+    };
+    const engine = new Proxy(base, { get: (t, k) => (k in t ? t[k] : () => undefined) });
+    hellFeature.restore({ isDead: true, croakedAt: Date.now() - 5000, visitId: 2 });
+    try {
+      assert.equal(hellFeature.resurrectNow(engine), true);
+      assert.ok(activities.includes('You squished your way out of Naraka. Welcome back!'));
+    } finally {
+      hellFeature.restore({});
+    }
   });
 });

@@ -36,7 +36,7 @@ import {
 } from '../public/js/groups.js?v=6ddec40a';
 import { createMinnAccount } from '../public/js/minn-account.js?v=883a6b22';
 import { groupsFeature } from '../public/js/features/groups-feature.js?v=f0a64695';
-import { FEATURES } from '../public/js/features/index.js?v=71781d57';
+import { FEATURES } from '../public/js/features/index.js?v=4fb8ea70';
 import { moreButtonAriaLabel } from '../public/js/ui/topbar.js?v=422bf7a7';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 

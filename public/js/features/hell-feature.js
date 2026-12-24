@@ -260,7 +260,7 @@ function doCroak(engine) {
   return true;
 }
 
-function doResurrect(engine) {
+function doResurrect(engine, { activity = 'You squished your way out of Naraka. Welcome back!', full = false } = {}) {
   const result = resurrect(state, engine.pc, Date.now(), {
     streetExists: (tsid) => engine.streetExists(tsid),
   });
@@ -268,7 +268,12 @@ function doResurrect(engine) {
   state = result.state;
   clearPromptTimers();
   applyEffects(result.effects, engine);
-  engine.pushActivity('You squished your way out of Naraka. Welcome back!');
+  if (full) {
+    forceMetabolic(engine.pc, 'energy', energyMax(engine.pc));
+    forceMetabolic(engine.pc, 'mood', moodMax(engine.pc));
+    engine.updateHud?.();
+  }
+  if (activity) engine.pushActivity?.(activity);
   engine.save();
   const to = teleportFrom(result.effects);
   if (to) engine.enter(to.tsid, { spawnX: to.x, spawnY: to.y, bypassFeatureGates: true });
@@ -668,14 +673,8 @@ export const hellFeature = {
    * `full`, +999999 energy and mood, i.e. both tanks full (metabolics_add_mood
    * caps at metabolics.mood.top, the energy tank: G965).
    */
-  resurrectNow(engine, { full = false } = {}) {
+  resurrectNow(engine, { full = false, activity = 'You squished your way out of Naraka. Welcome back!' } = {}) {
     if (!state.isDead) return false;
-    if (!doResurrect(engine)) return false;
-    if (full) {
-      forceMetabolic(engine.pc, 'energy', energyMax(engine.pc));
-      forceMetabolic(engine.pc, 'mood', moodMax(engine.pc));
-      engine.updateHud();
-    }
-    return true;
+    return doResurrect(engine, { full, activity });
   },
 };

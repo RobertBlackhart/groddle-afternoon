@@ -62,7 +62,7 @@ import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
 import { rescaleStudiesForLearningModifier } from '../skills.js?v=20e2ac9f';
 import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination-remake.js?v=da30679f';
-import { hellFeature } from './hell-feature.js?v=734e3fb9';
+import { hellFeature } from './hell-feature.js?v=c890fa58';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=72b4f344';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { cardBadgeLine, cardQuestLine, lockedBadgeCards, lockedQuestCards } from '../upgrade-badge-locks.js?v=05bbb37b';
@@ -1281,7 +1281,10 @@ export const imaginationFeature = {
         return true;
       }
       if (typeof hellFeature.resurrectNow !== 'function' || !removeItem(engine.inv, RESURRECTION_CARD, 1)) return true;
-      const ok = hellFeature.resurrectNow(engine, { full: true });
+      const ok = hellFeature.resurrectNow(engine, {
+        full: true,
+        activity: 'You used a Get Out of Hell Free Card. Welcome back!',
+      });
       if (!ok) addItem(engine.inv, RESURRECTION_CARD, 1);
       engine.refreshPack?.();
       return true;

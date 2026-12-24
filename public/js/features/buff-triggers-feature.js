@@ -64,9 +64,9 @@ import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
 import { meditationFeature } from './meditation-feature.js?v=25edf70e';
 import { teleportationFeature } from './teleportation-feature.js?v=8e550d33';
 import { rookAttackFeature } from './rook-attack-feature.js?v=82eedfe2';
-import { rubeFeature } from './rube-feature.js?v=922c340b';
-import { smugglingFeature } from './smuggling-feature.js?v=bb80a606';
-import { hellFeature } from './hell-feature.js?v=734e3fb9';
+import { rubeFeature } from './rube-feature.js?v=02b73c7c';
+import { smugglingFeature } from './smuggling-feature.js?v=9fb44649';
+import { hellFeature } from './hell-feature.js?v=c890fa58';
 import { isPooped } from '../hell.js?v=ee626a09';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 
