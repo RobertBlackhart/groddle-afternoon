@@ -34,8 +34,9 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { PLAYER_HUB_ID, PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=05ead113';
-import { validateZone } from '../../public/js/builder/validate.js?v=91467d20';
-import { thingsOf } from '../../public/js/map-routines.js?v=31c43a3a';
+import { validateZone } from '../../public/js/builder/validate.js?v=e99e8b87';
+import { longPictures } from '../../public/js/map-long.js?v=dbdf1f02';
+import { thingsOf } from '../../public/js/map-routines.js?v=6804c889';
 import { PLAYER_ART_LICENCE, PLAYER_ART_ORIGIN, isPlayerArtName } from '../../public/js/builder/player-art.js?v=51affbe7';
 
 export const PACK_FORMAT = 'groddle-map-pack/1';
@@ -56,6 +57,7 @@ function spriteSlots(street) {
   for (const l of street?.layers || []) for (const d of l?.decos || []) if (typeof d?.sprite === 'string') out.push(d);
   for (const e of street?.emitters || []) if (typeof e?.sprite === 'string') out.push(e);
   for (const c of [...(street?.creatures || []), ...(street?.gadgets || [])]) if (typeof c?.sprite === 'string' && c.sprite) out.push(c);
+  for (const c of street?.creatures || []) out.push(...longPictures(c));
   // The things a creature hands over are drawn too (js/map-routines.js).
   for (const c of street?.creatures || []) for (const { thing } of thingsOf(c)) if (typeof thing.pic?.sprite === 'string') out.push(thing.pic);
   return out;

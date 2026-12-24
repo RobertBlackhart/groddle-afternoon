@@ -37,7 +37,7 @@ import { energyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { isNewxpSceneTsid } from '../newxp.js?v=9a7156c8';
 import { homesFeature } from './homes-feature.js?v=ab6ad1af';
 import { meditationFeature } from './meditation-feature.js?v=6aa881f8';
-import { newxpFeature } from './newxp-feature.js?v=105dfb9e';
+import { newxpFeature } from './newxp-feature.js?v=049ab583';
 
 export const ENERGY_DECAY_FEATURE_ID = 'energy-decay';
 const BEAM_ME_DOWN_TSID = 'PUZZLESCENE_BEAM_ME_DOWN';

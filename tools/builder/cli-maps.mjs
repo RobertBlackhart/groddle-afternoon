@@ -27,7 +27,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
-import { playerRefusal, mapPlayUrl, communityValidation } from '../../public/js/builder/player-mode.js?v=e2a41b8d';
+import { playerRefusal, mapPlayUrl, communityValidation } from '../../public/js/builder/player-mode.js?v=4897ba21';
 import { partName, partRefusal, maxUploadBytes } from '../../public/js/builder/player-art.js?v=51affbe7';
 import { PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=05ead113';
 
@@ -245,7 +245,7 @@ export async function runMaps(cmd, ctx) {
       }
       if (!report) {
         where = 'local';
-        const [{ validateZone }, { loadValidatorContext }] = await Promise.all([import('../../public/js/builder/validate.js?v=f00e20f1'), import('./validator-context.mjs')]);
+        const [{ validateZone }, { loadValidatorContext }] = await Promise.all([import('../../public/js/builder/validate.js?v=e99e8b87'), import('./validator-context.mjs')]);
         const { zone, rev } = await ctx.target().zone();
         let extra;
         if (context) {

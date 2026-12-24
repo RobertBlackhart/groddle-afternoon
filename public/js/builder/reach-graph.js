@@ -31,7 +31,9 @@
  *
  * Pure: no DOM, no Pixi.
  */
-import { gadgetReach } from '../map-gadgets.js?v=8b17f636';
+import { gadgetReach } from '../map-gadgets.js?v=5989e501';
+import { longReach } from '../map-long.js?v=dbdf1f02';
+import { normaliseCreature } from '../map-creatures.js?v=a20d60b9';
 import { platformsScreen, barriersScreen, wallsScreen, isStandable, platformYAt, resolveGround, ladderTopDeck, worldToScreen, streetWidth, streetHeight, navigableSignposts, isBuriedSignpost, blockBarrierCrossing, LADDER_GRAB_BELOW, avatarHeadReach } from '../street-model.js?v=4ded635c';
 import { stepAvatar, avatarGround, steerAccel, steerBody, FLOOR_ACCEL_ADD, NORMAL_BUFF, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO, UNDER_LINE_SLACK, FOOT_RADIUS, STREET_END_FEET } from '../avatar-step.js?v=91deacc2';
 import { ladderTopSignpostLadder } from '../ladder-top-signposts.js?v=0b8651a4';
@@ -101,6 +103,9 @@ export function streetWorld(street, { buff = null, scale = null, tripleJump = fa
   const gadgets = street.gadgets?.length ? gadgetReach(street, { always }) : null;
   if (gadgets) street = { ...street, platforms: [...street.platforms, ...gadgets.platforms], ladders: [...(street.ladders || []), ...gadgets.ladders] };
   const pools = (gadgets?.pools || []).map((p) => ({ x1: p.x1 - street.bounds.l, x2: p.x2 - street.bounds.l, y: p.y - street.bounds.t }));
+  // A long body that lies still may be the way up (js/map-long.js); one that can get up is not there for good.
+  const backs = !always && street.creatures?.some((c) => c?.long) ? longReach(street, normaliseCreature) : [];
+  if (backs.length) street = { ...street, platforms: [...street.platforms, ...backs] };
   const lines = platformsScreen(street);
   const W = streetWidth(street);
   const H = streetHeight(street);

@@ -22,17 +22,18 @@
  */
 import { SCREEN_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=f9167166';
 import { SWOOP_REACH, swoopAim } from '../map-swoop.js?v=ef22f8d8';
+import { tossPath } from '../map-gadgets.js?v=5989e501';
 import { mapOutfit, wearOutfit, wornOutfit } from '../map-wardrobe.js?v=02a7c734';
-import { clipReach, createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=24478496';
+import { clipReach, createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=a20d60b9';
 import { groundSeat, groundSitBlock } from '../sit-lie.js?v=542f3c1a';
 import { createFieldGuide, GUIDE_COPY, heartsOf } from '../map-field-guide.js?v=882a5eec';
 import { mapGuide, mapStory } from '../community-map.js?v=d452f4a4';
-import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=60c080c4';
-import { wayFrom } from '../map-real.js?v=03886fae';
+import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=7f66c4d5';
+import { wayFrom } from '../map-real.js?v=554b3551';
 import { createMapBook } from '../map-journal.js?v=461f38ba';
-import { layItems, offerMapQuest, openMapShop, openStation, pay, peck, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=48f8b33b';
-import { ROUTINE_COPY } from '../map-routines.js?v=31c43a3a';
-import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=e272f5ea';
+import { layItems, offerMapQuest, openMapShop, openStation, pay, peck, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=e0208cba';
+import { ROUTINE_COPY } from '../map-routines.js?v=6804c889';
+import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=ece7aa94';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
 import { isSolo, resolveGameMode } from '../game-mode.js?v=1ecf2899';
 
@@ -75,6 +76,9 @@ export function lampShare(wash, own = false) {
 }
 
 function drop(engine) {
+  getOff();
+  if (backs) for (let i = backs.length - 1; i >= 0; i -= 1) if (backs[i].long) backs.splice(i, 1);
+  backs = null;
   for (const { target } of lying.values()) engine?.unregister?.(target);
   for (const { view } of lying.values()) view.destroy();
   lying = new Map();
@@ -172,13 +176,101 @@ function takeWay(engine, id) {
   engine.travel?.(arm.tsid, { label: arm.label, arrive: arm.arrive, via: 'door' });
 }
 
+/** A long body goes where its mood has it (js/map-long.js); as a street opens it is there already. Its head flies in the clips it walks in. */
+function longMood(c, m) {
+  const first = !c.settled;
+  c.settled = true;
+  c.long.skin(m?.skin || '', first);
+  c.long.mind.go(m?.way || '', first);
+  c.flying = null;
+}
+
+/** What long bodies are doing: the flags at the end of a way, and the clips of one that is on it. */
+function longBodies() {
+  let changed = false;
+  for (const c of live.creatures) {
+    if (!c.long) continue;
+    const sets = c.long.mind.arrived();
+    if (sets?.length) { visit.came(keyOf(c), sets); changed = true; }
+    const flying = c.long.mind.moving;
+    if (flying === c.flying) continue;
+    c.flying = flying;
+    c.back = flying ? [] : c.long.floors().map((f, i) => ({ id: `${c.n.id}:back${i}`, ...f, pcPerm: -1, itemPerm: 0, gadget: true, long: c.n.id }));
+    backs = null;
+    c.mind.mood(flying ? { ...(c.mood || {}), idle: c.mood?.walk || (c.n.clips.walk ? 'walk' : c.mood?.idle) } : c.mood);
+  }
+  return changed;
+}
+
+/** The list of lines the backs you can walk on were last put in (a street that is drawn again makes a new one). */
+let backs = null;
+function joinBacks(engine) {
+  const lines = engine.platforms;
+  if (!Array.isArray(lines) || lines === backs) return;
+  backs = lines;
+  for (let i = lines.length - 1; i >= 0; i -= 1) if (lines[i].long) lines.splice(i, 1);
+  for (const c of live.creatures) if (c.long && c.back?.length && c.here) lines.push(...c.back);
+}
+
+/** Who you ride: { c, line (the floor its back is), hop (still getting up), off (since when you are not on it) }. */
+let ride = null;
+
+function getOff() {
+  if (!ride) return;
+  const i = ride.lines ? ride.lines.indexOf(ride.line) : -1;
+  if (i >= 0) ride.lines.splice(i, 1);
+  ride = null;
+}
+
+/** Up you get. */
+function getOn(engine, c) {
+  const p = engine.player;
+  const s = c.long?.seat();
+  if (!p || !s) return;
+  getOff();
+  ride = { c, x: s.x, y: s.y, from: { x: p.x, y: p.y }, k: 0, off: 0, line: { id: `${c.n.id}:back`, x1: s.x - s.w / 2, y1: s.y, x2: s.x + s.w / 2, y2: s.y, pcPerm: -1, itemPerm: 0, gadget: true }, lines: null };
+}
+
+/** Getting up on it: the avatar is this feature's until it stands there (as js/features/map-gadgets-feature.js tosses). */
+const climber = {
+  input() {},
+  physics(dt, engine) {
+    const p = engine.player;
+    if (!ride || ride.k >= 1 || !p) return;
+    const s = ride.c.long.seat();
+    const path = tossPath(ride.from, s);
+    ride.k = Math.min(1, ride.k + dt / 60 / path.secs);
+    Object.assign(p, path.at(ride.k), { vx: 0, vy: 0, onGround: ride.k >= 1 });
+  },
+};
+
+/** The back you stand on goes on under you, and you with it. */
+function carry(engine, before) {
+  if (!ride) return;
+  const { c, line } = ride;
+  const p = engine.player;
+  const s = c.long.seat();
+  if (!s || !p || c.sprite.destroyed) { getOff(); return; }
+  Object.assign(line, { x1: s.x - s.w / 2, x2: s.x + s.w / 2, y1: s.y, y2: s.y });
+  if (ride.k < 1) return;
+  if (engine.platforms !== ride.lines || !ride.lines.includes(line)) { ride.lines = engine.platforms; ride.lines.push(line); }
+  if (before) {
+    p.x += s.x - ride.x;
+    p.y = s.y;
+    ride.off = 0;
+  } else ride.off += 1;
+  Object.assign(ride, { x: s.x, y: s.y });
+  // Home again, or you got down.
+  if (ride.off > 90 || (!c.long.mind.moving && c.long.mind.left < 1)) getOff();
+}
+
 /** Everyone's mood, and whether they hide, as the visit has them now. */
 function setMoods(engine) {
   // What nobody can talk to has its moods too: a wheel that turns while the truck moves.
   for (const c of live.creatures) {
     if (c.n.name || !c.n.moods) continue;
     const m = visit.mood(c.n, keyOf(c));
-    if (c.mood !== m) { c.mood = m; c.mind.mood(m); }
+    if (c.mood !== m) { c.mood = m; c.mind.mood(m); if (c.long) longMood(c, m); }
   }
   for (const [target, c] of targets) {
     const { n } = c;
@@ -187,6 +279,7 @@ function setMoods(engine) {
       if (c.mood !== m) {
         c.mood = m;
         c.mind.mood(m);
+        if (c.long) longMood(c, m);
       }
     }
     if (n.moods || n.hearts) {
@@ -368,7 +461,7 @@ function routines(dtMs, now, engine) {
   if (Math.abs(p.x - feet.px) > 0.5) feet.side = Math.sign(p.x - feet.px);
   Object.assign(feet, { px: p.x, py: p.y });
   if (p.onGround !== false) Object.assign(feet, { x: p.x, y: p.y });
-  let changed = false;
+  let changed = longBodies();
   for (const d of visit.due(now)) {
     changed = true;
     const at = d.tsid === tsid ? [...targets].find(([, c]) => keyOf(c) === d.key) : null;
@@ -462,6 +555,7 @@ function publish(engine) {
   engine.setData?.('mapGuide', guide ? `${guide.met}/${guide.all}` : '');
   engine.setData?.('mapCreatureLast', last);
   engine.setData?.('mapWorn', wornOutfit()?.id || '');
+  engine.setData?.('mapLong', live ? live.creatures.filter((c) => c.long).map((c) => `${c.n.id}:${c.long.mind.way}:${c.long.mind.moving ? 'goes' : 'lies'}${ride?.c === c ? ':ridden' : ''}`).join(' ') : '');
   engine.setData?.('mapHands', visit?.hands?.id || '');
   engine.setData?.('mapPecks', Object.values(pecks).join(','));
   engine.setData?.('mapFriends', visit ? String(visit.friends) : '');
@@ -493,7 +587,7 @@ export const mapCreaturesFeature = {
       }
       // The hover rim needs the pointer to reach into the creature's own layer.
       if (c.lc) c.lc.interactiveChildren = true;
-      const target = engine.register({ classId: MAP_CREATURE_CLASS, featureId: MAP_CREATURES_FEATURE_ID, label: c.n.name, subtitle: c.n.about, sprite: c.sprite, creature: c, turn: 0, ...(c.n.click ? { firstVerb: true } : {}), ...(c.n.guide && c.n.move?.kind !== 'float' ? { beside: true } : {}) });
+      const target = engine.register({ classId: MAP_CREATURE_CLASS, featureId: MAP_CREATURES_FEATURE_ID, label: c.n.name, subtitle: c.n.about, sprite: c.sprite, creature: c, turn: 0, ...(c.n.click ? { firstVerb: true } : {}), ...(c.n.guide && !c.long && c.n.move?.kind !== 'float' ? { beside: true } : {}) });
       targets.set(target, c);
       visit.know(keyOf(c), c.n);
       c.routine = Boolean(c.n.when || c.n.near || c.n.shy || c.n.moods || c.n.friend || c.n.hearts || c.n.verbs.some((v) => Object.keys(v).some((k) => !['label', 'clip', 'says', 'wear', 'tip', 'sound'].includes(k))));
@@ -519,6 +613,10 @@ export const mapCreaturesFeature = {
     drop(engine);
   },
 
+  ownsAvatarMove() {
+    return ride && ride.k < 1 ? climber : null;
+  },
+
   onTick(dtMs, now, engine) {
     if (!live) return;
     routines(dtMs, now, engine);
@@ -528,7 +626,11 @@ export const mapCreaturesFeature = {
     const at = engine.interactionTarget?.();
     const c = at ? targets.get(at) : null;
     if (c) c.mind.hold(0.5, c.n.move ? Math.sign((engine.player?.x ?? c.sprite.x) - c.sprite.x) : 0);
+    const p = engine.player;
+    const on = Boolean(ride && ride.k >= 1 && p?.onGround && Math.abs(p.y - ride.line.y1) < 3 && p.x >= ride.line.x1 - 6 && p.x <= ride.line.x2 + 6);
     live.update(dtMs, engine.camera, lampShare(wash?.visible ? wash.alpha : 0, ownLight));
+    carry(engine, on);
+    joinBacks(engine);
     if (now - lastData > 500) {
       lastData = now;
       // Someone met on an earlier visit is a paw print in the guide until they are seen again.
@@ -590,7 +692,8 @@ export const mapCreaturesFeature = {
       if (did.ok && verb?.gone) c.lingers = Date.now() + Math.min(1500, (c.n.clips[did.clip] ? c.n.clips[did.clip].count / c.n.clips[did.clip].fps : 0.3) * 1000);
       if (did.ok) pay(engine, did, { base: `${c.n.name}: ${verb.label}`, from: c.sprite });
       // Awake again, you sit up; one with no bar sits you down now.
-      if (did.pose && did.ok && (did.pose === 'nap' || !verb?.secs)) takePose(engine, 'sit', -sideOf(engine, c));
+      if (did.pose && did.pose !== 'ride' && did.ok && (did.pose === 'nap' || !verb?.secs)) takePose(engine, 'sit', -sideOf(engine, c));
+      if (did.pose === 'ride' && did.ok) getOn(engine, c);
       if (did.heart) {
         engine.floatText?.(c.sprite.x + (c.lc?.x || 0), c.sprite.y + (c.lc?.y || 0) - c.n.h - 12, '♥', 0xff8fb3);
         guide?.hearts(key, did.heart.n);

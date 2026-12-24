@@ -5,10 +5,10 @@
  *   whenChips(ctx, opts)          conditions as chips, with a list to add one from
  *   conditionChoices(zone, own)   PURE: everything that list offers, from what the map sets, gives and asks
  */
-import { CONDITION, MAP_CONDITION, ROUTINE_LIMITS } from '../map-routines.js?v=6738ea59';
-import { mapCan } from '../map-real.js?v=1bd60bb7';
-import { conditionWords, flagOf, zoneThings } from './editor-routine.js?v=b088f50d';
-import { itemWords } from './editor-items.js?v=e67eb759';
+import { CONDITION, MAP_CONDITION, ROUTINE_LIMITS } from '../map-routines.js?v=6804c889';
+import { mapCan } from '../map-real.js?v=554b3551';
+import { conditionWords, flagOf, zoneThings } from './editor-routine.js?v=cba6b47e';
+import { itemWords } from './editor-items.js?v=fe1a8463';
 
 const plain = (id) => String(id).replace(/_/g, ' ');
 

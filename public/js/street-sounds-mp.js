@@ -17,7 +17,7 @@
  */
 
 import { sharedSoundEvents, streetOwner } from './location-events.js?v=dda5848f';
-import { streetToysFor } from './street-toys.js?v=16441fad';
+import { streetToysFor } from './street-toys.js?v=4a9fbed2';
 
 export const STREET_SOUND = 'street_sound';
 

@@ -10,8 +10,8 @@
  *
  * The bundle is asked for as a guest: with a player's session it would count as playing the map (MapVotes).
  */
-import { aftersOf, givesOf, takesOf } from './map-routines.js?v=6738ea59';
-import { isGameItem, loopOf, mapPlan, nameOf, shrineOf, worthOf } from './map-real.js?v=1bd60bb7';
+import { aftersOf, givesOf, takesOf } from './map-routines.js?v=6804c889';
+import { isGameItem, loopOf, mapPlan, nameOf, shrineOf, worthOf } from './map-real.js?v=554b3551';
 import { ITEM_NAMES } from './item-names-data.js?v=0553cee9';
 import { normaliseRides, ridesElement } from './map-rides.js?v=8b6caac6';
 import { changesWords, originalOf, streetChanges } from './street-changes.js?v=13cfb06f';

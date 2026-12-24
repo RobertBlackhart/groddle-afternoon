@@ -47,22 +47,23 @@
  *     error there (the site refuses it too), near one stays a warning.
  */
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=d835aece';
+import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=825b5a68';
 import { platformsScreen, barriersScreen, isStandable, isSolidFromBelow, isItemFloor, assertStreetGeometry, avatarHeadReach, platformYAt, worldToScreen, streetWidth, streetHeight } from '../street-model.js?v=4ded635c';
 import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=8af230e9';
 import { jumpApex } from '../avatar-step.js?v=91deacc2';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
-import { normaliseGadget } from '../map-gadgets.js?v=8b17f636';
-import { REAL_KEYS, mapCan, realProblems, realSprites } from '../map-real.js?v=03886fae';
-import { aftersOf, creatureSprites, routineProblems, thingsOf } from '../map-routines.js?v=31c43a3a';
-import { normaliseCreature } from '../map-creatures.js?v=24478496';
-import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=a7fe8a93';
+import { normaliseGadget } from '../map-gadgets.js?v=5989e501';
+import { REAL_KEYS, mapCan, realProblems, realSprites } from '../map-real.js?v=554b3551';
+import { longPictures } from '../map-long.js?v=dbdf1f02';
+import { aftersOf, creatureSprites, routineProblems, thingsOf } from '../map-routines.js?v=6804c889';
+import { normaliseCreature } from '../map-creatures.js?v=a20d60b9';
+import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=5ba6d2af';
 import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=3e6eb835';
 import { originalOf } from '../street-changes.js?v=13cfb06f';
 import { rideInsides, rideProblems } from '../map-rides.js?v=8b6caac6';
-import { postOffFloor, offFloorWords } from './posts.js?v=1a29fa71';
-import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=823298b4';
+import { postOffFloor, offFloorWords } from './posts.js?v=f7d81586';
+import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=520f85fa';
 import { PLAYER_LIMITS } from './limits.js?v=05ead113';
 import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=51affbe7';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';
@@ -587,7 +588,7 @@ export function validateZone(zone, ctx = {}) {
     if (ctx.catalog) {
       let tex = 0;
       const seen = new Set();
-      for (const d of [...(s.layers || []).flatMap((l) => l.decos || []), ...(s.creatures || []), ...(s.gadgets || []).filter((g) => g?.sprite)]) {
+      for (const d of [...(s.layers || []).flatMap((l) => l.decos || []), ...(s.creatures || []), ...(s.creatures || []).flatMap(longPictures), ...(s.gadgets || []).filter((g) => g?.sprite)]) {
         if (seen.has(d.sprite)) continue;
         seen.add(d.sprite);
         // A zone's own art (new art, a player's art) counts by its kept file's size.
@@ -652,6 +653,11 @@ export function validateZone(zone, ctx = {}) {
         if (missing.length) f('CRT-003', c.id, `${who} plays ${missing.join(' and ')}, which is not one of its clips.`, null, { missing }, 'Name a clip it has, or add the clip.');
         const lost = [...(Array.isArray(c.verbs) ? c.verbs : []), c.near].find((v) => v?.goes && !(s.signposts || []).some((p) => p?.id === v.goes && p.connects?.length));
         if (lost) f('CRT-003', c.id, `${who} goes by ${lost.goes}, which is not a signpost with an arm on this street.`, null, { goes: lost.goes }, 'Name one of this street\'s signposts.');
+        // A long body goes only where its maker drew a way, in a skin it has, and is ridden only where it has a seat.
+        const named = (Array.isArray(c.moods) ? c.moods : []).flatMap((m) => [m?.way && !n.long?.ways[m.way] ? `the way ${m.way}` : '', m?.skin && !n.long?.skins.some((k) => k.name === m.skin) ? `the skin ${m.skin}` : '']).filter(Boolean);
+        if (c.long && !n.long) f('CRT-003', c.id, `${who} has a long body with no strip or no way to lie along.`, null, {}, 'Give it a skin and a way of two points or more.');
+        else if (named.length) f('CRT-003', c.id, `${who} has a mood with ${named.join(' and ')}, which its long body does not have.`, null, { missing: named }, 'Name one it has, or draw it.');
+        if ((Array.isArray(c.verbs) ? c.verbs : []).some((v) => v?.pose === 'ride') && !n.long?.seat) f('CRT-003', c.id, `${who} can be ridden, but has no seat.`, null, {}, 'Give its long body a seat.');
         // Whom it swoops at has to be there, and has to know how to take it.
         const them = c.swoop?.at ? (s.creatures || []).find((o) => o?.id === c.swoop.at) : null;
         if (c.swoop?.at && (!them || them === c)) f('CRT-003', c.id, `${who} swoops at ${c.swoop.at}, which is ${them ? 'itself' : 'not on this street'}.`, null, { at: c.swoop.at }, 'Name another creature of this street.');

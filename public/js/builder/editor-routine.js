@@ -14,9 +14,9 @@
  *   sets    fed, no longer hungry, map bell rung               →  ["fed", "-hungry", "map:bell_rung"]
  */
 import { SWOOP_RANGES, SWOOP_SAYS } from '../map-swoop.js?v=ef22f8d8';
-import { CREATURE_LIMITS } from '../map-creatures.js?v=24478496';
-import { CONDITION, CREATURE_SOUNDS, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, SETTING, aftersOf, givesOf, isRef, takesOf, thingsOf } from '../map-routines.js?v=31c43a3a';
-import { asWritten, itemRows } from './editor-items.js?v=38931f76';
+import { CREATURE_LIMITS } from '../map-creatures.js?v=a20d60b9';
+import { CONDITION, CREATURE_SOUNDS, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, SETTING, aftersOf, givesOf, isRef, takesOf, thingsOf } from '../map-routines.js?v=6804c889';
+import { asWritten, itemRows } from './editor-items.js?v=fe1a8463';
 
 const plain = (flag) => flag.replace(/_/g, ' ');
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
@@ -229,7 +229,7 @@ export function manners(ctx, ui) {
   const { near, shy, swoop } = item;
   const moods = item.moods || [];
   const setMood = (i, patch) => put('moods', moods.map((m, j) => (j === i ? with_(m, patch) : m)), 'mood');
-  const bits = [item.hearts ? 'has hearts' : '', item.friend ? 'can be a friend' : '', near ? 'notices you' : '', shy ? 'shy' : '', swoop ? 'swoops' : '', moods.length ? `${moods.length} mood${moods.length === 1 ? '' : 's'}` : ''].filter(Boolean);
+  const bits = [item.hearts ? 'has hearts' : '', item.friend ? 'can be a friend' : '', near ? 'notices you' : '', shy ? 'shy' : '', swoop ? 'swoops' : '', item.long ? 'has a long body' : '', moods.length ? `${moods.length} mood${moods.length === 1 ? '' : 's'}` : ''].filter(Boolean);
   return fold(el, key, `Manners and moods${bits.length ? `: ${bits.join(', ')}` : ''}`,
     text('friend', 'You are friends once it remembers', item.friend ? plain(item.friend) : '', 24, (v) => (flagOf(v) ? ctx.set({ friend: flagOf(v) }, 'friend') : ctx.unset(['friend'], 'friend')), 'trusts you'),
     check('hearts', item.hearts, 'It has hearts to win', (on) => put('hearts', on ? { max: 3 } : null)),

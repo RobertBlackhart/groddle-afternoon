@@ -14,7 +14,7 @@
  *               (you may choose it, and are told off) or hide: true. With none of them: greyed, in our words.
  *               A verb with both answers for its needs; those met and the thing missing, it is greyed, naming it
  *   after       { secs, sets, clip, says, gives, sound } on a verb: later. What it gives waits at its feet
- *   moods       [{ when, idle, walk, hello, refuse, says, about, still }]: the first whose `when` holds. idle,
+ *   moods       [{ when, idle, walk, hello, refuse, says, about, still, way, skin }]: the first whose `when` holds. idle,
  *               walk, hello and refuse (the one a verb it turns down plays) name clips
  *   near        { dist, clip, says [lines], when, sets, once, rest, goes }: it notices you walk up; `goes` takes you
  *               along that post's road, as walking off an open tailgate does
@@ -42,6 +42,7 @@
  *   buffs ["<buff>", "-<buff>"]  comes over you, or is washed off: one of the map's own (js/map-real.js `buffs`), on the
  *                                game's own buff tray with its time left. buff:<id> holds while it is on you
  *   pose "sit" | "nap"           you sit down for it, or lie down and sleep (then sit up); walk off to get up
+ *   pose "ride"                  you get up on its back (a creature with a long body and a seat, js/map-long.js); jump off to get down
  *   offers "<quest>", make "<station>", teaches ["<recipe>"], open "journal" | "map" | "quests"
  *   after                        may be a list of up to 4, each later than the last; `cancel: true` on a verb drops
  *                                whatever is still to come from that creature before it does its own
@@ -57,6 +58,7 @@
  *
  * All of this file is pure (no Pixi, no DOM); features/map-creatures-feature.js draws it.
  */
+import { longPictures } from './map-long.js?v=dbdf1f02';
 import { normaliseSwoop } from './map-swoop.js?v=ef22f8d8';
 
 const WORD = '[a-z][a-z0-9_]{0,23}';
@@ -109,7 +111,7 @@ export const ROUTINE_COPY = Object.freeze({
 });
 /** What a verb may open (engine.openMap, js/map-journal.js). */
 /** How you are while you do a verb (features/map-creatures-feature.js): the game's own sit and nap. */
-export const POSES = Object.freeze(['sit', 'nap']);
+export const POSES = Object.freeze(['sit', 'nap', 'ride']);
 export const OPENS = Object.freeze(['journal', 'map', 'quests']);
 /** What a save may carry, whatever it says. */
 const SAVE = Object.freeze({ v: 2, creatures: 400, flags: 64, ground: 24, streets: 40, waiting: 60 });
@@ -213,6 +215,11 @@ export function normaliseVerbRoutine(v, clips, line) {
   return out;
 }
 
+/** PURE: flags to put up, as written, for others who set some (js/map-long.js's ways). */
+export const readSets = (v) => list(v, SETTING, ROUTINE_LIMITS.flags);
+/** The name of a way or a skin. */
+const FLAG_WORD = /^[a-z][a-z0-9_]{0,23}$/;
+
 /** PURE: a creature's own routine fields, only those it has: { friend, near, shy, moods }. */
 export function normaliseRoutine(c, clips, words) {
   const out = {};
@@ -236,6 +243,7 @@ export function normaliseRoutine(c, clips, words) {
   if (swoop) out.swoop = swoop;
   const moods = (Array.isArray(c?.moods) ? c.moods : []).filter(isObj).slice(0, L.moods).map((m) => ({
     when: list(m.when, CONDITION, L.flags), idle: clip(m.idle), walk: clip(m.walk), hello: clip(m.hello), refuse: clip(m.refuse), says: says(m.says, words.says), about: text(m.about, words.about), still: m.still === true,
+    ...(FLAG_WORD.test(String(m.way || '')) ? { way: m.way } : {}), ...(FLAG_WORD.test(String(m.skin || '')) ? { skin: m.skin } : {}),
   }));
   if (moods.length) out.moods = moods;
   return out;
@@ -248,7 +256,7 @@ export function thingsOf(c) {
 
 /** PURE: the pictures a creature draws, its own first (the maker's art checks and the pack tools read this). */
 export function creatureSprites(c) {
-  return [c?.sprite, ...thingsOf(c).map((t) => t.thing.pic?.sprite)].filter((s) => typeof s === 'string' && s);
+  return [c?.sprite, ...longPictures(c).map((p) => p.sprite), ...thingsOf(c).map((t) => t.thing.pic?.sprite)].filter((s) => typeof s === 'string' && s);
 }
 
 /** PURE: every item a creature may hand over, take or wait for, by id: [{ id, how: 'gives' | 'takes' }] (real ones, and things too). */
@@ -474,6 +482,11 @@ export function createVisit({ world = plainWorld(), inline = new Set(), things =
       const was = raised;
       raised = [];
       return was;
+    },
+
+    /** Flags that go up by themselves: a long body has come to the end of a way. */
+    came(key, sets) {
+      set(key, sets);
     },
 
     /** Its swoop has landed on you: what it sets. */
@@ -706,7 +719,7 @@ export function routineProblems(streets, normalise, more = {}) {
   const given = new Set(more.things || []);
   const mapSet = new Set(more.flags || []);
   const mapOff = new Set();
-  const setsOf = (n) => [...n.verbs.flatMap((v) => [...(v.sets || []), ...aftersOf(v).flatMap((a) => a.sets)]), ...(n.near?.sets || []), ...(n.swoop?.sets || [])];
+  const setsOf = (n) => [...n.verbs.flatMap((v) => [...(v.sets || []), ...aftersOf(v).flatMap((a) => a.sets)]), ...(n.near?.sets || []), ...(n.swoop?.sets || []), ...Object.values(n.long?.ways || {}).flatMap((w) => w.sets)];
   for (const { n } of people) {
     if (n.name) for (const v of n.verbs) for (const x of [v, ...aftersOf(v)]) for (const { thing } of givesOf(x)) if (thing) given.add(thing.id);
     for (const s of setsOf(n)) if (s.startsWith('map:')) mapSet.add(s.slice(4)); else if (s.startsWith('-map:')) mapOff.add(s.slice(5));

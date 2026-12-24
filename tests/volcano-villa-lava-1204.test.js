@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 import * as le from '../public/js/location-events.js?v=dda5848f';
 import * as st from '../public/js/avatar-step.js?v=91deacc2';
 import { barriersScreen, platformsScreen } from '../public/js/street-model.js?v=4ded635c';
-import { locationEventsApi, locationEventsFeature } from '../public/js/features/location-events-feature.js?v=b19c0cda';
+import { locationEventsApi, locationEventsFeature } from '../public/js/features/location-events-feature.js?v=a50e2412';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

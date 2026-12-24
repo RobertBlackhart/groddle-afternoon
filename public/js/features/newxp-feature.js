@@ -174,7 +174,7 @@ import {
   replayStage,
 } from '../newxp-replay.js?v=001eaf9c';
 import { getQuestCatalog } from '../content-catalogs.js?v=d436fb08';
-import { locationEventsApi } from './location-events-feature.js?v=b19c0cda';
+import { locationEventsApi } from './location-events-feature.js?v=a50e2412';
 import * as kit from '../quest-rooms/kit.js?v=657db2d0';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=70e1b100';
 import { upgradeSource } from '../sprite-hires.js?v=3d11e1e4';

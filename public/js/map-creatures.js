@@ -5,7 +5,7 @@
  *
  *   creature { id: 'creature_<n>', sprite, layer?, x, y, w, h, z?, flip?, alpha?, sheet?, clips?,
  *              move?, rest?, habits?, name?, about?, says?, verbs?, guide?, glow?, hidden?,
- *              friend?, near?, shy?, swoop?, moods?, when?, flicker? }
+ *              friend?, near?, shy?, swoop?, moods?, when?, flicker?, long? }
  *     sprite  its picture: one drawing, or a sheet of frames (the maker's own upload, or a library deco)
  *     x, y    its feet, as a deco's anchor (the middleground in world px, other layers layer-local)
  *     w, h    the size one whole frame is drawn at
@@ -38,6 +38,7 @@
  *     guide   false: a thing with a name that the field guide leaves out (a fountain)
  *     click   true: a click does the first of its verbs that can be done now, and says hello when there is none, as
  *             Glitch's one-click items did (js/world-context-menu.js); a right-click or a long press opens its menu
+ *     long    a body that follows its head along the ways its maker drew: a dragon, a great snake (js/map-long.js)
  *     glow    a light: hidden by day, it comes up over the world's night wash as the sky darkens; flicker: true,
  *             it wavers a little, as a fire's does
  *     when    conditions (js/map-routines.js): it is there only while they hold, and fades in and out
@@ -49,13 +50,14 @@
  * page. Off screen a creature keeps walking but is not drawn. Under prefers-reduced-motion it stands
  * still on its first frame until a player asks something of it.
  */
-import { CONDITION, ROUTINE_LIMITS, normaliseRoutine, normaliseVerbRoutine } from './map-routines.js?v=31c43a3a';
+import { CONDITION, ROUTINE_LIMITS, normaliseRoutine, normaliseVerbRoutine, readSets } from './map-routines.js?v=6804c889';
 import { OUTFIT_ID } from './outfit-rules.js?v=4cd223b2';
 import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
 import { worldToScreen } from './street-model.js?v=4ded635c';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, isFailed, onLoaded } from './textures.js?v=70e1b100';
 import { SWOOP_AIMS, divePoint, diveSecs } from './map-swoop.js?v=ef22f8d8';
-import { seededRandom, prefersReducedMotion } from './street-effects.js?v=a7fe8a93';
+import { createLongView, normaliseLong } from './map-long.js?v=dbdf1f02';
+import { seededRandom, prefersReducedMotion } from './street-effects.js?v=5ba6d2af';
 
 export const MOVE_KINDS = Object.freeze(['walk', 'float', 'pass', 'path']);
 /** A path's points, and how it goes on at its last one. */
@@ -125,6 +127,7 @@ export function normaliseCreature(c) {
   const sheet = Array.isArray(c?.sheet?.rects) && c.sheet.rects.length
     ? { w: Math.max(1, num(c.sheet.w, 1)), h: Math.max(1, num(c.sheet.h, 1)), rects: c.sheet.rects.slice(0, L.frames) }
     : frames > 1 ? { cols: Math.floor(c.sheet.cols), rows: Math.floor(c.sheet.rows) } : null;
+  const long = normaliseLong(c?.long, { sets: readSets });
   return {
     id: String(c?.id || ''),
     sprite: String(c?.sprite || ''),
@@ -153,6 +156,7 @@ export function normaliseCreature(c) {
     ...(c?.glow === true && c.flicker === true ? { flicker: true } : {}),
     ...(Array.isArray(c?.when) && c.when.length ? { when: c.when.map(String).filter((w) => CONDITION.test(w)).slice(0, ROUTINE_LIMITS.flags) } : {}),
     ...normaliseRoutine(c, clips, L),
+    ...(long ? { long, move: null } : {}),
   };
 }
 
@@ -187,6 +191,15 @@ export function creatureAnswer(n, verbId, turn = 0, mood = null) {
 export function clipFrame(clip, t, loop = true) {
   const i = Math.floor(Math.max(0, t) * clip.fps + 1e-6);
   return clip.from + (loop ? i % clip.count : Math.min(i, clip.count - 1));
+}
+
+/** PURE: for one whose two sides differ: which frame stands for frame i while it faces left (a clip's `<name>_left` twin), or i. */
+export function otherSide(n, i) {
+  for (const [name, k] of Object.entries(n.clips)) {
+    const twin = n.clips[`${name}_left`];
+    if (twin && i >= k.from && i < k.from + k.count) return twin.from + Math.min(twin.count - 1, i - k.from);
+  }
+  return i;
 }
 
 /** PURE: frame i's box in a sheet `size` { w, h } px: { x, y, w, h, ox, oy, cw, ch } (cw x ch the whole frame). */
@@ -626,13 +639,22 @@ export function createMapCreatures(street, PIXI, view, opts = {}) {
     spr.alpha = n.glow ? 0 : n.alpha;
     if (n.glow) spr.blendMode = 'add';
     if (!n.name) spr.eventMode = 'none';
+    // One with a long body: this sprite is only where its head is clicked; its pictures are the body's (js/map-long.js).
+    const strips = n.long ? [...n.long.skins.map((s) => s.sprite), ...(n.long.limbs ? [n.long.limbs.sprite] : [])] : [];
+    if (strips.some((s) => available && !available.has(s))) { spr.destroy(); continue; }
+    const held = new Map(strips.map((s) => [s, holdTexture(`${decoBase}${s}.png`)]));
     // Its place moves, so it is culled here and not with the still decos (street-render cullLayer).
     spr.ownCull = true;
     spr.mapCreature = n.id;
     into.addChild(spr);
     // Held, and given back when the street goes: a map's sheets are big, and a visitor walks through them all.
     const whole = holdTexture(`${decoBase}${n.sprite}.png`);
-    const c = { n, sprite: spr, lc, whole, anchor, mind: createCreatureMind(n, seed, { calm, platforms: n.layer === 'middleground' ? street?.platforms : null }), frames: null, at: -1, k: 1, face: 1, up: 1, ready: false, ay: spr.anchor.y, here: true, seen: 1 };
+    const c = { n, sprite: spr, lc, whole, anchor, mind: createCreatureMind(n, seed, { calm, platforms: n.layer === 'middleground' ? street?.platforms : null }), frames: null, at: -1, k: 1, face: 1, up: 1, ready: false, ay: spr.anchor.y, here: true, seen: 1, held };
+    if (n.long) {
+      c.long = createLongView(PIXI, n.long, { into, shift: { x: anchor.x - n.x, y: anchor.y - n.y }, z: n.z, calm, texture: (s) => held.get(s), w: n.w, h: n.h, ground: n.layer === 'middleground' ? street?.platforms || [] : [] });
+      spr.rimArt = () => c.long.parts;
+      c.long.mind.go('', true);
+    }
     const cut = () => {
       if (spr.destroyed) return;
       const src = whole.source;
@@ -669,9 +691,25 @@ export function createMapCreatures(street, PIXI, view, opts = {}) {
   const waver = (c) => (calm ? 1 : 0.86 + 0.09 * Math.sin(burn * 5.1 + c.anchor.x) + 0.05 * Math.sin(burn * 13.7 + c.anchor.x * 2));
   let burn = 0;
 
-  const place = (c, cam, night) => {
+  /** One with a long body: its head's frame, the body behind it, and the box its head is clicked by. */
+  const placeLong = (c, cam, dt) => {
+    const { n, sprite: spr, long } = c;
+    const f = long.up < 0 ? otherSide(n, c.mind.out.frame) : c.mind.out.frame;
+    if (c.frames[f]) long.face(c.frames[f], c.kx, c.ky);
+    const on = shown && c.seen > 0;
+    long.place(dt, { on, alpha: n.alpha * c.seen, cam, lay: { x: c.lc?.x || 0, y: c.lc?.y || 0 } });
+    const b = long.box();
+    spr.x = b.x;
+    spr.y = b.y;
+    spr._worldHitW = Math.round(b.w);
+    spr._worldHitH = Math.round(b.h);
+    if (spr.visible !== on) spr.visible = on;
+  };
+
+  const place = (c, cam, night, dt = 0) => {
     const { n, sprite: spr } = c;
     if (!c.ready || spr.destroyed) return;
+    if (c.long) { placeLong(c, cam, dt); return; }
     const o = c.mind.out;
     if (o.frame !== c.at && c.frames[o.frame]) { spr.texture = c.frames[o.frame]; c.at = o.frame; }
     const ox = n.glow && c.lc && n.layer !== 'middleground' ? c.lc.x || 0 : 0;
@@ -706,7 +744,8 @@ export function createMapCreatures(street, PIXI, view, opts = {}) {
         const c = creatures[i];
         if (c.seen !== Number(c.here)) c.seen = calm ? Number(c.here) : clamp(c.seen + (c.here ? dt : -dt) / COMES, 0, 1);
         c.mind.step(dt);
-        place(creatures[i], cam, night);
+        c.long?.step(dt);
+        place(creatures[i], cam, night, dt);
       }
     },
     /** Everyone standing on their first frame, at their own spot (the render page). */
@@ -714,7 +753,7 @@ export function createMapCreatures(street, PIXI, view, opts = {}) {
       for (const c of creatures) place(c, null, night);
     },
     pending() {
-      return creatures.filter((c) => !isLoaded(c.whole) && !isFailed(c.whole)).length;
+      return creatures.filter((c) => [c.whole, ...c.held.values()].some((w) => !isLoaded(w) && !isFailed(w))).length;
     },
     setVisible(on) {
       shown = Boolean(on);
@@ -725,6 +764,8 @@ export function createMapCreatures(street, PIXI, view, opts = {}) {
     },
     destroy() {
       for (const c of creatures) {
+        c.long?.destroy();
+        for (const w of c.held.values()) releaseTexture(w);
         if (!c.sprite.destroyed) c.sprite.destroy();
         for (const t of c.frames || []) if (!t.destroyed) t.destroy(false);
         c.frames = null;
