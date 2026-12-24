@@ -318,6 +318,7 @@
         "energy": { "type": "integer", "minimum": -50, "maximum": 50 },
         "mood": { "type": "integer", "minimum": -50, "maximum": 50 },
         "img": { "type": "integer", "minimum": 0, "maximum": 30 },
+        "currants": { "type": "integer", "minimum": 0, "maximum": 200, "description": "What it pays, into the visit's own purse: a tip, a wage." },
         "every": { "description": "Can be done times times each game day, or every so many seconds; then it waits.", "anyOf": [{ "const": "day" }, { "type": "integer", "minimum": 10, "maximum": 86400 }] },
         "times": { "type": "integer", "minimum": 1, "maximum": 20 },
         "gone": { "type": "boolean", "description": "Used up, the creature itself is away until it can be done again." },

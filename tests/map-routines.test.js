@@ -19,9 +19,9 @@ import { createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, normalis
 import { CREATURE_SOUNDS, ROUTINE_COPY, ROUTINE_LIMITS, ROUTINE_RANGES, createVisit, creatureSprites, routineProblems } from '../public/js/map-routines.js?v=077a0d41';
 import { createFieldGuide } from '../public/js/map-field-guide.js?v=882a5eec';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=fc6ed0dd';
-import { conditionWords, flagOf, parseConditions, parseSettings, settingWords, zoneThings } from '../public/js/builder/editor-routine.js?v=8075a344';
+import { conditionWords, flagOf, parseConditions, parseSettings, settingWords, zoneThings } from '../public/js/builder/editor-routine.js?v=70be7c2c';
 import { packZone } from '../tools/maps/export-draft.mjs';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=4cfd4ef7';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=7ba9f913';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -15,7 +15,7 @@
  */
 import { CREATURE_LIMITS } from '../map-creatures.js?v=49014f7e';
 import { CONDITION, CREATURE_SOUNDS, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, SETTING, aftersOf, givesOf, isRef, takesOf, thingsOf } from '../map-routines.js?v=077a0d41';
-import { asWritten, itemRows } from './editor-items.js?v=1a316a1a';
+import { asWritten, itemRows } from './editor-items.js?v=4debcdf7';
 
 const plain = (flag) => flag.replace(/_/g, ' ');
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));

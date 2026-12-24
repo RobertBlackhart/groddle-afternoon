@@ -62,7 +62,7 @@ import { setCommunityMap, setMapGuide, setMapStory, setPlayRegion } from '../com
 import { playRegion } from '../map-region.js?v=1493576a';
 import { addVisitRoads } from '../street-graph.js?v=f8e1e050';
 import { fieldGuide } from '../map-creatures.js?v=49014f7e';
-import { REAL_KEYS, mapPlan, withShrine } from '../map-real.js?v=65bee379';
+import { REAL_KEYS, mapPlan, withShrine } from '../map-real.js?v=f1fb6964';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=51affbe7';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
 import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=a6bd313e';

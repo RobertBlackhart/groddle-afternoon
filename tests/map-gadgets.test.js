@@ -8,13 +8,13 @@ import { HAS_PHP, PHP } from './php.js';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { GADGET_KINDS, GADGET_RANGES, POOL_LOOKS, TOSS_WORDS, gadgetReach, inPool, moverAt, newGadget, normaliseGadget, streamSpeed, streamTiles, tossPath, ventAt, ventLift, VENT_SPEED } from '../public/js/map-gadgets.js?v=fccf6a2b';
 import { nearest } from '../public/js/features/map-gadgets-feature.js?v=7cbd224d';
-import { applyOps } from '../public/js/builder/ops.js?v=d0b5d4b3';
+import { applyOps } from '../public/js/builder/ops.js?v=f134d8dc';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=70f57869';
-import { COMMUNITY_LIMITS } from '../public/js/builder/validate.js?v=0a1a434f';
+import { COMMUNITY_LIMITS } from '../public/js/builder/validate.js?v=4acb72dd';
 import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=05ead113';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
 import { dragHandle, geoHandles, moveBy } from '../public/js/builder/geometry-handles.js?v=54ce2ade';
-import { fieldsToDrop } from '../public/js/builder/editor-gadgets.js?v=cd85e3a3';
+import { fieldsToDrop } from '../public/js/builder/editor-gadgets.js?v=1e034b12';
 
 const schema = JSON.parse(readFileSync(new URL('../docs/level-builder/zone.schema.json', import.meta.url)));
 const line = (id, x1, y1, x2, y2 = y1) => ({ id, x1, y1, x2, y2, pc_perm: -1, item_perm: -1 });

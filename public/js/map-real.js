@@ -429,7 +429,7 @@ export const WORTH = Object.freeze([1, 2.5]);
 function economy(zone, can, say) {
   const { lists } = can;
   // A wage with no end to it: paid again and again, for nothing brought.
-  for (const { n } of can.people) for (const v of n.verbs) if (v.currants && !v.every && !v.once && !takesOf(v).length) say('QST-008', null, `creature/${n.name}`, `This prints money: ${n.name} pays ${v.currants} currants for "${v.label}" as often as anybody likes.`, 'Say how often it can be done, or let it take something.');
+  for (const n of can.people) for (const v of n.verbs) if (v.currants && !v.every && !v.once && !takesOf(v).length) say('QST-008', null, `creature/${n.name}`, `This prints money: ${n.name} pays ${v.currants} currants for "${v.label}" as often as anybody likes.`, 'Say how often it can be done, or let it take something.');
   if (!lists.items.size && !lists.recipes.size && !lists.shops.size) return;
   const loop = loopOf({ people: can.people.map((n) => ({ n })), ...lists, shrine: listOf(zone?.streets).some((r) => shrineOf(r?.street)) });
   const worth = (id) => worthOf(lists.items, id);
