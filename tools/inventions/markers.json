@@ -854,6 +854,7 @@
     "ours: * The Groddle Gazette in the world (ours; rules, spots and words in js/gazette.js;": "treehouse-gazette"
   },
   "public/js/features/giant-icons-feature.js": {
+    "ours: #1777 (ours): a flipped Icon is drawn mirrored.": "decorate-click-through",
     "ours: // ours: a placed Icon is kept in your own save, so": "ours-giant-icons",
     "ours: // ours: icon_place_conditions hid Place in someone": "icon-place-refusal-words"
   },
@@ -1028,6 +1029,7 @@
     "ours: * The treehouse room's backdrop (ours, as the 2011 render of GF_POL shows it): the sky": "treehouse-room",
     "ours: * Tower through the rock is ours (G231, inventions": "rock-build-a-tower-offer",
     "ours: --- #1538 (ours, report #1538): the things set down in your room": "nudgery-3-steward",
+    "ours: --- #1777 (ours, report: \"their containers are much larger than": "decorate-click-through",
     "ours: --- light switches (#1152, ours: js/home-lights.js; I412 dimmer and off, I419": "home-light-switches",
     "ours: // #1044 (ours, inventions day-night-skies): the balcony's sky": "day-night-skies",
     "ours: // #1081 (ours, inventions house-roof-walk): a one-floor": "house-roof-walk",

@@ -22,7 +22,7 @@
  */
 import { mapOutfit, wearOutfit, wornOutfit } from '../map-wardrobe.js?v=02a7c734';
 import { clipReach, createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=1e9d7a95';
-import { groundSeat, groundSitBlock } from '../sit-lie.js?v=7575db99';
+import { groundSeat, groundSitBlock } from '../sit-lie.js?v=539fda51';
 import { createFieldGuide, GUIDE_COPY, heartsOf } from '../map-field-guide.js?v=882a5eec';
 import { mapGuide, mapStory } from '../community-map.js?v=d452f4a4';
 import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=9134b59e';

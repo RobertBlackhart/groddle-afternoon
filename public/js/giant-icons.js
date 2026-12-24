@@ -45,7 +45,7 @@
  */
 
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
-import { isHousePlace } from './home-floors.js?v=62478e15';
+import { isHousePlace } from './home-floors.js?v=ae949de7';
 import { giantDisplayName } from './giant-names.js?v=0e295891';
 // The Icon conversations' one copy, with every other teller's (G214); the key every importer uses.
 import { TELLERS } from './conversations-data.js?v=f11b7e02';
@@ -123,7 +123,7 @@ export function createIconState(seed = {}) {
       .filter((r) => r && GIANT_ICON_DATA[r.giant])
       // #1074: `on`, the piece of furniture it rests on (a stack's), so it moves with the piece.
       // Austin 2026-12-18: optional per-Icon `float` (default grounded like original Glitch).
-      .map((r) => ({ id: String(r.id || ''), giant: r.giant, x: Number(r.x) || 0, y: Number(r.y) || 0, actions: whole(r.actions, 10_000), ...(tidyTither(r.tither) != null ? { tither: tidyTither(r.tither) } : {}), ...(Number.isInteger(r.on) ? { on: r.on } : {}), ...(r.float === true ? { float: true } : {}) }))
+      .map((r) => ({ id: String(r.id || ''), giant: r.giant, x: Number(r.x) || 0, y: Number(r.y) || 0, actions: whole(r.actions, 10_000), ...(tidyTither(r.tither) != null ? { tither: tidyTither(r.tither) } : {}), ...(Number.isInteger(r.on) ? { on: r.on } : {}), ...(r.float === true ? { float: true } : {}), ...(r.flip === true ? { flip: true } : {}) }))
       .filter((r) => r.id);
     if (list.length) placed[tsid] = list;
   }
@@ -478,7 +478,7 @@ export function normalizeVisitIcons(list) {
   return (Array.isArray(list) ? list : [])
     .slice(0, ICON_VISIT_MAX * 4)
     .filter((r) => r && typeof r === 'object' && GIANT_ICON_DATA[r.giant] && Number.isFinite(Number(r.x)) && Number.isFinite(Number(r.y)))
-    .map((r) => ({ id: String(r.id || ''), giant: r.giant, place: String(r.place || ''), x: Math.round(Number(r.x)), y: Math.round(Number(r.y)), actions: whole(r.actions, 10_000), tither: Number.isInteger(r.tither) && r.tither > 0 ? r.tither : null, ...(r.float === true ? { float: true } : {}) }))
+    .map((r) => ({ id: String(r.id || ''), giant: r.giant, place: String(r.place || ''), x: Math.round(Number(r.x)), y: Math.round(Number(r.y)), actions: whole(r.actions, 10_000), tither: Number.isInteger(r.tither) && r.tither > 0 ? r.tither : null, ...(r.float === true ? { float: true } : {}), ...(r.flip === true ? { flip: true } : {}) }))
     .filter((r) => /^icon\d{1,9}$/.test(r.id) && (/^(street|tower:\d)$/.test(r.place) || isHousePlace(r.place)))
     .slice(0, ICON_VISIT_MAX);
 }

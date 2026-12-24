@@ -11,8 +11,8 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import { homeStreetMpFeature, signpostEditButton, SIGN_EDIT_QUIET } from '../public/js/features/home-street-mp-feature.js?v=50760f2e';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=62fec54f';
+import { homeStreetMpFeature, signpostEditButton, SIGN_EDIT_QUIET } from '../public/js/features/home-street-mp-feature.js?v=0d26ac78';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=61874693';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const ME = { id: 1, name: 'Bo' };

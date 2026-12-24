@@ -320,6 +320,25 @@ export function pickFront(items, global, artOf, pixelsOf = canvasPixels) {
   return items[0];
 }
 
+/**
+ * #1777: every one of `items` with a solid pixel at a global point, the one drawn in front first
+ * (drawOrderCompare): Decorate's pick over furniture, dropped items, Icons and Gnomes at once, where a
+ * rectangle wider than its picture took the click. Art that cannot be read counts as solid.
+ */
+export function solidFrontFirst(items, global, artOf, pixelsOf = canvasPixels) {
+  return items.map((item) => ({ item, art: artOf(item) }))
+    .filter(({ art }) => art && shown(art) && spriteSolidAt(art, global, pixelsOf) !== false)
+    .map((row) => ({ ...row, path: drawPath(row.art) }))
+    .sort((a, b) => drawOrderCompare(b.path, a.path))
+    .map((row) => row.item);
+}
+
+/** #1777: a click on what is already selected goes to the one behind it, round to the front again. */
+export function nextBehind(hits, same) {
+  const at = hits.findIndex(same);
+  return at < 0 || hits.length < 2 ? null : hits[(at + 1) % hits.length];
+}
+
 /** QA (game.js pickAt): every rectangle under the point, drawn ones front first with whether their art is solid there. */
 export function pickExplain(targets, x, y, opts = {}) {
   const { PIXI = null, layer = null, artParts = null, pixelsOf = canvasPixels } = opts;

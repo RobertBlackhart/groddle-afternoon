@@ -30,7 +30,7 @@ import {
   bestFocusGain,
   focusPocusHint,
 } from '../public/js/meditation.js?v=424ebee6';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=514cada6';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=65b9fdc8';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(here, '../public/assets/content');

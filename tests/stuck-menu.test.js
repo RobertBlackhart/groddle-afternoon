@@ -6,7 +6,7 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { STUCK_MENU, STUCK_TEXT } from '../public/js/slash-commands.js?v=b111bacb';
-import { placeStuckRow, runStuckFromMenu, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=dcd17e68';
+import { placeStuckRow, runStuckFromMenu, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=980aef46';
 import { MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=a7da0e05';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));

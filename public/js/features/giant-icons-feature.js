@@ -98,7 +98,7 @@ import {
   titheIcon,
   titheMessage,
   useEmblem,
-} from '../giant-icons.js?v=7778e67b';
+} from '../giant-icons.js?v=ad04f748';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { playSheetOverlay } from '../overlay-art.js?v=b5d26d9a';
@@ -108,13 +108,13 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { publicStreet } from '../shared-street.js?v=12914512';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=ac2b411d';
-import { isHousePlace } from '../home-floors.js?v=62478e15';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=0dfe6046';
+import { isHousePlace } from '../home-floors.js?v=ae949de7';
 import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';
 import { saveStore, savedThrough } from '../save-store.js?v=e9b89017';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=cc06a6aa';
-import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=8d0c2643';
-import { homesFeature } from './homes-feature.js?v=62fec54f';
+import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=373c94ab';
+import { homesFeature } from './homes-feature.js?v=61874693';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 
 export const ICONS_FEATURE_ID = 'giant-icons';
@@ -142,7 +142,7 @@ let drawnHome = null;
 let homePollAt = 0;
 /** #1074: where the Icons drawn on a visit stood when drawn (visitRowsPrint), '' otherwise. */
 let drawnVisitPrint = '';
-const visitRowsPrint = (rows) => rows.map((r) => `${r.id}@${r.x},${r.y}${r.float ? ':f' : ''}`).join(';');
+const visitRowsPrint = (rows) => rows.map((r) => `${r.id}@${r.x},${r.y}${r.float ? ':f' : ''}${r.flip ? ':m' : ''}`).join(';');
 let groundPollAt = 0;
 /** Shared Icon stacks already asked for (claimSharedStack), by id: each is asked once a load. */
 let groundClaimed = new Set();
@@ -539,6 +539,11 @@ function confirmPlace(giant, engine) {
 /** The line under a placed Icon's name. */
 const subtitleFor = (row, visit) => `${visit ? `${visit.name}'s Icon. ` : ''}${row.actions > 0 ? `${row.actions} actions before a tithe` : 'A tithe is due'}`;
 
+/** #1777 (ours): a flipped Icon is drawn mirrored. */
+function faceIcon(spr, row) {
+  spr.scale.x = Math.abs(spr.scale.x) * (row.flip === true ? -1 : 1);
+}
+
 /**
  * Draws a placed Icon. key: where it is kept (a street tsid, or home:<place> in your own home);
  * visit: { owner, name } for someone else's Icon on a visit (#697), kept in their save.
@@ -548,6 +553,7 @@ function spawnIcon(engine, row, { key = engine.streetTsid, visit = null } = {}) 
   const def = GIANT_ICON_DATA[row.giant];
   const spr = new PIXI.Sprite(textureFromUrl(WORLD_ART(def.iconClass)));
   standOnFeet(spr);
+  faceIcon(spr, row);
   spr.x = row.x;
   spr.y = row.y + 2;
   spr.zIndex = itemZ(def.iconClass, 2);
@@ -1134,7 +1140,9 @@ export const giantIconsFeature = {
           const h = v.sprite.height > 20 ? v.sprite.height : v.sprite._worldHitH || 110;
           return { x: v.row.x - w / 2, y: v.row.y - h, w, h };
         },
+        canFlip: true,
         moved: (eng) => {
+          faceIcon(v.sprite, v.row);
           v.sprite.x = v.row.x;
           v.baseY = v.row.y + 2;
           v.sprite.y = v.baseY;

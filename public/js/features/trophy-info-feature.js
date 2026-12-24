@@ -12,8 +12,8 @@
  */
 import { ITEM_INFO_TEXT } from '../item-info.js?v=d58691b4';
 import { TROPHY_DECOR, badgeOfTrophy, isTrophyDecor } from '../home-trophies.js?v=32b2753f';
-import { furnitureSize } from '../home-decor.js?v=65997a40';
-import { homesFeature } from './homes-feature.js?v=62fec54f';
+import { furnitureSize } from '../home-decor.js?v=38a14d1b';
+import { homesFeature } from './homes-feature.js?v=61874693';
 
 export const TROPHY_INFO_ID = 'trophy-info';
 export const CLASS_TROPHY = 'home_trophy';

@@ -76,7 +76,7 @@ import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=b862b70d';
 import { FIXTURE_EXITS, FIXTURE_TEXT, cleanLayoutFixtures, doorSpots, dropFixture, exitOf, fixtureName, putBackBlocker } from './apartment-fixtures.js?v=9792288a';
-import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=f754b407';
+import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=6686c563';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -1152,6 +1152,7 @@ export const BOG_STOCK_FIXTURES = Object.freeze({
   rugs: 'bogHideRugs',
   lights: 'bogHideLights',
   logs: 'bogHideLogs',
+  sign: 'bogHideSign', // #1780: the Exit sign on a ladder way out; the ladder stays
 });
 
 /** Free toggle to hide or show stock Bog Apartment fixtures (rugs, lights, cellar logs). PURE. */
@@ -1892,6 +1893,7 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
         else if (lightPods) out.bogHideLightPods = lightPods;
       }
       if (seed?.bogHideLogs === true) out.bogHideLogs = true;
+      if (seed?.bogHideSign === true) out.bogHideSign = true;
       // #1715: the way out and the built-in things as set (js/apartment-fixtures.js); none kept while all are the layout's own.
       const fixtures = cleanBogFixtures(seed?.bogFixtures);
       if (fixtures) out.bogFixtures = fixtures;
@@ -2073,7 +2075,7 @@ export function placedItem(state, id) {
 export function clearBogApartmentFields(state) {
   if (!state || typeof state !== 'object') return false;
   let removed = false;
-  for (const key of ['bogLayout', 'bogFixtures', 'bogPodStyles', 'bogHideRugs', 'bogHideLights', 'bogHideLightPods', 'bogHideLogs']) {
+  for (const key of ['bogLayout', 'bogFixtures', 'bogPodStyles', 'bogHideRugs', 'bogHideLights', 'bogHideLightPods', 'bogHideLogs', 'bogHideSign']) {
     if (key in state) {
       delete state[key];
       removed = true;

@@ -23,7 +23,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
-import { createHomeDecorState, INTERIOR, placeFurniture, settleStacks, stackSurfaceAt, STALE_REST_GIVE, surfaceHeight } from '../public/js/home-decor.js?v=65997a40';
+import { createHomeDecorState, INTERIOR, placeFurniture, settleStacks, stackSurfaceAt, STALE_REST_GIVE, surfaceHeight } from '../public/js/home-decor.js?v=38a14d1b';
 import { normalizeDroppedItemState } from '../public/js/world-items.js?v=03087fb1';
 import { isStandable } from '../public/js/street-model.js?v=4ded635c';
 import { BUILDER_TEXT } from '../public/js/ui/home-builder.js?v=de9ad356';
@@ -291,11 +291,11 @@ describe('Decoration Mode moves and takes back what is set down', () => {
     assert.match(BUILDER_TEXT.stackHint, /Drag it to move it/);
     assert.doesNotMatch(`${BUILDER_TEXT.packHint}${BUILDER_TEXT.stackHint}${BUILDER_TEXT.packNote}`, /—|Glitch/);
     assert.match(homes, /hint: tab === 'pack' \? BUILDER_TEXT\.packHint/);
-    assert.match(homes, /sub: BUILDER_TEXT\.stackHint/);
+    assert.match(homes, /sub: \[BUILDER_TEXT\.stackHint, behindHint\(\)\]/);
   });
 
   it('a pressed stack is selected before the piece behind it, and drags to a surface or onto the pack', () => {
-    const down = homes.slice(homes.indexOf("const stack = mode === 'decorate' ? stackAt(engine, p) : null;"));
+    const down = homes.slice(homes.indexOf("const stack = pick?.kind === 'stack' ? stackRow(engine, pick.id) : null;"));
     assert.match(down.slice(0, 600), /selectStack\(engine, stack\.id\)/);
     const end = homes.slice(homes.indexOf('function endStackDrag('));
     assert.match(end.slice(0, 1200), /if \(overPack\(e\.clientX, e\.clientY\)\) return pickUpStack\(engine, was\.id\);/);

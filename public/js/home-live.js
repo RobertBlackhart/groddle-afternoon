@@ -137,7 +137,7 @@ function placedThingsLook(features) {
   const at = (r) => [Math.round(Number(r.x) || 0), Math.round(Number(r.y) || 0)];
   return {
     icons: Object.keys(icons).filter((k) => k.startsWith('home:') && Array.isArray(icons[k])).sort()
-      .flatMap((k) => icons[k].filter(obj).map((r) => [k, r.id, ...at(r)])),
+      .flatMap((k) => icons[k].filter(obj).map((r) => [k, r.id, ...at(r), ...(r.flip === true ? [true] : [])])),
     gnomes: gnomes.filter(obj).map((g) => [g.id, g.place, ...at(g), g.facingLeft !== false]),
   };
 }

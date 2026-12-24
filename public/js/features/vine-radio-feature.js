@@ -52,8 +52,8 @@ import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=f97ccdcb';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=ac2b411d';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=62fec54f';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=0dfe6046';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=61874693';
 import {
   PREVIEW_MS,
   RADIO_ART,

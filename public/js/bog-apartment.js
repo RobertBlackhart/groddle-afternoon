@@ -1983,7 +1983,7 @@ export function bogFixturePicture(engine, { textureFromUrl, decoUrl, isLoaded, o
 }
 
 /** The arched Bottletree exit door (or top-mounted ceiling exit hatch in 'loft') back to Froughtful Villa Apartments hallway. */
-export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchorBottomCentre, isLoaded, onLoaded }, style = activeBogStyle, fixtures = null) {
+export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchorBottomCentre, isLoaded, onLoaded }, style = activeBogStyle, fixtures = null, { hideSign = false } = {}) {
   const { PIXI } = engine;
   const spec = bogStyleSpec(style, fixtures);
   const D = spec.door;
@@ -2030,6 +2030,7 @@ export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchor
     const sign = markWorldLabel(new PIXI.Container());
     sign.label = 'bog-ceiling-exit-sign';
     sign.eventMode = 'none';
+    sign.visible = !hideSign;
     sign.x = D.signX || 0;
     const plaque = new PIXI.Graphics();
     plaque.label = 'bog-ceiling-exit-plaque';
@@ -2042,6 +2043,7 @@ export function bogApartmentDoorSprite(engine, { textureFromUrl, decoUrl, anchor
     lbl.label = 'bog-ceiling-exit-label';
     sign.addChild(plaque, lbl);
     hatch.addChild(sign);
+    hatch.exitSign = sign;
     return hatch;
   }
   const door = new PIXI.Sprite(textureFromUrl(decoUrl(D.sprite)));
@@ -2840,7 +2842,8 @@ export function bogApartmentScene(engine, deps) {
       resetLastWallX();
       setAptLive(true);
 
-      const door = bogApartmentDoorSprite(engine, deps, bogStyle, fixtures);
+      const door = bogApartmentDoorSprite(engine, deps, bogStyle, fixtures, { hideSign: decor?.bogHideSign === true });
+      liveScene.exitSign = door.exitSign || null;
       engine.entityLayer.addChild(door);
       // Foreground floor-hole covers & dark pod underside aprons so climbing avatars pass THROUGH every hole.
       engine.entityLayer.addChild(bogApartmentHoleForeground(engine, deps, bogStyle, fixtures));

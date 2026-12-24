@@ -14,7 +14,7 @@
  * Things here are { key, x, y, on, w } in world px (x the centre, y the line it rests on, w its width).
  */
 
-import { STEWARD_TOOLS_TEXT } from './home-steward.js?v=be5b27d2';
+import { STEWARD_TOOLS_TEXT } from './home-steward.js?v=2931b164';
 
 /** A thing set down this far above its own line comes back to rest on it (the room rule takes a point above). */
 export const REST_PROBE = 1;
@@ -23,6 +23,8 @@ export const THINGS_TEXT = Object.freeze({
   edge: 'It stops at the edge of what it stands on.',
   axis: 'It stands on what is under it. Drag it to move it up or down.',
   lineNone: "They can't all stand on that line.",
+  shared: 'Anyone can take this from the floor, so it only moves when you drag it. Flip it or lean it to keep it as your decor, then nudge it.',
+  behind: 'Click it again for the piece behind it.',
 });
 
 const sameOn = (a, b) => (a ?? null) === (b ?? null);

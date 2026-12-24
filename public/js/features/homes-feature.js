@@ -111,7 +111,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround,
 import { hasFloorLineAt, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=a5f17b4c';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=462473ca';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=0c7d06ee';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=afcda9f9';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=9876e1bd';
 import { createCountChooser } from '../ui/count-chooser.js?v=b8570511';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -213,7 +213,7 @@ import {
   toggleSnapFrameOrientation,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=65997a40';
+} from '../home-decor.js?v=38a14d1b';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=32b2753f';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=59c1d39a';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
@@ -297,7 +297,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=f7d3abd2';
+} from '../home-cultivation.js?v=cd2d3879';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): undo, redo and the readout for everyone; the grid,
 // guides, nudging and swapping with Nudgery II (js/home-arrange.js, js/nudgery.js, js/home-arrange-ui.js).
@@ -331,7 +331,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=d276b1af';
+} from '../home-arrange.js?v=111dbc5f';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 // Make It Yours (ours: Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 3): its steps.
 import { MAKE_IT_YOURS_EVENTS, makeItYoursStep } from '../make-it-yours-quest.js?v=1f8151d1';
@@ -357,10 +357,10 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=be5b27d2';
+} from '../home-steward.js?v=2931b164';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=8d82e666';
 // #1538 (ours): Icons and Garden Gnomes arrange with Nudgery II and III as pieces do.
-import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=696aac57';
+import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=ba8f4a60';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, fitLayout, frameFit, frameOrientation, framedSnapId, refreshFramedHolder, snapFrameGeometry } from '../snap-frame.js?v=c0ad0a82';
@@ -374,7 +374,7 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=1fc8e471';
 import { fadeInNewNear } from '../poof-fade.js?v=72466584';
-import { projectApi } from './street-jobs-feature.js?v=ebb35f98';
+import { projectApi } from './street-jobs-feature.js?v=4f837e90';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=0b16d089';
 import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=2a3d96c4';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=fade23e3';
@@ -441,7 +441,7 @@ import {
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=6a8d27b7';
 import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=49675c9e';
-import { pickFront } from '../pick.js?v=545ec610';
+import { nextBehind, pickFront, solidFrontFirst } from '../pick.js?v=03bf7c7d';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=e06f4800';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
 import { payDrop } from './drops-feature.js?v=b91bf68d';
@@ -480,7 +480,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=62478e15';
+} from '../home-floors.js?v=ae949de7';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -491,7 +491,7 @@ import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownS
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=24e6b2ea';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=abdc7b26';
 import { YARD_WALL_DX } from '../yard-wander.js?v=0d8c7fb0';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=ed187cf5';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=556c2387';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=2e000b7e';
 import { lookOwnOrb } from '../sky-orb.js?v=e576c424';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
@@ -521,13 +521,13 @@ import {
   bogStyleSpec,
   resolveBogStyle,
   setActiveBogStyle,
-} from '../bog-apartment.js?v=f754b407';
+} from '../bog-apartment.js?v=6686c563';
 import { FIXTURE_EXITS, FIXTURE_TEXT, exitOf, fixtureBoxes, fixtureName } from '../apartment-fixtures.js?v=9792288a';
 import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=6ccc40d5';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=a9eae7d3';
-import { readVisitScene } from '../neighbours-mp.js?v=ac2b411d';
+import { readVisitScene } from '../neighbours-mp.js?v=0dfe6046';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=cf5ab68f';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=c57b22f0';
 import { copyIcon } from '../books.js?v=7a9fa99d';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -7005,6 +7005,7 @@ function decorateBannerActions(engine) {
     const hideRugs = decor?.bogHideRugs === true;
     const hideLights = decor?.bogHideLights === true;
     const hideLogs = decor?.bogHideLogs === true;
+    const hideSign = decor?.bogHideSign === true;
     // #1572: the lights of the room you stand in, when it has a stock lantern.
     const podHere = bogLightPodHere(engine);
     const podHidden = Boolean(podHere) && !bogLightsShownIn(podHere);
@@ -7044,6 +7045,16 @@ function decorateBannerActions(engine) {
         attrs: { 'data-bog-fixture': 'logs' },
         onClick: () => toggleBogStockFixtureFor(engine, 'logs'),
       },
+      // #1780: only with a ladder out (a door has no sign).
+      ...(bogStyleSpec(bogLayoutHere(), decor?.bogFixtures).door?.ceilingExit ? [{
+        label: hideSign ? 'Show Exit sign' : 'Hide Exit sign',
+        pressed: hideSign,
+        title: hideSign
+          ? 'Show the Exit sign by the ladder out (free).'
+          : 'Hide the Exit sign by the ladder out (free). The ladder still takes you out.',
+        attrs: { 'data-bog-fixture': 'sign' },
+        onClick: () => toggleBogStockFixtureFor(engine, 'sign'),
+      }] : []),
     ];
   }
   // Your treehouse: no Expand (its size is its art's), no floors.
@@ -7704,7 +7715,9 @@ function furniturePop(engine) {
     const sub = wiring?.id === item.id ? LIGHT_SWITCH_TEXT.wiring(n) : works ? LIGHT_SWITCH_TEXT.pressTip(works) : LIGHT_SWITCH_TEXT.unwired;
     return { key, title: pieceLabel(item, def.label), sub, actions, extra };
   }
-  return { key, title: pieceLabel(item, def.label), sub: def.desc || '', actions, extra };
+  // #1777: something stands behind it where it was clicked.
+  const behind = behindHint();
+  return { key: `${key}:${behind ? 1 : 0}`, title: pieceLabel(item, def.label), sub: [def.desc, behind].filter(Boolean).join(' '), actions, extra };
 }
 
 // ---------------------------------------------------------------------------
@@ -10226,10 +10239,11 @@ function toggleBogStockFixtureFor(engine, kind, hidden = null) {
     return res;
   }
   engine?.playSound?.('UI_TOGGLE', { volume: 0.45 });
-  const names = { rugs: 'stock rugs', lights: 'stock lights', logs: 'cellar logs' };
+  const names = { rugs: 'stock rugs', lights: 'stock lights', logs: 'cellar logs', sign: 'Exit sign' };
   const what = names[res.kind] || 'stock fixtures';
   engine?.pushActivity?.(res.hidden ? `You hid your Bottletree apartment ${what}.` : `You showed your Bottletree apartment ${what}.`);
   scene?.background?.redraw?.();
+  if (res.kind === 'sign' && scene?.exitSign && !scene.exitSign.destroyed) scene.exitSign.visible = !res.hidden;
   if (res.kind === 'lights') {
     syncBogSwitchTarget(engine);
     renderFurniture(engine);
@@ -10297,9 +10311,15 @@ function roomSpan() {
 /** [ and ]: the placed piece (#1715: or built-in thing) left or right of the selected one (by x), with the camera on it. */
 function selectAdjacent(engine, dir) {
   const builtins = builtinBoxes().map((b) => ({ id: b.key, builtin: true, x: b.x + b.w / 2 - roomX0(), z: -1 }));
-  const rows = [...decor.placed, ...builtins].sort((a, b) => a.x - b.x || a.z - b.z);
+  // #1777: what is set down in the room too (dropped items, Icons, Gnomes).
+  const set = [
+    ...roomStacks(engine).map((s) => ({ id: s.id, kind: 'stack', x: s.x - roomX0(), z: 0 })),
+    ...placedThings(engine).map((t) => ({ id: thingKey(t), kind: 'thing', x: t.row.x - roomX0(), z: 0 })),
+  ];
+  const rows = [...decor.placed, ...builtins, ...set].sort((a, b) => a.x - b.x || a.z - b.z);
+  const kindOf = (row) => row.kind || (row.builtin ? 'builtin' : 'furniture');
   if (!rows.length) return null;
-  const at = selected?.kind === 'furniture' || selected?.kind === 'builtin' ? rows.findIndex((row) => row.id === selected.id) : -1;
+  const at = selected ? rows.findIndex((row) => row.id === selected.id && kindOf(row) === selected.kind) : -1;
   let i;
   if (at < 0) {
     // From the middle of the view.
@@ -10308,10 +10328,11 @@ function selectAdjacent(engine, dir) {
     if (i < 0) i = dir > 0 ? 0 : rows.length - 1;
   } else i = (at + dir + rows.length) % rows.length;
   const item = rows[i];
-  selected = { kind: item.builtin ? 'builtin' : 'furniture', id: item.id };
+  selected = { kind: kindOf(item), id: item.id };
+  gripped = { ...selected };
   decorCamX = item.x + roomX0();
   decorPan = null;
-  if (builtins.length) drawStackSelection(engine);
+  drawStackSelection(engine);
   renderFurniture(engine);
   renderBar(engine);
   publish(engine);
@@ -10334,6 +10355,7 @@ let freeHand = false;
 let arrangeLive = { lines: [], swapId: null, swapBox: null, cultLine: null };
 let nudgeSaveTimer = 0;
 let nudgeSceneTimer = 0;
+let stackNudgeTimer = 0;
 /** The readout node in the selected piece's actions (its words change in place as the piece moves). */
 let readoutNode = null;
 let arrangeLast = '';
@@ -10347,20 +10369,23 @@ function arrangeScope() {
   return mode === 'cultivate' ? activeCult() : decor;
 }
 
+/** A placed thing's fields an undo puts back (an Icon can be flipped, #1777). */
+const THING_FIELDS = [...STACK_FIELDS, 'flip'];
+
 /** What a move may change, now: the room's pieces, its own stacks and things on them; or the yard's cultivations. */
 function captureArrange(engine, kind = mode === 'cultivate' ? 'cultivation' : 'furniture') {
   if (kind === 'cultivation') {
     const st = activeCult();
     return { scope: st, kind, parts: { cult: snapshotRows(st?.items, CULTIVATION_FIELDS) } };
   }
-  const things = placedThings(engine).map((t) => ({ key: thingKey(t), x: t.row.x, y: t.row.y, ...(t.row.on != null ? { on: t.row.on } : {}) }));
+  const things = placedThings(engine).map((t) => ({ key: thingKey(t), x: t.row.x, y: t.row.y, ...(t.row.on != null ? { on: t.row.on } : {}), ...(t.row.flip === true ? { flip: true } : {}) }));
   return {
     scope: decor,
     kind,
     parts: {
       furniture: snapshotRows(decor?.placed, FURNITURE_FIELDS),
       stacks: snapshotRows(roomStackRows(engine), STACK_FIELDS),
-      things: snapshotRows(things, STACK_FIELDS, (t) => t.key),
+      things: snapshotRows(things, THING_FIELDS, (t) => t.key),
       // #1715: the way out and the built-in things, whole.
       ...(inBogApartment() ? { builtins: { room: { set: JSON.stringify(decor?.bogFixtures || {}) } } } : {}),
     },
@@ -10454,6 +10479,8 @@ function applyArrange(engine, entry, side) {
     t.row.y = v.y;
     if (v.on != null) t.row.on = v.on;
     else delete t.row.on;
+    if (v.flip) t.row.flip = true;
+    else delete t.row.flip;
     t.moved(engine);
   }
   if (builtins) builtinsChanged(engine);
@@ -10783,6 +10810,8 @@ function nudgeSelected(engine, dir, fast = false) {
   if (mode === 'decorate' && selected?.kind === 'thing') {
     // #1538: a thing (or the picked things) nudges along the line it stands on.
     res = nudgeThings(engine, dir, dist);
+  } else if (mode === 'decorate' && selected?.kind === 'stack') {
+    res = nudgeStack(engine, dir, dist);
   } else if (group.length) {
     // Nudgery III: the picked pieces nudge together (up and down only when all hang on the wall).
     const start = captureArrange(engine, 'furniture');
@@ -10960,6 +10989,58 @@ function nudgeThings(engine, dir, dist) {
   return res;
 }
 
+/**
+ * #1777: a dropped item of your own nudges along what it stands on, as an Icon does. One on the floor
+ * everyone may take from is the server's (R50): it moves by a drag only.
+ */
+function nudgeStack(engine, dir, dist) {
+  const row = stackRow(engine, selected.id);
+  if (!row) return { ok: false, reason: 'gone' };
+  if (row.shared) return { ok: false, reason: 'shared', msg: THINGS_TEXT.shared };
+  if (dir[1]) return { ok: false, reason: 'axis', msg: THINGS_TEXT.axis };
+  const live = roomStackRows(engine).find((r) => r.id === row.id);
+  if (!live) return { ok: false, reason: 'gone' };
+  const x0 = roomX0();
+  const y0 = roomY0();
+  const span = roomSpan();
+  const rest = live.float === true
+    ? (x) => ({ x: Math.max(span.left, Math.min(span.right, x)), y: live.y, on: live.on ?? null })
+    : (x, y) => {
+      const t = stackSpotAt({ x: x - x0, y: y - y0 }, { classTsid: live.classTsid, band: cleanStackBand(live.band) });
+      return t ? { x: t.x + x0, y: t.y, on: t.on ?? null } : null;
+    };
+  const start = captureArrange(engine, 'furniture');
+  const res = fitThingsDelta([{ key: live.id, x: live.x, y: live.y, on: live.on ?? null, w: 0 }], dir[0] * dist, rest);
+  if (!res.ok || !res.moves.length) return res.ok ? { ok: false, reason: 'edge', msg: THINGS_TEXT.edge } : res;
+  live.x = res.moves[0].x;
+  const spr = stackSprite(engine, live.id);
+  if (spr) spr.x = live.x;
+  commitArrange(engine, start, { key: `nudge:s:${live.id}` });
+  drawStackSelection(engine);
+  // Saved, and drawn where it now belongs, once the nudges stop.
+  clearTimeout(stackNudgeTimer);
+  stackNudgeTimer = setTimeout(() => {
+    stackNudgeTimer = 0;
+    engine.droppedItemsChanged?.();
+  }, 350);
+  return res;
+}
+
+/** The selected Icon turned the other way (#1777): one undo entry, saved. */
+function flipThing(engine) {
+  const t = selected?.kind === 'thing' ? findThing(engine, selected.id) : null;
+  if (!t?.canFlip) return { ok: false, reason: 'none' };
+  const start = captureArrange(engine, 'furniture');
+  if (t.row.flip === true) delete t.row.flip;
+  else t.row.flip = true;
+  t.moved(engine);
+  commitArrange(engine, start);
+  engine.playSound?.('ITEM_DROP', { volume: 0.35 });
+  syncFloating(engine, true);
+  publish(engine);
+  return { ok: true, flip: t.row.flip === true };
+}
+
 /** Line up or Space evenly on the picked things: one undo entry, saved. */
 function arrangeThings(engine, how) {
   const keys = pickedThingsNow(engine);
@@ -11047,7 +11128,10 @@ function thingPop(engine) {
   const group = pickedThingsNow(engine);
   if (group.length) return thingGroupPop(engine, group);
   const actions = t.pickUp ? [{ label: 'Pick up', attrs: { 'data-home-thing': 'pickup' }, onClick: () => { selected = null; t.pickUp(engine); drawStackSelection(engine); syncFloating(engine, true); publish(engine); } }] : [];
-  return { key: `t:${selected.id}`, title: t.label, sub: fineTouch(engine) ? '' : FINE_TOUCH_TEACHES, actions, extra: arrangePopParts(engine, { vertical: false }) };
+  const flip = t.row.flip === true;
+  if (t.canFlip) actions.unshift({ label: 'Flip', pressed: flip, title: 'Turn it the other way', attrs: { 'data-home-thing': 'flip' }, onClick: () => flipThing(engine) });
+  const sub = [fineTouch(engine) ? '' : FINE_TOUCH_TEACHES, behindHint()].filter(Boolean).join(' ');
+  return { key: `t:${selected.id}:${flip ? 1 : 0}:${sub ? 1 : 0}`, title: t.label, sub, actions, extra: arrangePopParts(engine, { vertical: false }) };
 }
 
 /** The picked things' floating actions: Line up and Space evenly (and the nudge pad on touch). */
@@ -11381,7 +11465,7 @@ function arrangeKey(engine, e) {
   const builtin = mode === 'decorate' && selected?.kind === 'builtin';
   if (!arrow || placing || stamping || !(fineTouch(engine) || builtin)) return false;
   if (e.target?.closest?.('[role="tab"], .count-pop, .hb-tray')) return false;
-  const on = (mode === 'decorate' && (selected?.kind === 'furniture' || selected?.kind === 'thing')) || (mode === 'cultivate' && selected?.kind === 'cultivation');
+  const on = (mode === 'decorate' && ['furniture', 'thing', 'stack'].includes(selected?.kind)) || (mode === 'cultivate' && selected?.kind === 'cultivation');
   if (!on && !builtin) return false;
   stop();
   // Nudgery III: with several pieces picked, Shift is still the fast nudge (a Shift-click picks).
@@ -12391,6 +12475,71 @@ function restSpotAt(x, y) {
   return { x: Math.round(t.x + roomX0()), y: Math.round(t.y), on: t.on ?? null };
 }
 
+// --- #1777 (ours, report: "their containers are much larger than the outlines of the pieces"): one pick in
+// Decorate over everything in the room. The piece whose picture is under the pointer, the front one first;
+// a click on the selected one goes to the piece behind it, which a drag then holds even with others in front.
+
+const sameHit = (a) => (b) => Boolean(a) && Boolean(b) && a.kind === b.kind && a.id === b.id;
+
+/** The piece reached by clicking through or by [ and ]: a press where it is keeps hold of it. */
+let gripped = null;
+/** What the last press found, for the hint and the click through: { hits, at }. */
+let lastHits = { hits: [], at: 0 };
+
+function stackSprite(engine, id) {
+  return (engine.interactables || []).find((t) => t.worldItemId === id)?.sprite || null;
+}
+
+/** Everything under a world point in Decorate, front first: [{ kind: 'thing' | 'stack' | 'furniture', id }]. */
+function decorHitsAt(engine, p, { touch = false } = {}) {
+  const layer = scene?.furnitureLayer;
+  const r = toRoom(p);
+  const inside = (b, q, pad) => Boolean(b) && q.x >= b.x - pad && q.x <= b.x + b.w + pad && q.y >= b.y - pad && q.y <= b.y + b.h + pad;
+  const all = [
+    ...placedThings(engine).filter((t) => inside(t.box(), p, 4)).map((t) => ({ kind: 'thing', id: thingKey(t), art: t.target?.sprite })),
+    ...roomStacks(engine).filter((s) => inside(stackBox(s), p, 6)).map((s) => ({ kind: 'stack', id: s.id, art: stackSprite(engine, s.id) })),
+    ...renderOrder(decor).filter((i) => inside(furnitureBounds(i), r, 0)).map((i) => ({ kind: 'furniture', id: i.id, art: scene?.furnitureViews?.get(i.id)?.art })),
+  ];
+  // The room's own pick by rectangles: things, then dropped items, then furniture.
+  const thing = thingAt(engine, p);
+  const stack = thing ? null : stackAt(engine, p);
+  const piece = thing || stack ? null : furnitureAt(r);
+  const boxed = thing ? { kind: 'thing', id: thingKey(thing) } : stack ? { kind: 'stack', id: stack.id } : piece ? { kind: 'furniture', id: piece.id } : null;
+  const solid = all.length > 1 && layer?.toGlobal ? solidFrontFirst(all, layer.toGlobal({ x: r.x, y: r.y }), (h) => h.art).map(({ kind, id }) => ({ kind, id })) : [];
+  if (!solid.length) return boxed ? [boxed] : [];
+  // A fingertip is wider than a small thing's picture: it still takes the thing it is on first.
+  if (touch && (thing || stack) && solid[0].kind === 'furniture') return [boxed, ...solid.filter((h) => !sameHit(boxed)(h))];
+  return solid;
+}
+
+/** What a press takes: the gripped piece where it is under the pointer, else the front one. */
+function decorPickAt(engine, p, opts) {
+  const hits = decorHitsAt(engine, p, opts);
+  const held = gripped && sameHit(gripped)(selected) ? hits.find(sameHit(gripped)) : null;
+  return { hits, pick: held || hits[0] || null };
+}
+
+/** A still click on the piece that was already selected: the one behind it is selected instead. */
+function clickThrough(engine, hits) {
+  const next = nextBehind(hits, sameHit(selected));
+  if (!next) return false;
+  clearPicked();
+  closeStackCount(engine);
+  selected = { kind: next.kind, id: next.id };
+  gripped = { ...selected };
+  drawStackSelection(engine);
+  renderFurniture(engine);
+  renderBar(engine);
+  syncFloating(engine, true);
+  publish(engine);
+  return true;
+}
+
+/** The hint in a selected piece's actions while something stands behind it where it was clicked. */
+function behindHint() {
+  return lastHits.hits.length > 1 && lastHits.hits.some(sameHit(selected)) ? THINGS_TEXT.behind : '';
+}
+
 /** The things set on a piece rest on it as it stands now; a piece gone, they fall (settleStacks). */
 function settlePlacedThings(engine) {
   const things = placedThings(engine);
@@ -12896,9 +13045,9 @@ function stackPop(engine) {
   // R64: off with Glitch's line when the pack can't take any of it (the pick up itself refuses too).
   const pickup = { label: 'Pick up', disabled: Boolean(full), title: full, attrs: { 'data-home-stack': 'pickup' }, onClick: () => askStackCount(engine, row) };
   return {
-    key: `s:${row.id}:${row.count}:${row.x}:${row.y}:${rot}:${flip ? 1 : 0}:${band}:${full ? 'full' : ''}`,
+    key: `s:${row.id}:${row.count}:${row.x}:${row.y}:${rot}:${flip ? 1 : 0}:${band}:${full ? 'full' : ''}:${behindHint() ? 1 : 0}`,
     title: itemName(row),
-    sub: BUILDER_TEXT.stackHint,
+    sub: [BUILDER_TEXT.stackHint, behindHint()].filter(Boolean).join(' '),
     actions: [
       { label: 'Move', attrs: { 'data-home-stack': 'move' }, onClick: () => { stackCarry = { id: row.id }; syncFloating(engine, true); } },
       { label: `Lean: ${stackRotationLabel(rot)}`, title: 'Cycle how this item leans or lies flat', attrs: { 'data-home-stack': 'rotate', 'data-stack-rot': String(rot) }, onClick: () => runStackAction(engine, 'rotate') },
@@ -12912,7 +13061,7 @@ function stackPop(engine) {
       }] : []),
       pickup,
     ],
-    extra: [],
+    extra: row.shared ? [] : arrangePopParts(engine, { vertical: false }),
   };
 }
 
@@ -13091,6 +13240,9 @@ function syncFloating(engine, force = false) {
   }, ghostAnchor(engine, g));
 }
 
+/** A double click selects once: only a later click goes to the piece behind. */
+const DOUBLE_CLICK_MS = 350;
+
 function bindPointer(engine) {
   if (typeof document === 'undefined' || bindPointer.bound) return;
   const root = document.getElementById('game-root');
@@ -13141,9 +13293,10 @@ function bindPointer(engine) {
       return;
     }
     if (mode === 'decorate') {
-      const over = stackAt(engine, p) ? null : furnitureAt(toRoom(p));
+      const front = decorPickAt(engine, p).pick;
+      const over = front?.kind === 'furniture' ? placedItem(decor, front.id) : null;
       setHover(engine, over?.id ?? null);
-      if (inBogApartment()) hoverBuiltin(engine, over || wiring ? null : p);
+      if (inBogApartment()) hoverBuiltin(engine, front || wiring ? null : p);
     }
   }, true);
   root.addEventListener('pointerleave', () => {
@@ -13309,6 +13462,7 @@ function bindPointer(engine) {
       if (!was.panning && e.type !== 'pointercancel' && stamping) tapStamp(engine, was.stamp);
       return;
     }
+    if (was.through && !was.dragging && e.type !== 'pointercancel' && clickThrough(engine, was.through)) return;
     if (!was.dragging || !drag) {
       // #1356: a plain left-click (without drag) on a placed light outside Decorate opens its dimmer.
       if (was.loose && !was.dragging && e.type !== 'pointercancel' && !was.kind && !was.hasInteractable && looseRoom(engine)) {
@@ -13427,8 +13581,16 @@ function bindPointer(engine) {
       publish(engine);
       return;
     }
+    // #1777: the piece whose picture is pressed, front first (decorPickAt); pressed again, the one behind it.
+    const now = Date.now();
+    const found = mode === 'decorate' ? decorPickAt(engine, p, { touch: e.pointerType !== 'mouse' }) : { hits: [], pick: null };
+    const pick = found.pick;
+    const plain = e.button === 0 && !e.shiftKey && !(e.pointerType === 'mouse' && e.ctrlKey);
+    const through = plain && !wiring && now - lastHits.at > DOUBLE_CLICK_MS && sameHit(pick)(selected) && found.hits.length > 1 ? { through: found.hits } : {};
+    lastHits = { hits: found.hits, at: now };
+    if (!sameHit(gripped)(pick)) gripped = null;
     // #1074: a thing you set down (an Icon, a Garden Gnome) is in front of the piece it rests on.
-    const thing = mode === 'decorate' ? thingAt(engine, p) : null;
+    const thing = pick?.kind === 'thing' ? findThing(engine, pick.id) : null;
     if (thing) {
       // #1538: a thing is selected as a piece is (its actions, the arrows); with Nudgery III,
       // Shift-click picks several, and a press on a picked one moves them all once it is dragged.
@@ -13448,7 +13610,7 @@ function bindPointer(engine) {
       if (e.button === 0) {
         press = group.includes(key)
           ? { kind: 'thinggroup', id: key, keys: group, from: p, x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false }
-          : { kind: 'thing', id: key, x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false };
+          : { kind: 'thing', id: key, ...through, x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false };
         window.addEventListener('pointermove', onPressMove, true);
         window.addEventListener('pointerup', onPressUp, true);
         window.addEventListener('pointercancel', onPressUp, true);
@@ -13457,19 +13619,19 @@ function bindPointer(engine) {
       publish(engine);
       return;
     }
-    const stack = mode === 'decorate' ? stackAt(engine, p) : null;
+    const stack = pick?.kind === 'stack' ? stackRow(engine, pick.id) : null;
     if (stack) {
       // A stack on a shelf is in front of the shelf: it takes the press first.
       setHover(engine, null);
       selectStack(engine, stack.id);
       if (e.button === 0) {
-        press = { kind: 'stack', id: stack.id, x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false };
+        press = { kind: 'stack', id: stack.id, ...through, x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false };
         window.addEventListener('pointermove', onPressMove, true);
         window.addEventListener('pointerup', onPressUp, true);
         window.addEventListener('pointercancel', onPressUp, true);
       }
     } else if (mode === 'decorate') {
-      const item = furnitureAt(toRoom(p));
+      const item = wiring ? furnitureAt(toRoom(p)) : pick ? placedItem(decor, pick.id) : null;
       // #1539: wiring a Light Switch: a click on a lamp wires or unwires it; on the switch or the bare room, it finishes.
       if (wiring && e.button === 0) {
         setHover(engine, null);
@@ -13535,7 +13697,7 @@ function bindPointer(engine) {
       renderFurniture(engine);
       renderBar(engine);
       if (item && e.button === 0) {
-        press = { id: item.id, x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false };
+        press = { id: item.id, ...through, x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false };
         window.addEventListener('pointermove', onPressMove, true);
         window.addEventListener('pointerup', onPressUp, true);
         window.addEventListener('pointercancel', onPressUp, true);
@@ -15265,7 +15427,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
               furnitureHolder(layers, item).addChild(box);
               pieces.push({ item, box });
             });
-            const exit = bogApartmentDoorSprite(eng, deps, bogStyle, bogFixtures);
+            const exit = bogApartmentDoorSprite(eng, deps, bogStyle, bogFixtures, { hideSign: v.apartment?.bogHideSign === true });
             eng.entityLayer.addChild(exit);
             eng.entityLayer.addChild(bogApartmentHoleForeground(eng, deps, bogStyle, bogFixtures));
             const gardens = drawVisitorYard(eng, v.bogCellar, BOG_CELLAR_BED.groundY, 0, { drawn: opts.drawn });
@@ -19796,6 +19958,19 @@ export const homesFeature = {
       publish(engine);
       return selected;
     }
+    if (action === 'roomx') return roomX0();
+    if (action === 'selectstack') {
+      selectStack(engine, args[0]);
+      return selected;
+    }
+    // QA only (a developer's machine): drop one of a pack item `cls` at room (x, y), from nowhere (#1777).
+    if (action === 'drop' && qaHandlesAllowed() && mode === 'decorate') {
+      engine.inv[args[0]] = (Number(engine.inv[args[0]]) || 0) + 1;
+      const at = stackSpotAt({ x: Number(args[1]), y: Number(args[2]) });
+      const res = engine.dropPackStackAt?.(args[0], 1, at.x + roomX0(), at.y, { pointer: true });
+      settleRoomStacks(engine);
+      return res;
+    }
     // QA only (a developer's machine): set a piece of `cls` down at room (x, y) in Decorate, from nowhere.
     if (action === 'place' && qaHandlesAllowed() && mode === 'decorate' && decor && furnitureDef(args[0])) {
       decor.storage[args[0]] = (decor.storage[args[0]] || 0) + 1;
@@ -19823,7 +19998,7 @@ export const homesFeature = {
       publish(engine);
       return selected;
     }
-    return { prefs: { ...arrangePrefs }, undo: arrangeHistory.size, redo: arrangeHistory.redoSize, readout: readoutText(), last: arrangeLast, live: arrangeLive, pieces: (decor?.placed || []).map((r) => ({ id: r.id, classTsid: r.classTsid, x: r.x, y: r.y, plat: r.plat || '', facingRight: Boolean(r.facingRight), tilt: Number(r.tilt) || 0, on: r.on ?? null, page: piecePage(engine, r) })), picked: pickedNow(), things: placedThings(engine).map((t) => ({ key: thingKey(t), classTsid: t.classTsid, x: t.row.x, y: t.row.y, on: t.row.on ?? null })), pickedThings: pickedThingsNow(engine), cultivations: (activeCult()?.items || []).map((r) => ({ id: r.id, protoClass: r.protoClass, rx: r.rx })) };
+    return { prefs: { ...arrangePrefs }, undo: arrangeHistory.size, redo: arrangeHistory.redoSize, readout: readoutText(), last: arrangeLast, live: arrangeLive, pieces: (decor?.placed || []).map((r) => ({ id: r.id, classTsid: r.classTsid, x: r.x, y: r.y, plat: r.plat || '', facingRight: Boolean(r.facingRight), tilt: Number(r.tilt) || 0, on: r.on ?? null, page: piecePage(engine, r) })), picked: pickedNow(), selected: selected ? { kind: selected.kind, id: selected.id } : null, stacks: roomStacks(engine).map((r) => ({ id: r.id, classTsid: r.classTsid, x: r.x, y: r.y, on: r.on ?? null, flip: r.flip === true })), things: placedThings(engine).map((t) => ({ key: thingKey(t), classTsid: t.classTsid, x: t.row.x, y: t.row.y, on: t.row.on ?? null, flip: t.row.flip === true, facing: Math.sign(t.target?.sprite?.scale?.x ?? 1) })), pickedThings: pickedThingsNow(engine), cultivations: (activeCult()?.items || []).map((r) => ({ id: r.id, protoClass: r.protoClass, rx: r.rx })) };
   },
 
   /** QA / tests. */

@@ -61,7 +61,7 @@ const {
   bogStyleSpec,
   resolveBogStyle,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=f754b407');
+} = await import('../public/js/bog-apartment.js?v=6686c563');
 const {
   BOG_APARTMENT_LAYOUTS,
   BOG_STOCK_FIXTURES,
@@ -73,20 +73,20 @@ const {
   snapPlacement,
   stackSurfaceAt,
   toggleBogStockFixture,
-} = await import('../public/js/home-decor.js?v=65997a40');
+} = await import('../public/js/home-decor.js?v=38a14d1b');
 const {
   BOG_CELLAR_BED,
   createBogCellarState,
   placementCheck,
-} = await import('../public/js/home-cultivation.js?v=f7d3abd2');
-const { spriteWorldHitBox } = await import('../public/js/pick.js?v=545ec610');
+} = await import('../public/js/home-cultivation.js?v=cd2d3879');
+const { spriteWorldHitBox } = await import('../public/js/pick.js?v=03bf7c7d');
 const { avatarHitBox, boxesTouch } = await import('../public/js/reach.js?v=1cb48301');
 const { findClimbWallNear } = await import('../public/js/street-model.js?v=4ded635c');
 const {
   homesFeature,
   settleStacksOntoFloor,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=62fec54f');
+} = await import('../public/js/features/homes-feature.js?v=61874693');
 
 const ROOT = join(import.meta.dirname, '..');
 
@@ -312,7 +312,7 @@ describe('Part B (#1411): Built-in wall_shelf1 is a real placeable shelf surface
 
 describe('Part C: Free Decorate Hide/Show Toggles for Bog Stock Fixtures (rugs, lights, logs)', () => {
   it('toggleBogStockFixture and normalizeHomeDecorState persist bogHideRugs, bogHideLights, and bogHideLogs cleanly', () => {
-    assert.deepEqual(BOG_STOCK_FIXTURES, { rugs: 'bogHideRugs', lights: 'bogHideLights', logs: 'bogHideLogs' });
+    assert.deepEqual(BOG_STOCK_FIXTURES, { rugs: 'bogHideRugs', lights: 'bogHideLights', logs: 'bogHideLogs', sign: 'bogHideSign' });
 
     const house = normalizeHomeDecorState({ layout: 'house' });
     assert.equal(toggleBogStockFixture(house, 'rugs').ok, false, 'refuses non-apartment room');
@@ -431,6 +431,8 @@ describe('Part C: Free Decorate Hide/Show Toggles for Bog Stock Fixtures (rugs, 
     assert.match(bannerBlock, /'data-bog-fixture': 'rugs'/);
     assert.match(bannerBlock, /'data-bog-fixture': 'lights'/);
     assert.match(bannerBlock, /'data-bog-fixture': 'logs'/);
+    // #1780: the ladder's Exit sign, only where there is a ladder out.
+    assert.match(bannerBlock, /ceilingExit \? \[\{\s+label: hideSign \? 'Show Exit sign' : 'Hide Exit sign'/);
     assert.equal(/[—–]/.test(bannerBlock), false, 'no em/en dashes in Bog fixture banner copy');
   });
 });

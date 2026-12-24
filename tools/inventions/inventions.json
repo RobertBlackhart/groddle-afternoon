@@ -17342,7 +17342,7 @@
    "where": [
     {
      "file": "public/js/boot-scene.js",
-     "symbol": "mountBootScene, endBootScene"
+     "symbol": "mountBootScene, finishBootTree"
     },
     {
      "file": "public/play/index.html",
@@ -17352,6 +17352,26 @@
    "why": "Glitch loaded behind its globe. Austin wanted a loading screen of Groddle Afternoon's own, not one like Glitch's and the other remakes'. The six trees and the butterfly are Tiny Speck's (CC0).",
    "ruling": "Austin 2026-12-23: \"I like the 'Watch it grow' loader. It feels more on the Groddle Afternoon brand. Could it support both dark/light mode configurations?\"",
    "noCompare": "A loading screen of ours.",
+   "rows": []
+  },
+  {
+   "id": "decorate-click-through",
+   "title": "Decorate takes the piece whose picture you press, a second click the one behind it; dropped items nudge, Icons flip",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "decorHitsAt, clickThrough, nudgeStack, flipThing"
+    },
+    {
+     "file": "public/js/pick.js",
+     "symbol": "solidFrontFirst, nextBehind"
+    }
+   ],
+   "why": "In a packed arrangement a rectangle wider than its picture took the click. Glitch picked by the picture too (LocationRenderer.as getMostLikelyItemstackFromList), but had no way to the piece behind, no nudging and no flipped Icon.",
+   "ruling": "Austin 2026-12-23 (Explainer dec-23-evening-calls, #1777, A).",
+   "noCompare": "A way of arranging of ours.",
    "rows": []
   }
  ]

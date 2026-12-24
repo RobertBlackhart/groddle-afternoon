@@ -25,7 +25,7 @@
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { saveStore, savedThrough } from '../save-store.js?v=e9b89017';
-import { HOME_LIVE_STACK_PLACES, HOME_LIVE_WAIT_MS, changedHomeKinds, homeLivePrints, homeRefreshFrames } from '../home-live.js?v=435cb21c';
+import { HOME_LIVE_STACK_PLACES, HOME_LIVE_WAIT_MS, changedHomeKinds, homeLivePrints, homeRefreshFrames } from '../home-live.js?v=ad73d0e9';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 
 export const HOME_LIVE_FEATURE_ID = 'home-live';

@@ -3438,6 +3438,9 @@ button.play-context-head:focus-visible {
 }
 .pack-bag-opener b,
 .pack-bag-opener i { display: none; }
+/* #1726: a bag being carried shows no fill line, from the pack as from a cabinet (ui/storage-windows.js). */
+.pack-slot.is-lifting .pack-bag-opener,
+.pack-slot.pack-touch-ghost .pack-bag-opener { visibility: hidden; }
 /* G656: full, in the accent, so 16 of 16 never looks like 15 of 16. */
 .pack-bag-opener.is-full::before { background: var(--accent); }
 /* G1193: and a backdrop behind the full bag and its bar, so it shows across the row (Modern only:
