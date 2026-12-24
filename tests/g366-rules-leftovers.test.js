@@ -30,8 +30,8 @@ import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=a19
 import { applyBuff, createBuffState } from '../public/js/buffs.js?v=87c7329e';
 import { BUFF_ICONS, QUEST_TIMER_BUFFS } from '../public/js/buff-triggers.js?v=161df41b';
 import { EMERGENCY_RETRY_MS } from '../public/js/features/quest-offers-feature.js?v=ca0db6dd';
-import { QUOIN_CLASSES, quoinClassAmount, quoinRespawnMs } from '../public/js/quoins.js?v=34876cac';
-import { COIN_BACK_MS, COIN_CLASS, COIN_TYPE, room as rainbowRoom } from '../public/js/quest-rooms/rainbow-run.js?v=23e1093c';
+import { QUOIN_CLASSES, quoinClassAmount, quoinRespawnMs } from '../public/js/quoins.js?v=db9236c8';
+import { COIN_BACK_MS, COIN_CLASS, COIN_TYPE, room as rainbowRoom } from '../public/js/quest-rooms/rainbow-run.js?v=44a5fce8';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

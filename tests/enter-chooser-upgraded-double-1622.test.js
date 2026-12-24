@@ -42,7 +42,7 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 // The site answers nothing for sale (the drawing below needs none of it).
 globalThis.fetch = async () => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => ({}), text: async () => '' });
 
-const { normalizePlayerSave } = await import('../public/js/player-save.js?v=33c8e918');
+const { normalizePlayerSave } = await import('../public/js/player-save.js?v=c30632eb');
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=cc06a6aa');
 const { createFeatureHost } = await import('../public/js/feature-host.js?v=b970334f');
 const { buildEnterChoices } = await import('../public/js/enter-chooser.js?v=8c0305a1');

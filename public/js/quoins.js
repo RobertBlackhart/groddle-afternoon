@@ -716,6 +716,7 @@ export function quoinClassType(className) {
 export function resetStreetQuoinsForNewDay(street) {
   if (!street) return 0;
   const before = Array.isArray(street.collectedQuoins) ? street.collectedQuoins : [];
+  if (before.length === 0) return 0;
   const timers = street.quoinRespawn && typeof street.quoinRespawn === 'object' ? street.quoinRespawn : {};
   street.collectedQuoins = before.filter((i) => Number.isFinite(Number(timers[i])));
   street.quoinRespawn = Object.fromEntries(street.collectedQuoins.map((i) => [i, Number(timers[i])]));

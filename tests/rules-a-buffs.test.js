@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 
 import { loadContentCatalogsFromDir, getBuffCatalog } from '../public/js/content-catalogs.js?v=5173c6be';
 import { applyBuff, createBuffState, resumeBuffsAfterAway, tickBuffs } from '../public/js/buffs.js?v=87c7329e';
-import { normalizeBuffSnapshot } from '../public/js/player-save.js?v=33c8e918';
+import { normalizeBuffSnapshot } from '../public/js/player-save.js?v=c30632eb';
 
 const MIN = 60_000;
 

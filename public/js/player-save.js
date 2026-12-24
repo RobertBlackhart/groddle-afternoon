@@ -1,11 +1,11 @@
 /** Persistent player systems + per-street world snapshot. */
 import { normalizeShrineState } from './shrines.js?v=6c217072';
-import { normalizeQuoinState } from './quoins.js?v=34876cac';
+import { normalizeQuoinState } from './quoins.js?v=db9236c8';
 import { normalizeToolConditionState, syncToolCopies } from './tools.js?v=462473ca';
 import { normalizeSkillState } from './skills.js?v=20e2ac9f';
 import { normalizeFoodState } from './food.js?v=8c869fdb';
 import { createGhostQuestState } from './ghost-quest.js?v=d29a8e5a';
-import { normalizeParadiseState } from './paradise-flight.js?v=384d9d08';
+import { normalizeParadiseState } from './paradise-flight.js?v=f6ca05d6';
 import { normalizeFeatSnapshot } from './feats.js?v=f6c3b551';
 import { normalizeEmotionalBearState } from './emotional-bear.js?v=982d25a0';
 import { normalizeHomeState } from './homes.js?v=cc06a6aa';
@@ -394,14 +394,18 @@ function normalizeStreetSnapshot(seed = {}) {
     rock: cleanScalarRecord(row?.rock),
   })).filter((row) => row.classId);
   const collectedQuoins = cleanIndexArray(seed?.collectedQuoins);
-  return {
-    gardens,
-    trees,
-    rocks,
-    collectedQuoins,
-    quoinRespawn: cleanRespawnMap(seed?.quoinRespawn, collectedQuoins),
-    features: normalizeFeatureSlices(seed?.features),
-  };
+  const quoinRespawn = cleanRespawnMap(seed?.quoinRespawn, collectedQuoins);
+  const features = normalizeFeatureSlices(seed?.features);
+  // Omit empty default containers to avoid ~75 B of empty JSON per visited street;
+  // game.js streetWorldState() / streetSlot() lazily initialize them on demand.
+  const out = {};
+  if (Object.keys(gardens).length > 0) out.gardens = gardens;
+  if (trees.length > 0) out.trees = trees;
+  if (rocks.length > 0) out.rocks = rocks;
+  if (collectedQuoins.length > 0) out.collectedQuoins = collectedQuoins;
+  if (Object.keys(quoinRespawn).length > 0) out.quoinRespawn = quoinRespawn;
+  if (Object.keys(features).length > 0) out.features = features;
+  return out;
 }
 
 export function normalizeWorldSnapshot(seed = {}) {

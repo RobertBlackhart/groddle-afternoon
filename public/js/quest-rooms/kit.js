@@ -10,7 +10,7 @@
  */
 
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
-import { quoinTouches } from '../quoins.js?v=34876cac';
+import { quoinTouches } from '../quoins.js?v=db9236c8';
 import { sharpRoomDeco } from '../deco-hires.js?v=fc68b987';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { VIEW_FLOOR_H } from '../location-view.js?v=9876e1bd';

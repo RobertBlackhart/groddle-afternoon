@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=4a3544cf';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=4fb8ea70';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ba1c72c7';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=8c0305a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -169,7 +169,7 @@ import {
 } from './js/legalize-it.js?v=4fc66c83';
 import { HALL, HALL_BARRIERS, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=5cb28b7c';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=132d381e';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=0721711c';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=10cf9f15';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=bd12ea10';
 import {
   WINTER_HAVEN_STREET_ID,
@@ -245,7 +245,7 @@ import {
   summersDayAnnexAtExit,
   summersDayAnnexStreet,
   summersDayStreetPoint,
-} from './js/summers-day.js?v=c67bb7df';
+} from './js/summers-day.js?v=fd0a9def';
 import {
   ROOK_AVATAR_HIT,
   ROOK_CRUSHERS,
@@ -443,7 +443,7 @@ import {
   slipTerrainY,
   starlitMoonPlainAlpha,
   starlitRevealAlpha,
-} from './js/paradise-flight.js?v=384d9d08';
+} from './js/paradise-flight.js?v=f6ca05d6';
 import {
   RADIAL_ARRIVAL_EVENTS,
   RADIAL_FLITTERBUG_EVENTS,
@@ -619,7 +619,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=33c8e918';
+} from './js/player-save.js?v=c30632eb';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -1194,7 +1194,7 @@ import {
   creditQuoinStat,
   creditMetabolicReward,
   streetQuoinPoints,
-} from './js/quoins.js?v=34876cac';
+} from './js/quoins.js?v=db9236c8';
 import { isPartyStreet } from './js/party-spaces.js?v=53d849e2'; // G869: a Party Space's quoins are the party classes
 import { greedyReplayEvents, heldPlaceHold, heldPlaceKind, shiftHeldClock } from './js/party-held-places.js?v=23e86d0b'; // G911
 import {
@@ -1323,9 +1323,9 @@ import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelea
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=a4ba8d6a';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=dd527830';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=a7b0ef6c';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=61909d7f';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=279fba81';
-import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7888480a';
+import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7a20c78c';
 import { examineTrophy } from './js/features/trophy-info-feature.js?v=4ad0cdda';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
@@ -1360,11 +1360,12 @@ import { clearUniformSyncOnContextChange, guardDestroyedSources, guardTickerRend
 import { hidesChatBubble } from './js/hi-signs.js?v=3b166563';
 // Multiplayer phase 1: the mode flag and the save interface every save read/write goes through.
 import { GAME_MODE, isSolo } from './js/game-mode.js?v=1ecf2899';
+import { compactWorldForSave } from './js/world-compact.js?v=c7b92729';
 import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/save-store.js?v=e9b89017';
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=e80538bb';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=4895dffa';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -20290,7 +20291,12 @@ function resetAllTrantsForNewDay() {
 
 /** Reset today's Animal Kinship limits, including animals on streets revisited later. */
 function resetAllAnimalsForNewDay() {
-  for (const row of animalStateCache.values()) resetAnimalDay(row.classId, row.state);
+  for (const [key, row] of [...animalStateCache.entries()]) {
+    resetAnimalDay(row.classId, row.state);
+    if (GAME_MODE === 'multiplayer' && !key.startsWith('RH_HOME_') && !key.startsWith(`${currentStreetTsid}:`)) {
+      animalStateCache.delete(key);
+    }
+  }
   for (const target of interactables) {
     if (!target?.state || !String(target.classId || '').startsWith('npc_')) continue;
     const subtitle = animalStatusLabel(target.classId, target.state);
@@ -21918,7 +21924,11 @@ function savePlayerState() {
       inventory: inv,
       player: pc,
       systems: persistentSystems(),
-      world: persistentWorldState,
+      world: compactWorldForSave(persistentWorldState, {
+        mode: GAME_MODE,
+        todayKey: getGameDayKey(),
+        keepStreet: currentStreetTsid,
+      }),
       savedAt: Date.now(),
       build: PAGE_BUILD,
     });

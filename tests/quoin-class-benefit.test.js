@@ -20,7 +20,7 @@ import {
   quoinClassType,
   resetStreetQuoinsForNewDay,
   streetQuoinClass,
-} from '../public/js/quoins.js?v=34876cac';
+} from '../public/js/quoins.js?v=db9236c8';
 import { setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
 import { applyDropResult, createDropResult } from '../public/js/drop-tables.js?v=174f3013';
 import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=87c7329e';
