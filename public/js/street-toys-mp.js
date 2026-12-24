@@ -46,6 +46,7 @@ export function toyServerState(msg, prev = null) {
       const n = Math.floor(Number(msg.arrivals));
       return { toys: 'koulato', arrivals: Number.isFinite(n) && n > 0 ? n : 0, out: msg.out === true, jars: bools(msg.jars) };
     }
+    if (msg.toys === 'gaare') return { toys: 'gaare', solved: msg.solved === true };
     return prev;
   }
   if (msg.t !== 'toy_played' || !prev) return prev;
@@ -54,6 +55,9 @@ export function toyServerState(msg, prev = null) {
   if (prev.toys === 'lotha') {
     if (events.includes('correct_order')) next.lit = true;
     if (events.includes('light_fade')) next.lit = false;
+  } else if (prev.toys === 'gaare') {
+    if (events.includes('show_ss')) next.solved = true;
+    if (events.includes('hide_all')) next.solved = false;
   } else if (prev.toys === 'dangles') {
     next.lights = [...prev.lights];
     for (const e of events) {
@@ -104,6 +108,17 @@ export function catchUpLotha(server, shown) {
   if (!server || server.toys !== 'lotha') return null;
   if (server.lit && !shown) return { fire: ['correct_order'], cancel: ['light_fade'], shown: true };
   if (!server.lit && shown) return { fire: ['light_fade'], cancel: [], shown: false };
+  return null;
+}
+
+/**
+ * Gaare Grims (#1783): bring this game's spirit reveal (shown: show_ss run here and not yet hide_all)
+ * to the server's solved state. The server owns the 40 s hide_all timer.
+ */
+export function catchUpGaare(server, shown) {
+  if (!server || server.toys !== 'gaare') return null;
+  if (server.solved && !shown) return { fire: ['glow_all', 'show_ss'], cancel: ['hide_all'], shown: true };
+  if (!server.solved && shown) return { fire: ['hide_all'], cancel: [], shown: false };
   return null;
 }
 

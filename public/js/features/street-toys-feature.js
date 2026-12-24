@@ -26,7 +26,7 @@
 import { BROADCAST_DISTANCE, createGaareState, createNoteState, gaareLight, inBroadcastReach, lothaNote, prepareToyStreet, streetToysFor, toyDecoId, toyHitBox } from '../street-toys.js?v=16441fad';
 import { locationEventsApi } from './location-events-feature.js?v=b19c0cda';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
-import { TOY_CLICK, catchUpDangles, catchUpLotha, createToyTracker, toyEvents, toyMessageFor } from '../street-toys-mp.js?v=9eca3893';
+import { TOY_CLICK, catchUpDangles, catchUpGaare, catchUpLotha, createToyTracker, toyEvents, toyMessageFor } from '../street-toys-mp.js?v=9eca3893';
 
 export const STREET_TOYS_FEATURE_ID = 'street-toys';
 const CLASS_ID = 'clickable_broadcaster';
@@ -45,6 +45,7 @@ let client = null;
 let offs = [];
 let server = null;
 let heartShown = false;
+let gaareShown = false;
 let tsid = '';
 let tracker = createToyTracker();
 
@@ -146,6 +147,11 @@ function runShared(engine, name) {
     heartShown = true;
     locationEventsApi.cancel('light_fade');
   } else if (name === 'light_fade') heartShown = false;
+  else if (name === 's5') locationEventsApi.cancel('hide_all');
+  else if (name === 'show_ss') {
+    gaareShown = true;
+    locationEventsApi.cancel('hide_all');
+  } else if (name === 'hide_all') gaareShown = false;
 }
 
 /** Listen from the first frame online (a toy_state may come before the street's first tick). */
@@ -168,8 +174,9 @@ function watch(engine) {
     server = tracker.stateFor(tsid);
     if (typeof msg.toy === 'string' && msg.toy) last = msg.toy;
     for (const name of toyEvents(msg)) {
-      // A heart never shown here (an arrival after it lit, before the catch-up) has nothing to fade.
+      // A heart or spirit never shown here (an arrival after it lit, before catch-up) has nothing to fade.
       if (name === 'light_fade' && !heartShown) continue;
+      if (name === 'hide_all' && !gaareShown) continue;
       runShared(engine, name);
     }
     publish(engine, true);
@@ -181,6 +188,8 @@ function catchUp(engine) {
   if (!server || locationEventsApi.active() == null) return;
   const heart = catchUpLotha(server, heartShown);
   if (heart) for (const name of heart.fire) runShared(engine, name);
+  const gaare = catchUpGaare(server, gaareShown);
+  if (gaare) for (const name of gaare.fire) runShared(engine, name);
   for (const step of catchUpDangles(server, locationEventsApi.flag)) runShared(engine, step.fire);
 }
 
@@ -241,6 +250,7 @@ export const streetToysFeature = {
     last = '';
     server = null;
     heartShown = false;
+    gaareShown = false;
     tsid = String(street?.tsid || '');
     def = streetToysFor(street?.tsid);
     if (def && (engine.transientInstance?.() || engine.homeContext?.().inHome)) def = null;
@@ -287,6 +297,6 @@ export const streetToysFeature = {
 
   /** QA / tests. */
   _state() {
-    return { street: def?.name || '', toys: toys.map((t) => t.toy.id), notes: { ...notes }, lights: { ...lights }, last, server, heartShown };
+    return { street: def?.name || '', toys: toys.map((t) => t.toy.id), notes: { ...notes }, lights: { ...lights }, last, server, heartShown, gaareShown };
   },
 };

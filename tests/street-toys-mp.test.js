@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TOY_CLICK, catchUpDangles, catchUpKoulato, catchUpLotha, createToyTracker, ownJars, toyEvents, toyMessageFor, toyServerState } from '../public/js/street-toys-mp.js?v=9eca3893';
+import { TOY_CLICK, catchUpDangles, catchUpGaare, catchUpKoulato, catchUpLotha, createToyTracker, ownJars, toyEvents, toyMessageFor, toyServerState } from '../public/js/street-toys-mp.js?v=9eca3893';
 import { STREET_TOYS } from '../public/js/street-toys.js?v=16441fad';
 import { JAR_ARRIVALS, JAR_BOXES, JAR_FLIES, KOULATO_TSID } from '../public/js/koulato-jars.js?v=384a33e3';
 import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=dda5848f';
@@ -20,6 +20,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
 const LOTHA = 'GHV88RQU60B3Q0G';
 const ICICLE = 'GHF70EIUS0D3RDM';
+const GAARE = 'GA512IH5226256P';
 
 describe('the server\'s word, as the game keeps it', () => {
   test('toy_state per street kind, and toy_played over it', () => {
@@ -36,6 +37,12 @@ describe('the server\'s word, as the game keeps it', () => {
     assert.deepEqual(k, { toys: 'koulato', arrivals: 12, out: false, jars: [false, false, false] });
     k = toyServerState({ t: 'toy_played', events: ['place_jars'], arrivals: 0, out: true, lit: [false, true, false] }, k);
     assert.deepEqual(k, { toys: 'koulato', arrivals: 0, out: true, jars: [false, true, false] });
+    let g = toyServerState({ t: 'toy_state', street: GAARE, toys: 'gaare', solved: false });
+    assert.deepEqual(g, { toys: 'gaare', solved: false });
+    g = toyServerState({ t: 'toy_played', street: GAARE, toy: 'gaare_light_5', by: 2, events: ['s5', 'solved', 'glow_all', 'show_ss'] }, g);
+    assert.equal(g.solved, true);
+    g = toyServerState({ t: 'toy_played', street: GAARE, toy: '', by: 0, events: ['hide_all'] }, g);
+    assert.equal(g.solved, false);
     assert.equal(toyServerState({ t: 'toy_played', events: ['x'] }, null), null, 'a played with no state first is ignored');
     assert.deepEqual(toyEvents({ events: ['first_note', 7, 'bad name', 'x'.repeat(41)] }), ['first_note']);
     assert.ok(toyMessageFor({ street: 'LHV88RQU60B3Q0G' }, LOTHA) && !toyMessageFor({ street: ICICLE }, LOTHA) && !toyMessageFor(null, LOTHA));
@@ -72,6 +79,24 @@ describe('catching up with the street\'s own scripts', () => {
     assert.deepEqual(catchUpLotha({ toys: 'lotha', lit: false }, true), { fire: ['light_fade'], cancel: [], shown: false });
     assert.equal(catchUpLotha({ toys: 'lotha', lit: true }, true), null);
     assert.equal(catchUpLotha({ toys: 'dangles', lights: [] }, false), null);
+  });
+
+  test('Gaare Grims (#1783): an arrival while solved shows the lights and leaves hide_all to the server', () => {
+    const s = street(GAARE);
+    const rt = createEventRuntime();
+    assert.ok(!STREET_TOYS[GAARE].local, 'Gaare Grims is shared online');
+    const step = catchUpGaare({ toys: 'gaare', solved: true }, false);
+    assert.deepEqual(step, { fire: ['glow_all', 'show_ss'], cancel: ['hide_all'], shown: true });
+    const fx = step.fire.flatMap((ev) => runLocationEvent(rt, s.events, ev, { now: 0 }));
+    const hiddenByReset = s.events.hide_all.filter((e) => e.type === 'deco_hide').length;
+    assert.equal(fx.filter((e) => e.type === 'deco' && e.visible).length, hiddenByReset);
+    // Playing s5 schedules the local 40 s hide_all timer that street-toys-feature cancels online.
+    const rt5 = createEventRuntime();
+    runLocationEvent(rt5, s.events, 's5', { now: 0 });
+    assert.ok(rt5.timers.some((t) => t.event === 'hide_all' && t.at === 40000), 's5 schedules 40 s hide_all');
+    assert.deepEqual(catchUpGaare({ toys: 'gaare', solved: false }, true), { fire: ['hide_all'], cancel: [], shown: false });
+    assert.equal(catchUpGaare({ toys: 'gaare', solved: true }, true), null);
+    assert.equal(catchUpGaare({ toys: 'lotha', lit: true }, false), null);
   });
 
   test('Icicle Dangles: a light out for the street goes out here, past the 700 ms lock', () => {
@@ -219,7 +244,8 @@ describe('the server\'s table matches the game', { skip: skipWithoutServer }, ()
     const src = go();
     for (const toy of STREET_TOYS[LOTHA].toys) assert.match(src, new RegExp(`"${toy.id}": "${toy.events[0]}"`), toy.id);
     STREET_TOYS[ICICLE].toys.forEach((toy, i) => assert.match(src, new RegExp(`"${toy.id}": ${i}`), toy.id));
-    for (const tsid of [LOTHA, ICICLE, KOULATO_TSID]) assert.match(src, new RegExp(`"${tsid.slice(1)}": toy`), tsid);
+    for (const toy of STREET_TOYS[GAARE].toys) assert.match(src, new RegExp(`"${toy.id}": "${toy.events[0]}"`), toy.id);
+    for (const tsid of [LOTHA, ICICLE, KOULATO_TSID, GAARE]) assert.match(src, new RegExp(`"${tsid.slice(1)}": toy`), tsid);
   });
 
   test('the jar boxes, and each Firefly Jar rests on the ledge under its drop point', () => {

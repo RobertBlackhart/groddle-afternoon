@@ -82,11 +82,9 @@ export const STREET_TOYS = Object.freeze({
     // The lights and the spirit picture start hidden from the location's hidden_decos (#927,
     // location-events-feature), so nothing is hidden here.
     hide: Object.freeze([]),
-    // Austin 2026-12-03 (decision page v092c, gaare): built as a small extra, solo rules on this page
-    // only (the realtime server keeps no order for it, so it never goes to the server). In Glitch's last
-    // state the location's po flag was set (LA512IH5226256P.xml flags), which stops each light showing
-    // (flag_has_exit po); it is left clear here so each note lights its light.
-    local: true,
+    // #1783 (I761, Austin 2026-12-24): shared group experience on the realtime server like Lotha Harte
+    // (groddle-afternoon-server streettoys.go toyGaare). In Glitch's last state the location's po flag was
+    // set (LA512IH5226256P.xml flags), which stops each light showing (flag_has_exit po); left clear here.
     // s1..s5 play MB_B1, MB_C2, MB_E2, MB_G2, MB_B2 and light their light_spot; played in that order,
     // the street's code calls solved ("*yawn*"), glow_all and show_ss (the hidden spirit picture).
     toys: Object.freeze([
