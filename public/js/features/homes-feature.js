@@ -489,7 +489,7 @@ import { farLayerTint, gradientColourAt, starField } from '../sky-clock.js?v=ba4
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLayoutStyle, houseLot, isLotHouse, labQuarterHouseAllowed, labQuarterHouseChoices, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=62a06dcb';
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=a3615e46';
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=24e6b2ea';
-import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=abdc7b26';
+import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=a8b6ae56';
 import { YARD_WALL_DX } from '../yard-wander.js?v=d21bd89c';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=9d678691';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=2e000b7e';
@@ -498,6 +498,7 @@ import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { HOME_ROOM_MAX, cleanRoomNo, homeRoomNo, placeKey, setHomeRoomNo } from '../home-rooms.js?v=ad14001e';
 import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, isBogApartmentHere, normalizeApartmentAt, setBogApartment, skyBands } from '../apartment.js?v=265d3bf5';
+import { isPhoneDevice } from '../touch-controls.js?v=c358554c';
 import { FROUGHTFUL_VILLA_TSID, isBogApartmentStreet } from '../bog-apartments.js?v=6451e660';
 import {
   BOG_APARTMENT,
@@ -14108,9 +14109,12 @@ function interiorCameraLook(engine, dtMs) {
   // the room directly with no extra vertical cameraLook offset. The back yard (left of the house)
   // keeps its camera as before (#681: an upright phone shows the yard from its top, the feet kept
   // over the pack): the walk look, which only ever raises the view.
+  // #1790 (a phone's yard, in and out of Cultivate): not on a phone. Its camera already sets the feet over the
+  // stick, Act, the pack row and Cultivate's tray (game.js streetCameraAnchor); raising the view from there put
+  // the yard's ground, its Patches and the spot to place on back under them.
   const inYardHere = roomX0() > 0 && Number(engine.player?.x) < roomX0();
   let wantX = 0;
-  let wantY = inYardHere ? interiorLook({ playerY, anchor, view }).walk : 0;
+  let wantY = inYardHere && !isPhoneDevice() ? interiorLook({ playerY, anchor, view }).walk : 0;
   let kind = 'walk';
   if (!decorating) {
     if (inBogApartment() && scene?.background?.cameraTopReach) scene.background.cameraTopReach = 0;

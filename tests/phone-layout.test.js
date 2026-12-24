@@ -1344,7 +1344,9 @@ describe('a short scene on an upright phone leaves no flat dark band (Chrome, Au
     await ctx.close();
     assert.ok(m.top <= 1, `the canvas reaches the screen's top (${m.top} px band)`);
     assert.equal(m.fill, false, 'no band to fill');
-    assert.ok(m.camY <= 0, `the camera's top is the yard's top or above it (${m.camY})`);
+    // #1790 (Austin 2026-12-24): the feet stand over the stick, Act and the pack first, so a little of the yard's sky
+    // may go past the screen's top; still no band.
+    assert.ok(m.camY <= 40, `the camera's top is about the yard's top (${m.camY})`);
   });
   it('the band reads the canvas back on arrival, then not at all while the camera holds still (Safari tab 402x874)', { timeout: 180_000 }, async (t) => {
     const base = `http://127.0.0.1:${server.address().port}`;
