@@ -84,7 +84,8 @@ describe('game.js reports every save to the save card', () => {
   it('a held save writes nothing, a failure and a success are reported', () => {
     assert.match(fn, /if \(!state\.started \|\| saveHealth\.held\) return false;/);
     // #811: savePace.done(false) first (js/save-pace.js: a failed save stays owed).
-    assert.match(fn, /catch \(err\) \{\s*savePace\.done\(false\);\s*saveHealth\.failed\(err\);\s*return false;/);
+    // #1792: client save diagnostics may report between saveHealth.failed(err) and return false.
+    assert.match(fn, /catch \(err\) \{\s*savePace\.done\(false\);\s*saveHealth\.failed\(err\);[\s\S]*?return false;/);
     assert.match(fn, /saveHealth\.ok\(\);\s*return true;/);
   });
 });

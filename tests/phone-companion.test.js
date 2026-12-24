@@ -287,10 +287,12 @@ describe('play/phone/ (the companion page)', () => {
   // (companion.js loadPictures), so the page stands about 5.8 KB under 287 with them and the budget stays.
   // 290 KB from 287 (2026-12-17, safety report categories): js/player-report.js gained the safety report
   // category definitions and one-click report+block copy (about 1.5 KB; the page stood 1.25 KB over 287).
-  it('stays small: everything it loads before a panel opens is under 290 KB', () => {
+  // 295 KB from 290 (2026-12-24, #1761 / W80): Appear offline switch on Account tab + #1792 save validation
+  // in js/minn-account-core.js brought eager payload to 297,093 bytes (133 B over 290 KB).
+  it('stays small: everything it loads before a panel opens is under 295 KB', () => {
     const files = ['play/phone/index.html', 'play/phone/phone.css', 'site/theme.js', 'site/site-nav.css', 'favicon.svg', ...eager];
     const bytes = files.reduce((n, f) => n + statSync(join(pub, f)).size, 0);
-    assert.ok(bytes < 290 * 1024, `${bytes} bytes`);
+    assert.ok(bytes < 295 * 1024, `${bytes} bytes`);
   });
 
   it('signs in with the game\'s own forms and the /play/online/ gate\'s session check', () => {

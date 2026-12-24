@@ -124,7 +124,7 @@ describe('the multiplayer page and the build', () => {
     const data = bootDataFrom({
       account: { urls: { api: '/wp-json/groddle/v1/', nonce: '/n' }, nonce: 'n' },
       session: { player: { id: 3 } },
-      save: { version: 4, data: { kind: 'groddle-multiplayer', format: 1, build: NEW, entries: {} } },
+      save: { version: 4, data: { kind: 'groddle-multiplayer', format: 1, build: NEW, entries: { playerState: '{"player":{"level":1}}' } } },
     });
     assert.deepEqual(data.build, NEW);
     const said = saveAlertFor('outdated', {});

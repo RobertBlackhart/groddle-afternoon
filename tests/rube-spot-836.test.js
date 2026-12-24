@@ -184,6 +184,6 @@ describe('#836 (review) a click on the Rube in front of the lift is his', () => 
     assert.match(game, /return board && thingInFrontOfBoard\(board, sx, sy\) \? null : board;/);
     assert.match(game, /signBoard = signBoardUnder\(sx, sy\);\n\s*best = signBoard \? null : pickInteractableAt\(sx, sy\);/);
     assert.match(game, /const signBoard = signBoardUnder\(wx, wy\);/);
-    assert.match(game, /const signBoard = signBoardUnder\(sx, sy, TOUCH_PHONE/);
+    assert.match(game, /const signBoard = signBoardUnder\(sx, sy, hasTouchControls\(window\)/);
   });
 });

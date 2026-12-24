@@ -163,6 +163,8 @@ const ALLOWED = [
   ['public/js/character-switcher.js', /win\.location\.href = to\.href/, 'another character: a play page'],
   ['public/js/classic/classic-panes.js', /win\.location\.assign\('play\/online\/'\)/, 'the online game'],
   ['public/js/features/account-backup-feature.js', /location\.href = (?:multiplayerEntryUrl\(document\.baseURI\)|account\.urls\.online)/, 'the online game'],
+  ['public/js/features/housing-showroom-feature.js', /globalThis\.open\?\.\(lookInsideHref\(/, 'Look inside opens a separate play page for a model home'],
+  ['public/js/features/map-gate-feature.js', /globalThis\.location\.assign\((?:gateHref\(|communityMap\(\)\?\.back)/, 'community map gate moves between play pages'],
 ];
 
 describe('#741 nothing in the game bypasses the one rule', () => {
@@ -195,6 +197,7 @@ describe('#741 nothing in the game bypasses the one rule', () => {
         const code = line.replace(/\/\/.*$/, '');
         if (!/new tab/i.test(code)) return;
         if (f === 'public/js/ui/picture-lightbox.js' && /newTab: 'Open in a new tab'/.test(code)) return;
+        if (f === 'public/js/housing-showroom.js' && /(?:ask:|blocked:)/.test(code)) return;
         bad.push(`${f}:${i + 1}: ${line.trim()}`);
       });
     }

@@ -75,7 +75,8 @@ function openWindow(engine) {
     onOnly: (kind) => change(engineRef, focusOn(state, kind)),
     onAll: () => change(engineRef, collectEveryKind()),
   });
-  win.open();
+  const dialog = win;
+  dialog.open();
   return true;
 }
 

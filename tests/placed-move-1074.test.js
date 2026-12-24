@@ -186,7 +186,7 @@ describe('#1074 in Chrome (1660x891, solo)', { skip: !chromium && 'no playwright
         await page.waitForFunction(() => globalThis.groddleHomePieces.mode() === 'decorate', null, { timeout: 5000 });
         await page.waitForTimeout(700);
         const i1 = await thing('giant-icons:');
-        await drag(i1.point, await P('client', tableWorldX + 10, out.icon0.y - 30));
+        await drag(i1.point, await P('client', tableWorldX - 30, out.icon0.y - 30));
         out.icon2 = await thing('giant-icons:');
         const g1 = await thing('garden-gnome:');
         await drag(g1.point, await P('client', tableWorldX - 260, out.floorY - 10));

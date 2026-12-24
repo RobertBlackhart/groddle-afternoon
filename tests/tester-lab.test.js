@@ -164,7 +164,7 @@ describe("The Testers' Lab: 5-Tier Ladder & gate helpers", () => {
     const boot = bootDataFrom({
       account: { urls: { api: '/wp-json/groddle/v1/', nonce: '/nonce' }, nonce: 'abc' },
       session: { player: { id: 7, name: 'Ada' }, testerLab: true, testerPoints: 1100, testerTier: 5, architectPlaque: true },
-      save: { version: 1, data: { kind: 'groddle-multiplayer', format: 1, entries: {} } },
+      save: { version: 1, data: { kind: 'groddle-multiplayer', format: 1, entries: { playerState: '{"player":{"level":1}}' } } },
     });
     assert.equal(boot.testerLab, true);
     assert.equal(boot.testerPoints, 1100);

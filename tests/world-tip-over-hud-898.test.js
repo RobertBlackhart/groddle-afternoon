@@ -56,11 +56,14 @@ describe('#898 the hover label draws over the house buttons', { skip: !hasPlaywr
     await tab.evaluate(([i]) => globalThis.groddleHomePieces.show(i, 'snail', 126), [id]);
     // The arrival notices sit at the top centre too (the label keeps off those): let them go, as in the
     // player's pictures, so the label stands at the box's top, on the row.
-    await tab.waitForFunction(() => !document.querySelector('#game-root .notify-stack .notice, #game-root [data-notice]'), null, { timeout: 30_000 }).catch(() => {});
-    await tab.waitForTimeout(12_000);
+    await tab.waitForFunction(() => !document.querySelector('#notify-notices > *, #game-root .notify-stack .notice, #game-root [data-notice]'), null, { timeout: 30_000 }).catch(() => {});
+    await tab.waitForTimeout(300);
     const q = await tab.evaluate(([i]) => globalThis.groddleHomePieces.point(i), [id]);
     await tab.mouse.move(q.x - 300, q.y + 200); await tab.waitForTimeout(200);
-    await tab.mouse.move(q.x, q.y, { steps: 8 }); await tab.waitForTimeout(1500);
+    await tab.mouse.move(q.x, q.y, { steps: 8 });
+    // Moving across furniture outside Decorate can show the one-time loose-move toast; wait until notices clear.
+    await tab.waitForFunction(() => !document.querySelector('#notify-notices > *'), null, { timeout: 25_000 }).catch(() => {});
+    await tab.waitForTimeout(500);
 
     const s = await tab.evaluate(([i]) => {
       const d = document.querySelector('canvas[aria-label="Groddle game world"]').dataset;

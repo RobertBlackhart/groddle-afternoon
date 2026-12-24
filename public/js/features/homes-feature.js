@@ -13112,7 +13112,9 @@ function endStackDrag(engine, e, cancelled) {
   const hit = row ? displayDropAt(engine, toRoom(rawP), row.classTsid) : null;
   if (hit) return stackIntoBox(engine, was.id, hit);
   const p = toRoom(grabbedPoint(rawP, was ? { dx: was.grabDx, dy: was.grabDy } : null));
-  return moveStack(engine, was.id, p);
+  const res = moveStack(engine, was.id, p);
+  if (res?.ok && selected?.kind === 'stack' && selected.id === was.id) gripped = { kind: 'stack', id: was.id };
+  return res;
 }
 
 // --- the floating actions and the Place button

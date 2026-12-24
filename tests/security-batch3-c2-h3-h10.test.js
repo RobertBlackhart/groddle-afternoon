@@ -314,7 +314,7 @@ describe('H3: server-synced monotonic game-day clock & seasonal year clamp', () 
     const boot = bootDataFrom({
       account: { urls: { api: '/wp-json/groddle/v1/', nonce: '/nonce' }, nonce: 'abc1234567' },
       session: { player: { id: 1, name: 'Ada' } },
-      save: { version: 2, updatedAt: '2026-12-16T00:00:00Z', serverNow: tBoot, data: { kind: 'groddle-multiplayer', format: 1, entries: {} } },
+      save: { version: 2, updatedAt: '2026-12-16T00:00:00Z', serverNow: tBoot, data: { kind: 'groddle-multiplayer', format: 1, entries: { playerState: '{"player":{"level":1}}' } } },
       writer: 'writerBoot11',
     });
     assert.equal(boot.serverNow, tBoot);

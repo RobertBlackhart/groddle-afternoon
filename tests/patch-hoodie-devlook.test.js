@@ -57,7 +57,7 @@ describe('team only: the site decides, the game draws what it is told', () => {
   });
 
   it('the boot data carries the site\'s words only when true', () => {
-    const base = { account: { urls: { api: '/wp-json/groddle/v1/', nonce: '/n' }, nonce: 'x' }, save: null };
+    const base = { account: { urls: { api: '/wp-json/groddle/v1/', nonce: '/n' }, nonce: 'x' }, save: { version: 0, data: null } };
     assert.deepEqual([bootDataFrom({ ...base, session: { player: { id: 1 }, patchHoodie: true, team: true } }).patchHoodie, bootDataFrom({ ...base, session: { player: { id: 1 }, patchHoodie: true, team: true } }).team], [true, true]);
     const player = bootDataFrom({ ...base, session: { player: { id: 9 }, patchHoodie: 'yes', team: 1 } });
     assert.equal('patchHoodie' in player, false);

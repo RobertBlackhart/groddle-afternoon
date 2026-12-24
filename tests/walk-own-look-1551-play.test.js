@@ -112,7 +112,7 @@ describe('#1551: Walk in your own look and Propose for Ur, in the map maker', { 
         await page.goto(`${base}/maps/make/?draft=${MAP_DRAFT_ID}`);
         await page.waitForFunction(() => document.querySelector('[data-builder]')?.dataset.ready === '1' && window.groddleBuilderQA?.state().draft, null, { timeout: 120_000 });
         await btn.waitFor({ state: 'visible', timeout: 30_000 });
-        const before = await btn.evaluate((b) => ({ text: b.textContent, pressed: b.getAttribute('aria-pressed'), action: b.dataset.action, afterShare: b.previousElementSibling?.matches('[data-builder-share]') }));
+        const before = await btn.evaluate((b) => ({ text: b.textContent, pressed: b.getAttribute('aria-pressed'), action: b.dataset.action, afterShare: b.previousElementSibling?.matches('[data-builder-versions], [data-builder-share]') }));
         assert.deepEqual(before, { text: 'Propose for Ur', pressed: 'false', action: 'propose', afterShare: true });
         await page.screenshot({ path: join(SHOTS, 'propose-button.png') });
         await btn.click();

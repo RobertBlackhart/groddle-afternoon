@@ -33,7 +33,7 @@ describe('Gaare Grims: five lights, five notes', () => {
   it('each toy stands on its light and fires its event; the street has what they play', () => {
     const def = streetToysFor('LA512IH5226256P');
     assert.equal(def?.name, 'Gaare Grims');
-    assert.equal(def.local, true, 'this page\'s own, never sent to the server');
+    assert.ok(!def.local, 'shared online across all players on the street (#1783, I761)');
     const s = street();
     assert.deepEqual(prepareToyStreet(s, def).missing, []);
     const decos = new Set(s.layers.flatMap((l) => (l.decos || []).map((d) => d.id)).filter(Boolean));
@@ -56,7 +56,7 @@ describe('Gaare Grims: five lights, five notes', () => {
     for (const n of names) assert.equal(typeof SYNTH_RECIPES[n], 'function', n);
   });
 
-  it('the feature runs the light code and keeps it off the server', () => {
+  it('the feature runs the light code locally in solo and through the server online (#1783)', () => {
     const src = readFileSync(join(root, 'public/js/features/street-toys-feature.js'), 'utf8');
     assert.match(src, /def\.script === 'gaare-lights' && gaareLight\(lights, name\)/);
     assert.match(src, /for \(const done of \['solved', 'glow_all', 'show_ss'\]\) locationEventsApi\.fire\(engine, done\);/);

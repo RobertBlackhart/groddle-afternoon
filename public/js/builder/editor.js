@@ -1526,7 +1526,16 @@ async function boot() {
     const key = resolveIndexTsid(tsid);
     const file = key && STREET_INDEX.streets[key]?.file;
     if (!file) return Promise.resolve(null);
-    if (!originals.has(tsid)) originals.set(tsid, Promise.all([fetch(file).then((r) => (r.ok ? r.json() : null)), loadKnownMissing()]).then(([d]) => d, () => null).then((d) => { originals.set(tsid, d); return d; }));
+    if (!originals.has(tsid)) {
+      const p = Promise.all([fetch(file).then((r) => (r.ok ? r.json() : null)), loadKnownMissing()])
+        .then(([d]) => d, () => null)
+        .then((d) => {
+          if (d) originals.set(tsid, d);
+          else originals.delete(tsid);
+          return d;
+        });
+      originals.set(tsid, p);
+    }
     return Promise.resolve(originals.get(tsid));
   }
   function copyPanel(s) {
