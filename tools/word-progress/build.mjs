@@ -276,12 +276,11 @@ function build(work) {
         args.push(renders[`${layer}@${zoom}:${p.word}`], '-geometry', `+${cx * zoom}+${cy * zoom}`, '-composite');
       }
     }
-    if (zoom === 1) {
-      const png = join(OUT, 'words.tmp.png');
-      execFileSync('magick', [...args, '-strip', `PNG32:${png}`]);
-      replacePngWithWebp(png, join(OUT, 'words.webp'));
-    }
-    else execFileSync('magick', [...args, '-strip', '-quality', String(WEBP_QUALITY), '-define', 'webp:alpha-quality=100', '-define', 'webp:method=6', join(OUT, 'words@3x.webp')]);
+    // #1779: encode both 1x and 3x atlases as lossless VP8L (zero transparent-pixel RGB garbage
+    // and no lossy VP8 + ALPH split chunks that trigger GPU filter artifacts on fractional DPR).
+    const png = join(OUT, `words-${zoom}x.tmp.png`);
+    execFileSync('magick', [...args, '-strip', `PNG32:${png}`]);
+    replacePngWithWebp(png, join(OUT, zoom === 1 ? 'words.webp' : 'words@3x.webp'));
   }
   for (const [key, src] of Object.entries(CANCEL)) encodeLosslessWebp(src, join(OUT, `${key}.webp`));
   writeModule({ cells, atlasW, atlasH });

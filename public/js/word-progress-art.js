@@ -15,15 +15,15 @@ export const WORD_PROGRESS_ART = Object.freeze({
    "url": "assets/sprites/word-progress/words.webp",
    "w": 791,
    "h": 1106,
-   "bytes": 78878,
-   "sha256": "01217b576e3de09e4effac650837735da54de350650c652d64ee2b7cf5f5473a"
+   "bytes": 49560,
+   "sha256": "34d9b179d2eba32b30f3ff455c32fdb20349c5945567666ca6d5df2d952bacac"
   },
   "x3": {
    "url": "assets/sprites/word-progress/words@3x.webp",
    "w": 2373,
    "h": 3318,
-   "bytes": 436204,
-   "sha256": "4015edc8fffa7f600ffae48cd5653a43ef8b763ac8fb3de523e457f629af4d35"
+   "bytes": 168208,
+   "sha256": "a24bdf5a80aa39385cdc33dfb832f3d4fc1ef48cb29e9f97b43f3b0361fc6c6b"
   }
  },
  "cancel": {

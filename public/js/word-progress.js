@@ -31,7 +31,7 @@
  * apiSendAnnouncement to the acting player only; the location saw the
  * pc_overlay bubble (apiSendAnnouncementX). The remake keeps it local too.
  */
-import { WORD_PROGRESS_ART } from './word-progress-art.js?v=0952e832';
+import { WORD_PROGRESS_ART } from './word-progress-art.js?v=9c8ff9a8';
 
 /** config_base.js 180-209, verbatim: map key -> word. */
 export const WORD_PROGRESS_MAP = Object.freeze({
@@ -287,7 +287,11 @@ export function createWordProgressView(el, { onCancel } = {}) {
       const { art, width } = wordBarLayout(word);
       const reducedMotion = prefersReducedMotion() || ACTION_HOLD > 0;
       const { fill, alpha } = wordTimeline(action.elapsedMs, action.durationMs, { reducedMotion });
-      if (layers.fill) layers.fill.style.width = `${(art.fillBox[0] + art.fillBox[1] * fill).toFixed(2)}px`;
+      if (layers.fill) {
+        // #1779: clip-path reveals the fill without mutating layout width inside the drop-shadow filter every frame.
+        const fillPx = art.fillBox[0] + art.fillBox[1] * fill;
+        layers.fill.style.clipPath = `inset(0 ${Math.max(0, art.w - fillPx).toFixed(2)}px 0 0)`;
+      }
       const dismissible = isDismissible(action.durationMs);
       if (cancel) cancel.hidden = !dismissible;
       if (label && label.textContent !== action.label) label.textContent = action.label;
@@ -295,7 +299,7 @@ export function createWordProgressView(el, { onCancel } = {}) {
       el.setAttribute('aria-hidden', 'false');
       el.style.opacity = alpha.toFixed(3);
       const x = at.clampX ? at.clampX(at.x, width * scale) : at.x;
-      el.style.transform = `translate(${(x - (width / 2) * scale).toFixed(2)}px, ${at.y.toFixed(2)}px) scale(${scale.toFixed(4)})`;
+      el.style.transform = `translate(${Math.round(x - (width / 2) * scale)}px, ${Math.round(at.y)}px) scale(${scale.toFixed(4)})`;
       el.dataset.fill = fill.toFixed(3);
       el.dataset.cancel = dismissible ? 'shown' : 'hidden';
       return { word, x, fill, alpha, width: width * scale, dismissible, reducedMotion };

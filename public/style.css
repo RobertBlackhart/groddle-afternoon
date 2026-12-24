@@ -3021,21 +3021,25 @@ body.nx-hide-mood.nx-hide-energy .meta-vitals { visibility: hidden; }
   z-index: calc(var(--z-hud) + 12);
   transform-origin: 0 0;
   pointer-events: none;
-  will-change: transform, opacity;
 }
 .word-progress[hidden] { display: none !important; }
 .word-progress-word {
   position: absolute;
   left: 0;
   top: 0;
+  /* #1779: give the drop-shadow filter surface a 4px transparent margin on all sides so opaque
+     letter pixels never touch y=0/x=0 of the GPU filter target (margin cancels padding). */
+  padding: 4px;
+  margin: -4px;
+  box-sizing: content-box;
   /* A soft dark edge (CSS only, the art keeps the original's colours) so a light word reads on a
      light rock or sky, and is barely there on dark ground (Austin 2026-10-28, the grey Dullite). */
   filter: drop-shadow(0 0 1px color-mix(in srgb, var(--c-black) 55%, transparent)) drop-shadow(0 1px 1.5px color-mix(in srgb, var(--c-black) 30%, transparent));
 }
 .word-progress-word > i {
   position: absolute;
-  left: 0;
-  top: 0;
+  left: 4px;
+  top: 4px;
   background-image: var(--word-progress-sheet);
   background-size: var(--word-progress-atlas);
   background-repeat: no-repeat;
