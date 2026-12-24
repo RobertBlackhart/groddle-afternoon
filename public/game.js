@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c8bad6dc';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=6e6f88b3';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=620a82c7';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=8c0305a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1328,8 +1328,8 @@ import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7888480a';
 import { examineTrophy } from './js/features/trophy-info-feature.js?v=b7dee06a';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
-import { bootStep } from './js/boot-progress.js?v=f4eb8713';
-import { endBootScene } from './js/boot-scene.js?v=2d00ed27';
+import { bootStep } from './js/boot-progress.js?v=8d4584c7';
+import { finishBootTree } from './js/boot-scene.js?v=ab8a0d88';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
 import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?v=75b745c7';
 import { installCanvasColourTint } from './js/canvas-colour-matrix.js?v=48383719';
@@ -45226,7 +45226,11 @@ async function main() {
   if (takeGateReturn() || new URLSearchParams(location.search).has('autostart')) beginGame();
   const bootLoader = document.getElementById('boot-loader');
   /** The loading screen goes and the game shows; `fade` when the start card comes in behind it. */
-  const endBoot = ({ fade = false } = {}) => {
+  const endBoot = async ({ fade = false } = {}) => {
+    // Watch it grow (Austin 2026-12-23): the tree finishes growing (js/boot-scene.js TREE_MS: 3 seconds from
+    // the seedling on a fast connection), then the game is there. A link that starts the game itself
+    // (?autostart: demos, tests) goes straight in; players' pages never carry it.
+    if (fade || !new URLSearchParams(location.search).has('autostart')) await finishBootTree(bootLoader);
     document.body.classList.remove('is-booting');
     // #745 (Austin 2026-11-28, ours): the card's What's new lines stop here; a first look at a new
     // release whose lines were up under 3 s gets a quiet "What's new in vX.Y" link once (js/whats-new.js):
@@ -45238,14 +45242,7 @@ async function main() {
     });
     // G807 (#345): iPhone and iPad Safari, not the Home Screen app: Add to Home Screen plays full screen.
     mountHomeScreenTip(document, { host: document.body, floating: true, store: { get: () => readUiCache(HOME_SCREEN_TIP_CACHE), set: (v) => writeUiCache(HOME_SCREEN_TIP_CACHE, v) } });
-    if (!bootLoader || bootLoader.hidden) return;
-    // Watch it grow (Austin 2026-12-23): the tree finishes growing, then the game is there. A link that
-    // starts the game itself (?autostart: demos, tests) goes straight in; players' pages never carry it.
-    if (!fade && new URLSearchParams(location.search).has('autostart')) {
-      bootLoader.hidden = true;
-      return;
-    }
-    endBootScene(bootLoader);
+    if (bootLoader && !bootLoader.classList.contains('is-error')) bootLoader.hidden = true;
   };
   // BACKDROP (js/start-backdrop.js): the start card waits under the loading card until its street
   // has drawn. Autostart, a tutorial reload (newxp resumeOnReload) and a started game skip it.
@@ -45579,11 +45576,11 @@ async function main() {
       }), ownLookIn()]).then(([ok]) => ok),
       show: (mode) => {
         startOverlay.classList.toggle('is-calm', mode === 'calm');
-        endBoot({ fade: true });
-        requestAnimationFrame(() => {
+        // The card comes in once the loading screen is gone: it cannot take the focus while hidden.
+        endBoot({ fade: true }).then(() => requestAnimationFrame(() => {
           startOverlay.classList.remove('is-waiting');
           focusStartCard();
-        });
+        }));
         noteBackdrop(mode);
       },
       clear: () => {

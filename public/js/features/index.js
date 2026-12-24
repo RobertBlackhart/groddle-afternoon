@@ -329,4 +329,4 @@ import { rareStockFeature } from './rare-stock-feature.js?v=96d25807'; FEATURES.
 import { climbLabFeature } from './climb-lab-feature.js?v=a7185cae'; FEATURES.push(climbLabFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=c67a2eae'; FEATURES.push(streetObjectsFeature);
 import { realtimeFeature } from './realtime-feature.js?v=b1c2698b'; FEATURES.push(realtimeFeature);
-import { accountBackupFeature } from './account-backup-feature.js?v=3412c813'; FEATURES.push(accountBackupFeature);
+import { accountBackupFeature } from './account-backup-feature.js?v=ff13fe73'; FEATURES.push(accountBackupFeature);

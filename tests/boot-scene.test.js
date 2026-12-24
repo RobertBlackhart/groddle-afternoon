@@ -9,8 +9,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { BOOT_SIZES, BOOT_TREES, endBootScene, GROWN_CAP_MS, GROWN_MS, nextSize, treeOfDay, treePicture, treeSizeFor } from '../public/js/boot-scene.js?v=2d00ed27';
-import { BOOT_STEPS } from '../public/js/boot-progress.js?v=f4eb8713';
+import { BOOT_SIZES, BOOT_TREES, FINISH_MS, finishBootTree, finishMs, GROWN_MS, nextSize, SIZE_MS, sizeMs, TREE_MS, treeOfDay, treePicture, treeSizeFor } from '../public/js/boot-scene.js?v=ab8a0d88';
+import { BOOT_STEPS } from '../public/js/boot-progress.js?v=8d4584c7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');
@@ -40,7 +40,6 @@ describe('the loading screen, Watch it grow', () => {
   it('a size at a time, or straight there when the pictures are slow', () => {
     assert.equal(nextSize(0, 5), 1);
     assert.equal(nextSize(6, 9, 50), 7);
-    assert.equal(nextSize(2, 9, 50), 4, 'two at a time when the start is well ahead');
     assert.equal(nextSize(3, 5, 200), 4);
     assert.equal(nextSize(3, 9, 2000), 9);
     assert.equal(nextSize(9, 9), 0);
@@ -68,23 +67,34 @@ describe('the loading screen, Watch it grow', () => {
     assert.match(read('site/theme.js'), /const KEY = 'groddle-theme';/);
   });
 
-  it('ready: the tree finishes, then the game is there at once; a screen back up to leave stays', (t) => {
-    t.mock.timers.enable({ apis: ['setTimeout'] });
-    const loader = () => { const set = new Set(); return { hidden: false, dataset: {}, classList: { add: (c) => set.add(c), remove: (c) => set.delete(c), contains: (c) => set.has(c) } }; };
-    const a = loader();
-    endBootScene(a); // no tree on this page: nothing to wait for
-    assert.ok(a.hidden && !a.classList.contains('is-leaving'));
-    const b = loader();
-    b.dataset.leaving = '1';
-    endBootScene(b);
-    t.mock.timers.tick(GROWN_CAP_MS);
-    assert.equal(b.hidden, false);
-    assert.ok(GROWN_MS < GROWN_CAP_MS && GROWN_CAP_MS <= 600, 'the game never waits long for the tree');
+  it('a fast load takes 3 seconds of even growing; a long one is not held up', () => {
+    assert.equal(TREE_MS, 3000);
+    assert.ok(Math.abs(9 * SIZE_MS + GROWN_MS - TREE_MS) < 150, 'nine sizes and the full-grown moment fill it');
+    assert.equal(finishMs(1200), 1800);
+    assert.equal(finishMs(30000), FINISH_MS);
+    assert.equal(sizeMs(), SIZE_MS);
+    assert.equal(sizeMs(600, 6), 100, 'late: what is left, shared evenly');
+    assert.equal(sizeMs(9000, 3), SIZE_MS);
+  });
+
+  it('ready: the tree finishes, then the game is there at once', async () => {
+    await finishBootTree({ hidden: false }); // no tree on this page: nothing to wait for
+    const game = read('game.js');
+    const end = game.slice(game.indexOf('const endBoot = '), game.indexOf('// BACKDROP (js/start-backdrop.js)'));
+    assert.match(end, /has\('autostart'\)\) await finishBootTree\(bootLoader\);\n\s*document\.body\.classList\.remove\('is-booting'\);/);
+    assert.match(end, /!bootLoader\.classList\.contains\('is-error'\)\) bootLoader\.hidden = true;/);
     // Austin 2026-12-23: no transition into the game.
     const css = read('style.css');
-    assert.match(css, /\.boot-loader\.is-leaving \{ pointer-events: none; \}/);
-    assert.doesNotMatch(css, /boot-open|\.boot-loader \{ transition/);
-    assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.boot-orb[\s\S]*?\.boot-fly, \.boot-firefly \{ display: none; \}/);
+    assert.doesNotMatch(css, /boot-open|\.boot-loader \{ transition|\.boot-loader\.is-leaving/);
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.boot-tree[\s\S]*?\.boot-fly, \.boot-firefly \{ display: none; \}/);
+  });
+
+  it('the sun and the moon are always up, in one place: the tree grows in their light (Austin 2026-12-23)', () => {
+    const css = read('style.css');
+    const at = css.indexOf('\n.boot-orb {');
+    assert.ok(at > 0);
+    assert.doesNotMatch(css.slice(at, css.indexOf('}', at)), /transform|transition|animation/);
+    assert.doesNotMatch(css, /--boot-orb-from|--boot-p[,)]/);
   });
 
   it('the day\'s seedling is in the page, up before the game\'s code, and is the day\'s tree', () => {

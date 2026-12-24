@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BOOT_STEPS, BOOT_TEXT, bootFraction, bootStep, bootStepText, countsAsCode, startBootProgress } from '../public/js/boot-progress.js?v=f4eb8713';
+import { BOOT_STEPS, BOOT_TEXT, bootFraction, bootStep, bootStepText, countsAsCode, startBootProgress } from '../public/js/boot-progress.js?v=8d4584c7';
 import { FakeEl } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

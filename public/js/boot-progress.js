@@ -13,10 +13,9 @@
  * #745: it also starts What's new (js/whats-new.js), the newest update's lines the card shows on every
  * load, so they come up as early as the card does.
  *
- * Watch it grow (2026-12-23): each step also grows the loading screen's tree and moves its sun or moon
- * (js/boot-scene.js, --boot-p on the loader).
+ * Watch it grow (2026-12-23): each step also grows the loading screen's tree (js/boot-scene.js).
  */
-import { growBootTree, mountBootScene } from './boot-scene.js?v=2d00ed27';
+import { growBootTree, mountBootScene } from './boot-scene.js?v=ab8a0d88';
 import { startWhatsNew } from './whats-new.js?v=1b0e7bb9';
 
 export const BOOT_STEPS = Object.freeze(['code', 'screen', 'pictures', 'sounds', 'catalogs', 'recipes', 'world', 'street', 'look']);
@@ -104,7 +103,6 @@ function draw(doc) {
   if (n.copy) n.copy.textContent = words.text;
   n.loader.dataset.bootStep = current;
   const at = bootFraction(current, files, expectedFiles());
-  n.loader.style?.setProperty?.('--boot-p', at.toFixed(3));
   growBootTree(current, at / STEP_AT.screen, doc);
   if (n.bar) {
     n.bar.hidden = false;

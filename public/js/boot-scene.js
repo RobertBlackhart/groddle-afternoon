@@ -20,14 +20,19 @@ export const CODE_SIZES = 7;
 const STEP_SIZE = Object.freeze({ screen: 7, pictures: 7, sounds: 8, catalogs: 8, recipes: 8, world: 9, street: 9, look: 10 });
 /** The pictures take a while on a slow connection: it grows once more this long into them. */
 export const PICTURES_GROW_MS = 3000;
-/** At least this long at each size, so a fast load still shows the tree growing. */
-export const SIZE_MS = 170;
+/**
+ * Seedling to full grown takes at least this long (Austin 2026-12-23: "slow the loading down to 3 seconds of
+ * smooth tree growth"): on a fast connection the game waits for the tree. A longer load is not held up,
+ * beyond FINISH_MS for the last size.
+ */
+export const TREE_MS = 3000;
+/** The full-grown tree is seen this long before the game shows. */
+export const GROWN_MS = 300;
+export const FINISH_MS = 600;
+/** At least this long at each size: nine of them and the full-grown moment fill TREE_MS. */
+export const SIZE_MS = 290;
 /** A picture slower than this: the tree jumps to the size the start has reached. */
 export const SLOW_MS = 600;
-/** The full-grown tree is seen this long before the game shows, and the game waits for it at most GROWN_CAP_MS. */
-export const GROWN_MS = 250;
-export const GROWN_CAP_MS = 600;
-
 /** PURE: the day's tree, by the player's own calendar day. */
 export function treeOfDay(date = new Date()) {
   const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
@@ -40,15 +45,17 @@ export function treeSizeFor(step, share = 0) {
   return STEP_SIZE[step] || 1;
 }
 
-/**
- * PURE: the next size to show: one up, two when the start is well ahead (a fast load), or straight to the
- * target when pictures come in slowly. The first is always the seedling.
- */
+/** PURE: the next size to show: one up, or straight to the target when pictures come in slowly. */
 export function nextSize(shown, target, lastMs = 0) {
   if (shown >= target) return 0;
-  if (lastMs > SLOW_MS) return target;
-  return shown && target - shown > 4 ? shown + 2 : shown + 1;
+  return lastMs > SLOW_MS ? target : shown + 1;
 }
+
+/** PURE: how long the game still waits for the tree once it is ready, `grew` ms after the seedling. */
+export const finishMs = (grew) => Math.max(FINISH_MS, TREE_MS - grew);
+
+/** PURE: how long to stay at a size: SIZE_MS, or less when finishing with this much time for these sizes. */
+export const sizeMs = (leftMs = Infinity, sizes = 1) => Math.min(SIZE_MS, Math.max(0, leftMs) / Math.max(1, sizes));
 
 export const treePicture = (tree, size) => `assets/boot/trees/${tree}-${size}.webp`;
 
@@ -72,13 +79,15 @@ function show(img, size) {
   scene.tree.dataset.size = String(size);
   scene.shown = size;
   scene.shownAt = Date.now();
+  if (size >= BOOT_SIZES) scene.onGrown?.();
 }
 
 function pump(doc) {
   if (!scene || scene.busy || !wanted(doc)) return;
   if (scene.ready && scene.ready.size <= scene.target && !scene.grown) {
     const { img, size } = scene.ready;
-    const wait = scene.shownAt + SIZE_MS - Date.now();
+    const left = scene.until ? scene.until - GROWN_MS - scene.shownAt : Infinity;
+    const wait = scene.shownAt + sizeMs(left, BOOT_SIZES - scene.shown) - Date.now();
     if (wait > 0) {
       clearTimeout(scene.timer);
       scene.timer = setTimeout(pump, wait, doc);
@@ -98,11 +107,12 @@ function pump(doc) {
   // Ahead of the code's hundreds of files, or it waits behind all of them; each is small (4 to 84 KB).
   img.fetchPriority = 'high';
   const next = (ok) => {
-    if (!ok) scene.shown = size; // a picture that would not load is skipped
-    else if (scene.grown) show(img, size);
+    if (!ok) {
+      scene.shown = size; // a picture that would not load is skipped
+      if (size >= BOOT_SIZES) scene.onGrown?.();
+    } else if (scene.grown) show(img, size);
     else scene.ready = { img, size };
     scene.busy = false;
-    if (scene.shown >= BOOT_SIZES) scene.onGrown?.();
     pump(doc);
   };
   img.src = treePicture(scene.kind, size);
@@ -114,7 +124,8 @@ function pump(doc) {
 
 /** js/boot-progress.js: the start is on this step (`share`: how much of the code is in, 0 to 1). */
 export function growBootTree(step, share = 0, doc = globalThis.document) {
-  if (!scene) return;
+  if (!scene || doc.body?.classList?.contains('online-gated')) return; // not seen yet: the sign-in is up
+  scene.from ||= Date.now();
   scene.target = Math.max(scene.target, treeSizeFor(step, share));
   if (step === 'pictures') setTimeout(growBootTree, PICTURES_GROW_MS, 'sounds', 0, doc);
   pump(doc);
@@ -160,7 +171,7 @@ export function mountBootScene(doc = globalThis.document) {
   if (!tree || scene) return false;
   // The page already put the seedling up and named the day's tree.
   const kind = BOOT_TREES.includes(tree.dataset.tree) ? tree.dataset.tree : treeOfDay();
-  scene = { tree, kind, shown: tree.firstElementChild ? 1 : 0, shownAt: Date.now(), ready: null, timer: 0, target: 1, lastMs: 0, busy: false, grown: false, onGrown: null };
+  scene = { tree, kind, shown: tree.firstElementChild ? 1 : 0, shownAt: Date.now(), from: 0, until: 0, ready: null, timer: 0, target: 1, lastMs: 0, busy: false, grown: false, onGrown: null };
   tree.dataset.tree = scene.kind;
   addFliers(doc, tree.parentElement, doc.documentElement.dataset.bootLook === 'dark');
   doc.getElementById('boot-loader').addEventListener('pointerdown', (e) => {
@@ -175,26 +186,19 @@ export function mountBootScene(doc = globalThis.document) {
 }
 
 /**
- * game.js: the game is ready. The tree finishes growing, then the game is simply there: no fade and no
- * other transition (Austin 2026-12-23).
+ * game.js: the game is ready. Resolves when the tree has finished growing, evenly over what is left of
+ * TREE_MS; then the game is simply there, with no fade or other transition (Austin 2026-12-23).
  */
-export function endBootScene(loader) {
-  if (!loader || loader.hidden) return;
-  loader.classList.add('is-leaving');
-  let over = false;
-  const hide = () => {
-    if (over) return;
-    over = true;
-    loader.classList.remove('is-leaving');
-    // Back up again to say the game is leaving (#797), or with an error: it stays.
-    if (!loader.dataset.leaving && !loader.classList.contains('is-error')) loader.hidden = true;
-  };
-  setTimeout(hide, GROWN_CAP_MS);
-  if (!scene) {
-    hide();
-    return;
-  }
-  scene.onGrown = () => setTimeout(hide, GROWN_MS);
-  if (scene.shown >= BOOT_SIZES) scene.onGrown();
-  else showGrownTree(loader.ownerDocument);
+export function finishBootTree(loader) {
+  if (!scene || !loader || loader.hidden) return Promise.resolve();
+  const now = Date.now();
+  const left = finishMs(now - (scene.from || now));
+  scene.until = now + left;
+  scene.target = BOOT_SIZES;
+  return new Promise((resolve) => {
+    setTimeout(resolve, left); // a picture that never comes holds nothing up
+    scene.onGrown = () => setTimeout(resolve, GROWN_MS);
+    if (scene.shown >= BOOT_SIZES) scene.onGrown();
+    else pump(loader.ownerDocument);
+  });
 }

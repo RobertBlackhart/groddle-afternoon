@@ -41,7 +41,7 @@ import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, sa
 import { formatGameDayLabel } from '../game-day.js?v=6a8d27b7';
 import { multiplayerEntryUrl } from '../game-mode.js?v=1ecf2899';
 import { markContinued, quietSession } from '../online-boot.js?v=d6efb5b8';
-import { showGrownTree } from '../boot-scene.js?v=2d00ed27';
+import { showGrownTree } from '../boot-scene.js?v=ab8a0d88';
 import { installCharacterSwitcher } from '../character-switcher.js?v=b90e1be0';
 import { mountChangeName } from '../change-name.js?v=6ef014e6';
 

@@ -1134,7 +1134,6 @@
   --boot-sky-low: #f0a660;
   --boot-orb: #fbfaf2;
   --boot-halo: rgba(251, 250, 242, 0.35);
-  --boot-orb-from: -240px;
   --boot-hill-far: #a9cf7c;
   --boot-hill-mid: #79bd64;
   --boot-hill-near: #4a823b;
@@ -1149,7 +1148,6 @@
   --boot-sky-low: #31483c;
   --boot-orb: #e3ebd8;
   --boot-halo: rgba(227, 235, 216, 0.1);
-  --boot-orb-from: 330px;
   --boot-crater: #c3cfb8;
   --boot-hill-far: #2c4434;
   --boot-hill-mid: #23402b;
@@ -1291,9 +1289,7 @@ body.is-booting:not(.online-gated) #wrap ~ * { visibility: hidden; }
 .boot-stage { left: 50%; right: auto; width: min(100%, 1600px); transform: translateX(-50%); }
 :root[data-boot-look="dark"] .boot-scene { background: url("assets/boot/stars.svg?v=d8c1cd53") 50% 0 / max(100%, 1280px) auto no-repeat; }
 .boot-orb { position: absolute; left: var(--boot-orb-x); bottom: calc(var(--boot-ground) + var(--boot-orb-up)); width: calc(var(--boot-orb-r) * 2); aspect-ratio: 1; margin: 0 0 calc(var(--boot-orb-r) * -1) calc(var(--boot-orb-r) * -1);
-  border-radius: 50%; background: var(--boot-orb); box-shadow: 0 0 0 calc(var(--boot-orb-r) * 0.45) var(--boot-halo);
-  /* The sun sinks into place, the moon rises into it (--boot-p, 0 to 1: js/boot-progress.js). */
-  transform: translateY(calc(var(--boot-orb-from) * (1 - var(--boot-p, 0)) * (1 - var(--boot-p, 0)))); transition: transform 1.4s ease-out; }
+  border-radius: 50%; background: var(--boot-orb); box-shadow: 0 0 0 calc(var(--boot-orb-r) * 0.45) var(--boot-halo); } /* Always up: the tree grows in its light (Austin 2026-12-23). */
 /* The moon's craters. */
 :root[data-boot-look="dark"] .boot-orb::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 35% 38%, var(--boot-crater) 9.5%, transparent 10%), radial-gradient(circle at 67% 60%, var(--boot-crater) 6%, transparent 6.5%), radial-gradient(circle at 47% 75%, var(--boot-crater) 4.5%, transparent 5%); }
 .boot-hills { position: absolute; left: 0; bottom: calc(var(--boot-ground) - 40px); width: 100%; height: 200px; }
@@ -1410,7 +1406,6 @@ body.is-booting:not(.online-gated) #wrap ~ * { visibility: hidden; }
   .boot-loader-news .boot-loader-news-more { margin-top: var(--sp-2); font-size: var(--fs-sm); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .boot-orb { transition: none; }
   .boot-tree, .boot-tree.is-odd, .boot-tree.is-shaken { animation: none; }
   .boot-fly, .boot-firefly { display: none; }
 }
@@ -1671,8 +1666,6 @@ header .sub {
 }
 .overlay.is-calm::before { opacity: 1; }
 .overlay > .card { position: relative; }
-/* The game is ready: js/boot-scene.js lets the tree finish, then the loading screen is gone at once. */
-.boot-loader.is-leaving { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   .overlay, .overlay::before { transition: none; }
 }
