@@ -31,6 +31,7 @@ import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
 import { leaveHandoff, leaveSpot, listenForClaims, newWriterId, newerSpot } from './save-claim.js?v=079df520';
 import { CHARACTER_CHANGED_EVENT, characterHeaders, characterId, isCharacterChanged } from './character-guard.js?v=510034a7';
 import { buildRefuses, cleanBuild, pageBuild } from './save-build.js?v=588eae75';
+import { reportSaveError, saveErrorsUrlFrom } from './save-error-report.js?v=0e45040e';
 import { syncServerClock } from './server-clock.js?v=168162dd';
 
 export { newWriterId };
@@ -244,6 +245,7 @@ export function createSaveSync({
   onReload = () => {},
   onLag = () => {},
   onVersion = () => {},
+  onError = () => {},
   writeTimeoutMs = SAVE_WRITE_TIMEOUT_MS,
   slowAfterMs = SAVE_SLOW_AFTER_MS,
   stuckAfterMs = SAVE_STUCK_AFTER_MS,
@@ -519,10 +521,12 @@ export function createSaveSync({
       let resumed = false;
       // Review 906b: whether the write failed at the network (fetch itself threw), not a timeout or a server answer.
       let network = false;
+      let catchErr = null;
       try {
         outcome = await bounded(async (signal) => answer(await put(text, keepalive, signal), () => live));
       } catch (err) {
         outcome = 'offline';
+        catchErr = err;
         resumed = err?.why === 'resumed';
         network = !err?.why;
       } finally {
@@ -576,11 +580,37 @@ export function createSaveSync({
         dirty = true;
         failures += 1;
         setState('offline', { failures, network, ...(timedOut ? { timedOut } : {}), ...(said?.network !== network ? { force: true } : {}) });
+        if (failures === 1 || failures === 3 || timedOut > 0) {
+          try {
+            onError({
+              kind: timedOut > 0 ? 'write_timeout' : 'write_failed',
+              status: Number(lastError?.status) || 0,
+              code: String(lastError?.code || catchErr?.why || catchErr?.name || (network ? 'network' : 'http_5xx')),
+              message: String(lastError?.message || catchErr?.message || (timedOut > 0 ? 'Save write timed out' : network ? 'Network error while saving' : 'Server error while saving')),
+              saveBytes: text.length,
+              version: current.version,
+              detail: { failures, network, timedOut, seq },
+            });
+          } catch { /* best-effort diagnostic */ }
+        }
         if (!yielding) schedule(Math.min(30_000, 2000 * 2 ** Math.min(failures - 1, 4)));
       } else {
         takingOver = false;
         dirty = true;
         setState(outcome, { ...refused, ...lastError, confirmedAt: current.confirmedAt });
+        if (outcome === 'error') {
+          try {
+            onError({
+              kind: 'write_failed',
+              status: Number(lastError?.status) || 400,
+              code: String(lastError?.code || 'save_error'),
+              message: String(lastError?.message || 'Save write refused'),
+              saveBytes: text.length,
+              version: current.version,
+              detail: { seq },
+            });
+          } catch { /* best-effort diagnostic */ }
+        }
       }
       return state;
     })();
@@ -831,6 +861,21 @@ export function createMultiplayerSaveStore(opts = {}) {
     onReload: () => {
       if (typeof opts.reload === 'function') opts.reload();
       else scope?.location?.reload?.();
+    },
+    onError: (ev) => {
+      if (typeof opts.onError === 'function') opts.onError(ev);
+      const shouldReport = opts.reportErrors === true || (opts.reportErrors !== false && !('fetch' in opts));
+      if (!shouldReport) return;
+      const errUrl = saveErrorsUrlFrom(boot.saveUrl);
+      if (errUrl) {
+        reportSaveError({
+          url: errUrl,
+          nonce: boot.nonce || '',
+          character: boot.player?.id,
+          fetch: opts.fetch ?? scope?.fetch?.bind(scope),
+          event: { ...ev, ...(build ? { build } : {}) },
+        });
+      }
     },
   });
   if (typeof scope?.addEventListener === 'function') {

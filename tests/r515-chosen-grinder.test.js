@@ -22,7 +22,7 @@ import {
   recipeToolChosen,
   setRecipeCatalog,
   verbBatchWornLine,
-} from '../public/js/making.js?v=feb3adc3';
+} from '../public/js/making.js?v=ede9a12c';
 import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=462473ca';
 
 const root = join(import.meta.dirname, '..');

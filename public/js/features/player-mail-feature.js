@@ -50,10 +50,10 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { TOOL_CONDITION_CATALOG, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=462473ca';
-import { createMinnAccount } from '../minn-account.js?v=883a6b22';
+import { createMinnAccount } from '../minn-account.js?v=3769746b';
 import { copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=c5922073';
 import { ITEM_BASE_COSTS } from '../store-catalog.js?v=0f856000';
-import { saveStore, savedThrough } from '../save-store.js?v=e9b89017';
+import { saveStore, savedThrough } from '../save-store.js?v=7b513f32';
 import {
   LETTER_ROW,
   PLAYER_MAIL_RULES as R,

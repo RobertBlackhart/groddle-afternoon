@@ -120,14 +120,14 @@
  * [data-react-add], [data-react-chip], [data-react-picker], [data-react-pick]; canvas data reportReact.
  */
 
-import { IDEA_LIST_PATH, REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=b8d0eb16';
+import { IDEA_LIST_PATH, REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=2bd6d60b';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { parseReportReactionKey, reactorOf, reportReactionKey, reportReactions } from '../report-reactions.js?v=4aeb3c54';
-import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=4c8b13c6';
+import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=4b017dca';
 import { focusBack } from './focus-return.js?v=da190597';
 import { appendLinkedText, bindChatLinks } from '../chat-links.js?v=bb3e768f';
-import { lightboxLink } from './picture-lightbox.js?v=6106726a';
-import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=9c77e584';
+import { lightboxLink } from './picture-lightbox.js?v=92558d98';
+import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=b6728afc';
 import { REPORT_MENU_TEXT, bindReportRowMenu, copyText, reportLink } from './report-row-menu.js?v=3dad10e6';
 
 /**

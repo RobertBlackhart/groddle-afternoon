@@ -34,9 +34,9 @@ import {
   tabOrder,
   writeMemory,
 } from '../public/js/groups.js?v=6ddec40a';
-import { createMinnAccount } from '../public/js/minn-account.js?v=883a6b22';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=f0a64695';
-import { FEATURES } from '../public/js/features/index.js?v=ba1c72c7';
+import { createMinnAccount } from '../public/js/minn-account.js?v=3769746b';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=dfd42957';
+import { FEATURES } from '../public/js/features/index.js?v=06461600';
 import { moreButtonAriaLabel } from '../public/js/ui/topbar.js?v=422bf7a7';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 

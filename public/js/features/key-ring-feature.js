@@ -17,7 +17,7 @@ import {
   KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, badgeRow, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
   keyRingChoice, keyRingEnabled, paperRows, ringTotal, setKeyRingChoice, ticketRows,
 } from '../key-ring.js?v=04ff37fe';
-import { placeDoorControl } from '../neighbours-mp.js?v=790bbdff';
+import { placeDoorControl } from '../neighbours-mp.js?v=abf66e49';
 import { readPlaceName } from '../home-rooms.js?v=ad14001e';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 

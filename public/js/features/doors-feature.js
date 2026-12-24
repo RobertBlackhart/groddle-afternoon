@@ -34,7 +34,7 @@
 
 import { KEY_RING_TEXT, ringDoorLine } from '../key-ring.js?v=04ff37fe';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { getGameDayKey } from '../game-day.js?v=6a8d27b7';
+import { getGameDayKey } from '../game-day.js?v=016ec791';
 import { loadDecoManifest } from '../street-render.js?v=46446b5e';
 import {
   DOOR_KEYS,

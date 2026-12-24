@@ -15,7 +15,7 @@
 import { normalizeVectorFields, vectorFieldsFromColors } from './avatar-looks.js?v=4d581d65';
 import { installReimaginedTags } from './avatar-reimagined.js?v=c8785eb9';
 import { starterRowFields } from './avatar-starter.js?v=2ba02b11';
-import { saveStore } from './save-store.js?v=e9b89017';
+import { saveStore } from './save-store.js?v=7b513f32';
 
 // The builder's wardrobe chips (game.js) get a "Reimagined" tag on the
 // greyscale masters the remake coloured (js/avatar-reimagined.js, row G52).

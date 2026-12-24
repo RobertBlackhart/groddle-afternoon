@@ -75,12 +75,12 @@ import {
   soilSpawnClasses,
   soilSpritePaths,
   tickPlot,
-} from '../patches.js?v=03bd74ef';
+} from '../patches.js?v=b9d173ab';
 import { frameTexture, keepRetrying, loadKeptTexture, onArrives, textureFromUrl } from '../textures.js?v=70e1b100';
 import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=462473ca';
 import { effectTokens } from '../notify.js?v=52bcead0';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { plotSignature, replayRng } from '../shared-patches.js?v=6dc5744f';
+import { plotSignature, replayRng } from '../shared-patches.js?v=2ef0dc1f';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
 

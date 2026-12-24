@@ -11,13 +11,13 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 import { ISLAND_ARRIVAL, normalizeNewxpSave, GENTLE_ISLAND, islandPauseDue } from '../public/js/newxp.js?v=9a7156c8';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=b9eb90e8';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=26eafb29';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { FEATURES } from '../public/js/features/index.js?v=ba1c72c7';
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=5173c6be';
-import { QUEST_MOVES_NOTE, acceptOffer, ensureQuestOfferState, listDeclinedOffers, pendingQuestOffers, questOfferCard, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=a19ba013';
+import { FEATURES } from '../public/js/features/index.js?v=06461600';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d436fb08';
+import { QUEST_MOVES_NOTE, acceptOffer, ensureQuestOfferState, listDeclinedOffers, pendingQuestOffers, questOfferCard, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=55e4920c';
 import { addItem, countItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
-import { createQuestState } from '../public/js/quests.js?v=e140d3e0';
+import { createQuestState } from '../public/js/quests.js?v=93356d06';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -408,7 +408,7 @@ describe('#770: an island stage left off the island is a quest to resume', () =>
 });
 
 it('Back to Gentle Island is offered before the other waiting offers (review rtutq: 16 offers ahead)', async () => {
-  const { pendingQuestOffers } = await import('../public/js/quest-offers.js?v=a19ba013');
+  const { pendingQuestOffers } = await import('../public/js/quest-offers.js?v=55e4920c');
   const { REPLAY_QUEST } = await import('../public/js/newxp-replay.js?v=001eaf9c');
   assert.equal(REPLAY_QUEST.offerFirst, true);
   const src = (await import('node:fs')).readFileSync(new URL('../public/js/quest-offers.js', import.meta.url), 'utf8');

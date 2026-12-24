@@ -15,7 +15,7 @@ import { GATE_TEXT, gateHref, loadMapGates, markGateReturn } from '../map-gates.
 import { ownBuild, saveThenReload } from '../update-check.js?v=64b2f702';
 import { loadTexture } from '../textures.js?v=70e1b100';
 import { anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
-import { saveStore } from '../save-store.js?v=e9b89017';
+import { saveStore } from '../save-store.js?v=7b513f32';
 
 export const MAP_GATE_FEATURE_ID = 'map-gate';
 export const MAP_GATE_CLASS = 'map_gate';

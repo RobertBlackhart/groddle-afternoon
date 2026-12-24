@@ -27,7 +27,8 @@
  * game (js/features/account-backup-feature.js) saves and comes back here.
  */
 
-import { createMinnAccountCore } from './minn-account-core.js?v=1ba2d08e';
+import { createMinnAccountCore } from './minn-account-core.js?v=f02cf547';
+import { reportSaveErrorViaAccount } from './save-error-report.js?v=0e45040e';
 import { EMAIL_LINK_COPY, FORM_COPY, characterNameProblem, emailLinkFrom, emailLinkOutcome, mountAccountForms, resetLinkFrom, verifyLinkFrom } from './account-forms.js?v=9c510949';
 import { claimCharacter, newWriterId, takeHandoff } from './save-claim.js?v=079df520';
 import { gateFor, quietSession, suspendedNow } from './online-session.js?v=6f1348c8';
@@ -960,7 +961,24 @@ async function enter(gate, script, account, session, onSignedIn) {
     markContinued(session.player?.id);
   } catch (err) {
     console.warn('[online] save did not load', err);
-    showGate(gate, err?.status === 401 ? 'signed-out' : err?.code === 'groddle_suspended' ? 'suspended' : 'load-failed', { account, onSignedIn, onSignedOut: () => { boot(); } });
+    const gateKind = err?.status === 401 ? 'signed-out' : err?.code === 'groddle_suspended' ? 'suspended' : 'load-failed';
+    if (gateKind === 'load-failed') {
+      const msg = String(err?.message || 'Save did not load');
+      const invalid = /valid multiplayer save|incomplete multiplayer save|must not carry data/i.test(msg);
+      reportSaveErrorViaAccount(account, {
+        kind: invalid ? 'boot_invalid_save' : 'boot_load_failed',
+        status: Number(err?.status) || 0,
+        code: String(err?.code || err?.name || ''),
+        message: msg,
+        version: Number.isInteger(save?.version) ? save.version : 0,
+        build: String(script?.dataset?.build || ''),
+        detail: {
+          online: typeof navigator !== 'undefined' ? navigator.onLine !== false : true,
+          device: String(globalThis.GRODDLE_DEVICE || ''),
+        },
+      });
+    }
+    showGate(gate, gateKind, { account, onSignedIn, onSignedOut: () => { boot(); } });
     return;
   }
   gate.hidden = true;

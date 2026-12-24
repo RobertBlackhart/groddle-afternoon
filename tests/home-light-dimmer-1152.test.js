@@ -22,7 +22,7 @@ import {
   pickedLevel, pieceLightLevel, roomLightState, setPieceLight, setRoomLights, setUnderLight,
 } from '../public/js/home-lights.js?v=3a93a8d7';
 import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=6992a32a';
-import { buybackRoom } from '../public/js/home-buyback.js?v=fb9b49cc';
+import { buybackRoom } from '../public/js/home-buyback.js?v=254448ef';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

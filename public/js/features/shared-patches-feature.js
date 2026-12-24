@@ -74,8 +74,8 @@ import { itemName } from '../item-names.js?v=02574403';
 import { addItem, countItem, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
-import { saveStore, savedThrough } from '../save-store.js?v=e9b89017';
-import { patchesFeature } from './patches-feature.js?v=2016f185';
+import { saveStore, savedThrough } from '../save-store.js?v=7b513f32';
+import { patchesFeature } from './patches-feature.js?v=69eba325';
 import {
   COPY,
   GRANT_CLASSES,
@@ -100,7 +100,7 @@ import {
   sharedTreeReady,
   sharedTreeSkill,
   TRANTSFORM_VERB,
-} from '../shared-patches.js?v=6dc5744f';
+} from '../shared-patches.js?v=2ef0dc1f';
 
 export const SHARED_PATCHES_FEATURE_ID = 'shared-patches';
 const SYNC_RETRY_MS = 3000;

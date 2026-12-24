@@ -27,7 +27,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { createStuckAsker } from '../public/js/stuck-prompt.js?v=c1082459';
-import * as paradise from '../public/js/paradise-flight.js?v=f6ca05d6';
+import * as paradise from '../public/js/paradise-flight.js?v=9be19024';
 import * as summers from '../public/js/summers-day.js?v=fd0a9def';
 import * as greedy from '../public/js/greedy-street-spirit.js?v=b0ce2437';
 import * as winter from '../public/js/winter-walk.js?v=2d2b2bac';

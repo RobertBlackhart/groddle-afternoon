@@ -25,7 +25,7 @@ import { stylesSection } from '../tools/catalog/styles.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 
 import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=24e6b2ea';
-import '../public/js/features/tester-lab-feature.js?v=2eeac746';
+import '../public/js/features/tester-lab-feature.js?v=837cb18c';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { itemInfoCard } from '../public/js/item-info.js?v=279fba81';
 
@@ -43,7 +43,7 @@ import {
   slotColour,
 } from '../public/js/avatar-looks.js?v=4d581d65';
 import { lookMatrices } from '../public/js/avatar-rig.js?v=7a71faa8';
-import { normalizeAppearance } from '../public/js/character-builder.js?v=0b96d652';
+import { normalizeAppearance } from '../public/js/character-builder.js?v=8ce33a08';
 import { applyFaceLook, extractFaceLook } from '../public/js/clothing-sets.js?v=f767d142';
 import { tileJob } from '../public/js/avatar-tiles.js?v=80798a5e';
 
@@ -59,7 +59,7 @@ import {
   normalizeEventDecor,
   validateEventPlan,
 } from '../public/js/host-event.js?v=0e2881d8';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=345e7cb7';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=818ef0ba';
 import { page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

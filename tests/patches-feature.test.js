@@ -12,9 +12,9 @@ import {
   soilSpawnPlan,
   treeFrameUrl,
   patchesFeature,
-} from '../public/js/features/patches-feature.js?v=2016f185';
-import { FEATURES } from '../public/js/features/index.js?v=ba1c72c7';
-import { soilSpritePaths } from '../public/js/patches.js?v=03bd74ef';
+} from '../public/js/features/patches-feature.js?v=69eba325';
+import { FEATURES } from '../public/js/features/index.js?v=06461600';
+import { soilSpritePaths } from '../public/js/patches.js?v=b9d173ab';
 
 const ecology = JSON.parse(await readFile(new URL('../public/assets/content/street-ecology.json', import.meta.url), 'utf8'));
 

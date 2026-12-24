@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=462473ca';
-import { levitateHint, meditationFeature } from '../public/js/features/meditation-feature.js?v=25edf70e';
+import { levitateHint, meditationFeature } from '../public/js/features/meditation-feature.js?v=a21366e0';
 import { TOUCH_JUMP_EVENT } from '../public/js/touch-controls.js?v=2ffcb543';
-import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=8e550d33';
+import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=4fd89c27';
 
 function fakeEngine(overrides = {}) {
   const toasts = [];

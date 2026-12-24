@@ -83,13 +83,13 @@
  */
 
 import { bagTrailLine } from '../bag-trail.js?v=fe9c0e14';
-import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=b8d0eb16';
-import { mountReportsSheet } from '../ui/reports-sheet.js?v=4427d474';
-import { PICTURE_TEXT } from '../report-pictures.js?v=4c8b13c6';
+import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=2bd6d60b';
+import { mountReportsSheet } from '../ui/reports-sheet.js?v=46941698';
+import { PICTURE_TEXT } from '../report-pictures.js?v=4b017dca';
 import { canvasTransparent } from '../render-probe.js?v=b5d787b4';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
 import { imageFailureLine } from '../textures.js?v=70e1b100';
-import { mapVisit } from '../map-visit.js?v=a6bd313e';
+import { mapVisit } from '../map-visit.js?v=e3bbec56';
 import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=24e6b2ea';
 
 export const BUG_REPORT_FEATURE_ID = 'bug-report';

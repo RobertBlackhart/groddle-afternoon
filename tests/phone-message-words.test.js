@@ -9,9 +9,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXTRA_PARADISE_COURSES as PARADISE_COURSES, paradiseControls } from '../public/js/paradise-courses.js?v=198e1c31';
-import { BOARD_TEXT } from '../public/js/hi-signs-mp.js?v=a4c28f0c';
-import { HI_TEXT, hiHintText, hiWay } from '../public/js/hi-signs.js?v=3b166563';
-import { PHONE_TEXT } from '../public/js/phone/companion-data.js?v=7a4a729d';
+import { BOARD_TEXT } from '../public/js/hi-signs-mp.js?v=9f343de8';
+import { HI_TEXT, hiHintText, hiWay } from '../public/js/hi-signs.js?v=1954243b';
+import { PHONE_TEXT } from '../public/js/phone/companion-data.js?v=40fa94b4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

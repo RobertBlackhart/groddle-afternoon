@@ -419,6 +419,13 @@ export function accountParts({ baseUri, fetch: fetchFn = globalThis.fetch?.bind(
       return { status: r.status, data: r.data };
     },
 
+    /** Quiet client-side save failure diagnostic (POST /groddle/v1/save-errors). */
+    async reportSaveError(event) {
+      try {
+        await call('save-errors', { method: 'POST', body: event, keepalive: true });
+      } catch { /* best-effort diagnostic */ }
+    },
+
     /** The buddy list (the rest of the family: js/minn-account.js). */
     async buddies() {
       return buddyCall('Loading buddies', 'buddies');

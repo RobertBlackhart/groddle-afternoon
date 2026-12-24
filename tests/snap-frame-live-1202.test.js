@@ -35,10 +35,10 @@ import {
   setFramedSnapSource,
   snapFramedIn,
 } from '../public/js/snap-frame.js?v=c0ad0a82';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=e8c7111b';
-import { snapFrameFeature } from '../public/js/features/snap-frame-feature.js?v=783aebf1';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=d93cba9c';
+import { snapFrameFeature } from '../public/js/features/snap-frame-feature.js?v=fb134c2b';
 import { furnitureDef, furnitureSize, pieceArt, pieceScale, renderOrder } from '../public/js/home-decor.js?v=6992a32a';
-import { saleHitBox } from '../public/js/home-street-mp.js?v=81d0854f';
+import { saleHitBox } from '../public/js/home-street-mp.js?v=11717007';
 import { pickTarget } from '../public/js/pick.js?v=03bf7c7d';
 
 const OWNER = 77;

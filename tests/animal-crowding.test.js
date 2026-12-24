@@ -26,13 +26,13 @@ import {
   sadnessMax,
   sadnessStart,
   streetWidth,
-} from '../public/js/animal-crowding.js?v=748586dd';
+} from '../public/js/animal-crowding.js?v=68d4eb5a';
 import { SAD_PIGGY_LINES, ensurePiggyMood } from '../public/js/animal-mood.js?v=c8cc8797';
-import { createAnimalState } from '../public/js/animals.js?v=55004e3c';
-import { GAME_DAY_MS, getGameDayStartMs } from '../public/js/game-day.js?v=6a8d27b7';
-import { advanceYard, capturePiggy, createMachine, normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=a585e0e6';
-import { getVerbsFor } from '../public/content.js?v=4a3544cf';
-import { animalCrowdChanged, animalMoodFeature, crowdLimit } from '../public/js/features/animal-mood-feature.js?v=0ddc7524';
+import { createAnimalState } from '../public/js/animals.js?v=b49f6608';
+import { GAME_DAY_MS, getGameDayStartMs } from '../public/js/game-day.js?v=016ec791';
+import { advanceYard, capturePiggy, createMachine, normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=44e58fd0';
+import { getVerbsFor } from '../public/content.js?v=cf76b8f4';
+import { animalCrowdChanged, animalMoodFeature, crowdLimit } from '../public/js/features/animal-mood-feature.js?v=ccb7d472';
 
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');
 const fixed = (v) => () => v;
