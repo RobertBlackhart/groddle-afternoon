@@ -9,8 +9,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { BOOT_SIZES, BOOT_TREES, endBootScene, GROWN_CAP_MS, GROWN_MS, nextSize, treeOfDay, treePicture, treeSizeFor } from '../public/js/boot-scene.js?v=c2c2bd0d';
-import { BOOT_STEPS } from '../public/js/boot-progress.js?v=2dff5c94';
+import { BOOT_SIZES, BOOT_TREES, endBootScene, GROWN_CAP_MS, GROWN_MS, nextSize, treeOfDay, treePicture, treeSizeFor } from '../public/js/boot-scene.js?v=2d00ed27';
+import { BOOT_STEPS } from '../public/js/boot-progress.js?v=f4eb8713';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');
@@ -32,11 +32,14 @@ describe('the loading screen, Watch it grow', () => {
     assert.deepEqual(sizes, [...sizes].sort((a, b) => a - b));
     assert.equal(sizes[0], 1);
     assert.equal(sizes.at(-1), BOOT_SIZES);
-    assert.ok(treeSizeFor('code', 5000) <= treeSizeFor('screen'), 'the code step never outgrows the next');
+    // Austin 2026-12-23: a slow load is mostly the code, so most of the growing is spread over it.
+    assert.deepEqual([0, 0.2, 0.4, 0.6, 0.8, 1, 3].map((x) => treeSizeFor('code', x)), [1, 2, 3, 4, 5, 7, 7]);
+    assert.ok(treeSizeFor('code', 1) <= treeSizeFor('screen'), 'the code step never outgrows the next');
   });
 
   it('a size at a time, or straight there when the pictures are slow', () => {
     assert.equal(nextSize(0, 5), 1);
+    assert.equal(nextSize(6, 9, 50), 7);
     assert.equal(nextSize(2, 9, 50), 4, 'two at a time when the start is well ahead');
     assert.equal(nextSize(3, 5, 200), 4);
     assert.equal(nextSize(3, 9, 2000), 9);
@@ -84,7 +87,25 @@ describe('the loading screen, Watch it grow', () => {
     assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.boot-orb[\s\S]*?\.boot-fly, \.boot-firefly \{ display: none; \}/);
   });
 
-  it('the pictures never compete with the game: one at a time, low priority', () => {
-    assert.match(read('js/boot-scene.js'), /img\.fetchPriority = 'low';/);
+  it('the day\'s seedling is in the page, up before the game\'s code, and is the day\'s tree', () => {
+    for (const page of PAGES) {
+      const html = read(page);
+      const at = html.indexOf('<script id="boot-seedling">');
+      assert.ok(at > html.indexOf('id="boot-tree"') && at < html.indexOf('js/boot-progress.js'), page);
+      const code = html.slice(html.indexOf('>', at) + 1, html.indexOf('</script>', at));
+      const plant = (search) => {
+        const got = {};
+        const tree = { setAttribute: (k, v) => { got[k] = v; }, appendChild: (i) => { got.src = i.src; } };
+        vm.runInNewContext(code, { window: { location: { search } }, document: { getElementById: () => tree, createElement: () => ({}) }, Date, Math });
+        return got;
+      };
+      assert.equal(plant('')['data-tree'], treeOfDay());
+      assert.equal(plant('').src, treePicture(treeOfDay(), 1));
+      assert.equal(plant('?x=1&boottree=egg')['data-tree'], 'egg');
+      assert.equal(plant('?boottree=nope')['data-tree'], treeOfDay());
+      // The scene shows without waiting for the drawing library, and the steps without waiting for the game.
+      assert.match(html, /<script defer src="vendor\/pixi\//);
+      assert.match(html, /<script async type="module" src="js\/boot-progress\.js/);
+    }
   });
 });

@@ -19,8 +19,8 @@ import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=92ea
 import { GATE_COPY, JUJU_BOSS_GATES, SAVE_ALERT_COPY, bootDataFrom, deliverHandoff, gateFor, saveAlertFor } from '../public/js/online-boot.js?v=d6efb5b8';
 import { SAVE_STOPPED } from '../public/js/save-store.js?v=e9b89017';
 import { FORM_COPY, SETTINGS_COPY, resetLinkFrom } from '../public/js/account-forms.js?v=9c510949';
-import { restoreNeedsAsking, sizeLabel, slotForNewBackup, accountBackupFeature } from '../public/js/features/account-backup-feature.js?v=dd788bb9';
-import { FEATURES } from '../public/js/features/index.js?v=eea70e25';
+import { restoreNeedsAsking, sizeLabel, slotForNewBackup, accountBackupFeature } from '../public/js/features/account-backup-feature.js?v=3412c813';
+import { FEATURES } from '../public/js/features/index.js?v=69d53473';
 import { multiplayerEntryUrl } from '../public/js/game-mode.js?v=1ecf2899';
 import { SAVE_ENTRY_NAMES, createMultiplayerSaveStore } from '../public/js/save-store.js?v=e9b89017';
 import { HAS_SITE, SITE_DIR, serverPath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';

@@ -16,7 +16,7 @@
  * Watch it grow (2026-12-23): each step also grows the loading screen's tree and moves its sun or moon
  * (js/boot-scene.js, --boot-p on the loader).
  */
-import { growBootTree, mountBootScene } from './boot-scene.js?v=c2c2bd0d';
+import { growBootTree, mountBootScene } from './boot-scene.js?v=2d00ed27';
 import { startWhatsNew } from './whats-new.js?v=1b0e7bb9';
 
 export const BOOT_STEPS = Object.freeze(['code', 'screen', 'pictures', 'sounds', 'catalogs', 'recipes', 'world', 'street', 'look']);
@@ -55,7 +55,37 @@ export function countsAsCode(entry) {
   return /\.(?:m?js|css)$/.test(name);
 }
 
+/** How many files the code step fetches, when this browser has not counted a load yet (measured 2026-12-23). */
+export const CODE_FILES = 1200;
+/** The last load's count, so a slow load knows how far through the code it is. */
+export const CODE_FILES_KEY = 'groddle-boot-files';
+/**
+ * Where each step starts on the bar and in the tree's growth, 0 to 1: its share of a slow load's time
+ * (8 Mbps, 2026-12-23: the code took 30 of 43 seconds, the pictures 8). The code step fills its share
+ * file by file.
+ */
+export const STEP_AT = Object.freeze({ code: 0, screen: 0.66, pictures: 0.68, sounds: 0.84, catalogs: 0.87, recipes: 0.9, world: 0.92, street: 0.94, look: 0.98 });
+
+/** PURE: how far the start is, 0 to 1. */
+export function bootFraction(key, files = 0, expected = CODE_FILES) {
+  if (key !== 'code') return STEP_AT[key] ?? 0;
+  return STEP_AT.screen * Math.min(1, Math.max(0, files) / Math.max(1, expected));
+}
+
 let current = '';
+let expected = 0;
+
+function expectedFiles() {
+  if (expected) return expected;
+  let n = 0;
+  try { n = Number(globalThis.localStorage?.getItem(CODE_FILES_KEY)) || 0; } catch { n = 0; }
+  expected = n >= 300 && n <= 5000 ? n : CODE_FILES;
+  return expected;
+}
+
+function rememberFiles() {
+  try { if (files >= 300) globalThis.localStorage?.setItem(CODE_FILES_KEY, String(files)); } catch { /* the next load uses CODE_FILES */ }
+}
 let files = 0;
 let observer = null;
 let drawAt = 0;
@@ -73,13 +103,14 @@ function draw(doc) {
   if (!n || !words || n.loader.classList?.contains('is-error')) return;
   if (n.copy) n.copy.textContent = words.text;
   n.loader.dataset.bootStep = current;
-  n.loader.style?.setProperty?.('--boot-p', (words.step / words.of).toFixed(3));
-  growBootTree(current, files, doc);
+  const at = bootFraction(current, files, expectedFiles());
+  n.loader.style?.setProperty?.('--boot-p', at.toFixed(3));
+  growBootTree(current, at / STEP_AT.screen, doc);
   if (n.bar) {
     n.bar.hidden = false;
     n.bar.setAttribute('aria-valuenow', String(words.step));
     n.bar.setAttribute('aria-valuemax', String(words.of));
-    n.bar.style.setProperty('--boot-progress', `${Math.round(((words.step - 0.5) / words.of) * 100)}%`);
+    n.bar.style.setProperty('--boot-progress', `${Math.max(2, Math.round(at * 100))}%`);
   }
 }
 
@@ -115,7 +146,10 @@ function stopCounting() {
 export function bootStep(key, doc = globalThis.document) {
   const at = BOOT_STEPS.indexOf(key);
   if (at < 0 || at < BOOT_STEPS.indexOf(current)) return;
-  if (current === 'code' && key !== 'code') stopCounting();
+  if (current === 'code' && key !== 'code') {
+    stopCounting();
+    rememberFiles();
+  }
   current = key;
   draw(doc);
 }

@@ -5,18 +5,23 @@
  * at a time through its ten real sizes as the start goes (js/boot-progress.js names the steps),
  * butterflies by day and fireflies by night (data-boot-look on <html>). A tap shakes the tree.
  *
- * The art never holds up the game: the pictures are asked for one at a time at low priority, sizes are
- * skipped when they come in slower than the steps, and nothing waits for them. With no loader on the
- * page every call does nothing.
+ * The seedling is in the page itself (play/index.html boot-seedling). Most of a slow load is the game's
+ * code, so most of the growing is spread over it, file by file, and the next size is fetched before it is
+ * wanted. The art never holds up the game: one picture at a time, sizes skipped when they come in slower
+ * than the start goes, and nothing waits for them. With no loader on the page every call does nothing.
  */
 
 /** The six, one a day in this order. */
 export const BOOT_TREES = Object.freeze(['fruit', 'spice', 'bean', 'egg', 'bubble', 'gas']);
 export const BOOT_SIZES = 10;
-/** The size each step grows to (js/boot-progress.js BOOT_STEPS). The code step has three (treeSizeFor). */
-const STEP_SIZE = Object.freeze({ code: 1, screen: 3, pictures: 4, sounds: 5, catalogs: 6, recipes: 7, world: 8, street: 9, look: 10 });
+/** The code step grows it to this size, evenly over the files. */
+export const CODE_SIZES = 7;
+/** The size each later step grows to (js/boot-progress.js BOOT_STEPS). */
+const STEP_SIZE = Object.freeze({ screen: 7, pictures: 7, sounds: 8, catalogs: 8, recipes: 8, world: 9, street: 9, look: 10 });
+/** The pictures take a while on a slow connection: it grows once more this long into them. */
+export const PICTURES_GROW_MS = 3000;
 /** At least this long at each size, so a fast load still shows the tree growing. */
-export const SIZE_MS = 120;
+export const SIZE_MS = 170;
 /** A picture slower than this: the tree jumps to the size the start has reached. */
 export const SLOW_MS = 600;
 /** The full-grown tree is seen this long before the game shows, and the game waits for it at most GROWN_CAP_MS. */
@@ -29,9 +34,9 @@ export function treeOfDay(date = new Date()) {
   return BOOT_TREES[day % BOOT_TREES.length];
 }
 
-/** PURE: the size (1 to 10) for a step; the code step, the longest, grows with the files fetched. */
-export function treeSizeFor(step, files = 0) {
-  if (step === 'code') return files >= 500 ? 3 : files >= 150 ? 2 : 1;
+/** PURE: the size (1 to 10) for a step; `share` is how much of the code is in, 0 to 1. */
+export function treeSizeFor(step, share = 0) {
+  if (step === 'code') return 1 + Math.floor(Math.min(1, Math.max(0, share)) * (CODE_SIZES - 1) + 1e-9);
   return STEP_SIZE[step] || 1;
 }
 
@@ -42,7 +47,7 @@ export function treeSizeFor(step, files = 0) {
 export function nextSize(shown, target, lastMs = 0) {
   if (shown >= target) return 0;
   if (lastMs > SLOW_MS) return target;
-  return shown && target - shown > 3 ? shown + 2 : shown + 1;
+  return shown && target - shown > 4 ? shown + 2 : shown + 1;
 }
 
 export const treePicture = (tree, size) => `assets/boot/trees/${tree}-${size}.webp`;
@@ -71,17 +76,31 @@ function show(img, size) {
 
 function pump(doc) {
   if (!scene || scene.busy || !wanted(doc)) return;
-  const size = nextSize(scene.shown, scene.target, scene.grown ? Infinity : scene.lastMs);
+  if (scene.ready && scene.ready.size <= scene.target && !scene.grown) {
+    const { img, size } = scene.ready;
+    const wait = scene.shownAt + SIZE_MS - Date.now();
+    if (wait > 0) {
+      clearTimeout(scene.timer);
+      scene.timer = setTimeout(pump, wait, doc);
+      return;
+    }
+    scene.ready = null;
+    show(img, size);
+  }
+  // Up to date: the next size is fetched now, ready for when it is wanted.
+  const size = nextSize(scene.shown, scene.target, scene.grown ? Infinity : scene.lastMs) || (scene.ready || scene.shown >= BOOT_SIZES ? 0 : scene.shown + 1);
   if (!size) return;
   scene.busy = true;
   const t0 = Date.now();
   const img = doc.createElement('img');
   img.alt = '';
   img.decoding = 'sync';
-  img.fetchPriority = 'low';
+  // Ahead of the code's hundreds of files, or it waits behind all of them; each is small (4 to 84 KB).
+  img.fetchPriority = 'high';
   const next = (ok) => {
-    if (ok) show(img, size);
-    else scene.shown = size; // a picture that would not load is skipped
+    if (!ok) scene.shown = size; // a picture that would not load is skipped
+    else if (scene.grown) show(img, size);
+    else scene.ready = { img, size };
     scene.busy = false;
     if (scene.shown >= BOOT_SIZES) scene.onGrown?.();
     pump(doc);
@@ -89,14 +108,15 @@ function pump(doc) {
   img.src = treePicture(scene.kind, size);
   img.decode().then(() => {
     scene.lastMs = Date.now() - t0;
-    setTimeout(next, Math.max(0, scene.shownAt + SIZE_MS - Date.now()), true);
+    next(true);
   }, () => next(false));
 }
 
-/** js/boot-progress.js: the start is on this step (and has fetched this many files). */
-export function growBootTree(step, files = 0, doc = globalThis.document) {
+/** js/boot-progress.js: the start is on this step (`share`: how much of the code is in, 0 to 1). */
+export function growBootTree(step, share = 0, doc = globalThis.document) {
   if (!scene) return;
-  scene.target = Math.max(scene.target, treeSizeFor(step, files));
+  scene.target = Math.max(scene.target, treeSizeFor(step, share));
+  if (step === 'pictures') setTimeout(growBootTree, PICTURES_GROW_MS, 'sounds', 0, doc);
   pump(doc);
 }
 
@@ -138,9 +158,9 @@ function addFliers(doc, stage, dark) {
 export function mountBootScene(doc = globalThis.document) {
   const tree = doc?.getElementById?.('boot-tree');
   if (!tree || scene) return false;
-  // QA: ?boottree=<kind> shows one of the six.
-  const asked = new URLSearchParams(globalThis.location?.search || '').get('boottree');
-  scene = { tree, kind: BOOT_TREES.includes(asked) ? asked : treeOfDay(), shown: 0, shownAt: 0, target: 1, lastMs: 0, busy: false, grown: false, onGrown: null };
+  // The page already put the seedling up and named the day's tree.
+  const kind = BOOT_TREES.includes(tree.dataset.tree) ? tree.dataset.tree : treeOfDay();
+  scene = { tree, kind, shown: tree.firstElementChild ? 1 : 0, shownAt: Date.now(), ready: null, timer: 0, target: 1, lastMs: 0, busy: false, grown: false, onGrown: null };
   tree.dataset.tree = scene.kind;
   addFliers(doc, tree.parentElement, doc.documentElement.dataset.bootLook === 'dark');
   doc.getElementById('boot-loader').addEventListener('pointerdown', (e) => {

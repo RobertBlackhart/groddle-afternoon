@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BOOT_STEPS, BOOT_TEXT, bootStep, bootStepText, countsAsCode, startBootProgress } from '../public/js/boot-progress.js?v=2dff5c94';
+import { BOOT_STEPS, BOOT_TEXT, bootFraction, bootStep, bootStepText, countsAsCode, startBootProgress } from '../public/js/boot-progress.js?v=f4eb8713';
 import { FakeEl } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -59,11 +59,20 @@ describe('G1117: the loading card says how far the start has got', () => {
     assert.equal(seen, null, 'the count stops once the code is in');
     assert.equal(els['boot-loader-copy'].textContent, 'Loading sounds · step 4 of 9');
     assert.equal(els['boot-loader-bar'].getAttribute('aria-valuenow'), '4');
-    assert.equal(els['boot-loader-bar'].style['--boot-progress'], '39%');
+    assert.equal(els['boot-loader-bar'].style['--boot-progress'], '84%');
     bootStep('screen', doc);
     assert.equal(els['boot-loader'].dataset.bootStep, 'sounds', 'never backwards');
     bootStep('look', doc);
     assert.equal(els['boot-loader-copy'].textContent, 'Getting your look ready · step 9 of 9');
+  });
+
+  it('the bar follows a slow load\'s time: the code fills two thirds of it, file by file, and it never goes back', () => {
+    assert.equal(bootFraction('code', 0, 1200), 0);
+    assert.equal(bootFraction('code', 600, 1200), 0.33);
+    assert.equal(bootFraction('code', 9000, 1200), bootFraction('screen'));
+    const at = BOOT_STEPS.map((k) => bootFraction(k));
+    assert.deepEqual(at, [...at].sort((x, y) => x - y));
+    assert.ok(at.at(-1) < 1);
   });
 
   it('both play pages load it ahead of game.js, with the bar in the card; game.js names each step', () => {

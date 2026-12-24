@@ -149,7 +149,8 @@
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
   <script src="js/data-versions.js?v=f53eb86f"></script>
   <script src="js/data-urls.js?v=679ebe7e"></script>
-  <script src="vendor/pixi/pixi-8.23.0.min.js"></script>
+  <!-- defer: the loading screen shows without waiting for it; it still runs ahead of game.js. -->
+  <script defer src="vendor/pixi/pixi-8.23.0.min.js"></script>
   <link rel="icon" href="favicon.svg?v=41afad3f" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico?v=arch" sizes="32x32" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=41afad3f" />
@@ -349,6 +350,25 @@
             <path fill="url(#boot-path-fade)" d="M199 0C168 70 58 140 2 270H112C108 170 218 90 217 0Z" />
           </svg>
           <div id="boot-tree" class="boot-tree"></div>
+          <!-- The day's seedling, asked for here so it is up before the game's code comes in (js/boot-scene.js
+               treeOfDay, and grows it from there). QA: ?boottree=<kind>. -->
+          <script id="boot-seedling">
+            (function bootSeedling(w, d) {
+              var trees = ['fruit', 'spice', 'bean', 'egg', 'bubble', 'gas'];
+              var now = new Date();
+              var kind = trees[Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000) % 6];
+              var asked = /[?&]boottree=(\w+)/.exec(w.location.search || '');
+              if (asked && trees.indexOf(asked[1]) >= 0) kind = asked[1];
+              var tree = d.getElementById('boot-tree');
+              var img = d.createElement('img');
+              img.alt = '';
+              img.fetchPriority = 'high';
+              img.src = 'assets/boot/trees/' + kind + '-1.webp';
+              tree.setAttribute('data-tree', kind);
+              tree.setAttribute('data-size', '1');
+              tree.appendChild(img);
+            })(window, document);
+          </script>
         </div>
       </div>
       <div class="boot-loader-card">
@@ -1302,8 +1322,8 @@
   <!-- Password managers skip the game's own boxes (chat, searches, names); the account forms keep autofill. -->
   <script type="module" src="js/no-autofill.js?v=6a1a4382"></script>
   <!-- G1117: ahead of game.js, so the loading card counts the game's code as it downloads. -->
-  <script type="module" src="js/boot-progress.js?v=2dff5c94"></script>
+  <script async type="module" src="js/boot-progress.js?v=f4eb8713"></script>
   <!-- game.js loads once the multiplayer save is in memory (js/online-boot.js). -->
-  <script type="module" id="online-boot" src="js/online-boot.js?v=d6efb5b8" data-game="game.js?v=84b69f50"></script>
+  <script type="module" id="online-boot" src="js/online-boot.js?v=d6efb5b8" data-game="game.js?v=3ea699b0"></script>
 </body>
 </html>
