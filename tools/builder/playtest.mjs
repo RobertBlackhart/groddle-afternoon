@@ -33,8 +33,8 @@ import { existsSync, mkdirSync, statSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { reachRoutes } from '../../public/js/builder/reach-graph.js?v=40dbae43';
-import { zoneArrivals } from '../../public/js/builder/validate.js?v=ae4858fe';
+import { reachRoutes } from '../../public/js/builder/reach-graph.js?v=b5b4ea6a';
+import { zoneArrivals } from '../../public/js/builder/validate.js?v=f00e20f1';
 
 const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.html': 'text/html', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.jpg': 'image/jpeg', '.atlas': 'text/plain', '.xml': 'text/xml' };
 const SITE_ONLY = /^\/(wp-json|wp-admin|wp-login\.php|console|minn-admin|wp-content|minn|builder-art)(\/|$)/;

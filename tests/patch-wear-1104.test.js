@@ -45,7 +45,7 @@ after(() => {
 
 const { TREEHOUSE, TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=a9eae7d3');
 const { maxWear } = await import('../public/js/home-cultivation.js?v=ccb320f7');
-const { homesFeature, patchItemForPlot, patchUseWear, PATCH_DIG_WEAR } = await import('../public/js/features/homes-feature.js?v=59c528bc');
+const { homesFeature, patchItemForPlot, patchUseWear, PATCH_DIG_WEAR } = await import('../public/js/features/homes-feature.js?v=ab6ad1af');
 const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=fb1c4f61');
 const { patchTreeYield } = await import('../public/js/patches.js?v=b9d173ab');
 const { itemBaseCost } = await import('../public/js/vendor.js?v=8d1a2b90');

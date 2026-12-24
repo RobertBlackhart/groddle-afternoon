@@ -14,10 +14,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BUTLER_HINTS, createButlerState, pickHint } from '../public/js/butler.js?v=3663eedc';
-import { ownerHintCtx } from '../public/js/features/butler-feature.js?v=2e515451';
-import { countHouseVisit, homesFeature } from '../public/js/features/homes-feature.js?v=59c528bc';
+import { ownerHintCtx } from '../public/js/features/butler-feature.js?v=ccab6b82';
+import { countHouseVisit, homesFeature } from '../public/js/features/homes-feature.js?v=ab6ad1af';
 import { homeTowerFeature, towerApi } from '../public/js/features/home-tower-feature.js?v=7aeed077';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=ba92d709';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=63269e01';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -152,5 +152,18 @@ describe('the Butler reads them', () => {
     ctx = ownerHintCtx(engine);
     assert.deepEqual([ctx.usedHouseCommand, ctx.usedTowerCommand], [true, true]);
     assert.equal(HOUSE.when(ctx) || TOWER.when(ctx), false);
+  });
+  it('I769: a Storage Display Box placed in any room of any home ends the hint to get one', () => {
+    const engine = stubEngine();
+    const sdb = { placed: [{ id: 'f1', classTsid: 'bag_furniture_sdb', x: 200 }] };
+    const placed = (slice) => {
+      homesFeature.restore(slice, engine);
+      return ownerHintCtx(engine).sdbPlaced;
+    };
+    assert.equal(placed({}), false);
+    assert.equal(placed({ decor: sdb }), true, 'the ground floor');
+    assert.equal(placed({ floors: { upper: [sdb] } }), true, 'upstairs');
+    assert.equal(placed({ apartment: sdb }), true, 'an apartment');
+    homesFeature.restore({}, engine);
   });
 });

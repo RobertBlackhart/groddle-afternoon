@@ -20007,7 +20007,7 @@ export const homesFeature = {
 
   /** QA / tests. */
   _state() {
-    return { roomParts: homeRoomParts, buyback, decor, houseDecor, towerDecor, aptDecor, aptAt, aptCult, bogCult, treeDecor, treeCult, treeAt, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
+    return { rooms: homeRooms(), roomParts: homeRoomParts, buyback, decor, houseDecor, towerDecor, aptDecor, aptAt, aptCult, bogCult, treeDecor, treeCult, treeAt, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
   },
   _runFurnitureAction(engine, action, arg) {
     return runFurnitureAction(engine, action, arg);
