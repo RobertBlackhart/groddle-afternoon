@@ -78,10 +78,10 @@ export async function addStreets(d, { inventory, picture, slug }) {
   const oneWay = json('assets/content/one-way-roads.json').streets || {};
   const jobs = json('assets/content/street-jobs.json');
   const strips = json('assets/content/loading-images.json');
-  const [ecology, vendor, npcs, stores, sj, routes, hidden, wintry, subway, maps, reach, exploration, resources, patches] = await Promise.all([
+  const [ecology, vendor, npcs, stores, sj, routes, hidden, wintry, subway, maps, reach, exploration, resources, patches, races] = await Promise.all([
     mod('street-ecology.js'), mod('vendor.js'), mod('vendor-npcs.js'), mod('store-catalog.js'), mod('street-jobs.js'), mod('map-routes.js'),
     mod('hidden-floors.js'), mod('wintry-portal.js'), mod('subway-line.js'), mod('hub-map-backgrounds.js'), mod('quest-reach.js'), mod('exploration.js'), mod('resource-nodes.js'),
-    mod('patches.js'),
+    mod('patches.js'), mod('races.js'),
   ]);
   // #749 on the card: a strip leaves its sky out; the page draws it over its own day sky.
   const { stripDaySkyStops } = await mod('loading-sky.js');
@@ -198,6 +198,8 @@ export async function addStreets(d, { inventory, picture, slug }) {
       for (const [c, n] of Object.entries(ecoRow?.counts || {})) if (!POPULATED.test(c) && !nodeIds.has(c) && c !== 'street_spirit' && c !== 'garden' && !(c in (pop.featureCounts || {}))) add(c, n);
       for (const rows of [eco.wildlife, eco.furniture, eco.soil]) for (const [c, n] of Object.entries(rows?.[g] || {})) add(c, n);
     }
+    // #1787: Race Ticket Dispensers live on the 11 archived streets in js/races.js RACE_DISPENSER_STREETS.
+    if (races.hasRaceDispenser(g)) add('race_ticket_dispenser', 1);
     for (const [c, n] of here) {
       having.set(c, (having.get(c) || 0) + 1);
       if (!withIt.has(c)) withIt.set(c, []);
