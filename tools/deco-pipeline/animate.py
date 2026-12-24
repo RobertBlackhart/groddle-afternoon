@@ -88,6 +88,10 @@ SETTINGS = {'version': 1, 'fps': FPS, 'max_period': MAX_PERIOD, 'need': NEED_TEX
             'lossless_over': build.SETTINGS['lossless_over']}
 
 # Frame scripts that change the loop (decompiled with FFDec -export script, data only):
+# #1778: Shim Shiri's giant monster tails pivot outside their SWF FrameSize on frames 2..20
+# (up to 8.1 stage px). Flash didn't clip child MovieClips to FrameSize, so expand the FFDec
+# render stage by (dx, dy) stage px on every side and keep signed trim offsets relative to the stage.
+STAGE_PAD = {f'dino_00{i}_bum_tail': (12, 12) for i in range(1, 7)}
 # hell_yelling_head_v2_fla.MainTimeline frame350: this.gotoAndPlay("half blink").
 LOOP_FROM = {'hell_yelling_head_v2': 'half blink'}
 
@@ -506,9 +510,25 @@ def pack(sizes, max_side=MAX_SIDE, pad=PAD):
         width = min(max_side, int(width * 1.15) + 1)
 
 
-def frame_images(render_dir, period, stage, zoom, size, drawn_dir=None):
-    """Each frame resampled to `size`; with `drawn_dir` (the eraser-drawn render) its erasers cut."""
-    blank = lambda: Image.new('RGBA', (max(1, round(stage[0] * zoom)), max(1, round(stage[1] * zoom))))
+def stage_resample_padded(ren, stage, zoom, size, pad, pad_px):
+    """Resample a padded FFDec render (stage grown by `pad` stage px on every side) to
+    `size + 2 * pad_px` at the exact same pixel scale as stage_resample(stage -> size)."""
+    dx, dy = pad
+    px_pad, py_pad = pad_px
+    sx = stage[0] * zoom / size[0]
+    sy = stage[1] * zoom / size[1]
+    x0 = max(0.0, dx * zoom - px_pad * sx)
+    y0 = max(0.0, dy * zoom - py_pad * sy)
+    out_w, out_h = size[0] + 2 * px_pad, size[1] + 2 * py_pad
+    x1 = min(float(ren.width), x0 + out_w * sx)
+    y1 = min(float(ren.height), y0 + out_h * sy)
+    return ren.resize((out_w, out_h), Image.LANCZOS, box=(x0, y0, x1, y1))
+
+
+def frame_images(render_dir, period, stage, zoom, size, drawn_dir=None, pad=None, pad_px=(0, 0)):
+    """Each frame resampled to `size` (plus 2*pad_px when stage-padded); with `drawn_dir` its erasers cut."""
+    pstage = (stage[0] + 2 * pad[0], stage[1] + 2 * pad[1]) if pad else stage
+    blank = lambda: Image.new('RGBA', (max(1, round(pstage[0] * zoom)), max(1, round(pstage[1] * zoom))))
     for i in range(1, period + 1):
         p = os.path.join(render_dir, f'{i}.png')
         ren = build.load(p) if os.path.exists(p) else blank()
@@ -518,18 +538,22 @@ def frame_images(render_dir, period, stage, zoom, size, drawn_dir=None):
             if drawn.size != ren.size:
                 raise ValueError(f'{render_dir} frame {i}: the eraser-drawn render is {drawn.size}, not {ren.size}')
             ren = unerase(ren, drawn)
-        yield build.stage_resample(ren, stage, zoom, size)
+        if pad:
+            yield stage_resample_padded(ren, stage, zoom, size, pad, pad_px)
+        else:
+            yield build.stage_resample(ren, stage, zoom, size)
 
 
-def make_strip(render_dir, period, stage, zoom, size, scale, seq_from=None, drawn_dir=None, pin=None):
+def make_strip(render_dir, period, stage, zoom, size, scale, seq_from=None, drawn_dir=None, pin=None, pad=None):
     """Unique trimmed frames of one strip at `scale` x `size` -> (frames, seq, px size). Identical
     frames are stored once; `seq_from` (the 2x strip's sequence) makes a 3x strip store the same
     frames, so both strips share one sequence. `pin` ({'seq', 'rects'} of the strip already
     shipped, --keep-rects) cuts every frame on its old trim box instead of its own, so the
     frames keep their place and size on the deco's canvas."""
     px = (max(1, round(size[0] * scale)), max(1, round(size[1] * scale)))
+    pad_px = (int(math.floor(pad[0] * px[0] / stage[0])), int(math.floor(pad[1] * px[1] / stage[1]))) if pad else (0, 0)
     uniq, seq, frames = {}, [], []
-    for i, img in enumerate(frame_images(render_dir, period, stage, zoom, px, drawn_dir)):
+    for i, img in enumerate(frame_images(render_dir, period, stage, zoom, px, drawn_dir, pad, pad_px)):
         if seq_from is not None and seq_from[i] < len(frames):
             seq.append(seq_from[i])
             continue
@@ -537,20 +561,22 @@ def make_strip(render_dir, period, stage, zoom, size, scale, seq_from=None, draw
         b = trim_box(a)
         if pin is not None:
             old = pin['rects'][pin['seq'][i]]
-            b = None if old[2] == 0 else (old[4], old[5], old[4] + old[2], old[5] + old[3])
+            b = None if old[2] == 0 else (old[4] + pad_px[0], old[5] + pad_px[1], old[4] + old[2] + pad_px[0], old[5] + old[3] + pad_px[1])
         if b is None:
             key = 'empty'
             crop = None
+            sb = None
         else:
             crop = np.ascontiguousarray(a[b[1]:b[3], b[0]:b[2]])
-            key = hashlib.sha1(crop.tobytes() + struct.pack('<4i', *b)).hexdigest()
+            sb = (b[0] - pad_px[0], b[1] - pad_px[1], b[2] - pad_px[0], b[3] - pad_px[1])
+            key = hashlib.sha1(crop.tobytes() + struct.pack('<4i', *sb)).hexdigest()
         if seq_from is not None:
             key = seq_from[i]
         if pin is not None:
             key = ('pin', pin['seq'][i])
         if key not in uniq:
             uniq[key] = len(frames)
-            frames.append((b, crop))
+            frames.append((sb, crop))
         seq.append(uniq[key])
     return frames, seq, px
 
@@ -749,10 +775,23 @@ def cmd_build(args):
             os.makedirs(src)
             for r, swf in items:
                 dst = os.path.join(src, r['name'] + '.swf')
+                pad = STAGE_PAD.get(r['name'])
                 if r['frames'] > r['root']:
-                    wrap(swf, dst, r['frames'])
+                    if pad:
+                        tmp_wrap = os.path.join(src, r['name'] + '.wrap.swf')
+                        wrap(swf, tmp_wrap, r['frames'])
+                        swfinfo.rewrite(tmp_wrap, dst, pad_px=pad)
+                        os.remove(tmp_wrap)
+                    else:
+                        wrap(swf, dst, r['frames'])
+                elif pad:
+                    swfinfo.rewrite(swf, dst, pad_px=pad)
                 else:
                     os.symlink(swf, dst)
+                if pad:
+                    r['pad'] = list(pad)
+                else:
+                    r.pop('pad', None)
                 if r.get('erase'):
                     eraser_drawn(dst, os.path.join(src, r['name'] + DRAWN + '.swf'))
             t0 = time.time()
@@ -780,6 +819,7 @@ def process(r, render_dir, zoom, work, drawn_dir=None):
     n = r['name']
     stage = r['stage']
     size2 = r['size']
+    pad = tuple(r['pad']) if r.get('pad') else None
     strips = []
     seq2 = None
     tmp = os.path.join(work, 'enc')
@@ -801,7 +841,7 @@ def process(r, render_dir, zoom, work, drawn_dir=None):
         shrink = lambda old, new: 1.0 if density == 1 and magnified(r) and new < 1.0 < old else new
         frames = None
         while density == 1 or scale >= floor:
-            frames, seq, px = make_strip(render_dir, r['frames'], stage, zoom, size2, scale, None if density == 1 else seq2, drawn_dir)
+            frames, seq, px = make_strip(render_dir, r['frames'], stage, zoom, size2, scale, None if density == 1 else seq2, drawn_dir, None, pad)
             if strip_bytes(frames) > budget * 0.9 and scale > 0.25:
                 scale = shrink(scale, scale * math.sqrt(budget * 0.85 / strip_bytes(frames)))
                 frames = None
@@ -835,6 +875,8 @@ def process(r, render_dir, zoom, work, drawn_dir=None):
         'strips': [{'density': s['density'], 'file': s['file'], 'res': s['res'], 'w': s['w'], 'h': s['h'], 'rects': s['rects']}
                    for s in strips],
     }
+    if pad:
+        data['pad'] = [round(pad[0] * size2[0] / stage[0], 2), round(pad[1] * size2[1] / stage[1], 2)]
     with open(os.path.join(OUT, n + '.json'), 'w') as f:
         f.write(json.dumps(data, separators=(',', ':')) + '\n')
     r['json_sha'] = build.sha(os.path.join(OUT, n + '.json'))[:16]

@@ -130,15 +130,35 @@ describe('frame strips (tools/deco-pipeline/animate.py)', () => {
         assert.ok(existsSync(path), s.file);
         assert.deepEqual(webpSize(path), [s.w, s.h], s.file);
         assert.ok(s.w <= 4096 && s.h <= 4096, s.file);
+        const [padX, padY] = Array.isArray(d.pad) ? [Math.ceil(d.pad[0] * s.res), Math.ceil(d.pad[1] * s.res)] : [0, 0];
         for (const [x, y, w, h, ox, oy] of s.rects) {
           assert.ok(x + w <= s.w && y + h <= s.h, `${s.file}: rect inside the atlas`);
-          assert.ok(ox + w <= Math.round(d.size[0] * s.res) + 1 && oy + h <= Math.round(d.size[1] * s.res) + 1, `${s.file}: trim inside the frame`);
+          assert.ok(
+            ox >= -padX - 1 &&
+              oy >= -padY - 1 &&
+              ox + w <= Math.round(d.size[0] * s.res) + padX + 1 &&
+              oy + h <= Math.round(d.size[1] * s.res) + padY + 1,
+            `${s.file}: trim inside the frame`
+          );
         }
       }
       // The 2x strip has the still's logical size (the still and the loop swap in place).
       if (existsSync(join(root, `public/assets/decos/groddle/${n}.webp`))) {
         assert.deepEqual(webpSize(join(root, `public/assets/decos/groddle/${n}.webp`)), d.size, `${n}: still and strip size`);
       }
+    }
+  });
+
+  it('Shim Shiri giant monster tails (#1778) pad past the SWF stage so swinging tips never clip', () => {
+    for (let i = 1; i <= 6; i += 1) {
+      const name = `dino_00${i}_bum_tail`;
+      const d = anim(name);
+      assert.ok(Array.isArray(d.pad) && d.pad[0] > 0 && d.pad[1] > 0, `${name}: should record stage padding`);
+      const s = d.strips[0];
+      assert.ok(
+        s.rects.some(([, , w, h, ox, oy]) => ox < 0 || oy < 0 || ox + w > Math.round(d.size[0] * s.res) || oy + h > Math.round(d.size[1] * s.res)),
+        `${name}: padded strip should preserve swinging tail overhang outside logical stage`
+      );
     }
   });
 
