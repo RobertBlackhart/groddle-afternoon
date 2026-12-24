@@ -20,7 +20,7 @@ import {
   normalizeKeySpawnState,
   soloKeyStep,
 } from '../public/js/door-key-spawns.js?v=8e6b40bb';
-import { doorKeysFeature, resetDoorKeysForTest, sharedKeyStacks } from '../public/js/features/door-keys-feature.js?v=43c4f668';
+import { doorKeysFeature, resetDoorKeysForTest, sharedKeyStacks } from '../public/js/features/door-keys-feature.js?v=0d3d446d';
 import { createDroppedItemState, dropInventoryStack, listDroppedStacks, pickupDroppedStack } from '../public/js/world-items.js?v=3f625b2d';
 import { isStandable, platformYAt, platformsScreen, streetWidth, streetHeight } from '../public/js/street-model.js?v=4ded635c';
 import { doorKeysData } from '../tools/build-realtime-door-keys.mjs';

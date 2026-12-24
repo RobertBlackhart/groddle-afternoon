@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { joinableStreet, sharedStreet } from '../public/js/shared-street.js?v=12914512';
+import { joinableStreet, sharedStreet } from '../public/js/shared-street.js?v=576f48a9';
 import {
   EVENT_LINK_EVENT,
   HOME_HOSTS,

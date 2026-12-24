@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d488b374';
 import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=d187750c';
-import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=f4cfc38e';
+import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=4b90f6c3';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');

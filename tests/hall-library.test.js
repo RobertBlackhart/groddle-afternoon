@@ -30,7 +30,7 @@ import { OPEN_HALL_STREETS, hallUnlisted, setHallFeatures } from '../public/js/g
 import { mergeHalls } from '../public/js/street-jobs-mp.js?v=5c8cf18d';
 import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=6ee47fb4';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
-import { joinableStreet } from '../public/js/shared-street.js?v=12914512';
+import { joinableStreet } from '../public/js/shared-street.js?v=576f48a9';
 import { HALL_BOOK_PLACES, libraryRows } from '../public/js/group-hall-books.js?v=af31cb96';
 import { bindBook } from '../public/js/books.js?v=7a9fa99d';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';

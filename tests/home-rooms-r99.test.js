@@ -36,7 +36,7 @@ const { homeLiveParts } = await import('../public/js/home-live.js?v=ad73d0e9');
 const { abodeRows } = await import('../public/js/ui/abode-slots.js?v=ff6f7bf5');
 const { homeRoomKey: finderKey } = await import('../public/js/features/item-finder-feature.js?v=9f677eb9');
 
-const { joinableStreet } = await import('../public/js/shared-street.js?v=12914512');
+const { joinableStreet } = await import('../public/js/shared-street.js?v=576f48a9');
 const { arrivalInside } = await import('../public/js/arrival-line.js?v=9155b1ad');
 const { indoorReason } = await import('../public/js/indoors.js?v=8d5922cc');
 const { visitHomeKey } = await import('../public/js/features/vine-radio-feature.js?v=71ad2005');

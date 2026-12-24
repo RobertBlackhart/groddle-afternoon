@@ -40,8 +40,8 @@ import {
   talkStateFor,
 } from '../public/js/hell-bar.js?v=adce6e62';
 import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=cf35a0bf';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=af995d18';
-import { FEATURES } from '../public/js/features/index.js?v=fd2db43b';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=734e3fb9';
+import { FEATURES } from '../public/js/features/index.js?v=71781d57';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

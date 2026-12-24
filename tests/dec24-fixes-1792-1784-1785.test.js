@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=883a6b22';
 import { bootDataFrom } from '../public/js/online-boot.js?v=931b589f';
 import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=e9b89017';
+import { joinableStreet, publicStreet, sharedStreet } from '../public/js/shared-street.js?v=576f48a9';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 
@@ -134,5 +135,30 @@ describe('#1792: Server MultiplayerSave.php guards against version=0 overwrite a
     const manifest = JSON.parse(readFileSync(join(SITE_DIR, 'minn.json'), 'utf8'));
     assert.ok(Array.isArray(manifest.tables.groddle_mp_save_backups));
     assert.ok(manifest.tables.groddle_mp_save_backups.includes('KEY user_saved (user_id,saved_at)'));
+  });
+});
+
+describe('#1784: Leaving own home street never advertises transient RH_HOME_* to realtime server', () => {
+  it('publicStreet() and sharedStreet() return empty while streetTsid is still RH_HOME_* after inHome clears', () => {
+    const engine = {
+      player: { x: 0, y: 0 },
+      streetTsid: 'RH_HOME_EXT',
+      homeContext: () => ({ inHome: false }),
+      query: () => null,
+      streetExists: (s) => s === 'GA5T',
+    };
+    assert.equal(publicStreet(engine), '');
+    assert.equal(sharedStreet(engine), '');
+    // When realtimeStreet explicitly returns the owner's HOME_<id>, sharedStreet still reports HOME_<id>.
+    const inHomeEngine = {
+      ...engine,
+      homeContext: () => ({ inHome: true }),
+      query: (k) => (k === 'realtimeStreet' ? 'HOME_645' : null),
+    };
+    assert.equal(sharedStreet(inHomeEngine), 'HOME_645');
+    // joinableStreet continues to allow RH_HOME_* for compatibility (#1160).
+    assert.equal(joinableStreet('RH_HOME_EXT', engine), true);
+    // Once the destination public street loads, sharedStreet reports it normally.
+    assert.equal(sharedStreet({ ...engine, streetTsid: 'GA5T' }), 'GA5T');
   });
 });

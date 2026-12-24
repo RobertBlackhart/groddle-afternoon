@@ -10,11 +10,16 @@
 
 import { isPrivateStreet } from './private-streets.js?v=e0a38930';
 
+// #1784 / #1160: local home scene keys (RH_HOME_EXT, RH_HOME_INT, ...) are never public streets;
+// leaving a home clears inHome before the destination street loads, so publicStreet must ignore them.
+const HOME_SCENE_RE = /^RH_HOME_[0-9A-Z_]{1,24}$/;
+
 /** The public street others can share with you now, or '' in a private place. */
 export function publicStreet(engine) {
   if (!engine?.player || !engine.streetTsid) return '';
   if (engine.transientInstance?.()) return '';
   if (engine.homeContext?.().inHome) return '';
+  if (HOME_SCENE_RE.test(String(engine.streetTsid))) return '';
   if (isPrivateStreet(engine.streetTsid)) return '';
   return String(engine.streetTsid);
 }
@@ -40,7 +45,6 @@ export function sharedStreet(engine) {
  * a home scene key, a home (homes.go HOME_/HOUSE_/TOWER_/APT_/TREE_), an instance the server mints
  * (PARTY_, PARTY_EV_, RACE_, CROWNS_, MAYHEM_, TRAIN_), a hall's club room and a Bureaucratic Hall's scene.
  */
-const HOME_SCENE_RE = /^RH_HOME_[0-9A-Z_]{1,24}$/;
 const HOME_RE = /^(?:HOME|HOUSE|APT|TREE)_[1-9][0-9]{0,18}$|^(?:HOUSE|TOWER)_[1-9][0-9]{0,18}_[0-9]$|^(?:APT|TREE)_[1-9][0-9]{0,18}_[1-9][0-9]?$/;
 const SERVER_INSTANCE_RE = /^(?:PARTY_EV|PARTY|RACE|CROWNS|MAYHEM|TRAIN|LAB)_[0-9A-Z]{1,24}$/;
 // Lane library408: the Library's reading room (HALLLIB_<job>) too.
