@@ -8,10 +8,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { layoutPack, moveStack, packAccepts, packKeeps, roomFor, stackUp, isElementClass } from '../public/js/pack-slots.js?v=7a0cae5b';
+import { layoutPack, moveStack, packAccepts, packKeeps, roomFor, stackUp, isElementClass } from '../public/js/pack-slots.js?v=855d00e2';
 import { smashTrophy } from '../public/js/item-verbs-more.js?v=4c29489a';
 import { canCraft, grindsElements, grinderResultLine, NEED_POUCH_LINE, recipeBlockedLine, isGrinderRecipe } from '../public/js/making.js?v=feb3adc3';
-import { getVerbsFor } from '../public/content.js?v=c8bad6dc';
+import { getVerbsFor } from '../public/content.js?v=d1cd3ef4';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=5173c6be';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -3,7 +3,8 @@
  * light, the whole room's lights at once, and under-shelf lights on Shelves and Storage Display Boxes.
  *
  * - The level is saved on the piece (`light`, absent = Full) and loaded back; an old save with no field is Full.
- * - Off takes the light off the night's light map and its halo; Soft halves its strength and its halo.
+ * - Off takes the light off the night's light map and its halo; a dimmer step's strength and halo go by the
+ *   square of its level, so Full, Bright, Soft and Low each show (#1755: Soft, 0.5, is a quarter).
  * - The room's switch turns every light off, and every light that is off back on.
  * - A visitor can't set it (only the owner, in their own home or in Decorate).
  * - The under-shelf light adds a light under the piece only when it is on, and is saved and removed.
@@ -19,9 +20,9 @@ import vm from 'node:vm';
 import {
   LIGHT_STEPS, canUnderLight, cleanLightLevel, hasUnderLight, isSwitchable, lightPickerRows, mayTendLights,
   pickedLevel, pieceLightLevel, roomLightState, setPieceLight, setRoomLights, setUnderLight,
-} from '../public/js/home-lights.js?v=a105fcb9';
-import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=38a14d1b';
-import { buybackRoom } from '../public/js/home-buyback.js?v=c57b22f0';
+} from '../public/js/home-lights.js?v=3a93a8d7';
+import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=6992a32a';
+import { buybackRoom } from '../public/js/home-buyback.js?v=fb9b49cc';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -217,7 +218,7 @@ function fakeDoc() {
 }
 
 describe('#1152 at night: Off leaves the map and halos, Soft halves, the under-shelf strip lights below', () => {
-  it('markHomeLight takes the level: Off marks nothing, Soft is half; a shelf gives a strip only with its light on', async () => {
+  it('markHomeLight takes the level: Off marks nothing, Soft is a quarter; a shelf gives a strip only with its light on', async () => {
     const PIXI = loadPixi();
     const { enableHomeNight, markHomeLight, lightFor, LIGHT_KINDS } = await import('../public/js/home-night.js?fresh=t1152dim');
     enableHomeNight(true);
@@ -233,8 +234,8 @@ describe('#1152 at night: Off leaves the map and halos, Soft halves, the under-s
     assert.equal(a.box.homeLight, undefined);
     const b = piece();
     const soft = markHomeLight(PIXI, b.box, b.spr, 'furniture_floorlamp', '', { level: 0.5 });
-    assert.equal(soft.strength, full.strength * 0.5);
-    assert.equal(soft.halo, full.halo * 0.5);
+    assert.equal(soft.strength, full.strength * 0.25);
+    assert.equal(soft.halo, full.halo * 0.25);
     const c = piece();
     assert.equal(markHomeLight(PIXI, c.box, c.spr, 'furniture_shelf', '93'), null, 'a shelf gives no light of its own');
     const d = piece();
@@ -246,7 +247,7 @@ describe('#1152 at night: Off leaves the map and halos, Soft halves, the under-s
     enableHomeNight(false);
   });
 
-  it('in the room: the Off lamp is gone from the map and halos, the Soft lamp at half strength, the strip lights under its shelf', async () => {
+  it('in the room: the Off lamp is gone from the map and halos, the Soft lamp at a quarter strength, the strip lights under its shelf', async () => {
     const PIXI = loadPixi();
     globalThis.PIXI = PIXI;
     try {
@@ -291,10 +292,10 @@ describe('#1152 at night: Off leaves the map and halos, Soft halves, the under-s
       const softLift = liftAt(1100);
       assert.ok(Math.abs(liftAt(1900)) < 1, `the Off lamp lifts nothing (${liftAt(1900).toFixed(1)})`);
       assert.ok(fullLift > 40, `the Full lamp lifts (${fullLift.toFixed(1)})`);
-      // Soft is half the Full lamp's strength and halo, scaled before the soft ceiling (which then bends both).
-      assert.deepEqual(st.points.slice(0, 2).map((p) => p.strength), [1, 0.5]);
+      // Soft is a quarter of the Full lamp's strength and halo, scaled before the soft ceiling (which then bends both).
+      assert.deepEqual(st.points.slice(0, 2).map((p) => p.strength), [1, 0.25]);
       const halo = view.host.children.find((ch) => ch.label === 'home-night-halos').children;
-      assert.ok(Math.abs(halo[1].baseAlpha / halo[0].baseAlpha - 0.5) < 1e-9, 'the Soft halo is half the Full one');
+      assert.ok(Math.abs(halo[1].baseAlpha / halo[0].baseAlpha - 0.25) < 1e-9, 'the Soft halo is a quarter of the Full one');
       assert.ok(softLift > 20 && softLift < fullLift - 10, `Soft lifts less than Full (${softLift.toFixed(1)} / ${fullLift.toFixed(1)})`);
       // The strip: under the shelf brighter than over it, across the shelf's width, and nothing under the shelf with no light.
       const under = luma(2600, 360) - amb;

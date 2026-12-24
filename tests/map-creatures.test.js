@@ -18,15 +18,15 @@ import { execFileSync } from 'node:child_process';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import {
   CREATURE_LIMITS, HELLO_VERB, clipFrame, clipReach, createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, frameBox, normaliseCreature, sheetFrames,
-} from '../public/js/map-creatures.js?v=1e9d7a95';
+} from '../public/js/map-creatures.js?v=49014f7e';
 import { oneClickChoice } from '../public/js/world-context-menu.js?v=6e0061cb';
-import { wayFrom, closedArm } from '../public/js/map-real.js?v=4efd7e4c';
+import { wayFrom, closedArm } from '../public/js/map-real.js?v=65bee379';
 import { registerDraftStreets } from '../public/js/street-loader.js?v=d488b374';
-import { CONDITION, MAP_CONDITION, createVisit, inRound, plainWorld } from '../public/js/map-routines.js?v=532fb59b';
+import { CONDITION, MAP_CONDITION, createVisit, inRound, plainWorld } from '../public/js/map-routines.js?v=077a0d41';
 import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=882a5eec';
-import { lampShare } from '../public/js/features/map-creatures-feature.js?v=59108eaf';
-import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=c9c02643';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=3af8e01c';
+import { lampShare } from '../public/js/features/map-creatures-feature.js?v=b5f7d91d';
+import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=69fce021';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=4cfd4ef7';
 import { HAS_PHP, PHP } from './php.js';
 
 const goat = (extra = {}) => ({

@@ -14,7 +14,7 @@ import {
 import { applyBuff, buffDef, createBuffState, extendBuff, hasBuff, listBuffCatalog, resumeBuffsAfterAway } from '../public/js/buffs.js?v=97ee5237';
 import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=5173c6be';
 import { SNO_CONES } from '../public/js/sno-cones.js?v=926481c9';
-import { eatPackedSnoCone, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=fb6b9df6';
+import { eatPackedSnoCone, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=251bed44';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

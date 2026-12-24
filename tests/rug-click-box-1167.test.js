@@ -10,10 +10,10 @@ import { before, describe, it } from 'node:test';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=5173c6be';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=28ede1e7';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=61874693';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=e81fe7e0';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=491ff9ea';
 import { APARTMENT } from '../public/js/apartment.js?v=265d3bf5';
-import { furnitureSize } from '../public/js/home-decor.js?v=38a14d1b';
+import { furnitureSize } from '../public/js/home-decor.js?v=6992a32a';
 import { TREEHOUSE } from '../public/js/treehouse.js?v=a9eae7d3';
 import { pickTarget } from '../public/js/pick.js?v=03bf7c7d';
 

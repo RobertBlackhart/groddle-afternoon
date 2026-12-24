@@ -27,7 +27,7 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { createFinderWindow } from '../ui/finder-window.js?v=014def99';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { BAG_DEFS, isBagClass, ownBagLabel } from '../pack-slots.js?v=7a0cae5b';
+import { BAG_DEFS, isBagClass, ownBagLabel } from '../pack-slots.js?v=855d00e2';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
 import { bagLookView } from '../bag-look.js?v=933fec04';

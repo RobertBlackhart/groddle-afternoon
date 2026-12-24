@@ -1851,7 +1851,8 @@
   "public/js/home-night.js": {
     "ours: * #1189 (ours, js/home-campfire.js): a light out in the open": "campfire-yard",
     "ours: * HOMES AT NIGHT (ours, Austin 2026-12-08: \"I don't think Glitch had": "homes-at-night",
-    "ours: // #1152 (ours, I413): an under-shelf light, a soft warm strip": "under-shelf-lights"
+    "ours: // #1152 (ours, I413): an under-shelf light, a soft warm strip": "under-shelf-lights",
+    "ours: Explainer dec-23-afternoon-calls, A). Ours,": "bog-dark-nights"
   },
   "public/js/home-sale.js": {
     "ours: * #1123 (ours): selling a home asks first, and says what goes": "home-sale-confirm"
@@ -2757,6 +2758,9 @@
   "public/js/shrines.js": {
     "ours: The player's words use the Giant's name as ours spells": "ours-shrines",
     "remake-own: * #443 (Austin 2026-11-19): the remake's own line in the emblem confirm when the": "emblem-half-cap-line"
+  },
+  "public/js/side-panels.js": {
+    "ours: Explainer dec-23-afternoon-calls, A). Ours: a": "dark-side-panels"
   },
   "public/js/simple-graphics.js": {
     "ours: * Ours: Glitch ran in Flash and had nothing like": "simple-graphics"

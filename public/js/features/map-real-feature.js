@@ -33,10 +33,10 @@ import { withQuestMarkup } from '../quest-text.js?v=92213536';
 import { daylightState, getGameDayKey, msUntilNewDay } from '../game-day.js?v=6a8d27b7';
 import { loseEnergy, shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { dropInventoryStack } from '../world-items.js?v=03087fb1';
+import { dropInventoryStack } from '../world-items.js?v=3f625b2d';
 import { holdTexture, isLoaded, onLoaded, releaseTexture } from '../textures.js?v=70e1b100';
-import { badgeClass, badgeDef, buffClass, buffDefOf, classOf, isGameItem, itemClass, ownId, questClass, questDef, recipeDef, loopOf, recipeKey, recipeName, safeWords, shopProfile, stationClass, stepCounter, ANY, GIANTS, REAL_WORDS } from '../map-real.js?v=4efd7e4c';
-import { setVisitWorld, visitNow } from '../map-memory.js?v=9134b59e';
+import { badgeClass, badgeDef, buffClass, buffDefOf, classOf, isGameItem, itemClass, ownId, questClass, questDef, recipeDef, loopOf, recipeKey, recipeName, safeWords, shopProfile, stationClass, stepCounter, ANY, GIANTS, REAL_WORDS } from '../map-real.js?v=65bee379';
+import { setVisitWorld, visitNow } from '../map-memory.js?v=b9ef9a24';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 import { mapVisit } from '../map-visit.js?v=a6bd313e';
 import { mapStory } from '../community-map.js?v=d452f4a4';
@@ -393,6 +393,7 @@ export function pay(engine, did, { base = '', from = null } = {}) {
   if (did.energy < 0) { const lost = loseEnergy(engine.pc, -did.energy); if (lost) effects.energy = -lost; } else if (did.energy) effects.energy = shiftMetabolic(engine.pc, 'energy', did.energy);
   if (did.mood) effects.mood = shiftMetabolic(engine.pc, 'mood', did.mood);
   if (did.img) effects.xp = grantMoodXp(engine.pc, did.img);
+  if (did.currants > 0) { engine.pc.currants = (Number(engine.pc.currants) || 0) + did.currants; effects.currants = did.currants; }
   for (const g of did.spent || []) items[cls(g.id)] = -g.n;
   for (const g of did.gains || []) items[cls(g.id)] = (items[cls(g.id)] || 0) + g.n;
   if (Object.keys(items).length) effects.items = items;

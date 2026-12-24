@@ -17373,6 +17373,38 @@
    "ruling": "Austin 2026-12-23 (Explainer dec-23-evening-calls, #1777, A).",
    "noCompare": "A way of arranging of ours.",
    "rows": []
+  },
+  {
+   "id": "dark-side-panels",
+   "title": "Settings: Dark side panels, one plain dark beside a street narrower than the window",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/side-panels.js",
+     "symbol": "sidePanels, SIDE_PANELS_DARK"
+    }
+   ],
+   "why": "The panels take the street's own edge colours, which change as you walk; a player found that distracting. On from the start where the device asks for less motion.",
+   "ruling": "Austin 2026-12-23 (Explainer dec-23-afternoon-calls, #1772, A).",
+   "noCompare": "A setting of ours.",
+   "rows": []
+  },
+  {
+   "id": "bog-dark-nights",
+   "title": "A Bog apartment with its lights off is really dark at night, and each brightness step shows",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-night.js",
+     "symbol": "deepenNight, litShare, dimmedLight"
+    }
+   ],
+   "why": "Glitch had no night indoors. A player asked for a room that is dark with the lights off, and for dimmer steps that can be told apart. Its lamps light the whole room a little as well as their own pool.",
+   "ruling": "Austin 2026-12-23 (Explainer dec-23-afternoon-calls, #1755, A).",
+   "noCompare": "Glitch had no night indoors.",
+   "rows": []
   }
  ]
 }

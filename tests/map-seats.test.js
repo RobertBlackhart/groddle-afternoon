@@ -9,8 +9,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DECO_SEATS, decoSeatLabel, mapSeat, streetDecoSeats } from '../public/js/deco-seats.js?v=8cb8a581';
-import { SEAT_CLASSES, hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=539fda51';
-import { DECO_FIELDS } from '../public/js/builder/ops.js?v=cc37bd1b';
+import { SEAT_CLASSES, hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=542f3c1a';
+import { DECO_FIELDS } from '../public/js/builder/ops.js?v=d0b5d4b3';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 
 const deco = (over = {}) => ({ id: 'd_1', sprite: 'gz_u1_stool', x: 0, y: -100, w: 40, h: 80, z: 5, r: 0, seat: { kind: 'chair', y: 0.5, w: 0.5, label: 'Bar stool' }, ...over });

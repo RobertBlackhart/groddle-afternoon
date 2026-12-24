@@ -33,10 +33,10 @@
  * across depends on them.
  */
 import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
-import { COMES, frameBox, sheetFrames } from './map-creatures.js?v=1e9d7a95';
-import { MAP_CONDITION, ROUTINE_LIMITS } from './map-routines.js?v=532fb59b';
+import { COMES, frameBox, sheetFrames } from './map-creatures.js?v=49014f7e';
+import { MAP_CONDITION, ROUTINE_LIMITS } from './map-routines.js?v=077a0d41';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, onLoaded } from './textures.js?v=70e1b100';
-import { prefersReducedMotion } from './street-effects.js?v=3235704d';
+import { prefersReducedMotion } from './street-effects.js?v=dbed9fca';
 
 export const GADGET_KINDS = Object.freeze(['pool', 'vent', 'mover', 'floor', 'stream']);
 /** Plain words for each kind (inspector, CLI, guide). */

@@ -22,7 +22,7 @@
  * does not go through packPickupVerb / packPickupRow (menu) and packPickupRefused (action).
  */
 
-import { isBagClass, packFullMessage, roomFor } from './pack-slots.js?v=7a0cae5b';
+import { isBagClass, packFullMessage, roomFor } from './pack-slots.js?v=855d00e2';
 
 const whole = (n, min = 1) => Math.max(min, Math.floor(Number(n) || 0));
 

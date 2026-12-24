@@ -37,14 +37,14 @@ import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { spawnSync } from 'node:child_process';
 import { persist as persistGarden } from '../public/js/features/shared-gardens-feature.js?v=dfa3e78f';
 import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=3d159e71';
-import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=b5848ace';
+import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=e591417f';
 import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=1c225907';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=562e4354';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=c9a20d34';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=0d26ac78';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=9886114d';
-import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=2b231052';
-import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=3b60f631';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=75e5e300';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=035eba6f';
+import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=e84644cd';
+import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=8a5b8187';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';
 import { STORAGE_KEY as APPEARANCE_KEY, APPEARANCE_PRESETS, appearanceToJson, loadAppearance, saveAppearance } from '../public/js/character-builder.js?v=0b96d652';
@@ -1141,6 +1141,8 @@ describe('every save read and write goes through the store', () => {
   // js/classic/ui-mode.js keeps the interface (Modern or Classic) and its window size, a device preference;
   // js/world-zoom.js keeps the world zoom (Wide to Original), a device preference;
   // js/night-tint.js keeps whether the world darkens with the game clock, a device preference;
+  // js/boot-progress.js keeps how many files the last load fetched, so the loading screen's tree grows evenly (W92);
+  // js/side-panels.js keeps whether the panels beside a narrow street are plain dark, a device preference (#1772);
   // js/sky-orb-setting.js keeps whether the sun and moon cross the sky (Settings' "Sun and moon in the sky"), a device preference;
   // js/need-bubbles.js keeps whether a computer shows the nearest animals' and trees' needs without pointing (#963), a device preference;
   // js/ui/street-minimap.js keeps whether the street map shows (G370), a device preference;
@@ -1169,7 +1171,7 @@ describe('every save read and write goes through the store', () => {
   // js/finder.js and js/library-card-catalog.js keep device-only Lab feature flags (groddle_lab_finder_flag, groddle_lab_card_catalog_flag), never a save.
   // js/features/climb-lab-feature.js keeps Climb Lab summit personal bests (groddle.climblab.records.v1, passed through by practice-mode), never a save.
   // js/ui/finder-window.js keeps whether Find's "In your home" group is open or closed (groddle.finderHomeOpen) for this device (#1529), a window's fold, never a save.
-  const ALLOWED = new Set(['js/home-arrange.js', 'js/safe-graphics.js', 'js/simple-graphics.js', 'js/home-night.js', 'js/features/slash-commands-feature.js', 'js/edge-review-qa.js', 'js/lite-memory.js', 'js/buddies.js', 'js/touch-controls.js', 'js/shared-patches.js', 'js/ui/quest-sheet.js', 'js/ui/projects-sheet.js', 'js/ui/featured-project.js', 'js/save-store.js', 'js/practice-mode.js', 'js/audio-pref.js', 'js/online-boot.js', 'js/features/groups-feature.js', 'js/ui/social-drawer.js', 'js/classic/ui-mode.js', 'js/world-zoom.js', 'js/night-tint.js', 'js/need-bubbles.js', 'js/sky-orb-setting.js', 'js/badge-sort.js', 'js/notice-time.js', 'js/ui/street-minimap.js', 'js/builder/editor.js', 'js/builder/maker-demo.js', 'js/phone/companion.js', 'js/save-claim.js', 'js/whats-new.js', 'js/renderer-fallback.js', 'js/make-filter-pref.js', 'js/finder.js', 'js/library-card-catalog.js', 'js/features/apartment-tower-restore-feature.js', 'js/features/climb-lab-feature.js', 'js/ui/finder-window.js',
+  const ALLOWED = new Set(['js/home-arrange.js', 'js/safe-graphics.js', 'js/simple-graphics.js', 'js/home-night.js', 'js/features/slash-commands-feature.js', 'js/edge-review-qa.js', 'js/lite-memory.js', 'js/buddies.js', 'js/touch-controls.js', 'js/shared-patches.js', 'js/ui/quest-sheet.js', 'js/ui/projects-sheet.js', 'js/ui/featured-project.js', 'js/save-store.js', 'js/practice-mode.js', 'js/audio-pref.js', 'js/online-boot.js', 'js/features/groups-feature.js', 'js/ui/social-drawer.js', 'js/classic/ui-mode.js', 'js/world-zoom.js', 'js/night-tint.js', 'js/boot-progress.js', 'js/side-panels.js', 'js/need-bubbles.js', 'js/sky-orb-setting.js', 'js/badge-sort.js', 'js/notice-time.js', 'js/ui/street-minimap.js', 'js/builder/editor.js', 'js/builder/maker-demo.js', 'js/phone/companion.js', 'js/save-claim.js', 'js/whats-new.js', 'js/renderer-fallback.js', 'js/make-filter-pref.js', 'js/finder.js', 'js/library-card-catalog.js', 'js/features/apartment-tower-restore-feature.js', 'js/features/climb-lab-feature.js', 'js/ui/finder-window.js',
     // Saved multi-stop routes (#1459, #1392) ride in the character save since 2026-12-19; js/map-routes.js only reads the
     // v0.115.0 browser list (groddle_saved_routes_v1) once, for a save that has none yet.
     'js/map-routes.js',

@@ -21,8 +21,8 @@
  * pure (no Pixi, no DOM): the shapes, the game's own definitions made from them, and the maker's checks.
  * features/map-real-feature.js puts them into the game; js/map-memory.js remembers them in the browser.
  */
-import { FLAG, ITEM_REF, MAP_CONDITION, ROUTINE_LIMITS, SETTING, aftersOf, givesOf, isRef, itemRefsOf, normaliseThing, takesOf, thingsOf } from './map-routines.js?v=532fb59b';
-import { normaliseCreature } from './map-creatures.js?v=1e9d7a95';
+import { FLAG, ITEM_REF, MAP_CONDITION, ROUTINE_LIMITS, SETTING, aftersOf, givesOf, isRef, itemRefsOf, normaliseThing, takesOf, thingsOf } from './map-routines.js?v=077a0d41';
+import { normaliseCreature } from './map-creatures.js?v=49014f7e';
 import { ITEM_NAMES } from './item-names-data.js?v=0553cee9';
 import { ITEM_BASE_COSTS } from './store-catalog.js?v=0f856000';
 import { OUTFIT_ID } from './outfit-rules.js?v=4cd223b2';
@@ -428,6 +428,8 @@ export const WORTH = Object.freeze([1, 2.5]);
 /** What an item's way through the map comes to: dead ends, and prices that make no sense (realProblems' QST-007 and 008). */
 function economy(zone, can, say) {
   const { lists } = can;
+  // A wage with no end to it: paid again and again, for nothing brought.
+  for (const { n } of can.people) for (const v of n.verbs) if (v.currants && !v.every && !v.once && !takesOf(v).length) say('QST-008', null, `creature/${n.name}`, `This prints money: ${n.name} pays ${v.currants} currants for "${v.label}" as often as anybody likes.`, 'Say how often it can be done, or let it take something.');
   if (!lists.items.size && !lists.recipes.size && !lists.shops.size) return;
   const loop = loopOf({ people: can.people.map((n) => ({ n })), ...lists, shrine: listOf(zone?.streets).some((r) => shrineOf(r?.street)) });
   const worth = (id) => worthOf(lists.items, id);

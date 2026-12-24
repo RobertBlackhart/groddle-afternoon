@@ -33,6 +33,7 @@
  * ("plank"), and it goes in and out of the real pack. What a real animal's verb has, a creature's may have too:
  *
  *   secs, energy, mood, img      the progress bar, what it costs or gives; too tired, it says so
+ *   currants                     what it pays, into the visit's own purse: a tip, a wage
  *   every "day" | seconds, times used up, it waits; gone: true, and the creature itself is away until then
  *   maybe [{ id, n, chance }]    rolled as the verb finishes
  *   hearts: 1                    a heart with this creature, at most one a game day; hearts { max, at } on the
@@ -73,7 +74,7 @@ export const SETTING = /^-?(?:map:)?[a-z][a-z0-9_]{0,23}$/;
 export const BUFF_SETTING = /^-?[a-z][a-z0-9_]{0,23}$/;
 /** What a routine may carry (the schema's, and BuilderOps' on the site). */
 export const ROUTINE_LIMITS = Object.freeze({ flags: 10, moods: 6, nearSays: 4, tip: 80, why: 120, thing: 40, thingAbout: 120, gives: 4, takes: 4, afters: 4, maybe: 4, teaches: 4, buffs: 4, hearts: 5 });
-export const ROUTINE_RANGES = Object.freeze({ secs: [1, 600], dist: [20, 800], nearRest: [1, 600], run: [40, 1000], back: [1, 60], pic: [4, 400], count: [1, 99], bar: [0.3, 12], energy: [-50, 50], mood: [-50, 50], img: [0, 30], every: [10, 86400], times: [1, 20], chance: [0.01, 1] });
+export const ROUTINE_RANGES = Object.freeze({ secs: [1, 600], dist: [20, 800], nearRest: [1, 600], run: [40, 1000], back: [1, 60], pic: [4, 400], count: [1, 99], bar: [0.3, 12], energy: [-50, 50], mood: [-50, 50], img: [0, 30], currants: [0, 200], every: [10, 86400], times: [1, 20], chance: [0.01, 1] });
 /** The game's own sounds a verb may make: key to plain words (the maker's list). */
 export const CREATURE_SOUNDS = Object.freeze({
   PET_PIGGY: 'Pet', FEED_PIGGY: 'Feed', NIBBLE_PIGGY: 'Nibble', PIGGY_SCOFFS: 'Scoff', PIGGY_PLOP: 'Plop',
@@ -193,7 +194,7 @@ export function normaliseVerbRoutine(v, clips, line) {
   const R = ROUTINE_RANGES;
   const real = (k, range) => { if (Number.isFinite(v?.[k])) put(k, within(v[k], 0, range)); };
   real('secs', R.bar);
-  for (const k of ['energy', 'mood', 'img']) if (Number.isFinite(v?.[k])) put(k, Math.round(within(v[k], 0, R[k])));
+  for (const k of ['energy', 'mood', 'img', 'currants']) if (Number.isFinite(v?.[k])) put(k, Math.round(within(v[k], 0, R[k])));
   if (v?.every === 'day' || Number.isFinite(v?.every)) {
     out.every = v.every === 'day' ? 'day' : Math.round(within(v.every, 60, R.every));
     out.times = Math.round(within(v.times, 1, R.times));
@@ -502,7 +503,7 @@ export function createVisit({ world = plainWorld(), inline = new Set(), things =
     /**
      * Verb i chosen, standing at `at` { tsid, x, y } (your feet). Answers { ok, clip, says, sound, took, gave,
      * left (what you had to put down for it), friend, and for real things: spent [{ id, n }], gains [{ id, n }],
-     * energy, mood, img, heart { n, max, says }, teaches, offers, make, shop, open }, or null when it cannot be done.
+     * energy, mood, img, currants, heart { n, max, says }, teaches, offers, make, shop, open }, or null when it cannot be done.
      */
     choose(n, key, i, at, now) {
       const v = n.verbs[i];
@@ -511,7 +512,7 @@ export function createVisit({ world = plainWorld(), inline = new Set(), things =
       if (b) return null;
       if (tired(v)) return { ok: false, tired: true, clip: null, says: '', sound: '' };
       const out = { ok: true, clip: v.clip, says: v.says, sound: v.sound || '', took: null, gave: null, left: null, friend: false };
-      for (const k of ['wear', 'open', 'offers', 'make', 'shop', 'goes', 'pose', 'energy', 'mood', 'img']) if (v[k]) out[k] = v[k];
+      for (const k of ['wear', 'open', 'offers', 'make', 'shop', 'goes', 'pose', 'energy', 'mood', 'img', 'currants']) if (v[k]) out[k] = v[k];
       if (v.cancel) waiting = waiting.filter((w) => w.key !== key);
       for (const t of takesOf(v)) {
         if (isItem(t.id)) {

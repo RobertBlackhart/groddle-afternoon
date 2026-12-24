@@ -4,21 +4,21 @@
  * module the validator and the game use (avatar-step.js, reach-graph.js, validate.js, ops.js, the
  * style profiles), so the card cannot drift from what is checked.
  */
-import { MAP_EVENTS, REAL_LIMITS } from '../../public/js/map-real.js?v=4efd7e4c';
-import { GADGET_DEFAULTS, GADGET_KINDS, GADGET_RANGES, GADGET_WORDS } from '../../public/js/map-gadgets.js?v=8daa5665';
-import { CREATURE_LIMITS, CREATURE_RANGES, MOVE_WORDS } from '../../public/js/map-creatures.js?v=1e9d7a95';
+import { MAP_EVENTS, REAL_LIMITS } from '../../public/js/map-real.js?v=65bee379';
+import { GADGET_DEFAULTS, GADGET_KINDS, GADGET_RANGES, GADGET_WORDS } from '../../public/js/map-gadgets.js?v=fccf6a2b';
+import { CREATURE_LIMITS, CREATURE_RANGES, MOVE_WORDS } from '../../public/js/map-creatures.js?v=49014f7e';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME_DIR } from '../repos.mjs';
 import { GRAVITY, JUMP_SPEED, WALK_MAX, FLOOR_ACCEL, AIR_ACCEL_ADD, FRICTION_THRESH, STREET_PHYSICS_TERMINAL_VY, AVATAR_BODY_H, GROUND_SNAP, NORMAL_BUFF } from '../../public/js/avatar-step.js?v=91deacc2';
-import { FLOAT_REACH, FLOAT_OPEN, FLOOR_SKIRT } from '../../public/js/builder/ground.js?v=f8bba897';
-import { RULES, LIMITS, MIN_VIEW, PARALLAX_VIEW, LICENCES, plainApex, LEDGE_RISE } from '../../public/js/builder/validate.js?v=f9847e16';
-import { REACH_LIMITS, POST_REACH_X, POST_BELOW, DOOR_REACH_X, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetWorld, jumpArc } from '../../public/js/builder/reach-graph.js?v=3eb9d821';
-import { OP_NAMES } from '../../public/js/builder/ops.js?v=cc37bd1b';
+import { FLOAT_REACH, FLOAT_OPEN, FLOOR_SKIRT } from '../../public/js/builder/ground.js?v=64fbf074';
+import { RULES, LIMITS, MIN_VIEW, PARALLAX_VIEW, LICENCES, plainApex, LEDGE_RISE } from '../../public/js/builder/validate.js?v=0a1a434f';
+import { REACH_LIMITS, POST_REACH_X, POST_BELOW, DOOR_REACH_X, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetWorld, jumpArc } from '../../public/js/builder/reach-graph.js?v=70f57869';
+import { OP_NAMES } from '../../public/js/builder/ops.js?v=d0b5d4b3';
 import { LAYER_ROLES } from '../../public/js/builder/layer-role.js?v=e585f610';
 import { POPULATION_CLASSES } from '../../public/js/builder/zone.js?v=bb61c8d6';
 import { SCOPES, RATES, RENDER } from './limits.mjs';
-import { EFFECT_KINDS, EFFECT_WORDS, EFFECT_DEFAULTS, EFFECT_RANGES, EFFECT_LIMITS, RUMBLE_RANGES, RUMBLE_DEFAULTS, RUMBLE_SOUND } from '../../public/js/street-effects.js?v=3235704d';
+import { EFFECT_KINDS, EFFECT_WORDS, EFFECT_DEFAULTS, EFFECT_RANGES, EFFECT_LIMITS, RUMBLE_RANGES, RUMBLE_DEFAULTS, RUMBLE_SOUND } from '../../public/js/street-effects.js?v=dbed9fca';
 
 /** Spec 2.1: where each kind of thing is measured. */
 export const SPACES = Object.freeze([

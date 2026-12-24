@@ -2,8 +2,8 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { _setShowroomTestState, housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=4a5d8538';
-import { lookInsideHome } from '../public/js/housing-showroom.js?v=3e220043';
+import { _setShowroomTestState, housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=1e3b143d';
+import { lookInsideHome } from '../public/js/housing-showroom.js?v=19ed98cd';
 import { powdersFeature } from '../public/js/features/powders-feature.js?v=ca5bf567';
 import { formatBuffRemaining } from '../public/js/buffs.js?v=97ee5237';
 import { glassesArticle, GLASSES } from '../tools/glasses/build.mjs';

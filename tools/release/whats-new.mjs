@@ -43,7 +43,7 @@ import { GAME_DIR } from '../repos.mjs';
 import { forNotes, git, lastTag, nextVersion, noteText, since } from './notes.mjs';
 import {
   KEEP_RELEASES, MAX_LINE, MAX_LINES, WHATS_NEW_ALL_PATH, WHATS_NEW_FORMAT, WHATS_NEW_PATH, WHATS_NEW_REQUEST_EVENT, WHATS_NEW_TEXT, compareVersions, validateWhatsNew, whatsNewFor,
-} from '../../public/js/whats-new.js?v=0d56fda1';
+} from '../../public/js/whats-new.js?v=170a8712';
 
 export const FILE = join(GAME_DIR, 'public', WHATS_NEW_PATH);
 export const ALL_FILE = join(GAME_DIR, 'public', WHATS_NEW_ALL_PATH);

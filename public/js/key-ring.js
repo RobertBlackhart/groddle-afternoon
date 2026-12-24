@@ -1,6 +1,7 @@
 /**
  * The Key Ring (I740, Austin 2026-12-23, ours; Testers' Lab opt-in): one place for a character's door
- * keys, house keys, papers and tickets. Door keys and tickets hang on it instead of taking pack slots.
+ * keys, house keys, papers and tickets. Door keys and tickets hang on it instead of taking pack slots, and
+ * so may an empty Greeter Badge (#1771, Austin 2026-12-23), whose buttons then work from the Papers tab.
  *
  * The inventory still keeps one count per class, so doors, routes, quests, sales and the site's ledger
  * see exactly what they always did: the ring only changes where the pack shows a thing
@@ -10,6 +11,7 @@
  * Pure rules and words, and the choice the pack and the window both read. No DOM.
  */
 import { testerLabAllowed } from './tester-lab.js?v=24e6b2ea';
+import { RING_BAGS } from './pack-slots.js?v=855d00e2';
 import { DOOR_KEYS, doorKeyClass } from './doors.js?v=c68aff30';
 import { DOOR_KEY_OPENS } from './door-key-opens-data.js?v=538fcfff';
 import { doorKeyIdOf } from './door-key-opens.js?v=96829f78';
@@ -54,6 +56,11 @@ export const KEY_RING_TEXT = Object.freeze({
   apartmentVisit: 'Opens their apartment door',
   place: Object.freeze({ house: 'House', apartment: 'Apartment', treehouse: 'Treehouse' }),
   papersNote: "Papers stay here for good. They can't be dropped, sold or lost.",
+  badge: 'Greeter Badge',
+  badgeOn: "It hangs here, so it takes no pack slot. What you top up goes in your pack.",
+  badgePack: 'It is in your pack. Hang it here and it takes no slot.',
+  badgeOut: 'Put in your pack',
+  badgeFull: 'Take everything out of your Greeter Badge first.',
   noTickets: 'No tickets right now. When you get one, it hangs here.',
   ticketNote: Object.freeze({ drink_ticket: "Hell's Bartender takes one for a Wine of the Dead." }),
   putAway: 'Put on the Key Ring',
@@ -110,7 +117,15 @@ const TICKET = /^(?:drink_ticket|gameshow_ticket|race_ticket(?:_(?!dispenser$)[a
 /** A ticket the ring holds. Housing permits and papers still in the pack are used from there, so they stay. */
 export const isRingTicket = (cls) => TICKET.test(String(cls || ''));
 
-export const isRingClass = (cls) => RING_KEYS.includes(String(cls || '')) || isRingTicket(cls);
+export const isRingClass = (cls) => RING_KEYS.includes(String(cls || '')) || isRingTicket(cls) || RING_BAGS.includes(String(cls || ''));
+
+/** The Greeter Badge's row, held on the ring or in the pack, or null without one: { cls, n, pack }. */
+export function badgeRow(inv, ring = {}) {
+  const [cls] = RING_BAGS;
+  const held = Math.max(0, Math.floor(Number(inv?.[cls]) || 0));
+  const n = Math.min(held, Math.max(0, Number(ring?.[cls]) || 0));
+  return held > 0 ? { cls, n, pack: held - n } : null;
+}
 
 /** js/pack-slots.js opts.ring: the classes it takes and whether it takes new ones; null when it is off. */
 export function keyRingPack(engine) {

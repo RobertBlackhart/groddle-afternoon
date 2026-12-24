@@ -18,6 +18,7 @@ import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=adac0357';
 import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=e593a487';
 import { NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
+import { SIDE_PANELS_HINT, SIDE_PANELS_LABEL, sidePanels } from '../side-panels.js?v=efee20da';
 import { KEEP_AWAKE_LABEL, KEEP_AWAKE_UNSUPPORTED, screenWake } from '../screen-wake.js?v=3fc6397e';
 import { SKY_ORB_LABEL, skyOrbSetting } from '../sky-orb-setting.js?v=85bf37d6';
 import { NOTICE_TIME_CHOICES, NOTICE_TIME_LABEL, noticeTime } from '../notice-time.js?v=1bc80271';
@@ -269,6 +270,12 @@ export function createSettingsWindow(doc, opts = {}) {
       const s = switchInput(doc, 'settings-night-tint', NIGHT_TINT_LABEL, opts.nightTint);
       draws.push(s.draw);
       box.append(settingRow(doc, { title: NIGHT_TINT_LABEL, hint: SETTINGS_HINTS.nightTint, control: s.input, data: { nightTintControl: 'settings' } }));
+    }
+    // #1772 (Austin 2026-12-23): one plain dark beside a narrow street on a wide window (js/side-panels.js).
+    if (!phone) {
+      const s = switchInput(doc, 'settings-side-panels', SIDE_PANELS_LABEL, opts.sidePanels || sidePanels);
+      draws.push(s.draw);
+      box.append(settingRow(doc, { title: SIDE_PANELS_LABEL, hint: SIDE_PANELS_HINT, control: s.input, data: { sidePanelsControl: 'settings' } }));
     }
     // The sun and moon (js/sky-orb-setting.js, ours): on by default, off hides them at once.
     {

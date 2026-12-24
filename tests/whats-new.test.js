@@ -17,12 +17,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   KEEP_RELEASES, MAX_LINE, MAX_LINES, ROLL_UP_MS, SEEN_KEY, SHOW_LINES, WHATS_NEW_ALL_PATH, WHATS_NEW_PATH, compareVersions, nextSeen, startWhatsNew, validateWhatsNew, whatsNewFor,
-} from '../public/js/whats-new.js?v=0d56fda1';
+} from '../public/js/whats-new.js?v=170a8712';
 import { pageWithNews,
   ALL_FILE, FILE as RECENT_FILE, checkFile, draftFromBody, draftLines, handWritten, highlightOf, publishedDay, recentOf, tagsAt, withBackfill, withRelease,
 } from '../tools/release/whats-new.mjs';
-import { WHATS_NEW_MENU, installWhatsNewWindow, releaseDate, versionRows } from '../public/js/ui/whats-new-window.js?v=b728d952';
-import { menuRowFor } from '../public/js/ui/topbar.js?v=a7da0e05';
+import { WHATS_NEW_MENU, installWhatsNewWindow, releaseDate, versionRows } from '../public/js/ui/whats-new-window.js?v=12fc145e';
+import { menuRowFor } from '../public/js/ui/topbar.js?v=9f57b469';
 import { FakeEl, page } from './social-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');
@@ -100,6 +100,10 @@ describe('#745: What\'s new on the loading card', () => {
     const same = written('v0.80.0');
     await load(same.doc);
     assert.deepEqual(same.doc.card.children, [same.section]);
+    const reworded = written('v0.80.0');
+    reworded.section.querySelectorAll = () => [{ textContent: 'Eighty one, mistyped.' }, { textContent: 'Eighty two.' }];
+    await load(reworded.doc);
+    assert.notEqual(reworded.doc.card.children[0], reworded.section, 'words put right in the file alone show');
     const rolled = written('v0.80.0');
     await load(rolled.doc, { version: 'v0.78.0', at: NOW - DAY });
     assert.equal(rolled.doc.card.children[0].children[0].textContent, 'New since v0.78');
@@ -495,7 +499,7 @@ describe('#745: the What\'s new window, opened only when asked', () => {
   it('a click after the window is installed opens it at once when the game is ready', async () => {
     const { doc, fetch } = gamePage();
     const win = installWhatsNewWindow({ doc, fetch, ready: () => true });
-    const { requestWhatsNew } = await import('../public/js/whats-new.js?v=0d56fda1');
+    const { requestWhatsNew } = await import('../public/js/whats-new.js?v=170a8712');
     requestWhatsNew(doc);
     await tick();
     assert.equal(win.isOpen(), true);

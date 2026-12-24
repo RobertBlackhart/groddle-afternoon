@@ -22,7 +22,7 @@ import {
   APARTMENT_ROOM_TEXT,
   APARTMENT_TSID,
 } from './apartment.js?v=265d3bf5';
-import { LIGHT_SWITCH_PLATES } from './home-light-switch.js?v=400d24ff';
+import { LIGHT_SWITCH_PLATES } from './home-light-switch.js?v=73a34b72';
 import { cleanLayoutFixtures, fixtureSpec, lampPod } from './apartment-fixtures.js?v=9792288a';
 import {
   makeWorldLabel,
@@ -2727,6 +2727,8 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
   root.nightInside = {
     area: { l: 0, t: 0, b: WORLD_H },
     polys: bogApartmentInsidePolys(resolved),
+    // #1755: really dark with the lights off (js/home-night.js deepenNight).
+    deep: true,
   };
   // No sky of its own underground; #1619: a greenhouse ceiling's glass still follows the clock's look.
   // Call 190 (Austin 2026-12-20: "follow the clock, like the house"): the sky the glass shows, Froughtful

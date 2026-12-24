@@ -117,6 +117,27 @@ export function homeNightAmbient(hour) {
   return [...AMBIENT_KEYS[AMBIENT_KEYS.length - 1][1]];
 }
 
+/**
+ * DARK NIGHTS UNDERGROUND (#1755, I756; Austin 2026-12-23, Explainer dec-23-afternoon-calls, A). Ours, on
+ * a player's ask: with its lights off a Bog apartment is really dark at night, light enough to find your way.
+ * Lamps light the whole room a little as well as their own pool (bounce): LIT_ROOM full lamps' worth and
+ * the room is as light as any other home at that hour.
+ */
+export const DEEP_NIGHT = Object.freeze([46, 51, 80]);
+export const LIT_ROOM = 3;
+
+/** PURE: how lit a room is by its lamps, 0 (none) to 1 (`list`: gather's rows; a window's moonlight is no lamp). */
+export function litShare(list) {
+  const sum = (list || []).reduce((n, { L }) => (L.kind === 'window' ? n : n + L.strength), 0);
+  return Math.min(1, sum / LIT_ROOM);
+}
+
+/** PURE: an ambient light deepened toward DEEP_NIGHT at this night `level`, less the more its lamps are on (`lit`). */
+export function deepenNight(ambient, level, lit = 0) {
+  const k = Math.max(0, Math.min(1, level)) * (1 - Math.max(0, Math.min(1, lit)));
+  return ambient.map((c, i) => Math.round(c * (1 - k + (k * DEEP_NIGHT[i]) / AMBIENT_KEYS[0][1][i])));
+}
+
 /** PURE: how dark the room is at a game hour, 0 by day to 1 at night (the ambient's lost brightness). */
 export function homeNightLevel(hour) {
   const [r, g, b] = homeNightAmbient(hour);
@@ -165,7 +186,7 @@ export function homeNightScope(street, { houseX, outsideX, houseY = 0, room = nu
   const polys = (inside?.polys || []).filter((p) => Array.isArray(p) && p.length >= 6);
   const mask = { ...(shapes.length ? { shapes } : {}), ...(polys.length ? { polys } : {}) };
   if (inside?.area) {
-    return { area: homeNightArea(inside.area), edge, ...mask };
+    return { area: homeNightArea(inside.area), edge, ...mask, ...(inside.deep ? { deep: true } : {}) };
   }
   const x0 = Number.isFinite(houseX) ? houseX : 0;
   const y0 = Number.isFinite(houseY) ? houseY : 0;
@@ -258,13 +279,15 @@ export function stripLight() {
 /**
  * PURE (#1152, I412): a light at a dimmer level (0..1; js/home-lights.js): its pool's strength and its halo
  * scale by it (before the map's soft ceiling), or null when it is off. A window has no switch.
+ * #1755: by its square, so each step shows: the map's soft ceiling had pressed Full, Bright and Soft into
+ * nearly one brightness (212, 208 and 200 of 255 under the lamp; now 212, 203 and 179).
  */
 export function dimmedLight(light, level = 1) {
   if (!light) return null;
   if (light.kind === 'window') return light;
   const k = Number.isFinite(Number(level)) ? Math.max(0, Math.min(1, Number(level))) : 1;
   if (k <= 0) return null;
-  return { ...light, strength: light.strength * k, halo: light.halo * k, level: k };
+  return { ...light, strength: light.strength * k * k, halo: light.halo * k * k, level: k };
 }
 
 /** A window's night glass picture, or null. */
@@ -994,7 +1017,8 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       const edge = Number.isFinite(scope.edge) ? scope.edge : -Infinity;
       const outdoor = [];
       const list = opts.noLights ? [] : gather({ ...inner, l: Math.max(inner.l, edge) }, outdoor);
-      const ambient = homeNightAmbient(opts.hour);
+      const hourly = homeNightAmbient(opts.hour);
+      const ambient = scope.deep ? deepenNight(hourly, level, litShare(list)) : hourly;
       const outside = outsideInk(opts.outside?.color, opts.outside?.opacity);
       const next = [grid.x.origin, grid.x.step, grid.x.count, grid.x.dark0, grid.x.dark1, grid.y.origin, grid.y.step, grid.y.count, grid.y.dark0, grid.y.dark1, ambient.join(','), outside.join(','), Math.round(level * 200), shapes ? shapesSig(shapes) : '-', polys ? polys.length : 0, ...list.map((x) => `${x.x},${x.y},${x.L.color},${x.L.strength},${x.L.halo},${x.span || 0}`), ...outdoor.map((x) => `o${x.x},${x.y},${x.L.color},${x.L.strength},${x.L.halo}`), lite ? 'lite' : ''].join('|');
       if (next !== sig) {

@@ -617,6 +617,14 @@ export function normalizePrefs(seed) {
   return trimPack(out);
 }
 
+/**
+ * The bags that may hang on the Key Ring (js/key-ring.js; #1771, Austin 2026-12-23): the Greeter Badge,
+ * which can be neither dropped nor stored. Only by the player's own hand and only while it is empty
+ * (ringPutOn), so nothing is ever held where the pack does not show it.
+ */
+export const RING_BAGS = Object.freeze(['bag_greeter_badge']);
+const isRingBag = (cls) => RING_BAGS.includes(cls);
+
 /** The Key Ring's saved counts ({ class: how many hang on it }), cleaned; null with none (js/key-ring.js). */
 function cleanRing(seed) {
   if (!seed || typeof seed !== 'object' || Array.isArray(seed)) return null;
@@ -624,7 +632,7 @@ function cleanRing(seed) {
   for (const [raw, v] of Object.entries(seed)) {
     const cls = cleanKey(raw);
     const n = cleanCount(v);
-    if (cls && n && !isBagClass(cls) && Object.keys(out).length < 64) out[cls] = n;
+    if (cls && n && (!isBagClass(cls) || isRingBag(cls)) && Object.keys(out).length < 64) out[cls] = n;
   }
   return Object.keys(out).length ? out : null;
 }
@@ -639,6 +647,7 @@ export function ringShare(cls, total, saved, opts = {}) {
   const n = Math.max(0, Math.floor(Number(total) || 0));
   if (!opts.ring?.takes?.(cls)) return 0;
   const was = saved?.ring?.[cls] || 0;
+  if (isBagClass(cls)) return Math.min(was, n);
   let placed = 0;
   let known = true;
   for (const [key, list] of Object.entries(saved?.place || {})) {
@@ -758,9 +767,12 @@ export function layoutPack(inv, prefs = null, opts = {}) {
     savedByCls.get(row.cls).push(row);
   }
   const order = classOrder(inv, opts);
+  const ring = {};
   for (const cls of order) {
     if (!isBagClass(cls)) continue;
-    const n = Math.max(0, Math.floor(Number(inv[cls]) || 0));
+    const hung = isRingBag(cls) ? ringShare(cls, inv[cls], saved, opts) : 0;
+    if (hung > 0) ring[cls] = hung;
+    const n = Math.max(0, Math.floor(Number(inv[cls]) || 0)) - hung;
     const rows = bagsKept(savedByCls.get(cls) || [], n, saved, leave, wait);
     for (const row of savedByCls.get(cls) || []) if (!rows.includes(row)) gone.push(row.key);
     for (const row of rows) instances.push({ key: row.key, cls, placed: false, name: row.name || '', sort: row.sort || '', sortNamed: Boolean(row.sortNamed) });
@@ -773,7 +785,6 @@ export function layoutPack(inv, prefs = null, opts = {}) {
   const byKey = new Map(instances.map((b) => [b.key, b]));
   // Stacks still to place, per class (what hangs on the Key Ring takes no slot: ringShare).
   const left = new Map();
-  const ring = {};
   for (const cls of order) {
     if (isBagClass(cls) || takesNoSlot(cls)) continue;
     const onRing = ringShare(cls, inv[cls], saved, opts);
@@ -1119,6 +1130,7 @@ export function ringPutOn(inv, prefs, cls, from = null, opts = {}) {
   const layout = layoutPack(inv, prefs, opts);
   if (!opts.ring?.takes?.(cls)) return { ok: false, reason: 'not_ring', prefs: layout.prefs };
   const next = JSON.parse(JSON.stringify(layout.prefs));
+  if (isBagClass(cls)) return hangBag(inv, layout, next, cls, opts);
   let moved = 0;
   for (const [key, list] of Object.entries(next.place)) {
     list.forEach((entry, i) => {
@@ -1132,6 +1144,20 @@ export function ringPutOn(inv, prefs, cls, from = null, opts = {}) {
   if (!moved) return { ok: false, reason: 'missing', prefs: layout.prefs };
   next.ring = { ...next.ring, [cls]: (layout.ring[cls] || 0) + moved };
   return { ok: true, prefs: layoutPack(inv, trimPack(next), { ...opts, takeFirst: [] }).prefs, moved };
+}
+
+/** Hang an empty bag up (RING_BAGS): its row and its pack slot go, and its count hangs on the ring. */
+function hangBag(inv, layout, next, cls, opts) {
+  const mine = Object.values(layout.bags).filter((b) => b.cls === cls);
+  if (!mine.length) return { ok: false, reason: 'missing', prefs: layout.prefs };
+  const empty = mine.find((b) => !slotsUsed(b.slots));
+  if (!empty) return { ok: false, reason: 'not_empty', prefs: layout.prefs };
+  next.bags = next.bags.filter((b) => b.key !== empty.key);
+  next.place.pack = next.place.pack.map((entry) => (entry === `@${empty.key}` ? '' : entry));
+  delete next.place[empty.key];
+  delete next.n[empty.key];
+  next.ring = { ...next.ring, [cls]: (layout.ring[cls] || 0) + 1 };
+  return { ok: true, prefs: layoutPack(inv, trimPack(next), { ...opts, takeFirst: [] }).prefs, moved: 1 };
 }
 
 /** Units of overflow (stacks the rock holds), the measure room is judged by. */

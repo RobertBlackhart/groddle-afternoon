@@ -13,9 +13,9 @@
  *           3 hearts, doing quest warm, badge fire starter, knows stew, level 5, at night  →  ["hearts:3", "quest:warm:now", ...]
  *   sets    fed, no longer hungry, map bell rung               →  ["fed", "-hungry", "map:bell_rung"]
  */
-import { CREATURE_LIMITS } from '../map-creatures.js?v=1e9d7a95';
-import { CONDITION, CREATURE_SOUNDS, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, SETTING, aftersOf, givesOf, isRef, takesOf, thingsOf } from '../map-routines.js?v=532fb59b';
-import { asWritten, itemRows } from './editor-items.js?v=efd001ca';
+import { CREATURE_LIMITS } from '../map-creatures.js?v=49014f7e';
+import { CONDITION, CREATURE_SOUNDS, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, SETTING, aftersOf, givesOf, isRef, takesOf, thingsOf } from '../map-routines.js?v=077a0d41';
+import { asWritten, itemRows } from './editor-items.js?v=1a316a1a';
 
 const plain = (flag) => flag.replace(/_/g, ' ');
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
@@ -186,7 +186,7 @@ export function verbRoutines(ctx, ui) {
       fold(el, `${ctx.id}/${p}/work`, `Work and pay${v.every ? ': now and again' : ''}`,
         el('div', { class: 'builder-grid' },
           part(`${p}-secs`, 'How long (seconds)', v.secs, ROUTINE_RANGES.bar, (secs) => set({ secs }), 0.1), part(`${p}-energy`, 'Energy (minus costs)', v.energy, ROUTINE_RANGES.energy, (energy) => set({ energy })),
-          part(`${p}-mood`, 'Mood', v.mood, ROUTINE_RANGES.mood, (mood) => set({ mood })), part(`${p}-img`, 'iMG', v.img, ROUTINE_RANGES.img, (img) => set({ img }))),
+          part(`${p}-mood`, 'Mood', v.mood, ROUTINE_RANGES.mood, (mood) => set({ mood })), part(`${p}-img`, 'iMG', v.img, ROUTINE_RANGES.img, (img) => set({ img })), part(`${p}-currants`, 'Pays (currants)', v.currants, ROUTINE_RANGES.currants, (currants) => set({ currants: currants || null }))),
         pick(`${p}-every`, 'Can be done', [['', 'As often as you like'], ['day', 'So many times each game day'], ['secs', 'So many times, then a rest']], v.every === 'day' ? 'day' : v.every ? 'secs' : '', (k) => set({ every: k === 'secs' ? 300 : k || null, ...(k ? {} : { times: null, gone: null }) })),
         v.every ? el('div', { class: 'builder-grid' }, part(`${p}-times`, 'Times', v.times || 1, ROUTINE_RANGES.times, (times) => set({ times })), v.every === 'day' ? null : part(`${p}-rest`, 'Rest (seconds)', v.every, ROUTINE_RANGES.every, (every) => set({ every: every || 60 }))) : null,
         v.every || v.once ? check(`${p}-gone`, v.gone, v.every ? 'Used up, it goes away until it can be done again' : 'Once done, it goes away for good', (gone) => set({ gone })) : null,

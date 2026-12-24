@@ -49,12 +49,12 @@
  * page. Off screen a creature keeps walking but is not drawn. Under prefers-reduced-motion it stands
  * still on its first frame until a player asks something of it.
  */
-import { CONDITION, ROUTINE_LIMITS, normaliseRoutine, normaliseVerbRoutine } from './map-routines.js?v=532fb59b';
+import { CONDITION, ROUTINE_LIMITS, normaliseRoutine, normaliseVerbRoutine } from './map-routines.js?v=077a0d41';
 import { OUTFIT_ID } from './outfit-rules.js?v=4cd223b2';
 import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
 import { worldToScreen } from './street-model.js?v=4ded635c';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, isFailed, onLoaded } from './textures.js?v=70e1b100';
-import { seededRandom, prefersReducedMotion } from './street-effects.js?v=3235704d';
+import { seededRandom, prefersReducedMotion } from './street-effects.js?v=dbed9fca';
 
 export const MOVE_KINDS = Object.freeze(['walk', 'float', 'pass', 'path']);
 /** A path's points, and how it goes on at its last one. */

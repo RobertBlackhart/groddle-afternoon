@@ -21,16 +21,16 @@
  * (the thing you hold), mapFriends, mapHearts (all of them).
  */
 import { mapOutfit, wearOutfit, wornOutfit } from '../map-wardrobe.js?v=02a7c734';
-import { clipReach, createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=1e9d7a95';
-import { groundSeat, groundSitBlock } from '../sit-lie.js?v=539fda51';
+import { clipReach, createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=49014f7e';
+import { groundSeat, groundSitBlock } from '../sit-lie.js?v=542f3c1a';
 import { createFieldGuide, GUIDE_COPY, heartsOf } from '../map-field-guide.js?v=882a5eec';
 import { mapGuide, mapStory } from '../community-map.js?v=d452f4a4';
-import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=9134b59e';
-import { wayFrom } from '../map-real.js?v=4efd7e4c';
+import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=b9ef9a24';
+import { wayFrom } from '../map-real.js?v=65bee379';
 import { createMapBook } from '../map-journal.js?v=461f38ba';
-import { layItems, offerMapQuest, openMapShop, openStation, pay, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=a8571092';
-import { ROUTINE_COPY } from '../map-routines.js?v=532fb59b';
-import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=c60ec5b1';
+import { layItems, offerMapQuest, openMapShop, openStation, pay, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=409cb7a3';
+import { ROUTINE_COPY } from '../map-routines.js?v=077a0d41';
+import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=ab78895d';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
 import { isSolo, resolveGameMode } from '../game-mode.js?v=1ecf2899';
 

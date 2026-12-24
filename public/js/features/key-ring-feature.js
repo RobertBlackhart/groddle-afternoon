@@ -14,10 +14,10 @@ import { itemIcon } from '../inventory.js?v=f2b875a0';
 import { hiresIconUrl } from '../icon-hires.js?v=ecef7569';
 import { itemName } from '../item-names.js?v=02574403';
 import {
-  KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
+  KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, badgeRow, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
   keyRingChoice, keyRingEnabled, paperRows, ringTotal, setKeyRingChoice, ticketRows,
-} from '../key-ring.js?v=758a1869';
-import { placeDoorControl } from '../neighbours-mp.js?v=0dfe6046';
+} from '../key-ring.js?v=04ff37fe';
+import { placeDoorControl } from '../neighbours-mp.js?v=790bbdff';
 import { readPlaceName } from '../home-rooms.js?v=ad14001e';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
@@ -110,6 +110,7 @@ const STYLE = `
 .kring-paper.is-done .kring-state { background: var(--surface-moss); color: var(--text-moss); }
 .kring-tickets { display: flex; flex-direction: column; gap: 10px; }
 .kring-ticket { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface-raised); }
+[data-badge] { margin-bottom: 14px; }
 .kring-ticket img { width: 64px; height: 64px; object-fit: contain; }
 .kring-ticket > div:not([class]) { flex: 1 1 200px; min-width: 0; }
 .kring-ticket h3 { font-size: var(--fs-md); }
@@ -204,7 +205,7 @@ function syncButton(engine, on, total) {
 function move(engine, what, cls, n = 1) {
   const res = what === 'out' ? engine.query('packRingTake', cls, n, engine) : engine.query('packRingPut', cls, null, engine);
   if (res?.ok) say(what === 'out' ? T.tookOut(one(cls)) : T.hungUp(itemName(cls, res.moved > 1 ? 2 : 1)));
-  else say(res?.reason && res.reason !== 'missing' ? res.reason : T.noneHere, 'bad');
+  else say(res?.reason === 'not_empty' ? T.badgeFull : res?.reason && res.reason !== 'missing' ? res.reason : T.noneHere, 'bad');
   engine.playSound?.(res?.ok ? 'CLICK_SUCCESS' : 'CLICK_FAILURE', { volume: 0.45 });
   render(engine);
 }
@@ -292,8 +293,22 @@ function papersTab(engine) {
   const rows = paperRows(engine.unlockedAchievements || [], engine.inv);
   return el('div', {}, el('div', { class: 'kring-papers' }, rows.map((r) => el('article', { class: `kring-paper ${r.done ? 'is-done' : 'is-none'}`, 'data-paper': r.id },
     el('img', { src: r.id === 'steward' ? `assets/badges/${r.art}.webp` : art(r.art), alt: '', draggable: 'false' }),
-    el('h3', {}, r.name), el('span', { class: 'kring-state' }, r.state), el('p', { class: 'kring-muted' }, r.desc)))), el('p', { class: 'kring-muted' }, T.papersNote));
+    el('h3', {}, r.name), el('span', { class: 'kring-state' }, r.state), el('p', { class: 'kring-muted' }, r.desc)))), badgeCard(engine), el('p', { class: 'kring-muted' }, T.papersNote));
 }
+
+/** #1771: a greeter's badge, hung up or in the pack, with its own buttons (js/greeters.js badgeVerbs). */
+function badgeCard(engine) {
+  const row = badgeRow(engine.inv, ringOf(engine));
+  if (!row) return null;
+  return el('article', { class: 'kring-ticket', 'data-badge': row.n > 0 ? 'ring' : 'pack' },
+    el('img', { src: art(row.cls), alt: '', draggable: 'false' }),
+    el('div', {}, el('h3', {}, T.badge), el('p', { class: 'kring-muted' }, row.n > 0 ? T.badgeOn : T.badgePack)),
+    el('div', { class: 'kring-acts' }, badgeUses(engine, row.cls).map((v) => {
+      const b = act(`badge:${v.id}`, v.label, () => { engine.runPackVerb(row.cls, v.id, v.featureId); render(engine); }, { title: v.tooltip || null });
+      return v.enabled === false ? markOff(b, v.reason || v.tooltip || '') : b;
+    }), row.n > 0 ? act(`out:${row.cls}`, T.badgeOut, () => move(engine, 'out', row.cls)) : moveButtons(engine, row)));
+}
+const badgeUses = (engine, cls) => (engine.packVerbsFor?.(cls) || []).filter((v) => String(v.id).startsWith('greeter_badge_'));
 
 /** What a ticket does from here: its own verb (Activate, Buy wine) or the pack's Use; the rest stay on its pack card. */
 const TICKET_VERBS = new Set(['activate', 'buy_wine']);
@@ -328,7 +343,7 @@ function firstSentence(text) {
 
 function signature(engine) {
   const d = tab === 'house' ? desk(engine) : null;
-  return JSON.stringify([tab, picked, giving, note, tone, keyRingChoice(), ringOf(engine), doorKeyRows(engine.inv, {}).map((r) => r.pack), ticketRows(engine.inv), tab === 'papers' ? paperRows(engine.unlockedAchievements, engine.inv) : 0,
+  return JSON.stringify([tab, picked, giving, note, tone, keyRingChoice(), ringOf(engine), doorKeyRows(engine.inv, {}).map((r) => r.pack), ticketRows(engine.inv), tab === 'papers' ? [badgeRow(engine.inv, ringOf(engine)), badgeRow(engine.inv) && badgeUses(engine, 'bag_greeter_badge').map((v) => [v.id, v.enabled])] : 0, tab === 'papers' ? paperRows(engine.unlockedAchievements, engine.inv) : 0,
     tab === 'tickets' ? ticketRows(engine.inv).map((r) => ticketUses(engine, r.cls).map((u) => u.id + u.off)) : 0, d ? [d.keys, d.access, d.busy, d.visiting] : 0]);
 }
 

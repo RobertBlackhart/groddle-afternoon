@@ -18,7 +18,7 @@ import { miningVendorOffers } from './mining.js?v=00476de8';
 
 import { STORE_CATALOG, ITEM_BASE_COSTS, NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
-import { PACK_COPY, takesNoSlot } from './pack-slots.js?v=7a0cae5b';
+import { PACK_COPY, takesNoSlot } from './pack-slots.js?v=855d00e2';
 
 /** @typedef {{ classTsid: string, label: string, buyPrice: number, sellPrice: number, stock?: number }} VendorOffer */
 

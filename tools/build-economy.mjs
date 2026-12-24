@@ -102,7 +102,7 @@ import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM, withRefrigeratorQuest } from '../public/js/refrigerator.js?v=80989f10';
 import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=f82551f3';
 import { ITEM_BASE_COSTS, NO_VENDOR_ITEMS } from '../public/js/store-catalog.js?v=0f856000';
-import { takesNoSlot } from '../public/js/pack-slots.js?v=7a0cae5b';
+import { takesNoSlot } from '../public/js/pack-slots.js?v=855d00e2';
 import { STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
 import { obtainableItems } from './job-obtainable.mjs';
 import { DROP_TABLES } from '../public/js/drop-tables-data.js?v=c696dc0a';
@@ -135,7 +135,7 @@ import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=07b4456f';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 // #927: the trades street scripts make with the player (Unnu Slight's dragon).
 import { streetRewardTransforms } from '../public/js/street-rewards.js?v=7fed7a86';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=2b737eaa';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=9111fd16';
 import { BOOK_CLASS, BOOK_LIMITS } from '../public/js/books.js?v=7a9fa99d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

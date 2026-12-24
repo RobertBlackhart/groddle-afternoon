@@ -13,7 +13,7 @@
  * back is checked against the map. A map with none of those keeps nothing, as before.
  */
 import { communityMap, mapGuide, mapStory } from './community-map.js?v=d452f4a4';
-import { createVisit, plainWorld } from './map-routines.js?v=532fb59b';
+import { createVisit, plainWorld } from './map-routines.js?v=077a0d41';
 
 export const MEMORY_PREFIX = 'groddle-map:';
 export const MEMORY_V = 2;

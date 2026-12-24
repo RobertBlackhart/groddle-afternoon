@@ -17,8 +17,8 @@ import {
   BOG_STYLE_META,
   bogStyleSpec,
   resolveBogStyle,
-} from '../public/js/bog-apartment.js?v=6686c563';
-import { normalizeHomeDecorState, setBogApartmentLayout } from '../public/js/home-decor.js?v=38a14d1b';
+} from '../public/js/bog-apartment.js?v=939a5c34';
+import { normalizeHomeDecorState, setBogApartmentLayout } from '../public/js/home-decor.js?v=6992a32a';
 
 describe('#1626 Open Loft in apartment 305', () => {
   it('an apartment on Floor 3 that never picked a layout shows Grand 3-Pod, the picture', () => {

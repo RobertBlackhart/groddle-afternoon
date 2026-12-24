@@ -336,7 +336,12 @@ export async function offerWhatsNewFallback(doc = globalThis.document, {
 }
 
 /** Whether the lines written into the page (data-news: their release) are the ones to show. */
-const writtenIn = (section, shown) => section.getAttribute?.('data-news') === shown.version && shown.title === WHATS_NEW_TEXT.one(shown.version);
+function writtenIn(section, shown) {
+  if (section.getAttribute?.('data-news') !== shown.version || shown.title !== WHATS_NEW_TEXT.one(shown.version)) return false;
+  // A live release's words can be put right in the file alone: then the card is redrawn.
+  const lines = section.querySelectorAll?.('li');
+  return !lines || [...lines].map((li) => li.textContent).join('\n') === shown.lines.join('\n');
+}
 
 /** The page's own lines stay as they are; its See all notes already asks by itself (the page's #boot-news script). */
 function adoptNews(doc, section) {

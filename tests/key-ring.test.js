@@ -1,9 +1,9 @@
 /** The Key Ring (I740, a Testers' Lab opt-in): what hangs on it, and that no key or ticket is ever lost or made. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { layoutPack, normalizePrefs, ringPutOn, ringTakeOut, roomFor, slotsFilled, takeBag, giveBag, moveStack } from '../public/js/pack-slots.js?v=7a0cae5b';
+import { layoutPack, normalizePrefs, ringPutOn, ringTakeOut, roomFor, slotsFilled, takeBag, giveBag, moveStack } from '../public/js/pack-slots.js?v=855d00e2';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { isRingClass, keyDoorRows, keyRingEnabled, keyRingPack, paperRows, ringDoorLine, setKeyRingChoice, ticketRows, cleanKeyRingSave, doorKeyRows, heldLine } from '../public/js/key-ring.js?v=758a1869';
+import { badgeRow, isRingClass, keyDoorRows, keyRingEnabled, keyRingPack, paperRows, ringDoorLine, setKeyRingChoice, ticketRows, cleanKeyRingSave, doorKeyRows, heldLine } from '../public/js/key-ring.js?v=04ff37fe';
 
 const ring = (auto = true) => ({ takes: isRingClass, auto });
 const O = (extra = {}) => ({ capacity: 16, catalog: ITEM_CATALOG, packing: 'tight', ...extra });
@@ -94,7 +94,7 @@ test('a bag that holds a key keeps it through a drop and a pick up', () => {
 test('any run of finds, uses, moves and switches keeps every count exact', () => {
   let seed = 7;
   const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
-  const classes = ['door_key_1', 'door_key_9', 'race_ticket', 'drink_ticket', 'apple'];
+  const classes = ['door_key_1', 'door_key_9', 'race_ticket', 'drink_ticket', 'apple', 'bag_greeter_badge'];
   const inv = { bag_generic: 1 };
   let prefs = null;
   let mode = ON();
@@ -103,7 +103,7 @@ test('any run of finds, uses, moves and switches keeps every count exact', () =>
     const l0 = layoutPack(inv, prefs, mode);
     prefs = l0.prefs;
     switch (rnd(6)) {
-      case 0: inv[cls] = (inv[cls] || 0) + 1 + rnd(12); break;
+      case 0: inv[cls] = cls === 'bag_greeter_badge' ? 1 : (inv[cls] || 0) + 1 + rnd(12); break;
       case 1: inv[cls] = Math.max(0, (inv[cls] || 0) - 1 - rnd(6)); break;
       case 2: prefs = ringTakeOut(inv, prefs, cls, 1 + rnd(3), mode).prefs; break;
       case 3: prefs = ringPutOn(inv, prefs, cls, null, mode).prefs; break;
@@ -117,6 +117,36 @@ test('any run of finds, uses, moves and switches keeps every count exact', () =>
     assert.deepEqual(again.slotted, l.slotted);
     prefs = l.prefs;
   }
+});
+
+test('#1771: an empty Greeter Badge hangs up by hand only, and comes off with its slot; one with things in it stays', () => {
+  const B = 'bag_greeter_badge';
+  const inv = { [B]: 1, bag_generic: 1, apple: 2 };
+  const base = layoutPack(inv, null, ON());
+  assert.deepEqual([base.ring, base.slotted[B]], [{}, 1], 'never by itself');
+  const hung = ringPutOn(inv, base.prefs, B, null, ON());
+  assert.equal(hung.ok, true);
+  let l = layoutPack(inv, JSON.parse(JSON.stringify(hung.prefs)), ON());
+  assert.deepEqual([l.ring, l.used, l.slotted[B] || 0, l.rock[B] || 0], [{ [B]: 1 }, base.used - 1, 0, 0]);
+  assert.equal(Object.values(l.bags).some((b) => b.cls === B), false);
+  // The Lab switch off, or the character stops greeting: back in the pack, or gone, never doubled.
+  assert.deepEqual([layoutPack(inv, l.prefs, O()).slotted[B], layoutPack(inv, l.prefs, O()).ring], [1, {}]);
+  assert.deepEqual(layoutPack({ bag_generic: 1, apple: 2 }, l.prefs, ON()).ring, {});
+  const off = ringTakeOut(inv, l.prefs, B, 1, ON());
+  assert.equal(off.ok, true);
+  l = layoutPack(inv, off.prefs, ON());
+  assert.deepEqual([l.ring, l.slotted[B]], [{}, 1]);
+  // With something in it: refused, and nothing changes.
+  const key = Object.values(l.bags).find((b) => b.cls === B).key;
+  const at = l.pack.slots.findIndex((s) => s.cls === 'apple');
+  const full = moveStack(inv, l.prefs, { container: 'pack', index: at }, { bag: key }, ON());
+  assert.equal(layoutPack(inv, full.prefs, ON()).bags[key].used, 1);
+  const no = ringPutOn(inv, full.prefs, B, null, ON());
+  assert.deepEqual([no.ok, no.reason], [false, 'not_empty']);
+  assert.equal(layoutPack(inv, no.prefs, ON()).bags[key].used, 1);
+  // Any other bag never hangs.
+  assert.equal(ringPutOn(inv, l.prefs, 'bag_generic', null, ON()).ok, false);
+  assert.deepEqual([badgeRow(inv, { [B]: 1 }), badgeRow({}, {})], [{ cls: B, n: 1, pack: 0 }, null]);
 });
 
 test('a saved ring is cleaned', () => {
@@ -161,4 +191,42 @@ test('what hangs on it, and the words beside each', () => {
   assert.equal(ringDoorLine({}, {}, {}), '');
   assert.deepEqual(ticketRows({ race_ticket: 2, apple: 4 }, { race_ticket: 1 }), [{ cls: 'race_ticket', name: '', n: 1, pack: 1 }]);
   assert.deepEqual(paperRows(['you_have_papers'], { card_carrying_qualification: 1 }).map((r) => r.state), ['In your pack', 'In order', 'Not yet']);
+});
+
+let chromium = null;
+try { await import('../tools/qa/playwright-env.mjs'); chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }
+
+test('#1771 in Chrome: the badge hangs up from its Papers card, frees its slot, and comes back', { skip: !chromium && 'no Playwright', timeout: 31 * 60_000 }, async () => {
+  const { openBrowser } = await import('../tools/qa/browser.mjs');
+  const { startServer } = await import('../tools/qa/serve.mjs');
+  const { join } = await import('node:path');
+  const server = await startServer({ root: join(import.meta.dirname, '..', 'public') });
+  const chrome = await openBrowser({ label: 'key-ring-badge-1771', waitMs: 30 * 60_000 });
+  try {
+    const page = await (await chrome.browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`http://127.0.0.1:${server.address().port}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&seasonnotice=off&hstip=0&keyring=1`);
+    await page.waitForFunction(() => window.groddlePack?.grant && document.getElementById('key-ring-btn'), null, { timeout: 40_000 });
+    await page.evaluate(() => { window.groddlePack.grant('bag_greeter_badge', 1); });
+    const layout = () => page.evaluate(() => { const l = window.groddlePack.layout(); return { ring: l.ring.bag_greeter_badge || 0, used: l.used, held: window.groddlePack.counts().bag_greeter_badge }; });
+    const before = await layout();
+    await page.keyboard.press('Shift+K');
+    await page.locator('#key-ring-tab-papers').click();
+    const card = page.locator('[data-badge]');
+    await card.waitFor();
+    assert.equal(await card.getAttribute('data-badge'), 'pack');
+    await card.getByRole('button', { name: 'Put on the ring' }).click();
+    await page.waitForSelector('[data-badge="ring"]');
+    assert.deepEqual(await layout(), { ring: 1, used: before.used - 1, held: 1 });
+    assert.ok(await card.getByRole('button', { name: 'Top up' }).count(), 'its own buttons work from here');
+    if (process.env.SHOT_1771) await page.screenshot({ path: process.env.SHOT_1771 });
+    await card.getByRole('button', { name: 'Put in your pack' }).click();
+    await page.waitForSelector('[data-badge="pack"]');
+    assert.deepEqual(await layout(), { ring: 0, used: before.used, held: 1 });
+    assert.deepEqual(errors, []);
+  } finally {
+    await chrome.close();
+    await server.stop();
+  }
 });

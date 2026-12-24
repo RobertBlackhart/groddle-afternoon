@@ -107,7 +107,7 @@
 
 import { itemCount, itemName } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, isToolItem, itemCatalogClasses, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { KEY_RING_TEXT, keyRingPack } from '../key-ring.js?v=758a1869';
+import { KEY_RING_TEXT, keyRingPack } from '../key-ring.js?v=04ff37fe';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import {
   BAG_DEFS,
@@ -149,7 +149,7 @@ import {
   vendorRockAllowance,
   ringPutOn,
   ringTakeOut,
-} from '../pack-slots.js?v=7a0cae5b';
+} from '../pack-slots.js?v=855d00e2';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=462473ca';
 import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=06defa9c';
@@ -1102,7 +1102,7 @@ export const bagsFeature = {
   packRingAll(engine) {
     if (!engine?.inv || !keyRingPack(engine)) return false;
     let prefs = slice.prefs;
-    for (const cls of Object.keys(engine.inv)) if (keyRingPack(engine).takes(cls)) prefs = ringPutOn(engine.inv, prefs, cls, null, opts()).prefs;
+    for (const cls of Object.keys(engine.inv)) if (keyRingPack(engine).takes(cls) && !isBagClass(cls)) prefs = ringPutOn(engine.inv, prefs, cls, null, opts()).prefs;
     applyRing(engine, { ok: true, prefs });
     return true;
   },
@@ -1554,6 +1554,11 @@ export const bagsFeature = {
       const out = sortVerbs(engine, cls);
       // verbs.rename (sort_on 67): always enabled for a bag in the pack.
       if (canRenameBag(cls)) out.push({ id: 'bags_rename', label: BAG_RENAME_COPY.label, enabled: true, reason: '', tooltip: BAG_RENAME_COPY.tooltip });
+      // #1771: an empty Greeter Badge may hang on the Key Ring (js/key-ring.js).
+      if (keyRingPack(engine)?.takes(cls)) {
+        const box = Object.values(layoutPack(engine.inv, slice.prefs, opts()).bags).find((b) => b.cls === cls);
+        if (box) out.push({ id: 'bags_ring', label: KEY_RING_TEXT.putAway, enabled: !box.used, reason: box.used ? KEY_RING_TEXT.badgeFull : '', tooltip: KEY_RING_TEXT.putAwayTip });
+      }
       return out.length ? out : null;
     }
     if (!cls || isBagClass(cls) || !engine?.inv) return null;
@@ -1600,8 +1605,8 @@ export const bagsFeature = {
     }
     if (verbId === 'bags_ring') {
       const cls = String(classTsid || '');
-      const place = focusedPlaces(layoutPack(engine.inv, slice.prefs, opts()), cls)[0];
-      const res = place ? bagsFeature.packRingPut(cls, place, engine) : { ok: false };
+      const place = isBagClass(cls) ? null : focusedPlaces(layoutPack(engine.inv, slice.prefs, opts()), cls)[0];
+      const res = place || isBagClass(cls) ? bagsFeature.packRingPut(cls, place, engine) : { ok: false };
       engine.playSound?.(res.ok ? 'CLICK_SUCCESS' : 'CLICK_FAILURE', { volume: 0.45 });
       if (res.ok) engine.toast?.(KEY_RING_TEXT.hungUp(nameOf(cls, res.moved)), 2400);
       return true;
