@@ -610,7 +610,7 @@ function tickQuoins(engine, dtMs, now) {
     if (st.quoinGot.has(q.id)) continue;
     v.spr.texture = quoinFrame(engine, frame + Math.round(v.phase * 4));
     v.spr.y = v.baseY + Math.sin(now / 380 + v.phase) * 3;
-    if (quoinInReach(c, q, t)) {
+    if (quoinInReach(c, q, t, { point: { x: v.spr.x, y: v.spr.y }, rotation: engine.player?.rotation || 0 })) {
       st.quoinGot.add(q.id);
       v.taken = 1;
       engine.playSound?.('QUOIN_GOT', { volume: 0.45 });

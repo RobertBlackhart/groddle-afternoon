@@ -18,6 +18,7 @@ import {
   newClimber,
   pushOff,
   quoinInReach,
+  quoinPoint,
   rampFactor,
   segmentAt,
   stepBound,
@@ -246,6 +247,45 @@ describe('the lab\'s quoins', () => {
     assert.ok(quoinInReach(c, far, tune));
     c.mode = 'off';
     assert.ok(!quoinInReach(c, far, tune));
+  });
+
+  test('#1793: swinging or falling through an out-from-wall quoin collects it with any part of the body', () => {
+    const far = quoins.find((q) => q.out && q.h === 120);
+    const qp = quoinPoint(PROFILE, far);
+    const c = newClimber({ tier: 'novice' });
+
+    // Feet right at the quoin while swinging.
+    c.mode = 'swing';
+    c.x = qp.x;
+    c.y = qp.y;
+    c.rot = 0;
+    assert.ok(quoinInReach(c, far, tune, { point: qp }), 'feet pass through quoin on swing');
+
+    // Head passes through quoin while hanging upright (feet are bodyH below quoin).
+    c.x = qp.x;
+    c.y = qp.y + tune.quoinBodyH - 6;
+    assert.ok(quoinInReach(c, far, tune, { point: qp }), 'head passes through quoin on swing');
+
+    // Torso passes through quoin while swung out at 45 degrees.
+    const angle = Math.PI / 4;
+    const mid = tune.quoinBodyH * 0.5;
+    c.x = qp.x - Math.sin(angle) * mid;
+    c.y = qp.y + Math.cos(angle) * mid;
+    c.rot = angle;
+    assert.ok(quoinInReach(c, far, tune, { profile: PROFILE, rotation: angle }), 'angled torso collects quoin on swing');
+
+    // Falling past an out quoin also collects it.
+    c.mode = 'fall';
+    c.x = qp.x + tune.quoinHalfW - 4;
+    c.y = qp.y + 30;
+    c.rot = 0;
+    assert.ok(quoinInReach(c, far, tune, { point: qp }), 'falling through quoin collects it');
+
+    // Out of reach while swinging does not collect it.
+    c.mode = 'swing';
+    c.x = qp.x - 120;
+    c.y = qp.y;
+    assert.ok(!quoinInReach(c, far, tune, { point: qp }), 'far away on swing does not collect');
   });
 
   test('a quoin pays nothing: the feature only counts it', () => {

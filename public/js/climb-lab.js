@@ -461,14 +461,30 @@ export function quoinPoint(profile, q, blend = 28) {
 }
 
 /**
- * PURE: whether a climber on the wall or in a bound takes quoin q: along the wall within quoinHalfW, and
- * out from the rock between its feet and quoinBodyH past them. A free climber (on the face, back to the
- * camera) takes only the ones on the line.
+ * PURE: whether a climber on the wall, in a bound, swinging on the rope, or falling takes quoin q.
+ * On the wall or in a bound: along the wall within quoinHalfW, and out from the rock between its feet
+ * and quoinBodyH past them (a free climber takes only the ones on the line).
+ * While swinging or falling (#1793): checks distance from the quoin's world point to the climber's
+ * body segment (feet at (c.x, c.y) to head bodyH along the climber's rotation) within quoinHalfW, so
+ * any part of the Glitch passing through an out-from-the-wall quoin collects it.
  */
-export function quoinInReach(c, q, tune) {
-  if (!c || !q || (c.mode !== 'wall' && c.mode !== 'bound')) return false;
+export function quoinInReach(c, q, tune, opts = null) {
+  if (!c || !q) return false;
   const halfW = Number(tune.quoinHalfW) || 34;
   const bodyH = Number(tune.quoinBodyH) || 96;
+  if (c.mode === 'swing' || c.mode === 'fall') {
+    const pt = opts?.point || (opts?.profile ? quoinPoint(opts.profile, q, Number(tune.cornerBlend) || 28) : null);
+    if (!pt || !Number.isFinite(c.x) || !Number.isFinite(c.y)) return false;
+    const r = Number(opts?.rotation ?? 0);
+    const dx = Math.sin(r) * bodyH;
+    const dy = -Math.cos(r) * bodyH;
+    const len2 = dx * dx + dy * dy || 1;
+    const u = clamp(((pt.x - c.x) * dx + (pt.y - c.y) * dy) / len2, 0, 1);
+    const cx = c.x + dx * u;
+    const cy = c.y + dy * u;
+    return Math.hypot(pt.x - cx, pt.y - cy) <= halfW;
+  }
+  if (c.mode !== 'wall' && c.mode !== 'bound') return false;
   if (Math.abs(c.s - q.s) > halfW) return false;
   if (c.look === 'free') return q.h <= bodyH * 0.6;
   const feet = c.mode === 'bound' ? c.h : 0;
