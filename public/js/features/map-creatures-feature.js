@@ -304,6 +304,7 @@ function routines(dtMs, now, engine) {
     if (d.drops) layItems(engine, d.tsid, d.drops);
   }
   const busyWith = engine.interactionTarget?.();
+  const upTo = engine.walkingUpTo?.();
   let goes = '';
   for (const [target, c] of targets) {
     if (!c.routine || c.sprite.destroyed) continue;
@@ -317,7 +318,9 @@ function routines(dtMs, now, engine) {
       else visit.stood(key, x, c.n.move?.kind === 'float' ? y - c.mind.out.dy : y);
     }
     if ((!c.n.near && !c.n.shy) || !c.here) continue;
-    const seen = visit.sense(c.n, key, { dx: p.x - x, dy: p.y - y, speed: feet.speed, dt, now, calm: busyWith === target });
+    // Walking up to a shy one because you chose something to do with it does not frighten it, nor does coming to a stop there.
+    if (upTo === target) c.gentle = now + 1200;
+    const seen = visit.sense(c.n, key, { dx: p.x - x, dy: p.y - y, speed: feet.speed, dt, now, calm: busyWith === target || now < (c.gentle || 0) });
     if (!seen) continue;
     changed = true;
     act(engine, c, target, { ...seen, face: c.n.move ? Math.sign(p.x - x) : 0 });

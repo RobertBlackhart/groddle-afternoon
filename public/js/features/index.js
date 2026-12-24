@@ -220,7 +220,7 @@ import { syncedPrefsFeature } from '../synced-prefs.js?v=8a80caab'; FEATURES.pus
 // A community map's own items, badges, recipes and quests in the game's systems: before the features that ask them.
 import { mapRealFeature } from './map-real-feature.js?v=6598d52e'; FEATURES.push(mapRealFeature);
 import { zoneEffectsFeature } from './zone-effects-feature.js?v=bce111e4'; FEATURES.push(zoneEffectsFeature);
-import { mapCreaturesFeature } from './map-creatures-feature.js?v=6c14915c'; FEATURES.push(mapCreaturesFeature);
+import { mapCreaturesFeature } from './map-creatures-feature.js?v=850a3405'; FEATURES.push(mapCreaturesFeature);
 import { mapGadgetsFeature } from './map-gadgets-feature.js?v=7cbd224d'; FEATURES.push(mapGadgetsFeature);
 import { updateReadyFeature } from './update-ready-feature.js?v=71c75ecb'; FEATURES.push(updateReadyFeature);
 import { butlerImFeature } from './butler-im-feature.js?v=c08103d1'; FEATURES.push(butlerImFeature);

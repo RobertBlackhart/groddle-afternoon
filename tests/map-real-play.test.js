@@ -31,7 +31,8 @@ function bundle() {
   lane.shrine = { giant: 'pot', x: X + 420 };
   lane.creatures = [
     who(1, X - 130, 'Old branch', { verbs: [{ label: 'Break off a stick', secs: 0.4, energy: -1, gives: { id: 'stick', n: 2 }, every: 'day', times: 4 }] }),
-    who(2, X + 130, 'Fern', { guide: true, hearts: { max: 2 }, verbs: [{ label: 'Ask what is wrong', offers: 'supper' }, { label: 'Buy and sell', shop: 'stump' }, { label: 'Scratch her ears', hearts: 1 }] }),
+    // Shy: you walk up to her for every verb, and she must not take that for running at her (Old Growth's Groundhog, 2026-12-23).
+    who(2, X + 130, 'Fern', { guide: true, shy: { run: 280, back: 3 }, hearts: { max: 2 }, verbs: [{ label: 'Ask what is wrong', offers: 'supper' }, { label: 'Buy and sell', shop: 'stump' }, { label: 'Scratch her ears', hearts: 1 }] }),
     who(3, X + 260, 'Fire', { verbs: [{ label: 'Cook something', make: 'fire' }] }),
   ];
   return {
