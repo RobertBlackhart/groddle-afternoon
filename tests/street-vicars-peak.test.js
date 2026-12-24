@@ -36,7 +36,7 @@ import {
   vicarsPeakSpawnPresent,
 } from '../public/js/vicars-peak.js?v=81830d8f';
 import { VICARS_PEAK_SPAWN_CLASS, vicarsPeakFeature } from '../public/js/features/vicars-peak-feature.js?v=9fa148e0';
-import { FEATURES } from '../public/js/features/index.js?v=cd50b2c6';
+import { FEATURES } from '../public/js/features/index.js?v=fd2db43b';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

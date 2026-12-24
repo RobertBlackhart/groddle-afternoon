@@ -77,7 +77,7 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=08f06ec1';
-import { butlerApi } from './butler-feature.js?v=96db82ed';
+import { butlerApi } from './butler-feature.js?v=b1cbc964';
 import { hellFeature } from './hell-feature.js?v=af995d18';
 import { locationEventsApi } from './location-events-feature.js?v=b19c0cda';
 import { towerApi } from './home-tower-feature.js?v=181bba5b';
@@ -85,14 +85,14 @@ import { platformYAt, platformsScreen } from '../street-model.js?v=4ded635c';
 import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=0d34fd8e';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
 import { codeAllowed } from '../code-mode.js?v=6d22b316';
-import { minnUrls } from '../minn-account.js?v=92ea5bf4';
+import { minnUrls } from '../minn-account.js?v=883a6b22';
 import { readVisitScene } from '../neighbours-mp.js?v=790bbdff';
 import { saveStore } from '../save-store.js?v=e9b89017';
 import { STREET_INDEX } from '../street-loader.js?v=d488b374';
 import { isPhoneDevice } from '../touch-controls.js?v=2ffcb543';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=7c00c5d4';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=ebfa2078';
-import { createReportsApi } from '../reports.js?v=d8032b22';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=e9da58b9';
+import { createReportsApi } from '../reports.js?v=b8d0eb16';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';
 

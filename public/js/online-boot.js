@@ -27,7 +27,7 @@
  * game (js/features/account-backup-feature.js) saves and comes back here.
  */
 
-import { createMinnAccountCore } from './minn-account-core.js?v=aa712f25';
+import { createMinnAccountCore } from './minn-account-core.js?v=1ba2d08e';
 import { EMAIL_LINK_COPY, FORM_COPY, characterNameProblem, emailLinkFrom, emailLinkOutcome, mountAccountForms, resetLinkFrom, verifyLinkFrom } from './account-forms.js?v=9c510949';
 import { claimCharacter, newWriterId, takeHandoff } from './save-claim.js?v=079df520';
 import { gateFor, quietSession, suspendedNow } from './online-session.js?v=6f1348c8';
@@ -369,15 +369,29 @@ export function createRefusalText(r, limit = CHARACTER_LIMIT) {
 
 /** The boot data the multiplayer store reads (js/save-store.js createMultiplayerSaveStore). */
 export function bootDataFrom({ account, session, save, writer = '' }) {
-  const data = save?.data;
-  if (data && (data.kind !== 'groddle-multiplayer' || data.format !== 1)) throw new Error('The server sent a save that is not a multiplayer save');
+  // #1792: reject null/malformed saves or non-zero versions missing playerState so enter()
+  // stops at the load-failed gate instead of booting an existing player as Level 1 NEWXP_CLOUDS.
+  if (!save || typeof save !== 'object' || !Number.isInteger(save.version) || save.version < 0) {
+    throw new Error('The server did not send a valid multiplayer save');
+  }
+  const data = save.data;
+  if (data && (data.kind !== 'groddle-multiplayer' || data.format !== 1)) {
+    throw new Error('The server sent a save that is not a multiplayer save');
+  }
+  if (save.version > 0) {
+    if (!data || !data.entries || typeof data.entries !== 'object' || typeof data.entries.playerState !== 'string' || !data.entries.playerState.trim()) {
+      throw new Error('The server sent an incomplete multiplayer save');
+    }
+  } else if (data != null) {
+    throw new Error('A new multiplayer save must not carry data');
+  }
   return {
     saveUrl: `${account.urls.api}save`,
     nonceUrl: account.urls.nonce,
     nonce: account.nonce,
-    version: Number.isInteger(save?.version) ? save.version : 0,
-    updatedAt: save?.updatedAt || null,
-    serverNow: Number.isFinite(Number(save?.serverNow)) ? Number(save.serverNow) : null,
+    version: save.version,
+    updatedAt: save.updatedAt || null,
+    serverNow: Number.isFinite(Number(save.serverNow)) ? Number(save.serverNow) : null,
     entries: data?.entries && typeof data.entries === 'object' ? { ...data.entries } : {},
     // G737: the build that stored this save (js/save-store.js stops at once if it is newer than this page).
     ...(data?.build && typeof data.build === 'object' ? { build: { ...data.build } } : {}),

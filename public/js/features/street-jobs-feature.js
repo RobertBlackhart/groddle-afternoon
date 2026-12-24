@@ -170,7 +170,7 @@ import {
   upgradeLeadersOf,
 } from '../street-jobs-mp.js?v=5c8cf18d';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';
+import { createMinnAccount } from '../minn-account.js?v=883a6b22';
 import { normalizeGroups } from '../groups.js?v=6ddec40a';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=882bd7f0';

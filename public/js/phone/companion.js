@@ -35,11 +35,11 @@
  * photo that is sent and shown on its thumbnail ("1 mark", [data-phone-photo-marks]).
  */
 
-import { createMinnAccountCore } from '../minn-account-core.js?v=aa712f25';
+import { createMinnAccountCore } from '../minn-account-core.js?v=1ba2d08e';
 import { mountAccountForms, resetLinkFrom, verifyLinkFrom } from '../account-forms.js?v=9c510949';
 import { gateFor, quietSession, suspendedNow } from '../online-session.js?v=6f1348c8';
-import { REPORT_MAX, REPORT_TEXT, STATUS_WORDS, canEditFirst, createReportsApi, messagePictures, numberedLine, pictureRefused, pictureSrc, refusalWords, reportFromHash, reportNumber, unreadCount, whenWords } from '../reports.js?v=d8032b22';
-import { DEVICE_KEY, PHONE_TEXT as T, PLAY_ONCE_HASH, PLAY_ONCE_KEY, PLAYING_KEY, POLL_MS, createPresenceApi, friendsView, fullGameHref, itemNamesFrom, itemWords, mailRows, mailboxFromSave, mergePlayerMail, phoneContext, phoneDevice, takenMailIds, unreadLetters } from './companion-data.js?v=5c0bf8ef';
+import { REPORT_MAX, REPORT_TEXT, STATUS_WORDS, canEditFirst, createReportsApi, messagePictures, numberedLine, pictureRefused, pictureSrc, refusalWords, reportFromHash, reportNumber, unreadCount, whenWords } from '../reports.js?v=b8d0eb16';
+import { DEVICE_KEY, PHONE_TEXT as T, PLAY_ONCE_HASH, PLAY_ONCE_KEY, PLAYING_KEY, POLL_MS, createPresenceApi, friendsView, fullGameHref, itemNamesFrom, itemWords, mailRows, mailboxFromSave, mergePlayerMail, phoneContext, phoneDevice, takenMailIds, unreadLetters } from './companion-data.js?v=7a4a729d';
 
 const doc = globalThis.document;
 // #653: the iOS Home Screen app (navigator.standalone is iOS only) clears the status bar's fade (phone.css --safe-t).
@@ -599,7 +599,7 @@ function linkMessages(list, bodies) {
 }
 /** The pictures over the page (js/ui/picture-lightbox.js, plain DOM), loaded at the first tap on a picture. */
 let lightboxModule = null;
-const loadLightbox = () => (lightboxModule ||= import('../ui/picture-lightbox.js?v=46293ccf').catch((err) => { lightboxModule = null; throw err; }));
+const loadLightbox = () => (lightboxModule ||= import('../ui/picture-lightbox.js?v=6106726a').catch((err) => { lightboxModule = null; throw err; }));
 /**
  * The photo tools (js/report-pictures.js: any picture read into the report's JPEG, the tray's words), loaded when
  * the Reports panel opens or a form's picker is made, not with the page (tests/phone-companion.test.js budget).
@@ -607,10 +607,10 @@ const loadLightbox = () => (lightboxModule ||= import('../ui/picture-lightbox.js
  */
 let picsModule = null;
 let pics = null;
-const loadPictures = () => (picsModule ||= import('../report-pictures.js?v=218dabbb').then((m) => (pics = m)).catch((err) => { picsModule = null; throw err; }));
+const loadPictures = () => (picsModule ||= import('../report-pictures.js?v=4c8b13c6').then((m) => (pics = m)).catch((err) => { picsModule = null; throw err; }));
 /** G808: the rings module, loaded with the lightbox at the first tap on a photo about to go. */
 let marksModule = null;
-const loadMarks = () => (marksModule ||= import('../ui/picture-marks.js?v=385977f6').catch((err) => { marksModule = null; throw err; }));
+const loadMarks = () => (marksModule ||= import('../ui/picture-marks.js?v=9c77e584').catch((err) => { marksModule = null; throw err; }));
 
 /**
  * A picture link that opens `gallery` (each { src, width, height, alt }) at `index` over the page on

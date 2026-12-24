@@ -71,9 +71,13 @@ export function accountParts({ baseUri, fetch: fetchFn = globalThis.fetch?.bind(
     const fresh = res.headers?.get?.('X-WP-Nonce');
     if (fresh) nonce = fresh;
     let data = null;
-    try { data = await res.json(); } catch { /* not JSON: no Minn here */ }
+    let jsonOk = false;
+    try {
+      data = await res.json();
+      jsonOk = true;
+    } catch { /* not JSON: no Minn here */ }
     if (character && isCharacterChanged(res.status, data)) announceCharacterChanged(globalThis, { character, path });
-    return { status: res.status, ok: res.ok, data };
+    return { status: res.status, ok: res.ok, data, jsonOk };
   }
 
   /** A fresh nonce from admin-ajax (a stale one answers 403 rest_cookie_invalid_nonce). */
@@ -397,7 +401,10 @@ export function accountParts({ baseUri, fetch: fetchFn = globalThis.fetch?.bind(
     async multiplayerSave({ writer = '', peek = false } = {}) {
       const query = peek ? '?peek=1' : writer ? `?writer=${encodeURIComponent(writer)}` : '';
       const r = await call(`save${query}`);
-      if (!r.ok) throw failed('Loading the multiplayer save', r);
+      // #1792: a truncated or non-JSON 200 body must fail loudly, never look like a brand-new save.
+      if (!r.ok || !r.jsonOk || !r.data || typeof r.data !== 'object' || !Number.isInteger(r.data.version) || r.data.version < 0) {
+        throw failed('Loading the multiplayer save', r);
+      }
       return r.data;
     },
 

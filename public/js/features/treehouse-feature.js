@@ -38,7 +38,7 @@
 import { loadDecoManifest } from '../street-render.js?v=46446b5e';
 import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=1beebc9d';
 import { loadStreetData } from '../street-loader.js?v=d488b374';
-import { createMinnAccount } from '../minn-account.js?v=92ea5bf4';
+import { createMinnAccount } from '../minn-account.js?v=883a6b22';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=e3791388';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=1563b278';

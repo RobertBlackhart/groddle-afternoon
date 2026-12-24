@@ -41,10 +41,10 @@ import { persist as persistTrade } from '../public/js/features/trade-feature.js?
 import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=4dea3ccd';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=562e4354';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=c9a20d34';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=1d6ffe91';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=e02838f3';
-import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=343bca52';
-import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=8a5b8187';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=b1a0f99f';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=c6c29135';
+import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=592c043c';
+import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=15d6e118';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';
 import { STORAGE_KEY as APPEARANCE_KEY, APPEARANCE_PRESETS, appearanceToJson, loadAppearance, saveAppearance } from '../public/js/character-builder.js?v=0b96d652';
@@ -489,6 +489,7 @@ describe('multiplayer save store (phase 2)', () => {
  */
 function decide(row, { version, writer = '', seq = 0, takeover = false }) {
   if (row === null) return version === 0 || (takeover && writer !== '') ? 'write' : 'conflict';
+  if (row.version > 0 && version === 0) return 'conflict';
   if (writer !== '' && writer === row.writer) return seq > row.seq ? 'write' : 'superseded';
   if (row.writer === '' && row.version === version) return 'write';
   if (writer !== '' && takeover) return 'takeover';
