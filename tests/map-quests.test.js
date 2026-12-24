@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { CONDITION, MAP_CONDITION, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, createVisit, creatureSprites, itemRefsOf, normaliseVerbRoutine, plainWorld, takesOf } from '../public/js/map-routines.js?v=077a0d41';
-import { BUY_BACK, EVENT_NAME, GIANTS, MAP_EVENTS, REAL_KEYS, REAL_KINDS, REAL_LIMITS, REAL_RANGES, REAL_WORDS, badgeDef, buffClass, buffDefOf, closedArm, isGameItem, listed, loopOf, mapPlan, normaliseQuest, questDef, realProblems, realSprites, recipeDef, safeWords, shopProfile, shrineOf, withShrine } from '../public/js/map-real.js?v=f1fb6964';
+import { BUY_BACK, EVENT_NAME, GIANTS, MAP_EVENTS, REAL_KEYS, REAL_KINDS, REAL_LIMITS, REAL_RANGES, REAL_WORDS, badgeDef, buffClass, buffDefOf, closedArm, isGameItem, listed, loopOf, mapPlan, normaliseQuest, questDef, realProblems, realSprites, recipeDef, safeWords, shopProfile, shrineOf, withShrine } from '../public/js/map-real.js?v=38e0780b';
 import { MEMORY_MAX, MEMORY_PREFIX, forgetVisit, holdsNow, keepVisit, memoryKey, openVisit, resetVisit, setVisitWorld } from '../public/js/map-memory.js?v=b9ef9a24';
 import { BOOK_COPY } from '../public/js/map-journal.js?v=461f38ba';
 import { setCommunityMap, setMapStory } from '../public/js/community-map.js?v=d452f4a4';
@@ -21,13 +21,13 @@ import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content
 import { applyBuff, buffPhysics, createBuffState, hasBuff, tickBuffs } from '../public/js/buffs.js?v=97ee5237';
 import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=1c225907';
 import { floorLine, gadgetReach, normaliseGadget } from '../public/js/map-gadgets.js?v=fccf6a2b';
-import { applyOp, applyOps } from '../public/js/builder/ops.js?v=f134d8dc';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=7ba9f913';
+import { applyOp, applyOps } from '../public/js/builder/ops.js?v=b1648554';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=77dbabbf';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
-import { choiceWords, conditionChoices, newId, whenChips } from '../public/js/builder/editor-quests.js?v=9230dbc2';
-import { tidy } from '../public/js/builder/editor-own.js?v=5f5698d8';
-import { asWritten, findItems, itemWords } from '../public/js/builder/editor-items.js?v=4debcdf7';
-import { conditionWords, parseConditions } from '../public/js/builder/editor-routine.js?v=70be7c2c';
+import { choiceWords, conditionChoices, newId, whenChips } from '../public/js/builder/editor-quests.js?v=d51eeeb4';
+import { tidy } from '../public/js/builder/editor-own.js?v=377b4a62';
+import { asWritten, findItems, itemWords } from '../public/js/builder/editor-items.js?v=907650c7';
+import { conditionWords, parseConditions } from '../public/js/builder/editor-routine.js?v=2628decf';
 import { dragHandle, geoHandles } from '../public/js/builder/geometry-handles.js?v=54ce2ade';
 import { parseQuestConversation } from '../public/js/quests.js?v=e140d3e0';
 import { populationForStreet } from '../public/js/street-ecology.js?v=8af230e9';
@@ -130,6 +130,11 @@ describe('real things change hands', () => {
     assert.deepEqual(['buff:sticky', '!buff:sticky', 'buff:cosy'].map((c) => v.has('', c)), [false, true, true]);
     act(FERN, 1);
     assert.deepEqual(['buff:sticky', 'buff:cosy'].map((c) => v.has('', c)), [true, false]);
+  });
+  it('a recipe may take as many things as any of Glitch\'s own does', () => {
+    const own = JSON.parse(readFileSync(join(GAME_DIR, 'public/assets/content/recipes.json'), 'utf8'));
+    const most = Math.max(...Object.values(own.recipes || own).map((r) => r.inputs?.length || 0));
+    assert.equal(REAL_LIMITS.takes, most);
   });
   it('a verb may pay currants, a tip or a wage: capped, and never without end', () => {
     const tip = (more = {}) => [who('creature_1', { verbs: [{ label: 'Serve it', takes: 'stick', currants: 6, ...more }] })];
@@ -444,13 +449,14 @@ const quest = (more) => ({ ...own().quests[0], ...more });
 const shapes = [
   ...Object.entries(REAL_KINDS).flatMap(([kind, key]) => own()[key].map((v) => [true, kind, v])),
   [false, 'item', item({ id: 'Bad Id' })], [false, 'item', item({ name: 'x'.repeat(41) })], [false, 'item', item({ cost: 2001 })], [false, 'item', item({ cost: 1.5 })], [false, 'item', item({ pic: undefined })], [false, 'item', item({ pic: { ...pic, sprite: '../x' } })], [false, 'item', item({ eat: { energy: 5 } })], [false, 'item', item({ html: 'x' })], [false, 'item', 5],
-  [false, 'badge', { ...own().badges[0], rewards: { img: 501 } }], [false, 'station', { id: 'a' }], [false, 'recipe', { ...own().recipes[0], takes: [] }], [false, 'recipe', { ...own().recipes[0], takes: Array(5).fill('plank') }], [false, 'recipe', { ...own().recipes[0], secs: 30 }],
+  [false, 'badge', { ...own().badges[0], rewards: { img: 501 } }], [false, 'station', { id: 'a' }], [false, 'recipe', { ...own().recipes[0], takes: [] }], [false, 'recipe', { ...own().recipes[0], takes: Array(REAL_LIMITS.takes + 1).fill('plank') }], [false, 'recipe', { ...own().recipes[0], secs: 30 }],
   [false, 'shop', { id: 'a', name: 'A', sells: [{ id: 'plank', price: 0 }] }], [false, 'shop', { id: 'a', name: 'A', sells: Array(17).fill({ id: 'plank' }) }],
   [false, 'buff', { id: 'a', name: 'A' }], [false, 'buff', { id: 'a', name: 'A', secs: 5 }], [false, 'buff', { id: 'a', name: 'A', secs: 60, speed: 2 }], [false, 'buff', { id: 'a', name: 'A', secs: 60, mood: 11 }],
   [false, 'quest', quest({ title: '' })], [false, 'quest', quest({ steps: [] })], [false, 'quest', quest({ steps: Array(9).fill({ text: 'a' }) })], [false, 'quest', quest({ steps: [{ text: 'a', when: ['petted'] }] })], [false, 'quest', quest({ steps: [{ text: 'a', count: { item: 'x', n: 0 } }] })], [false, 'quest', quest({ steps: [{ text: 'a', count: { n: 1 } }] })],
   [false, 'quest', quest({ start: ['quest:a:b'] })], [false, 'quest', quest({ done: { sets: ['fed'] } })], [false, 'quest', quest({ rewards: { currants: 501 } })], [false, 'quest', quest({ rewards: { favor: { giant: 'zeus', points: 1 } } })], [false, 'quest', quest({ repeat: 'week' })], [false, 'quest', quest({ offer: Array(7).fill({ says: 'a' }) })],
 ];
 const verbs = [
+  [true, { takes: 'plank', currants: 7 }], [false, { currants: 201 }], [false, { currants: -1 }],
   [true, { takes: { id: 'stick', n: 3 } }], [true, { takes: ['plank', { id: 'stick', n: 2 }] }], [true, { gives: ['stick', { id: 'plank', n: 2 }, { id: 'p', name: 'P', pic }] }], [true, { after: [{ secs: 1 }, { secs: 2, gives: 'stick' }] }], [true, { cancel: true, open: 'quests' }],
   [true, { needs: ['has:stick:3', 'quest:warm:done', 'quest:warm:now', 'hearts:2', 'badge:x', 'level:12', 'knows:a', 'time:night', '!skill:cooking_1', 'holiday:glitchmas'] }], [true, { hide: 'needs' }], [true, { secs: 2.5, energy: -5, mood: 3, img: 2, every: 'day', times: 3, gone: true }], [true, { every: 60, hearts: 1, offers: 'a', make: 'b', shop: 'c', teaches: ['d'], maybe: [{ id: 'plank', n: 2, chance: 0.3 }] }],
   [true, { buffs: ['sticky', '-cosy'], pose: 'sit', needs: ['buff:sticky', '!buff:cosy'] }], [true, { pose: 'nap' }], [false, { buffs: [] }], [false, { buffs: ['Sticky'] }], [false, { buffs: Array(5).fill('a') }], [false, { pose: 'fly' }], [false, { needs: ['buff:'] }],
@@ -498,7 +504,7 @@ describe('one shape everywhere', () => {
     assert.deepEqual(real, [{ ...REAL_KINDS }, [...REAL_KEYS], { ...REAL_LIMITS }, { ...REAL_WORDS }, structuredClone(REAL_RANGES), [...GIANTS], ['item', 'make', 'event', 'flag', 'sell', 'donate']]);
     assert.deepEqual(other.slice(0, 3), [CREATURE_LIMITS.verbs, [...OPENS], { name: CREATURE_LIMITS.name, about: CREATURE_LIMITS.about, line: CREATURE_LIMITS.line, label: CREATURE_LIMITS.label, tip: ROUTINE_LIMITS.tip, why: ROUTINE_LIMITS.why, thing: ROUTINE_LIMITS.thing, armWhy: REAL_WORDS.why }]);
     const R = ROUTINE_RANGES;
-    for (const [k, r] of [['secs', R.bar], ['energy', R.energy], ['mood', R.mood], ['img', R.img], ['times', R.times]]) assert.deepEqual(other[3][k].slice(1), r, k);
+    for (const [k, r] of [['secs', R.bar], ['energy', R.energy], ['mood', R.mood], ['img', R.img], ['currants', R.currants], ['times', R.times]]) assert.deepEqual(other[3][k].slice(1), r, k);
   });
 });
 

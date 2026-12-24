@@ -6,9 +6,9 @@
  *   conditionChoices(zone, own)   PURE: everything that list offers, from what the map sets, gives and asks
  */
 import { CONDITION, MAP_CONDITION, ROUTINE_LIMITS } from '../map-routines.js?v=077a0d41';
-import { mapCan } from '../map-real.js?v=f1fb6964';
-import { conditionWords, flagOf, zoneThings } from './editor-routine.js?v=70be7c2c';
-import { itemWords } from './editor-items.js?v=4debcdf7';
+import { mapCan } from '../map-real.js?v=38e0780b';
+import { conditionWords, flagOf, zoneThings } from './editor-routine.js?v=2628decf';
+import { itemWords } from './editor-items.js?v=907650c7';
 
 const plain = (id) => String(id).replace(/_/g, ' ');
 

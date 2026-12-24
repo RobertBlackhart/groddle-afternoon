@@ -30,7 +30,7 @@ import { worldToScreen } from './street-model.js?v=4ded635c';
 
 /** Every count, length and range, one table for the game, the ops and the site (BuilderOps REAL_LIMITS; a test holds them equal). */
 export const REAL_LIMITS = Object.freeze({
-  items: 48, badges: 16, stations: 6, recipes: 32, quests: 16, shops: 6, buffs: 8, sells: 16, offer: 6, closing: 4, steps: 8, takes: 4, rewardItems: 4, rewardRecipes: 4, conditions: 10,
+  items: 48, badges: 16, stations: 6, recipes: 32, quests: 16, shops: 6, buffs: 8, sells: 16, offer: 6, closing: 4, steps: 8, takes: 7, rewardItems: 4, rewardRecipes: 4, conditions: 10,
 });
 export const REAL_WORDS = Object.freeze({
   itemName: 40, itemAbout: 160, eatSays: 160, badgeName: 48, badgeAbout: 120, badgeSays: 240, stationName: 40, shopName: 40, recipeName: 40, buffName: 32, buffAbout: 120,
