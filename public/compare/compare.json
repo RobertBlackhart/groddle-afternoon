@@ -101,8 +101,8 @@
     "cou2-boot": { "title": "cou-python-client web/files/js/boot.js (loads Pyodide)", "url": "https://gitlab.com/ChildrenOfUr/cou-python-client/-/blob/main/web/files/js/boot.js", "checked": "2026-12-17" },
     "cou2-joystick": { "title": "cou-python-client web/lib/game/joystick.py (touch joystick)", "url": "https://gitlab.com/ChildrenOfUr/cou-python-client/-/blob/main/web/lib/game/joystick.py", "checked": "2026-12-16" },
     "cou2-mobile-css": { "title": "cou-python-client web/files/css/mobile/_mobile.css (phone layout)", "url": "https://gitlab.com/ChildrenOfUr/cou-python-client/-/blob/main/web/files/css/mobile/_mobile.css", "checked": "2026-12-16" },
-    "cou2-quests": { "title": "cou-server-2 data/quests/README.md (where each quest comes from)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/quests/README.md", "checked": "2026-12-16" },
-    "cou2-not-ported": { "title": "cou-server-2 data/quests/NOT_PORTED.md (Glitch quests still to port)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/quests/NOT_PORTED.md", "checked": "2026-12-16" },
+    "cou2-quests": { "title": "cou-server-2 data/quests/README.md (where each quest comes from)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/quests/README.md", "checked": "2026-12-24" },
+    "cou2-not-ported": { "title": "cou-server-2 data/quests/NOT_PORTED.md (Glitch quests still to port)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/quests/NOT_PORTED.md", "checked": "2026-12-24" },
     "cou2-subway": { "title": "cou-server-2 cou_server/entities/npcs/subway.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/entities/npcs/subway.py", "checked": "2026-12-16" },
     "cou2-subway-hops": { "title": "cou-server-2 data/subway_hops.json (stops and fares)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/subway_hops.json", "checked": "2026-12-16" },
     "cou2-bureaucracy": { "title": "cou-server-2 cou_server/bureaucracy.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/bureaucracy.py", "checked": "2026-12-16" },
@@ -341,7 +341,7 @@
       "id": "quests", "name": "Quests", "group": "growing",
       "ours": ["quests"],
       "cells": {
-        "cou": { "status": "partial", "note": "215 quests: 169 ported from Glitch, 11 from the archived Dart server and 35 of its own, 21 of them its story. A list says which Glitch quests are still to port.", "sources": ["cou2-quests", "cou2-not-ported"] },
+        "cou": { "status": "partial", "note": "235 quests: 185 from Glitch and 50 of its own, 30 of them its story. A list says which Glitch quests are still to port.", "sources": ["cou2-quests", "cou2-not-ported"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "yes", "note": "Quests since 0.5.0, more added since; total count not published.", "sources": ["og-0-5-0", "og-0-19-0"] }
       }
