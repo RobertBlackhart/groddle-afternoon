@@ -105,25 +105,25 @@
     "cou2-not-ported": { "title": "cou-server-2 data/quests/NOT_PORTED.md (Glitch quests still to port)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/quests/NOT_PORTED.md", "checked": "2026-12-24" },
     "cou2-subway": { "title": "cou-server-2 cou_server/entities/npcs/subway.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/entities/npcs/subway.py", "checked": "2026-12-16" },
     "cou2-subway-hops": { "title": "cou-server-2 data/subway_hops.json (stops and fares)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/subway_hops.json", "checked": "2026-12-16" },
-    "cou2-bureaucracy": { "title": "cou-server-2 cou_server/bureaucracy.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/bureaucracy.py", "checked": "2026-12-16" },
+    "cou2-bureaucracy": { "title": "cou-server-2 cou_server/adventures/bureaucracy.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/adventures/bureaucracy.py", "checked": "2026-12-24" },
     "cou2-teleporting": { "title": "cou-server-2 cou_server/teleporting.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/teleporting.py", "checked": "2026-12-16" },
     "cou2-intro": { "title": "cou-server-2 cou_server/quests/intro.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/quests/intro.py", "checked": "2026-12-16" },
     "cou2-quest-rooms": { "title": "cou-server-2 cou_server/quests/quest_rooms.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/quests/quest_rooms.py", "checked": "2026-12-16" },
     "cou2-skills": { "title": "cou-server-2 data/skills/skills_data.json", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/skills/skills_data.json", "checked": "2026-12-16" },
-    "cou2-trading": { "title": "cou-server-2 cou_server/trading.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/trading.py", "checked": "2026-12-16" },
-    "cou2-market": { "title": "cou-server-2 cou_server/market.py (auction house)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/market.py", "checked": "2026-12-16" },
-    "cou2-homes": { "title": "cou-server-2 cou_server/homes.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/homes.py", "checked": "2026-12-16" },
-    "cou2-visiting": { "title": "cou-server-2 cou_server/visiting.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/visiting.py", "checked": "2026-12-16" },
-    "cou2-furniture": { "title": "cou-server-2 cou_server/furniture.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/furniture.py", "checked": "2026-12-16" },
+    "cou2-trading": { "title": "cou-server-2 cou_server/economy/trading.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/economy/trading.py", "checked": "2026-12-24" },
+    "cou2-market": { "title": "cou-server-2 cou_server/economy/market.py (auction house)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/economy/market.py", "checked": "2026-12-24" },
+    "cou2-homes": { "title": "cou-server-2 cou_server/housing/homes.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/housing/homes.py", "checked": "2026-12-24" },
+    "cou2-visiting": { "title": "cou-server-2 cou_server/housing/visiting.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/housing/visiting.py", "checked": "2026-12-24" },
+    "cou2-furniture": { "title": "cou-server-2 cou_server/housing/furniture.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/housing/furniture.py", "checked": "2026-12-24" },
     "cou2-party": { "title": "cou-server-2 data/party_spaces.json", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/party_spaces.json", "checked": "2026-12-16" },
-    "cou2-rook": { "title": "cou-server-2 cou_server/rook_attacks.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/rook_attacks.py", "checked": "2026-12-16" },
-    "cou2-minigames": { "title": "cou-server-2 cou_server/minigames/ (Game of Crowns, Hog Haul, Grab 'Em Good)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/tree/master/cou_server/minigames", "checked": "2026-12-16" },
+    "cou2-rook": { "title": "cou-server-2 cou_server/rook/rook_attacks.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/rook/rook_attacks.py", "checked": "2026-12-24" },
+    "cou2-minigames": { "title": "cou-server-2 cou_server/minigames/ (Game of Crowns, Hog Haul, Grab 'Em Good, races)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/tree/master/cou_server/minigames", "checked": "2026-12-24" },
     "cou2-feats": { "title": "cou-server-2 data/feats.json", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/feats.json", "checked": "2026-12-16" },
-    "cou2-holidays": { "title": "cou-server-2 cou_server/holidays.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/holidays.py", "checked": "2026-12-16" },
+    "cou2-holidays": { "title": "cou-server-2 cou_server/events/holidays.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/events/holidays.py", "checked": "2026-12-24" },
     "cou2-glitchmas": { "title": "cou-server-2 data/glitchmas.json", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/glitchmas.json", "checked": "2026-12-16" },
-    "cou2-projects": { "title": "cou-server-2 cou_server/street_projects.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/street_projects.py", "checked": "2026-12-16" },
-    "cou2-musicblocks": { "title": "cou-server-2 cou_server/musicblocks.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/musicblocks.py", "checked": "2026-12-16" },
-    "cou2-trophies": { "title": "cou-server-2 cou_server/trophies.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/trophies.py", "checked": "2026-12-16" }
+    "cou2-projects": { "title": "cou-server-2 cou_server/rook/street_projects.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/rook/street_projects.py", "checked": "2026-12-24" },
+    "cou2-musicblocks": { "title": "cou-server-2 cou_server/social/musicblocks.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/social/musicblocks.py", "checked": "2026-12-24" },
+    "cou2-trophies": { "title": "cou-server-2 cou_server/housing/trophies.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/housing/trophies.py", "checked": "2026-12-24" }
   },
   "projects": [
     {
@@ -568,7 +568,7 @@
       "ours": ["races", "hog-haul"],
       "oursCell": { "status": "partial", "note": "Online races use Glitch's rules; solo races are against a stand-in rival." },
       "cells": {
-        "cou": { "status": "partial", "note": "Game of Crowns, Hog Haul and Grab 'Em Good open for sign-ups at set times each day; no races.", "sources": ["cou2-minigames"] },
+        "cou": { "status": "partial", "note": "Game of Crowns, Hog Haul, Grab 'Em Good and two races for two players, Crystal Climb and The Amazing Race, open for sign-ups at set times each day; not Glitch's other races.", "sources": ["cou2-minigames"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "unknown", "note": "Not mentioned in its patch notes.", "sources": [] }
       }
