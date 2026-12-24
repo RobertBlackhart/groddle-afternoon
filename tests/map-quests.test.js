@@ -10,25 +10,25 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
-import { CONDITION, MAP_CONDITION, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, createVisit, creatureSprites, itemRefsOf, normaliseVerbRoutine, plainWorld, takesOf } from '../public/js/map-routines.js?v=077a0d41';
-import { BUY_BACK, EVENT_NAME, GIANTS, MAP_EVENTS, REAL_KEYS, REAL_KINDS, REAL_LIMITS, REAL_RANGES, REAL_WORDS, badgeDef, buffClass, buffDefOf, closedArm, isGameItem, listed, loopOf, mapPlan, normaliseQuest, questDef, realProblems, realSprites, recipeDef, safeWords, shopProfile, shrineOf, withShrine } from '../public/js/map-real.js?v=38e0780b';
-import { MEMORY_MAX, MEMORY_PREFIX, forgetVisit, holdsNow, keepVisit, memoryKey, openVisit, resetVisit, setVisitWorld } from '../public/js/map-memory.js?v=b9ef9a24';
+import { CONDITION, MAP_CONDITION, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, createVisit, creatureSprites, itemRefsOf, normaliseVerbRoutine, plainWorld, takesOf } from '../public/js/map-routines.js?v=31c43a3a';
+import { BUY_BACK, EVENT_NAME, GIANTS, MAP_EVENTS, REAL_KEYS, REAL_KINDS, REAL_LIMITS, REAL_RANGES, REAL_WORDS, badgeDef, buffClass, buffDefOf, closedArm, isGameItem, listed, loopOf, mapPlan, normaliseQuest, questDef, realProblems, realSprites, recipeDef, safeWords, shopProfile, shrineOf, withShrine } from '../public/js/map-real.js?v=03886fae';
+import { MEMORY_MAX, MEMORY_PREFIX, forgetVisit, holdsNow, keepVisit, memoryKey, openVisit, resetVisit, setVisitWorld } from '../public/js/map-memory.js?v=60c080c4';
 import { BOOK_COPY } from '../public/js/map-journal.js?v=461f38ba';
 import { setCommunityMap, setMapStory } from '../public/js/community-map.js?v=d452f4a4';
-import { CREATURE_LIMITS, createCreatureMind, createPathWalk, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=49014f7e';
+import { CREATURE_LIMITS, createCreatureMind, createPathWalk, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=24478496';
 import { snowFalls } from '../public/js/features/seasons-feature.js?v=761c8698';
 import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=5173c6be';
 import { applyBuff, buffPhysics, createBuffState, hasBuff, tickBuffs } from '../public/js/buffs.js?v=87c7329e';
 import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=4dea3ccd';
-import { floorLine, gadgetReach, normaliseGadget } from '../public/js/map-gadgets.js?v=fccf6a2b';
-import { applyOp, applyOps } from '../public/js/builder/ops.js?v=b1648554';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=77dbabbf';
+import { floorLine, gadgetReach, normaliseGadget } from '../public/js/map-gadgets.js?v=8b17f636';
+import { applyOp, applyOps } from '../public/js/builder/ops.js?v=c6c49da3';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=195f67ff';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
-import { choiceWords, conditionChoices, newId, whenChips } from '../public/js/builder/editor-quests.js?v=d51eeeb4';
-import { tidy } from '../public/js/builder/editor-own.js?v=377b4a62';
-import { asWritten, findItems, itemWords } from '../public/js/builder/editor-items.js?v=907650c7';
-import { conditionWords, parseConditions } from '../public/js/builder/editor-routine.js?v=2628decf';
-import { dragHandle, geoHandles } from '../public/js/builder/geometry-handles.js?v=54ce2ade';
+import { choiceWords, conditionChoices, newId, whenChips } from '../public/js/builder/editor-quests.js?v=bdf50e72';
+import { tidy } from '../public/js/builder/editor-own.js?v=24f0fe29';
+import { asWritten, findItems, itemWords } from '../public/js/builder/editor-items.js?v=38931f76';
+import { conditionWords, parseConditions } from '../public/js/builder/editor-routine.js?v=d1946c4f';
+import { dragHandle, geoHandles } from '../public/js/builder/geometry-handles.js?v=f9acd1a2';
 import { parseQuestConversation } from '../public/js/quests.js?v=e140d3e0';
 import { populationForStreet } from '../public/js/street-ecology.js?v=8af230e9';
 import { vendorSellValue } from '../public/js/vendor.js?v=8d1a2b90';
@@ -464,6 +464,8 @@ const verbs = [
   [false, { secs: 13 }], [false, { energy: 51 }], [false, { img: 31 }], [false, { every: 'week' }], [false, { every: 5 }], [false, { times: 21 }], [false, { hearts: 2 }], [false, { offers: 'A b' }], [false, { maybe: [{ id: 'plank', chance: 2 }] }], [false, { maybe: [{ id: 'plank' }] }],
 ];
 const beings = [
+  [true, { swoop: {} }], [true, { swoop: { range: 700, every: [5, 9], speed: 400, clip: 'idle', at: 'creature_3', hit: 'duck', when: ['!map:cured'], energy: -3, mood: -2, says: ['KRAAK!'], sets: ['map:pecked'], sound: 'SPLANK', sitting: true, foiled: { when: ['buff:sticky'], says: ['BONG.'], sound: 'GONG_GIANTS' } } }],
+  [false, { swoop: { range: 5 } }], [false, { swoop: { every: [5] } }], [false, { swoop: { energy: 4 } }], [false, { swoop: { mood: -2.5 } }], [false, { swoop: { at: 'the cook' } }], [false, { swoop: { foiled: {} } }], [false, { swoop: { sound: 'KRAAK' } }], [false, { swoop: { kills: true } }], [false, { swoop: { says: Array(5).fill('x') } }],
   [true, { move: { kind: 'path', points: [[0, 0], [1, 2, 3]], loop: 'round', speed: 40 } }], [true, { when: ['petted', 'map:a'] }], [true, { glow: true, flicker: true }], [true, { hearts: { max: 3, at: [{ n: 1, says: 'Hello.', gives: 'plank', sets: ['x'], teaches: ['a'] }] } }],
   [false, { move: { kind: 'path', points: [[0, 0]] } }], [false, { move: { kind: 'path', points: [[0, 0], ['a', 1]] } }], [false, { when: [] }], [false, { flicker: 1 }], [false, { hearts: { max: 6 } }], [false, { hearts: { at: [{ says: 'x' }] } }], [false, { verbs: Array(13).fill({ label: 'x' }) }],
 ];

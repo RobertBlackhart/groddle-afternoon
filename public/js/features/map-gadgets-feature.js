@@ -14,8 +14,8 @@
  *
  * Canvas data: mapGadgets (all,ready), mapTossed (how many tosses), mapRiding (the raft's id), mapMovers (id:x:y of each).
  */
-import { createMapGadgets, inPool, tossPath, TOSS_WORDS, ventLift } from '../map-gadgets.js?v=fccf6a2b';
-import { holdsNow, openVisit } from '../map-memory.js?v=b9ef9a24';
+import { createMapGadgets, inPool, tossPath, TOSS_WORDS, ventLift } from '../map-gadgets.js?v=8b17f636';
+import { holdsNow, openVisit } from '../map-memory.js?v=60c080c4';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
 import { isSolo, resolveGameMode } from '../game-mode.js?v=1ecf2899';
 

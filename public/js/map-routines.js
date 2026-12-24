@@ -21,6 +21,7 @@
  *   shy         { run, back, hide }: run about within `run` px and it hides; stand still, or go away, for `back`
  *               seconds and it comes out. hide: the clip it hides in (held on its last frame); without one it is
  *               not seen at all
+ *   swoop       it dives at whoever is about, and goes back to its rounds (js/map-swoop.js)
  *   friend      the flag that means you are friends (the field guide counts them)
  *   a thing     { id, name, about?, keep? (it can't be dropped), pic: { sprite, frame: [x, y, w, h], w, h } }
  *
@@ -45,7 +46,7 @@
  *   after                        may be a list of up to 4, each later than the last; `cancel: true` on a verb drops
  *                                whatever is still to come from that creature before it does its own
  *   conditions                   has:<item>:<n>, quest:<id>, quest:<id>:done, quest:<id>:now, hearts:<n>, badge:<id>, skill:<id>,
- *                                level:<n>, knows:<recipe>, time:day | time:night, holiday:<season>, and a timetable
+ *                                level:<n>, knows:<recipe>, wearing:<outfit>, time:day | time:night, holiday:<season>, and a timetable
  *                                everybody shares: round:68:0-16 holds for the first 16 seconds of every 68,
  *                                round:68:0-16+36-52 for both stretches (a truck that stops, drives, stops and drives home)
  *   goes "signpost_<n>"          takes the road of that post of the street's, the first arm that is open: a tailgate, a
@@ -56,6 +57,8 @@
  *
  * All of this file is pure (no Pixi, no DOM); features/map-creatures-feature.js draws it.
  */
+import { normaliseSwoop } from './map-swoop.js?v=ef22f8d8';
+
 const WORD = '[a-z][a-z0-9_]{0,23}';
 export const FLAG = new RegExp(`^${WORD}$`);
 /** An item by its id: the map's own, or one of the game's classes. */
@@ -63,7 +66,7 @@ const LONG = '[a-z][a-z0-9_]{0,39}';
 export const ITEM_REF = new RegExp(`^${LONG}$`);
 /** Part of a timetable: round:<seconds in a round>:<from>-<to>, up to four stretches joined by +. */
 const ROUND = 'round:[1-9][0-9]{0,3}:[0-9]{1,4}-[0-9]{1,4}(?:\\+[0-9]{1,4}-[0-9]{1,4}){0,3}';
-const WHOLE = `map:${WORD}|has:${LONG}(?::[1-9][0-9]?)?|quest:${WORD}(?::(?:done|now))?|badge:${LONG}|skill:${LONG}|level:[1-9][0-9]?|knows:${WORD}|buff:${WORD}|time:(?:day|night)|holiday:${LONG}|${ROUND}`;
+const WHOLE = `map:${WORD}|has:${LONG}(?::[1-9][0-9]?)?|quest:${WORD}(?::(?:done|now))?|badge:${LONG}|skill:${LONG}|level:[1-9][0-9]?|knows:${WORD}|buff:${WORD}|wearing:[a-z][a-z0-9-]{0,31}|time:(?:day|night)|holiday:${LONG}|${ROUND}`;
 export const CONDITION = new RegExp(`^!?(?:${WORD}|hearts:[1-5]|${WHOLE})$`);
 /** A condition that is the whole map's, for what is no creature's: a gadget, an effect, a road, a quest. */
 export const MAP_CONDITION = new RegExp(`^!?(?:${WHOLE})$`);
@@ -229,6 +232,8 @@ export function normaliseRoutine(c, clips, words) {
     out.near = { dist: within(n.dist, 180, ROUTINE_RANGES.dist), clip: clip(n.clip), says: says(n.says, L.nearSays), when: list(n.when, CONDITION, L.flags), sets: list(n.sets, SETTING, L.flags), once: n.once === true, rest: within(n.rest, 25, ROUTINE_RANGES.nearRest), ...(WAY.test(String(n.goes || '')) ? { goes: n.goes } : {}) };
   }
   if (isObj(c?.shy)) out.shy = { run: within(c.shy.run, 260, ROUTINE_RANGES.run), back: within(c.shy.back, 3, ROUTINE_RANGES.back), hide: clip(c.shy.hide) };
+  const swoop = normaliseSwoop(c?.swoop, { clip, says, sound, conds: (v) => list(v, CONDITION, L.flags), sets: (v) => list(v, SETTING, L.flags) });
+  if (swoop) out.swoop = swoop;
   const moods = (Array.isArray(c?.moods) ? c.moods : []).filter(isObj).slice(0, L.moods).map((m) => ({
     when: list(m.when, CONDITION, L.flags), idle: clip(m.idle), walk: clip(m.walk), hello: clip(m.hello), refuse: clip(m.refuse), says: says(m.says, words.says), about: text(m.about, words.about), still: m.still === true,
   }));
@@ -346,6 +351,7 @@ export function createVisit({ world = plainWorld(), inline = new Set(), things =
     level: (n) => world.level() >= Number(n),
     knows: (id) => world.knows(id),
     buff: (id) => world.buff?.(id) === true,
+    wearing: (id) => world.wearing?.(id) === true,
     time: (which) => world.night() === (which === 'night'),
     holiday: (id) => world.holiday(id),
     round: (every, spans) => inRound(Number(every), spans, (world.clock?.() ?? Date.now()) / 1000),
@@ -468,6 +474,11 @@ export function createVisit({ world = plainWorld(), inline = new Set(), things =
       const was = raised;
       raised = [];
       return was;
+    },
+
+    /** Its swoop has landed on you: what it sets. */
+    pecked(n, key) {
+      set(key, n.swoop?.sets);
     },
 
     /** Whether it is away: something with `gone` was done to it, and cannot be done again yet. */
@@ -695,7 +706,7 @@ export function routineProblems(streets, normalise, more = {}) {
   const given = new Set(more.things || []);
   const mapSet = new Set(more.flags || []);
   const mapOff = new Set();
-  const setsOf = (n) => [...n.verbs.flatMap((v) => [...(v.sets || []), ...aftersOf(v).flatMap((a) => a.sets)]), ...(n.near?.sets || [])];
+  const setsOf = (n) => [...n.verbs.flatMap((v) => [...(v.sets || []), ...aftersOf(v).flatMap((a) => a.sets)]), ...(n.near?.sets || []), ...(n.swoop?.sets || [])];
   for (const { n } of people) {
     if (n.name) for (const v of n.verbs) for (const x of [v, ...aftersOf(v)]) for (const { thing } of givesOf(x)) if (thing) given.add(thing.id);
     for (const s of setsOf(n)) if (s.startsWith('map:')) mapSet.add(s.slice(4)); else if (s.startsWith('-map:')) mapOff.add(s.slice(5));
@@ -746,6 +757,10 @@ export function routineProblems(streets, normalise, more = {}) {
     for (const m of n.moods || []) flagless('a mood', m.when);
     flagless('being there', n.when);
     if (n.near) flagless('noticing you', n.near.when);
+    if (n.swoop) {
+      flagless('swooping', n.swoop.when);
+      if (n.swoop.foiled) flagless('being foiled', n.swoop.foiled.when);
+    }
     if (n.friend && !can.has(n.friend)) say('CRT-005', `${who}: friends means "${n.friend}", which nothing it does sets.`, 'Set it on the verb that makes you friends.');
   }
   return out;

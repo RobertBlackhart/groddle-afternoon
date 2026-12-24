@@ -13,9 +13,10 @@
  *           3 hearts, doing quest warm, badge fire starter, knows stew, level 5, at night  →  ["hearts:3", "quest:warm:now", ...]
  *   sets    fed, no longer hungry, map bell rung               →  ["fed", "-hungry", "map:bell_rung"]
  */
-import { CREATURE_LIMITS } from '../map-creatures.js?v=49014f7e';
-import { CONDITION, CREATURE_SOUNDS, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, SETTING, aftersOf, givesOf, isRef, takesOf, thingsOf } from '../map-routines.js?v=077a0d41';
-import { asWritten, itemRows } from './editor-items.js?v=907650c7';
+import { SWOOP_RANGES, SWOOP_SAYS } from '../map-swoop.js?v=ef22f8d8';
+import { CREATURE_LIMITS } from '../map-creatures.js?v=24478496';
+import { CONDITION, CREATURE_SOUNDS, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, SETTING, aftersOf, givesOf, isRef, takesOf, thingsOf } from '../map-routines.js?v=31c43a3a';
+import { asWritten, itemRows } from './editor-items.js?v=38931f76';
 
 const plain = (flag) => flag.replace(/_/g, ' ');
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
@@ -225,10 +226,10 @@ export function manners(ctx, ui) {
   const put = (k, v, label = k) => (v && Object.keys(v).length ? ctx.set({ [k]: v }, label) : ctx.unset([k], label));
   const clips = [['', 'As usual'], ...Object.keys(item.clips || {}).map((k) => [k, k])];
   const lines = (v, max) => { const out = v.split('\n').map((l) => l.trim().slice(0, CREATURE_LIMITS.line)).filter(Boolean).slice(0, max); return out.length ? out : null; };
-  const { near, shy } = item;
+  const { near, shy, swoop } = item;
   const moods = item.moods || [];
   const setMood = (i, patch) => put('moods', moods.map((m, j) => (j === i ? with_(m, patch) : m)), 'mood');
-  const bits = [item.hearts ? 'has hearts' : '', item.friend ? 'can be a friend' : '', near ? 'notices you' : '', shy ? 'shy' : '', moods.length ? `${moods.length} mood${moods.length === 1 ? '' : 's'}` : ''].filter(Boolean);
+  const bits = [item.hearts ? 'has hearts' : '', item.friend ? 'can be a friend' : '', near ? 'notices you' : '', shy ? 'shy' : '', swoop ? 'swoops' : '', moods.length ? `${moods.length} mood${moods.length === 1 ? '' : 's'}` : ''].filter(Boolean);
   return fold(el, key, `Manners and moods${bits.length ? `: ${bits.join(', ')}` : ''}`,
     text('friend', 'You are friends once it remembers', item.friend ? plain(item.friend) : '', 24, (v) => (flagOf(v) ? ctx.set({ friend: flagOf(v) }, 'friend') : ctx.unset(['friend'], 'friend')), 'trusts you'),
     check('hearts', item.hearts, 'It has hearts to win', (on) => put('hearts', on ? { max: 3 } : null)),
@@ -262,6 +263,21 @@ export function manners(ctx, ui) {
       el('div', { class: 'builder-grid' }, num('shy-run', 'Running within (px)', shy.run, (v) => put('shy', { ...shy, run: clamp(v, ROUTINE_RANGES.run) })), num('shy-back', 'Back after (s standing still)', shy.back ?? 3, (v) => put('shy', { ...shy, back: clamp(v, ROUTINE_RANGES.back) }))),
       pick('shy-hide', 'Hides by', [['', 'Slipping out of sight'], ...clips.slice(1).map(([v, w]) => [v, `Playing ${w}, and staying like that`])], shy.hide || '', (hide) => put('shy', with_(shy, { hide }))),
     ] : null,
+    check('swoop', swoop, 'Swoops at people, again and again', (on) => put('swoop', on ? { range: 600, every: [4, 9], mood: -2 } : null)),
+    swoop ? [
+      el('div', { class: 'builder-grid' },
+        num('swoop-range', 'Within (px)', swoop.range ?? 600, (v) => put('swoop', { ...swoop, range: clamp(v, SWOOP_RANGES.range) })), num('swoop-speed', 'Speed (px a second)', swoop.speed ?? 420, (v) => put('swoop', { ...swoop, speed: clamp(v, SWOOP_RANGES.speed) })),
+        ...[0, 1].map((i) => num(`swoop-every-${i}`, i ? 'And at most (s)' : 'Every, at least (s)', (swoop.every || [4, 9])[i], (v) => put('swoop', { ...swoop, every: (swoop.every || [4, 9]).map((x, k) => (k === i ? clamp(v, SWOOP_RANGES.every) : x)).sort((x, y) => x - y) }))),
+        num('swoop-energy', 'A peck costs energy (0 or less)', swoop.energy ?? 0, (v) => put('swoop', with_(swoop, { energy: Math.round(clamp(v, SWOOP_RANGES.energy)) || null }))), num('swoop-mood', 'And mood (0 or less)', swoop.mood ?? 0, (v) => put('swoop', with_(swoop, { mood: Math.round(clamp(v, SWOOP_RANGES.mood)) || null })))),
+      pick('swoop-clip', 'Plays on the way', clips, swoop.clip || '', (clip) => put('swoop', with_(swoop, { clip }))),
+      area('swoop-says', 'Says as it lands (a line each, in turn)', (swoop.says || []).join('\n'), 2, (v) => put('swoop', with_(swoop, { says: lines(v, SWOOP_SAYS) }))),
+      flagField(ctx, ui, 'swoop-when', 'Only when', swoop.when, conditionWords, parseConditions, (when) => put('swoop', with_(swoop, { when })), 'not map cured'),
+      flagField(ctx, ui, 'swoop-foiled', 'Bounces off while', swoop.foiled?.when, conditionWords, parseConditions, (when) => put('swoop', with_(swoop, { foiled: when ? { ...(swoop.foiled || {}), when } : null })), 'buff helmet'),
+      swoop.foiled ? area('swoop-foiled-says', 'And then says', (swoop.foiled.says || []).join('\n'), 2, (v) => put('swoop', with_(swoop, { foiled: with_(swoop.foiled, { says: lines(v, SWOOP_SAYS) }) }))) : null,
+      text('swoop-at', 'Goes for this one too (its id)', swoop.at || '', 20, (v) => put('swoop', with_(swoop, { at: v || null })), 'creature_3'),
+      swoop.at ? text('swoop-hit', 'Which then plays its clip', swoop.hit || '', 24, (v) => put('swoop', with_(swoop, { hit: v || null })), 'duck') : null,
+      check('swoop-sitting', swoop.sitting, 'Even when they are sitting or lying down', (on) => put('swoop', with_(swoop, { sitting: on || null }))),
+    ].flat() : null,
     moods.map((m, i) => fold(el, `${key}/mood${i}`, `Mood ${i + 1}: when ${conditionWords(m.when) || '?'}`,
       flagField(ctx, ui, `mood${i}-when`, 'When', m.when, conditionWords, parseConditions, (when) => (when ? setMood(i, { when }) : put('moods', moods.filter((_, j) => j !== i), 'mood')), 'Empty it to take the mood away'),
       area(`mood${i}-says`, 'Says, when greeted (a line each)', (m.says || []).join('\n'), 2, (v) => setMood(i, { says: lines(v, CREATURE_LIMITS.says) })),

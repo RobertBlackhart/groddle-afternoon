@@ -20,17 +20,19 @@
  * Canvas data: mapCreatures (all,ready,shown), mapGuide (met/all), mapCreatureLast (id:verb), mapHands
  * (the thing you hold), mapFriends, mapHearts (all of them).
  */
+import { SCREEN_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=f9167166';
+import { SWOOP_REACH, swoopAim } from '../map-swoop.js?v=ef22f8d8';
 import { mapOutfit, wearOutfit, wornOutfit } from '../map-wardrobe.js?v=02a7c734';
-import { clipReach, createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=49014f7e';
+import { clipReach, createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=24478496';
 import { groundSeat, groundSitBlock } from '../sit-lie.js?v=542f3c1a';
 import { createFieldGuide, GUIDE_COPY, heartsOf } from '../map-field-guide.js?v=882a5eec';
 import { mapGuide, mapStory } from '../community-map.js?v=d452f4a4';
-import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=b9ef9a24';
-import { wayFrom } from '../map-real.js?v=38e0780b';
+import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=60c080c4';
+import { wayFrom } from '../map-real.js?v=03886fae';
 import { createMapBook } from '../map-journal.js?v=461f38ba';
-import { layItems, offerMapQuest, openMapShop, openStation, pay, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=6598d52e';
-import { ROUTINE_COPY } from '../map-routines.js?v=077a0d41';
-import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=ab78895d';
+import { layItems, offerMapQuest, openMapShop, openStation, pay, peck, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=547ba014';
+import { ROUTINE_COPY } from '../map-routines.js?v=31c43a3a';
+import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=e272f5ea';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
 import { isSolo, resolveGameMode } from '../game-mode.js?v=1ecf2899';
 
@@ -285,6 +287,77 @@ function tooTired(engine, line) {
   engine.playSound?.('CLICK_FAILURE', { volume: 0.45 });
 }
 
+/** Until when somebody is diving at you, and since when you have been on this street. */
+let diving = 0;
+let arrived = 0;
+/** What came of the last swoops, for the page's own data (tests). */
+const pecks = { hit: 0, foiled: 0, missed: 0, them: 0 };
+
+/** A swoop has reached whom it was meant for (js/map-swoop.js): a peck, a bounce, or thin air. */
+function land(engine, c, d) {
+  const s = c.n.swoop;
+  const target = [...targets].find(([, k]) => k === c)?.[0] || null;
+  if (d.them) {
+    pecks.them += 1;
+    d.them.mind.play(s.hit, { face: Math.sign(c.sprite.x - d.them.sprite.x) || 1 });
+    return;
+  }
+  if (reading()) return; // a card came up while it was on its way down
+  const p = engine.player;
+  if (Math.abs(p.x - c.sprite.x) > SWOOP_REACH.x || Math.abs(p.y - LAND_AT - c.sprite.y) > SWOOP_REACH.y) {
+    pecks.missed += 1;
+    engine.floatText?.(p.x, p.y - 130, 'Missed!', 0xfff4d6);
+    return;
+  }
+  const foiled = s.foiled && visit.all(keyOf(c), s.foiled.when);
+  const lines = foiled ? s.foiled.says : s.says;
+  const sound = foiled ? s.foiled.sound : s.sound;
+  pecks[foiled ? 'foiled' : 'hit'] += 1;
+  if (sound) engine.playSound?.(sound);
+  if (lines.length) { if (target) engine.say?.(target, lines[(c.pecked = (c.pecked || 0) + 1) % lines.length], 2200); else engine.floatText?.(p.x, p.y - 130, lines[0], 0xfff4d6); }
+  if (foiled) return;
+  visit.pecked(c.n, keyOf(c));
+  peck(engine, s, { base: `${c.n.name || 'Something'} swooped at you`, from: c.sprite });
+}
+
+/** How far over your feet a beak comes in. */
+const LAND_AT = 72;
+
+/** A card, a screen or a window is up: nothing swoops at a player who is reading. */
+const reading = () => typeof document !== 'undefined' && [...document.querySelectorAll?.(`${SCREEN_SELECTOR}, ${WINDOW_SELECTOR}`) || []].some((el) => !el.hidden && el.getClientRects().length > 0);
+
+/** Who swoops now, and at whom. */
+function swoops(now, engine) {
+  if (live.stats().calm) return;
+  const p = engine.player;
+  let covered = null; // looked up once a frame, and only when one is due
+  const busy = now - arrived < 3500 || Boolean(engine.interactionTarget?.() || engine.questDialogueOpen?.() || engine.walkingUpTo?.());
+  const seated = Boolean(engine.playerSeat?.());
+  for (const c of live.creatures) {
+    const s = c.n.swoop;
+    if (!s || !c.here || !c.ready || c.sprite.destroyed) continue;
+    if (c.dive) {
+      if (c.mind.struck()) land(engine, c, c.dive);
+      if (c.mind.mode !== 'dive') c.dive = null;
+      continue;
+    }
+    const rest = () => (s.every[0] + Math.random() * (s.every[1] - s.every[0])) * 1000;
+    c.next ??= now + rest() * Math.random();
+    if (now < c.next) continue;
+    const key = keyOf(c);
+    const them = s.at ? live.creatures.find((o) => o.n.id === s.at && o.here && o.ready) : null;
+    const who = visit.all(key, s.when) && !visit.hiding(key) ? swoopAim(s, { you: { dx: p.x - c.sprite.x, seated, busy: busy || (covered ??= reading()) }, them: Boolean(them), soon: now < diving, toss: Math.random() }) : '';
+    if (!who) { c.next = now + 600; continue; }
+    const aim = who === 'you'
+      ? () => ({ x: c.n.x + engine.player.x - c.anchor.x, dy: engine.player.y - LAND_AT - c.anchor.y })
+      : () => ({ x: c.n.x + them.sprite.x - c.anchor.x, dy: them.sprite.y - them.n.h * 0.75 - c.anchor.y });
+    c.next = now + rest();
+    if (!c.mind.dive(aim, { clip: s.clip, speed: s.speed })) continue;
+    c.dive = { them: who === 'them' ? them : null };
+    if (who === 'you') diving = now + 2200;
+  }
+}
+
 /** One moment of the routines: what has come due, who notices you, who hides. */
 function routines(dtMs, now, engine) {
   const p = engine.player;
@@ -334,6 +407,7 @@ function routines(dtMs, now, engine) {
     if (seen) changed = true;
     if (seen?.goes) goes = seen.goes;
   }
+  swoops(now, engine);
   if (goes) takeWay(engine, goes);
   comeAndGo();
   setMoods(engine);
@@ -389,6 +463,7 @@ function publish(engine) {
   engine.setData?.('mapCreatureLast', last);
   engine.setData?.('mapWorn', wornOutfit()?.id || '');
   engine.setData?.('mapHands', visit?.hands?.id || '');
+  engine.setData?.('mapPecks', Object.values(pecks).join(','));
   engine.setData?.('mapFriends', visit ? String(visit.friends) : '');
   engine.setData?.('mapHearts', visit ? String(visit.warm.reduce((n, [, h]) => n + h, 0)) : '');
 }
@@ -398,6 +473,8 @@ export const mapCreaturesFeature = {
 
   onStreetEnter(street, engine) {
     drop(engine);
+    arrived = Date.now();
+    diving = 0;
     // A visit goes on through a street where nobody lives: what you hold is still in your hands.
     if (!(street?.creatures?.length || visit || mapStory()?.plan.keeps) || !isZoneTsid(street.tsid) || !isSolo(resolveGameMode())) return;
     const view = engine.streetView;

@@ -5,7 +5,7 @@
  *
  *   creature { id: 'creature_<n>', sprite, layer?, x, y, w, h, z?, flip?, alpha?, sheet?, clips?,
  *              move?, rest?, habits?, name?, about?, says?, verbs?, guide?, glow?, hidden?,
- *              friend?, near?, shy?, moods?, when?, flicker? }
+ *              friend?, near?, shy?, swoop?, moods?, when?, flicker? }
  *     sprite  its picture: one drawing, or a sheet of frames (the maker's own upload, or a library deco)
  *     x, y    its feet, as a deco's anchor (the middleground in world px, other layers layer-local)
  *     w, h    the size one whole frame is drawn at
@@ -49,12 +49,13 @@
  * page. Off screen a creature keeps walking but is not drawn. Under prefers-reduced-motion it stands
  * still on its first frame until a player asks something of it.
  */
-import { CONDITION, ROUTINE_LIMITS, normaliseRoutine, normaliseVerbRoutine } from './map-routines.js?v=077a0d41';
+import { CONDITION, ROUTINE_LIMITS, normaliseRoutine, normaliseVerbRoutine } from './map-routines.js?v=31c43a3a';
 import { OUTFIT_ID } from './outfit-rules.js?v=4cd223b2';
 import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
 import { worldToScreen } from './street-model.js?v=4ded635c';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, isFailed, onLoaded } from './textures.js?v=70e1b100';
-import { seededRandom, prefersReducedMotion } from './street-effects.js?v=dbed9fca';
+import { SWOOP_AIMS, divePoint, diveSecs } from './map-swoop.js?v=ef22f8d8';
+import { seededRandom, prefersReducedMotion } from './street-effects.js?v=a7fe8a93';
 
 export const MOVE_KINDS = Object.freeze(['walk', 'float', 'pass', 'path']);
 /** A path's points, and how it goes on at its last one. */
@@ -334,7 +335,8 @@ export function createPathWalk(m, face = 1) {
  * its x), dy, face (1 right, -1 left), up (-1: upside down, coming down a trunk), frame, shown }. `play(clip, { face })` plays a clip once now (a
  * verb), over whatever it was doing; `hold(seconds)` keeps it standing. `mood({ idle, walk, still })` names
  * the clips it stands and walks in and whether it stays put (null: its own); `hide(on, clip)` sends it into
- * hiding, held on that clip's last frame, or not shown at all without one. `calm`: reduced motion. `platforms`:
+ * hiding, held on that clip's last frame, or not shown at all without one. `dive(aim, { clip, speed })` leaves off for a swoop at what
+ * `aim()` says ({ x, dy }, as in `out`) and comes back to its rounds; `struck()` is true once, as it passes there. `calm`: reduced motion. `platforms`:
  * the street's, for one that keeps to the ground (walkGround).
  */
 export function createCreatureMind(n, seed = '', { calm = false, platforms = null } = {}) {
@@ -360,6 +362,7 @@ export function createCreatureMind(n, seed = '', { calm = false, platforms = nul
   let once = null;
   let held = 0;
   let heading = start;
+  let dash = null;
   if (n.move?.kind === 'float') heading = n.move.to >= n.move.from ? start : -start;
   if (n.move?.kind === 'pass' && !calm) {
     mode = 'pass';
@@ -384,10 +387,27 @@ export function createCreatureMind(n, seed = '', { calm = false, platforms = nul
   };
   return {
     out,
-    get mode() { return once ? 'once' : mode; },
+    get mode() { return dash ? 'dive' : once ? 'once' : mode; },
+    dive(aim, { clip = null, speed = 420 } = {}) {
+      if (calm || hidden || dash) return false;
+      const a = { x: out.x, dy: out.dy };
+      const b = aim();
+      // A flier comes up on the other side and goes on from there; anybody else goes back to where they were.
+      const c = n.move?.kind === 'float' ? { x: clamp(2 * b.x - a.x, lo, hi), dy: 0 } : a;
+      once = null;
+      out.up = 1;
+      dash = { a, b, c, aim, u: 0, secs: diveSecs(a, b, c, speed), clip: n.clips[clip] || walkClip, at: clock, hit: 0 };
+      return true;
+    },
+    struck() {
+      if (dash?.hit !== 1) return false;
+      dash.hit = 2;
+      return true;
+    },
     /** A clip once now, or over and over for `secs`. */
     play(name, { face = 0, secs = 0 } = {}) {
       const clip = n.clips[name];
+      if (dash) return 0;
       if (face && !walkway?.at.steep) out.face = face;
       if (!clip) { held = Math.max(held, 1.5); return 0; }
       out.up = 1;
@@ -439,6 +459,23 @@ export function createCreatureMind(n, seed = '', { calm = false, platforms = nul
           if (hideClip) out.frame = calm ? hideClip.clip.from + hideClip.clip.count - 1 : clipFrame(hideClip.clip, clock - hideClip.at, false);
           return out;
         }
+      }
+      if (dash) {
+        const was = out.x;
+        dash.u = Math.min(1, dash.u + d / dash.secs);
+        if (dash.u < SWOOP_AIMS) dash.b = dash.aim();
+        Object.assign(out, divePoint(dash.a, dash.b, dash.c, dash.u));
+        if (Math.abs(out.x - was) > 0.2) out.face = Math.sign(out.x - was);
+        out.frame = clipFrame(dash.clip, clock - dash.at);
+        if (dash.u >= 0.5 && !dash.hit) dash.hit = 1;
+        if (dash.u >= 1) {
+          Object.assign(out, { x: dash.c.x, dy: dash.c.dy });
+          if (n.move?.kind === 'float') heading = out.face;
+          else if (!walkway) settle('rest', span(n.rest));
+          dash = null;
+          clock = 0;
+        }
+        return out;
       }
       if (once) {
         const at = clock - once.at;

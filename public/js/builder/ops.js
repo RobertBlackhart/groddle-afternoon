@@ -60,8 +60,8 @@
  * Key order is kept: an inverse that puts back a field an op removed also carries `order`, the
  * object's keys as they were, so undo gives the same bytes and not just the same values.
  */
-import { REAL_KINDS, REAL_LIMITS, REAL_WORDS } from '../map-real.js?v=38e0780b';
-import { FLAG, ITEM_REF } from '../map-routines.js?v=077a0d41';
+import { REAL_KINDS, REAL_LIMITS, REAL_WORDS } from '../map-real.js?v=03886fae';
+import { FLAG, ITEM_REF } from '../map-routines.js?v=31c43a3a';
 import { OUTFIT_ID, outfitRefusal, WARDROBE_LIMITS } from '../outfit-rules.js?v=4cd223b2';
 
 export class OpError extends Error {
@@ -98,7 +98,7 @@ export const GEOMETRY = Object.freeze({
   // Zone ambient effects (js/street-effects.js): steam vents, lava squirts, embers.
   emitter: Object.freeze({ list: 'emitters', prefix: 'fx_', fields: Object.freeze(['kind', 'layer', 'x', 'y', 'sprite', 'rate', 'size', 'height', 'spread', 'period', 'burst', 'hidden', 'when', 'w', 'sway', 'speed', 'frame']) }),
   // A map maker's own animals and moving things (js/map-creatures.js).
-  creature: Object.freeze({ list: 'creatures', prefix: 'creature_', fields: Object.freeze(['sprite', 'layer', 'x', 'y', 'w', 'h', 'z', 'flip', 'alpha', 'sheet', 'clips', 'move', 'rest', 'habits', 'name', 'about', 'says', 'verbs', 'guide', 'click', 'glow', 'hidden', 'friend', 'near', 'shy', 'moods', 'when', 'flicker', 'hearts']) }),
+  creature: Object.freeze({ list: 'creatures', prefix: 'creature_', fields: Object.freeze(['sprite', 'layer', 'x', 'y', 'w', 'h', 'z', 'flip', 'alpha', 'sheet', 'clips', 'move', 'rest', 'habits', 'name', 'about', 'says', 'verbs', 'guide', 'click', 'glow', 'hidden', 'friend', 'near', 'shy', 'swoop', 'moods', 'when', 'flicker', 'hearts']) }),
   // Lava, steam lifts, rafts and floors that come and go (js/map-gadgets.js).
   gadget: Object.freeze({ list: 'gadgets', prefix: 'gadget_', fields: Object.freeze(['kind', 'look', 'x', 'y', 'w', 'x2', 'y2', 'rise', 'secs', 'wait', 'on', 'off', 'z', 'sprite', 'pic', 'sheet', 'fps', 'hidden', 'when', 'speed', 'runs']) }),
 });

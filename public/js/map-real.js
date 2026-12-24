@@ -21,8 +21,8 @@
  * pure (no Pixi, no DOM): the shapes, the game's own definitions made from them, and the maker's checks.
  * features/map-real-feature.js puts them into the game; js/map-memory.js remembers them in the browser.
  */
-import { FLAG, ITEM_REF, MAP_CONDITION, ROUTINE_LIMITS, SETTING, aftersOf, givesOf, isRef, itemRefsOf, normaliseThing, takesOf, thingsOf } from './map-routines.js?v=077a0d41';
-import { normaliseCreature } from './map-creatures.js?v=49014f7e';
+import { FLAG, ITEM_REF, MAP_CONDITION, ROUTINE_LIMITS, SETTING, aftersOf, givesOf, isRef, itemRefsOf, normaliseThing, takesOf, thingsOf } from './map-routines.js?v=31c43a3a';
+import { normaliseCreature } from './map-creatures.js?v=24478496';
 import { ITEM_NAMES } from './item-names-data.js?v=0553cee9';
 import { ITEM_BASE_COSTS } from './store-catalog.js?v=0f856000';
 import { OUTFIT_ID } from './outfit-rules.js?v=4cd223b2';

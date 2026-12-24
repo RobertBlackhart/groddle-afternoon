@@ -35,11 +35,13 @@ import { loseEnergy, shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { dropInventoryStack } from '../world-items.js?v=3f625b2d';
 import { holdTexture, isLoaded, onLoaded, releaseTexture } from '../textures.js?v=70e1b100';
-import { badgeClass, badgeDef, buffClass, buffDefOf, classOf, isGameItem, itemClass, ownId, questClass, questDef, recipeDef, loopOf, recipeKey, recipeName, safeWords, shopProfile, stationClass, stepCounter, ANY, GIANTS, REAL_WORDS } from '../map-real.js?v=38e0780b';
-import { setVisitWorld, visitNow } from '../map-memory.js?v=b9ef9a24';
+import { badgeClass, badgeDef, buffClass, buffDefOf, classOf, isGameItem, itemClass, ownId, questClass, questDef, recipeDef, loopOf, recipeKey, recipeName, safeWords, shopProfile, stationClass, stepCounter, ANY, GIANTS, REAL_WORDS } from '../map-real.js?v=03886fae';
+import { setVisitWorld, visitNow } from '../map-memory.js?v=60c080c4';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 import { mapVisit } from '../map-visit.js?v=a6bd313e';
 import { mapStory } from '../community-map.js?v=d452f4a4';
+import { wornOutfit } from '../map-wardrobe.js?v=02a7c734';
+import { peckCost } from '../map-swoop.js?v=ef22f8d8';
 
 export const MAP_REAL_FEATURE_ID = 'map-real';
 const DECOS = 'assets/decos/groddle/';
@@ -118,6 +120,7 @@ export const world = {
   skill: (id) => Boolean(engineRef?.learnedSkills.includes(id)),
   level: () => Number(engineRef?.pc?.level) || 1,
   knows: (id) => { const r = planNow()?.recipes.get(id); return Boolean(r) && (!r.secret || state().known.has(id)); },
+  wearing: (id) => wornOutfit()?.id === id,
   buff: (id) => Boolean(planNow()?.buffs.has(id) && engineRef?.hasBuff?.(buffClass(id))),
   /** On afresh each time, its whole time again; off without a word. */
   putBuff(id, on) {
@@ -404,6 +407,9 @@ export function pay(engine, did, { base = '', from = null } = {}) {
   engine.pushActivity({ base: safeWords(base, 120), effects });
   engine.save?.();
 }
+
+/** What a creature's swoop cost you (js/map-swoop.js), never the last of it. */
+export const peck = (engine, s, opts) => pay(engine, peckCost(s, engine.pc), opts);
 
 /** Lay real items on a street's ground, there or not (what a creature leaves later). */
 export function layItems(engine, tsid, drops) {
